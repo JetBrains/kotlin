@@ -25,7 +25,7 @@ open class JvmScriptEvaluationConfigurationBuilder : PropertiesCollection.Builde
 /**
  * The base classloader to use for script classes loading
  */
-val JvmScriptEvaluationConfigurationKeys.baseClassLoader by PropertiesCollection.key<ClassLoader?>(
+val JvmScriptEvaluationConfigurationKeys.baseClassLoader: PropertiesCollection.Key<ClassLoader?> by PropertiesCollection.key<ClassLoader?>(
     {
         get(ScriptEvaluationConfiguration.hostConfiguration)?.get(ScriptingHostConfiguration.jvm.baseClassLoader)
             ?: Thread.currentThread().contextClassLoader
@@ -36,22 +36,22 @@ val JvmScriptEvaluationConfigurationKeys.baseClassLoader by PropertiesCollection
 /**
  * Classloader of the last snippet (supposed to be used in REPL)
  */
-val JvmScriptEvaluationConfigurationKeys.lastSnippetClassLoader by PropertiesCollection.key<ClassLoader?>(isTransient = true)
+val JvmScriptEvaluationConfigurationKeys.lastSnippetClassLoader: PropertiesCollection.Key<ClassLoader?> by PropertiesCollection.key<ClassLoader?>(isTransient = true)
 
 /**
  * Load script dependencies before evaluation, true by default
  * If false, it is assumed that the all dependencies will be provided via baseClassLoader
  */
-val JvmScriptEvaluationConfigurationKeys.loadDependencies by PropertiesCollection.key<Boolean>(true)
+val JvmScriptEvaluationConfigurationKeys.loadDependencies: PropertiesCollection.Key<Boolean> by PropertiesCollection.key<Boolean>(true)
 
 /**
  * Arguments of the main call, if script is executed via its main method
  */
-val JvmScriptEvaluationConfigurationKeys.mainArguments by PropertiesCollection.key<Array<out String>>()
+val JvmScriptEvaluationConfigurationKeys.mainArguments: PropertiesCollection.Key<Array<out String>> by PropertiesCollection.key<Array<out String>>()
 
-internal val JvmScriptEvaluationConfigurationKeys.actualClassLoader by PropertiesCollection.key<ClassLoader?>(isTransient = true)
+internal val JvmScriptEvaluationConfigurationKeys.actualClassLoader: PropertiesCollection.Key<ClassLoader?> by PropertiesCollection.key<ClassLoader?>(isTransient = true)
 
-internal val JvmScriptEvaluationConfigurationKeys.scriptsInstancesSharingMap by PropertiesCollection.key<MutableMap<KClass<*>, EvaluationResult>>(
+internal val JvmScriptEvaluationConfigurationKeys.scriptsInstancesSharingMap: PropertiesCollection.Key<MutableMap<KClass<*>, EvaluationResult>> by PropertiesCollection.key<MutableMap<KClass<*>, EvaluationResult>>(
     isTransient = true
 )
 

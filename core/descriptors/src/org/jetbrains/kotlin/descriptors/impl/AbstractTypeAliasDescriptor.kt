@@ -74,7 +74,7 @@ abstract class AbstractTypeAliasDescriptor(
     override fun getDeclaredTypeParameters(): List<TypeParameterDescriptor> =
         declaredTypeParametersImpl
 
-    override fun getModality() = Modality.FINAL
+    override fun getModality(): org.jetbrains.kotlin.descriptors.Modality = Modality.FINAL
 
     override fun getVisibility() = visibilityImpl
 

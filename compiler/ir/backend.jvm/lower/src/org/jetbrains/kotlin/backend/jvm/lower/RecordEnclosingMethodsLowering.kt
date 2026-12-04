@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitor
  * Finds enclosing methods for objects inside inline and dynamic lambdas.
  */
 internal class RecordEnclosingMethodsLowering(val context: JvmBackendContext) : FileLoweringPass {
-    override fun lower(irFile: IrFile) =
+    override fun lower(irFile: IrFile): Unit =
         irFile.accept(object : IrVisitor<Unit, IrFunction?>() {
             private val classStack = mutableListOf<IrClass>()
 

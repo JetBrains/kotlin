@@ -28,7 +28,7 @@ class SimpleCallBuilder(
     private val overload: IrSimpleFunctionSymbol,
     private val originalCall: IrCall,
 ) : CallBuilder {
-    override val targetFunction = overload.owner
+    override val targetFunction: org.jetbrains.kotlin.ir.declarations.IrSimpleFunction = overload.owner
 
     override fun buildCall(
         builder: IrBuilderWithScope,

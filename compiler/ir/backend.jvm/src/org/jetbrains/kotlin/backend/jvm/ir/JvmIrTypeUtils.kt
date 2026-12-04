@@ -117,7 +117,7 @@ val IrTypeParameter.representativeUpperBound: IrType
     "org.jetbrains.kotlin.ir.util.erasedUpperBound"
 )
 // generic parameter to deprioritize in overload resolution against moved one if both are star-imported
-val <T : IrTypeParameter> T.erasedUpperBound
+val <T : IrTypeParameter> T.erasedUpperBound: org.jetbrains.kotlin.ir.declarations.IrClass
     get() = /*org.jetbrains.kotlin.ir.util.*/erasedUpperBound
 
 @DeprecatedForRemovalCompilerApi(

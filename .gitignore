@@ -78,3 +78,6 @@ __pycache__/
 *.pyc
 .worktreeinclude
 .idecli
+
+# Kosabi stand-in lists, written by repo/kosabi/make_headers.sh
+/kosabi-standins/

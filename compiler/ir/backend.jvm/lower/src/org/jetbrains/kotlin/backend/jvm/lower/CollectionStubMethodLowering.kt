@@ -397,7 +397,7 @@ internal class CollectionStubMethodLowering(val context: JvmBackendContext) : Cl
 }
 
 
-fun createThrowingStubBody(context: JvmBackendContext, function: IrSimpleFunction) =
+fun createThrowingStubBody(context: JvmBackendContext, function: IrSimpleFunction): org.jetbrains.kotlin.ir.expressions.IrBlockBody =
     context.createIrBuilder(function.symbol).irBlockBody {
         // Function body consist only of throwing UnsupportedOperationException statement
         +irCall(context.symbols.throwUnsupportedOperationException)

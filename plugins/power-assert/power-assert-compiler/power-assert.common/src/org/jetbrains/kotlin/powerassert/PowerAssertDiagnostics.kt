@@ -22,8 +22,8 @@ object PowerAssertDiagnostics : KtDiagnosticsContainer() {
     // ===== WARNINGS ===== //
 
     val POWER_ASSERT_RUNTIME_UNAVAILABLE by warning0()
-    val POWER_ASSERT_FUNCTION_NOT_TRANSFORMED by warning1<FqName>()
-    val POWER_ASSERT_CAPABLE_OVERLOAD_MISSING by warning3<FqName, String, String>()
+    val POWER_ASSERT_FUNCTION_NOT_TRANSFORMED: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<FqName> by warning1<FqName>()
+    val POWER_ASSERT_CAPABLE_OVERLOAD_MISSING: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory3<FqName, String, String> by warning3<FqName, String, String>()
 
     // ===== INFOS ===== //
 
@@ -33,7 +33,7 @@ object PowerAssertDiagnostics : KtDiagnosticsContainer() {
 }
 
 object PowerAssertRenderFactory : BaseDiagnosticRendererFactory() {
-    override val MAP by KtDiagnosticFactoryToRendererMap("Power-Assert") { map ->
+    override val MAP: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("Power-Assert") { map ->
         map.put(
             factory = PowerAssertDiagnostics.POWER_ASSERT_ILLEGAL_EXPLANATION_ACCESS,
             message = "'PowerAssert.explanation' can only be accessed from within a function annotated with '@PowerAssert'.",

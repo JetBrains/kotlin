@@ -19,10 +19,10 @@ data class Subprogram(
     private val sourceLocation = startGeneratedLocation.sourceLocation as SourceLocation.DefinedLocation
 
     val isPublic = true
-    val line by lazy { sourceLocation.line + 1 }
-    val column by lazy { sourceLocation.column }
-    val lowProgramCounter by lazy { startGeneratedLocation.generatedLocationRelativeToCodeSection.column }
-    val highProgramCounter by lazy { endGeneratedLocation.generatedLocationRelativeToCodeSection.column }
+    val line: Int by lazy { sourceLocation.line + 1 }
+    val column: Int by lazy { sourceLocation.column }
+    val lowProgramCounter: Int by lazy { startGeneratedLocation.generatedLocationRelativeToCodeSection.column }
+    val highProgramCounter: Int by lazy { endGeneratedLocation.generatedLocationRelativeToCodeSection.column }
 
 
     fun write(

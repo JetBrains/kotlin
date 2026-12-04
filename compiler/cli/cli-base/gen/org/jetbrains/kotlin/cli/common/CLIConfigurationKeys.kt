@@ -23,55 +23,55 @@ import org.jetbrains.kotlin.utils.KotlinPaths
 object CLIConfigurationKeys {
     // Roots, including dependencies and own sources.
     @JvmField
-    val CONTENT_ROOTS = CompilerConfigurationKey.create<List<ContentRoot>>("CONTENT_ROOTS")
+    val CONTENT_ROOTS: CompilerConfigurationKey<List<ContentRoot>> = CompilerConfigurationKey.create<List<ContentRoot>>("CONTENT_ROOTS")
 
     @JvmField
-    val DIAGNOSTICS_COLLECTOR = CompilerConfigurationKey.create<BaseDiagnosticsCollector>("DIAGNOSTICS_COLLECTOR")
+    val DIAGNOSTICS_COLLECTOR: CompilerConfigurationKey<BaseDiagnosticsCollector> = CompilerConfigurationKey.create<BaseDiagnosticsCollector>("DIAGNOSTICS_COLLECTOR")
 
     @JvmField
-    val RENDER_DIAGNOSTIC_INTERNAL_NAME = CompilerConfigurationKey.create<Boolean>("RENDER_DIAGNOSTIC_INTERNAL_NAME")
+    val RENDER_DIAGNOSTIC_INTERNAL_NAME: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("RENDER_DIAGNOSTIC_INTERNAL_NAME")
 
     @JvmField
-    val TREAT_WARNINGS_AS_ERRORS = CompilerConfigurationKey.create<Boolean>("TREAT_WARNINGS_AS_ERRORS")
+    val TREAT_WARNINGS_AS_ERRORS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("TREAT_WARNINGS_AS_ERRORS")
 
     @JvmField
-    val ALLOW_KOTLIN_PACKAGE = CompilerConfigurationKey.create<Boolean>("ALLOW_KOTLIN_PACKAGE")
+    val ALLOW_KOTLIN_PACKAGE: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("ALLOW_KOTLIN_PACKAGE")
 
     // See K2MetadataCompilerArguments.
     @JvmField
-    val METADATA_DESTINATION_DIRECTORY = CompilerConfigurationKey.create<File>("METADATA_DESTINATION_DIRECTORY")
+    val METADATA_DESTINATION_DIRECTORY: CompilerConfigurationKey<File> = CompilerConfigurationKey.create<File>("METADATA_DESTINATION_DIRECTORY")
 
     // Path to the Kotlin compiler jar in the Kotlin plugin. Used in FIR IDE uast tests.
     @JvmField
-    val PATH_TO_KOTLIN_COMPILER_JAR = CompilerConfigurationKey.create<File>("PATH_TO_KOTLIN_COMPILER_JAR")
+    val PATH_TO_KOTLIN_COMPILER_JAR: CompilerConfigurationKey<File> = CompilerConfigurationKey.create<File>("PATH_TO_KOTLIN_COMPILER_JAR")
 
     @JvmField
-    val PRINT_VERSION = CompilerConfigurationKey.create<Boolean>("PRINT_VERSION")
+    val PRINT_VERSION: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("PRINT_VERSION")
 
     @JvmField
-    val SCRIPT_MODE = CompilerConfigurationKey.create<Boolean>("SCRIPT_MODE")
+    val SCRIPT_MODE: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("SCRIPT_MODE")
 
     @JvmField
-    val KOTLIN_PATHS = CompilerConfigurationKey.create<KotlinPaths>("KOTLIN_PATHS")
+    val KOTLIN_PATHS: CompilerConfigurationKey<KotlinPaths> = CompilerConfigurationKey.create<KotlinPaths>("KOTLIN_PATHS")
 
     @JvmField
-    val ALLOW_NO_SOURCE_FILES = CompilerConfigurationKey.create<Boolean>("ALLOW_NO_SOURCE_FILES")
+    val ALLOW_NO_SOURCE_FILES: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("ALLOW_NO_SOURCE_FILES")
 
     @JvmField
-    val MODULE_CHUNK = CompilerConfigurationKey.create<ModuleChunk>("MODULE_CHUNK")
+    val MODULE_CHUNK: CompilerConfigurationKey<ModuleChunk> = CompilerConfigurationKey.create<ModuleChunk>("MODULE_CHUNK")
 
     @JvmField
-    val BUILD_FILE = CompilerConfigurationKey.create<File>("BUILD_FILE")
+    val BUILD_FILE: CompilerConfigurationKey<File> = CompilerConfigurationKey.create<File>("BUILD_FILE")
 
     @JvmField
-    val FREE_ARGS_FOR_SCRIPT = CompilerConfigurationKey.create<List<String>>("FREE_ARGS_FOR_SCRIPT")
+    val FREE_ARGS_FOR_SCRIPT: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create<List<String>>("FREE_ARGS_FOR_SCRIPT")
 
     @JvmField
-    val DEFAULT_EXTENSION_FOR_SCRIPTS = CompilerConfigurationKey.create<String>("DEFAULT_EXTENSION_FOR_SCRIPTS")
+    val DEFAULT_EXTENSION_FOR_SCRIPTS: CompilerConfigurationKey<String> = CompilerConfigurationKey.create<String>("DEFAULT_EXTENSION_FOR_SCRIPTS")
 
     // Indicates that the compiler invocation happens in tests
     @JvmField
-    val TEST_ENVIRONMENT = CompilerConfigurationKey.create<Boolean>("TEST_ENVIRONMENT")
+    val TEST_ENVIRONMENT: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("TEST_ENVIRONMENT")
 
 }
 

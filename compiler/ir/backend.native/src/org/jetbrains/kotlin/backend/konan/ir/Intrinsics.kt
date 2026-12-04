@@ -20,7 +20,7 @@ fun tryGetIntrinsicType(callSite: IrFunctionAccessExpression): IntrinsicType? =
 fun tryGetIntrinsicType(function: IrFunction): IntrinsicType? =
     if (function.isTypedIntrinsic) getIntrinsicType(function) else null
 
-fun getIntrinsicType(callSite: IrFunctionAccessExpression) = getIntrinsicType(callSite.symbol.owner)
+fun getIntrinsicType(callSite: IrFunctionAccessExpression): IntrinsicType = getIntrinsicType(callSite.symbol.owner)
 
 private fun getIntrinsicType(function: IrFunction): IntrinsicType {
     val annotation = function.annotations.findAnnotation(RuntimeNames.typedIntrinsicAnnotation)!!

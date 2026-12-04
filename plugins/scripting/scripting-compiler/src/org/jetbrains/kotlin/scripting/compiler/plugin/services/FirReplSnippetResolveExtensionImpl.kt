@@ -27,7 +27,7 @@ import kotlin.script.experimental.util.PropertiesCollection
  * Although default implementation [FirReplSnippetResolveExtensionImpl] is sufficient, due to the extension lifecycle, it cannot
  * be provided by default and should be configured in the REPL implementation.
  */
-val ReplScriptingHostConfigurationKeys.firReplHistoryProvider by PropertiesCollection.key<FirReplHistoryProvider>(isTransient = true)
+val ReplScriptingHostConfigurationKeys.firReplHistoryProvider: PropertiesCollection.Key<FirReplHistoryProvider> by PropertiesCollection.key<FirReplHistoryProvider>(isTransient = true)
 
 class FirReplHistoryProviderImpl : FirReplHistoryProvider() {
     private val history = LinkedHashSet<FirReplSnippetSymbol>()

@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.ir.util.getAllSubstitutedSupertypes
 internal class WasmAddFunctionSupertypeToSuspendFunctionLowering(override val context: WasmBackendContext) :
     AddFunctionSupertypeToSuspendFunctionLowering(context) {
 
-    override fun getLoweredForSuspendFun(irFunction: IrSimpleFunction) =
+    override fun getLoweredForSuspendFun(irFunction: IrSimpleFunction): IrSimpleFunction =
         irFunction.factory.stageController.restrictTo(irFunction) {
             super.getLoweredForSuspendFun(irFunction)
         }

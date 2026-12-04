@@ -32,7 +32,7 @@ sealed class ExplicitDefaultSubstitutor {
 
 @Deprecated(message = "Minimal supported jvmTarget version is 1.8")
 object JvmTargetDefaultSubstitutor : ExplicitDefaultSubstitutor() {
-    override val substitutedProperty
+    override val substitutedProperty: kotlin.reflect.KMutableProperty1<K2JVMCompilerArguments, String?>
         get() = K2JVMCompilerArguments::jvmTarget
     private val oldDefault: String
         get() = JvmTarget.JVM_1_6.description

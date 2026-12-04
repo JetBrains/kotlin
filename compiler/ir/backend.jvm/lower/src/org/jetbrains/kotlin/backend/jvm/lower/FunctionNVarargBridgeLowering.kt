@@ -41,7 +41,7 @@ import org.jetbrains.kotlin.name.Name
 @PhasePrerequisites(JvmInlineClassLowering::class) // BigArity functions with inline classes should already be exposed
 internal class FunctionNVarargBridgeLowering(val context: JvmBackendContext) :
     FileLoweringPass, IrElementTransformerVoidWithContext() {
-    override fun lower(irFile: IrFile) = irFile.transformChildrenVoid(this)
+    override fun lower(irFile: IrFile): Unit = irFile.transformChildrenVoid(this)
 
     private fun IrFunctionSymbol.isOneOfFunctionalTypesInvoke() : Boolean {
         if (owner.name.asString() != "invoke") return false

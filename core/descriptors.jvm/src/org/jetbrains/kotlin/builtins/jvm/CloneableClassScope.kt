@@ -30,6 +30,6 @@ class CloneableClassScope(
     )
 
     companion object {
-        val CLONE_NAME = Name.identifier("clone")
+        val CLONE_NAME: Name = Name.identifier("clone")
     }
 }

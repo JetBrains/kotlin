@@ -27,7 +27,7 @@ internal class VisitorPrinter(
     override val visitorDataType: TypeRef
         get() = dataTypeVariable
 
-    override fun visitMethodReturnType(element: Element) = resultTypeVariable
+    override fun visitMethodReturnType(element: Element): org.jetbrains.kotlin.generators.tree.TypeVariable = resultTypeVariable
 
     override val allowTypeParametersInVisitorMethods: Boolean
         get() = true

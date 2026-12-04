@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.types.checker.SimpleClassicTypeSystemContext.isNullableType
 
 val JVM_INLINE_ANNOTATION_FQ_NAME = FqName("kotlin.jvm.JvmInline")
-val JVM_INLINE_ANNOTATION_CLASS_ID = ClassId.topLevel(JVM_INLINE_ANNOTATION_FQ_NAME)
+val JVM_INLINE_ANNOTATION_CLASS_ID: ClassId = ClassId.topLevel(JVM_INLINE_ANNOTATION_FQ_NAME)
 
 val JVM_NAME_ANNOTATION_FQ_NAME = FqName("kotlin.jvm.JvmName")
 

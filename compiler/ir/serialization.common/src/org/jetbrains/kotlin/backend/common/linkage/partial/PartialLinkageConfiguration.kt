@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.diagnostics.KtSourcelessDiagnosticFactory
 
-val PARTIAL_LINKAGE_CONFIGURATION = CompilerConfigurationKey.create<PartialLinkageConfig>("PARTIAL_LINKAGE_CONFIGURATION")
+val PARTIAL_LINKAGE_CONFIGURATION: org.jetbrains.kotlin.config.CompilerConfigurationKey<org.jetbrains.kotlin.config.PartialLinkageConfig> = CompilerConfigurationKey.create<PartialLinkageConfig>("PARTIAL_LINKAGE_CONFIGURATION")
 
 val CompilerConfiguration.partialLinkageConfig: PartialLinkageConfig
     get() = this[PARTIAL_LINKAGE_CONFIGURATION] ?: PartialLinkageConfig.DEFAULT

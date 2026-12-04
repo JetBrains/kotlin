@@ -72,7 +72,7 @@ enum class KonanPrimitiveType(val classId: ClassId, val binaryType: BinaryType.P
     val fqName: FqNameUnsafe get() = this.classId.asSingleFqName().toUnsafe()
 
     companion object {
-        val byFqNameParts = KonanPrimitiveType.values().groupingBy {
+        val byFqNameParts: Map<FqName, MutableMap<Name, KonanPrimitiveType>> = KonanPrimitiveType.values().groupingBy {
             assert(!it.classId.isNestedClass)
             it.classId.packageFqName
         }.fold({ _, _ -> mutableMapOf<Name, KonanPrimitiveType>() },
@@ -245,10 +245,10 @@ object KotlinTypeInlineClassesSupport : InlineClassesSupport<ClassDescriptor, Ko
     override fun getInlinedClassUnderlyingType(clazz: ClassDescriptor): KotlinType =
         clazz.unsubstitutedPrimaryConstructor!!.valueParameters.single().type
 
-    override fun getPackageFqName(clazz: ClassDescriptor) =
+    override fun getPackageFqName(clazz: ClassDescriptor): FqName =
         clazz.findPackage().fqName
 
-    override fun getName(clazz: ClassDescriptor) =
+    override fun getName(clazz: ClassDescriptor): Name =
         clazz.name
 
     override fun isTopLevelClass(clazz: ClassDescriptor): Boolean = clazz.containingDeclaration is PackageFragmentDescriptor

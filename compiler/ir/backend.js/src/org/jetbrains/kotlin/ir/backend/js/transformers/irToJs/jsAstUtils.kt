@@ -267,7 +267,7 @@ fun translateFunction(
     return function
 }
 
-fun EffectsKind.toJs() = when (this) {
+fun EffectsKind.toJs(): SideEffectKind = when (this) {
     EffectsKind.PURE -> SideEffectKind.PURE
     EffectsKind.READ -> SideEffectKind.DEPENDS_ON_STATE
     EffectsKind.WRITE -> SideEffectKind.AFFECTS_STATE

@@ -39,11 +39,11 @@ class JvmSharedVariablesManager(
     }
 
     class RefProvider(val refClass: IrClass, elementType: IrType) {
-        val refConstructor = refClass.addConstructor {
+        val refConstructor: org.jetbrains.kotlin.ir.declarations.IrConstructor = refClass.addConstructor {
             origin = IrDeclarationOrigin.IR_BUILTINS_STUB
         }
 
-        val elementField = refClass.addField {
+        val elementField: org.jetbrains.kotlin.ir.declarations.IrField = refClass.addField {
             origin = IrDeclarationOrigin.IR_BUILTINS_STUB
             name = Name.identifier("element")
             type = elementType

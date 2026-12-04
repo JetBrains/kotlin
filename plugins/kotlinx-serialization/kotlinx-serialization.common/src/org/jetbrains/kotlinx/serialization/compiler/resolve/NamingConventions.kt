@@ -51,27 +51,27 @@ object SerializationAnnotations {
     val protoPackedAnnotationFqName = FqName("kotlinx.serialization.protobuf.ProtoPacked")
     val protoTypeAnnotationFqName = FqName("kotlinx.serialization.protobuf.ProtoType")
 
-    val serializableAnnotationClassId = ClassId.topLevel(serializableAnnotationFqName)
-    val serializerAnnotationClassId = ClassId.topLevel(serializerAnnotationFqName)
-    val serialNameAnnotationClassId = ClassId.topLevel(serialNameAnnotationFqName)
-    val requiredAnnotationClassId = ClassId.topLevel(requiredAnnotationFqName)
-    val serialTransientClassId = ClassId.topLevel(serialTransientFqName)
-    val serialInfoClassId = ClassId.topLevel(serialInfoFqName)
-    val inheritableSerialInfoClassId = ClassId.topLevel(inheritableSerialInfoFqName)
-    val metaSerializableAnnotationClassId = ClassId.topLevel(metaSerializableAnnotationFqName)
-    val keepGeneratedSerializerAnnotationClassId = ClassId.topLevel(keepGeneratedSerializerAnnotationFqName)
+    val serializableAnnotationClassId: ClassId = ClassId.topLevel(serializableAnnotationFqName)
+    val serializerAnnotationClassId: ClassId = ClassId.topLevel(serializerAnnotationFqName)
+    val serialNameAnnotationClassId: ClassId = ClassId.topLevel(serialNameAnnotationFqName)
+    val requiredAnnotationClassId: ClassId = ClassId.topLevel(requiredAnnotationFqName)
+    val serialTransientClassId: ClassId = ClassId.topLevel(serialTransientFqName)
+    val serialInfoClassId: ClassId = ClassId.topLevel(serialInfoFqName)
+    val inheritableSerialInfoClassId: ClassId = ClassId.topLevel(inheritableSerialInfoFqName)
+    val metaSerializableAnnotationClassId: ClassId = ClassId.topLevel(metaSerializableAnnotationFqName)
+    val keepGeneratedSerializerAnnotationClassId: ClassId = ClassId.topLevel(keepGeneratedSerializerAnnotationFqName)
 
-    val contextualClassId = ClassId.topLevel(contextualFqName)
-    val contextualOnFileClassId = ClassId.topLevel(contextualOnFileFqName)
-    val contextualOnPropertyClassId = ClassId.topLevel(contextualOnPropertyFqName)
-    val polymorphicClassId = ClassId.topLevel(polymorphicFqName)
-    val additionalSerializersClassId = ClassId.topLevel(additionalSerializersFqName)
-    val namedCompanionClassId = ClassId.topLevel(namedCompanionFqName)
+    val contextualClassId: ClassId = ClassId.topLevel(contextualFqName)
+    val contextualOnFileClassId: ClassId = ClassId.topLevel(contextualOnFileFqName)
+    val contextualOnPropertyClassId: ClassId = ClassId.topLevel(contextualOnPropertyFqName)
+    val polymorphicClassId: ClassId = ClassId.topLevel(polymorphicFqName)
+    val additionalSerializersClassId: ClassId = ClassId.topLevel(additionalSerializersFqName)
+    val namedCompanionClassId: ClassId = ClassId.topLevel(namedCompanionFqName)
 
-    val protoNumberAnnotationClassId = ClassId.topLevel(protoNumberAnnotationFqName)
-    val protoOneOfAnnotationClassId = ClassId.topLevel(protoOneOfAnnotationFqName)
-    val protoPackedAnnotationClassId = ClassId.topLevel(protoPackedAnnotationFqName)
-    val protoTypeAnnotationClassId = ClassId.topLevel(protoTypeAnnotationFqName)
+    val protoNumberAnnotationClassId: ClassId = ClassId.topLevel(protoNumberAnnotationFqName)
+    val protoOneOfAnnotationClassId: ClassId = ClassId.topLevel(protoOneOfAnnotationFqName)
+    val protoPackedAnnotationClassId: ClassId = ClassId.topLevel(protoPackedAnnotationFqName)
+    val protoTypeAnnotationClassId: ClassId = ClassId.topLevel(protoTypeAnnotationFqName)
 }
 
 object SerialEntityNames {
@@ -82,18 +82,18 @@ object SerialEntityNames {
     const val SERIALIZER_CLASS = "\$serializer"
 
     // classes
-    val KSERIALIZER_NAME = Name.identifier(KSERIALIZER_CLASS)
-    val SERIAL_CTOR_MARKER_NAME = Name.identifier("SerializationConstructorMarker")
-    val KSERIALIZER_NAME_FQ = SerializationPackages.packageFqName.child(KSERIALIZER_NAME)
-    val KSERIALIZER_CLASS_ID = ClassId.topLevel(KSERIALIZER_NAME_FQ)
+    val KSERIALIZER_NAME: Name = Name.identifier(KSERIALIZER_CLASS)
+    val SERIAL_CTOR_MARKER_NAME: Name = Name.identifier("SerializationConstructorMarker")
+    val KSERIALIZER_NAME_FQ: FqName = SerializationPackages.packageFqName.child(KSERIALIZER_NAME)
+    val KSERIALIZER_CLASS_ID: ClassId = ClassId.topLevel(KSERIALIZER_NAME_FQ)
 
-    val SERIALIZER_CLASS_NAME = Name.identifier(SERIALIZER_CLASS)
-    val IMPL_NAME = Name.identifier("Impl")
+    val SERIALIZER_CLASS_NAME: Name = Name.identifier(SERIALIZER_CLASS)
+    val IMPL_NAME: Name = Name.identifier("Impl")
 
-    val GENERATED_SERIALIZER_CLASS = Name.identifier("GeneratedSerializer")
-    val GENERATED_SERIALIZER_FQ = SerializationPackages.internalPackageFqName.child(GENERATED_SERIALIZER_CLASS)
+    val GENERATED_SERIALIZER_CLASS: Name = Name.identifier("GeneratedSerializer")
+    val GENERATED_SERIALIZER_FQ: FqName = SerializationPackages.internalPackageFqName.child(GENERATED_SERIALIZER_CLASS)
 
-    val SERIALIZER_FACTORY_INTERFACE_NAME = Name.identifier("SerializerFactory")
+    val SERIALIZER_FACTORY_INTERFACE_NAME: Name = Name.identifier("SerializerFactory")
 
     const val ENCODER_CLASS = "Encoder"
     const val STRUCTURE_ENCODER_CLASS = "CompositeEncoder"
@@ -113,25 +113,25 @@ object SerialEntityNames {
     const val UNKNOWN_FIELD_EXC = "UnknownFieldException"
 
     // functions
-    val SERIAL_DESC_FIELD_NAME = Name.identifier(SERIAL_DESC_FIELD)
-    val SAVE_NAME = Name.identifier(SAVE)
-    val LOAD_NAME = Name.identifier(LOAD)
-    val CHILD_SERIALIZERS_GETTER = Name.identifier("childSerializers")
-    val TYPE_PARAMS_SERIALIZERS_GETTER = Name.identifier("typeParametersSerializers")
-    val WRITE_SELF_NAME = Name.identifier("write\$Self")
-    val SERIALIZER_PROVIDER_NAME = Name.identifier("serializer")
-    val GENERATED_SERIALIZER_PROVIDER_NAME = Name.identifier("generatedSerializer")
-    val SINGLE_MASK_FIELD_MISSING_FUNC_NAME = Name.identifier("throwMissingFieldException")
-    val ARRAY_MASK_FIELD_MISSING_FUNC_NAME = Name.identifier("throwArrayMissingFieldException")
-    val ENUM_SERIALIZER_FACTORY_FUNC_NAME = Name.identifier("createSimpleEnumSerializer")
-    val ANNOTATED_ENUM_SERIALIZER_FACTORY_FUNC_NAME = Name.identifier("createAnnotatedEnumSerializer")
-    val CACHED_SERIALIZER_PROPERTY_NAME = Name.identifier("\$cachedSerializer")
-    val CACHED_KEEP_SERIALIZER_PROPERTY_NAME = Name.identifier("\$cachedKeepSerializer")
-    val CACHED_CHILD_SERIALIZERS_PROPERTY_NAME = Name.identifier("\$childSerializers")
-    val CACHED_DESCRIPTOR_FIELD_NAME = Name.identifier("\$cachedDescriptor")
+    val SERIAL_DESC_FIELD_NAME: Name = Name.identifier(SERIAL_DESC_FIELD)
+    val SAVE_NAME: Name = Name.identifier(SAVE)
+    val LOAD_NAME: Name = Name.identifier(LOAD)
+    val CHILD_SERIALIZERS_GETTER: Name = Name.identifier("childSerializers")
+    val TYPE_PARAMS_SERIALIZERS_GETTER: Name = Name.identifier("typeParametersSerializers")
+    val WRITE_SELF_NAME: Name = Name.identifier("write\$Self")
+    val SERIALIZER_PROVIDER_NAME: Name = Name.identifier("serializer")
+    val GENERATED_SERIALIZER_PROVIDER_NAME: Name = Name.identifier("generatedSerializer")
+    val SINGLE_MASK_FIELD_MISSING_FUNC_NAME: Name = Name.identifier("throwMissingFieldException")
+    val ARRAY_MASK_FIELD_MISSING_FUNC_NAME: Name = Name.identifier("throwArrayMissingFieldException")
+    val ENUM_SERIALIZER_FACTORY_FUNC_NAME: Name = Name.identifier("createSimpleEnumSerializer")
+    val ANNOTATED_ENUM_SERIALIZER_FACTORY_FUNC_NAME: Name = Name.identifier("createAnnotatedEnumSerializer")
+    val CACHED_SERIALIZER_PROPERTY_NAME: Name = Name.identifier("\$cachedSerializer")
+    val CACHED_KEEP_SERIALIZER_PROPERTY_NAME: Name = Name.identifier("\$cachedKeepSerializer")
+    val CACHED_CHILD_SERIALIZERS_PROPERTY_NAME: Name = Name.identifier("\$childSerializers")
+    val CACHED_DESCRIPTOR_FIELD_NAME: Name = Name.identifier("\$cachedDescriptor")
 
     // parameters
-    val dummyParamName = Name.identifier("serializationConstructorMarker")
+    val dummyParamName: Name = Name.identifier("serializationConstructorMarker")
     const val typeArgPrefix = "typeSerial"
 
     val wrapIntoNullableCallableId = CallableId(SerializationPackages.builtinsPackageFqName, Name.identifier("nullable"))
@@ -147,10 +147,10 @@ object SpecialBuiltins {
     const val nullableSerializer = "NullableSerializer"
 
     object Names {
-        val referenceArraySerializer = Name.identifier(SpecialBuiltins.referenceArraySerializer)
-        val objectSerializer = Name.identifier(SpecialBuiltins.objectSerializer)
-        val polymorphicSerializer = Name.identifier(SpecialBuiltins.polymorphicSerializer)
-        val contextSerializer = Name.identifier(SpecialBuiltins.contextSerializer)
+        val referenceArraySerializer: Name = Name.identifier(SpecialBuiltins.referenceArraySerializer)
+        val objectSerializer: Name = Name.identifier(SpecialBuiltins.objectSerializer)
+        val polymorphicSerializer: Name = Name.identifier(SpecialBuiltins.polymorphicSerializer)
+        val contextSerializer: Name = Name.identifier(SpecialBuiltins.contextSerializer)
     }
 }
 
@@ -189,11 +189,11 @@ object CallingConventions {
 object SerializationDependencies {
     val LAZY_FQ = FqName("kotlin.Lazy")
     val LAZY_MODE_FQ = FqName("kotlin.LazyThreadSafetyMode")
-    val LAZY_PUBLICATION_MODE_NAME = Name.identifier("PUBLICATION")
+    val LAZY_PUBLICATION_MODE_NAME: Name = Name.identifier("PUBLICATION")
 }
 
 object SerializationJsDependenciesClassIds {
-    val jsExportIgnore = ClassId.fromString("kotlin/js/JsExport.Ignore")
+    val jsExportIgnore: ClassId = ClassId.fromString("kotlin/js/JsExport.Ignore")
 }
 
 object SerializersClassIds {

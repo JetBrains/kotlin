@@ -17,7 +17,7 @@ open class JvmScriptCompiler(
     compilerProxy: ScriptCompilerProxy? = null
 ) : ScriptCompiler {
 
-    val hostConfiguration = baseHostConfiguration.withDefaultsFrom(defaultJvmScriptingHostConfiguration)
+    val hostConfiguration: ScriptingHostConfiguration = baseHostConfiguration.withDefaultsFrom(defaultJvmScriptingHostConfiguration)
 
     val compilerProxy: ScriptCompilerProxy = compilerProxy ?: ScriptJvmK2CompilerIsolated(hostConfiguration)
 

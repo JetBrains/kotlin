@@ -32,7 +32,7 @@ object SerializationErrors : KtDiagnosticsContainer() {
 }
 
 internal object KtDefaultSerializationErrorMessages : BaseDiagnosticRendererFactory() {
-    override val MAP by KtDiagnosticFactoryToRendererMap("KT") { map ->
+    override val MAP: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("KT") { map ->
         map.put(
             SerializationErrors.CONFLICTING_KLIB_SIGNATURES_ERROR,
             "Platform declaration clash: {0}",
@@ -45,7 +45,7 @@ internal object KtDefaultSerializationErrorMessages : BaseDiagnosticRendererFact
 }
 
 internal object SerializationDiagnosticRenderers {
-    val CONFLICTING_KLIB_SIGNATURES_DATA =
+    val CONFLICTING_KLIB_SIGNATURES_DATA: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<ConflictingKlibSignaturesData> =
         CommonRenderers.renderConflictingSignatureData<DeclarationDescriptor, ConflictingKlibSignaturesData>(
             signatureKind = "IR",
             sortUsing = MemberComparator.INSTANCE,

@@ -28,7 +28,7 @@ import org.jetbrains.kotlin.ir.util.parentClassOrNull
 import org.jetbrains.kotlin.name.JsStandardClassIds
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
-val EXPORTED_DEFAULT_IMPLEMENTATIONS by IrDeclarationOriginImpl.Regular
+val EXPORTED_DEFAULT_IMPLEMENTATIONS: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
 
 val IrDeclaration.isExportedDefaultImplementation: Boolean
     get() = origin == EXPORTED_DEFAULT_IMPLEMENTATIONS

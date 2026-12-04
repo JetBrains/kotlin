@@ -170,6 +170,6 @@ class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>) {
     }
 
     companion object {
-        internal val PACKAGE_INFO_CLASS_NAME = Name.identifier(PsiPackage.PACKAGE_INFO_CLASS)
+        internal val PACKAGE_INFO_CLASS_NAME: Name = Name.identifier(PsiPackage.PACKAGE_INFO_CLASS)
     }
 }

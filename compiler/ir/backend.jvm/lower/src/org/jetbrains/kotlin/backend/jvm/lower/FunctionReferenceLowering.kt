@@ -612,5 +612,5 @@ data class IndyCallData(
     val plainLambda: Boolean
 )
 
-var IrRichFunctionReference.indyCallData by irAttribute<_, IndyCallData>(copyByDefault = true)
+var IrRichFunctionReference.indyCallData: IndyCallData? by irAttribute<_, IndyCallData>(copyByDefault = true)
     private set

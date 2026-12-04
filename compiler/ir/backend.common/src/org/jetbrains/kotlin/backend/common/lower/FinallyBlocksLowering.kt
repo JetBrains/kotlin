@@ -27,8 +27,8 @@ import org.jetbrains.kotlin.ir.util.deepCopyWithSymbols
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.name.Name
 
-val FINALLY_EXPRESSION by IrStatementOriginImpl
-val SYNTHETIC_CATCH_FOR_FINALLY_EXPRESSION by IrStatementOriginImpl
+val FINALLY_EXPRESSION: org.jetbrains.kotlin.ir.expressions.IrStatementOriginImpl by IrStatementOriginImpl
+val SYNTHETIC_CATCH_FOR_FINALLY_EXPRESSION: org.jetbrains.kotlin.ir.expressions.IrStatementOriginImpl by IrStatementOriginImpl
 
 open class FinallyBlocksLowering(val context: CommonBackendContext, private val throwableType: IrType): FileLoweringPass, IrElementTransformerVoidWithContext() {
 

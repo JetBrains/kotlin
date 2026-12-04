@@ -35,7 +35,7 @@ class IrArrayBuilder(val builder: JvmIrBuilder, val arrayType: IrType) {
         get() = arrayType !== unwrappedArrayType
 
     // The unwrapped element type
-    val elementType = unwrappedArrayType.getArrayElementType(builder.context.irBuiltIns)
+    val elementType: org.jetbrains.kotlin.ir.types.IrType = unwrappedArrayType.getArrayElementType(builder.context.irBuiltIns)
 
     private val elements: MutableList<IrArrayElement> = mutableListOf()
 

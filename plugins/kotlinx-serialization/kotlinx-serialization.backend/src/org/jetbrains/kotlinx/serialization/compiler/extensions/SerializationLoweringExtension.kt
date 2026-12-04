@@ -66,12 +66,12 @@ class SerializationPluginContext(baseContext: IrPluginContext) :
     internal val copiedStaticWriteSelf: MutableMap<IrSimpleFunction, IrSimpleFunction> = ConcurrentHashMap()
 
     // Kotlin built-in declarations
-    internal val arrayValueGetter = irBuiltIns.arrayClass.owner.declarations.filterIsInstance<IrSimpleFunction>()
+    internal val arrayValueGetter: IrSimpleFunction = irBuiltIns.arrayClass.owner.declarations.filterIsInstance<IrSimpleFunction>()
         .single { it.name.asString() == "get" }
 
     private val finderForBuiltins = baseContext.finderForBuiltins()
 
-    internal val intArrayOfFunctionSymbol =
+    internal val intArrayOfFunctionSymbol: IrSimpleFunctionSymbol =
         finderForBuiltins.findFunctions(CallableId(StandardNames.BUILT_INS_PACKAGE_FQ_NAME, Name.identifier("intArrayOf"))).first()
 
     /**
@@ -97,22 +97,22 @@ class SerializationPluginContext(baseContext: IrPluginContext) :
     }
 
     // Kotlin stdlib declarations
-    internal val jvmFieldClassSymbol = finderForBuiltins.findClass(JvmStandardClassIds.Annotations.JvmField)!!
+    internal val jvmFieldClassSymbol: IrClassSymbol = finderForBuiltins.findClass(JvmStandardClassIds.Annotations.JvmField)!!
 
-    internal val lazyModeClass = finderForBuiltins.findClass(ClassId.topLevel(SerializationDependencies.LAZY_MODE_FQ))!!.owner
+    internal val lazyModeClass: IrClass = finderForBuiltins.findClass(ClassId.topLevel(SerializationDependencies.LAZY_MODE_FQ))!!.owner
     internal val lazyModePublicationEnumEntry =
         lazyModeClass.enumEntries().single { it.name == SerializationDependencies.LAZY_PUBLICATION_MODE_NAME }
 
     // There can be several transitive dependencies on kotlin-stdlib in IDE sources,
     // as well as several definitions of stdlib functions, including `kotlin.lazy`;
     // in that case `referenceFunctions` might return more than one valid definition of the same function.
-    internal val lazyFunctionSymbol =
+    internal val lazyFunctionSymbol: IrSimpleFunctionSymbol =
         finderForBuiltins.findFunctions(CallableId(StandardNames.BUILT_INS_PACKAGE_FQ_NAME, Name.identifier("lazy"))).first {
             it.owner.hasShape(regularParameters = 2, parameterTypes = listOf(lazyModeClass.defaultType, null))
         }
 
-    internal val lazyClass = finderForBuiltins.findClass(ClassId.topLevel(SerializationDependencies.LAZY_FQ))!!.owner
-    internal val lazyValueGetter = lazyClass.getPropertyGetter("value")!!
+    internal val lazyClass: IrClass = finderForBuiltins.findClass(ClassId.topLevel(SerializationDependencies.LAZY_FQ))!!.owner
+    internal val lazyValueGetter: IrSimpleFunctionSymbol = lazyClass.getPropertyGetter("value")!!
 
     internal val jsExportIgnoreClass: IrClass? by lazy {
         val pkg = SerializationJsDependenciesClassIds.jsExportIgnore.packageFqName
@@ -125,14 +125,14 @@ class SerializationPluginContext(baseContext: IrPluginContext) :
     }
 
     // serialization runtime declarations
-    internal val enumSerializerFactoryFunc = finderForBuiltins.findFunctions(
+    internal val enumSerializerFactoryFunc: IrSimpleFunctionSymbol? = finderForBuiltins.findFunctions(
         CallableId(
             SerializationPackages.internalPackageFqName,
             SerialEntityNames.ENUM_SERIALIZER_FACTORY_FUNC_NAME
         )
     ).singleOrNull()
 
-    internal val annotatedEnumSerializerFactoryFunc = finderForBuiltins.findFunctions(
+    internal val annotatedEnumSerializerFactoryFunc: IrSimpleFunctionSymbol? = finderForBuiltins.findFunctions(
         CallableId(
             SerializationPackages.internalPackageFqName,
             SerialEntityNames.ANNOTATED_ENUM_SERIALIZER_FACTORY_FUNC_NAME
@@ -142,7 +142,7 @@ class SerializationPluginContext(baseContext: IrPluginContext) :
     /**
      * @return `null` if there is no serialization runtime in the classpath
      */
-    internal val kSerializerClass = finderForBuiltins.findClass(SerialEntityNames.KSERIALIZER_CLASS_ID)?.owner
+    internal val kSerializerClass: IrClass? = finderForBuiltins.findClass(SerialEntityNames.KSERIALIZER_CLASS_ID)?.owner
 
     internal val unitSerializerClass =
         getClassFromRuntimeOrNull("UnitSerializer", SerializationPackages.internalPackageFqName, SerializationPackages.packageFqName)

@@ -25,7 +25,7 @@ import org.jetbrains.kotlin.util.OperatorNameConventions
 
 @OptIn(InternalSymbolFinderAPI::class)
 abstract class BackendSymbols(irBuiltIns: IrBuiltIns) : PreSerializationSymbols.Impl(irBuiltIns) {
-    val primitiveIteratorsByType = mapOf(
+    val primitiveIteratorsByType: Map<PrimitiveType, IrClassSymbol> = mapOf(
         PrimitiveType.BOOLEAN to irBuiltIns.booleanIterator,
         PrimitiveType.CHAR to irBuiltIns.charIterator,
         PrimitiveType.BYTE to irBuiltIns.byteIterator,
@@ -69,7 +69,7 @@ abstract class BackendSymbols(irBuiltIns: IrBuiltIns) : PreSerializationSymbols.
             ?: error("Expected extension receiver for ${it.render()}")
     }
 
-    val integerClasses = listOf(irBuiltIns.byteClass, irBuiltIns.shortClass, irBuiltIns.intClass, irBuiltIns.longClass)
+    val integerClasses: List<IrClassSymbol> = listOf(irBuiltIns.byteClass, irBuiltIns.shortClass, irBuiltIns.intClass, irBuiltIns.longClass)
 
     val progressionElementTypes: Collection<IrType> by lazy {
         listOfNotNull(
@@ -154,7 +154,7 @@ abstract class BackendKlibSymbols(irBuiltIns: IrBuiltIns) : PreSerializationKlib
         getKey = { it.parameters[0].type.makeNotNull() }
     )
 
-    val staticInitializationFailure by staticInitializationFailureCallableId.functionSymbol()
+    val staticInitializationFailure: IrSimpleFunctionSymbol by staticInitializationFailureCallableId.functionSymbol()
 
     companion object {
         private val String.collectionsCallableId get() = CallableId(StandardNames.COLLECTIONS_PACKAGE_FQ_NAME, Name.identifier(this))

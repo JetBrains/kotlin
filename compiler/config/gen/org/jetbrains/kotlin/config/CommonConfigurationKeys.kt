@@ -27,113 +27,113 @@ import org.jetbrains.kotlin.util.PerformanceManager
 
 object CommonConfigurationKeys {
     @JvmField
-    val LANGUAGE_VERSION_SETTINGS = CompilerConfigurationKey.create<LanguageVersionSettings>("LANGUAGE_VERSION_SETTINGS")
+    val LANGUAGE_VERSION_SETTINGS: CompilerConfigurationKey<LanguageVersionSettings> = CompilerConfigurationKey.create<LanguageVersionSettings>("LANGUAGE_VERSION_SETTINGS")
 
     @JvmField
-    val DISABLE_INLINE = CompilerConfigurationKey.create<Boolean>("DISABLE_INLINE")
+    val DISABLE_INLINE: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("DISABLE_INLINE")
 
     @JvmField
-    val MODULE_NAME = CompilerConfigurationKey.create<String>("MODULE_NAME")
+    val MODULE_NAME: CompilerConfigurationKey<String> = CompilerConfigurationKey.create<String>("MODULE_NAME")
 
     @JvmField
-    val REPORT_OUTPUT_FILES = CompilerConfigurationKey.create<Boolean>("REPORT_OUTPUT_FILES")
+    val REPORT_OUTPUT_FILES: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("REPORT_OUTPUT_FILES")
 
     @JvmField
-    val LOOKUP_TRACKER = CompilerConfigurationKey.create<LookupTracker>("LOOKUP_TRACKER")
+    val LOOKUP_TRACKER: CompilerConfigurationKey<LookupTracker> = CompilerConfigurationKey.create<LookupTracker>("LOOKUP_TRACKER")
 
     @JvmField
-    val EXPECT_ACTUAL_TRACKER = CompilerConfigurationKey.create<ExpectActualTracker>("EXPECT_ACTUAL_TRACKER")
+    val EXPECT_ACTUAL_TRACKER: CompilerConfigurationKey<ExpectActualTracker> = CompilerConfigurationKey.create<ExpectActualTracker>("EXPECT_ACTUAL_TRACKER")
 
     @JvmField
-    val INLINE_CONST_TRACKER = CompilerConfigurationKey.create<InlineConstTracker>("INLINE_CONST_TRACKER")
+    val INLINE_CONST_TRACKER: CompilerConfigurationKey<InlineConstTracker> = CompilerConfigurationKey.create<InlineConstTracker>("INLINE_CONST_TRACKER")
 
     @JvmField
-    val FILE_MAPPING_TRACKER = CompilerConfigurationKey.create<ICFileMappingTracker>("FILE_MAPPING_TRACKER")
+    val FILE_MAPPING_TRACKER: CompilerConfigurationKey<ICFileMappingTracker> = CompilerConfigurationKey.create<ICFileMappingTracker>("FILE_MAPPING_TRACKER")
 
     @JvmField
-    val ENUM_WHEN_TRACKER = CompilerConfigurationKey.create<EnumWhenTracker>("ENUM_WHEN_TRACKER")
+    val ENUM_WHEN_TRACKER: CompilerConfigurationKey<EnumWhenTracker> = CompilerConfigurationKey.create<EnumWhenTracker>("ENUM_WHEN_TRACKER")
 
     @JvmField
-    val IMPORT_TRACKER = CompilerConfigurationKey.create<ImportTracker>("IMPORT_TRACKER")
+    val IMPORT_TRACKER: CompilerConfigurationKey<ImportTracker> = CompilerConfigurationKey.create<ImportTracker>("IMPORT_TRACKER")
 
     @JvmField
-    val METADATA_VERSION = CompilerConfigurationKey.create<BinaryVersion>("METADATA_VERSION")
+    val METADATA_VERSION: CompilerConfigurationKey<BinaryVersion> = CompilerConfigurationKey.create<BinaryVersion>("METADATA_VERSION")
 
     @JvmField
-    val USE_FIR = CompilerConfigurationKey.create<Boolean>("USE_FIR")
+    val USE_FIR: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("USE_FIR")
 
     @JvmField
-    val HMPP_MODULE_STRUCTURE = CompilerConfigurationKey.create<HmppCliModuleStructure>("HMPP_MODULE_STRUCTURE")
+    val HMPP_MODULE_STRUCTURE: CompilerConfigurationKey<HmppCliModuleStructure> = CompilerConfigurationKey.create<HmppCliModuleStructure>("HMPP_MODULE_STRUCTURE")
 
     @JvmField
-    val METADATA_KLIB = CompilerConfigurationKey.create<Boolean>("METADATA_KLIB")
+    val METADATA_KLIB: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("METADATA_KLIB")
 
     @JvmField
-    val USE_FIR_EXTRA_CHECKERS = CompilerConfigurationKey.create<Boolean>("USE_FIR_EXTRA_CHECKERS")
+    val USE_FIR_EXTRA_CHECKERS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("USE_FIR_EXTRA_CHECKERS")
 
     // Enables FIR experimental (not ready for public use) checkers.
     @JvmField
-    val USE_FIR_EXPERIMENTAL_CHECKERS = CompilerConfigurationKey.create<Boolean>("USE_FIR_EXPERIMENTAL_CHECKERS")
+    val USE_FIR_EXPERIMENTAL_CHECKERS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("USE_FIR_EXPERIMENTAL_CHECKERS")
 
     @JvmField
-    val DUMP_INFERENCE_LOGS = CompilerConfigurationKey.create<Boolean>("DUMP_INFERENCE_LOGS")
+    val DUMP_INFERENCE_LOGS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("DUMP_INFERENCE_LOGS")
 
     // Runs the codegen phase in parallel with N threads.
     @JvmField
-    val PARALLEL_BACKEND_THREADS = CompilerConfigurationKey.create<Int>("PARALLEL_BACKEND_THREADS")
+    val PARALLEL_BACKEND_THREADS: CompilerConfigurationKey<Int> = CompilerConfigurationKey.create<Int>("PARALLEL_BACKEND_THREADS")
 
     @JvmField
-    val DUMP_MODEL = CompilerConfigurationKey.create<String>("DUMP_MODEL")
+    val DUMP_MODEL: CompilerConfigurationKey<String> = CompilerConfigurationKey.create<String>("DUMP_MODEL")
 
     @JvmField
-    val INCREMENTAL_COMPILATION = CompilerConfigurationKey.create<Boolean>("INCREMENTAL_COMPILATION")
+    val INCREMENTAL_COMPILATION: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("INCREMENTAL_COMPILATION")
 
     @JvmField
-    val ALLOW_ANY_SCRIPTS_IN_SOURCE_ROOTS = CompilerConfigurationKey.create<Boolean>("ALLOW_ANY_SCRIPTS_IN_SOURCE_ROOTS")
+    val ALLOW_ANY_SCRIPTS_IN_SOURCE_ROOTS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("ALLOW_ANY_SCRIPTS_IN_SOURCE_ROOTS")
 
     @JvmField
     @MessageCollectorAccess
-    val MESSAGE_COLLECTOR_KEY = CompilerConfigurationKey.create<MessageCollector>("MESSAGE_COLLECTOR_KEY")
+    val MESSAGE_COLLECTOR_KEY: CompilerConfigurationKey<MessageCollector> = CompilerConfigurationKey.create<MessageCollector>("MESSAGE_COLLECTOR_KEY")
 
     @JvmField
-    val VERIFY_IR = CompilerConfigurationKey.create<IrVerificationMode>("VERIFY_IR")
+    val VERIFY_IR: CompilerConfigurationKey<IrVerificationMode> = CompilerConfigurationKey.create<IrVerificationMode>("VERIFY_IR")
 
     // Disable specific IR checkers by simple class name or group tag
     @JvmField
-    val DISABLE_IR_CHECKERS = CompilerConfigurationKey.create<List<String>>("DISABLE_IR_CHECKERS")
+    val DISABLE_IR_CHECKERS: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create<List<String>>("DISABLE_IR_CHECKERS")
 
     // Enable optional IR checkers by simple class name or group tag
     @JvmField
-    val ADDITIONAL_IR_CHECKERS = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_IR_CHECKERS")
+    val ADDITIONAL_IR_CHECKERS: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_IR_CHECKERS")
 
     @JvmField
-    val PHASE_CONFIG = CompilerConfigurationKey.create<PhaseConfig>("PHASE_CONFIG")
+    val PHASE_CONFIG: CompilerConfigurationKey<PhaseConfig> = CompilerConfigurationKey.create<PhaseConfig>("PHASE_CONFIG")
 
     // Should be used only in tests, impossible to set via compiler arguments.
     @JvmField
-    val DONT_CREATE_SEPARATE_SESSION_FOR_SCRIPTS = CompilerConfigurationKey.create<Boolean>("DONT_CREATE_SEPARATE_SESSION_FOR_SCRIPTS")
+    val DONT_CREATE_SEPARATE_SESSION_FOR_SCRIPTS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("DONT_CREATE_SEPARATE_SESSION_FOR_SCRIPTS")
 
     @JvmField
-    val DONT_SORT_SOURCE_FILES = CompilerConfigurationKey.create<Boolean>("DONT_SORT_SOURCE_FILES")
+    val DONT_SORT_SOURCE_FILES: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("DONT_SORT_SOURCE_FILES")
 
     // Internal for passing configuration in the scripting pipeline, impossible to set via compiler arguments.
     @JvmField
-    val SCRIPTING_HOST_CONFIGURATION = CompilerConfigurationKey.create<Any>("SCRIPTING_HOST_CONFIGURATION")
+    val SCRIPTING_HOST_CONFIGURATION: CompilerConfigurationKey<Any> = CompilerConfigurationKey.create<Any>("SCRIPTING_HOST_CONFIGURATION")
 
     // A helper that can be used to measure performance (compiler phases, JIT and GC info) or collect stats (e.g. number of lines in a project). It might be inaccurate if use in multithreading mode.
     @JvmField
-    val PERF_MANAGER = CompilerConfigurationKey.create<PerformanceManager>("PERF_MANAGER")
+    val PERF_MANAGER: CompilerConfigurationKey<PerformanceManager> = CompilerConfigurationKey.create<PerformanceManager>("PERF_MANAGER")
 
     // Enables detailed performance stats that might slow down the general compiler performance. See the description of `-Xdetailed-perf` for more details.
     @JvmField
-    val DETAILED_PERF = CompilerConfigurationKey.create<Boolean>("DETAILED_PERF")
+    val DETAILED_PERF: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("DETAILED_PERF")
 
     @JvmField
-    val TARGET_PLATFORM = CompilerConfigurationKey.create<TargetPlatform>("TARGET_PLATFORM")
+    val TARGET_PLATFORM: CompilerConfigurationKey<TargetPlatform> = CompilerConfigurationKey.create<TargetPlatform>("TARGET_PLATFORM")
 
     // Cache for classloaders to be used by compiler plugins (e.g. Kapt)
     @JvmField
-    val CLASSLOADERS_CACHE = CompilerConfigurationKey.create<ClassLoadersCache>("CLASSLOADERS_CACHE")
+    val CLASSLOADERS_CACHE: CompilerConfigurationKey<ClassLoadersCache> = CompilerConfigurationKey.create<ClassLoadersCache>("CLASSLOADERS_CACHE")
 
 }
 

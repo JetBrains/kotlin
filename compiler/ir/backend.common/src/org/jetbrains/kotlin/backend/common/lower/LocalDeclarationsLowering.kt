@@ -49,9 +49,9 @@ interface VisibilityPolicy {
     }
 }
 
-val BOUND_VALUE_PARAMETER by IrDeclarationOriginImpl.Synthetic
+val BOUND_VALUE_PARAMETER: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Synthetic
 
-val BOUND_RECEIVER_PARAMETER by IrDeclarationOriginImpl.Synthetic
+val BOUND_RECEIVER_PARAMETER: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Synthetic
 
 
 /**

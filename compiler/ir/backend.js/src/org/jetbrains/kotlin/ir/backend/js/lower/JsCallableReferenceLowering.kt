@@ -31,7 +31,7 @@ import org.jetbrains.kotlin.ir.util.primaryConstructor
 class JsCallableReferenceLowering(private val jsContext: JsIrBackendContext) : WebCallableReferenceLowering(jsContext) {
     private val compileSuspendAsJsGenerator = context.compileSuspendAsJsGenerator
 
-    override fun getConstructorCallOrigin(reference: IrRichFunctionReference) = JsStatementOrigins.CALLABLE_REFERENCE_CREATE
+    override fun getConstructorCallOrigin(reference: IrRichFunctionReference): org.jetbrains.kotlin.ir.expressions.IrStatementOriginImpl = JsStatementOrigins.CALLABLE_REFERENCE_CREATE
 
     private val IrRichFunctionReference.shouldAddContinuation: Boolean
         get() = isLambda && invokeFunction.isSuspend && !compileSuspendAsJsGenerator

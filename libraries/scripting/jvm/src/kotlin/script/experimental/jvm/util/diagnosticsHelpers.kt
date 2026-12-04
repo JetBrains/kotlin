@@ -8,7 +8,7 @@ package kotlin.script.experimental.jvm.util
 import kotlin.script.experimental.api.ResultWithDiagnostics
 import kotlin.script.experimental.api.ScriptDiagnostic
 
-fun <T> ResultWithDiagnostics<T>.isIncomplete() = this.reports.any { it.code == ScriptDiagnostic.incompleteCode }
+fun <T> ResultWithDiagnostics<T>.isIncomplete(): Boolean = this.reports.any { it.code == ScriptDiagnostic.incompleteCode }
 
 fun <T> ResultWithDiagnostics<T>.isError() = this is ResultWithDiagnostics.Failure
 

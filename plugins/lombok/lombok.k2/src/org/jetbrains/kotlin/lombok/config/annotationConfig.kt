@@ -617,7 +617,7 @@ object ConeLombokAnnotations {
         initializeTopic: Boolean = true,
     ) : ConeLombokAnnotation(annotation) {
         companion object {
-            val DEFAULT_GET_METHOD_NAME = Name.identifier("getLogger")
+            val DEFAULT_GET_METHOD_NAME: Name = Name.identifier("getLogger")
         }
 
         @OptIn(DirectDeclarationsAccess::class)
@@ -630,7 +630,7 @@ object ConeLombokAnnotations {
         loggerClassId = LOG_LOGGER_CLASS_ID,
     ) {
         companion object : ConeAnnotationCompanion<Log>(LombokNames.LOG_ID) {
-            val LOG_LOGGER_CLASS_ID = ClassId.fromString("java.util.logging/Logger")
+            val LOG_LOGGER_CLASS_ID: ClassId = ClassId.fromString("java.util.logging/Logger")
 
             override fun extract(annotation: FirAnnotation, session: FirSession): Log = Log(annotation)
         }
@@ -655,7 +655,7 @@ object ConeLombokAnnotations {
         loggerClassId = LOG4J_LOGGER_CLASS_ID,
     ) {
         companion object : ConeAnnotationCompanion<Log4jLog>(LombokNames.LOG4J_ID) {
-            val LOG4J_LOGGER_CLASS_ID = ClassId.fromString("org.apache.log4j/Logger")
+            val LOG4J_LOGGER_CLASS_ID: ClassId = ClassId.fromString("org.apache.log4j/Logger")
 
             override fun extract(annotation: FirAnnotation, session: FirSession): Log4jLog = Log4jLog(annotation)
         }
@@ -671,7 +671,7 @@ object ConeLombokAnnotations {
             private val COMMONS_LOG_FQ_NAME = FqName("org.apache.commons.logging")
             val COMMONS_LOGGER_CLASS_ID = ClassId(COMMONS_LOG_FQ_NAME, Name.identifier("Log"))
             val COMMONS_FACTORY_CLASS_ID = ClassId(COMMONS_LOG_FQ_NAME, Name.identifier("LogFactory"))
-            val COMMONS_GET_METHOD_NAME = Name.identifier("getLog")
+            val COMMONS_GET_METHOD_NAME: Name = Name.identifier("getLog")
 
             override fun extract(annotation: FirAnnotation, session: FirSession): CommonsLog = CommonsLog(annotation)
         }
@@ -684,8 +684,8 @@ object ConeLombokAnnotations {
         initializeTopic = false,
     ) {
         companion object : ConeAnnotationCompanion<FloggerLog>(LombokNames.FLOGGER_ID) {
-            val FLOGGER_LOGGER_CLASS_ID = ClassId.fromString("com.google.common.flogger/FluentLogger")
-            val FLOGGER_GET_METHOD_NAME = Name.identifier("forEnclosingClass")
+            val FLOGGER_LOGGER_CLASS_ID: ClassId = ClassId.fromString("com.google.common.flogger/FluentLogger")
+            val FLOGGER_GET_METHOD_NAME: Name = Name.identifier("forEnclosingClass")
 
             override fun extract(annotation: FirAnnotation, session: FirSession): FloggerLog = FloggerLog(annotation)
         }
@@ -696,7 +696,7 @@ object ConeLombokAnnotations {
         loggerClassId = JBOSS_LOGGER_CLASS_ID,
     ) {
         companion object : ConeAnnotationCompanion<JBossLog>(LombokNames.JBOSS_LOG_ID) {
-            val JBOSS_LOGGER_CLASS_ID = ClassId.fromString("org.jboss.logging/Logger")
+            val JBOSS_LOGGER_CLASS_ID: ClassId = ClassId.fromString("org.jboss.logging/Logger")
 
             override fun extract(annotation: FirAnnotation, session: FirSession): JBossLog = JBossLog(annotation)
         }
@@ -726,7 +726,7 @@ object ConeLombokAnnotations {
             private val XSLF4J_FQ_NAME = FqName("org.slf4j.ext")
             val XSLF4J_LOGGER_CLASS_ID = ClassId(XSLF4J_FQ_NAME, Name.identifier("XLogger"))
             val XSLF4J_FACTORY_CLASS_ID = ClassId(XSLF4J_FQ_NAME, Name.identifier("XLoggerFactory"))
-            val XSLF4J_GET_METHOD_NAME = Name.identifier("getXLogger")
+            val XSLF4J_GET_METHOD_NAME: Name = Name.identifier("getXLogger")
 
             override fun extract(annotation: FirAnnotation, session: FirSession): XSlf4jLog = XSlf4jLog(annotation)
         }

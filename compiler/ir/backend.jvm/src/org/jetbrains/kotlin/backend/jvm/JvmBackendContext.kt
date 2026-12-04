@@ -86,7 +86,7 @@ class JvmBackendContext(
 
     lateinit var enumEntriesIntrinsicMappingsCache: EnumEntriesIntrinsicMappingsCache
 
-    val isCompilingAgainstJdk8OrLater = state.jvmBackendClassResolver.resolveToClasses(
+    val isCompilingAgainstJdk8OrLater: Boolean = state.jvmBackendClassResolver.resolveToClasses(
         Type.getObjectType("java/lang/invoke/LambdaMetafactory")
     ).isNotEmpty()
 
@@ -98,7 +98,7 @@ class JvmBackendContext(
 
     override var inVerbosePhase: Boolean = false
 
-    override val configuration get() = state.configuration
+    override val configuration: org.jetbrains.kotlin.config.CompilerConfiguration get() = state.configuration
 
     val inlineClassReplacements = MemoizedInlineClassReplacements(irFactory = irFactory, context = this)
 

@@ -46,7 +46,7 @@ class IrElementToJsExpressionTransformer : BaseIrElementToJsNodeTransformer<JsEx
         }
     }
 
-    override fun visitComposite(expression: IrComposite, data: JsGenerationContext) =
+    override fun visitComposite(expression: IrComposite, data: JsGenerationContext): org.jetbrains.kotlin.js.backend.ast.JsExpression =
         expression.statements
             .asSequence()
             .map { it.accept(this, data) }

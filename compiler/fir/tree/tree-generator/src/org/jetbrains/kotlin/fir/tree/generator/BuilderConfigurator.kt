@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.fir.tree.generator.context.AbstractFirBuilderConfigu
 import org.jetbrains.kotlin.fir.tree.generator.context.AbstractFirTreeBuilder
 
 class BuilderConfigurator(model: Model) : AbstractFirBuilderConfigurator<AbstractFirTreeBuilder>(model) {
-    override fun configureBuilders() = with(FirTree) {
+    override fun configureBuilders(): Unit = with(FirTree) {
         val declarationBuilder by builder {
             fields from declaration without "symbol"
         }

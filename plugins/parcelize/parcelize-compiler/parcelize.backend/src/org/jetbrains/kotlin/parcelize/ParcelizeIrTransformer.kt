@@ -78,7 +78,7 @@ class ParcelizeIrTransformer(
         })
     }
 
-    override fun visitElement(element: IrElement) = element.acceptChildren(this, null)
+    override fun visitElement(element: IrElement): Unit = element.acceptChildren(this, null)
 
     override fun visitClass(declaration: IrClass) {
         declaration.acceptChildren(this, null)

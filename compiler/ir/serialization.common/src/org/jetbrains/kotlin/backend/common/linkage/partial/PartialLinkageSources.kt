@@ -53,7 +53,7 @@ object PartialLinkageSources {
         fun computeLocationForOffset(offset: Int): PartialLinkageLogger.Location
 
         data class IrBased(private val file: IrFile) : File {
-            override val module = Module.Real(file.module.name)
+            override val module: PartialLinkageSources.Module.Real = Module.Real(file.module.name)
 
             override fun computeLocationForOffset(offset: Int): PartialLinkageLogger.Location {
                 val (line, column) = file.fileEntry.getLineAndColumnNumbers(offset)
@@ -67,13 +67,13 @@ object PartialLinkageSources {
         }
 
         class LazyIrBased(packageFragment: IrPackageFragment) : File {
-            override val module = Module.Real(packageFragment.module.name)
+            override val module: PartialLinkageSources.Module.Real = Module.Real(packageFragment.module.name)
             private val defaultLocation = module.defaultLocationWithoutPath()
 
             override fun equals(other: Any?) = (other as? LazyIrBased)?.module == module
             override fun hashCode() = module.hashCode()
 
-            override fun computeLocationForOffset(offset: Int) = defaultLocation
+            override fun computeLocationForOffset(offset: Int): PartialLinkageLogger.Location = defaultLocation
         }
 
         object SyntheticBuiltInFunctions : File {

@@ -15,7 +15,7 @@ object NativeRuntimeNames {
     val AtomicLong = ClassId(StandardClassIds.BASE_CONCURRENT_PACKAGE, Name.identifier("AtomicLong"))
     val AtomicReference = ClassId(StandardClassIds.BASE_CONCURRENT_PACKAGE, Name.identifier("AtomicReference"))
 
-    val atomicByPrimitive = mapOf(
+    val atomicByPrimitive: Map<ClassId, ClassId> = mapOf(
         StandardClassIds.Int to AtomicInt,
         StandardClassIds.Long to AtomicLong,
     )
@@ -24,18 +24,18 @@ object NativeRuntimeNames {
     val AtomicIntArray = ClassId(StandardClassIds.BASE_CONCURRENT_PACKAGE, Name.identifier("AtomicIntArray"))
     val AtomicLongArray = ClassId(StandardClassIds.BASE_CONCURRENT_PACKAGE, Name.identifier("AtomicLongArray"))
 
-    val atomicArrayByPrimitive = mapOf(
+    val atomicArrayByPrimitive: Map<ClassId, ClassId> = mapOf(
         StandardClassIds.Int to AtomicIntArray,
         StandardClassIds.Long to AtomicLongArray,
     )
 
     object Callables {
-        val AtomicArray = "AtomicArray".callableId(StandardClassIds.BASE_CONCURRENT_PACKAGE)
+        val AtomicArray: CallableId = "AtomicArray".callableId(StandardClassIds.BASE_CONCURRENT_PACKAGE)
 
-        val atomicReferenceCompareAndSet = "compareAndSet".callableId(AtomicReference)
-        val atomicReferenceCompareAndExchange = "compareAndExchange".callableId(AtomicReference)
-        val atomicArrayCompareAndSet = "compareAndSet".callableId(NativeRuntimeNames.AtomicArray)
-        val atomicArrayCompareAndExchange = "compareAndExchange".callableId(NativeRuntimeNames.AtomicArray)
+        val atomicReferenceCompareAndSet: CallableId = "compareAndSet".callableId(AtomicReference)
+        val atomicReferenceCompareAndExchange: CallableId = "compareAndExchange".callableId(AtomicReference)
+        val atomicArrayCompareAndSet: CallableId = "compareAndSet".callableId(NativeRuntimeNames.AtomicArray)
+        val atomicArrayCompareAndExchange: CallableId = "compareAndExchange".callableId(NativeRuntimeNames.AtomicArray)
     }
 
     object Annotations {
@@ -55,7 +55,7 @@ object NativeRuntimeNames {
         val ThreadLocalAlias = ClassId(kotlinNativePackage, Name.identifier("ThreadLocal"))
         val PointsTo = ClassId(kotlinNativeInternalPackage.child(Name.identifier("escapeAnalysis")), Name.identifier("PointsTo"))
         val Escapes = ClassId(kotlinNativeInternalPackage.child(Name.identifier("escapeAnalysis")), Name.identifier("Escapes"))
-        val EscapesNothing = Escapes.createNestedClassId(Name.identifier("Nothing"))
+        val EscapesNothing: ClassId = Escapes.createNestedClassId(Name.identifier("Nothing"))
         val HasFinalizer = ClassId(kotlinNativeInternalPackage, Name.identifier("HasFinalizer"))
         val BindClassToObjCName = ClassId(kotlinNativeInternalPackage.child(Name.identifier("objc")), Name.identifier("BindClassToObjCName"))
         val BindReverseBridgeToMethod = ClassId(kotlinNativeInternalPackage.child(Name.identifier("objc")), Name.identifier("BindReverseBridgeToMethod"))

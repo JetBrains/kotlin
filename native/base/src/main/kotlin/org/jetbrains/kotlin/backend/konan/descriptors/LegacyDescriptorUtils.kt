@@ -48,10 +48,10 @@ val ClassDescriptor.isInterface: Boolean
     get() = (this.kind == ClassKind.INTERFACE)
 
 @InternalKotlinNativeApi
-fun ClassDescriptor.isUnit() = this.defaultType.isUnit()
+fun ClassDescriptor.isUnit(): Boolean = this.defaultType.isUnit()
 
 @InternalKotlinNativeApi
-fun ClassDescriptor.isNothing() = this.defaultType.isNothing()
+fun ClassDescriptor.isNothing(): Boolean = this.defaultType.isNothing()
 
 
 @InternalKotlinNativeApi

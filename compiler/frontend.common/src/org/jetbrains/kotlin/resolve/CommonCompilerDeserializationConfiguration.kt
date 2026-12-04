@@ -18,18 +18,18 @@ class CommonCompilerDeserializationConfiguration(
 ) : DeserializationConfiguration {
     override val metadataVersion: MetadataVersion = languageVersionSettings.languageVersion.toMetadataVersion()
 
-    override val skipMetadataVersionCheck = languageVersionSettings.getFlag(AnalysisFlags.skipMetadataVersionCheck)
+    override val skipMetadataVersionCheck: Boolean = languageVersionSettings.getFlag(AnalysisFlags.skipMetadataVersionCheck)
 
-    override val skipPrereleaseCheck = languageVersionSettings.getFlag(AnalysisFlags.skipPrereleaseCheck)
+    override val skipPrereleaseCheck: Boolean = languageVersionSettings.getFlag(AnalysisFlags.skipPrereleaseCheck)
 
     override val reportErrorsOnPreReleaseDependencies =
         !skipPrereleaseCheck && !languageVersionSettings.isPreRelease() && !KotlinCompilerVersion.isPreRelease()
 
-    override val allowUnstableDependencies = languageVersionSettings.getFlag(AnalysisFlags.allowUnstableDependencies)
+    override val allowUnstableDependencies: Boolean = languageVersionSettings.getFlag(AnalysisFlags.allowUnstableDependencies)
 
-    override val typeAliasesAllowed = languageVersionSettings.supportsFeature(LanguageFeature.TypeAliases)
+    override val typeAliasesAllowed: Boolean = languageVersionSettings.supportsFeature(LanguageFeature.TypeAliases)
 
-    override val isJvmPackageNameSupported = languageVersionSettings.supportsFeature(LanguageFeature.JvmPackageName)
+    override val isJvmPackageNameSupported: Boolean = languageVersionSettings.supportsFeature(LanguageFeature.JvmPackageName)
 
     override val readDeserializedContracts: Boolean =
         languageVersionSettings.supportsFeature(LanguageFeature.ReadDeserializedContracts)

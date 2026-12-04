@@ -52,7 +52,7 @@ import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.REDUNDAN
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.VALUE_PARAMETER_USED_IN_CLASS_BODY
 
 object KtDefaultErrorMessagesParcelize : BaseDiagnosticRendererFactory() {
-    override val MAP by KtDiagnosticFactoryToRendererMap("Parcelize") { map ->
+    override val MAP: KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("Parcelize") { map ->
         map.put(
             PARCELABLE_CANT_BE_NON_SEALED_INTERFACE,
             "'Parcelable' cannot be a non-sealed interface."

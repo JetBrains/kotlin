@@ -37,10 +37,10 @@ class InputsCache(
         private const val CONFIGURATION_INPUTS = "configuration-inputs"
     }
 
-    internal val sourceSnapshotMap = registerMap(FileSnapshotMap(SOURCE_SNAPSHOTS.storageFile, icContext))
+    internal val sourceSnapshotMap: FileSnapshotMap = registerMap(FileSnapshotMap(SOURCE_SNAPSHOTS.storageFile, icContext))
     internal val librarySetSnapshotMap: LibrarySetSnapshotMap? =
         if (icContext.trackLibrarySetChanges) registerMap(LibrarySetSnapshotMap(LIBRARY_SET_SNAPSHOTS.storageFile, icContext)) else null
-    internal val configurationInputsMap = registerMap(ConfigurationInputsMap(CONFIGURATION_INPUTS.storageFile, icContext))
+    internal val configurationInputsMap: ConfigurationInputsMap = registerMap(ConfigurationInputsMap(CONFIGURATION_INPUTS.storageFile, icContext))
     private val sourceToOutputMap = registerMap(SourceToOutputFilesMap(SOURCE_TO_OUTPUT_FILES.storageFile, icContext))
 
     fun removeOutputForSourceFiles(sources: Iterable<File>) {

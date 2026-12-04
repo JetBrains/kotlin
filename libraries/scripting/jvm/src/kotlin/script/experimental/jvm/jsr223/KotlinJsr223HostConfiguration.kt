@@ -33,7 +33,7 @@ val Jsr223HostConfigurationKeys.getScriptContext by PropertiesCollection.key<() 
  * otherwise conservatively treats every Kotlin class as not public. A host without `kotlin-reflect` can provide a more
  * precise implementation, e.g. one reading the Kotlin metadata with the compiler's code.
  */
-val Jsr223HostConfigurationKeys.hasPublicKotlinVisibility by PropertiesCollection.key<(Class<*>) -> Boolean>(
+val Jsr223HostConfigurationKeys.hasPublicKotlinVisibility: PropertiesCollection.Key<Function1<Class<*>, Boolean>> by PropertiesCollection.key<(Class<*>) -> Boolean>(
     { ::hasPublicKotlinVisibilityViaReflection },
     isTransient = true
 )
@@ -56,7 +56,7 @@ val Jsr223CompilationConfigurationKeys.getScriptContext by PropertiesCollection.
     isTransient = true
 )
 
-val Jsr223CompilationConfigurationKeys.importAllBindings by PropertiesCollection.key<Boolean>(false)
+val Jsr223CompilationConfigurationKeys.importAllBindings: PropertiesCollection.Key<Boolean> by PropertiesCollection.key<Boolean>(false)
 
 interface Jsr223EvaluationConfigurationKeys
 

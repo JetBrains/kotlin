@@ -42,7 +42,7 @@ class PatchLambdaOffsetsLowering(@Suppress("UNUSED_PARAMETER", "unused") context
         irBody.transformChildren(this, PatchLambdaOffsetsLoweringContext())
     }
 
-    override fun visitCall(expression: IrCall, data: PatchLambdaOffsetsLoweringContext) = super.visitCall(
+    override fun visitCall(expression: IrCall, data: PatchLambdaOffsetsLoweringContext): org.jetbrains.kotlin.ir.IrElement = super.visitCall(
         expression,
         PatchLambdaOffsetsLoweringContext(
             expression.startOffset,
@@ -50,7 +50,7 @@ class PatchLambdaOffsetsLowering(@Suppress("UNUSED_PARAMETER", "unused") context
         )
     )
 
-    override fun visitVariable(declaration: IrVariable, data: PatchLambdaOffsetsLoweringContext) = super.visitVariable(
+    override fun visitVariable(declaration: IrVariable, data: PatchLambdaOffsetsLoweringContext): IrStatement = super.visitVariable(
         declaration,
         PatchLambdaOffsetsLoweringContext(
             declaration.startOffset,

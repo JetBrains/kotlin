@@ -43,7 +43,7 @@ internal class JvmDefaultParameterInjector(context: JvmBackendContext) : Default
         return type.defaultValue(startOffset, endOffset, context)
     }
 
-    override fun defaultArgumentStubVisibility(function: IrFunction) = function.getJvmVisibilityOfDefaultArgumentStub()
+    override fun defaultArgumentStubVisibility(function: IrFunction): org.jetbrains.kotlin.descriptors.DescriptorVisibility = function.getJvmVisibilityOfDefaultArgumentStub()
 
     override fun useConstructorMarker(function: IrFunction): Boolean =
         function is IrConstructor ||

@@ -66,7 +66,7 @@ object KeysContainerGenerator {
     private fun SmartPrinter.generateRegularKey(key: Key) {
         println("@JvmField")
         generateAnnotations(key)
-        println("val ${key.name} = CompilerConfigurationKey.create<${key.typeString}>(\"${key.name}\")")
+        println("val ${key.name}: CompilerConfigurationKey<${key.typeString}> = CompilerConfigurationKey.create<${key.typeString}>(\"${key.name}\")")
     }
 
     private fun SmartPrinter.generateDeprecatedKey(key: DeprecatedKey) {
@@ -86,7 +86,7 @@ object KeysContainerGenerator {
         println(")")
         println("@JvmField")
         generateAnnotations(key)
-        println("val ${key.name} = ${key.initializer}")
+        println("val ${key.name}: CompilerConfigurationKey<${key.typeString}> = ${key.initializer}")
     }
 
     private fun SmartPrinter.generateKeysAccessors(container: KeysContainer) {

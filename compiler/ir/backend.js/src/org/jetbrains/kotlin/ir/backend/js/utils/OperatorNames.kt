@@ -8,31 +8,31 @@ package org.jetbrains.kotlin.ir.backend.js.utils
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
 object OperatorNames {
-    val UNARY_PLUS = OperatorNameConventions.UNARY_PLUS
-    val UNARY_MINUS = OperatorNameConventions.UNARY_MINUS
+    val UNARY_PLUS: org.jetbrains.kotlin.name.Name = OperatorNameConventions.UNARY_PLUS
+    val UNARY_MINUS: org.jetbrains.kotlin.name.Name = OperatorNameConventions.UNARY_MINUS
 
-    val ADD = OperatorNameConventions.PLUS
-    val SUB = OperatorNameConventions.MINUS
-    val MUL = OperatorNameConventions.TIMES
-    val DIV = OperatorNameConventions.DIV
-    val REM = OperatorNameConventions.REM
+    val ADD: org.jetbrains.kotlin.name.Name = OperatorNameConventions.PLUS
+    val SUB: org.jetbrains.kotlin.name.Name = OperatorNameConventions.MINUS
+    val MUL: org.jetbrains.kotlin.name.Name = OperatorNameConventions.TIMES
+    val DIV: org.jetbrains.kotlin.name.Name = OperatorNameConventions.DIV
+    val REM: org.jetbrains.kotlin.name.Name = OperatorNameConventions.REM
 
-    val AND = OperatorNameConventions.AND
-    val OR = OperatorNameConventions.OR
-    val XOR = OperatorNameConventions.XOR
-    val INV = OperatorNameConventions.INV
+    val AND: org.jetbrains.kotlin.name.Name = OperatorNameConventions.AND
+    val OR: org.jetbrains.kotlin.name.Name = OperatorNameConventions.OR
+    val XOR: org.jetbrains.kotlin.name.Name = OperatorNameConventions.XOR
+    val INV: org.jetbrains.kotlin.name.Name = OperatorNameConventions.INV
 
-    val SHL = OperatorNameConventions.SHL
-    val SHR = OperatorNameConventions.SHR
-    val SHRU = OperatorNameConventions.USHR
+    val SHL: org.jetbrains.kotlin.name.Name = OperatorNameConventions.SHL
+    val SHR: org.jetbrains.kotlin.name.Name = OperatorNameConventions.SHR
+    val SHRU: org.jetbrains.kotlin.name.Name = OperatorNameConventions.USHR
 
-    val NOT = OperatorNameConventions.NOT
+    val NOT: org.jetbrains.kotlin.name.Name = OperatorNameConventions.NOT
 
-    val INC = OperatorNameConventions.INC
-    val DEC = OperatorNameConventions.DEC
+    val INC: org.jetbrains.kotlin.name.Name = OperatorNameConventions.INC
+    val DEC: org.jetbrains.kotlin.name.Name = OperatorNameConventions.DEC
 
 
-    val BINARY = setOf(ADD, SUB, MUL, DIV, REM, AND, OR, XOR, SHL, SHR, SHRU)
-    val UNARY = setOf(UNARY_PLUS, UNARY_MINUS, INV, NOT, INC, DEC)
-    val ALL = BINARY + UNARY
+    val BINARY: Set<org.jetbrains.kotlin.name.Name> = setOf(ADD, SUB, MUL, DIV, REM, AND, OR, XOR, SHL, SHR, SHRU)
+    val UNARY: Set<org.jetbrains.kotlin.name.Name> = setOf(UNARY_PLUS, UNARY_MINUS, INV, NOT, INC, DEC)
+    val ALL: Set<org.jetbrains.kotlin.name.Name> = BINARY + UNARY
 }

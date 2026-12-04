@@ -39,7 +39,7 @@ abstract class DeserializedPackageFragmentImpl(
 ) : DeserializedPackageFragment(fqName, storageManager, module) {
     protected val nameResolver = NameResolverImpl(proto.strings, proto.qualifiedNames)
 
-    override val classDataFinder =
+    override val classDataFinder: ProtoBasedClassDataFinder =
         ProtoBasedClassDataFinder(proto, nameResolver, metadataVersion) { containerSource ?: SourceElement.NO_SOURCE }
 
     // Temporary storage: until `initialize` is called

@@ -86,7 +86,7 @@ class MetadataPackageFragment(
     private val metadataPartProvider: MetadataPartProvider,
     private val finder: KotlinMetadataFinder
 ) : DeserializedPackageFragment(fqName, storageManager, module) {
-    override val classDataFinder = MetadataClassDataFinder(finder)
+    override val classDataFinder: MetadataClassDataFinder = MetadataClassDataFinder(finder)
 
     private lateinit var components: DeserializationComponents
 
@@ -149,12 +149,12 @@ class MetadataPackageFragment(
             "The constant has been moved",
             ReplaceWith("METADATA_FILE_EXTENSION", "org.jetbrains.kotlin.serialization.deserialization"),
         )
-        const val METADATA_FILE_EXTENSION = org.jetbrains.kotlin.serialization.deserialization.METADATA_FILE_EXTENSION
+        const val METADATA_FILE_EXTENSION: String = org.jetbrains.kotlin.serialization.deserialization.METADATA_FILE_EXTENSION
 
         @Deprecated(
             "The constant has been moved",
             ReplaceWith("DOT_METADATA_FILE_EXTENSION", "org.jetbrains.kotlin.serialization.deserialization")
         )
-        const val DOT_METADATA_FILE_EXTENSION = org.jetbrains.kotlin.serialization.deserialization.DOT_METADATA_FILE_EXTENSION
+        const val DOT_METADATA_FILE_EXTENSION: String = org.jetbrains.kotlin.serialization.deserialization.DOT_METADATA_FILE_EXTENSION
     }
 }

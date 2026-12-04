@@ -28,7 +28,7 @@ class StarProjectionImpl(
 ) : TypeProjectionBase() {
     override fun isStarProjection() = true
 
-    override fun getProjectionKind() = Variance.OUT_VARIANCE
+    override fun getProjectionKind(): Variance = Variance.OUT_VARIANCE
 
     // No synchronization here: there's no problem in accidentally computing this twice
     private val _type: KotlinType by lazy(LazyThreadSafetyMode.PUBLICATION) {
@@ -87,7 +87,7 @@ class StarProjectionForAbsentTypeParameter(
 
     override fun isStarProjection() = true
 
-    override fun getProjectionKind() = Variance.OUT_VARIANCE
+    override fun getProjectionKind(): Variance = Variance.OUT_VARIANCE
 
     override fun getType() = nullableAnyType
 

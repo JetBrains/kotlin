@@ -32,7 +32,7 @@ class BinaryJavaField(
     override val initializerValue: Any?
 ) : JavaField, BinaryJavaModifierListOwner, MutableJavaAnnotationOwner {
     override val annotations: MutableCollection<JavaAnnotation> = SmartList()
-    override val annotationsByFqName by buildLazyValueForMap()
+    override val annotationsByFqName: Map<FqName?, org.jetbrains.kotlin.load.java.structure.JavaAnnotation> by buildLazyValueForMap()
     override val isFromSource: Boolean get() = false
 
     override val hasConstantNotNullInitializer: Boolean
@@ -62,7 +62,7 @@ class BinaryJavaValueParameter(
     override val isVararg: Boolean
 ) : JavaValueParameter, MapBasedJavaAnnotationOwner, MutableJavaAnnotationOwner {
     override val annotations: MutableCollection<JavaAnnotation> = SmartList()
-    override val annotationsByFqName by buildLazyValueForMap()
+    override val annotationsByFqName: Map<FqName?, org.jetbrains.kotlin.load.java.structure.JavaAnnotation> by buildLazyValueForMap()
 
     override var name: Name? = null
 

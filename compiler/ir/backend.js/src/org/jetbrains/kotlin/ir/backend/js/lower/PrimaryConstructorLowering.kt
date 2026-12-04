@@ -45,7 +45,7 @@ class PrimaryConstructorLowering(val context: JsCommonBackendContext) : Declarat
     }
 
     companion object {
-        val SYNTHETIC_PRIMARY_CONSTRUCTOR by IrDeclarationOriginImpl.Regular
+        val SYNTHETIC_PRIMARY_CONSTRUCTOR: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
     }
 
     private val unitType = context.irBuiltIns.unitType

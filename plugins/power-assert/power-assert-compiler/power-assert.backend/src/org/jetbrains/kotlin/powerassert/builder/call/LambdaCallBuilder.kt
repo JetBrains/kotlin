@@ -33,7 +33,7 @@ class LambdaCallBuilder(
     private val lambdaType: IrType,
     private val returnType: IrType,
 ) : CallBuilder {
-    override val targetFunction = overload.owner
+    override val targetFunction: org.jetbrains.kotlin.ir.declarations.IrSimpleFunction = overload.owner
 
     override fun buildCall(
         builder: IrBuilderWithScope,

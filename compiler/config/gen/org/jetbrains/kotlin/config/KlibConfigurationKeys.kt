@@ -21,41 +21,41 @@ import org.jetbrains.kotlin.library.KotlinAbiVersion
 object KlibConfigurationKeys {
     // Provides a path from which relative paths in klib are being computed.
     @JvmField
-    val KLIB_RELATIVE_PATH_BASES = CompilerConfigurationKey.create<List<String>>("KLIB_RELATIVE_PATH_BASES")
+    val KLIB_RELATIVE_PATH_BASES: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create<List<String>>("KLIB_RELATIVE_PATH_BASES")
 
     // Turn on the checks on uniqueness of signatures.
     @JvmField
-    val PRODUCE_KLIB_SIGNATURES_CLASH_CHECKS = CompilerConfigurationKey.create<Boolean>("PRODUCE_KLIB_SIGNATURES_CLASH_CHECKS")
+    val PRODUCE_KLIB_SIGNATURES_CLASH_CHECKS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("PRODUCE_KLIB_SIGNATURES_CLASH_CHECKS")
 
     // Duplicated KLIB dependencies handling strategy.
     @JvmField
-    val DUPLICATED_UNIQUE_NAME_STRATEGY = CompilerConfigurationKey.create<DuplicatedUniqueNameStrategy>("DUPLICATED_UNIQUE_NAME_STRATEGY")
+    val DUPLICATED_UNIQUE_NAME_STRATEGY: CompilerConfigurationKey<DuplicatedUniqueNameStrategy> = CompilerConfigurationKey.create<DuplicatedUniqueNameStrategy>("DUPLICATED_UNIQUE_NAME_STRATEGY")
 
     @JvmField
-    val CUSTOM_KLIB_ABI_VERSION = CompilerConfigurationKey.create<KotlinAbiVersion>("CUSTOM_KLIB_ABI_VERSION")
+    val CUSTOM_KLIB_ABI_VERSION: CompilerConfigurationKey<KotlinAbiVersion> = CompilerConfigurationKey.create<KotlinAbiVersion>("CUSTOM_KLIB_ABI_VERSION")
 
     @JvmField
-    val KLIB_ABI_COMPATIBILITY_LEVEL = CompilerConfigurationKey.create<KlibAbiCompatibilityLevel>("KLIB_ABI_COMPATIBILITY_LEVEL")
+    val KLIB_ABI_COMPATIBILITY_LEVEL: CompilerConfigurationKey<KlibAbiCompatibilityLevel> = CompilerConfigurationKey.create<KlibAbiCompatibilityLevel>("KLIB_ABI_COMPATIBILITY_LEVEL")
 
     // Zip file system accessor, used for klib reading.
     @JvmField
-    val ZIP_FILE_SYSTEM_ACCESSOR = CompilerConfigurationKey.create<ZipFileSystemAccessor>("ZIP_FILE_SYSTEM_ACCESSOR")
+    val ZIP_FILE_SYSTEM_ACCESSOR: CompilerConfigurationKey<ZipFileSystemAccessor> = CompilerConfigurationKey.create<ZipFileSystemAccessor>("ZIP_FILE_SYSTEM_ACCESSOR")
 
     // Skip library compatibility checks for stdlib and kotlin.test library.
     @JvmField
-    val SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS = CompilerConfigurationKey.create<Boolean>("SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS")
+    val SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS")
 
     // Provides the compilation results from previous iteration of IC
     @JvmField
-    val INCREMENTAL_DATA_PROVIDER = CompilerConfigurationKey.create<IncrementalDataProvider>("INCREMENTAL_DATA_PROVIDER")
+    val INCREMENTAL_DATA_PROVIDER: CompilerConfigurationKey<IncrementalDataProvider> = CompilerConfigurationKey.create<IncrementalDataProvider>("INCREMENTAL_DATA_PROVIDER")
 
     // Consumes the compilation results from current iteration of IC
     @JvmField
-    val INCREMENTAL_RESULTS_CONSUMER = CompilerConfigurationKey.create<IncrementalResultsConsumer>("INCREMENTAL_RESULTS_CONSUMER")
+    val INCREMENTAL_RESULTS_CONSUMER: CompilerConfigurationKey<IncrementalResultsConsumer> = CompilerConfigurationKey.create<IncrementalResultsConsumer>("INCREMENTAL_RESULTS_CONSUMER")
 
     // Responsible for checking if next round of IC is needed
     @JvmField
-    val INCREMENTAL_NEXT_ROUND_CHECKER = CompilerConfigurationKey.create<IncrementalNextRoundChecker>("INCREMENTAL_NEXT_ROUND_CHECKER")
+    val INCREMENTAL_NEXT_ROUND_CHECKER: CompilerConfigurationKey<IncrementalNextRoundChecker> = CompilerConfigurationKey.create<IncrementalNextRoundChecker>("INCREMENTAL_NEXT_ROUND_CHECKER")
 
 }
 

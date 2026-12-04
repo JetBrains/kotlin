@@ -11,14 +11,14 @@ import kotlin.script.experimental.host.ScriptingHostConfigurationKeys
 import kotlin.script.experimental.util.PropertiesCollection
 
 // WARNING: Do not rename this file because gradle has it as a dependency
-val ScriptCompilationConfigurationKeys.annotationsForSamWithReceivers by PropertiesCollection.key<List<KotlinType>>()
+val ScriptCompilationConfigurationKeys.annotationsForSamWithReceivers: PropertiesCollection.Key<List<KotlinType>> by PropertiesCollection.key<List<KotlinType>>()
 
-val ScriptCompilationConfigurationKeys.platform by PropertiesCollection.key<String>()
+val ScriptCompilationConfigurationKeys.platform: PropertiesCollection.Key<String> by PropertiesCollection.key<String>()
 
-val ScriptCompilationConfigurationKeys.asyncDependenciesResolver by PropertiesCollection.key<Boolean>()
+val ScriptCompilationConfigurationKeys.asyncDependenciesResolver: PropertiesCollection.Key<Boolean> by PropertiesCollection.key<Boolean>()
 
 @Deprecated(
     "Use ScriptingHostConfiguration.getRefinementEnvironment from kotlin.script.experimental.host instead",
     ReplaceWith("getRefinementEnvironment", "kotlin.script.experimental.host.getRefinementEnvironment")
 )
-val ScriptingHostConfigurationKeys.getEnvironment by PropertiesCollection.key<() -> Map<String, Any?>?>()
+val ScriptingHostConfigurationKeys.getEnvironment: PropertiesCollection.Key<Function0<Map<String, Any?>?>> by PropertiesCollection.key<() -> Map<String, Any?>?>()

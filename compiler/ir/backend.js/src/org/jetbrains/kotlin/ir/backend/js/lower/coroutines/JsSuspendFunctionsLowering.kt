@@ -55,11 +55,11 @@ open class JsSuspendFunctionsLowering<C : JsCommonBackendContext>(
     private val coroutineImplLabelPropertyGetter = ctx.symbols.coroutineImplLabelPropertyGetter.owner
     private val coroutineImplResultSymbolGetter = ctx.symbols.coroutineImplResultSymbolGetter.owner
 
-    override val stateMachineMethodName = Name.identifier("doResume")
+    override val stateMachineMethodName: Name = Name.identifier("doResume")
 
-    override fun getCoroutineBaseClass(function: IrFunction) = context.symbols.coroutineImpl
+    override fun getCoroutineBaseClass(function: IrFunction): org.jetbrains.kotlin.ir.symbols.IrClassSymbol = context.symbols.coroutineImpl
 
-    override fun nameForCoroutineClass(function: IrFunction) = "${function.name}COROUTINE\$".synthesizedName
+    override fun nameForCoroutineClass(function: IrFunction): Name = "${function.name}COROUTINE\$".synthesizedName
 
     override fun lower(irModule: IrModuleFragment) {
         if (context.compileSuspendAsJsGenerator) return
@@ -332,7 +332,7 @@ open class JsSuspendFunctionsLowering<C : JsCommonBackendContext>(
         rootLoop.transformChildrenVoid(dispatchPointTransformer)
     }
 
-    override fun IrBlockBodyBuilder.generateCoroutineStart(invokeSuspendFunction: IrFunction, receiver: IrExpression) =
+    override fun IrBlockBodyBuilder.generateCoroutineStart(invokeSuspendFunction: IrFunction, receiver: IrExpression): Unit =
         +irReturn(irCall(invokeSuspendFunction.symbol).apply { arguments[0] = receiver })
 }
 

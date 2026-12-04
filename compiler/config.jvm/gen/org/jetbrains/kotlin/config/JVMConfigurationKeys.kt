@@ -19,162 +19,162 @@ import org.jetbrains.kotlin.modules.Module
 
 object JVMConfigurationKeys {
     @JvmField
-    val OUTPUT_DIRECTORY = CompilerConfigurationKey.create<File>("OUTPUT_DIRECTORY")
+    val OUTPUT_DIRECTORY: CompilerConfigurationKey<File> = CompilerConfigurationKey.create<File>("OUTPUT_DIRECTORY")
 
     @JvmField
-    val OUTPUT_JAR = CompilerConfigurationKey.create<File>("OUTPUT_JAR")
+    val OUTPUT_JAR: CompilerConfigurationKey<File> = CompilerConfigurationKey.create<File>("OUTPUT_JAR")
 
     // Include runtime to the resulting .jar file.
     @JvmField
-    val INCLUDE_RUNTIME = CompilerConfigurationKey.create<Boolean>("INCLUDE_RUNTIME")
+    val INCLUDE_RUNTIME: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("INCLUDE_RUNTIME")
 
     @JvmField
-    val JDK_HOME = CompilerConfigurationKey.create<File>("JDK_HOME")
+    val JDK_HOME: CompilerConfigurationKey<File> = CompilerConfigurationKey.create<File>("JDK_HOME")
 
     @JvmField
-    val NO_JDK = CompilerConfigurationKey.create<Boolean>("NO_JDK")
+    val NO_JDK: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("NO_JDK")
 
     @JvmField
-    val DISABLE_STANDARD_SCRIPT_DEFINITION = CompilerConfigurationKey.create<Boolean>("DISABLE_STANDARD_SCRIPT_DEFINITION")
+    val DISABLE_STANDARD_SCRIPT_DEFINITION: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("DISABLE_STANDARD_SCRIPT_DEFINITION")
 
     @JvmField
-    val DISABLE_CALL_ASSERTIONS = CompilerConfigurationKey.create<Boolean>("DISABLE_CALL_ASSERTIONS")
+    val DISABLE_CALL_ASSERTIONS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("DISABLE_CALL_ASSERTIONS")
 
     @JvmField
-    val DISABLE_RECEIVER_ASSERTIONS = CompilerConfigurationKey.create<Boolean>("DISABLE_RECEIVER_ASSERTIONS")
+    val DISABLE_RECEIVER_ASSERTIONS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("DISABLE_RECEIVER_ASSERTIONS")
 
     @JvmField
-    val DISABLE_PARAM_ASSERTIONS = CompilerConfigurationKey.create<Boolean>("DISABLE_PARAM_ASSERTIONS")
+    val DISABLE_PARAM_ASSERTIONS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("DISABLE_PARAM_ASSERTIONS")
 
     @JvmField
-    val ASSERTIONS_MODE = CompilerConfigurationKey.create<JVMAssertionsMode>("ASSERTIONS_MODE")
+    val ASSERTIONS_MODE: CompilerConfigurationKey<JVMAssertionsMode> = CompilerConfigurationKey.create<JVMAssertionsMode>("ASSERTIONS_MODE")
 
     @JvmField
-    val DISABLE_OPTIMIZATION = CompilerConfigurationKey.create<Boolean>("DISABLE_OPTIMIZATION")
+    val DISABLE_OPTIMIZATION: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("DISABLE_OPTIMIZATION")
 
     @JvmField
-    val USE_TYPE_TABLE = CompilerConfigurationKey.create<Boolean>("USE_TYPE_TABLE")
+    val USE_TYPE_TABLE: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("USE_TYPE_TABLE")
 
     @JvmField
-    val JVM_TARGET = CompilerConfigurationKey.create<JvmTarget>("JVM_TARGET")
+    val JVM_TARGET: CompilerConfigurationKey<JvmTarget> = CompilerConfigurationKey.create<JvmTarget>("JVM_TARGET")
 
     @JvmField
-    val PARAMETERS_METADATA = CompilerConfigurationKey.create<Boolean>("PARAMETERS_METADATA")
+    val PARAMETERS_METADATA: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("PARAMETERS_METADATA")
 
     @JvmField
-    val INCREMENTAL_COMPILATION_COMPONENTS = CompilerConfigurationKey.create<IncrementalCompilationComponents>("INCREMENTAL_COMPILATION_COMPONENTS")
+    val INCREMENTAL_COMPILATION_COMPONENTS: CompilerConfigurationKey<IncrementalCompilationComponents> = CompilerConfigurationKey.create<IncrementalCompilationComponents>("INCREMENTAL_COMPILATION_COMPONENTS")
 
     @JvmField
-    val MODULE_XML_FILE = CompilerConfigurationKey.create<File>("MODULE_XML_FILE")
+    val MODULE_XML_FILE: CompilerConfigurationKey<File> = CompilerConfigurationKey.create<File>("MODULE_XML_FILE")
 
     @JvmField
-    val MODULES = CompilerConfigurationKey.create<List<Module>>("MODULES")
+    val MODULES: CompilerConfigurationKey<List<Module>> = CompilerConfigurationKey.create<List<Module>>("MODULES")
 
     @JvmField
-    val FRIEND_PATHS = CompilerConfigurationKey.create<List<String>>("FRIEND_PATHS")
+    val FRIEND_PATHS: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create<List<String>>("FRIEND_PATHS")
 
     // Use a slower, PSI-based, class files reading implementation.
     @JvmField
-    val USE_PSI_CLASS_FILES_READING = CompilerConfigurationKey.create<Boolean>("USE_PSI_CLASS_FILES_READING")
+    val USE_PSI_CLASS_FILES_READING: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("USE_PSI_CLASS_FILES_READING")
 
     @JvmField
-    val USE_FAST_JAR_FILE_SYSTEM = CompilerConfigurationKey.create<Boolean>("USE_FAST_JAR_FILE_SYSTEM")
+    val USE_FAST_JAR_FILE_SYSTEM: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("USE_FAST_JAR_FILE_SYSTEM")
 
     @JvmField
-    val ADDITIONAL_JAVA_MODULES = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_JAVA_MODULES")
+    val ADDITIONAL_JAVA_MODULES: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_JAVA_MODULES")
 
     @JvmField
-    val ADDITIONAL_JAVA_MODULE_READS = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_JAVA_MODULE_READS")
+    val ADDITIONAL_JAVA_MODULE_READS: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_JAVA_MODULE_READS")
 
     @JvmField
-    val ADDITIONAL_JAVA_MODULE_EXPORTS = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_JAVA_MODULE_EXPORTS")
+    val ADDITIONAL_JAVA_MODULE_EXPORTS: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_JAVA_MODULE_EXPORTS")
 
     @JvmField
-    val JAVA_MODULE_PATCHES = CompilerConfigurationKey.create<List<String>>("JAVA_MODULE_PATCHES")
+    val JAVA_MODULE_PATCHES: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create<List<String>>("JAVA_MODULE_PATCHES")
 
     @JvmField
-    val EMIT_JVM_TYPE_ANNOTATIONS = CompilerConfigurationKey.create<Boolean>("EMIT_JVM_TYPE_ANNOTATIONS")
+    val EMIT_JVM_TYPE_ANNOTATIONS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("EMIT_JVM_TYPE_ANNOTATIONS")
 
     @JvmField
-    val STRING_CONCAT = CompilerConfigurationKey.create<JvmStringConcat>("STRING_CONCAT")
+    val STRING_CONCAT: CompilerConfigurationKey<JvmStringConcat> = CompilerConfigurationKey.create<JvmStringConcat>("STRING_CONCAT")
 
     @JvmField
-    val JDK_RELEASE = CompilerConfigurationKey.create<Int>("JDK_RELEASE")
+    val JDK_RELEASE: CompilerConfigurationKey<Int> = CompilerConfigurationKey.create<Int>("JDK_RELEASE")
 
     @JvmField
-    val SAM_CONVERSIONS = CompilerConfigurationKey.create<JvmClosureGenerationScheme>("SAM_CONVERSIONS")
+    val SAM_CONVERSIONS: CompilerConfigurationKey<JvmClosureGenerationScheme> = CompilerConfigurationKey.create<JvmClosureGenerationScheme>("SAM_CONVERSIONS")
 
     @JvmField
-    val LAMBDAS = CompilerConfigurationKey.create<JvmClosureGenerationScheme>("LAMBDAS")
+    val LAMBDAS: CompilerConfigurationKey<JvmClosureGenerationScheme> = CompilerConfigurationKey.create<JvmClosureGenerationScheme>("LAMBDAS")
 
     // ABI stability of class files produced by JVM IR and/or FIR.
     @JvmField
-    val ABI_STABILITY = CompilerConfigurationKey.create<JvmAbiStability>("ABI_STABILITY")
+    val ABI_STABILITY: CompilerConfigurationKey<JvmAbiStability> = CompilerConfigurationKey.create<JvmAbiStability>("ABI_STABILITY")
 
     @JvmField
-    val NO_RESET_JAR_TIMESTAMPS = CompilerConfigurationKey.create<Boolean>("NO_RESET_JAR_TIMESTAMPS")
+    val NO_RESET_JAR_TIMESTAMPS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("NO_RESET_JAR_TIMESTAMPS")
 
     // Use pre-1.4 exception types in null checks instead of java.lang.NPE.
     @JvmField
-    val NO_UNIFIED_NULL_CHECKS = CompilerConfigurationKey.create<Boolean>("NO_UNIFIED_NULL_CHECKS")
+    val NO_UNIFIED_NULL_CHECKS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("NO_UNIFIED_NULL_CHECKS")
 
     // Do not generate @kotlin.jvm.internal.SourceDebugExtension annotation on a class with the copy of SMAP.
     @JvmField
-    val NO_SOURCE_DEBUG_EXTENSION = CompilerConfigurationKey.create<Boolean>("NO_SOURCE_DEBUG_EXTENSION")
+    val NO_SOURCE_DEBUG_EXTENSION: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("NO_SOURCE_DEBUG_EXTENSION")
 
     // Use old, 1.4 version of inline classes mangling scheme.
     @JvmField
-    val USE_OLD_INLINE_CLASSES_MANGLING_SCHEME = CompilerConfigurationKey.create<Boolean>("USE_OLD_INLINE_CLASSES_MANGLING_SCHEME")
+    val USE_OLD_INLINE_CLASSES_MANGLING_SCHEME: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("USE_OLD_INLINE_CLASSES_MANGLING_SCHEME")
 
     @JvmField
-    val ENABLE_JVM_PREVIEW = CompilerConfigurationKey.create<Boolean>("ENABLE_JVM_PREVIEW")
+    val ENABLE_JVM_PREVIEW: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("ENABLE_JVM_PREVIEW")
 
     // Don't automatically include kotlin-reflect.jar into the output if the output is a jar.
     @JvmField
-    val NO_REFLECT = CompilerConfigurationKey.create<Boolean>("NO_REFLECT")
+    val NO_REFLECT: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("NO_REFLECT")
 
     // Don't automatically include the Kotlin/JVM stdlib and kotlin-reflect into the classpath.
     @JvmField
-    val NO_STDLIB = CompilerConfigurationKey.create<Boolean>("NO_STDLIB")
+    val NO_STDLIB: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("NO_STDLIB")
 
     @JvmField
-    val VALIDATE_BYTECODE = CompilerConfigurationKey.create<Boolean>("VALIDATE_BYTECODE")
+    val VALIDATE_BYTECODE: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("VALIDATE_BYTECODE")
 
     // Mark compiled generated code in coroutines.
     @JvmField
-    val ENHANCED_COROUTINES_DEBUGGING = CompilerConfigurationKey.create<Boolean>("ENHANCED_COROUTINES_DEBUGGING")
+    val ENHANCED_COROUTINES_DEBUGGING: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("ENHANCED_COROUTINES_DEBUGGING")
 
     // Do not generate Java 1.8+ targets for Kotlin annotation classes.
     @JvmField
-    val NO_NEW_JAVA_ANNOTATION_TARGETS = CompilerConfigurationKey.create<Boolean>("NO_NEW_JAVA_ANNOTATION_TARGETS")
+    val NO_NEW_JAVA_ANNOTATION_TARGETS: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("NO_NEW_JAVA_ANNOTATION_TARGETS")
 
     // Enable internal mode which causes FIR2IR to skip function bodies, used in KAPT.
     @JvmField
-    val SKIP_BODIES = CompilerConfigurationKey.create<Boolean>("SKIP_BODIES")
+    val SKIP_BODIES: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("SKIP_BODIES")
 
     // Expression to evaluate in script mode.
     @JvmField
-    val EXPRESSION_TO_EVALUATE = CompilerConfigurationKey.create<String>("EXPRESSION_TO_EVALUATE")
+    val EXPRESSION_TO_EVALUATE: CompilerConfigurationKey<String> = CompilerConfigurationKey.create<String>("EXPRESSION_TO_EVALUATE")
 
     // Specifies generation scheme for type-checking 'when' expressions.
     @JvmField
-    val WHEN_GENERATION_SCHEME = CompilerConfigurationKey.create<JvmWhenGenerationScheme>("WHEN_GENERATION_SCHEME")
+    val WHEN_GENERATION_SCHEME: CompilerConfigurationKey<JvmWhenGenerationScheme> = CompilerConfigurationKey.create<JvmWhenGenerationScheme>("WHEN_GENERATION_SCHEME")
 
     // Annotations fqNames that shall be skipped while copying the annotations from the target to the bridge functions.
     @JvmField
-    val IGNORED_ANNOTATIONS_FOR_BRIDGES = CompilerConfigurationKey.create<List<String>>("IGNORED_ANNOTATIONS_FOR_BRIDGES")
+    val IGNORED_ANNOTATIONS_FOR_BRIDGES: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create<List<String>>("IGNORED_ANNOTATIONS_FOR_BRIDGES")
 
     // Tracks generated in-module common metadata for KMP JVM IC
     @JvmField
-    val IC_COMMON_METADATA_TRACKER = CompilerConfigurationKey.create<ICJvmCommonMetadataTracker>("IC_COMMON_METADATA_TRACKER")
+    val IC_COMMON_METADATA_TRACKER: CompilerConfigurationKey<ICJvmCommonMetadataTracker> = CompilerConfigurationKey.create<ICJvmCommonMetadataTracker>("IC_COMMON_METADATA_TRACKER")
 
     // Use fragment metadata found on the compilation classpath to perform incremental compilation
     @JvmField
-    val USE_METADATA_ON_INCREMENTAL_CLASSPATH = CompilerConfigurationKey.create<Boolean>("USE_METADATA_ON_INCREMENTAL_CLASSPATH")
+    val USE_METADATA_ON_INCREMENTAL_CLASSPATH: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("USE_METADATA_ON_INCREMENTAL_CLASSPATH")
 
     // Use java-direct as frontend Java facade
     @JvmField
-    val USE_JAVA_DIRECT = CompilerConfigurationKey.create<Boolean>("USE_JAVA_DIRECT")
+    val USE_JAVA_DIRECT: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create<Boolean>("USE_JAVA_DIRECT")
 
 }
 

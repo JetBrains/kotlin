@@ -53,6 +53,6 @@ class JvmBuiltInClassDescriptorFactory(
     companion object {
         private val KOTLIN_FQ_NAME = StandardNames.BUILT_INS_PACKAGE_FQ_NAME
         private val CLONEABLE_NAME = StandardNames.FqNames.cloneable.shortName()
-        val CLONEABLE_CLASS_ID = ClassId.topLevel(StandardNames.FqNames.cloneable.toSafe())
+        val CLONEABLE_CLASS_ID: ClassId = ClassId.topLevel(StandardNames.FqNames.cloneable.toSafe())
     }
 }

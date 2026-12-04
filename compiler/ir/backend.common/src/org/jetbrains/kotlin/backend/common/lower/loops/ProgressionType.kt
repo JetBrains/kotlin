@@ -59,7 +59,7 @@ internal class IntProgressionType(irBuiltIns: IrBuiltIns, symbols: BackendSymbol
         getProgressionLastElementFunction = symbols.getProgressionLastElementByReturnType[irBuiltIns.intClass]
     ) {
 
-    override fun DeclarationIrBuilder.zeroStepExpression() = irInt(0)
+    override fun DeclarationIrBuilder.zeroStepExpression(): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl = irInt(0)
 }
 
 internal class LongProgressionType(irBuiltIns: IrBuiltIns, symbols: BackendSymbols) :
@@ -72,7 +72,7 @@ internal class LongProgressionType(irBuiltIns: IrBuiltIns, symbols: BackendSymbo
         getProgressionLastElementFunction = symbols.getProgressionLastElementByReturnType[irBuiltIns.longClass]
     ) {
 
-    override fun DeclarationIrBuilder.zeroStepExpression() = irLong(0)
+    override fun DeclarationIrBuilder.zeroStepExpression(): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl = irLong(0)
 }
 
 internal class CharProgressionType(irBuiltIns: IrBuiltIns, symbols: BackendSymbols) :
@@ -85,7 +85,7 @@ internal class CharProgressionType(irBuiltIns: IrBuiltIns, symbols: BackendSymbo
         getProgressionLastElementFunction = symbols.getProgressionLastElementByReturnType[irBuiltIns.intClass]
     ) {
 
-    override fun DeclarationIrBuilder.zeroStepExpression() = irInt(0)
+    override fun DeclarationIrBuilder.zeroStepExpression(): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl = irInt(0)
 }
 
 // A note on how ForLoopsLowering handles unsigned progressions:
@@ -177,7 +177,7 @@ internal class UIntProgressionType(irBuiltIns: IrBuiltIns, symbols: BackendSymbo
         unsignedConversionFunction = symbols.toUIntByExtensionReceiver.getValue(irBuiltIns.intClass)
     ) {
 
-    override fun DeclarationIrBuilder.zeroStepExpression() = irInt(0)
+    override fun DeclarationIrBuilder.zeroStepExpression(): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl = irInt(0)
 }
 
 internal class ULongProgressionType(irBuiltIns: IrBuiltIns, symbols: BackendSymbols, allowUnsignedBounds: Boolean) :
@@ -193,5 +193,5 @@ internal class ULongProgressionType(irBuiltIns: IrBuiltIns, symbols: BackendSymb
         unsignedConversionFunction = symbols.toULongByExtensionReceiver.getValue(irBuiltIns.longClass)
     ) {
 
-    override fun DeclarationIrBuilder.zeroStepExpression() = irLong(0)
+    override fun DeclarationIrBuilder.zeroStepExpression(): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl = irLong(0)
 }

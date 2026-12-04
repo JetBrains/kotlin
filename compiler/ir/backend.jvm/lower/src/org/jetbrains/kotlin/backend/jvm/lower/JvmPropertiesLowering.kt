@@ -208,7 +208,7 @@ internal class JvmPropertiesLowering(
             syntheticMethodForProperty = declaration
         }
 
-        fun JvmBackendContext.createSyntheticMethodForPropertyDelegate(declaration: IrProperty) =
+        fun JvmBackendContext.createSyntheticMethodForPropertyDelegate(declaration: IrProperty): org.jetbrains.kotlin.ir.declarations.IrSimpleFunction =
             createSyntheticMethodForProperty(
                 declaration,
                 JvmAbi.DELEGATED_PROPERTY_NAME_SUFFIX,

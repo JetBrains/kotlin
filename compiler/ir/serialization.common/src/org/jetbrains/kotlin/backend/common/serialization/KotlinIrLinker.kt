@@ -61,9 +61,9 @@ abstract class KotlinIrLinker(
         deserializedSymbolPostProcessor
     )
 
-    val anyClass = symbolTable.referenceClass(StandardClassIds.Any.toIdSignature())
-    val unitClass = symbolTable.referenceClass(StandardClassIds.Unit.toIdSignature())
-    val nothingClass = symbolTable.referenceClass(StandardClassIds.Nothing.toIdSignature())
+    val anyClass: org.jetbrains.kotlin.ir.symbols.IrClassSymbol = symbolTable.referenceClass(StandardClassIds.Any.toIdSignature())
+    val unitClass: org.jetbrains.kotlin.ir.symbols.IrClassSymbol = symbolTable.referenceClass(StandardClassIds.Unit.toIdSignature())
+    val nothingClass: org.jetbrains.kotlin.ir.symbols.IrClassSymbol = symbolTable.referenceClass(StandardClassIds.Nothing.toIdSignature())
 
     @IrLinkerInternalApi
     val irInterner = IrInterningService()

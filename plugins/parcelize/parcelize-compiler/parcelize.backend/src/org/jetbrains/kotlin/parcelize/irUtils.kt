@@ -71,7 +71,7 @@ fun IrBuilderWithScope.parcelerWrite(
     parcel: IrValueDeclaration,
     flags: IrValueDeclaration,
     value: IrExpression,
-) = irCall(parceler.parcelerSymbolByName("write")!!).apply {
+): org.jetbrains.kotlin.ir.expressions.IrCall = irCall(parceler.parcelerSymbolByName("write")!!).apply {
     arguments[0] = irGetObject(parceler.symbol)
     arguments[1] = value
     arguments[2] = irGet(parcel)

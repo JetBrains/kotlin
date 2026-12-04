@@ -36,14 +36,14 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.wasm.WasmSpecialExportNames.CALL_FUNCTION_PREFIX
 
-val JS_EXPORT_ADAPTER by IrDeclarationOriginImpl.Regular
-val KOTLIN_TO_JS_CLOSURE_ORIGIN by IrDeclarationOriginImpl.Regular
+val JS_EXPORT_ADAPTER: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+val KOTLIN_TO_JS_CLOSURE_ORIGIN: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
 
 /**
  * The call from a @JsExport adapter to the exported function, in which the arguments omitted in JS are `null`.
  * [WasmDefaultParameterInjector] makes it through the `$default` stub, with the bits of such arguments set in the masks.
  */
-val JS_EXPORT_ADAPTER_CALL by IrStatementOriginImpl
+val JS_EXPORT_ADAPTER_CALL: IrStatementOriginImpl by IrStatementOriginImpl
 
 /**
  * Create wrappers for external and @JsExport functions when type adaptation is needed
@@ -810,8 +810,8 @@ class JsInteropFunctionsLowering(val context: WasmBackendContext) : DeclarationT
     class FunctionBasedAdapter(
         private val function: IrSimpleFunction,
     ) : InteropTypeAdapter {
-        override val fromType = function.parameters[0].type
-        override val toType = function.returnType
+        override val fromType: org.jetbrains.kotlin.ir.types.IrType = function.parameters[0].type
+        override val toType: org.jetbrains.kotlin.ir.types.IrType = function.returnType
         override fun adapt(expression: IrExpression, builder: IrBuilderWithScope): IrExpression {
             val call = builder.irCall(function)
             call.arguments[0] = expression
@@ -826,8 +826,8 @@ class JsInteropFunctionsLowering(val context: WasmBackendContext) : DeclarationT
         private val function: IrSimpleFunction,
         private val trampoline: IrExpression
     ) : InteropTypeAdapter {
-        override val fromType = function.parameters[0].type
-        override val toType = function.returnType
+        override val fromType: org.jetbrains.kotlin.ir.types.IrType = function.parameters[0].type
+        override val toType: org.jetbrains.kotlin.ir.types.IrType = function.returnType
         override fun adapt(expression: IrExpression, builder: IrBuilderWithScope): IrExpression {
             val call = builder.irCall(function)
             call.arguments[0] = expression
@@ -1002,7 +1002,7 @@ class JsInteropFunctionsLowering(val context: WasmBackendContext) : DeclarationT
     }
 
     companion object {
-        val JS_CALL_INTEROP_FUNCTION by IrDeclarationOriginImpl.Synthetic
+        val JS_CALL_INTEROP_FUNCTION: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Synthetic
     }
 }
 

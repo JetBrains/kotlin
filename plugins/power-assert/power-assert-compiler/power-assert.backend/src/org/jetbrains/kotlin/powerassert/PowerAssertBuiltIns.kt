@@ -85,10 +85,10 @@ class PowerAssertBuiltIns private constructor(
     }
 
     private val powerAssertExplanationProperty = finder.findPropertyOrError(POWER_ASSERT_EXPLANATION_CALLABLE_ID)
-    val powerAssertExplanationGetter = powerAssertExplanationProperty.owner.getter?.symbol ?: dependencyError()
+    val powerAssertExplanationGetter: IrSimpleFunctionSymbol = powerAssertExplanationProperty.owner.getter?.symbol ?: dependencyError()
 
     private val expressionClass = finder.findClassOrError(EXPRESSION_CLASS_ID)
-    val expressionType = expressionClass.defaultType
+    val expressionType: org.jetbrains.kotlin.ir.types.IrSimpleType = expressionClass.defaultType
 
     private val valueExpressionClass = finder.findClassOrError(VALUE_EXPRESSION_CLASS_ID)
     val valueExpressionConstructor = valueExpressionClass.primaryConstructorOrError
@@ -100,26 +100,26 @@ class PowerAssertBuiltIns private constructor(
     val equalityExpressionConstructor = equalityExpressionClass.primaryConstructorOrError
 
     private val callExplanationClass = finder.findClassOrError(CALL_EXPLANATION_CLASS_ID)
-    val callExplanationType = callExplanationClass.defaultType
+    val callExplanationType: org.jetbrains.kotlin.ir.types.IrSimpleType = callExplanationClass.defaultType
     val callExplanationConstructor = callExplanationClass.primaryConstructorOrError
-    val function0CallExplanationType = irBuiltIns.functionN(0).typeWith(callExplanationType)
+    val function0CallExplanationType: org.jetbrains.kotlin.ir.types.IrSimpleType = irBuiltIns.functionN(0).typeWith(callExplanationType)
 
     private val argumentClass = finder.findClassOrError(CALL_EXPLANATION_ARGUMENT_CLASS_ID)
-    val argumentType = argumentClass.defaultType
+    val argumentType: org.jetbrains.kotlin.ir.types.IrSimpleType = argumentClass.defaultType
     val argumentConstructor = argumentClass.primaryConstructorOrError
 
     val argumentKindClass = finder.findClassOrError(CALL_EXPLANATION_ARGUMENT_KIND_CLASS_ID)
-    val argumentKindType = argumentKindClass.defaultType
+    val argumentKindType: org.jetbrains.kotlin.ir.types.IrSimpleType = argumentKindClass.defaultType
 
     val toDefaultMessageFunction = finder.findFunctionOrError(EXPLANATION_TO_DEFAULT_MESSAGE_CALLABLE_ID)
 
     // -----
 
-    val listOfFunction = finder.findFunctions(CallableId(StandardNames.COLLECTIONS_PACKAGE_FQ_NAME, Name.identifier("listOf")))
+    val listOfFunction: IrSimpleFunctionSymbol = finder.findFunctions(CallableId(StandardNames.COLLECTIONS_PACKAGE_FQ_NAME, Name.identifier("listOf")))
         .singleOrNull { it.owner.parameters.firstOrNull()?.isVararg == true } ?: dependencyError()
 
-    val jvmSyntheticAnnotation = finder.findConstructors(JvmStandardClassIds.JVM_SYNTHETIC_ANNOTATION_CLASS_ID)
+    val jvmSyntheticAnnotation: IrConstructorSymbol = finder.findConstructors(JvmStandardClassIds.JVM_SYNTHETIC_ANNOTATION_CLASS_ID)
         .single()
 
-    val function0invoke = irBuiltIns.functionN(0).invokeFun ?: dependencyError()
+    val function0invoke: org.jetbrains.kotlin.ir.declarations.IrSimpleFunction = irBuiltIns.functionN(0).invokeFun ?: dependencyError()
 }

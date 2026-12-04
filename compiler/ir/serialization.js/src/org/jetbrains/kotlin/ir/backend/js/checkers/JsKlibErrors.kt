@@ -15,16 +15,16 @@ import org.jetbrains.kotlin.ir.IrFileEntry
 import org.jetbrains.kotlin.ir.declarations.IrValueDeclaration
 
 object JsKlibErrors : KtDiagnosticsContainer() {
-    val CLASHED_FILES_IN_CASE_INSENSITIVE_FS by error1<List<IrFileEntry>>()
+    val CLASHED_FILES_IN_CASE_INSENSITIVE_FS: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<List<IrFileEntry>> by error1<List<IrFileEntry>>()
 
-    val EXPORTING_JS_NAME_CLASH by error2<String, List<JsKlibExport>>()
-    val EXPORTING_JS_NAME_CLASH_ES by warning2<String, List<JsKlibExport>>()
+    val EXPORTING_JS_NAME_CLASH: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory2<String, List<JsKlibExport>> by error2<String, List<JsKlibExport>>()
+    val EXPORTING_JS_NAME_CLASH_ES: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory2<String, List<JsKlibExport>> by warning2<String, List<JsKlibExport>>()
 
     val JSCODE_CAN_NOT_VERIFY_JAVASCRIPT by warning0()
     val JSCODE_NO_JAVASCRIPT_PRODUCED by error0()
-    val JSCODE_ERROR by error1<String>()
-    val JSCODE_WARNING by warning1<String>()
-    val JS_CODE_CAPTURES_INLINABLE_FUNCTION by deprecationError1<IrValueDeclaration>(
+    val JSCODE_ERROR: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by error1<String>()
+    val JSCODE_WARNING: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by warning1<String>()
+    val JS_CODE_CAPTURES_INLINABLE_FUNCTION: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryForDeprecation1<IrValueDeclaration> by deprecationError1<IrValueDeclaration>(
         LanguageFeature.ForbidCaptureInlinableLambdasInJsCode
     )
 

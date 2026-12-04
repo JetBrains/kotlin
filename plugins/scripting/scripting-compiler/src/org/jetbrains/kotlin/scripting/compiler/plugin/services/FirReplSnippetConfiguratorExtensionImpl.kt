@@ -54,7 +54,7 @@ typealias IsReplSnippetSourcePredicate = (KtSourceFile?, KtSourceElement) -> Boo
 /**
  * Predicate to use to distinguish REPL snippets from regular scripts. Not optional - should be provided by the REPL implementation
  */
-val ReplScriptingHostConfigurationKeys.isReplSnippetSource by PropertiesCollection.key<IsReplSnippetSourcePredicate>(isTransient = true)
+val ReplScriptingHostConfigurationKeys.isReplSnippetSource: PropertiesCollection.Key<IsReplSnippetSourcePredicate> by PropertiesCollection.key<IsReplSnippetSourcePredicate>(isTransient = true)
 
 class FirReplSnippetConfiguratorExtensionImpl(
     session: FirSession,

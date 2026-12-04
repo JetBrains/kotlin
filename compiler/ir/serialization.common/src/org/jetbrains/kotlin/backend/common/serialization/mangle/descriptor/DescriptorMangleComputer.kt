@@ -79,7 +79,7 @@ open class DescriptorMangleComputer(builder: StringBuilder, mode: MangleMode, us
             .filter { it.containingDeclaration == container }
             .map { IndexedValue(it.index, it) }
 
-    override fun isUnit(type: KotlinType) = type.isUnit()
+    override fun isUnit(type: KotlinType): Boolean = type.isUnit()
 
     final override fun isVararg(valueParameter: ParameterDescriptor) = (valueParameter as? ValueParameterDescriptor)?.varargElementType != null
 
@@ -127,13 +127,13 @@ open class DescriptorMangleComputer(builder: StringBuilder, mode: MangleMode, us
         }
     }
 
-    final override fun getEffectiveParent(typeParameter: TypeParameterDescriptor) = typeParameter.containingDeclaration
+    final override fun getEffectiveParent(typeParameter: TypeParameterDescriptor): org.jetbrains.kotlin.descriptors.DeclarationDescriptor = typeParameter.containingDeclaration
 
-    override fun renderDeclaration(declaration: DeclarationDescriptor) = DescriptorRenderer.SHORT_NAMES_IN_TYPES.render(declaration)
+    override fun renderDeclaration(declaration: DeclarationDescriptor): String = DescriptorRenderer.SHORT_NAMES_IN_TYPES.render(declaration)
 
-    override fun getTypeParameterName(typeParameter: TypeParameterDescriptor) = typeParameter.name.asString()
+    override fun getTypeParameterName(typeParameter: TypeParameterDescriptor): String = typeParameter.name.asString()
 
-    final override fun getIndexOfTypeParameter(typeParameter: TypeParameterDescriptor, container: DeclarationDescriptor) =
+    final override fun getIndexOfTypeParameter(typeParameter: TypeParameterDescriptor, container: DeclarationDescriptor): Int =
         typeParameter.index
 
     private fun manglePropertyAccessor(accessor: PropertyAccessorDescriptor) {

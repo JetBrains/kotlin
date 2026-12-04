@@ -257,4 +257,4 @@ private fun SourceCode.sourceHash(): String =
  * The hashes of the [importScripts] sources read when storing the compiled script in the cache, keyed by the source location id.
  * Only sources backed by an existing file are included, so that the hashes can be rechecked later.
  */
-val ScriptCompilationConfigurationKeys.importedScriptsHashes by PropertiesCollection.key<Map<String, String>>()
+val ScriptCompilationConfigurationKeys.importedScriptsHashes: PropertiesCollection.Key<Map<String, String>> by PropertiesCollection.key<Map<String, String>>()

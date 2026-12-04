@@ -46,9 +46,9 @@ import org.jetbrains.kotlinx.serialization.compiler.resolve.SerializationAnnotat
 import org.jetbrains.kotlinx.serialization.compiler.resolve.SerializationJsDependenciesClassIds
 
 object AnnotationParameterNames {
-    val VALUE = Name.identifier("value")
-    val WITH = Name.identifier("with")
-    val FOR_CLASS = Name.identifier("forClass")
+    val VALUE: Name = Name.identifier("value")
+    val WITH: Name = Name.identifier("with")
+    val FOR_CLASS: Name = Name.identifier("forClass")
 }
 
 // ---------------------- annotations utils ----------------------

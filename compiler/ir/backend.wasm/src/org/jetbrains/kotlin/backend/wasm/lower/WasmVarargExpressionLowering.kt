@@ -106,7 +106,7 @@ internal class WasmVarargExpressionLowering(
         class Plain(val exprs: List<IrVariable>, wasmContext: WasmBackendContext) :
             VarargSegmentBuilder(wasmContext) {
 
-            override fun IrBlockBuilder.irSize() = irInt(exprs.size)
+            override fun IrBlockBuilder.irSize(): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl = irInt(exprs.size)
 
             override fun IrBlockBuilder.irCopyInto(destArr: IrVariable, indexVar: IrVariable?) {
                 val destArrDescr = ArrayDescr(destArr.type, wasmContext)

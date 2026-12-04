@@ -68,7 +68,7 @@ class BoxedValueDescriptor(
     var isSafeToRemove = true; private set
     val unboxedType: Type = getUnboxedType(boxedType, inlineClassUnboxer)
 
-    val isValueClassValue = !isBoxedPrimitiveType(boxedType)
+    val isValueClassValue: Boolean = !isBoxedPrimitiveType(boxedType)
 
     fun getAssociatedInsns() = associatedInsns.toList()
 

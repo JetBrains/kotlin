@@ -40,7 +40,7 @@ class WasmMaskedDefaultArgumentFunctionFactory(
     private val ctx: WasmBackendContext,
     copyOriginalFunctionLocation: Boolean = true
 ) : MaskedDefaultArgumentFunctionFactory(ctx, copyOriginalFunctionLocation) {
-    override fun IrType.hasNullAsUndefinedValue() =
+    override fun IrType.hasNullAsUndefinedValue(): Boolean =
         getMostDeepValueClassUnderlyingType(ctx) !in context.irBuiltIns.primitiveIrTypes
 }
 

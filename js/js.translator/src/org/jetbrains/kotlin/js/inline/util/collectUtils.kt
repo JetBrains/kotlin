@@ -87,9 +87,9 @@ fun collectDefinedNames(scope: JsNode, skipLabelsAndCatches: Boolean): Set<JsNam
     return names
 }
 
-fun JsFunction.collectFreeVariables() = collectUsedNames(body) - collectDefinedNames(body) - parameters.mapNotNull { it.name }.toSet()
+fun JsFunction.collectFreeVariables(): Set<org.jetbrains.kotlin.js.backend.ast.JsName> = collectUsedNames(body) - collectDefinedNames(body) - parameters.mapNotNull { it.name }.toSet()
 
-fun JsFunction.collectLocalVariables(skipLabelsAndCatches: Boolean = false) = collectDefinedNames(body, skipLabelsAndCatches) + parameters.mapNotNull { it.name }.toSet()
+fun JsFunction.collectLocalVariables(skipLabelsAndCatches: Boolean = false): Set<org.jetbrains.kotlin.js.backend.ast.JsName> = collectDefinedNames(body, skipLabelsAndCatches) + parameters.mapNotNull { it.name }.toSet()
 
 fun collectNamedFunctions(scope: JsNode) = collectNamedFunctionsAndMetadata(scope).mapValues { it.value.first.function }
 

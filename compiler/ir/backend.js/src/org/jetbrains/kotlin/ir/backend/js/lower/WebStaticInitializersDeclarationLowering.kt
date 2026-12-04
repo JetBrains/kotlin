@@ -77,8 +77,8 @@ import org.jetbrains.kotlin.name.Name
  */
 abstract class WebStaticInitializersDeclarationLowering : FileLoweringPass {
     companion object {
-        val STATIC_FIELD_INITIALIZER by IrStatementOriginImpl
-        val STATIC_CLASS_INITIALIZER by IrDeclarationOriginImpl.Synthetic
+        val STATIC_FIELD_INITIALIZER: IrStatementOriginImpl by IrStatementOriginImpl
+        val STATIC_CLASS_INITIALIZER: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Synthetic
 
         const val STATIC_INIT_FUNCTION_NAME = "static_init"
         const val STATIC_INIT_STATE_PROPERTY_NAME = "static_init_state"

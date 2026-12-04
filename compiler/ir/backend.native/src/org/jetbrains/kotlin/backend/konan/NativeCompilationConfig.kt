@@ -75,7 +75,7 @@ interface NativeCompilationConfig {
  *
  * Set by the frontend phase of the second compilation stage; absent during the first (src -> klib) stage.
  */
-val SOURCES_MODULES = CompilerConfigurationKey.create<Set<ModuleDescriptor>>("SOURCES_MODULES")
+val SOURCES_MODULES: CompilerConfigurationKey<Set<ModuleDescriptor>> = CompilerConfigurationKey.create<Set<ModuleDescriptor>>("SOURCES_MODULES")
 
 var CompilerConfiguration.sourcesModules: Set<ModuleDescriptor>?
     get() = get(SOURCES_MODULES)

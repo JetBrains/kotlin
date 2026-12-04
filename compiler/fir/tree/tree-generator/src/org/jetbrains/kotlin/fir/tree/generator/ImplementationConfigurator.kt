@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.generators.tree.config.AbstractImplementationConfigu
 
 object ImplementationConfigurator : AbstractFirTreeImplementationConfigurator() {
 
-    override fun configure(model: Model) = with(FirTree) {
+    override fun configure(model: Model): Unit = with(FirTree) {
 
         impl(receiverParameter)
 

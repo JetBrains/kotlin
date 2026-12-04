@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.util.render
 
 object NativeKlibErrors : KtDiagnosticsContainer() {
-    val LEAKED_VOLATILE_FIELD by error1<IrCall>()
+    val LEAKED_VOLATILE_FIELD: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<IrCall> by error1<IrCall>()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = KtDefaultNativeKlibErrorMessages
 }

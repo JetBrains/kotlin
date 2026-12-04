@@ -128,7 +128,7 @@ private const val MAX_STRING_CONCAT_DEPTH = 23
     ForLoopsLowering::class,
 )
 internal class JvmStringConcatenationLowering(val context: JvmBackendContext) : FileLoweringPass, IrElementTransformerVoidWithContext() {
-    override fun lower(irFile: IrFile) = irFile.transformChildrenVoid()
+    override fun lower(irFile: IrFile): Unit = irFile.transformChildrenVoid()
 
     private val stringBuilder = context.symbols.stringBuilder.owner
 

@@ -29,7 +29,7 @@ abstract class DefaultArgumentFunctionFactory(
     val copyOriginalFunctionLocation: Boolean = true,
 ) {
 
-    protected fun IrFunction.generateDefaultArgumentsFunctionName() =
+    protected fun IrFunction.generateDefaultArgumentsFunctionName(): Name =
         Name.identifier("${name}\$default")
 
     protected abstract fun IrFunction.generateDefaultArgumentStubFrom(original: IrFunction, useConstructorMarker: Boolean)

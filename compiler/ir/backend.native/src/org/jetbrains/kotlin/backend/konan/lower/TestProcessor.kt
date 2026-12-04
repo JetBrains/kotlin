@@ -46,13 +46,13 @@ class TestProcessor(
     private val context: LoweringContext,
 ) : FileLoweringPass {
     companion object {
-        val TEST_SUITE_CLASS by IrDeclarationOriginImpl.Regular
-        val TEST_SUITE_GENERATED_MEMBER by IrDeclarationOriginImpl.Regular
+        val TEST_SUITE_CLASS: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+        val TEST_SUITE_GENERATED_MEMBER: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
 
-        val COMPANION_GETTER_NAME = Name.identifier("getCompanion")
-        val INSTANCE_GETTER_NAME = Name.identifier("createInstance")
+        val COMPANION_GETTER_NAME: Name = Name.identifier("getCompanion")
+        val INSTANCE_GETTER_NAME: Name = Name.identifier("createInstance")
 
-        val IGNORE_FQ_NAME = FqName.fromSegments(listOf("kotlin", "test", "Ignore"))
+        val IGNORE_FQ_NAME: FqName = FqName.fromSegments(listOf("kotlin", "test", "Ignore"))
     }
 
     private enum class TestProcessorFunctionKind(annotationNameString: String, val runtimeKindString: String) {

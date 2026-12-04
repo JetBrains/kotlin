@@ -112,11 +112,11 @@ class DeserializedClassDescriptor(
 
     override fun getTypeConstructor(): TypeConstructor = typeConstructor
 
-    override fun getKind() = kind
+    override fun getKind(): org.jetbrains.kotlin.descriptors.ClassKind = kind
 
-    override fun getModality() = modality
+    override fun getModality(): org.jetbrains.kotlin.descriptors.Modality = modality
 
-    override fun getVisibility() = visibility
+    override fun getVisibility(): org.jetbrains.kotlin.descriptors.DescriptorVisibility = visibility
 
     override fun isInner() = Flags.IS_INNER.get(classProto.flags)
 
@@ -283,7 +283,7 @@ class DeserializedClassDescriptor(
         return c.components.samConversionResolver.resolveFunctionTypeIfSamInterface(this)
     }
 
-    override fun isDefinitelyNotSamInterface() = !isFun
+    override fun isDefinitelyNotSamInterface(): Boolean = !isFun
 
     private inner class DeserializedClassTypeConstructor : AbstractClassTypeConstructor(c.storageManager) {
         private val parameters = c.storageManager.createLazyValue {

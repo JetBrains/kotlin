@@ -66,7 +66,7 @@ interface MutableJavaAnnotationOwner : JavaAnnotationOwner {
     override val annotations: MutableCollection<JavaAnnotation>
 }
 
-fun JavaAnnotationOwner.buildLazyValueForMap() = lazy {
+fun JavaAnnotationOwner.buildLazyValueForMap(): Lazy<Map<FqName?, JavaAnnotation>> = lazy {
     annotations.associateBy { it.classId?.asSingleFqName() }
 }
 

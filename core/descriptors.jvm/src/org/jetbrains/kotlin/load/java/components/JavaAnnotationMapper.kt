@@ -42,9 +42,9 @@ import java.util.*
 
 @K1Deprecation
 object JavaAnnotationMapper {
-    internal val DEPRECATED_ANNOTATION_MESSAGE = Name.identifier("message")
-    internal val TARGET_ANNOTATION_ALLOWED_TARGETS = Name.identifier("allowedTargets")
-    internal val RETENTION_ANNOTATION_VALUE = Name.identifier("value")
+    internal val DEPRECATED_ANNOTATION_MESSAGE: Name = Name.identifier("message")
+    internal val TARGET_ANNOTATION_ALLOWED_TARGETS: Name = Name.identifier("allowedTargets")
+    internal val RETENTION_ANNOTATION_VALUE: Name = Name.identifier("value")
 
     fun mapOrResolveJavaAnnotation(
         annotation: JavaAnnotation,

@@ -601,7 +601,7 @@ class DeclarationGenerator(
     }
 }
 
-fun generateDefaultInitializerForType(type: WasmType, g: WasmExpressionBuilder) =
+fun generateDefaultInitializerForType(type: WasmType, g: WasmExpressionBuilder): Unit =
     SourceLocation.NoLocation("Default initializer, usually don't require location").let { location ->
         when (type) {
             WasmI32 -> g.buildConstI32(0, location)
@@ -636,7 +636,7 @@ fun generateConstExpression(
     declarationCodegenContext: WasmDeclarationCodegenContext,
     backendContext: WasmBackendContext,
     location: SourceLocation
-) =
+): Unit =
     when (val kind = expression.kind) {
         is IrConstKind.Null -> {
             val isExternal = expression.type.getClass()?.isExternal ?: expression.type.erasedUpperBound.isExternal

@@ -73,5 +73,5 @@ class LazyScriptDefinitionFromDiscoveredClass internal constructor(
     }
 }
 
-val InvalidScriptDefinition =
+val InvalidScriptDefinition: kotlin.script.experimental.host.ScriptDefinition =
     ScriptDefinition(ScriptCompilationConfiguration(), ScriptEvaluationConfiguration())

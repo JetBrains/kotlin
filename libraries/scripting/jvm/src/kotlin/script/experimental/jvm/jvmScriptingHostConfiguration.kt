@@ -23,11 +23,11 @@ open class JvmScriptingHostConfigurationBuilder : JvmScriptingHostConfigurationK
 }
 
 @Deprecated("Unused")
-val JvmScriptingHostConfigurationKeys.javaHome by PropertiesCollection.key<File>(File(System.getProperty("java.home")))
+val JvmScriptingHostConfigurationKeys.javaHome: PropertiesCollection.Key<File> by PropertiesCollection.key<File>(File(System.getProperty("java.home")))
 
-val JvmScriptingHostConfigurationKeys.jdkHome by PropertiesCollection.key<File>()
+val JvmScriptingHostConfigurationKeys.jdkHome: PropertiesCollection.Key<File> by PropertiesCollection.key<File>()
 
-val JvmScriptingHostConfigurationKeys.baseClassLoader by PropertiesCollection.key<ClassLoader>(
+val JvmScriptingHostConfigurationKeys.baseClassLoader: PropertiesCollection.Key<ClassLoader> by PropertiesCollection.key<ClassLoader>(
     {
         get(ScriptingHostConfiguration.configurationDependencies)?.let {
             URLClassLoader(it.toClassPathOrEmpty().map { f -> f.toURI().toURL() }.toTypedArray(), null)

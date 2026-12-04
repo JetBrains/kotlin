@@ -47,7 +47,7 @@ internal class Instantiator(
      */
     val genericGetter: ((Int, IrType) -> IrExpression)? = null,
 ) {
-    val nullableSerClass = compilerContext.finderForBuiltins().findProperties(SerialEntityNames.wrapIntoNullableCallableId).single()
+    val nullableSerClass: org.jetbrains.kotlin.ir.symbols.IrPropertySymbol = compilerContext.finderForBuiltins().findProperties(SerialEntityNames.wrapIntoNullableCallableId).single()
 
     val hasEnumFactories =
         compilerContext.enumSerializerFactoryFunc != null && compilerContext.annotatedEnumSerializerFactoryFunc != null

@@ -110,12 +110,12 @@ open class IrMangleComputer(
         }
     }
 
-    override fun getReturnType(function: IrFunction) = function.returnType
+    override fun getReturnType(function: IrFunction): org.jetbrains.kotlin.ir.types.IrType = function.returnType
 
     override fun getTypeParametersWithIndices(function: IrFunction, container: IrDeclaration): List<IndexedValue<IrTypeParameterSymbol>> =
         function.typeParameters.map { IndexedValue(it.index, it.symbol) }
 
-    override fun isUnit(type: IrType) = type.isUnit()
+    override fun isUnit(type: IrType): Boolean = type.isUnit()
 
     final override fun getEffectiveParent(typeParameter: IrTypeParameterSymbol): IrDeclaration = typeParameter.owner.run {
         when (val irParent = parent) {
@@ -125,15 +125,15 @@ open class IrMangleComputer(
         }
     }
 
-    override fun renderDeclaration(declaration: IrDeclaration) = declaration.render()
+    override fun renderDeclaration(declaration: IrDeclaration): String = declaration.render()
 
-    override fun getTypeParameterName(typeParameter: IrTypeParameterSymbol) = typeParameter.owner.name.asString()
+    override fun getTypeParameterName(typeParameter: IrTypeParameterSymbol): String = typeParameter.owner.name.asString()
 
     final override fun isVararg(valueParameter: IrValueParameter) = valueParameter.varargElementType != null
 
-    final override fun getValueParameterType(valueParameter: IrValueParameter) = valueParameter.type
+    final override fun getValueParameterType(valueParameter: IrValueParameter): org.jetbrains.kotlin.ir.types.IrType = valueParameter.type
 
-    final override fun getIndexOfTypeParameter(typeParameter: IrTypeParameterSymbol, container: IrDeclaration) = typeParameter.owner.index
+    final override fun getIndexOfTypeParameter(typeParameter: IrTypeParameterSymbol, container: IrDeclaration): Int = typeParameter.owner.index
 
     final override fun mangleType(tBuilder: StringBuilder, type: IrType, declarationSiteSession: Nothing?) {
         when (type) {

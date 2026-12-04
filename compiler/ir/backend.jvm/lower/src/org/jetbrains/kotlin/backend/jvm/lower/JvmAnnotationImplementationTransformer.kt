@@ -49,7 +49,7 @@ class JvmAnnotationImplementationTransformer(private val jvmContext: JvmBackendC
     )
 
     @Suppress("UNUSED_PARAMETER")
-    override fun chooseConstructor(implClass: IrClass, expression: IrConstructorCall) =
+    override fun chooseConstructor(implClass: IrClass, expression: IrConstructorCall): org.jetbrains.kotlin.ir.declarations.IrConstructor =
         implClass.constructors.single()
 
     override fun visitAnnotation(expression: IrAnnotation): IrExpression {

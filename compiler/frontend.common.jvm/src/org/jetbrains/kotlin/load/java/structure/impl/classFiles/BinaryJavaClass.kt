@@ -59,7 +59,7 @@ class BinaryJavaClass(
     private val superclass: JavaClassifierType? get() = supertypes.firstOrNull()
     private val implementedInterfaces: List<JavaClassifierType> get() = supertypes.drop(1)
 
-    override val annotationsByFqName by buildLazyValueForMap()
+    override val annotationsByFqName: Map<FqName?, org.jetbrains.kotlin.load.java.structure.JavaAnnotation> by buildLazyValueForMap()
 
     // Short name of a nested class of this class -> access flags as seen in the InnerClasses attribute value.
     // Note that it doesn't include classes mentioned in other InnerClasses attribute values (those which are not nested in this class).

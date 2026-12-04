@@ -71,8 +71,8 @@ class JsIrBackendContext(
     val isDebugBuild: Boolean
         get() = configuration.artifactConfigurations.none { it.production }
 
-    val callMain = configuration.callMain
-    val platformArgumentsProviderJsExpression = configuration.definePlatformMainFunctionArguments
+    val callMain: Boolean = configuration.callMain
+    val platformArgumentsProviderJsExpression: String? = configuration.definePlatformMainFunctionArguments
 
     override val externalPackageFragment = mutableMapOf<IrFileSymbol, IrFile>()
 
@@ -102,7 +102,7 @@ class JsIrBackendContext(
     override val catchAllThrowableType: IrType
         get() = dynamicType
 
-    override val internalPackageFqn = JsStandardClassIds.BASE_JS_PACKAGE
+    override val internalPackageFqn: FqName = JsStandardClassIds.BASE_JS_PACKAGE
 
     private val operatorMap by lazy { referenceOperators() }
 
@@ -132,16 +132,16 @@ class JsIrBackendContext(
         get() = true
 
     // Top-level functions forced to be loaded
-    val throwableConstructors by lazy(LazyThreadSafetyMode.NONE) {
+    val throwableConstructors: List<org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol> by lazy(LazyThreadSafetyMode.NONE) {
         symbols.throwableClass.owner.declarations.filterIsInstance<IrConstructor>().map { it.symbol }
     }
-    val defaultThrowableCtor by lazy(LazyThreadSafetyMode.NONE) {
+    val defaultThrowableCtor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by lazy(LazyThreadSafetyMode.NONE) {
         throwableConstructors.single { !it.owner.isPrimary && it.owner.parameters.isEmpty() }
     }
-    val throwableConstructorWithMessageOnly by lazy(LazyThreadSafetyMode.NONE) {
+    val throwableConstructorWithMessageOnly: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by lazy(LazyThreadSafetyMode.NONE) {
         throwableConstructors.single { it.owner.parameters.size == 1 && it.owner.parameters[0].type.isNullableString() }
     }
-    val throwableConstructorWithBothMessageAndCause by lazy(LazyThreadSafetyMode.NONE) {
+    val throwableConstructorWithBothMessageAndCause: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by lazy(LazyThreadSafetyMode.NONE) {
         throwableConstructors.single { it.owner.parameters.size == 2 }
     }
 
@@ -163,7 +163,7 @@ class JsIrBackendContext(
         configuration.parseTreeKind,
     )
 
-    override val partialLinkageSupport = createPartialLinkageSupportForLowerings(diagnosticReporter)
+    override val partialLinkageSupport: org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageSupportForLowerings = createPartialLinkageSupportForLowerings(diagnosticReporter)
 
     internal var nextAssociatedObjectKey = 0
 

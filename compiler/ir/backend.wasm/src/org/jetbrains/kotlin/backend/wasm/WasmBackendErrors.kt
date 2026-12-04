@@ -21,7 +21,7 @@ object WasmBackendErrors : KtDiagnosticsContainer() {
 }
 
 object KtDefaultWasmErrorMessages : BaseDiagnosticRendererFactory() {
-    override val MAP by KtDiagnosticFactoryToRendererMap("KT") { map ->
+    override val MAP: KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("KT") { map ->
         map.put(WasmBackendErrors.WASM_BACKEND_MISSING_CUSTOM_FORMATTERS, MESSAGE_PLACEHOLDER)
     }
 }

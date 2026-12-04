@@ -76,7 +76,7 @@ private fun generateNullCheckForNonSafeAs(v: InstructionAdapter, type: IrType, u
 
 class JvmKotlinType(val type: Type, val irType: IrType? = null)
 
-fun FqName.topLevelClassInternalName() = JvmClassName.internalNameByClassId(ClassId(parent(), shortName()))
+fun FqName.topLevelClassInternalName(): String = JvmClassName.internalNameByClassId(ClassId(parent(), shortName()))
 fun FqName.topLevelClassAsmType(): Type = Type.getObjectType(topLevelClassInternalName())
 
 fun IrTypeSystemContext.extractReificationArgument(initialType: IrType): Pair<IrTypeParameter, ReificationArgument>? {

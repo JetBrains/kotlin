@@ -83,7 +83,7 @@ class JvmSupertypeUpdater(private val session: FirSession) : PlatformSupertypeUp
 
     private class DelegatedConstructorCallTransformer(private val session: FirSession) : FirTransformer<ScopeSession>() {
         companion object {
-            val recordType = JvmStandardClassIds.Java.Record.constructClassLikeType()
+            val recordType: org.jetbrains.kotlin.fir.types.ConeClassLikeType = JvmStandardClassIds.Java.Record.constructClassLikeType()
         }
 
         override fun <E : FirElement> transformElement(element: E, data: ScopeSession): E {

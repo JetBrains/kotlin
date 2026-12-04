@@ -47,7 +47,7 @@ class WasmBackendContext(
     override val configuration: CompilerConfiguration,
 ) : JsCommonBackendContext {
     val phaseConfig = configuration.phaseConfig ?: PhaseConfig()
-    val isDebugFriendlyCompilation = configuration.getBoolean(WasmConfigurationKeys.WASM_FORCE_DEBUG_FRIENDLY_COMPILATION)
+    val isDebugFriendlyCompilation: Boolean = configuration.getBoolean(WasmConfigurationKeys.WASM_FORCE_DEBUG_FRIENDLY_COMPILATION)
 
     override val typeSystem: IrTypeSystemContext = IrTypeSystemContextImpl(irBuiltIns)
     override var inVerbosePhase: Boolean = false
@@ -132,7 +132,7 @@ class WasmBackendContext(
         configuration.parseTreeKind,
     )
 
-    override val partialLinkageSupport = createPartialLinkageSupportForLowerings(diagnosticReporter)
+    override val partialLinkageSupport: org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageSupportForLowerings = createPartialLinkageSupportForLowerings(diagnosticReporter)
 
     override val externalPackageFragment = mutableMapOf<IrFileSymbol, IrFile>()
 
@@ -175,7 +175,7 @@ class WasmBackendContext(
         )
     }
 
-    internal val specialSlotITableTypes by lazy {
+    internal val specialSlotITableTypes: List<IrClassSymbol> by lazy {
         getSpecialITableTypes(this).also {
             if (it.size != SPECIAL_INTERFACE_TABLE_SIZE) {
                 compilationException("Invalid special size count", null)
@@ -183,7 +183,7 @@ class WasmBackendContext(
         }
     }
 
-    val wasmUseStackSwitching = configuration.wasmUseStackSwitchingProposal
+    val wasmUseStackSwitching: Boolean = configuration.wasmUseStackSwitchingProposal
 
     override var effectAnalysisFinished: Boolean = false
 }

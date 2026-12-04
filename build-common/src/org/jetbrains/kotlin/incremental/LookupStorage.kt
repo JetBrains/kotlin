@@ -231,7 +231,7 @@ open class LookupStorage(
 
 class LookupTrackerImpl(private val delegate: LookupTracker) : LookupTracker {
     val lookups: SmartSetMultiMap<LookupSymbol, String> = smartSetMultiMapOf()
-    val pathInterner = createStringInterner()
+    val pathInterner: com.intellij.util.containers.Interner<String> = createStringInterner()
     private val interner = createStringInterner()
 
     override val requiresPosition: Boolean

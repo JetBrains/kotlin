@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.ir.visitors.IrTransformer
  * Inlines directly invoked lambdas and replaces invoked function references with calls.
  */
 internal class DirectInvokeLowering(private val context: JvmBackendContext) : FileLoweringPass, IrElementTransformerVoidWithContext() {
-    override fun lower(irFile: IrFile) = irFile.transformChildrenVoid()
+    override fun lower(irFile: IrFile): Unit = irFile.transformChildrenVoid()
 
     override fun visitCall(expression: IrCall): IrExpression {
         val function = expression.symbol.owner

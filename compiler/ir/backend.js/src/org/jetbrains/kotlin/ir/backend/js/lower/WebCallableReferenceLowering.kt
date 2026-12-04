@@ -96,7 +96,7 @@ abstract class WebCallableReferenceLowering(context: JsCommonBackendContext) :
     override fun IrBuilderWithScope.getExtraConstructorArgument(
         parameter: IrValueParameter,
         reference: IrRichFunctionReference,
-    ) = irNull()
+    ): IrConstImpl = irNull()
 
     override fun getConstructorOrigin(reference: IrRichFunctionReference): IrDeclarationOrigin {
         return GENERATED_MEMBER_IN_CALLABLE_REFERENCE
@@ -167,9 +167,9 @@ abstract class WebCallableReferenceLowering(context: JsCommonBackendContext) :
     }
 
     companion object {
-        val LAMBDA_IMPL by IrDeclarationOriginImpl.Regular
-        val FUNCTION_REFERENCE_IMPL by IrDeclarationOriginImpl.Regular
-        val GENERATED_MEMBER_IN_CALLABLE_REFERENCE by IrDeclarationOriginImpl.Regular
+        val LAMBDA_IMPL: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+        val FUNCTION_REFERENCE_IMPL: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+        val GENERATED_MEMBER_IN_CALLABLE_REFERENCE: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
 
         /**
          * A top-level function that holds the body of a lowered lambda or callable reference:
@@ -180,7 +180,7 @@ abstract class WebCallableReferenceLowering(context: JsCommonBackendContext) :
          * so it's intentionally absent from `compatibleOrigins` in [PropertyLazyInitLowering]
          * (calling it must not initialize the file's properties) and must be present in `debugFriendlyOrigins`.
          */
-        val LIFTED_CALLABLE_REFERENCE_FUNCTION by IrDeclarationOriginImpl.Regular
+        val LIFTED_CALLABLE_REFERENCE_FUNCTION: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
     }
 }
 

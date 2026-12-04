@@ -165,7 +165,7 @@ class WasmCallableReferenceLowering(val backendContext: WasmBackendContext) : Fi
     private val fileLocalClassCache = mutableMapOf<String, IrClass>()
 
     companion object {
-        val STATIC_FUNCTION_REFERENCE by IrDeclarationOriginImpl.Regular
+        val STATIC_FUNCTION_REFERENCE: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
     }
 
     protected val IrRichFunctionReference.isKReference: Boolean

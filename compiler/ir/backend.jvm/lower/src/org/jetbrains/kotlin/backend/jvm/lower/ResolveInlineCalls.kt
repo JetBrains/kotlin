@@ -26,7 +26,7 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
  * Statically resolves calls to inline methods to particular implementations.
  */
 internal class ResolveInlineCalls(val context: JvmBackendContext) : IrVisitorVoid(), FileLoweringPass {
-    override fun lower(irFile: IrFile) = irFile.acceptChildren(this, null)
+    override fun lower(irFile: IrFile): Unit = irFile.acceptChildren(this, null)
 
     override fun visitElement(element: IrElement) {
         element.acceptChildren(this, null)

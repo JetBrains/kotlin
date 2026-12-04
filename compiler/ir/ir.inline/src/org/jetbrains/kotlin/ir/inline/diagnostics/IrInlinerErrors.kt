@@ -18,27 +18,27 @@ import org.jetbrains.kotlin.ir.util.KotlinLikeDumpOptions
 import org.jetbrains.kotlin.ir.util.dumpKotlinLike
 
 object IrInlinerErrors : KtDiagnosticsContainer() {
-    val IR_PRIVATE_TYPE_USED_IN_NON_PRIVATE_INLINE_FUNCTION by
+    val IR_PRIVATE_TYPE_USED_IN_NON_PRIVATE_INLINE_FUNCTION: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryForDeprecation3<Visibility, IrDeclaration, IrDeclaration> by
     deprecationError3<Visibility, IrDeclaration, IrDeclaration>(
         LanguageFeature.ForbidExposureOfPrivateTypesInNonPrivateInlineFunctionsInKlibs,
     )
 
-    val IR_PRIVATE_TYPE_USED_IN_NON_PRIVATE_INLINE_FUNCTION_CASCADING by
+    val IR_PRIVATE_TYPE_USED_IN_NON_PRIVATE_INLINE_FUNCTION_CASCADING: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryForDeprecation4<Visibility, IrDeclaration, IrDeclaration, List<IrInlinedFunctionBlock>> by
     deprecationError4<Visibility, IrDeclaration, IrDeclaration, List<IrInlinedFunctionBlock>>(
         LanguageFeature.ForbidExposureOfPrivateTypesInNonPrivateInlineFunctionsInKlibs,
     )
 
-    val IR_PRIVATE_CALLABLE_REFERENCED_BY_NON_PRIVATE_INLINE_FUNCTION by
+    val IR_PRIVATE_CALLABLE_REFERENCED_BY_NON_PRIVATE_INLINE_FUNCTION: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryForDeprecation3<Visibility, IrDeclaration, IrDeclaration> by
     deprecationError3<Visibility, IrDeclaration, IrDeclaration>(
         LanguageFeature.ForbidExposingLessVisibleTypesInInline,
     )
 
-    val IR_PRIVATE_CALLABLE_REFERENCED_BY_NON_PRIVATE_INLINE_FUNCTION_CASCADING by
+    val IR_PRIVATE_CALLABLE_REFERENCED_BY_NON_PRIVATE_INLINE_FUNCTION_CASCADING: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryForDeprecation4<Visibility, IrDeclaration, IrDeclaration, List<IrInlinedFunctionBlock>> by
     deprecationError4<Visibility, IrDeclaration, IrDeclaration, List<IrInlinedFunctionBlock>>(
         LanguageFeature.ForbidExposingLessVisibleTypesInInline,
     )
 
-    val IR_SYNTHETIC_ACCESSOR_LOWERING_WARNING by warning1<String>()
+    val IR_SYNTHETIC_ACCESSOR_LOWERING_WARNING: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by warning1<String>()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory {
         return KtDefaultSerializationErrorMessages
@@ -46,7 +46,7 @@ object IrInlinerErrors : KtDiagnosticsContainer() {
 }
 
 internal object KtDefaultSerializationErrorMessages : BaseDiagnosticRendererFactory() {
-    override val MAP by KtDiagnosticFactoryToRendererMap("KT") { map ->
+    override val MAP: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("KT") { map ->
         map.put(
             IrInlinerErrors.IR_PRIVATE_TYPE_USED_IN_NON_PRIVATE_INLINE_FUNCTION,
             "Public-API {0} inline {1} accesses a non Public-API {2}.",

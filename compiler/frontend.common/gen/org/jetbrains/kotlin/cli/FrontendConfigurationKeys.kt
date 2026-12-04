@@ -22,16 +22,16 @@ import org.jetbrains.kotlin.syntax.ParseTreeKind
 object FrontendConfigurationKeys {
     // Container of all registered diagnostic factories.
     @JvmField
-    val DIAGNOSTIC_FACTORIES_STORAGE = CompilerConfigurationKey.create<KtRegisteredDiagnosticFactoriesStorage>("DIAGNOSTIC_FACTORIES_STORAGE")
+    val DIAGNOSTIC_FACTORIES_STORAGE: CompilerConfigurationKey<KtRegisteredDiagnosticFactoriesStorage> = CompilerConfigurationKey.create<KtRegisteredDiagnosticFactoriesStorage>("DIAGNOSTIC_FACTORIES_STORAGE")
 
     // The kind of parse tree used in the compilation (PSI, LightTree or KMP). It's also used to position diagnostics.
     @JvmField
-    val PARSE_TREE_KIND = CompilerConfigurationKey.create<ParseTreeKind>("PARSE_TREE_KIND")
+    val PARSE_TREE_KIND: CompilerConfigurationKey<ParseTreeKind> = CompilerConfigurationKey.create<ParseTreeKind>("PARSE_TREE_KIND")
 
     // Storage of registered compiler plugins.
     @JvmField
     @OptIn(ExperimentalCompilerApi::class)
-    val EXTENSIONS_STORAGE = CompilerConfigurationKey.create<ExtensionStorage>("EXTENSIONS_STORAGE")
+    val EXTENSIONS_STORAGE: CompilerConfigurationKey<ExtensionStorage> = CompilerConfigurationKey.create<ExtensionStorage>("EXTENSIONS_STORAGE")
 
 }
 

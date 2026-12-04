@@ -24,7 +24,7 @@ object FunctionTypeInterfacePackages {
     //      255 interfaces in one package increase the size of uncompressed klib up to 3.5+MB;
     //      512 interfaces in one package increase the size of uncompressed klib up to 14.5+MB!
     // We need 3 packages.
-    fun makePackageAccessor(stdlibModule: IrModuleFragment) = { packageFragmentDescriptor: PackageFragmentDescriptor ->
+    fun makePackageAccessor(stdlibModule: IrModuleFragment): Function1<PackageFragmentDescriptor, IrFile> = { packageFragmentDescriptor: PackageFragmentDescriptor ->
         val packageFqName = packageFragmentDescriptor.fqName.toString()
         check(checkIsFunctionTypeInterfacePackageFqName(packageFqName)) { "unexpected function type interface package $packageFqName" }
 

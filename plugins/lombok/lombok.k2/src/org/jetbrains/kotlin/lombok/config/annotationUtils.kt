@@ -41,24 +41,24 @@ fun FirAnnotation.getNonBlankStringArgument(name: Name): String? =
     getStringArgument(name)?.let { stringArgument -> stringArgument.trim().takeIf { it.isNotEmpty() } }
 
 object LombokConfigNames {
-    val VALUE = Name.identifier("value")
-    val FLUENT = Name.identifier("fluent")
-    val CHAIN = Name.identifier("chain")
-    val PREFIX = Name.identifier("prefix")
-    val ACCESS = Name.identifier("access")
-    val STATIC_NAME = Name.identifier("staticName")
-    val STATIC_CONSTRUCTOR = Name.identifier("staticConstructor")
-    val FORCE = Name.identifier("force")
-    val LEVEL = Name.identifier("level")
-    val MAKE_FINAL = Name.identifier("makeFinal")
+    val VALUE: Name = Name.identifier("value")
+    val FLUENT: Name = Name.identifier("fluent")
+    val CHAIN: Name = Name.identifier("chain")
+    val PREFIX: Name = Name.identifier("prefix")
+    val ACCESS: Name = Name.identifier("access")
+    val STATIC_NAME: Name = Name.identifier("staticName")
+    val STATIC_CONSTRUCTOR: Name = Name.identifier("staticConstructor")
+    val FORCE: Name = Name.identifier("force")
+    val LEVEL: Name = Name.identifier("level")
+    val MAKE_FINAL: Name = Name.identifier("makeFinal")
 
-    val BUILDER_CLASS_NAME = Name.identifier("builderClassName")
-    val BUILD_METHOD_NAME = Name.identifier("buildMethodName")
-    val BUILDER_METHOD_NAME = Name.identifier("builderMethodName")
-    val TO_BUILDER = Name.identifier("toBuilder")
-    val SETTER_PREFIX = Name.identifier("setterPrefix")
-    val IGNORE_NULL_COLLECTIONS = Name.identifier("ignoreNullCollections")
-    val TOPIC = Name.identifier("topic")
+    val BUILDER_CLASS_NAME: Name = Name.identifier("builderClassName")
+    val BUILD_METHOD_NAME: Name = Name.identifier("buildMethodName")
+    val BUILDER_METHOD_NAME: Name = Name.identifier("builderMethodName")
+    val TO_BUILDER: Name = Name.identifier("toBuilder")
+    val SETTER_PREFIX: Name = Name.identifier("setterPrefix")
+    val IGNORE_NULL_COLLECTIONS: Name = Name.identifier("ignoreNullCollections")
+    val TOPIC: Name = Name.identifier("topic")
 
     const val ACCESSORS_FLUENT_CONFIG = "lombok.accessors.fluent"
     const val ACCESSORS_CHAIN_CONFIG = "lombok.accessors.chain"
@@ -81,18 +81,18 @@ object LombokConfigNames {
     const val LOG4J2_LOG_FLAG_USAGE_CONFIG = "lombok.log.log4j2.flagUsage"
     const val XSLF4J_LOG_FLAG_USAGE_CONFIG = "lombok.log.xslf4j.flagUsage"
 
-    val INCLUDE_FIELD_NAMES = Name.identifier("includeFieldNames")
-    val CALL_SUPER = Name.identifier("callSuper")
-    val DO_NOT_USE_GETTERS = Name.identifier("doNotUseGetters")
-    val ONLY_EXPLICITLY_INCLUDED = Name.identifier("onlyExplicitlyIncluded")
-    val EXCLUDE = Name.identifier("exclude")
-    val ON_CONSTRUCTOR = Name.identifier("onConstructor")
-    val OF = Name.identifier("of")
-    val CACHE_STRATEGY = Name.identifier("cacheStrategy")
-    val ON_PARAM = Name.identifier("onParam")
-    val REPLACES = Name.identifier("replaces")
-    val INCLUDE_NAME = Name.identifier("name")
-    val INCLUDE_RANK = Name.identifier("rank")
+    val INCLUDE_FIELD_NAMES: Name = Name.identifier("includeFieldNames")
+    val CALL_SUPER: Name = Name.identifier("callSuper")
+    val DO_NOT_USE_GETTERS: Name = Name.identifier("doNotUseGetters")
+    val ONLY_EXPLICITLY_INCLUDED: Name = Name.identifier("onlyExplicitlyIncluded")
+    val EXCLUDE: Name = Name.identifier("exclude")
+    val ON_CONSTRUCTOR: Name = Name.identifier("onConstructor")
+    val OF: Name = Name.identifier("of")
+    val CACHE_STRATEGY: Name = Name.identifier("cacheStrategy")
+    val ON_PARAM: Name = Name.identifier("onParam")
+    val REPLACES: Name = Name.identifier("replaces")
+    val INCLUDE_NAME: Name = Name.identifier("name")
+    val INCLUDE_RANK: Name = Name.identifier("rank")
 
     const val TO_STRING_INCLUDE_FIELD_NAMES_CONFIG = "lombok.toString.includeFieldNames"
     const val TO_STRING_CALL_SUPER_CONFIG = "lombok.toString.callSuper"

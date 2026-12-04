@@ -64,7 +64,7 @@ import org.jetbrains.kotlin.name.Name
 internal class WasmSuspendLambdaMergingLowering(val context: WasmBackendContext) : FileLoweringPass {
 
     companion object {
-        val SUSPEND_LAMBDA_MERGING_CLASS by IrDeclarationOriginImpl.Regular
+        val SUSPEND_LAMBDA_MERGING_CLASS: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
     }
 
     private val fileLocalClassCache = mutableMapOf<String, SharedClassInfo>()

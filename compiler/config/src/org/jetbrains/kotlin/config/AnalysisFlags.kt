@@ -7,7 +7,7 @@ package org.jetbrains.kotlin.config
 
 object AnalysisFlags {
     @JvmStatic
-    val skipMetadataVersionCheck by AnalysisFlag.Delegates.Boolean
+    val skipMetadataVersionCheck: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     /**
      * Metadata compilation is run for every non-platform fragment (for common and intermediate fragments).
@@ -26,58 +26,58 @@ object AnalysisFlags {
      * Known metadata compilation problems: KT-66382
      */
     @JvmStatic
-    val metadataCompilation by AnalysisFlag.Delegates.Boolean
+    val metadataCompilation: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val skipPrereleaseCheck by AnalysisFlag.Delegates.Boolean
+    val skipPrereleaseCheck: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val skipExpectedActualDeclarationChecker by AnalysisFlag.Delegates.Boolean
+    val skipExpectedActualDeclarationChecker: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val optIn by AnalysisFlag.Delegates.ListOfStrings
+    val optIn: AnalysisFlag<List<String>> by AnalysisFlag.Delegates.ListOfStrings
 
     @JvmStatic
-    val escapingFunctionsList by AnalysisFlag.Delegates.ListOfStrings
+    val escapingFunctionsList: AnalysisFlag<List<String>> by AnalysisFlag.Delegates.ListOfStrings
 
     @JvmStatic
-    val explicitApiVersion by AnalysisFlag.Delegates.Boolean
+    val explicitApiVersion: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val ignoreDataFlowInAssert by AnalysisFlag.Delegates.Boolean
+    val ignoreDataFlowInAssert: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val explicitApiMode by AnalysisFlag.Delegates.ApiModeDisabledByDefault
+    val explicitApiMode: AnalysisFlag<ExplicitApiMode> by AnalysisFlag.Delegates.ApiModeDisabledByDefault
 
     @JvmStatic
-    val explicitReturnTypes by AnalysisFlag.Delegates.ApiModeDisabledByDefault
+    val explicitReturnTypes: AnalysisFlag<ExplicitApiMode> by AnalysisFlag.Delegates.ApiModeDisabledByDefault
 
     @JvmStatic
-    val ideMode by AnalysisFlag.Delegates.Boolean
+    val ideMode: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val allowUnstableDependencies by AnalysisFlag.Delegates.Boolean
+    val allowUnstableDependencies: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val libraryToSourceAnalysis by AnalysisFlag.Delegates.Boolean
+    val libraryToSourceAnalysis: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val allowKotlinPackage by AnalysisFlag.Delegates.Boolean
+    val allowKotlinPackage: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val muteExpectActualClassesWarning by AnalysisFlag.Delegates.Boolean
+    val muteExpectActualClassesWarning: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val allowFullyQualifiedNameInKClass by AnalysisFlag.Delegates.Boolean
+    val allowFullyQualifiedNameInKClass: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val eagerResolveOfLightClasses by AnalysisFlag.Delegates.Boolean
+    val eagerResolveOfLightClasses: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val dontWarnOnErrorSuppression by AnalysisFlag.Delegates.Boolean
+    val dontWarnOnErrorSuppression: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val stdlibCompilation by AnalysisFlag.Delegates.Boolean
+    val stdlibCompilation: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     /**
      * Setting this flag to `false` disable automatic expansion of aliased types during type resolution,
@@ -85,26 +85,26 @@ object AnalysisFlags {
      * Should be used only for testing purposes
      */
     @JvmStatic
-    val expandTypeAliasesInTypeResolution by AnalysisFlag.Delegates.Boolean(defaultValue = true)
+    val expandTypeAliasesInTypeResolution: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean(defaultValue = true)
 
-    val warningLevels by AnalysisFlag.Delegates.WarningLevelMap
+    val warningLevels: AnalysisFlag<Map<String, WarningLevel>> by AnalysisFlag.Delegates.WarningLevelMap
 
     @JvmStatic
-    val returnValueCheckerMode by AnalysisFlag.Delegates.ReturnValueCheckerDisabledByDefault
+    val returnValueCheckerMode: AnalysisFlag<ReturnValueCheckerMode> by AnalysisFlag.Delegates.ReturnValueCheckerDisabledByDefault
 
-    val lenientMode by AnalysisFlag.Delegates.Boolean
+    val lenientMode: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
-    val hierarchicalMultiplatformCompilation by AnalysisFlag.Delegates.Boolean(defaultValue = false)
-    val kmpJvmIncrementalCompilationEnabled by AnalysisFlag.Delegates.Boolean(defaultValue = false)
+    val hierarchicalMultiplatformCompilation: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean(defaultValue = false)
+    val kmpJvmIncrementalCompilationEnabled: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean(defaultValue = false)
 
-    val headerMode by AnalysisFlag.Delegates.Boolean
+    val headerMode: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
-    val headerModeType by AnalysisFlag.Delegates.HeaderModeTypeAnyByDefault
+    val headerModeType: AnalysisFlag<HeaderMode> by AnalysisFlag.Delegates.HeaderModeTypeAnyByDefault
 
     /** In [headerMode], keep property initializers and accessor bodies. Used by KAPT. */
-    val headerModeKeepPropertyBodies by AnalysisFlag.Delegates.Boolean
+    val headerModeKeepPropertyBodies: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
-    val firAggressivePruning by AnalysisFlag.Delegates.Boolean
+    val firAggressivePruning: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 }
 
 val LanguageVersionSettings.hmppProvidersEnabled: Boolean

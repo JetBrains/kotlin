@@ -13,7 +13,7 @@ import kotlin.script.experimental.host.ScriptingHostConfiguration
 import kotlin.script.experimental.host.ScriptingHostConfigurationKeys
 import kotlin.script.experimental.util.PropertiesCollection
 
-val ScriptingHostConfigurationKeys.scriptRefinedCompilationConfigurationsCache by PropertiesCollection.key<ScriptRefinedCompilationConfigurationCache>(isTransient = true)
+val ScriptingHostConfigurationKeys.scriptRefinedCompilationConfigurationsCache: PropertiesCollection.Key<ScriptRefinedCompilationConfigurationCache> by PropertiesCollection.key<ScriptRefinedCompilationConfigurationCache>(isTransient = true)
 
 
 interface ScriptRefinedCompilationConfigurationCache {

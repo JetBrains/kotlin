@@ -229,7 +229,7 @@ internal class InlineClassArrayInfo(val context: JsIrBackendContext, val element
         else -> arrayType
     }
 
-    fun boxArrayIfNeeded(array: IrExpression) =
+    fun boxArrayIfNeeded(array: IrExpression): org.jetbrains.kotlin.ir.expressions.IrExpression =
         if (arrayInlineClass == null)
             array
         else with(array) {

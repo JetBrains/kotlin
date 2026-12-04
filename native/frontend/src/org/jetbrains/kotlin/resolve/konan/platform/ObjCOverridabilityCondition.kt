@@ -29,7 +29,7 @@ import org.jetbrains.kotlin.resolve.ExternalOverridabilityCondition
 @K1Deprecation
 class ObjCOverridabilityCondition : ExternalOverridabilityCondition {
 
-    override fun getContract() = ExternalOverridabilityCondition.Contract.BOTH
+    override fun getContract(): ExternalOverridabilityCondition.Contract = ExternalOverridabilityCondition.Contract.BOTH
 
     override fun isOverridable(
         superDescriptor: CallableDescriptor,

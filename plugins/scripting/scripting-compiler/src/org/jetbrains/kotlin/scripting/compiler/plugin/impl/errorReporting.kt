@@ -246,6 +246,6 @@ fun KtDiagnostic.asScriptDiagnostic(sourceCode: SourceCode): ScriptDiagnostic {
     )
 }
 
-fun BaseDiagnosticsCollector.scriptDiagnostics(sourceCode: SourceCode) = diagnostics.map {
+fun BaseDiagnosticsCollector.scriptDiagnostics(sourceCode: SourceCode): List<ScriptDiagnostic> = diagnostics.map {
     it.asScriptDiagnostic(sourceCode)
 }

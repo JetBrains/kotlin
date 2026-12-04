@@ -60,7 +60,7 @@ private val IrField.primaryConstructorParameter: Boolean
     get() = (initializer?.expression as? IrGetValue)?.origin == IrStatementOrigin.INITIALIZE_PROPERTY_FROM_PARAMETER
 
 abstract class InitializersLoweringBase(open val context: CommonBackendContext) {
-    protected fun extractInitializers(irClass: IrClass, filter: (IrDeclaration) -> Boolean) =
+    protected fun extractInitializers(irClass: IrClass, filter: (IrDeclaration) -> Boolean): List<IrStatement> =
         // TODO What about fields that were added by lowerings? e.g. captured outer class or locals?
         irClass.declarations.mapNotNull { if (it is IrProperty) it.backingField else it }.filter(filter).mapNotNull {
             when (it) {

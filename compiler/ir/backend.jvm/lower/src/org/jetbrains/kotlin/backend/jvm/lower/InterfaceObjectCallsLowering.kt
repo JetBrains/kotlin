@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
  * Resolves calls to Object methods on interface types to virtual methods.
  */
 internal class InterfaceObjectCallsLowering(val context: JvmBackendContext) : IrVisitorVoid(), FileLoweringPass {
-    override fun lower(irFile: IrFile) = irFile.acceptChildren(this, null)
+    override fun lower(irFile: IrFile): Unit = irFile.acceptChildren(this, null)
 
     override fun visitElement(element: IrElement) {
         element.acceptChildren(this, null)

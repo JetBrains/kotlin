@@ -99,23 +99,23 @@ internal sealed interface LazySnapshotLoadingMetrics {
     val loadShrunkClasspathTag: GradleBuildTimeMetric
 
     object OnClasspathDiffComputation : LazySnapshotLoadingMetrics {
-        override val loadClasspathSnapshotTag = LOAD_CURRENT_CLASSPATH_SNAPSHOT
-        override val removeDuplicateClassesTag = REMOVE_DUPLICATE_CLASSES
-        override val calculateShrunkClasspathTag = SHRINK_CURRENT_CLASSPATH_SNAPSHOT
-        override val loadShrunkClasspathTag = LOAD_SHRUNK_PREVIOUS_CLASSPATH_SNAPSHOT
+        override val loadClasspathSnapshotTag: org.jetbrains.kotlin.build.report.metrics.LOAD_CURRENT_CLASSPATH_SNAPSHOT = LOAD_CURRENT_CLASSPATH_SNAPSHOT
+        override val removeDuplicateClassesTag: org.jetbrains.kotlin.build.report.metrics.REMOVE_DUPLICATE_CLASSES = REMOVE_DUPLICATE_CLASSES
+        override val calculateShrunkClasspathTag: org.jetbrains.kotlin.build.report.metrics.SHRINK_CURRENT_CLASSPATH_SNAPSHOT = SHRINK_CURRENT_CLASSPATH_SNAPSHOT
+        override val loadShrunkClasspathTag: org.jetbrains.kotlin.build.report.metrics.LOAD_SHRUNK_PREVIOUS_CLASSPATH_SNAPSHOT = LOAD_SHRUNK_PREVIOUS_CLASSPATH_SNAPSHOT
     }
 
     object OnIncrementalShrunkClasspathUpdate : LazySnapshotLoadingMetrics {
-        override val loadClasspathSnapshotTag = INCREMENTAL_LOAD_CURRENT_CLASSPATH_SNAPSHOT
-        override val removeDuplicateClassesTag = INCREMENTAL_REMOVE_DUPLICATE_CLASSES
-        override val calculateShrunkClasspathTag = INCREMENTAL_SHRINK_CURRENT_CLASSPATH_SNAPSHOT
-        override val loadShrunkClasspathTag = INCREMENTAL_LOAD_SHRUNK_CURRENT_CLASSPATH_SNAPSHOT_AGAINST_PREVIOUS_LOOKUPS
+        override val loadClasspathSnapshotTag: org.jetbrains.kotlin.build.report.metrics.INCREMENTAL_LOAD_CURRENT_CLASSPATH_SNAPSHOT = INCREMENTAL_LOAD_CURRENT_CLASSPATH_SNAPSHOT
+        override val removeDuplicateClassesTag: org.jetbrains.kotlin.build.report.metrics.INCREMENTAL_REMOVE_DUPLICATE_CLASSES = INCREMENTAL_REMOVE_DUPLICATE_CLASSES
+        override val calculateShrunkClasspathTag: org.jetbrains.kotlin.build.report.metrics.INCREMENTAL_SHRINK_CURRENT_CLASSPATH_SNAPSHOT = INCREMENTAL_SHRINK_CURRENT_CLASSPATH_SNAPSHOT
+        override val loadShrunkClasspathTag: org.jetbrains.kotlin.build.report.metrics.INCREMENTAL_LOAD_SHRUNK_CURRENT_CLASSPATH_SNAPSHOT_AGAINST_PREVIOUS_LOOKUPS = INCREMENTAL_LOAD_SHRUNK_CURRENT_CLASSPATH_SNAPSHOT_AGAINST_PREVIOUS_LOOKUPS
     }
 
     object OnNonIncrementalShrunkClasspathUpdate : LazySnapshotLoadingMetrics {
-        override val loadClasspathSnapshotTag = NON_INCREMENTAL_LOAD_CURRENT_CLASSPATH_SNAPSHOT
-        override val removeDuplicateClassesTag = NON_INCREMENTAL_REMOVE_DUPLICATE_CLASSES
-        override val calculateShrunkClasspathTag = NON_INCREMENTAL_SHRINK_CURRENT_CLASSPATH_SNAPSHOT
+        override val loadClasspathSnapshotTag: org.jetbrains.kotlin.build.report.metrics.NON_INCREMENTAL_LOAD_CURRENT_CLASSPATH_SNAPSHOT = NON_INCREMENTAL_LOAD_CURRENT_CLASSPATH_SNAPSHOT
+        override val removeDuplicateClassesTag: org.jetbrains.kotlin.build.report.metrics.NON_INCREMENTAL_REMOVE_DUPLICATE_CLASSES = NON_INCREMENTAL_REMOVE_DUPLICATE_CLASSES
+        override val calculateShrunkClasspathTag: org.jetbrains.kotlin.build.report.metrics.NON_INCREMENTAL_SHRINK_CURRENT_CLASSPATH_SNAPSHOT = NON_INCREMENTAL_SHRINK_CURRENT_CLASSPATH_SNAPSHOT
         override val loadShrunkClasspathTag
             get() = error("Non-incremental classpath shrinker should not need previous shrunk classpath.")
     }

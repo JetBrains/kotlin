@@ -26,8 +26,8 @@ import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
 object KonanNameConventions {
-    val setWithoutBoundCheck = Name.special("<setWithoutBoundCheck>")
-    val getWithoutBoundCheck = Name.special("<getWithoutBoundCheck>")
+    val setWithoutBoundCheck: org.jetbrains.kotlin.name.Name = Name.special("<setWithoutBoundCheck>")
+    val getWithoutBoundCheck: org.jetbrains.kotlin.name.Name = Name.special("<getWithoutBoundCheck>")
 }
 
 // TODO: KT-77494 - move this class ids into more appropriate places.
@@ -298,11 +298,11 @@ class BackendNativeSymbols(
     }
 
     private val nativePtr = ClassIds.nativePtr.classSymbol()
-    val nativePtrType = nativePtr.typeWith(arguments = emptyList())
+    val nativePtrType: org.jetbrains.kotlin.ir.types.IrSimpleType = nativePtr.typeWith(arguments = emptyList())
 
-    val immutableBlobOfImpl by CallableIds.immutableBlobOfImpl.functionSymbol()
+    val immutableBlobOfImpl: IrSimpleFunctionSymbol by CallableIds.immutableBlobOfImpl.functionSymbol()
 
-    val unsignedToSignedOfSameBitWidth = unsignedIntegerClasses.associateWith {
+    val unsignedToSignedOfSameBitWidth: Map<IrClassSymbol, IrClassSymbol> = unsignedIntegerClasses.associateWith {
         when (it) {
             irBuiltIns.ubyteClass -> irBuiltIns.byteClass
             irBuiltIns.ushortClass -> irBuiltIns.shortClass
@@ -312,7 +312,7 @@ class BackendNativeSymbols(
         }
     }
 
-    val integerConversions by run {
+    val integerConversions: Map<Pair<IrClassSymbol, IrClassSymbol>, IrSimpleFunctionSymbol> by run {
         val signedIntegerClassIds = listOf(StandardClassIds.Byte, StandardClassIds.Short, StandardClassIds.Int, StandardClassIds.Long)
         val unsignedIntegerClassIds = listOf(StandardClassIds.UByte, StandardClassIds.UShort, StandardClassIds.UInt, StandardClassIds.ULong)
         val allIntegerClassIds = signedIntegerClassIds + unsignedIntegerClassIds
@@ -345,107 +345,107 @@ class BackendNativeSymbols(
         }
     }
 
-    val symbolName = ClassIds.symbolName.classSymbol()
-    val filterExceptions = ClassIds.filterExceptions.classSymbol()
-    val exportForCppRuntime = ClassIds.exportForCppRuntime.classSymbol()
-    val typedIntrinsic = ClassIds.typedIntrinsic.classSymbol()
-    val cToKotlinBridge = ClassIds.cToKotlinBridge.classSymbol()
-    val kotlinToCBridge = ClassIds.kotlinToCBridge.classSymbol()
-    val interopCallMarker by CallableIds.interopCallMarker.functionSymbol()
+    val symbolName: IrClassSymbol = ClassIds.symbolName.classSymbol()
+    val filterExceptions: IrClassSymbol = ClassIds.filterExceptions.classSymbol()
+    val exportForCppRuntime: IrClassSymbol = ClassIds.exportForCppRuntime.classSymbol()
+    val typedIntrinsic: IrClassSymbol = ClassIds.typedIntrinsic.classSymbol()
+    val cToKotlinBridge: IrClassSymbol = ClassIds.cToKotlinBridge.classSymbol()
+    val kotlinToCBridge: IrClassSymbol = ClassIds.kotlinToCBridge.classSymbol()
+    val interopCallMarker: IrSimpleFunctionSymbol by CallableIds.interopCallMarker.functionSymbol()
 
-    val objCMethodImp = ClassIds.objCMethodImp.classSymbol()
+    val objCMethodImp: IrClassSymbol = ClassIds.objCMethodImp.classSymbol()
 
-    val processUnhandledException by CallableIds.processUnhandledException.functionSymbol()
-    val terminateWithUnhandledException by CallableIds.terminateWithUnhandledException.functionSymbol()
+    val processUnhandledException: IrSimpleFunctionSymbol by CallableIds.processUnhandledException.functionSymbol()
+    val terminateWithUnhandledException: IrSimpleFunctionSymbol by CallableIds.terminateWithUnhandledException.functionSymbol()
 
-    val interopNativePointedGetRawPointer by CallableIds.nativePointedGetRawPointer.functionSymbol {
+    val interopNativePointedGetRawPointer: IrSimpleFunctionSymbol by CallableIds.nativePointedGetRawPointer.functionSymbol {
         it.extensionReceiverClass == nativePointed
     }
 
-    val interopCstr by CallableIds.cstrProperty.getterSymbol(extensionReceiverClass = irBuiltIns.stringClass)
-    val interopWcstr by CallableIds.wcstrProperty.getterSymbol(extensionReceiverClass = irBuiltIns.stringClass)
-    val interopMemScope = ClassIds.interopMemScope.classSymbol()
-    val interopCValueWrite by CallableIds.cValueWrite.functionSymbol {
+    val interopCstr: IrSimpleFunctionSymbol by CallableIds.cstrProperty.getterSymbol(extensionReceiverClass = irBuiltIns.stringClass)
+    val interopWcstr: IrSimpleFunctionSymbol by CallableIds.wcstrProperty.getterSymbol(extensionReceiverClass = irBuiltIns.stringClass)
+    val interopMemScope: IrClassSymbol = ClassIds.interopMemScope.classSymbol()
+    val interopCValueWrite: IrSimpleFunctionSymbol by CallableIds.cValueWrite.functionSymbol {
         it.extensionReceiverClass == interopCValue
     }
-    val interopCValueRead by CallableIds.cValueRead.functionSymbol {
+    val interopCValueRead: IrSimpleFunctionSymbol by CallableIds.cValueRead.functionSymbol {
         it.hasShape(
             extensionReceiver = true,
             regularParameters = 1
         )
     }
-    val interopAllocType by CallableIds.allocType.functionSymbol {
+    val interopAllocType: IrSimpleFunctionSymbol by CallableIds.allocType.functionSymbol {
         it.typeParameters.isEmpty()
     }
 
-    val interopTypeOf by CallableIds.typeOf.functionSymbol()
+    val interopTypeOf: IrSimpleFunctionSymbol by CallableIds.typeOf.functionSymbol()
 
-    val interopCPointerGetRawValue by CallableIds.cPointerGetRawValue.functionSymbol {
+    val interopCPointerGetRawValue: IrSimpleFunctionSymbol by CallableIds.cPointerGetRawValue.functionSymbol {
         it.extensionReceiverClass == interopCPointer
     }
 
-    val interopAllocObjCObject by CallableIds.allocObjCObject.functionSymbol()
+    val interopAllocObjCObject: IrSimpleFunctionSymbol by CallableIds.allocObjCObject.functionSymbol()
 
-    val interopForeignObjCObject = ClassIds.interopForeignObjCObject.classSymbol()
+    val interopForeignObjCObject: IrClassSymbol = ClassIds.interopForeignObjCObject.classSymbol()
 
     // These are possible supertypes of forward declarations - we need to reference them explicitly to force their deserialization.
     // TODO: Do it lazily.
-    val interopCOpaque = ClassIds.interopCOpaque.classSymbol()
-    val interopObjCObject = ClassIds.interopObjCObject.classSymbol()
-    val interopObjCObjectBase = ClassIds.interopObjCObjectBase.classSymbol()
-    val interopObjCObjectBaseMeta = ClassIds.interopObjCObjectBaseMeta.classSymbol()
-    val interopObjCClass = ClassIds.interopObjCClass.classSymbol()
-    val interopObjCClassOf = ClassIds.interopObjCClassOf.classSymbol()
-    val interopObjCProtocol = ClassIds.interopObjCProtocol.classSymbol()
+    val interopCOpaque: IrClassSymbol = ClassIds.interopCOpaque.classSymbol()
+    val interopObjCObject: IrClassSymbol = ClassIds.interopObjCObject.classSymbol()
+    val interopObjCObjectBase: IrClassSymbol = ClassIds.interopObjCObjectBase.classSymbol()
+    val interopObjCObjectBaseMeta: IrClassSymbol = ClassIds.interopObjCObjectBaseMeta.classSymbol()
+    val interopObjCClass: IrClassSymbol = ClassIds.interopObjCClass.classSymbol()
+    val interopObjCClassOf: IrClassSymbol = ClassIds.interopObjCClassOf.classSymbol()
+    val interopObjCProtocol: IrClassSymbol = ClassIds.interopObjCProtocol.classSymbol()
 
-    val interopBlockCopy by CallableIds.blockCopy.functionSymbol()
+    val interopBlockCopy: IrSimpleFunctionSymbol by CallableIds.blockCopy.functionSymbol()
 
-    val interopObjCRelease by CallableIds.objcRelease.functionSymbol()
+    val interopObjCRelease: IrSimpleFunctionSymbol by CallableIds.objcRelease.functionSymbol()
 
-    val interopObjCRetain by CallableIds.objcRetain.functionSymbol()
+    val interopObjCRetain: IrSimpleFunctionSymbol by CallableIds.objcRetain.functionSymbol()
 
-    val interopObjcRetainAutoreleaseReturnValue by CallableIds.objcRetainAutoreleaseReturnValue.functionSymbol()
+    val interopObjcRetainAutoreleaseReturnValue: IrSimpleFunctionSymbol by CallableIds.objcRetainAutoreleaseReturnValue.functionSymbol()
 
-    val interopCreateObjCObjectHolder by CallableIds.createObjCObjectHolder.functionSymbol()
+    val interopCreateObjCObjectHolder: IrSimpleFunctionSymbol by CallableIds.createObjCObjectHolder.functionSymbol()
 
-    val interopCreateKotlinObjectHolder by CallableIds.createKotlinObjectHolder.functionSymbol()
-    val interopUnwrapKotlinObjectHolderImpl by CallableIds.unwrapKotlinObjectHolderImpl.functionSymbol()
+    val interopCreateKotlinObjectHolder: IrSimpleFunctionSymbol by CallableIds.createKotlinObjectHolder.functionSymbol()
+    val interopUnwrapKotlinObjectHolderImpl: IrSimpleFunctionSymbol by CallableIds.unwrapKotlinObjectHolderImpl.functionSymbol()
 
-    val interopCreateObjCSuperStruct by CallableIds.createObjCSuperStruct.functionSymbol()
+    val interopCreateObjCSuperStruct: IrSimpleFunctionSymbol by CallableIds.createObjCSuperStruct.functionSymbol()
 
-    val interopGetMessenger by CallableIds.getMessenger.functionSymbol()
-    val interopGetMessengerStret by CallableIds.getMessengerStret.functionSymbol()
+    val interopGetMessenger: IrSimpleFunctionSymbol by CallableIds.getMessenger.functionSymbol()
+    val interopGetMessengerStret: IrSimpleFunctionSymbol by CallableIds.getMessengerStret.functionSymbol()
 
-    val interopGetObjCClass by CallableIds.getObjCClass.functionSymbol()
-    val interopObjCObjectSuperInitCheck by CallableIds.objCObjectSuperInitCheck.functionSymbol()
-    val interopObjCObjectInitBy by CallableIds.objCObjectInitBy.functionSymbol()
-    val interopObjCObjectRawValueGetter by CallableIds.objCObjectRawPtr.functionSymbol()
+    val interopGetObjCClass: IrSimpleFunctionSymbol by CallableIds.getObjCClass.functionSymbol()
+    val interopObjCObjectSuperInitCheck: IrSimpleFunctionSymbol by CallableIds.objCObjectSuperInitCheck.functionSymbol()
+    val interopObjCObjectInitBy: IrSimpleFunctionSymbol by CallableIds.objCObjectInitBy.functionSymbol()
+    val interopObjCObjectRawValueGetter: IrSimpleFunctionSymbol by CallableIds.objCObjectRawPtr.functionSymbol()
 
-    val interopNativePointedRawPtrGetter by CallableIds.interopNativePointedRawPtrProperty.getterSymbol()
-    val interopCPointerRawValueGetter by CallableIds.cPointerRawValueProperty.getterSymbol()
+    val interopNativePointedRawPtrGetter: IrSimpleFunctionSymbol by CallableIds.interopNativePointedRawPtrProperty.getterSymbol()
+    val interopCPointerRawValueGetter: IrSimpleFunctionSymbol by CallableIds.cPointerRawValueProperty.getterSymbol()
 
-    val interopInterpretObjCPointer by CallableIds.interpretObjCPointer.functionSymbol()
-    val interopInterpretObjCPointerOrNull by CallableIds.interpretObjCPointerOrNull.functionSymbol()
-    val interopInterpretNullablePointed by CallableIds.interpretNullablePointed.functionSymbol()
-    val interopInterpretCPointer by CallableIds.interpretCPointer.functionSymbol()
+    val interopInterpretObjCPointer: IrSimpleFunctionSymbol by CallableIds.interpretObjCPointer.functionSymbol()
+    val interopInterpretObjCPointerOrNull: IrSimpleFunctionSymbol by CallableIds.interpretObjCPointerOrNull.functionSymbol()
+    val interopInterpretNullablePointed: IrSimpleFunctionSymbol by CallableIds.interpretNullablePointed.functionSymbol()
+    val interopInterpretCPointer: IrSimpleFunctionSymbol by CallableIds.interpretCPointer.functionSymbol()
 
-    val createForeignException by CallableIds.createForeignException.functionSymbol()
+    val createForeignException: IrSimpleFunctionSymbol by CallableIds.createForeignException.functionSymbol()
 
-    val nativeMemUtils = ClassIds.nativeMemUtils.classSymbol()
+    val nativeMemUtils: IrClassSymbol = ClassIds.nativeMemUtils.classSymbol()
 
-    val cStructVarConstructorSymbol by ClassIds.cStuctVar.primaryConstructorSymbol()
-    val structVarTypePrimaryConstructor by ClassIds.cStructVarType.primaryConstructorSymbol()
+    val cStructVarConstructorSymbol: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.cStuctVar.primaryConstructorSymbol()
+    val structVarTypePrimaryConstructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.cStructVarType.primaryConstructorSymbol()
 
-    val readBits by CallableIds.readBits.functionSymbol()
-    val writeBits by CallableIds.writeBits.functionSymbol()
+    val readBits: IrSimpleFunctionSymbol by CallableIds.readBits.functionSymbol()
+    val writeBits: IrSimpleFunctionSymbol by CallableIds.writeBits.functionSymbol()
 
-    val objCExportTrapOnUndeclaredException by CallableIds.trapOnUndeclaredException.functionSymbol()
-    val objCExportResumeContinuation by CallableIds.resumeContinuation.functionSymbol()
-    val objCExportResumeContinuationWithException by CallableIds.resumeContinuationWithException.functionSymbol()
-    val objCExportGetCoroutineSuspended by CallableIds.getCoroutineSuspended.functionSymbol()
-    val objCExportInterceptedContinuation by CallableIds.interceptedContinuation.functionSymbol()
+    val objCExportTrapOnUndeclaredException: IrSimpleFunctionSymbol by CallableIds.trapOnUndeclaredException.functionSymbol()
+    val objCExportResumeContinuation: IrSimpleFunctionSymbol by CallableIds.resumeContinuation.functionSymbol()
+    val objCExportResumeContinuationWithException: IrSimpleFunctionSymbol by CallableIds.resumeContinuationWithException.functionSymbol()
+    val objCExportGetCoroutineSuspended: IrSimpleFunctionSymbol by CallableIds.getCoroutineSuspended.functionSymbol()
+    val objCExportInterceptedContinuation: IrSimpleFunctionSymbol by CallableIds.interceptedContinuation.functionSymbol()
 
-    val getNativeNullPtr by CallableIds.getNativeNullPtr.functionSymbol()
+    val getNativeNullPtr: IrSimpleFunctionSymbol by CallableIds.getNativeNullPtr.functionSymbol()
 
     val boxCachePredicates: Map<BoxCache, IrSimpleFunctionSymbol> by run {
         val lazyValues = BoxCache.entries.map { CallableIds.inBoxCache(it).functionSymbol() }
@@ -461,11 +461,11 @@ class BackendNativeSymbols(
         }
     }
 
-    val immutableBlob = ClassIds.immutableBlob.classSymbol()
+    val immutableBlob: IrClassSymbol = ClassIds.immutableBlob.classSymbol()
 
-    val executeImpl by CallableIds.executeImpl.functionSymbol()
+    val executeImpl: IrSimpleFunctionSymbol by CallableIds.executeImpl.functionSymbol()
 
-    val areEqualByValueFunctions by CallableIds.areEqualByValue.functionSymbols()
+    val areEqualByValueFunctions: List<IrSimpleFunctionSymbol> by CallableIds.areEqualByValue.functionSymbols()
 
     // TODO: this is strange. It should be a map from IrClassSymbol
     val areEqualByValue: Map<PrimitiveBinaryType, IrSimpleFunctionSymbol> by lazy {
@@ -476,35 +476,35 @@ class BackendNativeSymbols(
         }
     }
 
-    val reinterpret by CallableIds.reinterpret.functionSymbol()
+    val reinterpret: IrSimpleFunctionSymbol by CallableIds.reinterpret.functionSymbol()
 
-    val theUnitInstance by CallableIds.theUnitInstance.functionSymbol()
+    val theUnitInstance: IrSimpleFunctionSymbol by CallableIds.theUnitInstance.functionSymbol()
 
-    val ieee754Equals by CallableIds.ieee754Equals.functionSymbols()
+    val ieee754Equals: List<IrSimpleFunctionSymbol> by CallableIds.ieee754Equals.functionSymbols()
 
-    val equals by CallableIds.anyEquals.functionSymbol()
+    val equals: IrSimpleFunctionSymbol by CallableIds.anyEquals.functionSymbol()
 
-    val throwArithmeticException by CallableIds.throwArithmeticException.functionSymbol()
+    val throwArithmeticException: IrSimpleFunctionSymbol by CallableIds.throwArithmeticException.functionSymbol()
 
-    val throwIndexOutOfBoundsException by CallableIds.throwIndexOutOfBoundsException.functionSymbol()
+    val throwIndexOutOfBoundsException: IrSimpleFunctionSymbol by CallableIds.throwIndexOutOfBoundsException.functionSymbol()
 
-    override val throwNullPointerException by CallableIds.throwNullPointerException.functionSymbol()
+    override val throwNullPointerException: IrSimpleFunctionSymbol by CallableIds.throwNullPointerException.functionSymbol()
 
-    val throwNoWhenBranchMatchedException by CallableIds.throwNoWhenBranchMatchedException.functionSymbol()
-    val throwIrLinkageError by CallableIds.throwIrLinkageError.functionSymbol()
+    val throwNoWhenBranchMatchedException: IrSimpleFunctionSymbol by CallableIds.throwNoWhenBranchMatchedException.functionSymbol()
+    val throwIrLinkageError: IrSimpleFunctionSymbol by CallableIds.throwIrLinkageError.functionSymbol()
 
-    override val throwTypeCastException by CallableIds.throwTypeCastException.functionSymbol()
+    override val throwTypeCastException: IrSimpleFunctionSymbol by CallableIds.throwTypeCastException.functionSymbol()
 
-    override val throwKotlinNothingValueException by CallableIds.throwKotlinNothingValueException.functionSymbol()
+    override val throwKotlinNothingValueException: IrSimpleFunctionSymbol by CallableIds.throwKotlinNothingValueException.functionSymbol()
 
-    val throwClassCastException by CallableIds.throwClassCastException.functionSymbol()
+    val throwClassCastException: IrSimpleFunctionSymbol by CallableIds.throwClassCastException.functionSymbol()
 
-    val throwInvalidReceiverTypeException by CallableIds.throwInvalidReceiverTypeException.functionSymbol()
-    val throwIllegalStateException by CallableIds.throwIllegalStateException.functionSymbol()
-    val throwIllegalStateExceptionWithMessage by CallableIds.throwIllegalStateExceptionWithMessage.functionSymbol()
-    val throwIllegalArgumentExceptionWithMessage by CallableIds.throwIllegalArgumentExceptionWithMessage.functionSymbol()
+    val throwInvalidReceiverTypeException: IrSimpleFunctionSymbol by CallableIds.throwInvalidReceiverTypeException.functionSymbol()
+    val throwIllegalStateException: IrSimpleFunctionSymbol by CallableIds.throwIllegalStateException.functionSymbol()
+    val throwIllegalStateExceptionWithMessage: IrSimpleFunctionSymbol by CallableIds.throwIllegalStateExceptionWithMessage.functionSymbol()
+    val throwIllegalArgumentExceptionWithMessage: IrSimpleFunctionSymbol by CallableIds.throwIllegalArgumentExceptionWithMessage.functionSymbol()
 
-    override val stringBuilder = ClassIds.stringBuilder.classSymbol()
+    override val stringBuilder: IrClassSymbol = ClassIds.stringBuilder.classSymbol()
 
     private val arrays = irBuiltIns.arrays
     private fun arrayToExtensionSymbolMap(callableId: CallableId, condition: (IrFunction) -> Boolean = { true }): Lazy<Map<IrClassSymbol, IrSimpleFunctionSymbol>> {
@@ -537,112 +537,112 @@ class BackendNativeSymbols(
         arrays.associateWith { clazz -> clazz.owner.properties.single { it.name == name }.getter!!.symbol }
     }
 
-    val arrayGet by arrayFunctionsMap(OperatorNameConventions.GET)
-    val arraySet by arrayFunctionsMap(OperatorNameConventions.SET)
-    val arraySize by arrayPropertyGettersMap(Name.identifier("size"))
+    val arrayGet: Map<IrClassSymbol, IrSimpleFunctionSymbol> by arrayFunctionsMap(OperatorNameConventions.GET)
+    val arraySet: Map<IrClassSymbol, IrSimpleFunctionSymbol> by arrayFunctionsMap(OperatorNameConventions.SET)
+    val arraySize: Map<IrClassSymbol, IrSimpleFunctionSymbol> by arrayPropertyGettersMap(Name.identifier("size"))
 
-    val valuesForEnum by CallableIds.valuesForEnum.functionSymbol()
+    val valuesForEnum: IrSimpleFunctionSymbol by CallableIds.valuesForEnum.functionSymbol()
 
-    val valueOfForEnum by CallableIds.valueOfForEnum.functionSymbol()
+    val valueOfForEnum: IrSimpleFunctionSymbol by CallableIds.valueOfForEnum.functionSymbol()
 
-    val createEnumEntries by CallableIds.enumEntries.functionSymbol {
+    val createEnumEntries: IrSimpleFunctionSymbol by CallableIds.enumEntries.functionSymbol {
         it.hasShape(regularParameters = 1) && it.parameters[0].type.classOrNull == irBuiltIns.arrayClass
     }
 
-    val enumEntriesInterface = ClassIds.enumEntries.classSymbol()
+    val enumEntriesInterface: IrClassSymbol = ClassIds.enumEntries.classSymbol()
 
-    val createUninitializedInstance by CallableIds.createUninitializedInstance.functionSymbol()
+    val createUninitializedInstance: IrSimpleFunctionSymbol by CallableIds.createUninitializedInstance.functionSymbol()
 
-    val createUninitializedArray by CallableIds.createUninitializedArray.functionSymbol()
+    val createUninitializedArray: IrSimpleFunctionSymbol by CallableIds.createUninitializedArray.functionSymbol()
 
-    val createEmptyString by CallableIds.createEmptyString.functionSymbol()
+    val createEmptyString: IrSimpleFunctionSymbol by CallableIds.createEmptyString.functionSymbol()
 
-    val initInstance by CallableIds.initInstance.functionSymbol()
+    val initInstance: IrSimpleFunctionSymbol by CallableIds.initInstance.functionSymbol()
 
-    val isSubtype by CallableIds.isSubtype.functionSymbol()
+    val isSubtype: IrSimpleFunctionSymbol by CallableIds.isSubtype.functionSymbol()
 
-    val downcast by CallableIds.downcast.functionSymbol()
+    val downcast: IrSimpleFunctionSymbol by CallableIds.downcast.functionSymbol()
 
-    val checkNotNull by CallableIds.checkNotNull.functionSymbol()
+    val checkNotNull: IrSimpleFunctionSymbol by CallableIds.checkNotNull.functionSymbol()
 
-    val println by CallableIds.println.functionSymbol {
+    val println: IrSimpleFunctionSymbol by CallableIds.println.functionSymbol {
         it.hasShape(regularParameters = 1, parameterTypes = listOf(irBuiltIns.stringType))
     }
 
-    override val getContinuation by CallableIds.getContinuation.functionSymbol()
+    override val getContinuation: IrSimpleFunctionSymbol by CallableIds.getContinuation.functionSymbol()
 
-    override val continuationClass = ClassIds.continuation.classSymbol()
+    override val continuationClass: IrClassSymbol = ClassIds.continuation.classSymbol()
 
-    override val returnIfSuspended by CallableIds.returnIfSuspended.functionSymbol()
+    override val returnIfSuspended: IrSimpleFunctionSymbol by CallableIds.returnIfSuspended.functionSymbol()
 
-    val restrictedContinuationImpl = ClassIds.restrictedContinuationImpl.classSymbol()
+    val restrictedContinuationImpl: IrClassSymbol = ClassIds.restrictedContinuationImpl.classSymbol()
 
-    val continuationImpl = ClassIds.continuationImpl.classSymbol()
+    val continuationImpl: IrClassSymbol = ClassIds.continuationImpl.classSymbol()
 
-    val invokeSuspendFunction by CallableIds.invokeSuspend.functionSymbol()
+    val invokeSuspendFunction: IrSimpleFunctionSymbol by CallableIds.invokeSuspend.functionSymbol()
 
-    override val coroutineSuspendedGetter by CallableIds.coroutineSuspended.getterSymbol()
+    override val coroutineSuspendedGetter: IrSimpleFunctionSymbol by CallableIds.coroutineSuspended.getterSymbol()
 
-    val saveCoroutineState by CallableIds.saveCoroutineState.functionSymbol()
-    val restoreCoroutineState by CallableIds.restoreCoroutineState.functionSymbol()
+    val saveCoroutineState: IrSimpleFunctionSymbol by CallableIds.saveCoroutineState.functionSymbol()
+    val restoreCoroutineState: IrSimpleFunctionSymbol by CallableIds.restoreCoroutineState.functionSymbol()
 
-    val cancellationException = ClassIds.cancellationException.classSymbol()
+    val cancellationException: IrClassSymbol = ClassIds.cancellationException.classSymbol()
 
-    val kotlinResult = ClassIds.kotlinResult.classSymbol()
+    val kotlinResult: IrClassSymbol = ClassIds.kotlinResult.classSymbol()
 
-    val kotlinResultGetOrThrow by CallableIds.getOrThrow.functionSymbol {
+    val kotlinResultGetOrThrow: IrSimpleFunctionSymbol by CallableIds.getOrThrow.functionSymbol {
         it.extensionReceiverClass == kotlinResult
     }
 
-    override val functionAdapter = ClassIds.functionAdapter.classSymbol()
+    override val functionAdapter: IrClassSymbol = ClassIds.functionAdapter.classSymbol()
 
-    override val defaultConstructorMarker = ClassIds.defaultConstructorMarker.classSymbol()
+    override val defaultConstructorMarker: IrClassSymbol = ClassIds.defaultConstructorMarker.classSymbol()
 
-    val kFunctionImpl = ClassIds.kFunctionImpl.classSymbol()
-    val kFunctionDescriptionCorrect = ClassIds.kFunctionDescriptionCorrect.classSymbol()
-    val kFunctionDescriptionLinkageError = ClassIds.kFunctionDescriptionLinkageError.classSymbol()
-    val kSuspendFunctionImpl = ClassIds.kSuspendFunctionImpl.classSymbol()
+    val kFunctionImpl: IrClassSymbol = ClassIds.kFunctionImpl.classSymbol()
+    val kFunctionDescriptionCorrect: IrClassSymbol = ClassIds.kFunctionDescriptionCorrect.classSymbol()
+    val kFunctionDescriptionLinkageError: IrClassSymbol = ClassIds.kFunctionDescriptionLinkageError.classSymbol()
+    val kSuspendFunctionImpl: IrClassSymbol = ClassIds.kSuspendFunctionImpl.classSymbol()
 
-    val kProperty0Impl = ClassIds.kProperty0Impl.classSymbol()
-    val kProperty1Impl = ClassIds.kProperty1Impl.classSymbol()
-    val kProperty2Impl = ClassIds.kProperty2Impl.classSymbol()
-    val kMutableProperty0Impl = ClassIds.kMutableProperty0Impl.classSymbol()
-    val kMutableProperty1Impl = ClassIds.kMutableProperty1Impl.classSymbol()
-    val kMutableProperty2Impl = ClassIds.kMutableProperty2Impl.classSymbol()
+    val kProperty0Impl: IrClassSymbol = ClassIds.kProperty0Impl.classSymbol()
+    val kProperty1Impl: IrClassSymbol = ClassIds.kProperty1Impl.classSymbol()
+    val kProperty2Impl: IrClassSymbol = ClassIds.kProperty2Impl.classSymbol()
+    val kMutableProperty0Impl: IrClassSymbol = ClassIds.kMutableProperty0Impl.classSymbol()
+    val kMutableProperty1Impl: IrClassSymbol = ClassIds.kMutableProperty1Impl.classSymbol()
+    val kMutableProperty2Impl: IrClassSymbol = ClassIds.kMutableProperty2Impl.classSymbol()
 
-    val kLocalDelegatedPropertyImpl = ClassIds.kLocalDelegatedPropertyImpl.classSymbol()
-    val kLocalDelegatedMutablePropertyImpl = ClassIds.kLocalDelegatedMutablePropertyImpl.classSymbol()
+    val kLocalDelegatedPropertyImpl: IrClassSymbol = ClassIds.kLocalDelegatedPropertyImpl.classSymbol()
+    val kLocalDelegatedMutablePropertyImpl: IrClassSymbol = ClassIds.kLocalDelegatedMutablePropertyImpl.classSymbol()
 
-    val kType = ClassIds.kType.classSymbol()
-    val getObjectTypeInfo by CallableIds.getObjectTypeInfo.functionSymbol()
-    val kClassImpl = ClassIds.kClassImpl.classSymbol()
-    val kClassImplConstructor by ClassIds.kClassImpl.primaryConstructorSymbol()
-    val kClassImplIntrinsicConstructor by ClassIds.kClassImpl.noParametersConstructorSymbol()
-    val kObjectiveCKClassImplIntrinsicConstructor by ClassIds.objectiveCKClassImpl.noParametersConstructorSymbol()
-    val kClassUnsupportedImpl = ClassIds.kClassUnsupportedImpl.classSymbol()
-    val kTypeParameterImpl = ClassIds.kTypeParameterImpl.classSymbol()
-    val kTypeImpl = ClassIds.kTypeImpl.classSymbol()
-    val kTypeImplForTypeParametersWithRecursiveBounds = ClassIds.kTypeImplForTypeParametersWithRecursiveBounds.classSymbol()
-    val kTypeProjectionList = ClassIds.kTypeProjectionList.classSymbol()
-    val typeOf by CallableIds.typeOfReflection.functionSymbol()
+    val kType: IrClassSymbol = ClassIds.kType.classSymbol()
+    val getObjectTypeInfo: IrSimpleFunctionSymbol by CallableIds.getObjectTypeInfo.functionSymbol()
+    val kClassImpl: IrClassSymbol = ClassIds.kClassImpl.classSymbol()
+    val kClassImplConstructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.kClassImpl.primaryConstructorSymbol()
+    val kClassImplIntrinsicConstructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.kClassImpl.noParametersConstructorSymbol()
+    val kObjectiveCKClassImplIntrinsicConstructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.objectiveCKClassImpl.noParametersConstructorSymbol()
+    val kClassUnsupportedImpl: IrClassSymbol = ClassIds.kClassUnsupportedImpl.classSymbol()
+    val kTypeParameterImpl: IrClassSymbol = ClassIds.kTypeParameterImpl.classSymbol()
+    val kTypeImpl: IrClassSymbol = ClassIds.kTypeImpl.classSymbol()
+    val kTypeImplForTypeParametersWithRecursiveBounds: IrClassSymbol = ClassIds.kTypeImplForTypeParametersWithRecursiveBounds.classSymbol()
+    val kTypeProjectionList: IrClassSymbol = ClassIds.kTypeProjectionList.classSymbol()
+    val typeOf: IrSimpleFunctionSymbol by CallableIds.typeOfReflection.functionSymbol()
 
-    val threadLocal = ClassIds.threadLocal.classSymbol()
+    val threadLocal: IrClassSymbol = ClassIds.threadLocal.classSymbol()
 
-    val eagerInitialization = ClassIds.eagerInitialization.classSymbol()
+    val eagerInitialization: IrClassSymbol = ClassIds.eagerInitialization.classSymbol()
 
-    val noInline = ClassIds.noInline.classSymbol()
+    val noInline: IrClassSymbol = ClassIds.noInline.classSymbol()
 
-    val transparentForDebugger = ClassIds.transparentForDebugger.classSymbol()
+    val transparentForDebugger: IrClassSymbol = ClassIds.transparentForDebugger.classSymbol()
 
-    val enumVarConstructorSymbol by ClassIds.interopCEnumVar.primaryConstructorSymbol()
-    val primitiveVarTypePrimaryConstructor by ClassIds.interopCPrimitiveVarType.primaryConstructorSymbol()
+    val enumVarConstructorSymbol: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.interopCEnumVar.primaryConstructorSymbol()
+    val primitiveVarTypePrimaryConstructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.interopCPrimitiveVarType.primaryConstructorSymbol()
 
-    val isAssertionThrowingErrorEnabled by CallableIds.isAssertionThrowingErrorEnabled.functionSymbol()
+    val isAssertionThrowingErrorEnabled: IrSimpleFunctionSymbol by CallableIds.isAssertionThrowingErrorEnabled.functionSymbol()
 
     override val getWithoutBoundCheckName: Name = KonanNameConventions.getWithoutBoundCheck
 
     override val setWithoutBoundCheckName: Name = KonanNameConventions.setWithoutBoundCheck
 
-    override val testInitializer = ClassIds.testInitializer.classSymbol()
-    override val testsProcessed = ClassIds.testsProcessed.classSymbol()
+    override val testInitializer: IrClassSymbol = ClassIds.testInitializer.classSymbol()
+    override val testsProcessed: IrClassSymbol = ClassIds.testsProcessed.classSymbol()
 }

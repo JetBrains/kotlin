@@ -121,8 +121,8 @@ fun IrExpression.computeEffectsKind(context: JsCommonBackendContext): EffectsKin
 
 object EffectAnalysisClassIds {
     val annotation = ClassId(StandardClassIds.BASE_INTERNAL_PACKAGE, Name.identifier("Effects"))
-    val kindParameter = Name.identifier("kind")
+    val kindParameter: Name = Name.identifier("kind")
 }
 
-val CompilerConfiguration.enableEffectAnalysis
+val CompilerConfiguration.enableEffectAnalysis: Boolean
     get() = this.dceUnusedProperties

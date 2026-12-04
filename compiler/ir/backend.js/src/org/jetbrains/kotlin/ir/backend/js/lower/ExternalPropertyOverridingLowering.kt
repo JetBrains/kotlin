@@ -30,7 +30,7 @@ import org.jetbrains.kotlin.ir.visitors.IrTransformer
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.filterIsInstanceAnd
 
-val EXTERNAL_SUPER_ACCESSORS_ORIGIN by IrDeclarationOriginImpl.Regular
+val EXTERNAL_SUPER_ACCESSORS_ORIGIN: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
 
 /**
  * The lowering saves external properties access with the super qualifier

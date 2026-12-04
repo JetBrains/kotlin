@@ -60,7 +60,7 @@ import java.util.concurrent.ConcurrentHashMap
 internal class PropertyReferenceLowering(val context: JvmBackendContext) : IrElementTransformerVoidWithContext(), FileLoweringPass {
     companion object {
         // Marking a property reference with this origin causes it to not generate a class.
-        val REFLECTED_PROPERTY_REFERENCE by IrStatementOriginImpl
+        val REFLECTED_PROPERTY_REFERENCE: org.jetbrains.kotlin.ir.expressions.IrStatementOriginImpl by IrStatementOriginImpl
     }
 
     private val IrRichPropertyReference.symbol: IrDeclarationWithAccessorsSymbol get() = reflectionTargetSymbol!!
@@ -211,7 +211,7 @@ internal class PropertyReferenceLowering(val context: JvmBackendContext) : IrEle
 
     private var currentClassData: ClassData? = null
 
-    override fun lower(irFile: IrFile) =
+    override fun lower(irFile: IrFile): Unit =
         irFile.transformChildrenVoid()
 
     override fun visitClassNew(declaration: IrClass): IrStatement {
@@ -520,5 +520,5 @@ internal class PropertyReferenceLowering(val context: JvmBackendContext) : IrEle
  * perform inline class mangling and so in the absence of jvm signatures in the metadata we need to avoid
  * inline class mangling as well in the function references used as arguments to the signature string intrinsic.
  */
-internal var IrRawFunctionReference.needsDummySignature by irFlag(copyByDefault = true)
+internal var IrRawFunctionReference.needsDummySignature: Boolean by irFlag(copyByDefault = true)
     private set

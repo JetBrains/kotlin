@@ -9,13 +9,13 @@ import org.jetbrains.kotlin.wasm.ir.ByteWriterWithOffsetWrite
 import org.jetbrains.kotlin.wasm.ir.WasmBinaryData.Companion.toByteArray
 
 sealed class DebuggingSection(val name: String) {
-    val offset get() = writer.written
+    val offset: Int get() = writer.written
     val writer = ByteWriterWithOffsetWrite()
 
     fun writeWithPrependSize(
         encoding: Dwarf.Encoding,
         body: ByteWriterWithOffsetWrite.() -> Unit
-    ) = with(writer) {
+    ): Unit = with(writer) {
         val placeholderOffset = written
         writeUInt64(0U, encoding.format.wordSize) //placeholder
         val bodyOffset = written

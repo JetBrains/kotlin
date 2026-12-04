@@ -30,7 +30,7 @@ import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.name.SpecialNames
 
-val YIELDED_WRAPPER_FUNCTION by IrDeclarationOriginImpl.Synthetic
+val YIELDED_WRAPPER_FUNCTION: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Synthetic
 
 /**
  * Replaces suspend intrinsic for generator-based coroutines.

@@ -37,7 +37,7 @@ import org.jetbrains.kotlin.name.Name
 fun IrSimpleFunction.hasAnnotationOrOverridden(classId: ClassId): Boolean =
     hasAnnotation(classId) || overriddenSymbols.any { it.owner.hasAnnotationOrOverridden(classId) }
 
-fun IrBuilderWithScope.irString(builderAction: StringBuilder.() -> Unit) =
+fun IrBuilderWithScope.irString(builderAction: StringBuilder.() -> Unit): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl =
     irString(buildString { builderAction() })
 
 fun IrBuilderWithScope.irLambda(

@@ -9,15 +9,15 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOriginImpl
 
 object JsLoweredDeclarationOrigin {
-    val JS_INTRINSICS_STUB by IrDeclarationOriginImpl.Regular
-    val JS_CLOSURE_BOX_CLASS_DECLARATION by IrDeclarationOriginImpl.Regular
-    val BRIDGE_WITH_STABLE_NAME by IrDeclarationOriginImpl.Regular
-    val BRIDGE_WITHOUT_STABLE_NAME by IrDeclarationOriginImpl.Regular
-    val BRIDGE_PROPERTY_ACCESSOR by IrDeclarationOriginImpl.Regular
-    val OBJECT_GET_INSTANCE_FUNCTION by IrDeclarationOriginImpl.Regular
-    val JS_SUPER_CONTEXT_PARAMETER by IrDeclarationOriginImpl.Regular
-    val JS_SHADOWED_DEFAULT_PARAMETER by IrDeclarationOriginImpl.Regular
-    val ENUM_GET_INSTANCE_FUNCTION by IrDeclarationOriginImpl.Regular
+    val JS_INTRINSICS_STUB: IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+    val JS_CLOSURE_BOX_CLASS_DECLARATION: IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+    val BRIDGE_WITH_STABLE_NAME: IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+    val BRIDGE_WITHOUT_STABLE_NAME: IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+    val BRIDGE_PROPERTY_ACCESSOR: IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+    val OBJECT_GET_INSTANCE_FUNCTION: IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+    val JS_SUPER_CONTEXT_PARAMETER: IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+    val JS_SHADOWED_DEFAULT_PARAMETER: IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+    val ENUM_GET_INSTANCE_FUNCTION: IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
 
     fun isBridgeDeclarationOrigin(origin: IrDeclarationOrigin) = when (origin) {
         BRIDGE_WITH_STABLE_NAME -> true

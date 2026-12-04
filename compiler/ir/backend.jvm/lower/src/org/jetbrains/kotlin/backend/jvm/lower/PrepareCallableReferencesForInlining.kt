@@ -40,7 +40,7 @@ import org.jetbrains.kotlin.util.OperatorNameConventions
  */
 class PrepareCallableReferencesForInlining(val context: JvmBackendContext) : FileLoweringPass,
     IrElementTransformerVoidWithContext() {
-    override fun lower(irFile: IrFile) = irFile.transformChildrenVoid()
+    override fun lower(irFile: IrFile): Unit = irFile.transformChildrenVoid()
 
     override fun visitFunctionAccess(expression: IrFunctionAccessExpression): IrExpression {
         expression.transformChildrenVoid()

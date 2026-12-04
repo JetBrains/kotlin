@@ -177,7 +177,7 @@ open class IrBasedValueParameterDescriptor(owner: IrValueParameter) : ValueParam
 
     override fun getReturnType(): KotlinType? = owner.type.toIrBasedKotlinType()
 
-    override fun <R : Any?, D : Any?> accept(visitor: DeclarationDescriptorVisitor<R, D>?, data: D) =
+    override fun <R : Any?, D : Any?> accept(visitor: DeclarationDescriptorVisitor<R, D>?, data: D): (R & Any) =
         visitor!!.visitValueParameterDescriptor(this, data)!!
 
     override fun acceptVoid(visitor: DeclarationDescriptorVisitor<Void, Void>?) {
@@ -207,7 +207,7 @@ open class IrBasedReceiverParameterDescriptor(owner: IrValueParameter) : Receive
 
     override fun getReturnType(): KotlinType? = owner.type.toIrBasedKotlinType()
 
-    override fun <R : Any?, D : Any?> accept(visitor: DeclarationDescriptorVisitor<R, D>?, data: D) =
+    override fun <R : Any?, D : Any?> accept(visitor: DeclarationDescriptorVisitor<R, D>?, data: D): (R & Any) =
         visitor!!.visitReceiverParameterDescriptor(this, data)!!
 
     override fun acceptVoid(visitor: DeclarationDescriptorVisitor<Void, Void>?) {
@@ -386,7 +386,7 @@ open class IrBasedSimpleFunctionDescriptor(owner: IrSimpleFunction) : SimpleFunc
     override fun getVisibility() = owner.visibility
     override fun getReturnType() = owner.returnType.toIrBasedKotlinType()
 
-    override fun getDispatchReceiverParameter() = owner.dispatchReceiverParameter?.run {
+    override fun getDispatchReceiverParameter(): org.jetbrains.kotlin.descriptors.ReceiverParameterDescriptor? = owner.dispatchReceiverParameter?.run {
         (containingDeclaration as ClassDescriptor).thisAsReceiverParameter
     }
 
@@ -414,7 +414,7 @@ open class IrBasedSimpleFunctionDescriptor(owner: IrSimpleFunction) : SimpleFunc
         unsupportedInIrBasedDescriptor()
     }
 
-    override fun getKind() =
+    override fun getKind(): org.jetbrains.kotlin.descriptors.CallableMemberDescriptor.Kind =
         if (owner.origin == IrDeclarationOrigin.FAKE_OVERRIDE) CallableMemberDescriptor.Kind.FAKE_OVERRIDE
         else CallableMemberDescriptor.Kind.SYNTHESIZED
 
@@ -458,7 +458,7 @@ open class IrBasedClassConstructorDescriptor(owner: IrConstructor) : ClassConstr
     IrBasedFunctionDescriptor<IrConstructor>(owner) {
     override fun getContainingDeclaration() = (owner.parent as IrClass).toIrBasedDescriptor()
 
-    override fun getDispatchReceiverParameter() = owner.dispatchReceiverParameter?.run {
+    override fun getDispatchReceiverParameter(): org.jetbrains.kotlin.descriptors.ReceiverParameterDescriptor? = owner.dispatchReceiverParameter?.run {
         (containingDeclaration.containingDeclaration as ClassDescriptor).thisAsReceiverParameter
     }
 
@@ -481,14 +481,14 @@ open class IrBasedClassConstructorDescriptor(owner: IrConstructor) : ClassConstr
         throw UnsupportedOperationException()
     }
 
-    override fun getModality() = Modality.FINAL
+    override fun getModality(): org.jetbrains.kotlin.descriptors.Modality = Modality.FINAL
 
 
     override fun setOverriddenDescriptors(overriddenDescriptors: MutableCollection<out CallableMemberDescriptor>) {
         unsupportedInIrBasedDescriptor()
     }
 
-    override fun getKind() = CallableMemberDescriptor.Kind.SYNTHESIZED
+    override fun getKind(): org.jetbrains.kotlin.descriptors.CallableMemberDescriptor.Kind = CallableMemberDescriptor.Kind.SYNTHESIZED
 
     override fun getConstructedClass() = (owner.parent as IrClass).toIrBasedDescriptor()
 
@@ -557,11 +557,11 @@ open class IrBasedClassDescriptor(owner: IrClass) : ClassDescriptor, IrBasedDecl
 
     override fun getMemberScope(typeSubstitution: TypeSubstitution) = MemberScope.Empty
 
-    override fun getUnsubstitutedMemberScope() = MemberScope.Empty
+    override fun getUnsubstitutedMemberScope(): MemberScope.Empty = MemberScope.Empty
 
-    override fun getUnsubstitutedInnerClassesScope() = MemberScope.Empty
+    override fun getUnsubstitutedInnerClassesScope(): MemberScope.Empty = MemberScope.Empty
 
-    override fun getStaticScope() = MemberScope.Empty
+    override fun getStaticScope(): MemberScope.Empty = MemberScope.Empty
 
     override fun getSource() = owner.source
 
@@ -690,11 +690,11 @@ open class IrBasedEnumEntryDescriptor(owner: IrEnumEntry) : ClassDescriptor, IrB
 
     override fun getMemberScope(typeSubstitution: TypeSubstitution) = MemberScope.Empty
 
-    override fun getUnsubstitutedMemberScope() = MemberScope.Empty
+    override fun getUnsubstitutedMemberScope(): MemberScope.Empty = MemberScope.Empty
 
-    override fun getUnsubstitutedInnerClassesScope() = MemberScope.Empty
+    override fun getUnsubstitutedInnerClassesScope(): MemberScope.Empty = MemberScope.Empty
 
-    override fun getStaticScope() = MemberScope.Empty
+    override fun getStaticScope(): MemberScope.Empty = MemberScope.Empty
 
     override fun getSource() = SourceElement.NO_SOURCE
 
@@ -709,9 +709,9 @@ open class IrBasedEnumEntryDescriptor(owner: IrEnumEntry) : ClassDescriptor, IrB
 
     override fun getDefaultType(): SimpleType = _defaultType
 
-    override fun getKind() = ClassKind.ENUM_ENTRY
+    override fun getKind(): org.jetbrains.kotlin.descriptors.ClassKind = ClassKind.ENUM_ENTRY
 
-    override fun getModality() = Modality.FINAL
+    override fun getModality(): org.jetbrains.kotlin.descriptors.Modality = Modality.FINAL
 
     override fun getCompanionObjectDescriptor() = null
 
@@ -727,7 +727,7 @@ open class IrBasedEnumEntryDescriptor(owner: IrEnumEntry) : ClassDescriptor, IrB
 
     override fun isValue() = false
 
-    override fun getThisAsReceiverParameter() = (owner.parent as IrClass).toIrBasedDescriptor().thisAsReceiverParameter
+    override fun getThisAsReceiverParameter(): org.jetbrains.kotlin.descriptors.ReceiverParameterDescriptor = (owner.parent as IrClass).toIrBasedDescriptor().thisAsReceiverParameter
 
     override fun getContextReceivers(): List<ReceiverParameterDescriptor> {
         unsupportedInIrBasedDescriptor()
@@ -789,7 +789,7 @@ open class IrBasedPropertyDescriptor(owner: IrProperty) :
         unsupportedInIrBasedDescriptor()
     }
 
-    override fun getKind() = CallableMemberDescriptor.Kind.SYNTHESIZED
+    override fun getKind(): org.jetbrains.kotlin.descriptors.CallableMemberDescriptor.Kind = CallableMemberDescriptor.Kind.SYNTHESIZED
 
     override fun getName() = owner.name
 
@@ -999,13 +999,13 @@ open class IrBasedTypeAliasDescriptor(owner: IrTypeAlias) : IrBasedDeclarationDe
 fun IrTypeAlias.toIrBasedDescriptor() = IrBasedTypeAliasDescriptor(this)
 
 open class IrBasedFieldDescriptor(owner: IrField) : PropertyDescriptor, IrBasedDeclarationDescriptor<IrField>(owner) {
-    override fun getModality() = if (owner.isFinal) Modality.FINAL else Modality.OPEN
+    override fun getModality(): org.jetbrains.kotlin.descriptors.Modality = if (owner.isFinal) Modality.FINAL else Modality.OPEN
 
     override fun setOverriddenDescriptors(overriddenDescriptors: MutableCollection<out CallableMemberDescriptor>) {
         unsupportedInIrBasedDescriptor()
     }
 
-    override fun getKind() = CallableMemberDescriptor.Kind.SYNTHESIZED
+    override fun getKind(): org.jetbrains.kotlin.descriptors.CallableMemberDescriptor.Kind = CallableMemberDescriptor.Kind.SYNTHESIZED
 
     override fun getName() = owner.name
 

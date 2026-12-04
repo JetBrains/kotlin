@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.ir.IrDiagnosticRenderers
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 
 object CommonBackendErrors : KtDiagnosticsContainer() {
-    val INLINE_CALL_CYCLE by error1<IrFunction>()
+    val INLINE_CALL_CYCLE: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<IrFunction> by error1<IrFunction>()
 
     val IR_DUMP_WARNING by warningWithoutSource()
 
@@ -31,7 +31,7 @@ object CommonBackendErrors : KtDiagnosticsContainer() {
 }
 
 object KtDefaultCommonBackendErrorMessages : BaseDiagnosticRendererFactory() {
-    override val MAP by KtDiagnosticFactoryToRendererMap("KT") { map ->
+    override val MAP: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("KT") { map ->
         map.put(
             CommonBackendErrors.INLINE_CALL_CYCLE,
             "The ''{0}'' invocation is part of an inline cycle.",

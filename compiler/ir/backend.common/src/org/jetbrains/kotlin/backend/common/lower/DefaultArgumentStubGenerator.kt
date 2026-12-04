@@ -220,7 +220,7 @@ open class DefaultArgumentStubGenerator<TContext : CommonBackendContext>(
         //NO-OP Stub
     }
 
-    protected open fun defaultArgumentStubVisibility(function: IrFunction) =
+    protected open fun defaultArgumentStubVisibility(function: IrFunction): org.jetbrains.kotlin.descriptors.DescriptorVisibility =
         function.visibility // Just use whatever visibility the original declaration has
 
     protected open fun useConstructorMarker(function: IrFunction) = function is IrConstructor
@@ -421,7 +421,7 @@ open class DefaultParameterInjector<TContext : CommonBackendContext>(
     protected open fun nullConst(startOffset: Int, endOffset: Int, type: IrType): IrExpression =
         IrConstImpl.defaultValueForType(startOffset, endOffset, type)
 
-    protected open fun defaultArgumentStubVisibility(function: IrFunction) =
+    protected open fun defaultArgumentStubVisibility(function: IrFunction): org.jetbrains.kotlin.descriptors.DescriptorVisibility =
         function.visibility // Just use whatever visibility the original declaration has
 
     protected open fun useConstructorMarker(function: IrFunction) = function is IrConstructor

@@ -12,7 +12,7 @@ import kotlin.script.experimental.host.ScriptingHostConfiguration
 import kotlin.script.experimental.host.ScriptingHostConfigurationKeys
 import kotlin.script.experimental.util.PropertiesCollection
 
-val ScriptingHostConfigurationKeys.scriptCompilationConfigurationProvider by PropertiesCollection.key<ScriptCompilationConfigurationProvider>(isTransient = true)
+val ScriptingHostConfigurationKeys.scriptCompilationConfigurationProvider: PropertiesCollection.Key<ScriptCompilationConfigurationProvider> by PropertiesCollection.key<ScriptCompilationConfigurationProvider>(isTransient = true)
 
 interface ScriptCompilationConfigurationProvider {
     fun isScript(source: SourceCode): Boolean

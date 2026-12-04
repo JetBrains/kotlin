@@ -27,7 +27,7 @@ import org.jetbrains.kotlin.ir.util.*
  */
 @PhasePrerequisites(PolymorphicSignatureLowering::class)
 internal class VarargLowering(val context: JvmBackendContext) : FileLoweringPass, IrElementTransformerVoidWithContext() {
-    override fun lower(irFile: IrFile) = irFile.transformChildrenVoid()
+    override fun lower(irFile: IrFile): Unit = irFile.transformChildrenVoid()
 
     // Ignore annotations
     override fun visitAnnotation(expression: IrAnnotation): IrExpression {

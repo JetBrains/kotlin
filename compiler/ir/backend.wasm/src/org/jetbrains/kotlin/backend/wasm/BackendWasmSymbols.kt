@@ -41,18 +41,18 @@ class BackendWasmSymbols(
         override val getKClassFromExpression: IrSimpleFunctionSymbol by CallableIds.getKClassFromExpression.functionSymbol()
         override val createDynamicKType: IrSimpleFunctionSymbol get() = error("Dynamic type is not supported by Wasm")
         override val createKTypeParameter: IrSimpleFunctionSymbol by CallableIds.createKTypeParameter.functionSymbol()
-        override val getStarKTypeProjection by CallableIds.getStarKTypeProjection.functionSymbol()
-        override val createCovariantKTypeProjection by CallableIds.createCovariantKTypeProjection.functionSymbol()
-        override val createInvariantKTypeProjection by CallableIds.createInvariantKTypeProjection.functionSymbol()
-        override val createContravariantKTypeProjection by CallableIds.createContravariantKTypeProjection.functionSymbol()
+        override val getStarKTypeProjection: IrSimpleFunctionSymbol by CallableIds.getStarKTypeProjection.functionSymbol()
+        override val createCovariantKTypeProjection: IrSimpleFunctionSymbol by CallableIds.createCovariantKTypeProjection.functionSymbol()
+        override val createInvariantKTypeProjection: IrSimpleFunctionSymbol by CallableIds.createInvariantKTypeProjection.functionSymbol()
+        override val createContravariantKTypeProjection: IrSimpleFunctionSymbol by CallableIds.createContravariantKTypeProjection.functionSymbol()
         override val kTypeClass: IrClassSymbol = ClassIds.kTypeClass.classSymbol()
 
         val wasmTypeInfoData: IrClassSymbol = ClassIds.TypeInfoData.classSymbol()
         val kClassImpl: IrClassSymbol = ClassIds.KClassImpl.classSymbol()
         val kClassInterfaceImpl: IrClassSymbol = ClassIds.KClassInterfaceImpl.classSymbol()
-        val isSupportedInterface by CallableIds.isSupportedInterface.functionSymbol()
-        val getInterfaceVTable by CallableIds.getInterfaceVTable.functionSymbol()
-        val wasmGetInterfaceVTableBodyImpl by CallableIds.wasmGetInterfaceVTableBodyImpl.functionSymbol()
+        val isSupportedInterface: IrSimpleFunctionSymbol by CallableIds.isSupportedInterface.functionSymbol()
+        val getInterfaceVTable: IrSimpleFunctionSymbol by CallableIds.getInterfaceVTable.functionSymbol()
+        val wasmGetInterfaceVTableBodyImpl: IrSimpleFunctionSymbol by CallableIds.wasmGetInterfaceVTableBodyImpl.functionSymbol()
         val kFunctionImpl: IrClassSymbol = ClassIds.KFunctionImpl.classSymbol()
         val kFunctionErrorImpl: IrClassSymbol = ClassIds.KFunctionErrorImpl.classSymbol()
     }
@@ -63,44 +63,44 @@ class BackendWasmSymbols(
 
     internal val isNotFirstWasmExportCall: IrPropertySymbol by CallableIds.isNotFirstWasmExportCall.propertySymbol()
 
-    val tryGetAssociatedObject by CallableIds.tryGetAssociatedObject.functionSymbol()
+    val tryGetAssociatedObject: IrSimpleFunctionSymbol by CallableIds.tryGetAssociatedObject.functionSymbol()
 
-    internal val callAssociatedObjectGetter by CallableIds.callAssociatedObjectGetter.functionSymbol()
-    val registerModuleDescriptor by CallableIds.registerModuleDescriptor.functionSymbol()
+    internal val callAssociatedObjectGetter: IrSimpleFunctionSymbol by CallableIds.callAssociatedObjectGetter.functionSymbol()
+    val registerModuleDescriptor: IrSimpleFunctionSymbol by CallableIds.registerModuleDescriptor.functionSymbol()
 
-    internal val wasmLongImmutableArray = ClassIds.WasmLongImmutableArray.classSymbol()
+    internal val wasmLongImmutableArray: IrClassSymbol = ClassIds.WasmLongImmutableArray.classSymbol()
 
     val asserts: Iterable<IrSimpleFunctionSymbol> by CallableIds.assert.functionSymbols()
-    override val throwNullPointerException by CallableIds.THROW_NPE.functionSymbol()
-    override val throwISE by CallableIds.THROW_ISE.functionSymbol()
-    override val throwTypeCastException by CallableIds.THROW_CCE.functionSymbol()
-    val throwTypeCastWithInfoException by CallableIds.THROW_CCE_WITH_INFO.functionSymbol()
-    override val throwIAE by CallableIds.THROW_IAE.functionSymbol()
-    val throwNoBranchMatchedException by CallableIds.throwNoBranchMatchedException.functionSymbol()
-    override val throwKotlinNothingValueException by CallableIds.throwKotlinNothingValueException.functionSymbol()
-    override val stringBuilder = ClassIds.StringBuilder.classSymbol()
-    override val getContinuation by CallableIds.getContinuation.functionSymbol()
-    override val returnIfSuspended by CallableIds.returnIfSuspended.functionSymbol()
+    override val throwNullPointerException: IrSimpleFunctionSymbol by CallableIds.THROW_NPE.functionSymbol()
+    override val throwISE: IrSimpleFunctionSymbol by CallableIds.THROW_ISE.functionSymbol()
+    override val throwTypeCastException: IrSimpleFunctionSymbol by CallableIds.THROW_CCE.functionSymbol()
+    val throwTypeCastWithInfoException: IrSimpleFunctionSymbol by CallableIds.THROW_CCE_WITH_INFO.functionSymbol()
+    override val throwIAE: IrSimpleFunctionSymbol by CallableIds.THROW_IAE.functionSymbol()
+    val throwNoBranchMatchedException: IrSimpleFunctionSymbol by CallableIds.throwNoBranchMatchedException.functionSymbol()
+    override val throwKotlinNothingValueException: IrSimpleFunctionSymbol by CallableIds.throwKotlinNothingValueException.functionSymbol()
+    override val stringBuilder: IrClassSymbol = ClassIds.StringBuilder.classSymbol()
+    override val getContinuation: IrSimpleFunctionSymbol by CallableIds.getContinuation.functionSymbol()
+    override val returnIfSuspended: IrSimpleFunctionSymbol by CallableIds.returnIfSuspended.functionSymbol()
 
-    val throwLinkageError by CallableIds.throwIrLinkageError.functionSymbol()
+    val throwLinkageError: IrSimpleFunctionSymbol by CallableIds.throwIrLinkageError.functionSymbol()
 
-    val appendable = ClassIds.Appendable.classSymbol()
+    val appendable: IrClassSymbol = ClassIds.Appendable.classSymbol()
 
-    val enumValueOfIntrinsic by CallableIds.enumValueOfIntrinsic.functionSymbol()
-    val enumValuesIntrinsic by CallableIds.enumValuesIntrinsic.functionSymbol()
-    val enumEntriesIntrinsic by CallableIds.enumEntriesIntrinsic.functionSymbol()
+    val enumValueOfIntrinsic: IrSimpleFunctionSymbol by CallableIds.enumValueOfIntrinsic.functionSymbol()
+    val enumValuesIntrinsic: IrSimpleFunctionSymbol by CallableIds.enumValuesIntrinsic.functionSymbol()
+    val enumEntriesIntrinsic: IrSimpleFunctionSymbol by CallableIds.enumEntriesIntrinsic.functionSymbol()
 
     val coroutineEmptyContinuation: IrPropertySymbol by CallableIds.EmptyContinuation.propertySymbol()
 
-    override val functionAdapter = ClassIds.FunctionAdapter.classSymbol()
+    override val functionAdapter: IrClassSymbol = ClassIds.FunctionAdapter.classSymbol()
 
     override val defaultConstructorMarker: IrClassSymbol = ClassIds.DefaultConstructorMarker.classSymbol()
 
-    val wasmUnreachable by CallableIds.wasm_unreachable.functionSymbol()
+    val wasmUnreachable: IrSimpleFunctionSymbol by CallableIds.wasm_unreachable.functionSymbol()
 
-    val voidType by ClassIds.Void.defaultType()
+    val voidType: IrType by ClassIds.Void.defaultType()
 
-    val consumeAnyIntoVoid by CallableIds.consumeAnyIntoVoid.functionSymbol()
+    val consumeAnyIntoVoid: IrSimpleFunctionSymbol by CallableIds.consumeAnyIntoVoid.functionSymbol()
 
     val equalityFunctions: Map<IrType, IrSimpleFunctionSymbol> by run {
         val wasm_i32_eq by CallableIds.wasm_i32_eq.functionSymbol()
@@ -157,19 +157,19 @@ class BackendWasmSymbols(
         lazy { lazyList.associate { it.first to it.second.value } }
     }
 
-    val booleanAnd by CallableIds.wasm_i32_and.functionSymbol()
-    val refEq by CallableIds.wasm_ref_eq.functionSymbol()
-    val refIsNull by CallableIds.wasm_ref_is_null.functionSymbol()
-    val refTest by CallableIds.wasm_ref_test.functionSymbol()
-    val refCastNull by CallableIds.wasm_ref_cast_null.functionSymbol()
-    val callRef by CallableIds.wasm_call_ref.functionSymbol()
-    val wasmArrayCopy by CallableIds.wasm_array_copy.functionSymbol()
+    val booleanAnd: IrSimpleFunctionSymbol by CallableIds.wasm_i32_and.functionSymbol()
+    val refEq: IrSimpleFunctionSymbol by CallableIds.wasm_ref_eq.functionSymbol()
+    val refIsNull: IrSimpleFunctionSymbol by CallableIds.wasm_ref_is_null.functionSymbol()
+    val refTest: IrSimpleFunctionSymbol by CallableIds.wasm_ref_test.functionSymbol()
+    val refCastNull: IrSimpleFunctionSymbol by CallableIds.wasm_ref_cast_null.functionSymbol()
+    val callRef: IrSimpleFunctionSymbol by CallableIds.wasm_call_ref.functionSymbol()
+    val wasmArrayCopy: IrSimpleFunctionSymbol by CallableIds.wasm_array_copy.functionSymbol()
 
-    val intToLong by CallableIds.wasm_i64_extend_i32_s.functionSymbol()
+    val intToLong: IrSimpleFunctionSymbol by CallableIds.wasm_i64_extend_i32_s.functionSymbol()
 
-    val rangeCheck by CallableIds.rangeCheck.functionSymbol()
+    val rangeCheck: IrSimpleFunctionSymbol by CallableIds.rangeCheck.functionSymbol()
 
-    val createBoxIntrinsic by CallableIds.createBoxIntrinsic.functionSymbol()
+    val createBoxIntrinsic: IrSimpleFunctionSymbol by CallableIds.createBoxIntrinsic.functionSymbol()
 
     val getOrBoxForPrimitives: Map<IrType, IrSimpleFunctionSymbol> = run {
         val getOrBoxBoolean: IrSimpleFunctionSymbol by CallableIds.getOrBoxBoolean.functionSymbol()
@@ -191,37 +191,37 @@ class BackendWasmSymbols(
     val boxIntrinsic: IrSimpleFunctionSymbol by CallableIds.boxIntrinsic.functionSymbol()
     val unboxIntrinsic: IrSimpleFunctionSymbol by CallableIds.unboxIntrinsic.functionSymbol()
 
-    val createString by CallableIds.createString.functionSymbol()
+    val createString: IrSimpleFunctionSymbol by CallableIds.createString.functionSymbol()
 
-    val getWasmAbiVersion by CallableIds.getWasmAbiVersion.functionSymbol()
+    val getWasmAbiVersion: IrSimpleFunctionSymbol by CallableIds.getWasmAbiVersion.functionSymbol()
 
-    val registerRootSuiteBlock by CallableIds.registerRootSuiteBlock.functionSymbolOrNull()
-    val runRootSuites by CallableIds.runRootSuites.functionSymbolOrNull()
+    val registerRootSuiteBlock: IrSimpleFunctionSymbol? by CallableIds.registerRootSuiteBlock.functionSymbolOrNull()
+    val runRootSuites: IrSimpleFunctionSymbol? by CallableIds.runRootSuites.functionSymbolOrNull()
 
-    val wasmTypeId by CallableIds.wasmTypeId.functionSymbol()
-    val wasmGetTypeRtti by CallableIds.wasmGetTypeRtti.functionSymbol()
-    val likely by CallableIds.likely.functionSymbol()
-    val unlikely by CallableIds.unlikely.functionSymbol()
-    val wasmGetRttiSupportedInterfaces by CallableIds.wasmGetRttiSupportedInterfaces.functionSymbol()
-    val wasmGetRttiIntField by CallableIds.wasmGetRttiIntField.functionSymbol()
-    val wasmGetRttiLongField by CallableIds.wasmGetRttiLongField.functionSymbol()
-    val wasmGetRttiSuperClass by CallableIds.wasmGetRttiSuperClass.functionSymbol()
-    val wasmGetObjectRtti by CallableIds.wasmGetObjectRtti.functionSymbol()
-    val wasmGetQualifierImpl by CallableIds.wasmGetQualifierImpl.functionSymbol()
-    val wasmGetSimpleNameImpl by CallableIds.wasmGetSimpleNameImpl.functionSymbol()
-    val wasmArrayAnyIndexOfValue by CallableIds.wasmArrayAnyIndexOfValue.functionSymbol()
+    val wasmTypeId: IrSimpleFunctionSymbol by CallableIds.wasmTypeId.functionSymbol()
+    val wasmGetTypeRtti: IrSimpleFunctionSymbol by CallableIds.wasmGetTypeRtti.functionSymbol()
+    val likely: IrSimpleFunctionSymbol by CallableIds.likely.functionSymbol()
+    val unlikely: IrSimpleFunctionSymbol by CallableIds.unlikely.functionSymbol()
+    val wasmGetRttiSupportedInterfaces: IrSimpleFunctionSymbol by CallableIds.wasmGetRttiSupportedInterfaces.functionSymbol()
+    val wasmGetRttiIntField: IrSimpleFunctionSymbol by CallableIds.wasmGetRttiIntField.functionSymbol()
+    val wasmGetRttiLongField: IrSimpleFunctionSymbol by CallableIds.wasmGetRttiLongField.functionSymbol()
+    val wasmGetRttiSuperClass: IrSimpleFunctionSymbol by CallableIds.wasmGetRttiSuperClass.functionSymbol()
+    val wasmGetObjectRtti: IrSimpleFunctionSymbol by CallableIds.wasmGetObjectRtti.functionSymbol()
+    val wasmGetQualifierImpl: IrSimpleFunctionSymbol by CallableIds.wasmGetQualifierImpl.functionSymbol()
+    val wasmGetSimpleNameImpl: IrSimpleFunctionSymbol by CallableIds.wasmGetSimpleNameImpl.functionSymbol()
+    val wasmArrayAnyIndexOfValue: IrSimpleFunctionSymbol by CallableIds.wasmArrayAnyIndexOfValue.functionSymbol()
 
-    val wasmIsInterface by CallableIds.wasmIsInterface.functionSymbol()
+    val wasmIsInterface: IrSimpleFunctionSymbol by CallableIds.wasmIsInterface.functionSymbol()
 
-    val nullableEquals by CallableIds.nullableEquals.functionSymbol()
-    val anyNtoString by CallableIds.anyNtoString.functionSymbol()
+    val nullableEquals: IrSimpleFunctionSymbol by CallableIds.nullableEquals.functionSymbol()
+    val anyNtoString: IrSimpleFunctionSymbol by CallableIds.anyNtoString.functionSymbol()
 
-    val nullableFloatIeee754Equals by CallableIds.nullableFloatIeee754Equals.functionSymbol()
-    val nullableDoubleIeee754Equals by CallableIds.nullableDoubleIeee754Equals.functionSymbol()
+    val nullableFloatIeee754Equals: IrSimpleFunctionSymbol by CallableIds.nullableFloatIeee754Equals.functionSymbol()
+    val nullableDoubleIeee754Equals: IrSimpleFunctionSymbol by CallableIds.nullableDoubleIeee754Equals.functionSymbol()
 
-    val returnArgumentIfItIsKotlinAny by CallableIds.returnArgumentIfItIsKotlinAny.functionSymbol()
+    val returnArgumentIfItIsKotlinAny: IrSimpleFunctionSymbol by CallableIds.returnArgumentIfItIsKotlinAny.functionSymbol()
 
-    val interceptedIntrinsic by CallableIds.interceptedIntrinsic.functionSymbol()
+    val interceptedIntrinsic: IrSimpleFunctionSymbol by CallableIds.interceptedIntrinsic.functionSymbol()
 
     val coroutinesStackSwitchingIntrinsics =
         if (configuration.wasmUseStackSwitchingProposal)
@@ -234,55 +234,55 @@ class BackendWasmSymbols(
 
     inner class CoroutinesStackSwitchingIntrinsics {
 
-        val suspendFunction0ToContref by CallableIds.suspendFunction0ToContref.functionSymbol()
-        val suspendFunction1ToContref by CallableIds.suspendFunction1ToContref.functionSymbol()
-        val suspendFunction2ToContref by CallableIds.suspendFunction2ToContref.functionSymbol()
+        val suspendFunction0ToContref: IrSimpleFunctionSymbol by CallableIds.suspendFunction0ToContref.functionSymbol()
+        val suspendFunction1ToContref: IrSimpleFunctionSymbol by CallableIds.suspendFunction1ToContref.functionSymbol()
+        val suspendFunction2ToContref: IrSimpleFunctionSymbol by CallableIds.suspendFunction2ToContref.functionSymbol()
 
-        val nullContrefIntrinsic by CallableIds.nullContrefIntrinsic.functionSymbol()
-        val suspendIntrinsic by CallableIds.suspendIntrinsic.functionSymbol()
-        val resumeThrowIntrinsic by CallableIds.resumeThrowIntrinsic.functionSymbol()
-        val resumeWithIntrinsic by CallableIds.resumeWithIntrinsic.functionSymbol()
+        val nullContrefIntrinsic: IrSimpleFunctionSymbol by CallableIds.nullContrefIntrinsic.functionSymbol()
+        val suspendIntrinsic: IrSimpleFunctionSymbol by CallableIds.suspendIntrinsic.functionSymbol()
+        val resumeThrowIntrinsic: IrSimpleFunctionSymbol by CallableIds.resumeThrowIntrinsic.functionSymbol()
+        val resumeWithIntrinsic: IrSimpleFunctionSymbol by CallableIds.resumeWithIntrinsic.functionSymbol()
 
-        val createCoroutineUninterceptedIntrinsic0StackSwitching by CallableIds.createCoroutineUninterceptedIntrinsic0StackSwitching.functionSymbol()
-        val createCoroutineUninterceptedIntrinsic1StackSwitching by CallableIds.createCoroutineUninterceptedIntrinsic1StackSwitching.functionSymbol()
+        val createCoroutineUninterceptedIntrinsic0StackSwitching: IrSimpleFunctionSymbol by CallableIds.createCoroutineUninterceptedIntrinsic0StackSwitching.functionSymbol()
+        val createCoroutineUninterceptedIntrinsic1StackSwitching: IrSimpleFunctionSymbol by CallableIds.createCoroutineUninterceptedIntrinsic1StackSwitching.functionSymbol()
 
-        val suspendOrReturnStackSwitching by
+        val suspendOrReturnStackSwitching: IrSimpleFunctionSymbol by
         CallableIds.suspendOrReturnStackSwitching.functionSymbol()
 
-        val startCoroutineUninterceptedOrReturnStackSwitchingImpl0 by
+        val startCoroutineUninterceptedOrReturnStackSwitchingImpl0: IrSimpleFunctionSymbol by
         CallableIds.startCoroutineUninterceptedOrReturnStackSwitchingImpl.forSuspendArity(0)
-        val startCoroutineUninterceptedOrReturnStackSwitchingImpl1 by
+        val startCoroutineUninterceptedOrReturnStackSwitchingImpl1: IrSimpleFunctionSymbol by
         CallableIds.startCoroutineUninterceptedOrReturnStackSwitchingImpl.forSuspendArity(1)
-        val startCoroutineUninterceptedOrReturnStackSwitchingImpl2 by
+        val startCoroutineUninterceptedOrReturnStackSwitchingImpl2: IrSimpleFunctionSymbol by
         CallableIds.startCoroutineUninterceptedOrReturnStackSwitchingImpl.forSuspendArity(2)
 
-        val intercepted by
+        val intercepted: IrSimpleFunctionSymbol by
         CallableIds.coroutineImplStackSwitchingIntercepted.functionSymbol()
 
-        val coroutineImplStackSwitching = ClassIds.coroutineImplStackSwitching.classSymbol()
+        val coroutineImplStackSwitching: IrClassSymbol = ClassIds.coroutineImplStackSwitching.classSymbol()
     }
 
     inner class CoroutinesStateMachineIntrinsics {
 
-        val intercepted by
+        val intercepted: IrSimpleFunctionSymbol by
         CallableIds.coroutineImplIntercepted.functionSymbol()
 
     }
 
-    val createCoroutineUninterceptedIntrinsic0 by CallableIds.createCoroutineUninterceptedIntrinsic0.functionSymbol()
-    val createCoroutineUninterceptedIntrinsic1 by CallableIds.createCoroutineUninterceptedIntrinsic1.functionSymbol()
+    val createCoroutineUninterceptedIntrinsic0: IrSimpleFunctionSymbol by CallableIds.createCoroutineUninterceptedIntrinsic0.functionSymbol()
+    val createCoroutineUninterceptedIntrinsic1: IrSimpleFunctionSymbol by CallableIds.createCoroutineUninterceptedIntrinsic1.functionSymbol()
 
-    val suspendOrReturn by
+    val suspendOrReturn: IrSimpleFunctionSymbol by
     CallableIds.suspendOrReturn.functionSymbol()
 
     private fun CallableId.forSuspendArity(n: Int) =
         functionSymbol { it.hasShape(extensionReceiver = true, regularParameters = n + 1) }
 
-    val startCoroutineUninterceptedOrReturnImpl0 by
+    val startCoroutineUninterceptedOrReturnImpl0: IrSimpleFunctionSymbol by
     CallableIds.startCoroutineUninterceptedOrReturnImpl.forSuspendArity(0)
-    val startCoroutineUninterceptedOrReturnImpl1 by
+    val startCoroutineUninterceptedOrReturnImpl1: IrSimpleFunctionSymbol by
     CallableIds.startCoroutineUninterceptedOrReturnImpl.forSuspendArity(1)
-    val startCoroutineUninterceptedOrReturnImpl2 by
+    val startCoroutineUninterceptedOrReturnImpl2: IrSimpleFunctionSymbol by
     CallableIds.startCoroutineUninterceptedOrReturnImpl.forSuspendArity(2)
 
     // KProperty implementations
@@ -295,7 +295,7 @@ class BackendWasmSymbols(
     val kMutableProperty1Impl: IrClassSymbol = ClassIds.KMutableProperty1Impl.classSymbol()
     val kMutableProperty2Impl: IrClassSymbol = ClassIds.KMutableProperty2Impl.classSymbol()
 
-    val arraysCopyInto by CallableIds.copyInto.functionSymbols()
+    val arraysCopyInto: List<IrSimpleFunctionSymbol> by CallableIds.copyInto.functionSymbols()
 
     private val contentToString: List<IrSimpleFunctionSymbol> by CallableIds.contentToString.functionSymbols()
 
@@ -311,73 +311,73 @@ class BackendWasmSymbols(
 
     fun findContentHashCodeOverload(arrayType: IrType): IrSimpleFunctionSymbol = findNullableOverloadForReceiver(arrayType, contentHashCode)
 
-    val wasmStructRefType by ClassIds.structref.defaultType()
-    val wasmFuncRefType by ClassIds.funcref.defaultType()
-    val wasmTypedFuncRefClass = ClassIds.typedfuncref.classSymbol()
+    val wasmStructRefType: IrType by ClassIds.structref.defaultType()
+    val wasmFuncRefType: IrType by ClassIds.funcref.defaultType()
+    val wasmTypedFuncRefClass: IrClassSymbol = ClassIds.typedfuncref.classSymbol()
 
     fun wasmTypedFuncRefType(functionType: IrType): IrSimpleType =
         wasmTypedFuncRefClass.typeWith(functionType)
 
-    val wasmAnyRefClass = ClassIds.anyref.classSymbol()
+    val wasmAnyRefClass: IrClassSymbol = ClassIds.anyref.classSymbol()
 
-    val staticInitializationFailureWithClassName by CallableIds.staticInitializationFailureWithClassName.functionSymbol()
+    val staticInitializationFailureWithClassName: IrSimpleFunctionSymbol by CallableIds.staticInitializationFailureWithClassName.functionSymbol()
 
     inner class JsInteropAdapters {
-        val kotlinToJsStringAdapter by CallableIds.kotlinToJsStringAdapter.functionSymbol()
-        val kotlinToJsAnyAdapter by CallableIds.kotlinToJsAnyAdapter.functionSymbol()
-        val numberToDoubleAdapter by CallableIds.numberToDoubleAdapter.functionSymbol()
+        val kotlinToJsStringAdapter: IrSimpleFunctionSymbol by CallableIds.kotlinToJsStringAdapter.functionSymbol()
+        val kotlinToJsAnyAdapter: IrSimpleFunctionSymbol by CallableIds.kotlinToJsAnyAdapter.functionSymbol()
+        val numberToDoubleAdapter: IrSimpleFunctionSymbol by CallableIds.numberToDoubleAdapter.functionSymbol()
 
-        val jsCheckIsNullOrUndefinedAdapter by CallableIds.jsCheckIsNullOrUndefinedAdapter.functionSymbol()
+        val jsCheckIsNullOrUndefinedAdapter: IrSimpleFunctionSymbol by CallableIds.jsCheckIsNullOrUndefinedAdapter.functionSymbol()
 
-        val jsToKotlinStringAdapter by CallableIds.jsToKotlinStringAdapter.functionSymbol()
-        val jsToKotlinAnyAdapter by CallableIds.jsToKotlinAnyAdapter.functionSymbol()
+        val jsToKotlinStringAdapter: IrSimpleFunctionSymbol by CallableIds.jsToKotlinStringAdapter.functionSymbol()
+        val jsToKotlinAnyAdapter: IrSimpleFunctionSymbol by CallableIds.jsToKotlinAnyAdapter.functionSymbol()
 
-        val jsToKotlinByteAdapter by CallableIds.jsToKotlinByteAdapter.functionSymbol()
-        val jsToKotlinShortAdapter by CallableIds.jsToKotlinShortAdapter.functionSymbol()
-        val jsToKotlinCharAdapter by CallableIds.jsToKotlinCharAdapter.functionSymbol()
+        val jsToKotlinByteAdapter: IrSimpleFunctionSymbol by CallableIds.jsToKotlinByteAdapter.functionSymbol()
+        val jsToKotlinShortAdapter: IrSimpleFunctionSymbol by CallableIds.jsToKotlinShortAdapter.functionSymbol()
+        val jsToKotlinCharAdapter: IrSimpleFunctionSymbol by CallableIds.jsToKotlinCharAdapter.functionSymbol()
 
-        val externRefToKotlinIntAdapter by CallableIds.externRefToKotlinIntAdapter.functionSymbol()
-        val externRefToKotlinBooleanAdapter by CallableIds.externRefToKotlinBooleanAdapter.functionSymbol()
-        val externRefToKotlinLongAdapter by CallableIds.externRefToKotlinLongAdapter.functionSymbol()
-        val externRefToKotlinFloatAdapter by CallableIds.externRefToKotlinFloatAdapter.functionSymbol()
-        val externRefToKotlinDoubleAdapter by CallableIds.externRefToKotlinDoubleAdapter.functionSymbol()
+        val externRefToKotlinIntAdapter: IrSimpleFunctionSymbol by CallableIds.externRefToKotlinIntAdapter.functionSymbol()
+        val externRefToKotlinBooleanAdapter: IrSimpleFunctionSymbol by CallableIds.externRefToKotlinBooleanAdapter.functionSymbol()
+        val externRefToKotlinLongAdapter: IrSimpleFunctionSymbol by CallableIds.externRefToKotlinLongAdapter.functionSymbol()
+        val externRefToKotlinFloatAdapter: IrSimpleFunctionSymbol by CallableIds.externRefToKotlinFloatAdapter.functionSymbol()
+        val externRefToKotlinDoubleAdapter: IrSimpleFunctionSymbol by CallableIds.externRefToKotlinDoubleAdapter.functionSymbol()
 
-        val externRefToKotlinUByteAdapter by CallableIds.externRefToKotlinUByteAdapter.functionSymbol()
-        val externRefToKotlinUShortAdapter by CallableIds.externRefToKotlinUShortAdapter.functionSymbol()
-        val externRefToKotlinUIntAdapter by CallableIds.externRefToKotlinUIntAdapter.functionSymbol()
-        val externRefToKotlinULongAdapter by CallableIds.externRefToKotlinULongAdapter.functionSymbol()
+        val externRefToKotlinUByteAdapter: IrSimpleFunctionSymbol by CallableIds.externRefToKotlinUByteAdapter.functionSymbol()
+        val externRefToKotlinUShortAdapter: IrSimpleFunctionSymbol by CallableIds.externRefToKotlinUShortAdapter.functionSymbol()
+        val externRefToKotlinUIntAdapter: IrSimpleFunctionSymbol by CallableIds.externRefToKotlinUIntAdapter.functionSymbol()
+        val externRefToKotlinULongAdapter: IrSimpleFunctionSymbol by CallableIds.externRefToKotlinULongAdapter.functionSymbol()
 
-        val kotlinIntToExternRefAdapter by CallableIds.kotlinIntToExternRefAdapter.functionSymbol()
-        val kotlinBooleanToExternRefAdapter by CallableIds.kotlinBooleanToExternRefAdapter.functionSymbol()
-        val kotlinLongToExternRefAdapter by CallableIds.kotlinLongToExternRefAdapter.functionSymbol()
-        val kotlinFloatToExternRefAdapter by CallableIds.kotlinFloatToExternRefAdapter.functionSymbol()
-        val kotlinDoubleToExternRefAdapter by CallableIds.kotlinDoubleToExternRefAdapter.functionSymbol()
-        val kotlinByteToExternRefAdapter by CallableIds.kotlinByteToExternRefAdapter.functionSymbol()
-        val kotlinShortToExternRefAdapter by CallableIds.kotlinShortToExternRefAdapter.functionSymbol()
-        val kotlinCharToExternRefAdapter by CallableIds.kotlinCharToExternRefAdapter.functionSymbol()
+        val kotlinIntToExternRefAdapter: IrSimpleFunctionSymbol by CallableIds.kotlinIntToExternRefAdapter.functionSymbol()
+        val kotlinBooleanToExternRefAdapter: IrSimpleFunctionSymbol by CallableIds.kotlinBooleanToExternRefAdapter.functionSymbol()
+        val kotlinLongToExternRefAdapter: IrSimpleFunctionSymbol by CallableIds.kotlinLongToExternRefAdapter.functionSymbol()
+        val kotlinFloatToExternRefAdapter: IrSimpleFunctionSymbol by CallableIds.kotlinFloatToExternRefAdapter.functionSymbol()
+        val kotlinDoubleToExternRefAdapter: IrSimpleFunctionSymbol by CallableIds.kotlinDoubleToExternRefAdapter.functionSymbol()
+        val kotlinByteToExternRefAdapter: IrSimpleFunctionSymbol by CallableIds.kotlinByteToExternRefAdapter.functionSymbol()
+        val kotlinShortToExternRefAdapter: IrSimpleFunctionSymbol by CallableIds.kotlinShortToExternRefAdapter.functionSymbol()
+        val kotlinCharToExternRefAdapter: IrSimpleFunctionSymbol by CallableIds.kotlinCharToExternRefAdapter.functionSymbol()
 
-        val kotlinUByteToJsNumber by CallableIds.kotlinUByteToJsNumber.functionSymbol()
-        val kotlinUShortToJsNumber by CallableIds.kotlinUShortToJsNumber.functionSymbol()
-        val kotlinUIntToJsNumber by CallableIds.kotlinUIntToJsNumber.functionSymbol()
-        val kotlinULongToJsBigInt by CallableIds.kotlinULongToJsBigInt.functionSymbol()
+        val kotlinUByteToJsNumber: IrSimpleFunctionSymbol by CallableIds.kotlinUByteToJsNumber.functionSymbol()
+        val kotlinUShortToJsNumber: IrSimpleFunctionSymbol by CallableIds.kotlinUShortToJsNumber.functionSymbol()
+        val kotlinUIntToJsNumber: IrSimpleFunctionSymbol by CallableIds.kotlinUIntToJsNumber.functionSymbol()
+        val kotlinULongToJsBigInt: IrSimpleFunctionSymbol by CallableIds.kotlinULongToJsBigInt.functionSymbol()
 
-        val getCachedJsObject by CallableIds.getCachedJsObject.functionSymbol()
+        val getCachedJsObject: IrSimpleFunctionSymbol by CallableIds.getCachedJsObject.functionSymbol()
     }
 
     inner class JsRelatedSymbols {
         val jsInteropAdapters = JsInteropAdapters()
 
-        val jsExport = ClassIds.JsExport.classSymbol()
-        val jsExportConstructor by ClassIds.JsExport.primaryConstructorSymbol()
-        val jsExportDefault = ClassIds.JsExportDefault.classSymbol()
-        val jsExportDefaultConstructor by ClassIds.JsExportDefault.primaryConstructorSymbol()
-        val jsNameConstructor by ClassIds.JsName.primaryConstructorSymbol()
-        val jsFunConstructor by ClassIds.JsFun.primaryConstructorSymbol()
+        val jsExport: IrClassSymbol = ClassIds.JsExport.classSymbol()
+        val jsExportConstructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.JsExport.primaryConstructorSymbol()
+        val jsExportDefault: IrClassSymbol = ClassIds.JsExportDefault.classSymbol()
+        val jsExportDefaultConstructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.JsExportDefault.primaryConstructorSymbol()
+        val jsNameConstructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.JsName.primaryConstructorSymbol()
+        val jsFunConstructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.JsFun.primaryConstructorSymbol()
 
-        val jsCode by CallableIds.js.functionSymbol()
+        val jsCode: IrSimpleFunctionSymbol by CallableIds.js.functionSymbol()
 
-        val jsAnyClass = ClassIds.JsAny.classSymbol()
-        val jsReferenceClass = ClassIds.JsReference.classSymbol()
+        val jsAnyClass: IrClassSymbol = ClassIds.JsAny.classSymbol()
+        val jsReferenceClass: IrClassSymbol = ClassIds.JsReference.classSymbol()
 
         val jsAnyType: IrType by ClassIds.JsAny.defaultType()
         val jsBooleanType: IrType by ClassIds.JsBoolean.defaultType()
@@ -385,32 +385,32 @@ class BackendWasmSymbols(
         val jsNumberType: IrType by ClassIds.JsNumber.defaultType()
         val jsBigIntType: IrType by ClassIds.JsBigInt.defaultType()
 
-        val newJsArray by CallableIds.newJsArray.functionSymbol()
+        val newJsArray: IrSimpleFunctionSymbol by CallableIds.newJsArray.functionSymbol()
 
-        val jsArrayPush by CallableIds.jsArrayPush.functionSymbol()
+        val jsArrayPush: IrSimpleFunctionSymbol by CallableIds.jsArrayPush.functionSymbol()
 
-        val externRefIsNull by CallableIds.wasm_externref_is_null.functionSymbol()
+        val externRefIsNull: IrSimpleFunctionSymbol by CallableIds.wasm_externref_is_null.functionSymbol()
 
-        val jsPromise = ClassIds.Promise.classSymbol()
+        val jsPromise: IrClassSymbol = ClassIds.Promise.classSymbol()
 
         val kExternalClassImpl: IrClassSymbol = ClassIds.KExternalClassImpl.classSymbol()
 
-        val jsException = ClassIds.JsException.classSymbol()
+        val jsException: IrClassSymbol = ClassIds.JsException.classSymbol()
 
-        val getKotlinException by CallableIds.getKotlinException.functionSymbol()
+        val getKotlinException: IrSimpleFunctionSymbol by CallableIds.getKotlinException.functionSymbol()
 
-        val throwValue by CallableIds.throwValue.functionSymbol()
+        val throwValue: IrSimpleFunctionSymbol by CallableIds.throwValue.functionSymbol()
 
-        val throw0 by CallableIds.throw0.functionSymbol()
+        val throw0: IrSimpleFunctionSymbol by CallableIds.throw0.functionSymbol()
 
-        val jsConcat by CallableIds.jsConcat.functionSymbol()
+        val jsConcat: IrSimpleFunctionSymbol by CallableIds.jsConcat.functionSymbol()
 
-        val getJsError by CallableIds.getJsError.functionSymbol()
+        val getJsError: IrSimpleFunctionSymbol by CallableIds.getJsError.functionSymbol()
 
-        val jsIsUndefined by CallableIds.jsIsUndefined.functionSymbol()
+        val jsIsUndefined: IrSimpleFunctionSymbol by CallableIds.jsIsUndefined.functionSymbol()
     }
 
-    val wasmExportConstructor by ClassIds.WasmExport.primaryConstructorSymbol()
+    val wasmExportConstructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.WasmExport.primaryConstructorSymbol()
 
     private val jsRelatedSymbolsIfNonWasi = if (configuration.wasmTarget == WasmTarget.JS) JsRelatedSymbols() else null
 

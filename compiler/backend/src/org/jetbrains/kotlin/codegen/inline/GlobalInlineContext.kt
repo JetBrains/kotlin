@@ -54,7 +54,7 @@ class GlobalInlineContext {
         typesUsedInInlineFunctions.peek()?.addAll(pop)
     }
 
-    fun recordTypeFromInlineFunction(type: String) = typesUsedInInlineFunctions.peek().add(type)
+    fun recordTypeFromInlineFunction(type: String): Boolean = typesUsedInInlineFunctions.peek().add(type)
 
     fun isTypeFromInlineFunction(type: String) = typesUsedInInlineFunctions.peek().contains(type)
 

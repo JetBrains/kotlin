@@ -34,7 +34,7 @@ import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.filterIsInstanceAnd
 
-val ANNOTATION_IMPLEMENTATION by IrDeclarationOriginImpl.Synthetic
+val ANNOTATION_IMPLEMENTATION: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Synthetic
 
 /**
  * Creates synthetic annotations implementations and uses them in annotations constructor calls.

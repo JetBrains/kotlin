@@ -16,7 +16,7 @@ fun createJvmFileFacadeClass(
     origin: IrDeclarationOrigin,
     name: Name,
     source: SourceElement,
-) = IrFactoryImpl.createClass(
+): org.jetbrains.kotlin.ir.declarations.IrClass = IrFactoryImpl.createClass(
     startOffset = UNDEFINED_OFFSET,
     endOffset = UNDEFINED_OFFSET,
     origin = origin,
