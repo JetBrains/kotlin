@@ -5446,12 +5446,19 @@ internal class ExpectedTypealiasImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.ExpectedTypealias
 
-internal class UnusedTypealiasParameterImpl(
+internal class UnusedTypealiasParameterErrorImpl(
     override val typeParameter: KaTypeParameterSymbol,
     override val expandedType: KaType,
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtTypeParameter>(firDiagnostic, token), KaFirDiagnostic.UnusedTypealiasParameter
+) : KaAbstractFirDiagnostic<KtTypeParameter>(firDiagnostic, token), KaFirDiagnostic.UnusedTypealiasParameterError
+
+internal class UnusedTypealiasParameterWarningImpl(
+    override val typeParameter: KaTypeParameterSymbol,
+    override val expandedType: KaType,
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<KtTypeParameter>(firDiagnostic, token), KaFirDiagnostic.UnusedTypealiasParameterWarning
 
 internal class RedundantVisibilityModifierImpl(
     firDiagnostic: KtDiagnosticWithSource,
