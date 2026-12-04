@@ -230,10 +230,42 @@ fun IrTypeArgument.upperBoundOrNull(): IrType? =
 fun IrTypeArgument.upperBound(builtIns: IrBuiltIns): IrType =
     upperBoundOrNull() ?: builtIns.anyNType
 
-fun IrClass.typeParameterMapping(instantiation: IrType): Map<IrTypeParameterSymbol, IrType> = buildMap {
-    (instantiation as? IrSimpleType)?.arguments?.forEachZipped(typeParameters) { arg, parameter ->
-        put(parameter.symbol, arg.upperBoundOrNull() ?: parameter.representativeUpperBound)
+/**
+ * Maps the type parameters of this class to the types they take in [instantiation].
+ *
+ * Explicit `out` or invariant arguments are used as is. Type parameters with star or `in` projections are resolved to their
+ * representative upper bound, in which references to sibling type parameters are resolved recursively in the same way.
+ * Type parameters that are reached again while being resolved (e.g. `T : Enum<T>`) are erased to break the cycle.
+ */
+fun IrClass.typeParameterMapping(instantiation: IrType): Map<IrTypeParameterSymbol, IrType> {
+    val arguments = (instantiation as? IrSimpleType)?.arguments ?: return emptyMap()
+    val explicitArguments = buildMap {
+        arguments.forEachZipped(typeParameters) { argument, parameter ->
+            argument.upperBoundOrNull()?.let { put(parameter.symbol, it) }
+        }
     }
+    val visiting = mutableSetOf<IrTypeParameterSymbol>()
+
+    fun resolve(parameter: IrTypeParameterSymbol): IrType {
+        explicitArguments[parameter]?.let { return it }
+        if (!visiting.add(parameter)) return parameter.owner.defaultType.eraseTypeParameters()
+        val bound = parameter.owner.representativeUpperBound
+        val substitution = buildMap {
+            bound.forEachTypeParameter { referenced ->
+                if (referenced.owner.parent == this@typeParameterMapping && referenced !in this) put(referenced, resolve(referenced))
+            }
+        }
+        visiting.remove(parameter)
+        return bound.substitute(substitution)
+    }
+
+    return typeParameters.associate { it.symbol to resolve(it.symbol) }
+}
+
+private fun IrType.forEachTypeParameter(action: (IrTypeParameterSymbol) -> Unit) {
+    if (this !is IrSimpleType) return
+    (classifier as? IrTypeParameterSymbol)?.let(action)
+    arguments.forEach { it.typeOrNull?.forEachTypeParameter(action) }
 }
 
 private fun IrClass.getSimpleFunction(name: String): IrSimpleFunctionSymbol? =
