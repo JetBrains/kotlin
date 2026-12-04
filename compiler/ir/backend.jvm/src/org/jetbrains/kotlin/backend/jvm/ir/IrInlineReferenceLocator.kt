@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitor
  * An IR visitor that also has a customization point for handling lambdas passed to inline functions (see [visitInlineLambda]).
  */
 abstract class IrInlineReferenceLocator(private val context: JvmBackendContext) : IrVisitor<Unit, IrDeclaration?>() {
-    override fun visitElement(element: IrElement, data: IrDeclaration?) =
+    override fun visitElement(element: IrElement, data: IrDeclaration?): Unit =
         element.acceptChildren(this, if (element is IrDeclaration && element !is IrVariable) element else data)
 
     override fun visitFunctionAccess(expression: IrFunctionAccessExpression, data: IrDeclaration?) {
@@ -226,7 +226,7 @@ class IrInlineScopeResolver(context: JvmBackendContext) : IrInlineReferenceLocat
  */
 inline fun IrFile.findRichInlineLambdas(
     context: JvmBackendContext, crossinline onLambda: (IrRichFunctionReference, IrFunction, IrValueParameter, IrDeclaration) -> Unit,
-) = accept(
+): Unit = accept(
     object : IrInlineReferenceLocator(context) {
         override fun visitInlineLambda(
             argument: IrRichFunctionReference,

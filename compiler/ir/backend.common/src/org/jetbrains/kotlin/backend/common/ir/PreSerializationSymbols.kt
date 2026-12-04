@@ -84,9 +84,9 @@ interface PreSerializationSymbols {
 
 interface PreSerializationKlibSymbols : PreSerializationSymbols {
     class SharedVariableBoxClassInfo(val klass: IrClassSymbol) {
-        val constructor by lazy { klass.constructors.single() }
-        val load by lazy { klass.getPropertyGetter("element")!! }
-        val store by lazy { klass.getPropertySetter("element")!! }
+        val constructor: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by lazy { klass.constructors.single() }
+        val load: IrSimpleFunctionSymbol by lazy { klass.getPropertyGetter("element")!! }
+        val store: IrSimpleFunctionSymbol by lazy { klass.getPropertySetter("element")!! }
     }
 
     val genericSharedVariableBox: SharedVariableBoxClassInfo
@@ -142,7 +142,7 @@ interface PreSerializationJsSymbols : PreSerializationWebSymbols {
                 by CallableIds.suspendCoroutineUninterceptedOrReturn.functionSymbol()
         override val coroutineGetContext: IrSimpleFunctionSymbol by CallableIds.coroutineGetContext.functionSymbol()
 
-        override val jsCode by CallableIds.jsCall.functionSymbol() { !it.isExpect }
+        override val jsCode: IrSimpleFunctionSymbol by CallableIds.jsCall.functionSymbol() { !it.isExpect }
         override val jsOutlinedFunctionAnnotationSymbol: IrClassSymbol = ClassIds.JsOutlinedFunction.classSymbol()
 
         companion object {
@@ -222,22 +222,22 @@ interface PreSerializationNativeSymbols : PreSerializationKlibSymbols {
             LanguageFeature.NativeTestProcessorBeforeSerialization
         )
 
-        override val topLevelSuite = ClassIds.topLevelSuite.classSymbol()
-        override val baseClassSuite = ClassIds.baseClassSuite.classSymbol()
-        override val testFunctionKind = ClassIds.testFunctionKind.classSymbol()
+        override val topLevelSuite: IrClassSymbol = ClassIds.topLevelSuite.classSymbol()
+        override val baseClassSuite: IrClassSymbol = ClassIds.baseClassSuite.classSymbol()
+        override val testFunctionKind: IrClassSymbol = ClassIds.testFunctionKind.classSymbol()
 
-        override val signedIntegerClasses = setOf(irBuiltIns.byteClass, irBuiltIns.shortClass, irBuiltIns.intClass, irBuiltIns.longClass)
-        override val unsignedIntegerClasses =
+        override val signedIntegerClasses: Set<IrClassSymbol> = setOf(irBuiltIns.byteClass, irBuiltIns.shortClass, irBuiltIns.intClass, irBuiltIns.longClass)
+        override val unsignedIntegerClasses: Set<IrClassSymbol> =
             setOf(irBuiltIns.ubyteClass!!, irBuiltIns.ushortClass!!, irBuiltIns.uintClass!!, irBuiltIns.ulongClass!!)
-        override val allIntegerClasses = signedIntegerClasses + unsignedIntegerClasses
+        override val allIntegerClasses: Set<IrClassSymbol> = signedIntegerClasses + unsignedIntegerClasses
 
-        override val nativePointed = ClassIds.nativePointed.classSymbol()
-        override val interopCValue = ClassIds.interopCValue.classSymbol()
-        override val interopCPointer = ClassIds.interopCPointer.classSymbol()
-        override val interopCValuesRef = ClassIds.interopCValuesRef.classSymbol()
-        override val interopCEnumVar = ClassIds.interopCEnumVar.classSymbol()
-        override val immutableBlobOf by CallableIds.immutableBlobOf.functionSymbol()
-        override val createCleaner by CallableIds.createCleaner.functionSymbol()
+        override val nativePointed: IrClassSymbol = ClassIds.nativePointed.classSymbol()
+        override val interopCValue: IrClassSymbol = ClassIds.interopCValue.classSymbol()
+        override val interopCPointer: IrClassSymbol = ClassIds.interopCPointer.classSymbol()
+        override val interopCValuesRef: IrClassSymbol = ClassIds.interopCValuesRef.classSymbol()
+        override val interopCEnumVar: IrClassSymbol = ClassIds.interopCEnumVar.classSymbol()
+        override val immutableBlobOf: IrSimpleFunctionSymbol by CallableIds.immutableBlobOf.functionSymbol()
+        override val createCleaner: IrSimpleFunctionSymbol by CallableIds.createCleaner.functionSymbol()
 
         override val coroutineContextGetter: IrSimpleFunctionSymbol by CallableIds.coroutineContext.getterSymbol()
         override val suspendCoroutineUninterceptedOrReturn: IrSimpleFunctionSymbol

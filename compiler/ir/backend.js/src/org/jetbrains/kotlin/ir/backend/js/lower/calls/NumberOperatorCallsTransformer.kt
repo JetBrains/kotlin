@@ -204,11 +204,11 @@ class NumberOperatorCallsTransformer(private val context: JsIrBackendContext) : 
     }
 
     class BinaryOp(call: IrFunctionAccessExpression) {
-        val function = call.symbol.owner
-        val name = function.name
-        val lhs = function.parameters[0].type
-        val rhs = function.parameters[1].type
-        val result = function.returnType
+        val function: org.jetbrains.kotlin.ir.declarations.IrFunction = call.symbol.owner
+        val name: org.jetbrains.kotlin.name.Name = function.name
+        val lhs: org.jetbrains.kotlin.ir.types.IrType = function.parameters[0].type
+        val rhs: org.jetbrains.kotlin.ir.types.IrType = function.parameters[1].type
+        val result: org.jetbrains.kotlin.ir.types.IrType = function.returnType
 
         fun canAddOrSubOverflow() =
             result.isInt() && (lhs.isInt() || rhs.isInt())

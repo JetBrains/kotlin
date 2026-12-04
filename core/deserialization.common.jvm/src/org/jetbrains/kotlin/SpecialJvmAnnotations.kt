@@ -21,7 +21,7 @@ object SpecialJvmAnnotations {
         JvmAnnotationNames.DOCUMENTED_ANNOTATION
     ).mapTo(mutableSetOf(), ClassId::topLevel)
 
-    val JAVA_LANG_ANNOTATION_REPEATABLE = ClassId.topLevel(JvmAnnotationNames.REPEATABLE_ANNOTATION)
+    val JAVA_LANG_ANNOTATION_REPEATABLE: ClassId = ClassId.topLevel(JvmAnnotationNames.REPEATABLE_ANNOTATION)
 
     fun isAnnotatedWithContainerMetaAnnotation(klass: KotlinJvmBinaryClass): Boolean {
         var result = false

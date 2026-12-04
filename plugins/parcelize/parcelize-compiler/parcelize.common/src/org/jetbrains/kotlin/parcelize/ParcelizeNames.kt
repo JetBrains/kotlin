@@ -22,7 +22,7 @@ object ParcelizeNames {
 
     val PARCEL_ID = ClassId(FqName("android.os"), Name.identifier("Parcel"))
     val PARCELABLE_ID = ClassId(FqName("android.os"), Name.identifier("Parcelable"))
-    val CREATOR_ID = PARCELABLE_ID.createNestedClassId(Name.identifier("Creator"))
+    val CREATOR_ID: ClassId = PARCELABLE_ID.createNestedClassId(Name.identifier("Creator"))
     val PARCELER_ID = ClassId(FqName("kotlinx.parcelize"), Name.identifier("Parceler"))
     val OLD_PARCELER_ID = ClassId(FqName("kotlinx.android.parcel"), Name.identifier("Parceler"))
 
@@ -40,8 +40,8 @@ object ParcelizeNames {
 
     // -------------------- FQNs --------------------
 
-    val PARCELABLE_FQN = PARCELABLE_ID.asSingleFqName()
-    val CREATOR_FQN = CREATOR_ID.asSingleFqName()
+    val PARCELABLE_FQN: FqName = PARCELABLE_ID.asSingleFqName()
+    val CREATOR_FQN: FqName = CREATOR_ID.asSingleFqName()
 
     val TYPE_PARCELER_FQ_NAMES = TYPE_PARCELER_CLASS_IDS.fqNames()
     val WRITE_WITH_FQ_NAMES = WRITE_WITH_CLASS_IDS.fqNames()
@@ -50,25 +50,25 @@ object ParcelizeNames {
     val POLYMORPHIC_SEALED_CLASS_FQ_NAMES: List<FqName> = POLYMORPHIC_SEALED_CLASS_IDS.fqNames()
     val PARCEL_TAG_CLASS_FQ_NAMES: List<FqName> = PARCEL_TAG_CLASS_IDS.fqNames()
     val RAW_VALUE_ANNOTATION_FQ_NAMES = RAW_VALUE_ANNOTATION_CLASS_IDS.fqNames()
-    val DATA_CLASS_ANNOTATION_FQ_NAME = DATA_CLASS_ANNOTATION_CLASS_ID.asSingleFqName()
+    val DATA_CLASS_ANNOTATION_FQ_NAME: FqName = DATA_CLASS_ANNOTATION_CLASS_ID.asSingleFqName()
 
-    val PARCELER_FQN = PARCELER_ID.asSingleFqName()
-    val OLD_PARCELER_FQN = OLD_PARCELER_ID.asSingleFqName()
+    val PARCELER_FQN: FqName = PARCELER_ID.asSingleFqName()
+    val OLD_PARCELER_FQN: FqName = OLD_PARCELER_ID.asSingleFqName()
 
     // -------------------- Names --------------------
 
-    val DESCRIBE_CONTENTS_NAME = Name.identifier("describeContents")
-    val WRITE_TO_PARCEL_NAME = Name.identifier("writeToParcel")
-    val NEW_ARRAY_NAME = Name.identifier("newArray")
-    val CREATE_FROM_PARCEL_NAME = Name.identifier("createFromParcel")
+    val DESCRIBE_CONTENTS_NAME: Name = Name.identifier("describeContents")
+    val WRITE_TO_PARCEL_NAME: Name = Name.identifier("writeToParcel")
+    val NEW_ARRAY_NAME: Name = Name.identifier("newArray")
+    val CREATE_FROM_PARCEL_NAME: Name = Name.identifier("createFromParcel")
 
-    val DEST_NAME = Name.identifier("dest")
-    val FLAGS_NAME = Name.identifier("flags")
-    val MARKER_NAME = Name.identifier("\$marker")
+    val DEST_NAME: Name = Name.identifier("dest")
+    val FLAGS_NAME: Name = Name.identifier("flags")
+    val MARKER_NAME: Name = Name.identifier("\$marker")
 
-    val CREATOR_NAME = Name.identifier("CREATOR")
+    val CREATOR_NAME: Name = Name.identifier("CREATOR")
 
-    val PARCEL_TAG_ARGUMENT_NAME = Name.identifier("tag")
+    val PARCEL_TAG_ARGUMENT_NAME: Name = Name.identifier("tag")
 
     // -------------------- Utils --------------------
 

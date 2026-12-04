@@ -26,7 +26,7 @@ abstract class LibrarySpecialCompatibilityChecker {
         private val toolingVersion: KotlinToolingVersion,
         private val rawVersion: String
     ) : Comparable<Version> {
-        override fun compareTo(other: Version) = comparableVersion.compareTo(other.comparableVersion)
+        override fun compareTo(other: Version): Int = comparableVersion.compareTo(other.comparableVersion)
         override fun equals(other: Any?) = (other as? Version)?.comparableVersion == comparableVersion
         override fun hashCode() = comparableVersion.hashCode()
 

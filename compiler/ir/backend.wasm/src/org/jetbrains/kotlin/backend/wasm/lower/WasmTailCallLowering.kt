@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.ir.types.isUnit
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
 import org.jetbrains.kotlin.wasm.config.wasmEnableTailCalls
 
-val WASM_TAIL_CALL by IrStatementOriginImpl
+val WASM_TAIL_CALL: org.jetbrains.kotlin.ir.expressions.IrStatementOriginImpl by IrStatementOriginImpl
 
 /**
  * Marks every [IrCall] in tail position with [WASM_TAIL_CALL] origin so that

@@ -35,8 +35,8 @@ import org.jetbrains.kotlin.utils.DFS
 
 private fun IrFunction.isFakeOverrideInProgressOfBuilding() = this is IrFunctionWithLateBinding && !isBound && isFakeOverride
 
-internal val interopPackageName = NativeStandardInteropNames.cInteropPackage
-internal val objCObjectFqName = NativeStandardInteropNames.objCObjectClassId.asSingleFqName()
+internal val interopPackageName: FqName = NativeStandardInteropNames.cInteropPackage
+internal val objCObjectFqName: FqName = NativeStandardInteropNames.objCObjectClassId.asSingleFqName()
 private val objCClassFqName = interopPackageName.child(Name.identifier("ObjCClass"))
 private val objCClassOfFqName = interopPackageName.child(Name.identifier("ObjCClassOf"))
 private val objCProtocolFqName = interopPackageName.child(Name.identifier("ObjCProtocol"))
@@ -46,12 +46,12 @@ val allStdlibClassesImplementingObjCObject: Set<FqName> =
     setOf(objCObjectFqName, objCClassFqName, objCClassOfFqName, objCProtocolFqName, objCObjectBaseFqName, objCObjectBaseMetaFqName)
 
 
-val externalObjCClassFqName = NativeStandardInteropNames.externalObjCClassClassId.asSingleFqName()
-val objCDirectFqName = NativeStandardInteropNames.objCDirectClassId.asSingleFqName()
-val objCMethodFqName = NativeStandardInteropNames.objCMethodClassId.asSingleFqName()
-val objCConstructorFqName = NativeStandardInteropNames.objCConstructorClassId.asSingleFqName()
-val objCFactoryFqName = NativeStandardInteropNames.objCFactoryClassId.asSingleFqName()
-val objCUnavailableFqName = NativeStandardInteropNames.objCUnavailableClassId.asSingleFqName()
+val externalObjCClassFqName: FqName = NativeStandardInteropNames.externalObjCClassClassId.asSingleFqName()
+val objCDirectFqName: FqName = NativeStandardInteropNames.objCDirectClassId.asSingleFqName()
+val objCMethodFqName: FqName = NativeStandardInteropNames.objCMethodClassId.asSingleFqName()
+val objCConstructorFqName: FqName = NativeStandardInteropNames.objCConstructorClassId.asSingleFqName()
+val objCFactoryFqName: FqName = NativeStandardInteropNames.objCFactoryClassId.asSingleFqName()
+val objCUnavailableFqName: FqName = NativeStandardInteropNames.objCUnavailableClassId.asSingleFqName()
 
 fun ClassDescriptor.isObjCClass(): Boolean =
                 this.containingDeclaration.fqNameSafe != interopPackageName &&
@@ -130,10 +130,10 @@ fun IrClass.isObjCProtocolClass(): Boolean = hasEqualFqName(objCProtocolFqName)
 fun ClassDescriptor.isObjCProtocolClass(): Boolean =
         this.fqNameSafe == objCProtocolFqName
 
-fun IrFunction.isObjCClassMethod(allowUnboundSymbols: Boolean = false) =
+fun IrFunction.isObjCClassMethod(allowUnboundSymbols: Boolean = false): Boolean =
         this.parent.let { it is IrClass && it.isObjCClass(allowUnboundSymbols) }
 
-fun IrFunction.isExternalObjCClassMethod() =
+fun IrFunction.isExternalObjCClassMethod(): Boolean =
     this.parent.let {it is IrClass && it.isExternalObjCClass()}
 
 fun IrFunction.canObjCClassMethodBeCalledVirtually(overridden: IrFunction) =

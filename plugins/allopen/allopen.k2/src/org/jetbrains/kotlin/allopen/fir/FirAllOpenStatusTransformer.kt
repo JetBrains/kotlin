@@ -83,7 +83,7 @@ class FirAllOpenPredicateMatcher(
         }
     }
 
-    override val predicate = DeclarationPredicate.create {
+    override val predicate: DeclarationPredicate = DeclarationPredicate.create {
         val annotationFqNames = allOpenAnnotationFqNames.map { FqName(it) }
         annotated(annotationFqNames) or metaAnnotated(annotationFqNames, includeItself = true)
     }

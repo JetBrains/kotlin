@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
-var IrFunction.shouldBeCompiledAsGenerator by irFlag(copyByDefault = true)
+var IrFunction.shouldBeCompiledAsGenerator: Boolean by irFlag(copyByDefault = true)
 
 /**
  * Transforms suspend function into a GeneratorCoroutineImpl instance and ES2015 generator.

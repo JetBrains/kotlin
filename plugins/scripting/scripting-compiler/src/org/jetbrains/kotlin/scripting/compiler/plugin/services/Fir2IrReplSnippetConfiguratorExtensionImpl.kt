@@ -67,7 +67,7 @@ import kotlin.script.experimental.util.PropertiesCollection
  *
  * if is not provided - generated automatically along with the first snippet class
  */
-val ReplScriptingHostConfigurationKeys.replStateObjectFqName by PropertiesCollection.key<String>()
+val ReplScriptingHostConfigurationKeys.replStateObjectFqName: PropertiesCollection.Key<String> by PropertiesCollection.key<String>()
 
 private val replStateDefaultName = Name.identifier("ReplState")
 

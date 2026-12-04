@@ -99,7 +99,7 @@ abstract class AbstractScriptingCompilerState<P : ModuleDataProvider> internal c
 
     protected abstract fun createModuleDataForAnnotationResolution(): FirModuleData
 
-    val project get() = projectEnvironment.project
+    val project: com.intellij.openapi.project.Project get() = projectEnvironment.project
 }
 
 /**

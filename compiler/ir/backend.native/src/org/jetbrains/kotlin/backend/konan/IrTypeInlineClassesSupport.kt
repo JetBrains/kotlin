@@ -85,7 +85,7 @@ internal object IrTypeInlineClassesSupport : InlineClassesSupport<IrClass, IrTyp
                     ?: clazz.declarations.filterIsInstance<IrProperty>().atMostOne { it.backingField?.takeUnless { it.isStatic } != null }?.backingField?.type
                     ?: clazz.inlineClassRepresentation!!.underlyingType
 
-    override fun getPackageFqName(clazz: IrClass) =
+    override fun getPackageFqName(clazz: IrClass): org.jetbrains.kotlin.name.FqName? =
             clazz.packageFqName
 
     override fun getName(clazz: IrClass): Name? =

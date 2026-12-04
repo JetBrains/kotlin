@@ -1,4 +1,4 @@
-# Kosabi source-only ABIs in this build: chained mode (proof of concept)
+# Kosabi source-only ABIs in this build: flat mode (proof of concept)
 
 [Kosabi](https://github.com/meta/buck2/tree/main/prelude/toolchains/android/src/com/facebook/buck/jvm/kotlin/compilerplugins/kosabi)
 builds a source-only ABI of each Kotlin module from the module's own sources: declarations of other modules are
@@ -8,11 +8,20 @@ ABIs instead of the full classes, so a compilation waits only for the short ABI 
 This directory wires Kosabi into the normal `./gradlew` build. It is off by default: without
 `-Pkotlin.build.kosabi.plugin`, `settings.gradle.kts` applies nothing from here and the build is unchanged.
 
-## Chained mode
+## Flat mode
 
-Every module with a Kosabi ABI builds it against the Kosabi ABIs of its dependencies
-(`kosabi-modes.chained.properties`; `class` modules publish their classes, unlisted modules keep the stock build).
-No source changes are needed.
+Most modules build their Kosabi ABI from their own sources only (`kosabi-modes.flat.properties`, the default in
+`gradle.properties`): `flat` modules stub every declaration of another module, `flatsi` modules add declaration-only
+stand-ins of the sibling sources their ABI needs (the lists in `standins/`), and nine modules stay `chained`. Their
+ABIs wait for nothing, so most of them run at the start of the build.
+
+A flat ABI cannot compute a public declaration's type when the compiler would infer it from a declaration of
+another module. This change writes those 1,937 types explicitly (in 275 files), each the type the compiler inferred,
+so every class file stays byte-identical. Without them, `kosabi-modes.flat-no-explicit-types.properties` runs the
+affected modules chained.
+
+Chained mode, where every ABI is built against its dependencies' ABIs, stays available:
+`-Pkosabi.modesFile=repo/kosabi/kosabi-modes.chained.properties`.
 
 ## Use it
 
@@ -27,7 +36,12 @@ No source changes are needed.
    git -C /path/to/buck2 checkout d180ec93ffedc3fd1c6282f3d3996ce9e2f8084b
    repo/kosabi/build-kosabi.sh /path/to/buck2 /path/to/kosabi
    ```
-2. Build:
+2. Write the stand-ins once per checkout (declaration-only headers; keep the directory outside `build/`):
+   ```
+   repo/kosabi/make_headers.sh /path/to/kosabi-headers /path/to/kosabi/kosabi-gradle-plugin.jar
+   ```
+   It writes `kosabi-standins/` at the repository root and fails if a `flatsi` module's list names a missing file.
+3. Build:
    ```
    ./gradlew :kotlin-compiler:dist -x test \
        -Pkotlin.build.kosabi.plugin=$(cat /path/to/kosabi/plugin-classpath.txt) -Pkosabi.pluginDir=/path/to/kosabi

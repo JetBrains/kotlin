@@ -47,7 +47,7 @@ interface LombokCompanionObjectContributor {
  */
 class LombokCompanionObjectGenerator(session: FirSession) : FirDeclarationGenerationExtension(session) {
     companion object {
-        val hasMetaSerializableAnnotation = DeclarationPredicate.create {
+        val hasMetaSerializableAnnotation: DeclarationPredicate = DeclarationPredicate.create {
             metaAnnotated(LombokNames.KOTLINX_SERIALIZATION_META_SERIALIZABLE, includeItself = false)
         }
 

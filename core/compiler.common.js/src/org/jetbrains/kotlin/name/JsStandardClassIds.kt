@@ -9,11 +9,11 @@ import org.jetbrains.kotlin.name.StandardClassIds.BASE_KOTLIN_PACKAGE
 import org.jetbrains.kotlin.name.StandardClassIds.BASE_REFLECT_PACKAGE
 
 object JsStandardClassIds {
-    val BASE_JS_PACKAGE = BASE_KOTLIN_PACKAGE.child(Name.identifier("js"))
-    val BASE_JS_INTERNAL_PACKAGE = BASE_JS_PACKAGE.child(Name.identifier("internal"))
-    val BASE_REFLECT_JS_INTERNAL_PACKAGE = BASE_REFLECT_PACKAGE.child(Name.identifier("js")).child(Name.identifier("internal"))
-    val BOXED_LONG_PACKAGE = BASE_JS_INTERNAL_PACKAGE.child(Name.identifier("boxedLong"))
-    val LONG_AS_BIGINT_PACKAGE = BASE_JS_INTERNAL_PACKAGE.child(Name.identifier("longAsBigInt"))
+    val BASE_JS_PACKAGE: FqName = BASE_KOTLIN_PACKAGE.child(Name.identifier("js"))
+    val BASE_JS_INTERNAL_PACKAGE: FqName = BASE_JS_PACKAGE.child(Name.identifier("internal"))
+    val BASE_REFLECT_JS_INTERNAL_PACKAGE: FqName = BASE_REFLECT_PACKAGE.child(Name.identifier("js")).child(Name.identifier("internal"))
+    val BOXED_LONG_PACKAGE: FqName = BASE_JS_INTERNAL_PACKAGE.child(Name.identifier("boxedLong"))
+    val LONG_AS_BIGINT_PACKAGE: FqName = BASE_JS_INTERNAL_PACKAGE.child(Name.identifier("longAsBigInt"))
 
     @JvmField
     val Promise = "Promise".jsId()
@@ -86,10 +86,10 @@ object JsStandardClassIds {
         val EagerInitialization = "EagerInitialization".jsId()
 
         @JvmField
-        val JsExportIgnore = JsExport.createNestedClassId(Name.identifier("Ignore"))
+        val JsExportIgnore: ClassId = JsExport.createNestedClassId(Name.identifier("Ignore"))
 
         @JvmField
-        val JsExportDefault = JsExport.createNestedClassId(Name.identifier("Default"))
+        val JsExportDefault: ClassId = JsExport.createNestedClassId(Name.identifier("Default"))
 
         @JvmField
         val JsFun = "JsFun".id()
@@ -118,10 +118,10 @@ object JsStandardClassIds {
 
     object Callables {
         @JvmField
-        val JsCode = "js".callableId(BASE_JS_PACKAGE)
+        val JsCode: CallableId = "js".callableId(BASE_JS_PACKAGE)
 
         @JvmField
-        val JsDefinedExternally = "definedExternally".callableId(BASE_JS_PACKAGE)
+        val JsDefinedExternally: CallableId = "definedExternally".callableId(BASE_JS_PACKAGE)
     }
 }
 

@@ -53,6 +53,6 @@ internal class StaticInitializersLowering(override val context: JvmBackendContex
     }
 
     companion object {
-        val clinitName = Name.special("<clinit>")
+        val clinitName: Name = Name.special("<clinit>")
     }
 }

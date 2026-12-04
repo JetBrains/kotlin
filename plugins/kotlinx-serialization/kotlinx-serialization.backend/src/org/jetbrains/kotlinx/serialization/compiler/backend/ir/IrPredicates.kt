@@ -173,7 +173,7 @@ fun IrClass.serialName(): String {
     return annotations.serialNameValue ?: fqNameWhenAvailable?.asString() ?: error("${this.render()} does not have fqName")
 }
 
-fun IrClass.findEnumValuesMethod() = this.functions.singleOrNull { f ->
+fun IrClass.findEnumValuesMethod(): org.jetbrains.kotlin.ir.declarations.IrSimpleFunction = this.functions.singleOrNull { f ->
     f.name == Name.identifier("values") && f.hasShape(regularParameters = 0)
 } ?: error("Enum class does not have single .values() function")
 
@@ -247,7 +247,7 @@ internal fun getSerializableClassDescriptorByCompanion(companion: IrClass): IrCl
 internal fun IrExpression.isInitializePropertyFromParameter(): Boolean =
     this is IrGetValueImpl && this.origin == IrStatementOrigin.INITIALIZE_PROPERTY_FROM_PARAMETER
 
-internal val IrAnnotation.constructedClass
+internal val IrAnnotation.constructedClass: org.jetbrains.kotlin.ir.declarations.IrClass
     get() = this.classSymbol.owner
 
 internal val List<IrAnnotation>.hasAnySerialAnnotation: Boolean
@@ -257,7 +257,7 @@ internal val List<IrAnnotation>.serialNameValue: String?
     get() = findAnnotation(SerializationAnnotations.serialNameAnnotationFqName)?.getStringConstArgument(0) // @SerialName("foo")
 
 
-val IrClass.primaryConstructorOrFail get() = primaryConstructor ?: error("$this is expected to have a primary constructor")
+val IrClass.primaryConstructorOrFail: org.jetbrains.kotlin.ir.declarations.IrConstructor get() = primaryConstructor ?: error("$this is expected to have a primary constructor")
 
 /**
  * True — ALWAYS

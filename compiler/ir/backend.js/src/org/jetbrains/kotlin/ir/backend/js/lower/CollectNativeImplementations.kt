@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 
-fun collectNativeImplementations(context: JsIrBackendContext, moduleFragment: IrModuleFragment) =
+fun collectNativeImplementations(context: JsIrBackendContext, moduleFragment: IrModuleFragment): Unit =
     CollectNativeImplementationsVisitor(context).let { collector ->
         moduleFragment.files.forEach { it.accept(collector, null) }
     }

@@ -111,11 +111,11 @@ fun IrFunction.isCEnumVarValueAccessor(symbols: PreSerializationNativeSymbols): 
     }
 }
 
-fun IrFunction.isCStructMemberAtAccessor() = hasAnnotation(RuntimeNames.cStructMemberAt)
+fun IrFunction.isCStructMemberAtAccessor(): Boolean = hasAnnotation(RuntimeNames.cStructMemberAt)
 
-fun IrFunction.isCStructArrayMemberAtAccessor() = hasAnnotation(RuntimeNames.cStructArrayMemberAt)
+fun IrFunction.isCStructArrayMemberAtAccessor(): Boolean = hasAnnotation(RuntimeNames.cStructArrayMemberAt)
 
-fun IrFunction.isCStructBitFieldAccessor() = hasAnnotation(RuntimeNames.cStructBitField)
+fun IrFunction.isCStructBitFieldAccessor(): Boolean = hasAnnotation(RuntimeNames.cStructBitField)
 
 // TODO: rework Boolean support.
 // TODO: What should be used on watchOS?

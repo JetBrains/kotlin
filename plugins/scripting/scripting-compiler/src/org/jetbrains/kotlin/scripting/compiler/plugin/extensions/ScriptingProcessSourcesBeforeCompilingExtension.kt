@@ -60,11 +60,11 @@ class KotlinScriptExpressionExplainTransformer(
         }
     }
 
-    val mapType = context.irBuiltIns.mutableMapClass.typeWith(context.irBuiltIns.stringType, context.irBuiltIns.anyNType)
-    val mapClass = mapType.getClass()!!
+    val mapType: org.jetbrains.kotlin.ir.types.IrSimpleType = context.irBuiltIns.mutableMapClass.typeWith(context.irBuiltIns.stringType, context.irBuiltIns.anyNType)
+    val mapClass: org.jetbrains.kotlin.ir.declarations.IrClass = mapType.getClass()!!
 
     @OptIn(UnsafeDuringIrConstructionAPI::class)
-    val mapPut = mapClass.functions.single { it.name.asString() == "put" }
+    val mapPut: org.jetbrains.kotlin.ir.declarations.IrSimpleFunction = mapClass.functions.single { it.name.asString() == "put" }
 
     fun IrBuilderWithScope.makeExplainMapPutCall(
         resVar: IrVariable,

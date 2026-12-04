@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.NativeRuntimeNames
 import org.jetbrains.kotlin.name.NativeStandardInteropNames
 
-val ANNOTATIONS_TO_TREAT_AS_EXPORTED = listOf(
+val ANNOTATIONS_TO_TREAT_AS_EXPORTED: List<ClassId> = listOf(
     NativeRuntimeNames.Annotations.symbolNameClassId,
     NativeRuntimeNames.Annotations.gcUnsafeCallClassId,
     NativeRuntimeNames.Annotations.exportForCppRuntimeClassId,
@@ -71,7 +71,7 @@ abstract class AbstractKonanIrMangler(
         }
 
         companion object {
-            val listOfSuspendFunctionMark = listOf(MangleConstant.SUSPEND_FUNCTION_MARK)
+            val listOfSuspendFunctionMark: List<String> = listOf(MangleConstant.SUSPEND_FUNCTION_MARK)
         }
     }
 }

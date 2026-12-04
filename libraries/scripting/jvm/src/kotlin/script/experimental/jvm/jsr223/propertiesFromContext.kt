@@ -36,13 +36,13 @@ private val ScriptCompilationConfigurationKeys.rejectedBindingTypes by Propertie
  * and remembered in [rejectedBindingTypes]. This is a safety net for classes that are accessible, but still can't be
  * referenced without an error, e.g. ones requiring an opt-in, which can't be detected via reflection.
  */
-internal val ScriptCompilationConfigurationKeys.jsr223UntypedNewBindings by PropertiesCollection.key(false, isTransient = true)
+internal val ScriptCompilationConfigurationKeys.jsr223UntypedNewBindings: PropertiesCollection.Key<Boolean> by PropertiesCollection.key(false, isTransient = true)
 
 /**
  * Set by the engine to true if the snippet is evaluated right after its compilation, with the same ScriptContext (`eval`),
  * false if it may be evaluated later with another one (`compile`). See [generateBindingSnippetIfNeeded] for reasons.
  */
-internal val ScriptCompilationConfigurationKeys.jsr223EvaluatedWithCompilationContext by PropertiesCollection.key(false, isTransient = true)
+internal val ScriptCompilationConfigurationKeys.jsr223EvaluatedWithCompilationContext: PropertiesCollection.Key<Boolean> by PropertiesCollection.key(false, isTransient = true)
 
 /**
  * The ENGINE_SCOPE and GLOBAL_SCOPE bindings captured by the last synthetic snippet. Referenced weakly.

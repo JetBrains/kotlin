@@ -67,7 +67,7 @@ class LazyJavaClassDescriptor(
         }
     }
 
-    val moduleAnnotations by lazy {
+    val moduleAnnotations: List<org.jetbrains.kotlin.load.java.structure.JavaAnnotation>? by lazy {
         classId?.let { outerContext.components.javaModuleResolver.getAnnotationsForModuleOwnerOfClass(it) }
     }
 
@@ -89,8 +89,8 @@ class LazyJavaClassDescriptor(
     private val visibility = jClass.visibility
     private val isInner = jClass.outerClass != null && !jClass.isStatic
 
-    override fun getKind() = kind
-    override fun getModality() = modality
+    override fun getKind(): org.jetbrains.kotlin.descriptors.ClassKind = kind
+    override fun getModality(): org.jetbrains.kotlin.descriptors.Modality = modality
 
     override fun isRecord(): Boolean = jClass.isRecord
 
@@ -115,7 +115,7 @@ class LazyJavaClassDescriptor(
     override fun isExpect() = false
     override fun isActual() = false
     override fun isFun() = false
-    override fun isValue() = jClass.isValue
+    override fun isValue(): Boolean = jClass.isValue
 
     private val typeConstructor = LazyJavaClassTypeConstructor()
     override fun getTypeConstructor(): TypeConstructor = typeConstructor
@@ -132,7 +132,7 @@ class LazyJavaClassDescriptor(
             )
         }
 
-    override fun getUnsubstitutedMemberScope(kotlinTypeRefiner: KotlinTypeRefiner) = scopeHolder.getScope(kotlinTypeRefiner)
+    override fun getUnsubstitutedMemberScope(kotlinTypeRefiner: KotlinTypeRefiner): LazyJavaClassMemberScope = scopeHolder.getScope(kotlinTypeRefiner)
 
     private val innerClassesScope = InnerClassesScopeWrapper(unsubstitutedMemberScope)
     override fun getUnsubstitutedInnerClassesScope(): MemberScope = innerClassesScope
@@ -145,7 +145,7 @@ class LazyJavaClassDescriptor(
     override fun getCompanionObjectDescriptor(): ClassDescriptor? = null
 
     override fun getUnsubstitutedMemberScope() = super.getUnsubstitutedMemberScope() as LazyJavaClassMemberScope
-    override fun getConstructors() = unsubstitutedMemberScope.constructors()
+    override fun getConstructors(): List<org.jetbrains.kotlin.descriptors.ClassConstructorDescriptor> = unsubstitutedMemberScope.constructors()
 
     override val annotations = c.resolveAnnotations(jClass)
 
@@ -156,7 +156,7 @@ class LazyJavaClassDescriptor(
         }
     }
 
-    override fun getDeclaredTypeParameters() = declaredParameters()
+    override fun getDeclaredTypeParameters(): List<org.jetbrains.kotlin.descriptors.TypeParameterDescriptor> = declaredParameters()
 
     override fun getDefaultFunctionTypeForSamInterface(): SimpleType? =
         c.components.samConversionResolver.resolveFunctionTypeIfSamInterface(this)

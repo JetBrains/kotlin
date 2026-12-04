@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.util.isStatic
 
 internal class JvmDefaultArgumentFunctionFactory(context: CommonBackendContext) : MaskedDefaultArgumentFunctionFactory(context) {
-    override fun IrType.hasNullAsUndefinedValue() =
+    override fun IrType.hasNullAsUndefinedValue(): Boolean =
         (InlineClassAbi.unboxType(this) ?: this) !in context.irBuiltIns.primitiveIrTypes
 
     // Never expose default stubs.

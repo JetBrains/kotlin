@@ -133,4 +133,4 @@ class ScriptCompilationConfigurationWrapper(
 typealias ScriptCompilationConfigurationResult = ResultWithDiagnostics<ScriptCompilationConfigurationWrapper>
 
 // TODO consider dropping and using disambiguation of the sources collection (KT-83502)
-val ScriptCompilationConfigurationKeys.resolvedImportScripts by PropertiesCollection.key<List<SourceCode>>(isTransient = true)
+val ScriptCompilationConfigurationKeys.resolvedImportScripts: PropertiesCollection.Key<List<kotlin.script.experimental.api.SourceCode>> by PropertiesCollection.key<List<SourceCode>>(isTransient = true)

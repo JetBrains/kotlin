@@ -52,7 +52,7 @@ class JvmPackagePartSource(
         kotlinClass
     )
 
-    val moduleName =
+    val moduleName: String =
         packageProto.getExtensionOrNull(JvmProtoBuf.packageModuleName)?.let(nameResolver::getString)
             ?: JvmProtoBufUtil.DEFAULT_MODULE_NAME
 

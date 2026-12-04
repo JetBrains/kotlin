@@ -8,6 +8,6 @@ package org.jetbrains.kotlin.library.metadata
 import org.jetbrains.kotlin.descriptors.ModuleDescriptor
 import org.jetbrains.kotlin.name.Name
 
-val FORWARD_DECLARATIONS_MODULE_NAME = Name.special("<forward declarations>")
+val FORWARD_DECLARATIONS_MODULE_NAME: Name = Name.special("<forward declarations>")
 val ModuleDescriptor.isForwardDeclarationModule: Boolean
     get() = name == FORWARD_DECLARATIONS_MODULE_NAME
