@@ -62,18 +62,18 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val SYMBOL = symbolRenderer(
+    val SYMBOL: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirBasedSymbol<*>> = symbolRenderer(
         modifierRenderer = { FirPartialModifierRenderer(DiagnosticStaticPolicy) }
     )
 
-    val OPTIONAL_SYMBOL_NAME_OF = Renderer { symbol: FirBasedSymbol<*>? ->
+    val OPTIONAL_SYMBOL_NAME_OF: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirBasedSymbol<*>?> = Renderer { symbol: FirBasedSymbol<*>? ->
         when (symbol) {
             is FirValueParameterSymbol -> " value parameter '${symbol.name}' of"
             else -> ""
         }
     }
 
-    val SYMBOL_WITH_ALL_MODIFIERS = symbolRenderer()
+    val SYMBOL_WITH_ALL_MODIFIERS: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirBasedSymbol<*>> = symbolRenderer()
 
     @OptIn(SymbolInternals::class)
     private fun symbolRenderer(
@@ -101,7 +101,7 @@ object FirDiagnosticRenderers {
     }
 
     @OptIn(SymbolInternals::class)
-    val SYMBOL_WITH_LOCATION = Renderer { symbol: DeclarationSymbolMarker ->
+    val SYMBOL_WITH_LOCATION: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<DeclarationSymbolMarker> = Renderer { symbol: DeclarationSymbolMarker ->
         when (symbol) {
             is FirClassLikeSymbol<*>, is FirCallableSymbol<*> -> {
                 val elementRender = FirRenderer(
@@ -130,7 +130,7 @@ object FirDiagnosticRenderers {
     }
 
     @OptIn(SymbolInternals::class)
-    val TYPE_PARAMETER_OWNER_SYMBOL = Renderer { symbol: FirBasedSymbol<*> ->
+    val TYPE_PARAMETER_OWNER_SYMBOL: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirBasedSymbol<*>> = Renderer { symbol: FirBasedSymbol<*> ->
         when (symbol) {
             is FirClassLikeSymbol, is FirCallableSymbol -> FirRenderer(
                 typeRenderer = ConeTypeRendererForReadability { ConeIdShortRenderer() },
@@ -156,7 +156,7 @@ object FirDiagnosticRenderers {
     /**
      * Adds a line break before the list, then prints one symbol per line.
      */
-    val SYMBOLS_ON_NEXT_LINES = CommonRenderers.onNextLines(SYMBOL)
+    val SYMBOLS_ON_NEXT_LINES: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<Collection<FirBasedSymbol<*>>> = CommonRenderers.onNextLines(SYMBOL)
 
     /**
      * Prepends [singular] or [plural] depending on the elements count.
@@ -202,7 +202,7 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val CALLABLE_FQ_NAME = Renderer { symbol: FirCallableSymbol<*> ->
+    val CALLABLE_FQ_NAME: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>> = Renderer { symbol: FirCallableSymbol<*> ->
         val origin = symbol.containingClassLookupTag()?.classId?.asFqNameString()
         SYMBOL.render(symbol) + origin?.let { ", defined in $it" }.orEmpty()
     }
@@ -213,13 +213,13 @@ object FirDiagnosticRenderers {
         } + "\n"
     }
 
-    val RENDER_COLLECTION_OF_TYPES = ContextDependentRenderer { types: Collection<ConeKotlinType>, ctx ->
+    val RENDER_COLLECTION_OF_TYPES: org.jetbrains.kotlin.diagnostics.rendering.DiagnosticParameterRenderer<Collection<ConeKotlinType>> = ContextDependentRenderer { types: Collection<ConeKotlinType>, ctx ->
         types.joinToString(separator = ", ") { type ->
             RENDER_TYPE.render(type, ctx)
         }
     }
 
-    val CALLEE_NAME = Renderer { element: FirExpression ->
+    val CALLEE_NAME: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirExpression> = Renderer { element: FirExpression ->
         @OptIn(UnsafeExpressionUtility::class)
         when (val reference = element.unwrapSmartcastExpression().toReferenceUnsafe()) {
             is FirNamedReference -> reference.name.asString()
@@ -229,11 +229,11 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val VARIABLE_NAME = Renderer { symbol: FirVariableSymbol<*> ->
+    val VARIABLE_NAME: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol<*>> = Renderer { symbol: FirVariableSymbol<*> ->
         symbol.name.asString()
     }
 
-    val DECLARATION_NAME = Renderer { symbol: FirBasedSymbol<*> ->
+    val DECLARATION_NAME: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirBasedSymbol<*>> = Renderer { symbol: FirBasedSymbol<*> ->
         when (symbol) {
             is FirCallableSymbol<*> -> symbol.name.asString()
             is FirClassLikeSymbol<*> -> symbol.classId.shortClassName.asString()
@@ -242,7 +242,7 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val IN_FUNCTION = Renderer { declaration: FirFunction ->
+    val IN_FUNCTION: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirFunction> = Renderer { declaration: FirFunction ->
         when (declaration) {
             is FirAnonymousFunction -> when {
                 declaration.isLambda -> " in lambda"
@@ -254,7 +254,7 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val OPTIONAL_CONSTRUCTOR_SUGGESTION = Renderer { symbol: FirConstructorSymbol? ->
+    val OPTIONAL_CONSTRUCTOR_SUGGESTION: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol?> = Renderer { symbol: FirConstructorSymbol? ->
         if (symbol == null) return@Renderer ""
 
         buildString {
@@ -268,7 +268,7 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val DECLARATION_FQ_NAME = Renderer { symbol: FirBasedSymbol<*> ->
+    val DECLARATION_FQ_NAME: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirBasedSymbol<*>> = Renderer { symbol: FirBasedSymbol<*> ->
         when (symbol) {
             is FirCallableSymbol<*> -> symbol.name.asString()
             is FirClassLikeSymbol<*> -> symbol.classId.asFqNameString()
@@ -276,7 +276,7 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val RENDER_CLASS_OR_OBJECT_QUOTED = Renderer { classSymbol: FirClassSymbol<*> ->
+    val RENDER_CLASS_OR_OBJECT_QUOTED: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol<*>> = Renderer { classSymbol: FirClassSymbol<*> ->
         val name = classSymbol.classId.relativeClassName.asString()
         val classOrObject = when (classSymbol.classKind) {
             ClassKind.OBJECT -> "Object"
@@ -286,7 +286,7 @@ object FirDiagnosticRenderers {
         "$classOrObject '$name'"
     }
 
-    val TYPE_PARAMETER_NAME = Renderer { symbol: FirTypeParameterSymbol ->
+    val TYPE_PARAMETER_NAME: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol> = Renderer { symbol: FirTypeParameterSymbol ->
         buildString {
             append("'")
             append(symbol.name.asString())
@@ -295,7 +295,7 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val RENDER_ENUM_ENTRY_QUOTED = Renderer { enumEntry: FirEnumEntrySymbol ->
+    val RENDER_ENUM_ENTRY_QUOTED: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol> = Renderer { enumEntry: FirEnumEntrySymbol ->
         var name = enumEntry.callableId.callableName.asString()
         enumEntry.callableId.classId?.let {
             name = "${it.shortClassName.asString()}.$name"
@@ -303,7 +303,7 @@ object FirDiagnosticRenderers {
         "Enum entry '$name'"
     }
 
-    fun RENDER_CLASS_OR_OBJECT(quoted: Boolean, name: (ClassId) -> String) = Renderer { firClassLike: FirClassLikeSymbol<*> ->
+    fun RENDER_CLASS_OR_OBJECT(quoted: Boolean, name: (ClassId) -> String): org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol<*>> = Renderer { firClassLike: FirClassLikeSymbol<*> ->
         val name = name(firClassLike.classId)
         val prefix = when (firClassLike) {
             is FirTypeAliasSymbol -> "typealias"
@@ -322,10 +322,10 @@ object FirDiagnosticRenderers {
         if (quoted) "$prefix '$name'" else "$prefix $name"
     }
 
-    val RENDER_CLASS_OR_OBJECT_NAME_QUOTED =
+    val RENDER_CLASS_OR_OBJECT_NAME_QUOTED: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol<*>> =
         RENDER_CLASS_OR_OBJECT(quoted = true) { classId -> classId.relativeClassName.shortName().asString() }
 
-    val STAR_PROJECTED_CLASS = Renderer { symbol: FirClassLikeSymbol<*> ->
+    val STAR_PROJECTED_CLASS: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol<*>> = Renderer { symbol: FirClassLikeSymbol<*> ->
         val list = buildList {
             var current: FirClassLikeSymbol<*>? = symbol
             var requiresParameters = true
@@ -348,12 +348,12 @@ object FirDiagnosticRenderers {
         list.reversed().joinToString(".")
     }
 
-    val RENDER_TYPE = ContextDependentRenderer { t: ConeKotlinType, ctx ->
+    val RENDER_TYPE: org.jetbrains.kotlin.diagnostics.rendering.DiagnosticParameterRenderer<ConeKotlinType> = ContextDependentRenderer { t: ConeKotlinType, ctx ->
         // TODO, KT-59811: need a way to tune granuality, e.g., without parameter names in functional types.
         ctx[FirAdaptiveTypeRenderingKey].getValue(t)
     }
 
-    val OPTIONAL_OF_TYPE = ContextDependentRenderer { t: ConeKotlinType?, ctx ->
+    val OPTIONAL_OF_TYPE: org.jetbrains.kotlin.diagnostics.rendering.DiagnosticParameterRenderer<ConeKotlinType?> = ContextDependentRenderer { t: ConeKotlinType?, ctx ->
         when (t) {
             null -> ""
             else -> " of type '" + RENDER_TYPE.render(t, ctx) + "'"
@@ -373,11 +373,11 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val OPTIONAL_FOR_EXPRESSION = Renderer { s: KtSourceElement? ->
+    val OPTIONAL_FOR_EXPRESSION: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<KtSourceElement?> = Renderer { s: KtSourceElement? ->
         renderOptionalSource(s)?.let { " for expression $it" } ?: ""
     }
 
-    val RENDER_OPTIONAL_EXPRESSION = Renderer { e: FirExpression? ->
+    val RENDER_OPTIONAL_EXPRESSION: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirExpression?> = Renderer { e: FirExpression? ->
         e?.source?.takeIf { it.kind == KtRealSourceElementKind }
             ?.let(::renderOptionalSource)
             ?.let { " $it" }
@@ -387,7 +387,7 @@ object FirDiagnosticRenderers {
     private val INDENT_WHITESPACE = """^\s+""".toRegex()
     private const val EXPRESSION_RENDERING_LIMIT = 50
 
-    val RENDER_FQ_NAME_WITH_PREFIX = Renderer { symbol: FirBasedSymbol<*> ->
+    val RENDER_FQ_NAME_WITH_PREFIX: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirBasedSymbol<*>> = Renderer { symbol: FirBasedSymbol<*> ->
         when (symbol) {
             is FirCallableSymbol<*> -> CALLABLE_FQ_NAME.render(symbol)
             is FirClassLikeSymbol<*> -> RENDER_CLASS_OR_OBJECT(quoted = false) { classId -> classId.asFqNameString() }.render(symbol)
@@ -396,11 +396,11 @@ object FirDiagnosticRenderers {
     }
 
     // TODO: properly implement
-    val RENDER_TYPE_WITH_ANNOTATIONS = RENDER_TYPE
+    val RENDER_TYPE_WITH_ANNOTATIONS: org.jetbrains.kotlin.diagnostics.rendering.DiagnosticParameterRenderer<ConeKotlinType> = RENDER_TYPE
 
     private const val WHEN_MISSING_LIMIT = 7
 
-    val WHEN_MISSING_CASES = Renderer { missingCases: List<WhenMissingCase> ->
+    val WHEN_MISSING_CASES: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<List<WhenMissingCase>> = Renderer { missingCases: List<WhenMissingCase> ->
         if (missingCases.singleOrNull() == WhenMissingCase.Unknown) {
             "an 'else' branch"
         } else {
@@ -410,15 +410,15 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val MODULE_DATA = Renderer<FirModuleData> {
+    val MODULE_DATA: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirModuleData> = Renderer<FirModuleData> {
         "module ${it.name}"
     }
 
-    val NAME_OF_CONTAINING_DECLARATION_OR_FILE = Renderer { symbol: CallableId ->
+    val NAME_OF_CONTAINING_DECLARATION_OR_FILE: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<CallableId> = Renderer { symbol: CallableId ->
         NAME_OF_DECLARATION_OR_FILE.render(symbol.classId)
     }
 
-    val NAME_OF_DECLARATION_OR_FILE = Renderer { classId: ClassId? ->
+    val NAME_OF_DECLARATION_OR_FILE: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<ClassId?> = Renderer { classId: ClassId? ->
         if (classId == null) {
             "file"
         } else {
@@ -426,17 +426,17 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val FUNCTIONAL_TYPE_KIND = Renderer { kind: FunctionTypeKind ->
+    val FUNCTIONAL_TYPE_KIND: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FunctionTypeKind> = Renderer { kind: FunctionTypeKind ->
         kind.prefixForTypeRender ?: kind.classNamePrefix
     }
 
-    val FUNCTIONAL_TYPE_KINDS = KtDiagnosticRenderers.COLLECTION(FUNCTIONAL_TYPE_KIND)
+    val FUNCTIONAL_TYPE_KINDS: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<Collection<FunctionTypeKind>> = KtDiagnosticRenderers.COLLECTION(FUNCTIONAL_TYPE_KIND)
 
-    val REQUIRE_KOTLIN_VERSION = Renderer { version: VersionRequirement.Version ->
+    val REQUIRE_KOTLIN_VERSION: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<VersionRequirement.Version> = Renderer { version: VersionRequirement.Version ->
         if (version == VersionRequirement.Version.INFINITY) "" else " is only available since Kotlin ${version.asString()} and"
     }
 
-    val OPTIONAL_SENTENCE = Renderer { it: String? ->
+    val OPTIONAL_SENTENCE: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<String?> = Renderer { it: String? ->
         if (!it.isNullOrBlank()) {
             buildString {
                 append(" ")
@@ -450,11 +450,11 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val FOR_OPTIONAL_OPERATOR = Renderer { it: String? ->
+    val FOR_OPTIONAL_OPERATOR: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<String?> = Renderer { it: String? ->
         if (!it.isNullOrBlank()) " for operator '$it'" else ""
     }
 
-    val FOR_OPTIONAL_RECEIVER = ContextDependentRenderer { receiverInfo: ConeReceiverInfo?, ctx ->
+    val FOR_OPTIONAL_RECEIVER: org.jetbrains.kotlin.diagnostics.rendering.DiagnosticParameterRenderer<ConeReceiverInfo?> = ContextDependentRenderer { receiverInfo: ConeReceiverInfo?, ctx ->
         if (receiverInfo == null || receiverInfo.type.hasError()) return@ContextDependentRenderer ""
         buildString {
             if (receiverInfo.couldBePositionalDestructuring) {
@@ -470,11 +470,11 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val OF_OPTIONAL_NAME = Renderer { name: Name? ->
+    val OF_OPTIONAL_NAME: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<Name?> = Renderer { name: Name? ->
         name?.asString()?.takeIf { it.isNotBlank() }?.let { " of '$it'" } ?: ""
     }
 
-    val IGNORABILITY_STATUS = Renderer { status: ReturnValueStatus ->
+    val IGNORABILITY_STATUS: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<ReturnValueStatus> = Renderer { status: ReturnValueStatus ->
         when (status) {
             ReturnValueStatus.MustUse -> "must-use"
             ReturnValueStatus.ExplicitlyIgnorable -> "ignorable"
@@ -482,7 +482,7 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val SYMBOL_WITH_CONTAINING_DECLARATION = Renderer { symbol: FirBasedSymbol<*> ->
+    val SYMBOL_WITH_CONTAINING_DECLARATION: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirBasedSymbol<*>> = Renderer { symbol: FirBasedSymbol<*> ->
         val containingClassId = when (symbol) {
             is FirCallableSymbol<*> -> symbol.callableId?.classId
             is FirTypeParameterSymbol -> (symbol.containingDeclarationSymbol as? FirClassLikeSymbol<*>)?.classId
@@ -491,7 +491,7 @@ object FirDiagnosticRenderers {
         "'${SYMBOL.render(symbol)}' defined in ${NAME_OF_DECLARATION_OR_FILE.render(containingClassId)}"
     }
 
-    val SYMBOL_KIND = Renderer { symbol: FirBasedSymbol<*> ->
+    val SYMBOL_KIND: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<FirBasedSymbol<*>> = Renderer { symbol: FirBasedSymbol<*> ->
         when (symbol) {
             is FirPropertyAccessorSymbol -> "property accessor"
             is FirConstructorSymbol -> "constructor"
@@ -519,11 +519,11 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val KOTLIN_TARGETS = Renderer { targets: Collection<KotlinTarget> ->
+    val KOTLIN_TARGETS: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<Collection<KotlinTarget>> = Renderer { targets: Collection<KotlinTarget> ->
         targets.joinToString { it.description }
     }
 
-    val STRING_TARGETS = Renderer { targets: Collection<String> ->
+    val STRING_TARGETS: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<Collection<String>> = Renderer { targets: Collection<String> ->
         val quotedTargets = targets.joinToString { "'$it'" }
         when (targets.size) {
             0 -> "no targets"
@@ -532,7 +532,7 @@ object FirDiagnosticRenderers {
         }
     }
 
-    val CANDIDATES_WITH_DIAGNOSTIC_MESSAGES = Renderer { list: Collection<Pair<FirBasedSymbol<*>, List<String>>> ->
+    val CANDIDATES_WITH_DIAGNOSTIC_MESSAGES: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<Collection<Pair<FirBasedSymbol<*>, List<String>>>> = Renderer { list: Collection<Pair<FirBasedSymbol<*>, List<String>>> ->
         buildString {
             for ([symbol, diagnostics] in list) {
                 append(SYMBOL.render(symbol))
@@ -551,7 +551,7 @@ object FirDiagnosticRenderers {
         }.trim()
     }
 
-    val DEPRECATING_FEATURE = Renderer { feature: LanguageFeature ->
+    val DEPRECATING_FEATURE: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<LanguageFeature> = Renderer { feature: LanguageFeature ->
         buildString {
             appendDeprecationWarningSuffix(feature)
         }

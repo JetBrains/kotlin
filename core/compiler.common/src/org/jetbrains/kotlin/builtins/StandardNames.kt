@@ -16,37 +16,37 @@ import org.jetbrains.kotlin.utils.newHashSetWithExpectedSize
 
 @Suppress("Reformat")
 object StandardNames {
-    @JvmField val BACKING_FIELD = Name.identifier("field")
+    @JvmField val BACKING_FIELD: Name = Name.identifier("field")
 
-    @JvmField val DEFAULT_VALUE_PARAMETER = Name.identifier("value")
+    @JvmField val DEFAULT_VALUE_PARAMETER: Name = Name.identifier("value")
 
-    @JvmField val ENUM_VALUES = Name.identifier("values")
+    @JvmField val ENUM_VALUES: Name = Name.identifier("values")
 
-    @JvmField val ENUM_ENTRIES = Name.identifier("entries")
+    @JvmField val ENUM_ENTRIES: Name = Name.identifier("entries")
 
-    @JvmField val ENUM_VALUE_OF = Name.identifier("valueOf")
+    @JvmField val ENUM_VALUE_OF: Name = Name.identifier("valueOf")
 
-    @JvmField val DATA_CLASS_COPY = Name.identifier("copy")
+    @JvmField val DATA_CLASS_COPY: Name = Name.identifier("copy")
 
     @JvmField val DATA_CLASS_COMPONENT_PREFIX = "component"
 
-    @JvmField val HASHCODE_NAME = Name.identifier("hashCode")
-    @JvmField val TO_STRING_NAME = Name.identifier("toString")
-    @JvmField val EQUALS_NAME = Name.identifier("equals")
+    @JvmField val HASHCODE_NAME: Name = Name.identifier("hashCode")
+    @JvmField val TO_STRING_NAME: Name = Name.identifier("toString")
+    @JvmField val EQUALS_NAME: Name = Name.identifier("equals")
 
-    @JvmField val CHAR_CODE = Name.identifier("code")
+    @JvmField val CHAR_CODE: Name = Name.identifier("code")
 
-    @JvmField val NAME = Name.identifier("name")
+    @JvmField val NAME: Name = Name.identifier("name")
 
-    @JvmField val MAIN = Name.identifier("main")
+    @JvmField val MAIN: Name = Name.identifier("main")
 
-    @JvmField val NEXT_CHAR = Name.identifier("nextChar")
+    @JvmField val NEXT_CHAR: Name = Name.identifier("nextChar")
 
-    @JvmField val IMPLICIT_LAMBDA_PARAMETER_NAME = Name.identifier("it")
+    @JvmField val IMPLICIT_LAMBDA_PARAMETER_NAME: Name = Name.identifier("it")
 
-    @JvmField val CONTEXT_FUNCTION_TYPE_PARAMETER_COUNT_NAME = Name.identifier("count")
+    @JvmField val CONTEXT_FUNCTION_TYPE_PARAMETER_COUNT_NAME: Name = Name.identifier("count")
 
-    @JvmField val DEFAULT_IMPLS_CLASS_NAME = Name.identifier("DefaultImpls")
+    @JvmField val DEFAULT_IMPLS_CLASS_NAME: Name = Name.identifier("DefaultImpls")
 
     @JvmField val DYNAMIC_FQ_NAME = FqName("<dynamic>")
 
@@ -56,9 +56,9 @@ object StandardNames {
 
     @JvmField val COROUTINES_INTRINSICS_PACKAGE_FQ_NAME = FqName("kotlin.coroutines.intrinsics")
 
-    @JvmField val COROUTINE_SUSPENDED_NAME = Name.identifier("COROUTINE_SUSPENDED")
+    @JvmField val COROUTINE_SUSPENDED_NAME: Name = Name.identifier("COROUTINE_SUSPENDED")
 
-    @JvmField val CONTINUATION_INTERFACE_FQ_NAME = COROUTINES_PACKAGE_FQ_NAME.child(Name.identifier("Continuation"))
+    @JvmField val CONTINUATION_INTERFACE_FQ_NAME: FqName = COROUTINES_PACKAGE_FQ_NAME.child(Name.identifier("Continuation"))
 
     @JvmField val RESULT_FQ_NAME = FqName("kotlin.Result")
 
@@ -71,38 +71,38 @@ object StandardNames {
     @JvmField val PREFIXES = listOf(K_PROPERTY_PREFIX, K_MUTABLE_PROPERTY_PREFIX, K_FUNCTION_PREFIX, K_SUSPEND_FUNCTION_PREFIX)
 
     @JvmField
-    val BUILT_INS_PACKAGE_NAME = Name.identifier("kotlin")
+    val BUILT_INS_PACKAGE_NAME: Name = Name.identifier("kotlin")
 
-    @JvmField val MAP_ENTRY_KEY = Name.identifier("key")
+    @JvmField val MAP_ENTRY_KEY: Name = Name.identifier("key")
 
-    @JvmField val MAP_ENTRY_VALUE = DEFAULT_VALUE_PARAMETER
-
-    @JvmField
-    val BUILT_INS_PACKAGE_FQ_NAME = FqName.topLevel(BUILT_INS_PACKAGE_NAME)
+    @JvmField val MAP_ENTRY_VALUE: Name = DEFAULT_VALUE_PARAMETER
 
     @JvmField
-    val ANNOTATION_PACKAGE_FQ_NAME = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("annotation"))
+    val BUILT_INS_PACKAGE_FQ_NAME: FqName = FqName.topLevel(BUILT_INS_PACKAGE_NAME)
 
     @JvmField
-    val COLLECTIONS_PACKAGE_FQ_NAME = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("collections"))
+    val ANNOTATION_PACKAGE_FQ_NAME: FqName = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("annotation"))
 
     @JvmField
-    val SEQUENCES_PACKAGE_FQ_NAME = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("sequences"))
+    val COLLECTIONS_PACKAGE_FQ_NAME: FqName = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("collections"))
 
     @JvmField
-    val RANGES_PACKAGE_FQ_NAME = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("ranges"))
+    val SEQUENCES_PACKAGE_FQ_NAME: FqName = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("sequences"))
 
     @JvmField
-    val TEXT_PACKAGE_FQ_NAME = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("text"))
+    val RANGES_PACKAGE_FQ_NAME: FqName = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("ranges"))
 
     @JvmField
-    val KOTLIN_INTERNAL_FQ_NAME = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("internal"))
+    val TEXT_PACKAGE_FQ_NAME: FqName = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("text"))
 
     @JvmField
-    val CONCURRENT_PACKAGE_FQ_NAME = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("concurrent"))
+    val KOTLIN_INTERNAL_FQ_NAME: FqName = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("internal"))
 
     @JvmField
-    val CONCURRENT_ATOMICS_PACKAGE_FQ_NAME = CONCURRENT_PACKAGE_FQ_NAME.child(Name.identifier("atomics"))
+    val CONCURRENT_PACKAGE_FQ_NAME: FqName = BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("concurrent"))
+
+    @JvmField
+    val CONCURRENT_ATOMICS_PACKAGE_FQ_NAME: FqName = CONCURRENT_PACKAGE_FQ_NAME.child(Name.identifier("atomics"))
 
     val NON_EXISTENT_CLASS = FqName("error.NonExistentClass")
 

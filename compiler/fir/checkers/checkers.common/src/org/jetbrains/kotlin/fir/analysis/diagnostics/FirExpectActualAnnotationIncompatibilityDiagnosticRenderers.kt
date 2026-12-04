@@ -31,7 +31,7 @@ internal object FirExpectActualAnnotationIncompatibilityDiagnosticRenderers {
             .run { replace(Printer.LINE_SEPARATOR, "") }
     }
 
-    val INCOMPATIBILITY = Renderer { incompatibilityType: ExpectActualAnnotationsIncompatibilityType<FirAnnotation> ->
+    val INCOMPATIBILITY: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<ExpectActualAnnotationsIncompatibilityType<FirAnnotation>> = Renderer { incompatibilityType: ExpectActualAnnotationsIncompatibilityType<FirAnnotation> ->
         val sb = StringBuilder("Annotation `")
             .append(renderAnnotation(incompatibilityType.expectAnnotation))
             .append("` ")

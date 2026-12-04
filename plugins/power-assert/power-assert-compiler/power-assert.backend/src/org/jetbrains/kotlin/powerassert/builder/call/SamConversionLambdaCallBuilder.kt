@@ -33,7 +33,7 @@ class SamConversionLambdaCallBuilder(
     private val originalCall: IrCall,
     private val lambdaType: IrType,
 ) : CallBuilder {
-    override val targetFunction = overload.owner
+    override val targetFunction: org.jetbrains.kotlin.ir.declarations.IrSimpleFunction = overload.owner
 
     override fun buildCall(
         builder: IrBuilderWithScope,

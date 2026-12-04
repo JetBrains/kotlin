@@ -42,7 +42,7 @@ internal class JvmArgumentNullabilityAssertionsLowering(context: JvmBackendConte
 
     private val specialBridgeMethods = SpecialBridgeMethods(context)
 
-    override fun lower(irFile: IrFile) = irFile.transformChildren(this, AssertionScope.Enabled)
+    override fun lower(irFile: IrFile): Unit = irFile.transformChildren(this, AssertionScope.Enabled)
 
     override fun visitElement(element: IrElement, data: AssertionScope): IrElement =
         super.visitElement(element, AssertionScope.Enabled)

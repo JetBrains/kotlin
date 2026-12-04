@@ -53,7 +53,7 @@ class JsModuleArtifact(
     val forceRebuildJs: Boolean = false,
     externalModuleName: String? = null
 ) : ModuleArtifact() {
-    val moduleSafeName = moduleName.safeModuleName
+    val moduleSafeName: String = moduleName.safeModuleName
     val moduleExternalName = externalModuleName ?: moduleSafeName
 
     fun loadJsIrModule(

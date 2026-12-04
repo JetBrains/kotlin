@@ -101,7 +101,7 @@ fun IrAnnotationContainer.hasWasmPrimitiveConstructorAnnotation(): Boolean =
     hasAnnotation(wasmPrimitiveConstructorFqName)
 
 class WasmArrayInfo(val klass: IrClass, val isNullable: Boolean, val isMutable: Boolean) {
-    val type = klass.defaultType.let { if (isNullable) it.makeNullable() else it }
+    val type: org.jetbrains.kotlin.ir.types.IrType = klass.defaultType.let { if (isNullable) it.makeNullable() else it }
 }
 
 fun IrAnnotationContainer.getWasmArrayAnnotation(): WasmArrayInfo? =

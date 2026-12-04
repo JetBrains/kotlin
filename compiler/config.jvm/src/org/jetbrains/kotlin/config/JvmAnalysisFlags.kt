@@ -10,34 +10,34 @@ import kotlin.reflect.KProperty
 
 object JvmAnalysisFlags {
     @JvmStatic
-    val strictMetadataVersionSemantics by AnalysisFlag.Delegates.Boolean
+    val strictMetadataVersionSemantics: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val javaTypeEnhancementState by Delegates.JavaTypeEnhancementStateNullByDefault
+    val javaTypeEnhancementState: AnalysisFlag<JavaTypeEnhancementState?> by Delegates.JavaTypeEnhancementStateNullByDefault
 
     @JvmStatic
-    val jvmDefaultMode by Delegates.JvmDefaultModeNullByDefault
+    val jvmDefaultMode: AnalysisFlag<JvmDefaultMode?> by Delegates.JvmDefaultModeNullByDefault
 
     @JvmStatic
-    val valhallaValueClasses by AnalysisFlag.Delegates.Boolean
+    val valhallaValueClasses: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val inheritMultifileParts by AnalysisFlag.Delegates.Boolean
+    val inheritMultifileParts: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val sanitizeParentheses by AnalysisFlag.Delegates.Boolean
+    val sanitizeParentheses: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val suppressMissingBuiltinsError by AnalysisFlag.Delegates.Boolean
+    val suppressMissingBuiltinsError: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val enableJvmPreview by AnalysisFlag.Delegates.Boolean
+    val enableJvmPreview: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val outputBuiltinsMetadata by AnalysisFlag.Delegates.Boolean
+    val outputBuiltinsMetadata: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     @JvmStatic
-    val implicitJvmExposeBoxed by AnalysisFlag.Delegates.Boolean
+    val implicitJvmExposeBoxed: AnalysisFlag<Boolean> by AnalysisFlag.Delegates.Boolean
 
     private object Delegates {
         object JavaTypeEnhancementStateNullByDefault {

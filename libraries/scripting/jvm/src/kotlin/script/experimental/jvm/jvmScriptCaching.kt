@@ -27,7 +27,7 @@ interface CompiledJvmScriptsCache {
     }
 }
 
-val JvmScriptingHostConfigurationKeys.compilationCache by PropertiesCollection.key<CompiledJvmScriptsCache>(isTransient = true)
+val JvmScriptingHostConfigurationKeys.compilationCache: PropertiesCollection.Key<CompiledJvmScriptsCache> by PropertiesCollection.key<CompiledJvmScriptsCache>(isTransient = true)
 
-val JvmScriptingHostConfigurationKeys.disableCompilationCache by PropertiesCollection.key<Boolean>(false)
+val JvmScriptingHostConfigurationKeys.disableCompilationCache: PropertiesCollection.Key<Boolean> by PropertiesCollection.key<Boolean>(false)
 

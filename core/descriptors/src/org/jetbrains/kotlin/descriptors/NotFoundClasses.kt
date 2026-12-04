@@ -63,8 +63,8 @@ class NotFoundClasses(private val storageManager: StorageManager, private val mo
         private val typeConstructor =
             ClassTypeConstructorImpl(this, computeConstructorTypeParameters(), setOf(module.builtIns.anyType), storageManager)
 
-        override fun getKind() = ClassKind.CLASS
-        override fun getModality() = Modality.FINAL
+        override fun getKind(): ClassKind = ClassKind.CLASS
+        override fun getModality(): Modality = Modality.FINAL
         override fun getVisibility() = DescriptorVisibilities.PUBLIC
         override fun getTypeConstructor() = typeConstructor
         override fun getDeclaredTypeParameters() = declaredTypeParameters

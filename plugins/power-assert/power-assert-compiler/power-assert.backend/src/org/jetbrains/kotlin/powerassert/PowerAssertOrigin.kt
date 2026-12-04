@@ -12,6 +12,6 @@ import org.jetbrains.kotlin.ir.expressions.IrStatementOriginImpl
 data object PowerAssertTemporary : GeneratedDeclarationKey()
 data object FunctionForPowerAssert : GeneratedDeclarationKey()
 
-val POWER_ASSERT_BLOCK by IrStatementOriginImpl
-val POWER_ASSERT_TEMPORARY = IrDeclarationOrigin.GeneratedByPlugin(PowerAssertTemporary)
-val FUNCTION_FOR_POWER_ASSERT = IrDeclarationOrigin.GeneratedByPlugin(FunctionForPowerAssert)
+val POWER_ASSERT_BLOCK: IrStatementOriginImpl by IrStatementOriginImpl
+val POWER_ASSERT_TEMPORARY: IrDeclarationOrigin.GeneratedByPlugin = IrDeclarationOrigin.GeneratedByPlugin(PowerAssertTemporary)
+val FUNCTION_FOR_POWER_ASSERT: IrDeclarationOrigin.GeneratedByPlugin = IrDeclarationOrigin.GeneratedByPlugin(FunctionForPowerAssert)

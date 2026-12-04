@@ -57,11 +57,11 @@ abstract class ScriptDefinition : UserDataHolderBase() {
     }
 
     abstract class FromConfigurationsBase : ScriptDefinition() {
-        val filePathPattern by lazy {
+        val filePathPattern: String? by lazy {
             compilationConfiguration[ScriptCompilationConfiguration.filePathPattern]?.takeIf { it.isNotBlank() }
         }
 
-        val fileNamePattern by lazy {
+        val fileNamePattern: String? by lazy {
             @Suppress("DEPRECATION_ERROR")
             compilationConfiguration[ScriptCompilationConfiguration.fileNamePattern]?.takeIf { it.isNotBlank() }
         }

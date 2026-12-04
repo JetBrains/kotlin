@@ -73,7 +73,7 @@ class KlibSyntheticAccessorGenerator(
         }
     }
 
-    override fun accessorModality(parent: IrDeclarationParent) = Modality.FINAL
+    override fun accessorModality(parent: IrDeclarationParent): Modality = Modality.FINAL
     override fun IrDeclarationWithVisibility.accessorParent(parent: IrDeclarationParent, scopeInfo: InlineFunctionInfo) = parent
 
     override fun AccessorNameBuilder.buildFunctionName(

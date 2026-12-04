@@ -117,7 +117,7 @@ abstract class PropertyLazyInitLowering(
     }
 
     companion object {
-        val PROPERTY_INIT_FUN_CALL by IrStatementOriginImpl
+        val PROPERTY_INIT_FUN_CALL: IrStatementOriginImpl by IrStatementOriginImpl
     }
 }
 

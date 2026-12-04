@@ -96,15 +96,15 @@ private fun Collection<File>.filterNewClasspath(known: Collection<ScriptDependen
 
 @Deprecated("Unused")
 @Suppress("DEPRECATION")
-val JvmScriptCompilationConfigurationKeys.javaHome by PropertiesCollection.keyCopy(ScriptingHostConfiguration.jvm.javaHome)
+val JvmScriptCompilationConfigurationKeys.javaHome: PropertiesCollection.Key<File> by PropertiesCollection.keyCopy(ScriptingHostConfiguration.jvm.javaHome)
 
-val JvmScriptCompilationConfigurationKeys.jdkHome
+val JvmScriptCompilationConfigurationKeys.jdkHome: PropertiesCollection.Key<File>
         by PropertiesCollection.keyCopy(
             ScriptingHostConfiguration.jvm.jdkHome,
             getSourceProperties = { get(ScriptCompilationConfiguration.hostConfiguration) }
         )
 
-val JvmScriptCompilationConfigurationKeys.jvmTarget by PropertiesCollection.key<String>()
+val JvmScriptCompilationConfigurationKeys.jvmTarget: PropertiesCollection.Key<String> by PropertiesCollection.key<String>()
 
 @Suppress("unused")
 val ScriptCompilationConfigurationKeys.jvm

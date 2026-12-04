@@ -141,5 +141,5 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
         }
     }
 
-    val customClassBuilderFactory = CompilerConfigurationKey.create<ClassBuilderFactory>("customClassBuilderFactory")
+    val customClassBuilderFactory: org.jetbrains.kotlin.config.CompilerConfigurationKey<ClassBuilderFactory> = CompilerConfigurationKey.create<ClassBuilderFactory>("customClassBuilderFactory")
 }

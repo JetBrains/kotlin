@@ -69,10 +69,10 @@ class JsInlineClassesUtils(val context: JsIrBackendContext) : JsCommonInlineClas
 }
 
 @OptIn(ValueClassBackendAgnosticApi::class)
-val IrClass.isInlineClass get() = isInlineClass(treatCompatibleFullValueClassesAsInline = true)
+val IrClass.isInlineClass: Boolean get() = isInlineClass(treatCompatibleFullValueClassesAsInline = true)
 
 @OptIn(ValueClassBackendAgnosticApi::class)
-val IrClass.inlineClassRepresentation get() = inlineClassRepresentation(treatCompatibleFullValueClassesAsInline = true)
+val IrClass.inlineClassRepresentation: org.jetbrains.kotlin.descriptors.InlineClassRepresentation<IrSimpleType>? get() = inlineClassRepresentation(treatCompatibleFullValueClassesAsInline = true)
 
 @OptIn(ValueClassBackendAgnosticApi::class)
 fun getInlineClassUnderlyingType(irClass: IrClass): IrSimpleType =

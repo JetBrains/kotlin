@@ -1,0 +1,9 @@
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/io/ZipFileSystemAccessor.kt
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/konan/file/File.kt
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/konan/file/ZipFileSystemAccessor.kt
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/util/Util.kt
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/util/WithLogger.kt
+kosabi-headers/core/metadata/src/main/kotlin/org/jetbrains/kotlin/metadata/deserialization/BinaryVersion.kt
+kosabi-headers/core/metadata/src/main/kotlin/org/jetbrains/kotlin/metadata/deserialization/MetadataVersion.kt
+kosabi-headers/core/metadata/src/main/kotlin/org/jetbrains/kotlin/metadata/deserialization/protoTypeTableUtil.kt
+modules/core/metadata/src/main/java/org/jetbrains/kotlin/metadata/ProtoBuf.java

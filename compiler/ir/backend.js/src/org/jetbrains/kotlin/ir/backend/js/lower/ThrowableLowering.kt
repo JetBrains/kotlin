@@ -64,7 +64,7 @@ class ThrowableLowering(val context: JsIrBackendContext) : BodyLoweringPass {
     inner class Transformer : IrTransformer<IrConstructor?>() {
         private val anyConstructor = context.irBuiltIns.anyClass.constructors.first()
 
-        override fun visitConstructor(declaration: IrConstructor, data: IrConstructor?) =
+        override fun visitConstructor(declaration: IrConstructor, data: IrConstructor?): org.jetbrains.kotlin.ir.IrStatement =
             super.visitConstructor(declaration, declaration)
 
         override fun visitConstructorCall(expression: IrConstructorCall, data: IrConstructor?): IrExpression {

@@ -16,28 +16,28 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 
 object JvmBackendErrors : KtDiagnosticsContainer() {
-    val CONFLICTING_JVM_DECLARATIONS by error1<String>(DECLARATION_SIGNATURE_OR_DEFAULT)
-    val CONFLICTING_INHERITED_JVM_DECLARATIONS by error1<String>(DECLARATION_SIGNATURE_OR_DEFAULT)
-    val ACCIDENTAL_OVERRIDE by error1<String>(DECLARATION_SIGNATURE_OR_DEFAULT)
+    val CONFLICTING_JVM_DECLARATIONS: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by error1<String>(DECLARATION_SIGNATURE_OR_DEFAULT)
+    val CONFLICTING_INHERITED_JVM_DECLARATIONS: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by error1<String>(DECLARATION_SIGNATURE_OR_DEFAULT)
+    val ACCIDENTAL_OVERRIDE: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by error1<String>(DECLARATION_SIGNATURE_OR_DEFAULT)
 
     val TYPEOF_SUSPEND_TYPE by error0()
-    val TYPEOF_NON_REIFIED_TYPE_PARAMETER_WITH_RECURSIVE_BOUND by error1<String>()
+    val TYPEOF_NON_REIFIED_TYPE_PARAMETER_WITH_RECURSIVE_BOUND: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by error1<String>()
 
-    val SUSPENSION_POINT_INSIDE_MONITOR by error1<String>()
+    val SUSPENSION_POINT_INSIDE_MONITOR: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by error1<String>()
 
-    val SCRIPT_CAPTURING_NESTED_CLASS by error2<String, String>()
-    val SCRIPT_CAPTURING_OBJECT by error1<String>()
-    val SCRIPT_CAPTURING_INTERFACE by error1<String>()
-    val SCRIPT_CAPTURING_ENUM by error1<String>()
-    val SCRIPT_CAPTURING_ENUM_ENTRY by error1<String>()
+    val SCRIPT_CAPTURING_NESTED_CLASS: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory2<String, String> by error2<String, String>()
+    val SCRIPT_CAPTURING_OBJECT: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by error1<String>()
+    val SCRIPT_CAPTURING_INTERFACE: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by error1<String>()
+    val SCRIPT_CAPTURING_ENUM: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by error1<String>()
+    val SCRIPT_CAPTURING_ENUM_ENTRY: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by error1<String>()
 
-    val INLINE_CALL_CYCLE by error1<Name>()
+    val INLINE_CALL_CYCLE: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<Name> by error1<Name>()
 
     val NOT_ALL_MULTIFILE_CLASS_PARTS_ARE_JVM_SYNTHETIC by error0()
 
-    val DUPLICATE_CLASS_NAMES by error2<String, String>()
+    val DUPLICATE_CLASS_NAMES: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory2<String, String> by error2<String, String>()
 
-    val PRIVATE_TYPE_USED_IN_NON_PRIVATE_INLINE_FUNCTION by deprecationError1<ClassId>(LanguageFeature.ForbidExposingLessVisibleTypesInInline)
+    val PRIVATE_TYPE_USED_IN_NON_PRIVATE_INLINE_FUNCTION: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryForDeprecation1<ClassId> by deprecationError1<ClassId>(LanguageFeature.ForbidExposingLessVisibleTypesInInline)
 
     val NON_LOCAL_RETURN_IN_DISABLED_INLINE by error0(PositioningStrategyKinds.DEFAULT)
 
@@ -49,7 +49,7 @@ object JvmBackendErrors : KtDiagnosticsContainer() {
 }
 
 object KtDefaultJvmErrorMessages : BaseDiagnosticRendererFactory() {
-    override val MAP by KtDiagnosticFactoryToRendererMap("KT") { map ->
+    override val MAP: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("KT") { map ->
         map.put(JvmBackendErrors.CONFLICTING_JVM_DECLARATIONS, "Platform declaration clash: {0}", STRING)
         map.put(JvmBackendErrors.ACCIDENTAL_OVERRIDE, "Accidental override: {0}", STRING)
         map.put(JvmBackendErrors.CONFLICTING_INHERITED_JVM_DECLARATIONS, "Inherited platform declarations clash: {0}", STRING)

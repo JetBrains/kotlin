@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.diagnostics.rendering.CommonRenderers
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers
 
 object KtDefaultErrorMessagesSerialization : BaseDiagnosticRendererFactory() {
-    override val MAP by KtDiagnosticFactoryToRendererMap("Serialization") { map ->
+    override val MAP: KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("Serialization") { map ->
         map.put(
             FirSerializationErrors.INLINE_CLASSES_NOT_SUPPORTED,
             "Inline classes require version {0} or later of the runtime serialization library, while your classpath has {1}.",

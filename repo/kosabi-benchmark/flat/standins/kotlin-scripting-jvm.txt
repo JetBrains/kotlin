@@ -1,0 +1,9 @@
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/api/errorHandling.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/api/kotlinType.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/api/replEvaluation.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/api/scriptCompilation.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/api/scriptData.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/api/scriptEvaluation.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/host/hostConfiguration.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/util/linkedSnippet.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/util/propertiesCollection.kt

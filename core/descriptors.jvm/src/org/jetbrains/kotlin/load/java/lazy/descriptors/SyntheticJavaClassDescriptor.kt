@@ -84,7 +84,7 @@ class SyntheticJavaClassDescriptor(
             )
         }
 
-    override fun getUnsubstitutedMemberScope(kotlinTypeRefiner: KotlinTypeRefiner) = scopeHolder.getScope(kotlinTypeRefiner)
+    override fun getUnsubstitutedMemberScope(kotlinTypeRefiner: KotlinTypeRefiner): LazyJavaClassMemberScope = scopeHolder.getScope(kotlinTypeRefiner)
 
     private val innerClassesScope = InnerClassesScopeWrapper(unsubstitutedMemberScope)
     override fun getUnsubstitutedInnerClassesScope(): MemberScope = innerClassesScope
@@ -97,7 +97,7 @@ class SyntheticJavaClassDescriptor(
     override fun getCompanionObjectDescriptor(): ClassDescriptor? = null
 
     override fun getUnsubstitutedMemberScope() = super.getUnsubstitutedMemberScope() as LazyJavaClassMemberScope
-    override fun getConstructors() = unsubstitutedMemberScope.constructors()
+    override fun getConstructors(): List<org.jetbrains.kotlin.descriptors.ClassConstructorDescriptor> = unsubstitutedMemberScope.constructors()
 
     override fun getDeclaredTypeParameters(): List<TypeParameterDescriptor> = declaredTypeParameters
 

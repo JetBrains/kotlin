@@ -11,10 +11,10 @@ import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import java.io.File
 
 object ScriptingConfigurationKeys {
-    val SCRIPT_DEFINITIONS = CompilerConfigurationKey.create<List<ScriptDefinition>>("SCRIPT_DEFINITIONS")
+    val SCRIPT_DEFINITIONS: CompilerConfigurationKey<List<ScriptDefinition>> = CompilerConfigurationKey.create<List<ScriptDefinition>>("SCRIPT_DEFINITIONS")
 
     @Suppress("DEPRECATION") //KT-82551
-    val SCRIPT_DEFINITIONS_SOURCES =
+    val SCRIPT_DEFINITIONS_SOURCES: CompilerConfigurationKey<List<org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionsSource>> =
         CompilerConfigurationKey.create<List<org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionsSource>>("SCRIPT_DEFINITIONS_SOURCES")
 
     val DISABLE_SCRIPTING_PLUGIN_OPTION: CompilerConfigurationKey<Boolean> =

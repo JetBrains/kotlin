@@ -81,7 +81,7 @@ private class EqualsAndHashCodeMembers(
  */
 class EqualsAndHashCodeGenerator(session: FirSession) : FirDeclarationGenerationExtension(session) {
     companion object {
-        val OTHER = Name.identifier("other")
+        val OTHER: Name = Name.identifier("other")
         private val callableNames = setOf(EQUALS_NAME, HASHCODE_NAME)
 
         private val PREDICATE = DeclarationPredicate.create {

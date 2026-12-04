@@ -1,0 +1,9 @@
+kosabi-headers/core/compiler.common.jvm/src/main/kotlin/org/jetbrains/kotlin/load/java/structure/annotationArguments.kt
+kosabi-headers/core/compiler.common.jvm/src/main/kotlin/org/jetbrains/kotlin/load/java/structure/javaElements.kt
+kosabi-headers/core/compiler.common.jvm/src/main/kotlin/org/jetbrains/kotlin/load/java/structure/javaTypes.kt
+kosabi-headers/core/compiler.common/src/main/kotlin/org/jetbrains/kotlin/builtins/PrimitiveType.kt
+kosabi-headers/core/compiler.common/src/main/kotlin/org/jetbrains/kotlin/descriptors/Visibility.kt
+kosabi-headers/core/compiler.common/src/main/kotlin/org/jetbrains/kotlin/types/model/TypeSystemContextContextual.kt
+kosabi-headers/core/names/src/main/kotlin/org/jetbrains/kotlin/name/ClassId.kt
+kosabi-headers/core/names/src/main/kotlin/org/jetbrains/kotlin/name/FqName.kt
+modules/core/names/src/main/java/org/jetbrains/kotlin/name/Name.java

@@ -1,0 +1,5 @@
+kosabi-headers/core/compiler.common/src/main/kotlin/org/jetbrains/kotlin/resolve/DefaultImportsProvider.kt
+kosabi-headers/core/names/src/main/kotlin/org/jetbrains/kotlin/name/ClassId.kt
+kosabi-headers/core/names/src/main/kotlin/org/jetbrains/kotlin/name/FqName.kt
+kosabi-headers/core/names/src/main/kotlin/org/jetbrains/kotlin/name/StandardClassIds.kt
+kosabi-headers/core/names/src/main/kotlin/org/jetbrains/kotlin/resolve/ImportPath.kt

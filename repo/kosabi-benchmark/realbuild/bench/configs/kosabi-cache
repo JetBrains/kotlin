@@ -1,0 +1,1 @@
+--build-cache -I @KIT@/bench/cache.init.gradle -Pkosabi.modesFile=@KIT@/kosabi-modes.flat.properties -Pkosabi.maxParallelAbis=12 -Pkosabi.compileClasspathSubstitutions=:kotlin-stdlib-jdk7=:kotlin-stdlib,:kotlin-stdlib-jdk8=:kotlin-stdlib -Pkosabi.declarationCompilations=:kotlin-stdlib:compileOnlyDeclarations

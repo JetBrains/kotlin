@@ -31,19 +31,19 @@ abstract class BackendWebSymbols(
     abstract val throwIAE: IrSimpleFunctionSymbol
 
     open val coroutineImpl: IrClassSymbol = ClassIds.coroutineImpl.classSymbol()
-    override val continuationClass = ClassIds.continuation.classSymbol()
-    override val coroutineSuspendedGetter by CallableIds.coroutineSuspended.getterSymbol()
+    override val continuationClass: IrClassSymbol = ClassIds.continuation.classSymbol()
+    override val coroutineSuspendedGetter: IrSimpleFunctionSymbol by CallableIds.coroutineSuspended.getterSymbol()
 
-    val coroutineImplLabelPropertyGetter by CallableIds.coroutineState.getterSymbol()
-    val coroutineImplLabelPropertySetter by CallableIds.coroutineState.setterSymbol()
-    val coroutineImplResultSymbolGetter by CallableIds.coroutineResult.getterSymbol()
-    val coroutineImplExceptionPropertyGetter by CallableIds.coroutineException.getterSymbol()
-    val coroutineImplExceptionPropertySetter by CallableIds.coroutineException.setterSymbol()
-    val coroutineImplExceptionStatePropertyGetter by CallableIds.coroutineExceptionState.getterSymbol()
-    val coroutineImplExceptionStatePropertySetter by CallableIds.coroutineExceptionState.setterSymbol()
+    val coroutineImplLabelPropertyGetter: IrSimpleFunctionSymbol by CallableIds.coroutineState.getterSymbol()
+    val coroutineImplLabelPropertySetter: IrSimpleFunctionSymbol by CallableIds.coroutineState.setterSymbol()
+    val coroutineImplResultSymbolGetter: IrSimpleFunctionSymbol by CallableIds.coroutineResult.getterSymbol()
+    val coroutineImplExceptionPropertyGetter: IrSimpleFunctionSymbol by CallableIds.coroutineException.getterSymbol()
+    val coroutineImplExceptionPropertySetter: IrSimpleFunctionSymbol by CallableIds.coroutineException.setterSymbol()
+    val coroutineImplExceptionStatePropertyGetter: IrSimpleFunctionSymbol by CallableIds.coroutineExceptionState.getterSymbol()
+    val coroutineImplExceptionStatePropertySetter: IrSimpleFunctionSymbol by CallableIds.coroutineExceptionState.setterSymbol()
 
-    val testFun by CallableIds.test.functionSymbolOrNull()
-    val suiteFun by CallableIds.suite.functionSymbolOrNull()
+    val testFun: IrSimpleFunctionSymbol? by CallableIds.test.functionSymbolOrNull()
+    val suiteFun: IrSimpleFunctionSymbol? by CallableIds.suite.functionSymbolOrNull()
     val enumEntries: IrClassSymbol = ClassIds.EnumEntries.classSymbol()
     val createEnumEntries: IrSimpleFunctionSymbol by CallableIds.enumEntries
         .functionSymbol { it.parameters.firstOrNull()?.type?.isFunctionOrKFunction() == false }
@@ -54,11 +54,11 @@ class BackendJsSymbols(
     private val stageController: StageController,
     private val compileLongAsBigint: Boolean
 ) : PreSerializationJsSymbols by PreSerializationJsSymbols.Impl(irBuiltIns), BackendWebSymbols(irBuiltIns) {
-    val noWhenBranchMatchedException by CallableIds.noWhenBranchMatchedException.functionSymbol()
+    val noWhenBranchMatchedException: IrSimpleFunctionSymbol by CallableIds.noWhenBranchMatchedException.functionSymbol()
 
-    override val throwNullPointerException by CallableIds.throwNpe.functionSymbol()
+    override val throwNullPointerException: IrSimpleFunctionSymbol by CallableIds.throwNpe.functionSymbol()
 
-    override val throwTypeCastException by CallableIds.throwCce.functionSymbol()
+    override val throwTypeCastException: IrSimpleFunctionSymbol by CallableIds.throwCce.functionSymbol()
 
     override val throwKotlinNothingValueException: IrSimpleFunctionSymbol by CallableIds.throwKotlinNothingValueException.functionSymbol()
 
@@ -70,15 +70,15 @@ class BackendJsSymbols(
     override val stringBuilder: IrClassSymbol
         get() = _stringBuilder ?: TODO("Not implemented")
 
-    override val getContinuation by CallableIds.getContinuation.functionSymbol()
+    override val getContinuation: IrSimpleFunctionSymbol by CallableIds.getContinuation.functionSymbol()
 
     val coroutineEmptyContinuation: IrPropertySymbol by CallableIds.EmptyContinuation.propertySymbol()
 
-    override val returnIfSuspended by CallableIds.returnIfSuspended.functionSymbol()
+    override val returnIfSuspended: IrSimpleFunctionSymbol by CallableIds.returnIfSuspended.functionSymbol()
 
-    override val functionAdapter = ClassIds.FunctionAdapter.classSymbol()
+    override val functionAdapter: IrClassSymbol = ClassIds.FunctionAdapter.classSymbol()
 
-    override val defaultConstructorMarker = ClassIds.DefaultConstructorMarker.classSymbol()
+    override val defaultConstructorMarker: IrClassSymbol = ClassIds.DefaultConstructorMarker.classSymbol()
 
     internal val subStringFunction: IrSimpleFunctionSymbol by CallableIds.subString.functionSymbol {
         it.hasShape(
@@ -97,134 +97,134 @@ class BackendJsSymbols(
 
     // --- JS symbols ---
     // Modes
-    val jsIsEs6 by CallableIds.jsIsEs6.functionSymbol()
+    val jsIsEs6: IrSimpleFunctionSymbol by CallableIds.jsIsEs6.functionSymbol()
 
     // Global variables
-    val void by CallableIds.VOID.propertySymbol()
-    val globalThis by CallableIds.globalThis.propertySymbol()
+    val void: IrPropertySymbol by CallableIds.VOID.propertySymbol()
+    val globalThis: IrPropertySymbol by CallableIds.globalThis.propertySymbol()
 
     // Equality operations:
 
-    val jsEqeq by CallableIds.jsEqeq.functionSymbol()
-    val jsNotEq by CallableIds.jsNotEq.functionSymbol()
-    val jsEqeqeq by CallableIds.jsEqeqeq.functionSymbol()
-    val jsNotEqeq by CallableIds.jsNotEqeq.functionSymbol()
+    val jsEqeq: IrSimpleFunctionSymbol by CallableIds.jsEqeq.functionSymbol()
+    val jsNotEq: IrSimpleFunctionSymbol by CallableIds.jsNotEq.functionSymbol()
+    val jsEqeqeq: IrSimpleFunctionSymbol by CallableIds.jsEqeqeq.functionSymbol()
+    val jsNotEqeq: IrSimpleFunctionSymbol by CallableIds.jsNotEqeq.functionSymbol()
 
-    val jsGt by CallableIds.jsGt.functionSymbol()
-    val jsGtEq by CallableIds.jsGtEq.functionSymbol()
-    val jsLt by CallableIds.jsLt.functionSymbol()
-    val jsLtEq by CallableIds.jsLtEq.functionSymbol()
+    val jsGt: IrSimpleFunctionSymbol by CallableIds.jsGt.functionSymbol()
+    val jsGtEq: IrSimpleFunctionSymbol by CallableIds.jsGtEq.functionSymbol()
+    val jsLt: IrSimpleFunctionSymbol by CallableIds.jsLt.functionSymbol()
+    val jsLtEq: IrSimpleFunctionSymbol by CallableIds.jsLtEq.functionSymbol()
 
 
     // Unary operations:
 
-    val jsNot by CallableIds.jsNot.functionSymbol()
+    val jsNot: IrSimpleFunctionSymbol by CallableIds.jsNot.functionSymbol()
 
-    val jsUnaryPlus by CallableIds.jsUnaryPlus.functionSymbol()
-    val jsUnaryMinus by CallableIds.jsUnaryMinus.functionSymbol()
+    val jsUnaryPlus: IrSimpleFunctionSymbol by CallableIds.jsUnaryPlus.functionSymbol()
+    val jsUnaryMinus: IrSimpleFunctionSymbol by CallableIds.jsUnaryMinus.functionSymbol()
 
-    val jsPrefixInc by CallableIds.jsPrefixInc.functionSymbol()
-    val jsPostfixInc by CallableIds.jsPostfixInc.functionSymbol()
-    val jsPrefixDec by CallableIds.jsPrefixDec.functionSymbol()
-    val jsPostfixDec by CallableIds.jsPostfixDec.functionSymbol()
+    val jsPrefixInc: IrSimpleFunctionSymbol by CallableIds.jsPrefixInc.functionSymbol()
+    val jsPostfixInc: IrSimpleFunctionSymbol by CallableIds.jsPostfixInc.functionSymbol()
+    val jsPrefixDec: IrSimpleFunctionSymbol by CallableIds.jsPrefixDec.functionSymbol()
+    val jsPostfixDec: IrSimpleFunctionSymbol by CallableIds.jsPostfixDec.functionSymbol()
 
-    val jsDelete by CallableIds.jsDelete.functionSymbol()
+    val jsDelete: IrSimpleFunctionSymbol by CallableIds.jsDelete.functionSymbol()
 
-    val longUnaryMinus by CallableIds.negate(compileLongAsBigint).functionSymbol()
+    val longUnaryMinus: IrSimpleFunctionSymbol by CallableIds.negate(compileLongAsBigint).functionSymbol()
 
     // Binary operations:
 
-    val jsPlus by CallableIds.jsPlus.functionSymbol()
-    val jsMinus by CallableIds.jsMinus.functionSymbol()
-    val jsMult by CallableIds.jsMult.functionSymbol()
-    val jsDiv by CallableIds.jsDiv.functionSymbol()
-    val jsMod by CallableIds.jsMod.functionSymbol()
-    val jsIdiv by CallableIds.idiv.functionSymbol()
-    val jsIrem by CallableIds.irem.functionSymbol()
+    val jsPlus: IrSimpleFunctionSymbol by CallableIds.jsPlus.functionSymbol()
+    val jsMinus: IrSimpleFunctionSymbol by CallableIds.jsMinus.functionSymbol()
+    val jsMult: IrSimpleFunctionSymbol by CallableIds.jsMult.functionSymbol()
+    val jsDiv: IrSimpleFunctionSymbol by CallableIds.jsDiv.functionSymbol()
+    val jsMod: IrSimpleFunctionSymbol by CallableIds.jsMod.functionSymbol()
+    val jsIdiv: IrSimpleFunctionSymbol by CallableIds.idiv.functionSymbol()
+    val jsIrem: IrSimpleFunctionSymbol by CallableIds.irem.functionSymbol()
 
-    val jsPlusAssign by CallableIds.jsPlusAssign.functionSymbol()
-    val jsMinusAssign by CallableIds.jsMinusAssign.functionSymbol()
-    val jsMultAssign by CallableIds.jsMultAssign.functionSymbol()
-    val jsDivAssign by CallableIds.jsDivAssign.functionSymbol()
-    val jsModAssign by CallableIds.jsModAssign.functionSymbol()
+    val jsPlusAssign: IrSimpleFunctionSymbol by CallableIds.jsPlusAssign.functionSymbol()
+    val jsMinusAssign: IrSimpleFunctionSymbol by CallableIds.jsMinusAssign.functionSymbol()
+    val jsMultAssign: IrSimpleFunctionSymbol by CallableIds.jsMultAssign.functionSymbol()
+    val jsDivAssign: IrSimpleFunctionSymbol by CallableIds.jsDivAssign.functionSymbol()
+    val jsModAssign: IrSimpleFunctionSymbol by CallableIds.jsModAssign.functionSymbol()
 
-    val jsAnd by CallableIds.jsAnd.functionSymbol()
-    val jsOr by CallableIds.jsOr.functionSymbol()
+    val jsAnd: IrSimpleFunctionSymbol by CallableIds.jsAnd.functionSymbol()
+    val jsOr: IrSimpleFunctionSymbol by CallableIds.jsOr.functionSymbol()
 
-    val jsIn by CallableIds.jsIn.functionSymbol()
+    val jsIn: IrSimpleFunctionSymbol by CallableIds.jsIn.functionSymbol()
 
-    val longAdd by CallableIds.add(compileLongAsBigint).functionSymbol()
-    val longSubtract by CallableIds.subtract(compileLongAsBigint).functionSymbol()
-    val longMultiply by CallableIds.multiply(compileLongAsBigint).functionSymbol()
-    val longDivide by CallableIds.divide(compileLongAsBigint).functionSymbol()
-    val longModulo by CallableIds.modulo(compileLongAsBigint).functionSymbol()
+    val longAdd: IrSimpleFunctionSymbol by CallableIds.add(compileLongAsBigint).functionSymbol()
+    val longSubtract: IrSimpleFunctionSymbol by CallableIds.subtract(compileLongAsBigint).functionSymbol()
+    val longMultiply: IrSimpleFunctionSymbol by CallableIds.multiply(compileLongAsBigint).functionSymbol()
+    val longDivide: IrSimpleFunctionSymbol by CallableIds.divide(compileLongAsBigint).functionSymbol()
+    val longModulo: IrSimpleFunctionSymbol by CallableIds.modulo(compileLongAsBigint).functionSymbol()
 
     // Bit operations:
 
-    val jsBitAnd by CallableIds.jsBitAnd.functionSymbol()
-    val jsBitOr by CallableIds.jsBitOr.functionSymbol()
-    val jsBitXor by CallableIds.jsBitXor.functionSymbol()
-    val jsBitNot by CallableIds.jsBitNot.functionSymbol()
+    val jsBitAnd: IrSimpleFunctionSymbol by CallableIds.jsBitAnd.functionSymbol()
+    val jsBitOr: IrSimpleFunctionSymbol by CallableIds.jsBitOr.functionSymbol()
+    val jsBitXor: IrSimpleFunctionSymbol by CallableIds.jsBitXor.functionSymbol()
+    val jsBitNot: IrSimpleFunctionSymbol by CallableIds.jsBitNot.functionSymbol()
 
-    val jsBitShiftR by CallableIds.jsBitShiftR.functionSymbol()
-    val jsBitShiftRU by CallableIds.jsBitShiftRU.functionSymbol()
-    val jsBitShiftL by CallableIds.jsBitShiftL.functionSymbol()
+    val jsBitShiftR: IrSimpleFunctionSymbol by CallableIds.jsBitShiftR.functionSymbol()
+    val jsBitShiftRU: IrSimpleFunctionSymbol by CallableIds.jsBitShiftRU.functionSymbol()
+    val jsBitShiftL: IrSimpleFunctionSymbol by CallableIds.jsBitShiftL.functionSymbol()
 
-    val longAnd by CallableIds.bitwiseAnd(compileLongAsBigint).functionSymbolOrNull()
-    val longOr by CallableIds.bitwiseOr(compileLongAsBigint).functionSymbolOrNull()
-    val longXor by CallableIds.bitwiseXor(compileLongAsBigint).functionSymbolOrNull()
-    val longInv by CallableIds.invert(compileLongAsBigint).functionSymbolOrNull()
-    val longShiftLeft by CallableIds.shiftLeft(compileLongAsBigint).functionSymbol()
-    val longShiftRight by CallableIds.shiftRight(compileLongAsBigint).functionSymbol()
-    val longShiftRightUnsigned by CallableIds.shiftRightUnsigned(compileLongAsBigint).functionSymbol()
+    val longAnd: IrSimpleFunctionSymbol? by CallableIds.bitwiseAnd(compileLongAsBigint).functionSymbolOrNull()
+    val longOr: IrSimpleFunctionSymbol? by CallableIds.bitwiseOr(compileLongAsBigint).functionSymbolOrNull()
+    val longXor: IrSimpleFunctionSymbol? by CallableIds.bitwiseXor(compileLongAsBigint).functionSymbolOrNull()
+    val longInv: IrSimpleFunctionSymbol? by CallableIds.invert(compileLongAsBigint).functionSymbolOrNull()
+    val longShiftLeft: IrSimpleFunctionSymbol by CallableIds.shiftLeft(compileLongAsBigint).functionSymbol()
+    val longShiftRight: IrSimpleFunctionSymbol by CallableIds.shiftRight(compileLongAsBigint).functionSymbol()
+    val longShiftRightUnsigned: IrSimpleFunctionSymbol by CallableIds.shiftRightUnsigned(compileLongAsBigint).functionSymbol()
 
     // Type checks:
 
-    val jsInstanceOf by CallableIds.jsInstanceOfIntrinsic.functionSymbol()
-    val jsTypeOf by CallableIds.jsTypeOf.functionSymbol()
-    val isExternalObject by CallableIds.isExternalObject.functionSymbol()
+    val jsInstanceOf: IrSimpleFunctionSymbol by CallableIds.jsInstanceOfIntrinsic.functionSymbol()
+    val jsTypeOf: IrSimpleFunctionSymbol by CallableIds.jsTypeOf.functionSymbol()
+    val isExternalObject: IrSimpleFunctionSymbol by CallableIds.isExternalObject.functionSymbol()
 
-    val jsIsFunction by CallableIds.jsIsFunction.functionSymbol()
-    val jsMethodReference by CallableIds.jsMethodReference.functionSymbol()
+    val jsIsFunction: IrSimpleFunctionSymbol by CallableIds.jsIsFunction.functionSymbol()
+    val jsMethodReference: IrSimpleFunctionSymbol by CallableIds.jsMethodReference.functionSymbol()
 
     // Number conversions:
 
-    val jsNumberToByte by CallableIds.numberToByte.functionSymbol()
-    val jsNumberToDouble by CallableIds.numberToDouble.functionSymbol()
-    val jsNumberToInt by CallableIds.numberToInt.functionSymbol()
-    val jsNumberToShort by CallableIds.numberToShort.functionSymbol()
-    val jsNumberToLong by CallableIds.numberToLong(compileLongAsBigint).functionSymbol()
-    val jsNumberToChar by CallableIds.numberToChar.functionSymbol()
-    val jsToByte by CallableIds.toByte.functionSymbol()
-    val jsToShort by CallableIds.toShort.functionSymbol()
+    val jsNumberToByte: IrSimpleFunctionSymbol by CallableIds.numberToByte.functionSymbol()
+    val jsNumberToDouble: IrSimpleFunctionSymbol by CallableIds.numberToDouble.functionSymbol()
+    val jsNumberToInt: IrSimpleFunctionSymbol by CallableIds.numberToInt.functionSymbol()
+    val jsNumberToShort: IrSimpleFunctionSymbol by CallableIds.numberToShort.functionSymbol()
+    val jsNumberToLong: IrSimpleFunctionSymbol by CallableIds.numberToLong(compileLongAsBigint).functionSymbol()
+    val jsNumberToChar: IrSimpleFunctionSymbol by CallableIds.numberToChar.functionSymbol()
+    val jsToByte: IrSimpleFunctionSymbol by CallableIds.toByte.functionSymbol()
+    val jsToShort: IrSimpleFunctionSymbol by CallableIds.toShort.functionSymbol()
 
-    val longFromInt by CallableIds.fromInt(compileLongAsBigint).functionSymbol()
+    val longFromInt: IrSimpleFunctionSymbol by CallableIds.fromInt(compileLongAsBigint).functionSymbol()
 
-    val longToByte by CallableIds.convertToByte(compileLongAsBigint).functionSymbol()
-    val longToNumber by CallableIds.toNumber(compileLongAsBigint).functionSymbol()
-    val longToShort by CallableIds.convertToShort(compileLongAsBigint).functionSymbol()
-    val longToInt by CallableIds.convertToInt(compileLongAsBigint).functionSymbol()
-    val longToChar by CallableIds.convertToChar(compileLongAsBigint).functionSymbol()
+    val longToByte: IrSimpleFunctionSymbol by CallableIds.convertToByte(compileLongAsBigint).functionSymbol()
+    val longToNumber: IrSimpleFunctionSymbol by CallableIds.toNumber(compileLongAsBigint).functionSymbol()
+    val longToShort: IrSimpleFunctionSymbol by CallableIds.convertToShort(compileLongAsBigint).functionSymbol()
+    val longToInt: IrSimpleFunctionSymbol by CallableIds.convertToInt(compileLongAsBigint).functionSymbol()
+    val longToChar: IrSimpleFunctionSymbol by CallableIds.convertToChar(compileLongAsBigint).functionSymbol()
 
-    val longFromTwoInts by CallableIds.longFromTwoInts(compileLongAsBigint).functionSymbolOrNull()
-    val longLowBits by CallableIds.lowBits(compileLongAsBigint).functionSymbolOrNull()
-    val longHighBits by CallableIds.highBits(compileLongAsBigint).functionSymbolOrNull()
+    val longFromTwoInts: IrSimpleFunctionSymbol? by CallableIds.longFromTwoInts(compileLongAsBigint).functionSymbolOrNull()
+    val longLowBits: IrSimpleFunctionSymbol? by CallableIds.lowBits(compileLongAsBigint).functionSymbolOrNull()
+    val longHighBits: IrSimpleFunctionSymbol? by CallableIds.highBits(compileLongAsBigint).functionSymbolOrNull()
 
-    val ulongDivideImpl by CallableIds.ulongDivide(compileLongAsBigint).functionSymbol()
-    val ulongRemainderImpl by CallableIds.ulongRemainder(compileLongAsBigint).functionSymbol()
-    val ulongToDoubleImpl by CallableIds.ulongToDouble(compileLongAsBigint).functionSymbol()
-    val ulongFromUnsignedSafeDoubleImpl by CallableIds.ulongFromUnsignedSafeDouble(compileLongAsBigint).functionSymbol()
-    val ulongToStringWithBaseImpl by run {
+    val ulongDivideImpl: IrSimpleFunctionSymbol by CallableIds.ulongDivide(compileLongAsBigint).functionSymbol()
+    val ulongRemainderImpl: IrSimpleFunctionSymbol by CallableIds.ulongRemainder(compileLongAsBigint).functionSymbol()
+    val ulongToDoubleImpl: IrSimpleFunctionSymbol by CallableIds.ulongToDouble(compileLongAsBigint).functionSymbol()
+    val ulongFromUnsignedSafeDoubleImpl: IrSimpleFunctionSymbol by CallableIds.ulongFromUnsignedSafeDouble(compileLongAsBigint).functionSymbol()
+    val ulongToStringWithBaseImpl: IrSimpleFunctionSymbol by run {
         val functions by CallableIds.ulongToStringWithBase(compileLongAsBigint).functionSymbols()
         lazy { functions.single { it.owner.parameters.size == 2 } }
     }
 
-    val ulongDivide by CallableIds.ulongDivide.functionSymbol()
-    val ulongRemainder by CallableIds.ulongRemainder.functionSymbol()
-    val ulongToDouble by CallableIds.ulongToDouble.functionSymbol()
-    val ulongFromUnsignedSafeDouble by CallableIds.ulongFromUnsignedSafeDouble.functionSymbol()
+    val ulongDivide: IrSimpleFunctionSymbol by CallableIds.ulongDivide.functionSymbol()
+    val ulongRemainder: IrSimpleFunctionSymbol by CallableIds.ulongRemainder.functionSymbol()
+    val ulongToDouble: IrSimpleFunctionSymbol by CallableIds.ulongToDouble.functionSymbol()
+    val ulongFromUnsignedSafeDouble: IrSimpleFunctionSymbol by CallableIds.ulongFromUnsignedSafeDouble.functionSymbol()
 
-    val ulongToStringWithBase by run {
+    val ulongToStringWithBase: IrSimpleFunctionSymbol by run {
         val functions by CallableIds.ulongToString.functionSymbols()
         lazy { functions.single { it.owner.parameters.size == 2 } }
     }
@@ -249,24 +249,24 @@ class BackendJsSymbols(
     fun getInitMetadataSymbol(kind: RuntimeMetadataKind): IrSimpleFunctionSymbol? =
         initMetadataSymbols[kind]?.value
 
-    val makeAssociatedObjectMapES5 by CallableIds.makeAssociatedObjectMapES5.functionSymbol()
-    val getAssociatedObjectId by CallableIds.getAssociatedObjectId.functionSymbol()
-    val nextAssociatedObjectId by CallableIds.nextAssociatedObjectId.functionSymbol()
+    val makeAssociatedObjectMapES5: IrSimpleFunctionSymbol by CallableIds.makeAssociatedObjectMapES5.functionSymbol()
+    val getAssociatedObjectId: IrSimpleFunctionSymbol by CallableIds.getAssociatedObjectId.functionSymbol()
+    val nextAssociatedObjectId: IrSimpleFunctionSymbol by CallableIds.nextAssociatedObjectId.functionSymbol()
 
-    val isInterfaceSymbol by CallableIds.isInterface.functionSymbol()
-    val isArraySymbol by CallableIds.isArray.functionSymbol()
+    val isInterfaceSymbol: IrSimpleFunctionSymbol by CallableIds.isInterface.functionSymbol()
+    val isArraySymbol: IrSimpleFunctionSymbol by CallableIds.isArray.functionSymbol()
     //    val isCharSymbol = CallableIds.isChar.functionSymbol()
-    val isSuspendFunctionSymbol by CallableIds.isSuspendFunction.functionSymbol()
+    val isSuspendFunctionSymbol: IrSimpleFunctionSymbol by CallableIds.isSuspendFunction.functionSymbol()
 
-    val isNumberSymbol by CallableIds.isNumber.functionSymbol()
-    val isComparableSymbol by CallableIds.isComparable.functionSymbol()
-    val isCharSequenceSymbol by CallableIds.isCharSequence.functionSymbol()
+    val isNumberSymbol: IrSimpleFunctionSymbol by CallableIds.isNumber.functionSymbol()
+    val isComparableSymbol: IrSimpleFunctionSymbol by CallableIds.isComparable.functionSymbol()
+    val isCharSequenceSymbol: IrSimpleFunctionSymbol by CallableIds.isCharSequence.functionSymbol()
 
-    val longCopyOfRange by CallableIds.longCopyOfRange.functionSymbol()
+    val longCopyOfRange: IrSimpleFunctionSymbol by CallableIds.longCopyOfRange.functionSymbol()
 
-    val longCopyOfRangeForBoxedLong by CallableIds.longCopyOfRange(compileLongAsBigint).functionSymbolOrNull()
+    val longCopyOfRangeForBoxedLong: IrSimpleFunctionSymbol? by CallableIds.longCopyOfRange(compileLongAsBigint).functionSymbolOrNull()
 
-    val isPrimitiveArray by run {
+    val isPrimitiveArray: Map<PrimitiveType, IrSimpleFunctionSymbol?> by run {
         val isBooleanArray by CallableIds.isBooleanArray.functionSymbol()
         val isByteArray by CallableIds.isByteArray.functionSymbol()
         val isShortArray by CallableIds.isShortArray.functionSymbol()
@@ -291,49 +291,49 @@ class BackendJsSymbols(
 
     // Enum
 
-    val enumValueOfIntrinsic by CallableIds.enumValueOfIntrinsic.functionSymbol()
-    val enumValuesIntrinsic by CallableIds.enumValuesIntrinsic.functionSymbol()
-    val enumEntriesIntrinsic by CallableIds.enumEntriesIntrinsic.functionSymbol()
+    val enumValueOfIntrinsic: IrSimpleFunctionSymbol by CallableIds.enumValueOfIntrinsic.functionSymbol()
+    val enumValuesIntrinsic: IrSimpleFunctionSymbol by CallableIds.enumValuesIntrinsic.functionSymbol()
+    val enumEntriesIntrinsic: IrSimpleFunctionSymbol by CallableIds.enumEntriesIntrinsic.functionSymbol()
 
     // Other:
 
-    override val jsCode by CallableIds.js.functionSymbol()
-    val jsHashCode by CallableIds.hashCode.functionSymbol()
-    val jsGetBooleanHashCode by CallableIds.getBooleanHashCode.functionSymbol()
-    val jsGetNumberHashCode by CallableIds.getNumberHashCode.functionSymbol()
-    val jsGetObjectHashCode by CallableIds.getObjectHashCode.functionSymbol()
-    val jsGetStringHashCode by CallableIds.getStringHashCode.functionSymbol()
-    val jsBigIntHashCode by CallableIds.bigIntHashCode.functionSymbol()
-    val jsToString by CallableIds.toString.functionSymbol()
-    val jsAnyToString by CallableIds.anyToString.functionSymbol()
-    val jsCompareTo by CallableIds.compareTo.functionSymbol()
-    val jsEquals by CallableIds.equals.functionSymbol()
-    val jsNewTarget by CallableIds.jsNewTarget.functionSymbol()
-    val jsEmptyObject by CallableIds.emptyObject.functionSymbol()
-    val jsOpenInitializerBox by CallableIds.openInitializerBox.functionSymbol()
+    override val jsCode: IrSimpleFunctionSymbol by CallableIds.js.functionSymbol()
+    val jsHashCode: IrSimpleFunctionSymbol by CallableIds.hashCode.functionSymbol()
+    val jsGetBooleanHashCode: IrSimpleFunctionSymbol by CallableIds.getBooleanHashCode.functionSymbol()
+    val jsGetNumberHashCode: IrSimpleFunctionSymbol by CallableIds.getNumberHashCode.functionSymbol()
+    val jsGetObjectHashCode: IrSimpleFunctionSymbol by CallableIds.getObjectHashCode.functionSymbol()
+    val jsGetStringHashCode: IrSimpleFunctionSymbol by CallableIds.getStringHashCode.functionSymbol()
+    val jsBigIntHashCode: IrSimpleFunctionSymbol by CallableIds.bigIntHashCode.functionSymbol()
+    val jsToString: IrSimpleFunctionSymbol by CallableIds.toString.functionSymbol()
+    val jsAnyToString: IrSimpleFunctionSymbol by CallableIds.anyToString.functionSymbol()
+    val jsCompareTo: IrSimpleFunctionSymbol by CallableIds.compareTo.functionSymbol()
+    val jsEquals: IrSimpleFunctionSymbol by CallableIds.equals.functionSymbol()
+    val jsNewTarget: IrSimpleFunctionSymbol by CallableIds.jsNewTarget.functionSymbol()
+    val jsEmptyObject: IrSimpleFunctionSymbol by CallableIds.emptyObject.functionSymbol()
+    val jsOpenInitializerBox: IrSimpleFunctionSymbol by CallableIds.openInitializerBox.functionSymbol()
 
-    val longEquals by CallableIds.equalsLong(compileLongAsBigint).functionSymbolOrNull()
+    val longEquals: IrSimpleFunctionSymbol? by CallableIds.equalsLong(compileLongAsBigint).functionSymbolOrNull()
 
-    val jsImul by CallableIds.imul.functionSymbol()
+    val jsImul: IrSimpleFunctionSymbol by CallableIds.imul.functionSymbol()
 
-    val jsUnreachableDeclarationLog by CallableIds.unreachableDeclarationLog.functionSymbol()
-    val jsUnreachableDeclarationException by CallableIds.unreachableDeclarationException.functionSymbol()
+    val jsUnreachableDeclarationLog: IrSimpleFunctionSymbol by CallableIds.unreachableDeclarationLog.functionSymbol()
+    val jsUnreachableDeclarationException: IrSimpleFunctionSymbol by CallableIds.unreachableDeclarationException.functionSymbol()
 
-    val jsNativeBoolean by CallableIds.nativeBoolean.functionSymbol()
-    val jsBooleanInExternalLog by CallableIds.booleanInExternalLog.functionSymbol()
-    val jsBooleanInExternalException by CallableIds.booleanInExternalException.functionSymbol()
+    val jsNativeBoolean: IrSimpleFunctionSymbol by CallableIds.nativeBoolean.functionSymbol()
+    val jsBooleanInExternalLog: IrSimpleFunctionSymbol by CallableIds.booleanInExternalLog.functionSymbol()
+    val jsBooleanInExternalException: IrSimpleFunctionSymbol by CallableIds.booleanInExternalException.functionSymbol()
 
-    val jsNewAnonymousClass by CallableIds.jsNewAnonymousClass.functionSymbol()
+    val jsNewAnonymousClass: IrSimpleFunctionSymbol by CallableIds.jsNewAnonymousClass.functionSymbol()
 
-    val longBoxedOne by CallableIds.longBoxedOne.propertySymbol()
+    val longBoxedOne: IrPropertySymbol by CallableIds.longBoxedOne.propertySymbol()
 
-    val jsGenerateInterfaceSymbol by CallableIds.jsGenerateInterfaceSymbol.functionSymbol()
-    val generateInterfaceSymbolById by CallableIds.generateInterfaceSymbolById.functionSymbol()
+    val jsGenerateInterfaceSymbol: IrSimpleFunctionSymbol by CallableIds.jsGenerateInterfaceSymbol.functionSymbol()
+    val generateInterfaceSymbolById: IrSimpleFunctionSymbol by CallableIds.generateInterfaceSymbolById.functionSymbol()
 
     // Coroutines
 
-    val jsYieldFunctionSymbol by CallableIds.jsYield.functionSymbol()
-    val jsYieldStarFunctionSymbol by CallableIds.jsYieldStar.functionSymbol()
+    val jsYieldFunctionSymbol: IrSimpleFunctionSymbol by CallableIds.jsYield.functionSymbol()
+    val jsYieldStarFunctionSymbol: IrSimpleFunctionSymbol by CallableIds.jsYieldStar.functionSymbol()
 
     val jsInvokeSuspendSuperType: IrSimpleFunctionSymbol by CallableIds.invokeSuspendSuperType.functionSymbol()
     val jsInvokeSuspendSuperTypeWithReceiver: IrSimpleFunctionSymbol by CallableIds.invokeSuspendSuperTypeWithReceiver.functionSymbol()
@@ -364,16 +364,16 @@ class BackendJsSymbols(
         startCoroutineUninterceptedOrReturnGeneratorVersion.single { it.owner.hasShape(extensionReceiver = true, regularParameters = 2) }
     }
 
-    val awaitFunctionSymbol by CallableIds.await.functionSymbol()
-    val promisifyFunctionSymbol by CallableIds.promisify.functionSymbol()
+    val awaitFunctionSymbol: IrSimpleFunctionSymbol by CallableIds.await.functionSymbol()
+    val promisifyFunctionSymbol: IrSimpleFunctionSymbol by CallableIds.promisify.functionSymbol()
     val suspendOrReturnFunctionSymbol: IrSimpleFunctionSymbol by CallableIds.suspendOrReturn.functionSymbol()
-    val orPromiseFunctionSymbol by CallableIds.orPromise.functionSymbol()
-    val suspendLambdaRunFunctionSymbol by CallableIds.suspendLambdaRun.functionSymbol()
+    val orPromiseFunctionSymbol: IrSimpleFunctionSymbol by CallableIds.orPromise.functionSymbol()
+    val suspendLambdaRunFunctionSymbol: IrSimpleFunctionSymbol by CallableIds.suspendLambdaRun.functionSymbol()
 
-    val jsNumberRangeToNumber by CallableIds.numberRangeToNumber.functionSymbol()
-    val jsNumberRangeToLong by CallableIds.numberRangeToLong.functionSymbol()
-    val jsLongRangeToNumber by CallableIds.longRangeToNumber.functionSymbol()
-    val jsLongRangeToLong by CallableIds.longRangeToLong.functionSymbol()
+    val jsNumberRangeToNumber: IrSimpleFunctionSymbol by CallableIds.numberRangeToNumber.functionSymbol()
+    val jsNumberRangeToLong: IrSimpleFunctionSymbol by CallableIds.numberRangeToLong.functionSymbol()
+    val jsLongRangeToNumber: IrSimpleFunctionSymbol by CallableIds.longRangeToNumber.functionSymbol()
+    val jsLongRangeToLong: IrSimpleFunctionSymbol by CallableIds.longRangeToLong.functionSymbol()
 
     val rangeUntilFunctions: Map<Pair<IrType, IrType>, IrSimpleFunctionSymbol> by CallableIds.until.functionSymbolAssociatedBy(
         condition = { it.hasShape(extensionReceiver = true, regularParameters = 1) },
@@ -389,41 +389,41 @@ class BackendJsSymbols(
 
     val isLongCompiledToBigInt: IrSimpleFunctionSymbol by CallableIds.isLongCompiledToBigInt.functionSymbol()
 
-    val stringConstructorSymbol by StandardClassIds.String.primaryConstructorSymbol()
+    val stringConstructorSymbol: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by StandardClassIds.String.primaryConstructorSymbol()
 
-    val anyConstructorSymbol by StandardClassIds.Any.primaryConstructorSymbol()
+    val anyConstructorSymbol: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by StandardClassIds.Any.primaryConstructorSymbol()
 
-    val kFunctionImplConstructorSymbol by ClassIds.KFunctionImpl.primaryConstructorSymbol()
+    val kFunctionImplConstructorSymbol: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by ClassIds.KFunctionImpl.primaryConstructorSymbol()
 
-    val jsObjectConstructorSymbol by JsStandardClassIds.JsObject.primaryConstructorSymbol()
+    val jsObjectConstructorSymbol: org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol by JsStandardClassIds.JsObject.primaryConstructorSymbol()
 
-    val unreachable by CallableIds.unreachable.functionSymbol()
+    val unreachable: IrSimpleFunctionSymbol by CallableIds.unreachable.functionSymbol()
 
-    val jsArguments by CallableIds.jsArguments.functionSymbol()
+    val jsArguments: IrSimpleFunctionSymbol by CallableIds.jsArguments.functionSymbol()
 
-    val jsEnsureNonNull by CallableIds.ensureNotNull.functionSymbol()
+    val jsEnsureNonNull: IrSimpleFunctionSymbol by CallableIds.ensureNotNull.functionSymbol()
 
     // Arrays:
-    val jsArrayLength by CallableIds.jsArrayLength.functionSymbol()
-    val jsArrayGet by CallableIds.jsArrayGet.functionSymbol()
-    val jsArraySet by CallableIds.jsArraySet.functionSymbol()
+    val jsArrayLength: IrSimpleFunctionSymbol by CallableIds.jsArrayLength.functionSymbol()
+    val jsArrayGet: IrSimpleFunctionSymbol by CallableIds.jsArrayGet.functionSymbol()
+    val jsArraySet: IrSimpleFunctionSymbol by CallableIds.jsArraySet.functionSymbol()
 
-    val jsArrayIteratorFunction by CallableIds.arrayIterator.functionSymbol()
+    val jsArrayIteratorFunction: IrSimpleFunctionSymbol by CallableIds.arrayIterator.functionSymbol()
 
     val jsPrimitiveArrayIteratorFunctions: Map<PrimitiveType, IrSimpleFunctionSymbol> by run {
         val lazyValues = PrimitiveType.entries.map { "${it.typeName.asString().toLowerCaseAsciiOnly()}ArrayIterator".jsCallableId.functionSymbol() }
         lazy { PrimitiveType.entries.zip(lazyValues) { type, lazy -> type to lazy.value }.toMap() }
     }
 
-    val jsClass by CallableIds.jsClassIntrinsic.functionSymbol()
+    val jsClass: IrSimpleFunctionSymbol by CallableIds.jsClassIntrinsic.functionSymbol()
     val arrayLiteral: IrSimpleFunctionSymbol by CallableIds.arrayLiteral.functionSymbol()
 
     // The following 3 functions are all lowered into [].slice.call(...), they only differ
     // in the number of arguments.
     // See https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice
-    val jsArrayLike2Array by CallableIds.jsArrayLike2Array.functionSymbol()
-    val jsSliceArrayLikeFromIndex by CallableIds.jsSliceArrayLikeFromIndex.functionSymbol()
-    val jsSliceArrayLikeFromIndexToIndex by CallableIds.jsSliceArrayLikeFromIndexToIndex.functionSymbol()
+    val jsArrayLike2Array: IrSimpleFunctionSymbol by CallableIds.jsArrayLike2Array.functionSymbol()
+    val jsSliceArrayLikeFromIndex: IrSimpleFunctionSymbol by CallableIds.jsSliceArrayLikeFromIndex.functionSymbol()
+    val jsSliceArrayLikeFromIndexToIndex: IrSimpleFunctionSymbol by CallableIds.jsSliceArrayLikeFromIndexToIndex.functionSymbol()
 
     internal inner class JsReflectionSymbols : ReflectionSymbols {
         override val createKType: IrSimpleFunctionSymbol by CallableIds.createKType.functionSymbol()
@@ -477,45 +477,45 @@ class BackendJsSymbols(
     val primitiveArrayConcat: IrSimpleFunctionSymbol by CallableIds.primitiveArrayConcat.functionSymbol()
     val taggedArrayCopy: IrSimpleFunctionSymbol by CallableIds.taggedArrayCopy.functionSymbol()
 
-    val jsArraySlice by CallableIds.slice.functionSymbol()
+    val jsArraySlice: IrSimpleFunctionSymbol by CallableIds.slice.functionSymbol()
 
-    val jsCall by CallableIds.jsCall.functionSymbol()
-    val jsBind by CallableIds.jsBind.functionSymbol()
+    val jsCall: IrSimpleFunctionSymbol by CallableIds.jsCall.functionSymbol()
+    val jsBind: IrSimpleFunctionSymbol by CallableIds.jsBind.functionSymbol()
 
     val jsNameAnnotationSymbol: IrClassSymbol = JsStandardClassIds.Annotations.JsName.classSymbol()
     val jsStaticAnnotationSymbol: IrClassSymbol = JsStandardClassIds.Annotations.JsStatic.classSymbol()
     val jsExportAnnotationSymbol: IrClassSymbol = JsStandardClassIds.Annotations.JsExport.classSymbol()
 
-    val jsExportIgnoreAnnotationSymbol = JsStandardClassIds.Annotations.JsExportIgnore.classSymbol()
+    val jsExportIgnoreAnnotationSymbol: IrClassSymbol = JsStandardClassIds.Annotations.JsExportIgnore.classSymbol()
 
     val jsImplicitExportAnnotationSymbol: IrClassSymbol = JsStandardClassIds.Annotations.JsImplicitExport.classSymbol()
 
-    val charSequenceLengthPropertyGetterSymbol by CallableIds.charSequenceClassLength.getterSymbol()
-    val charSequenceGetFunctionSymbol by CallableIds.charSequenceClassGet.functionSymbol()
-    val charSequenceSubSequenceFunctionSymbol by CallableIds.charSequenceClassSubSequence.functionSymbol()
+    val charSequenceLengthPropertyGetterSymbol: IrSimpleFunctionSymbol by CallableIds.charSequenceClassLength.getterSymbol()
+    val charSequenceGetFunctionSymbol: IrSimpleFunctionSymbol by CallableIds.charSequenceClassGet.functionSymbol()
+    val charSequenceSubSequenceFunctionSymbol: IrSimpleFunctionSymbol by CallableIds.charSequenceClassSubSequence.functionSymbol()
 
-    val jsCharSequenceGet by CallableIds.charSequenceGet.functionSymbol()
-    val jsCharCodeAt by CallableIds.charCodeAt.functionSymbol()
-    val jsCharSequenceLength by CallableIds.charSequenceLength.functionSymbol()
-    val jsCharSequenceSubSequence by CallableIds.charSequenceSubSequence.functionSymbol()
+    val jsCharSequenceGet: IrSimpleFunctionSymbol by CallableIds.charSequenceGet.functionSymbol()
+    val jsCharCodeAt: IrSimpleFunctionSymbol by CallableIds.charCodeAt.functionSymbol()
+    val jsCharSequenceLength: IrSimpleFunctionSymbol by CallableIds.charSequenceLength.functionSymbol()
+    val jsCharSequenceSubSequence: IrSimpleFunctionSymbol by CallableIds.charSequenceSubSequence.functionSymbol()
 
-    val jsContexfulRef by CallableIds.jsContextfulRef.functionSymbol()
-    val jsBoxIntrinsic by CallableIds.boxIntrinsic.functionSymbol()
-    val jsUnboxIntrinsic by CallableIds.unboxIntrinsic.functionSymbol()
+    val jsContexfulRef: IrSimpleFunctionSymbol by CallableIds.jsContextfulRef.functionSymbol()
+    val jsBoxIntrinsic: IrSimpleFunctionSymbol by CallableIds.boxIntrinsic.functionSymbol()
+    val jsUnboxIntrinsic: IrSimpleFunctionSymbol by CallableIds.unboxIntrinsic.functionSymbol()
 
-    val captureStack by CallableIds.captureStack.functionSymbol()
+    val captureStack: IrSimpleFunctionSymbol by CallableIds.captureStack.functionSymbol()
 
-    val linkageErrorSymbol by CallableIds.throwIrLinkageError.functionSymbol()
+    val linkageErrorSymbol: IrSimpleFunctionSymbol by CallableIds.throwIrLinkageError.functionSymbol()
 
-    val jsPrototypeOfSymbol by CallableIds.protoOf.functionSymbol()
-    val jsDefinePropertySymbol by CallableIds.defineProp.functionSymbol()
-    val jsObjectCreateSymbol by CallableIds.objectCreate.functionSymbol()
-    val jsCreateThisSymbol by CallableIds.createThis.functionSymbol()
-    val jsBoxApplySymbol by CallableIds.boxApply.functionSymbol()
-    val jsCreateExternalThisSymbol by CallableIds.createExternalThis.functionSymbol()
+    val jsPrototypeOfSymbol: IrSimpleFunctionSymbol by CallableIds.protoOf.functionSymbol()
+    val jsDefinePropertySymbol: IrSimpleFunctionSymbol by CallableIds.defineProp.functionSymbol()
+    val jsObjectCreateSymbol: IrSimpleFunctionSymbol by CallableIds.objectCreate.functionSymbol()
+    val jsCreateThisSymbol: IrSimpleFunctionSymbol by CallableIds.createThis.functionSymbol()
+    val jsBoxApplySymbol: IrSimpleFunctionSymbol by CallableIds.boxApply.functionSymbol()
+    val jsCreateExternalThisSymbol: IrSimpleFunctionSymbol by CallableIds.createExternalThis.functionSymbol()
 
-    val throwableClass = StandardClassIds.Throwable.classSymbol()
-    val primitiveCompanionObjects = primitivesWithImplicitCompanionObject().associateWith {
+    val throwableClass: IrClassSymbol = StandardClassIds.Throwable.classSymbol()
+    val primitiveCompanionObjects: Map<org.jetbrains.kotlin.name.Name, IrClassSymbol> = primitivesWithImplicitCompanionObject().associateWith {
         ClassId(JsStandardClassIds.BASE_JS_INTERNAL_PACKAGE, Name.identifier("${it.identifier}CompanionObject")).classSymbol()
     }
 
@@ -527,21 +527,21 @@ class BackendJsSymbols(
         return numbers + listOf(Name.identifier("String"), Name.identifier("Boolean"))
     }
 
-    val newThrowableSymbol by CallableIds.newThrowable.functionSymbol()
-    val extendThrowableSymbol by CallableIds.extendThrowable.functionSymbol()
-    val setupCauseParameterSymbol by CallableIds.setupCauseParameter.functionSymbol()
-    val setPropertiesToThrowableInstanceSymbol by CallableIds.setPropertiesToThrowableInstance.functionSymbol()
+    val newThrowableSymbol: IrSimpleFunctionSymbol by CallableIds.newThrowable.functionSymbol()
+    val extendThrowableSymbol: IrSimpleFunctionSymbol by CallableIds.extendThrowable.functionSymbol()
+    val setupCauseParameterSymbol: IrSimpleFunctionSymbol by CallableIds.setupCauseParameter.functionSymbol()
+    val setPropertiesToThrowableInstanceSymbol: IrSimpleFunctionSymbol by CallableIds.setPropertiesToThrowableInstance.functionSymbol()
 
-    val kpropertyBuilder by CallableIds.getPropertyCallableRef.functionSymbol()
-    val klocalDelegateBuilder by CallableIds.getLocalDelegateReference.functionSymbol()
+    val kpropertyBuilder: IrSimpleFunctionSymbol by CallableIds.getPropertyCallableRef.functionSymbol()
+    val klocalDelegateBuilder: IrSimpleFunctionSymbol by CallableIds.getLocalDelegateReference.functionSymbol()
 
     val eagerInitialization: IrClassSymbol = ClassIds.EagerInitialization.classSymbol()
 
-    val signatureIdSymbol by CallableIds.signatureIdIntrinsic.functionSymbol()
+    val signatureIdSymbol: IrSimpleFunctionSymbol by CallableIds.signatureIdIntrinsic.functionSymbol()
 
-    val constructCallableReferenceSymbol by CallableIds.constructCallableReference.functionSymbol()
+    val constructCallableReferenceSymbol: IrSimpleFunctionSymbol by CallableIds.constructCallableReference.functionSymbol()
 
-    val staticInitializationFailureWithClassName by CallableIds.staticInitializationFailureWithClassName.functionSymbol()
+    val staticInitializationFailureWithClassName: IrSimpleFunctionSymbol by CallableIds.staticInitializationFailureWithClassName.functionSymbol()
 }
 
 private object ClassIds {

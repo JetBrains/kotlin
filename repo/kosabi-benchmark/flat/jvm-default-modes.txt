@@ -1,0 +1,5 @@
+# -jvm-default mode of the stand-in sources, by path prefix in the generated build (Kosabi
+# standInJvmDefaultPaths). core:descriptors compiles with -jvm-default=disable; everything else uses the
+# default, no-compatibility.
+disable kosabi-headers/core/descriptors/
+disable modules/core/descriptors/

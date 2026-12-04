@@ -1,0 +1,19 @@
+// Writes "<project>\t<comma-separated project dependencies of its compileClasspath, transitive>" for
+// every Kotlin JVM project to the file named by -Pkosabi.depsFile.
+if (gradle.parent != null) return
+def out = new File(gradle.startParameter.projectProperties["kosabi.depsFile"])
+gradle.projectsEvaluated { g ->
+  out.text = ""
+  g.rootProject.allprojects { p ->
+    def cfg = p.configurations.findByName("compileClasspath")
+    if (cfg == null || !p.plugins.hasPlugin("org.jetbrains.kotlin.jvm")) return
+    try {
+      def deps = cfg.incoming.resolutionResult.allComponents.collect { it.id }
+        .findAll { it instanceof org.gradle.api.artifacts.component.ProjectComponentIdentifier }
+        .collect { it.projectPath }.findAll { it != p.path }.sort()
+      out << "${p.path}\t${deps.join(',')}\n"
+    } catch (Exception e) {
+      out << "${p.path}\tERROR ${e.message?.take(80)}\n"
+    }
+  }
+}

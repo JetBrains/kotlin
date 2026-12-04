@@ -37,12 +37,12 @@ import org.jetbrains.kotlin.utils.memoryOptimizedFilterNot
 import org.jetbrains.kotlin.utils.memoryOptimizedMap
 import org.jetbrains.kotlin.utils.newHashMapWithExpectedSize
 
-val ES6_CONSTRUCTOR_REPLACEMENT by IrDeclarationOriginImpl.Regular
-val ES6_SYNTHETIC_INTEROP_CONSTRUCTOR by IrDeclarationOriginImpl.Regular
-val ES6_PRIMARY_CONSTRUCTOR_REPLACEMENT by IrDeclarationOriginImpl.Regular
-val ES6_INIT_FUNCTION by IrDeclarationOriginImpl.Regular
-val ES6_DELEGATING_CONSTRUCTOR_REPLACEMENT by IrStatementOriginImpl
-val ES6_DELEGATING_CONSTRUCTOR_CALL_REPLACEMENT by IrDeclarationOriginImpl.Regular
+val ES6_CONSTRUCTOR_REPLACEMENT: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+val ES6_SYNTHETIC_INTEROP_CONSTRUCTOR: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+val ES6_PRIMARY_CONSTRUCTOR_REPLACEMENT: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+val ES6_INIT_FUNCTION: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+val ES6_DELEGATING_CONSTRUCTOR_REPLACEMENT: org.jetbrains.kotlin.ir.expressions.IrStatementOriginImpl by IrStatementOriginImpl
+val ES6_DELEGATING_CONSTRUCTOR_CALL_REPLACEMENT: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
 
 val IrDeclaration.isEs6ConstructorReplacement: Boolean
     get() = origin == ES6_CONSTRUCTOR_REPLACEMENT || origin == ES6_PRIMARY_CONSTRUCTOR_REPLACEMENT

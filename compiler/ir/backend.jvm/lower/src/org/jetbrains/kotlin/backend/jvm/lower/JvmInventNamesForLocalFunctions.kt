@@ -21,5 +21,5 @@ internal class JvmInventNamesForLocalFunctions(
     override val suggestUniqueNames get() = true
     override val compatibilityModeForInlinedLocalDelegatedPropertyAccessors get() = true
 
-    override fun sanitizeNameIfNeeded(name: String) = sanitizeAsJavaIdentifier(name)
+    override fun sanitizeNameIfNeeded(name: String): String = sanitizeAsJavaIdentifier(name)
 }

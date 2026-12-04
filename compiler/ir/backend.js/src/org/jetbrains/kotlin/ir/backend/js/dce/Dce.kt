@@ -147,7 +147,7 @@ internal fun buildRoots(
     addAll(context.additionalExportedDeclarations)
 }
 
-internal fun RuntimeDiagnostic.unreachableDeclarationMethod(context: JsIrBackendContext) =
+internal fun RuntimeDiagnostic.unreachableDeclarationMethod(context: JsIrBackendContext): org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol =
     when (this) {
         RuntimeDiagnostic.LOG -> context.symbols.jsUnreachableDeclarationLog
         RuntimeDiagnostic.EXCEPTION -> context.symbols.jsUnreachableDeclarationException

@@ -93,7 +93,7 @@ abstract class AbstractValueUsageLowering(
         )
 
     companion object {
-        fun IrExpression.getActualType(context: JsCommonBackendContext) = when (this) {
+        fun IrExpression.getActualType(context: JsCommonBackendContext): org.jetbrains.kotlin.ir.types.IrType = when (this) {
             is IrConstructorCall -> symbol.owner.returnType
             is IrCall -> symbol.owner.realOverrideTarget.returnType
             is IrGetField -> this.symbol.owner.type

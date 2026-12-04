@@ -31,7 +31,7 @@ internal class BasicClassInfo(
     val isPrivate = flagEnabled(accessFlags, Opcodes.ACC_PRIVATE)
 
     @OptIn(ClassIdBasedLocality::class)
-    val isLocal = classId.isLocal
+    val isLocal: Boolean = classId.isLocal
 
     val isPackageInfo = classId.relativeClassName.asString() == "package-info"
 

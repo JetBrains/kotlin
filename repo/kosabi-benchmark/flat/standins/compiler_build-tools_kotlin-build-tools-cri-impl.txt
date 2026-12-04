@@ -1,0 +1,12 @@
+kosabi-headers/build-common/src/main/kotlin/org/jetbrains/kotlin/incremental/CompilationTransaction.kt
+kosabi-headers/build-common/src/main/kotlin/org/jetbrains/kotlin/incremental/LookupStorage.kt
+kosabi-headers/build-common/src/main/kotlin/org/jetbrains/kotlin/incremental/storage/BasicMapsOwner.kt
+kosabi-headers/build-common/src/main/kotlin/org/jetbrains/kotlin/incremental/storage/FileToPathConverter.kt
+kosabi-headers/build-common/src/main/kotlin/org/jetbrains/kotlin/incremental/storage/externalizers.kt
+kosabi-headers/compiler/build-tools/kotlin-build-tools-api/src/main/kotlin/main/kotlin/org/jetbrains/kotlin/buildtools/api/cri/FileIdToPathEntry.kt
+kosabi-headers/compiler/build-tools/kotlin-build-tools-api/src/main/kotlin/main/kotlin/org/jetbrains/kotlin/buildtools/api/cri/LookupEntry.kt
+kosabi-headers/compiler/build-tools/kotlin-build-tools-api/src/main/kotlin/main/kotlin/org/jetbrains/kotlin/buildtools/api/cri/SubtypeEntry.kt
+kosabi-headers/compiler/resolution/src/main/kotlin/org/jetbrains/kotlin/resolve/calls/util/isFromStdlibJre7Or8.kt
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/konan/file/File.kt
+kosabi-headers/core/compiler.common/src/main/kotlin/org/jetbrains/kotlin/incremental/components/LookupTracker.kt
+kosabi-headers/core/names/src/main/kotlin/org/jetbrains/kotlin/name/FqName.kt

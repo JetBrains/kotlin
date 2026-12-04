@@ -38,7 +38,7 @@ internal class JvmDefaultArgumentStubGenerator(context: JvmBackendContext) : Def
         return super.transformFlat(declaration)
     }
 
-    override fun defaultArgumentStubVisibility(function: IrFunction) = function.getJvmVisibilityOfDefaultArgumentStub()
+    override fun defaultArgumentStubVisibility(function: IrFunction): org.jetbrains.kotlin.descriptors.DescriptorVisibility = function.getJvmVisibilityOfDefaultArgumentStub()
 
     override fun useConstructorMarker(function: IrFunction): Boolean =
         function is IrConstructor ||
@@ -68,5 +68,5 @@ internal class JvmDefaultArgumentStubGenerator(context: JvmBackendContext) : Def
     }
 
     // Since the call to the underlying implementation in a default stub has different inlining behavior we need to mark it.
-    override fun getOriginForCallToImplementation() = JvmLoweredStatementOrigin.DEFAULT_STUB_CALL_TO_IMPLEMENTATION
+    override fun getOriginForCallToImplementation(): org.jetbrains.kotlin.ir.expressions.IrStatementOriginImpl = JvmLoweredStatementOrigin.DEFAULT_STUB_CALL_TO_IMPLEMENTATION
 }

@@ -27,7 +27,7 @@ class KonanPartialModuleDeserializer(
     strategyResolver = { filePath -> if (cacheDeserializationStrategy.contains(filePath)) strategyResolver(filePath) else DeserializationStrategy.ON_DEMAND },
     libraryAbiVersion = klib.versions.abiVersion ?: KotlinAbiVersion.CURRENT,
 ) {
-    val files by lazy { fileDeserializationStates.map { it.file } }
+    val files: List<IrFile> by lazy { fileDeserializationStates.map { it.file } }
 
     fun getDeserializationStates(): List<FileDeserializationState> =
         fileDeserializationStates.toList()
@@ -48,5 +48,5 @@ class KonanPartialModuleDeserializer(
         else -> null
     }
 
-    fun getKlibFileIndexOf(irFile: IrFile) = fileDeserializationStates.first { it.file == irFile }.fileIndex
+    fun getKlibFileIndexOf(irFile: IrFile): Int = fileDeserializationStates.first { it.file == irFile }.fileIndex
 }

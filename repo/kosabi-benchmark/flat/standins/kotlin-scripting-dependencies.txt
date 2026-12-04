@@ -1,0 +1,5 @@
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/api/errorHandling.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/api/scriptCompilation.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/api/scriptData.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/util/linkedSnippet.kt
+kosabi-headers/libraries/scripting/common/src/main/kotlin/kotlin/script/experimental/util/propertiesCollection.kt
