@@ -474,15 +474,8 @@ class ConeOverloadConflictResolver(
 
         private val ClassId.isUnsigned: Boolean get() = this in StandardClassIds.unsignedTypes
 
-        private val useCorrectSignedCheck: Boolean =
-            inferenceComponents.session.languageVersionSettings.supportsFeature(LanguageFeature.CorrectSpecificityCheckForSignedAndUnsigned)
-
         private val ClassId.isSignedIntegerType: Boolean
-            get() = if (useCorrectSignedCheck) {
-                this in StandardClassIds.signedIntegerTypes
-            } else {
-                !isUnsigned
-            }
+            get() = this in StandardClassIds.signedIntegerTypes
 
         private val discriminateSuspend: Boolean =
             inferenceComponents.session.languageVersionSettings.supportsFeature(LanguageFeature.DiscriminateSuspendInOverloadResolution)
