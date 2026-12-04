@@ -18,10 +18,10 @@ class MentionedTypesTaskListener(
     private val cache: JavaClassCache,
     private val elementUtils: Elements,
     private val trees: Trees
-) : TaskListener {
+) : TaskListener, SourcesStructureAnalysis {
 
-    var time = 0L
-    var failureReason: String? = null
+    override var time = 0L
+    override var failureReason: String? = null
 
     override fun started(e: TaskEvent) {
         // do nothing, we just process on finish

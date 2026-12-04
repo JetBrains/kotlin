@@ -12,7 +12,7 @@ import java.io.*
 class JavaClassCacheManager(val file: File, val logger: KaptLogger?) : Closeable {
 
     private val javaCacheFile = file.resolve("java-cache.bin")
-    internal val javaCache = maybeGetJavaCacheFromFile()
+    val javaCache = maybeGetJavaCacheFromFile()
 
     private val aptCacheFile = file.resolve("apt-cache.bin")
     private val aptCache = maybeGetAptCacheFromFile()
@@ -195,6 +195,12 @@ class JavaClassCacheManager(val file: File, val logger: KaptLogger?) : Closeable
 
         closed = true
     }
+}
+
+/** The analysis that records the structure of the processed sources in [JavaClassCache]: its time, and why it failed, if it did. */
+interface SourcesStructureAnalysis {
+    val time: Long
+    val failureReason: String?
 }
 
 sealed class SourcesToReprocess {
