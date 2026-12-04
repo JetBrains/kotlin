@@ -388,10 +388,7 @@ class ConstraintInjector(
                     forkPointsData!!.addIfNotNull(
                         constraintSets
                     )
-                    return if (languageVersionSettings.supportsFeature(LanguageFeature.ForkIsNotSuccessfulWhenNoBranchIsSuccessful))
-                        isThereSuccessfulFork
-                    else
-                        true
+                    return isThereSuccessfulFork
                 }
                 else -> {
                     // The emptiness case has been already handled above
