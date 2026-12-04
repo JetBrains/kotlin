@@ -76,7 +76,7 @@ open class FirKaptAnalysisHandlerExtension(
         }
 
         // With the switch on, processing runs over classfiles unless a processor needs javac: then this is KAPT3. The stubs mode
-        // decides; the apt mode reads the decision from the stubs directory.
+        // decides; the apt mode reads the decision from the stubs directory. The caller passes the switch only without Java sources.
         val overClassfiles = options[KaptFlag.CLASSFILE_APT] && when {
             !options.mode.generateStubs -> !ClsJavacCheck.hasJavaStubs(options.stubsOutputDir)
             else -> !(ClsJavacCheck.needsJavacInStubTask(options, logger) ?: return false)
