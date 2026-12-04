@@ -59,8 +59,6 @@ internal class IrTreeSymbolsVisitorPrinter(
         if (element == IrTree.annotation) { // TODO KT-55928 Drop this hack when `symbol` is removed from IrAnnotation
             print("if (expression.symbol.isBound)")
             printBlock { println("visitReferencedClass(expression, expression.classSymbol)") }
-            print("else")
-            printBlock { println("visitReferencedConstructor(expression, expression.symbol)") }
             return
         }
 

@@ -199,9 +199,6 @@ abstract class IrTreeSymbolsVisitor : IrTypeVisitorVoid(), SymbolVisitor {
         if (expression.symbol.isBound) {
             visitReferencedClass(expression, expression.classSymbol)
         }
-        else {
-            visitReferencedConstructor(expression, expression.symbol)
-        }
         visitConstructorCall(expression)
     }
 
