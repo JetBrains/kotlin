@@ -31,9 +31,7 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                       <plugin>all-open</plugin>
-                    </compilerPlugins>
+                    <allOpen/>
                 </configuration>
 
                 <!-- Give this module a different Maven plugin classpath. This is not necessary, but it should lead to the creation of another classloader -->

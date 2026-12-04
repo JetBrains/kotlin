@@ -41,6 +41,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.jetbrains.kotlin.maven.Util.joinArrays;
 
@@ -77,6 +78,69 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
      */
     @Parameter
     private List<String> pluginOptions;
+
+    /**
+     * Settings of the all-open compiler plugin; the presence of the <allOpen> tag enables the plugin.
+     */
+    @Parameter
+    @Nullable
+    CompilerPluginSettings.AllOpenSettings allOpen;
+
+    /**
+     * Settings of the all-open Spring preset; the presence of the <spring> tag enables the plugin.
+     */
+    @Parameter
+    @Nullable
+    CompilerPluginSettings.SpringSettings spring;
+
+    /**
+     * Settings of the no-arg compiler plugin; the presence of the <noArg> tag enables the plugin.
+     */
+    @Parameter
+    @Nullable
+    CompilerPluginSettings.NoArgSettings noArg;
+
+    /**
+     * Settings of the no-arg and all-open JPA presets; the presence of the <jpa> tag enables the plugins.
+     */
+    @Parameter
+    @Nullable
+    CompilerPluginSettings.JpaSettings jpa;
+
+    /**
+     * Settings of the sam-with-receiver compiler plugin; the presence of the <samWithReceiver> tag enables the plugin.
+     */
+    @Parameter
+    @Nullable
+    CompilerPluginSettings.SamWithReceiverSettings samWithReceiver;
+
+    /**
+     * Settings of the Lombok compiler plugin; the presence of the <lombok> tag enables the plugin.
+     */
+    @Parameter
+    @Nullable
+    CompilerPluginSettings.LombokSettings lombok;
+
+    /**
+     * Settings of the power-assert compiler plugin; the presence of the <powerAssert> tag enables the plugin.
+     */
+    @Parameter
+    @Nullable
+    CompilerPluginSettings.PowerAssertSettings powerAssert;
+
+    /**
+     * Settings of the kotlinx.serialization compiler plugin; the presence of the <serialization> tag enables the plugin.
+     */
+    @Parameter
+    @Nullable
+    CompilerPluginSettings.SerializationSettings serialization;
+
+    /**
+     * Settings of the Kotlin DataFrame compiler plugin; the presence of the <dataframe> tag enables the plugin.
+     */
+    @Parameter
+    @Nullable
+    CompilerPluginSettings.DataFrameSettings dataframe;
 
     protected List<String> getSourceFilePaths() {
         List<String> sourceFilePaths = new ArrayList<>();
@@ -263,7 +327,12 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
     @NotNull
     private List<String> getCompilerPluginClassPaths() throws MojoExecutionException {
         List<Dependency> dependencies = new ArrayList<>(mojoExecution.getPlugin().getDependencies());
-        KotlinCompilerPlugin.injectBuiltinCompilerPluginDependencies(project, dependencies, orEmpty(compilerPlugins).stream(), mojoExecution.getVersion());
+        KotlinCompilerPlugin.injectBuiltinCompilerPluginDependencies(
+                project,
+                dependencies,
+                Stream.concat(orEmpty(compilerPlugins).stream(), getDslConfiguredPluginNames().stream()),
+                mojoExecution.getVersion()
+        );
         if (dependencies.isEmpty()) return Collections.emptyList();
 
         RepositorySystemSession repositorySession = session.getRepositorySession();
@@ -299,7 +368,7 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
     }
 
     @NotNull
-    private List<String> renderCompilerPluginOptions(@NotNull List<PluginOption> options) {
+    private List<String> renderCompilerPluginOptions(@NotNull Collection<PluginOption> options) {
         List<String> renderedOptions = new ArrayList<>(options.size());
         for (PluginOption option : options) {
             renderedOptions.add(option.toString());
@@ -308,15 +377,16 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
     }
 
     @NotNull
-    private List<PluginOption> getCompilerPluginOptions() throws PluginNotFoundException, PluginOptionIllegalFormatException {
+    private Set<PluginOption> getCompilerPluginOptions() throws PluginNotFoundException, PluginOptionIllegalFormatException {
         if (mojoExecution == null) {
             throw new IllegalStateException("No mojoExecution injected");
         }
 
-        List<PluginOption> pluginOptions = new ArrayList<>();
+        Set<PluginOption> pluginOptions = new LinkedHashSet<>();
 
         Map<String, String> compilerPluginIdByPluginName = new HashMap<>();
         Set<String> pluginNames = new LinkedHashSet<>(orEmpty(compilerPlugins));
+        pluginNames.addAll(getDslConfiguredPluginNames());
         if (pluginNames.contains(KotlinCompilerPlugin.JPA.pluginName)) {
             pluginNames.add(KotlinCompilerPlugin.ALL_OPEN.pluginName);
         }
@@ -350,6 +420,10 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
             compilerPluginIdByPluginName.put(pluginName, extension.getCompilerPluginId());
         }
 
+        for (CompilerPluginSettings settings : getSettingsBeans()) {
+            pluginOptions.addAll(settings.toPluginOptions());
+        }
+
         if (this.pluginOptions != null) {
             pluginOptions.addAll(parseUserProvidedPluginOptions(this.pluginOptions, compilerPluginIdByPluginName));
         }
@@ -377,6 +451,38 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         }
 
         return pluginOptions;
+    }
+
+    /**
+     * Bundled compiler plugins the user asked for through the settings DSL: a tag present in the mojo
+     * configuration, or a populated settings bean. An empty tag (e.g. {@code <spring/>}) enables the plugin
+     * without populating any bean, hence the raw configuration scan.
+     */
+    @NotNull
+    private Set<String> getDslConfiguredPluginNames() {
+        Set<String> pluginNames = new LinkedHashSet<>();
+        KotlinCompilerPlugin.dslConfiguredPluginNames(mojoExecution == null ? null : mojoExecution.getConfiguration())
+                .forEach(pluginNames::add);
+        for (CompilerPluginSettings settings : getSettingsBeans()) {
+            pluginNames.add(settings.getPlugin().pluginName);
+        }
+        return pluginNames;
+    }
+
+    /**
+     * The settings beans populated from the plugin configuration, in the order the plugins are declared in
+     * [KotlinCompilerPlugin].
+     */
+    @NotNull
+    private List<CompilerPluginSettings> getSettingsBeans() {
+        List<CompilerPluginSettings> beans = new ArrayList<>(KotlinCompilerPlugin.values().length);
+        for (KotlinCompilerPlugin plugin : KotlinCompilerPlugin.values()) {
+            CompilerPluginSettings settings = plugin.settingsGetter.apply(this);
+            if (settings != null) {
+                beans.add(settings);
+            }
+        }
+        return beans;
     }
 
     @NotNull

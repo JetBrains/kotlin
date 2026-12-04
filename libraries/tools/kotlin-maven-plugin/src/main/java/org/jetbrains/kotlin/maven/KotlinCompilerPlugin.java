@@ -7,23 +7,26 @@ package org.jetbrains.kotlin.maven;
 
 import org.apache.maven.model.Dependency;
 import org.apache.maven.project.MavenProject;
+import org.codehaus.plexus.util.xml.Xpp3Dom;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.jetbrains.kotlin.maven.Util.getBooleanProperty;
 
 enum KotlinCompilerPlugin {
-    ALL_OPEN("all-open", "org.jetbrains.kotlin.allopen", "kotlin-allopen-compiler-plugin-embeddable"),
-    SPRING("spring", "org.jetbrains.kotlin.allopen", "kotlin-allopen-compiler-plugin-embeddable"),
-    NO_ARG("no-arg", "org.jetbrains.kotlin.noarg", "kotlin-noarg-compiler-plugin-embeddable"),
-    JPA("jpa", "org.jetbrains.kotlin.noarg", "kotlin-noarg-compiler-plugin-embeddable", "kotlin-allopen-compiler-plugin-embeddable"),
-    DATAFRAME("kotlin-dataframe", "org.jetbrains.kotlin.dataframe", "kotlin-dataframe-compiler-plugin-embeddable"),
-    LOMBOK("lombok", "org.jetbrains.kotlin.lombok", "kotlin-lombok-compiler-plugin-embeddable"),
-    POWER_ASSERT("power-assert", "org.jetbrains.kotlin.powerassert", "kotlin-power-assert-compiler-plugin-embeddable"),
-    SAM_WITH_RECEIVER("sam-with-receiver", "org.jetbrains.kotlin.samWithReceiver", "kotlin-sam-with-receiver-compiler-plugin-embeddable"),
-    SERIALIZATION("kotlinx-serialization", "org.jetbrains.kotlinx.serialization", "kotlin-serialization-compiler-plugin-embeddable");
+    ALL_OPEN("all-open", "allOpen", "org.jetbrains.kotlin.allopen", mojo -> mojo.allOpen, "kotlin-allopen-compiler-plugin-embeddable"),
+    SPRING("spring", "spring", "org.jetbrains.kotlin.allopen", mojo -> mojo.spring, "kotlin-allopen-compiler-plugin-embeddable"),
+    NO_ARG("no-arg", "noArg", "org.jetbrains.kotlin.noarg", mojo -> mojo.noArg, "kotlin-noarg-compiler-plugin-embeddable"),
+    JPA("jpa", "jpa", "org.jetbrains.kotlin.noarg", mojo -> mojo.jpa, "kotlin-noarg-compiler-plugin-embeddable", "kotlin-allopen-compiler-plugin-embeddable"),
+    DATAFRAME("kotlin-dataframe", "dataframe", "org.jetbrains.kotlin.dataframe", mojo -> mojo.dataframe, "kotlin-dataframe-compiler-plugin-embeddable"),
+    LOMBOK("lombok", "lombok", "org.jetbrains.kotlin.lombok", mojo -> mojo.lombok, "kotlin-lombok-compiler-plugin-embeddable"),
+    POWER_ASSERT("power-assert", "powerAssert", "org.jetbrains.kotlin.powerassert", mojo -> mojo.powerAssert, "kotlin-power-assert-compiler-plugin-embeddable"),
+    SAM_WITH_RECEIVER("sam-with-receiver", "samWithReceiver", "org.jetbrains.kotlin.samWithReceiver", mojo -> mojo.samWithReceiver, "kotlin-sam-with-receiver-compiler-plugin-embeddable"),
+    SERIALIZATION("kotlinx-serialization", "serialization", "org.jetbrains.kotlinx.serialization", mojo -> mojo.serialization, "kotlin-serialization-compiler-plugin-embeddable");
 
     private static final String KOTLIN_GROUP_ID = "org.jetbrains.kotlin";
 
@@ -55,14 +58,48 @@ enum KotlinCompilerPlugin {
     private final Set<String> artifactIds;
     final String compilerPluginId;
 
-    KotlinCompilerPlugin(String pluginName, String compilerPluginId, String... artifactIds) {
+    /**
+     * The name of the plugin configuration tag that enables this plugin and configures it through a settings
+     * bean, e.g. {@code <allOpen>}.
+     */
+    final String dslTagName;
+
+    final Function<KotlinCompileMojoBase, CompilerPluginSettings> settingsGetter;
+
+    KotlinCompilerPlugin(
+            String pluginName,
+            String dslTagName,
+            String compilerPluginId,
+            Function<KotlinCompileMojoBase, CompilerPluginSettings> settingsGetter,
+            String... artifactIds
+    ) {
         this.pluginName = pluginName;
+        this.dslTagName = dslTagName;
         this.compilerPluginId = compilerPluginId;
+        this.settingsGetter = settingsGetter;
         this.artifactIds = new LinkedHashSet<>(Arrays.asList(artifactIds));
     }
 
     static final Map<String, KotlinCompilerPlugin>
             kotlinCompilerPluginByName = Arrays.stream(values()).collect(Collectors.toMap((plugin) -> plugin.pluginName, (plugin) -> plugin));
+
+    private static final Map<String, KotlinCompilerPlugin>
+            kotlinCompilerPluginByDslTagName = Arrays.stream(values()).collect(Collectors.toMap((plugin) -> plugin.dslTagName, (plugin) -> plugin));
+
+    /**
+     * Names of the compiler plugins enabled through the settings DSL: a tag named after the plugin
+     * (e.g. {@code <allOpen/>}) present in the given plugin or mojo configuration enables the plugin, and the
+     * tag's children populate its settings bean. An empty tag enables the plugin with its default options.
+     */
+    static Stream<String> dslConfiguredPluginNames(@Nullable Object configuration) {
+        if (!(configuration instanceof Xpp3Dom)) return Stream.empty();
+
+        return Arrays.stream(((Xpp3Dom) configuration).getChildren())
+                .map(Xpp3Dom::getName)
+                .map(kotlinCompilerPluginByDslTagName::get)
+                .filter(Objects::nonNull)
+                .map(plugin -> plugin.pluginName);
+    }
 
     static boolean isLegacyExtensionWithUnalignedVersion(String className) {
         return LEGACY_EXTENSIONS.contains(className);

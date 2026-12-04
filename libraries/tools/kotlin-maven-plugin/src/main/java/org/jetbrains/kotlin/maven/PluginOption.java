@@ -16,6 +16,8 @@
 
 package org.jetbrains.kotlin.maven;
 
+import java.util.Objects;
+
 public class PluginOption {
     /** The plugin name in Maven, e.g. "all-open" */
     public final String pluginName;
@@ -31,6 +33,18 @@ public class PluginOption {
         this.pluginId = pluginId;
         this.key = key;
         this.value = value;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        PluginOption that = (PluginOption) o;
+        return Objects.equals(toString(), that.toString());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(toString());
     }
 
     @Override

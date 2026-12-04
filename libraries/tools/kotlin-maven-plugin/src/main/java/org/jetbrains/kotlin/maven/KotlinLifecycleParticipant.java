@@ -62,7 +62,11 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
      * Makes globally (in plugin-level <configuration>) configured compiler plugins visible to dependency:go-offline and dependency:resolve-plugins.
      */
     private static void declareBuiltinCompilerPluginDependencies(MavenProject project, Plugin kotlinMavenPlugin) {
-        Stream<String> compilerPlugins = compilerPluginNames(kotlinMavenPlugin.getConfiguration());
+        Object configuration = kotlinMavenPlugin.getConfiguration();
+        Stream<String> compilerPlugins = Stream.concat(
+                compilerPluginNames(configuration),
+                KotlinCompilerPlugin.dslConfiguredPluginNames(configuration)
+        );
         KotlinCompilerPlugin.injectBuiltinCompilerPluginDependencies(project, kotlinMavenPlugin.getDependencies(), compilerPlugins, kotlinMavenPlugin.getVersion());
     }
 
