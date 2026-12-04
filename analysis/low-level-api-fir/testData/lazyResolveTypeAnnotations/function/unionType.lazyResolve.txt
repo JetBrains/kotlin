@@ -215,8 +215,8 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(STATUS)] fun foo(): R|@R|Anno|(LAZY_EXPRESSION)  union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)| { LAZY_BLOCK }
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [PostponedSymbolsForAnnotationResolutionKey=[FirNamedFunctionSymbol /foo]] fun impl(): R|@R|Anno|(LAZY_EXPRESSION)  union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)| {
+    public final [ResolvedTo(STATUS)] fun foo(): R|@R|Anno|(LAZY_EXPRESSION)  union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)| { LAZY_BLOCK }
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [PostponedSymbolsForAnnotationResolutionKey=[FirNamedFunctionSymbol /foo]] fun impl(): R|@R|Anno|(LAZY_EXPRESSION)  union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)| {
         ^impl R|/foo|()
     }
 
@@ -239,8 +239,8 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(STATUS)] fun foo(): R|@R|Anno|(LAZY_EXPRESSION)  union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)| { LAZY_BLOCK }
-    public final [ResolvedTo(CONSTANT_EVALUATION)] [PostponedSymbolsForAnnotationResolutionKey=[FirNamedFunctionSymbol /foo]] fun impl(): R|@R|Anno|(LAZY_EXPRESSION)  union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)| {
+    public final [ResolvedTo(STATUS)] fun foo(): R|@R|Anno|(LAZY_EXPRESSION)  union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)| { LAZY_BLOCK }
+    public final [ResolvedTo(CONSTANT_EVALUATION)] [PostponedSymbolsForAnnotationResolutionKey=[FirNamedFunctionSymbol /foo]] fun impl(): R|@R|Anno|(LAZY_EXPRESSION)  union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)| {
         ^impl R|/foo|()
     }
 
@@ -263,8 +263,8 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun foo(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(primary=@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String, errors=@R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| { LAZY_BLOCK }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun impl(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(primary=@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String, errors=@R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| {
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun foo(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String | @R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| { LAZY_BLOCK }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun impl(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String | @R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| {
         ^impl R|/foo|()
     }
 
@@ -287,8 +287,8 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun foo(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(primary=@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String, errors=@R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| { LAZY_BLOCK }
-    public final [ResolvedTo(BODY_RESOLVE)] fun impl(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(primary=@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String, errors=@R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| {
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun foo(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String | @R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| { LAZY_BLOCK }
+    public final [ResolvedTo(BODY_RESOLVE)] fun impl(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String | @R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| {
         ^impl R|/foo|()
     }
 
@@ -311,9 +311,9 @@ FILE: [ResolvedTo(BODY_RESOLVE)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] fun foo(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(primary=@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String, errors=@R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun foo(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String | @R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| {
         ^foo String()
     }
-    public final [ResolvedTo(BODY_RESOLVE)] fun impl(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(primary=@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String, errors=@R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun impl(): R|@R|Anno|(position = <strcat>(String(u ), R|/prop|) [evaluated = String(u str)])  union(@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String | @R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)| {
         ^impl R|/foo|()
     }

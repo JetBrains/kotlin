@@ -22,5 +22,5 @@ FILE: typeAnnotationArgumentsWithTypeRefs.kt
         }
 
     }
-    public final typealias U = R|union(primary={@R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  TB=} @R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  kotlin/String, errors=E1)|
+    public final typealias U = R|union({@R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  TB=} @R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  kotlin/String | E1)|
     public final typealias TB = R|kotlin/String|

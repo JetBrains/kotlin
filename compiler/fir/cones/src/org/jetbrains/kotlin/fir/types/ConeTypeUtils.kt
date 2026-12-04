@@ -49,7 +49,7 @@ val ConeKotlinType.isMarkedNullable: Boolean
         is ConeTypeVariableType -> isMarkedNullable
         is ConeDefinitelyNotNullType -> false
         is ConeIntersectionType -> intersectedTypes.all { it.isMarkedNullable }
-        is ConeUnionType -> primaryType.isMarkedNullable
+        is ConeUnionType -> components.first().isMarkedNullable
         is ConeStubType -> isMarkedNullable
     }
 
@@ -77,8 +77,7 @@ fun ConeKotlinType.asTypeAliasExpansionOrNull(): ConeSimpleKotlinType? = when (t
 
 fun ConeKotlinType.forEachUnionComponentOrSelf(f: (ConeKotlinType) -> Unit) {
     if (this is ConeUnionType) {
-        f(primaryType)
-        richErrorTypes.forEach(f)
+        components.forEach(f)
     } else {
         f(this)
     }
@@ -108,10 +107,7 @@ inline fun ConeKotlinType.forEachType(
 
             is ConeDefinitelyNotNullType -> stack.add(next.original)
             is ConeIntersectionType -> stack.addAll(next.intersectedTypes)
-            is ConeUnionType -> {
-                stack.add(next.primaryType)
-                stack.addAll(next.richErrorTypes)
-            }
+            is ConeUnionType -> stack.addAll(next.components)
             is ConeClassLikeType -> next.typeArguments.forEach { if (it is ConeKotlinTypeProjection) stack.add(it.type) }
             is ConeCapturedType,
             is ConeIntegerLiteralType,
@@ -136,7 +132,7 @@ private fun ConeKotlinType.contains(predicate: (ConeKotlinType) -> Boolean, visi
         is ConeDefinitelyNotNullType -> original.contains(predicate, visited)
         is ConeIntersectionType -> intersectedTypes.any { it.contains(predicate, visited) }
         is ConeClassLikeType -> typeArguments.any { it is ConeKotlinTypeProjection && it.type.contains(predicate, visited) }
-        is ConeUnionType -> primaryType.contains(predicate, visited) || richErrorTypes.any { it.contains(predicate, visited) }
+        is ConeUnionType -> components.any { it.contains(predicate, visited) }
         is ConeCapturedType,
         is ConeIntegerLiteralType,
         is ConeTypeParameterType,
@@ -251,8 +247,4 @@ fun ConeRigidType.getConstructor(): ConeTypeConstructorMarker {
         is ConeIntegerLiteralType -> this
         is ConeUnionType -> this
     }
-}
-
-fun ConeKotlinType.primaryTypeIfUnion(): ConeKotlinType {
-    return if (this is ConeUnionType) this.primaryType else this
 }

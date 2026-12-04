@@ -95,7 +95,7 @@ FILE: [ResolvedTo(RAW_FIR)] declarations.kt
 
 TYPES:
 FILE: [ResolvedTo(IMPORTS)] usage.kt
-    public? final? [ResolvedTo(TYPES)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
 
 FILE: [ResolvedTo(IMPORTS)] declarations.kt
     public final? error [ResolvedTo(SUPER_TYPES)] class E1 : R|kotlin/RichError| {
@@ -114,7 +114,7 @@ FILE: [ResolvedTo(IMPORTS)] declarations.kt
 
 STATUS:
 FILE: [ResolvedTo(IMPORTS)] usage.kt
-    public final [ResolvedTo(STATUS)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(STATUS)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
 
 FILE: [ResolvedTo(IMPORTS)] declarations.kt
     public final? error [ResolvedTo(SUPER_TYPES)] class E1 : R|kotlin/RichError| {
@@ -133,7 +133,7 @@ FILE: [ResolvedTo(IMPORTS)] declarations.kt
 
 EXPECT_ACTUAL_MATCHING:
 FILE: [ResolvedTo(IMPORTS)] usage.kt
-    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
 
 FILE: [ResolvedTo(IMPORTS)] declarations.kt
     public final? error [ResolvedTo(SUPER_TYPES)] class E1 : R|kotlin/RichError| {
@@ -152,7 +152,7 @@ FILE: [ResolvedTo(IMPORTS)] declarations.kt
 
 CONTRACTS:
 FILE: [ResolvedTo(IMPORTS)] usage.kt
-    public final [ResolvedTo(CONTRACTS)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(CONTRACTS)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
 
 FILE: [ResolvedTo(IMPORTS)] declarations.kt
     public final? error [ResolvedTo(SUPER_TYPES)] class E1 : R|kotlin/RichError| {
@@ -171,7 +171,7 @@ FILE: [ResolvedTo(IMPORTS)] declarations.kt
 
 IMPLICIT_TYPES_BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] usage.kt
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
 
 FILE: [ResolvedTo(IMPORTS)] declarations.kt
     public final? error [ResolvedTo(SUPER_TYPES)] class E1 : R|kotlin/RichError| {
@@ -190,7 +190,7 @@ FILE: [ResolvedTo(IMPORTS)] declarations.kt
 
 CONSTANT_EVALUATION:
 FILE: [ResolvedTo(IMPORTS)] usage.kt
-    public final [ResolvedTo(CONSTANT_EVALUATION)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(CONSTANT_EVALUATION)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
 
 FILE: [ResolvedTo(IMPORTS)] declarations.kt
     public final? error [ResolvedTo(SUPER_TYPES)] class E1 : R|kotlin/RichError| {
@@ -209,7 +209,7 @@ FILE: [ResolvedTo(IMPORTS)] declarations.kt
 
 ANNOTATION_ARGUMENTS:
 FILE: [ResolvedTo(IMPORTS)] usage.kt
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
 
 FILE: [ResolvedTo(IMPORTS)] declarations.kt
     public final? error [ResolvedTo(SUPER_TYPES)] class E1 : R|kotlin/RichError| {
@@ -228,7 +228,7 @@ FILE: [ResolvedTo(IMPORTS)] declarations.kt
 
 BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] usage.kt
-    public final [ResolvedTo(BODY_RESOLVE)] fun f(): R|union(errors={TA=} E1 | E2)| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun f(): R|union({TA=} E1 | E2)| {
         ^f R|/E2.E2|()
     }
 
@@ -249,6 +249,6 @@ FILE: [ResolvedTo(IMPORTS)] declarations.kt
 
 FILE RAW TO BODY:
 FILE: [ResolvedTo(BODY_RESOLVE)] usage.kt
-    public final [ResolvedTo(BODY_RESOLVE)] fun f(): R|union(errors={TA=} E1 | E2)| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun f(): R|union({TA=} E1 | E2)| {
         ^f R|/E2.E2|()
     }

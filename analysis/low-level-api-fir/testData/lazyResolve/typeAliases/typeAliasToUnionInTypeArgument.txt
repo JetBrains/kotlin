@@ -80,7 +80,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionInTypeArgument.kt
         }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias ResolveMe = R|kotlin/collections/List<union(errors={TA=} E1 | E2)>|
+    public final [ResolvedTo(SUPER_TYPES)] typealias ResolveMe = R|kotlin/collections/List<union(TA | E2)>|
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 TYPES:
@@ -97,7 +97,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionInTypeArgument.kt
         }
 
     }
-    public final [ResolvedTo(TYPES)] typealias ResolveMe = R|kotlin/collections/List<union(errors={TA=} E1 | E2)>|
+    public final [ResolvedTo(TYPES)] typealias ResolveMe = R|kotlin/collections/List<union(TA | E2)>|
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 STATUS:
@@ -114,7 +114,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionInTypeArgument.kt
         }
 
     }
-    public final [ResolvedTo(STATUS)] typealias ResolveMe = R|kotlin/collections/List<union(errors={TA=} E1 | E2)>|
+    public final [ResolvedTo(STATUS)] typealias ResolveMe = R|kotlin/collections/List<union(TA | E2)>|
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 EXPECT_ACTUAL_MATCHING:
@@ -131,7 +131,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionInTypeArgument.kt
         }
 
     }
-    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias ResolveMe = R|kotlin/collections/List<union(errors={TA=} E1 | E2)>|
+    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias ResolveMe = R|kotlin/collections/List<union(TA | E2)>|
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 CONTRACTS:
@@ -148,7 +148,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionInTypeArgument.kt
         }
 
     }
-    public final [ResolvedTo(CONTRACTS)] typealias ResolveMe = R|kotlin/collections/List<union(errors={TA=} E1 | E2)>|
+    public final [ResolvedTo(CONTRACTS)] typealias ResolveMe = R|kotlin/collections/List<union(TA | E2)>|
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 IMPLICIT_TYPES_BODY_RESOLVE:
@@ -165,7 +165,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionInTypeArgument.kt
         }
 
     }
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias ResolveMe = R|kotlin/collections/List<union(errors={TA=} E1 | E2)>|
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias ResolveMe = R|kotlin/collections/List<union(TA | E2)>|
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 CONSTANT_EVALUATION:
@@ -182,7 +182,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionInTypeArgument.kt
         }
 
     }
-    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias ResolveMe = R|kotlin/collections/List<union(errors={TA=} E1 | E2)>|
+    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias ResolveMe = R|kotlin/collections/List<union(TA | E2)>|
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 ANNOTATION_ARGUMENTS:
@@ -199,7 +199,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionInTypeArgument.kt
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias ResolveMe = R|kotlin/collections/List<union(errors={TA=} E1 | E2)>|
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias ResolveMe = R|kotlin/collections/List<union(TA | E2)>|
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 BODY_RESOLVE:
@@ -216,7 +216,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionInTypeArgument.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|kotlin/collections/List<union(errors={TA=} E1 | E2)>|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|kotlin/collections/List<union(TA | E2)>|
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 FILE RAW TO BODY:
@@ -233,5 +233,5 @@ FILE: [ResolvedTo(BODY_RESOLVE)] typeAliasToUnionInTypeArgument.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|kotlin/collections/List<union(errors={TA=} E1 | E2)>|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|kotlin/collections/List<union(TA | E2)>|
     public final [ResolvedTo(BODY_RESOLVE)] typealias TA = R|E1|

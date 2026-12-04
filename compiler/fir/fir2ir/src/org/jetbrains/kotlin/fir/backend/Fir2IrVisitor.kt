@@ -1899,13 +1899,7 @@ class Fir2IrVisitor(
         coneType: ConeUnionType,
         operation: FirOperation,
     ): IrExpression {
-        val components = if (coneType.primaryType.isNothing) {
-            coneType.richErrorTypes
-        } else {
-            [coneType.primaryType] + coneType.richErrorTypes
-        }
-
-        return components.map {
+        return coneType.components.map {
             // Delegate back to typeOperatorCallExpression to properly support NonError as union component.
             typeOperatorCallExpression(startOffset, endOffset, it, operation, IrGetValueImpl(startOffset, endOffset, variableSymbol))
         }.reduce { l, r ->

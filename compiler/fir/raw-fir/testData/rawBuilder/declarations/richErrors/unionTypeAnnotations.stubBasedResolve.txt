@@ -14,6 +14,6 @@ FILE: [ResolvedTo(BODY_RESOLVE)] unionTypeAnnotations.kt
             public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Anno] get(): R|kotlin/String|
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] fun foo([ResolvedTo(BODY_RESOLVE)] a: R|union(primary=@R|Anno|(position = String(primary) [evaluated = String(primary)])  kotlin/String, errors=Foo)|, [ResolvedTo(BODY_RESOLVE)] b: R|@R|Anno|(position = String(union) [evaluated = String(union)])  union(primary=kotlin/String, errors=Foo)|, [ResolvedTo(BODY_RESOLVE)] c: R|@R|Anno|(position = String(union) [evaluated = String(union)])  union(primary=@R|Anno|(position = String(primary) [evaluated = String(primary)])  kotlin/String, errors=@R|Anno|(position = String(error) [evaluated = String(error)])  Foo)|): R|@R|Anno|(position = String(return) [evaluated = String(return)])  union(primary=kotlin/String, errors=Foo)| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun foo([ResolvedTo(BODY_RESOLVE)] a: R|union(@R|Anno|(position = String(primary) [evaluated = String(primary)])  kotlin/String | Foo)|, [ResolvedTo(BODY_RESOLVE)] b: R|@R|Anno|(position = String(union) [evaluated = String(union)])  union(kotlin/String | Foo)|, [ResolvedTo(BODY_RESOLVE)] c: R|@R|Anno|(position = String(union) [evaluated = String(union)])  union(@R|Anno|(position = String(primary) [evaluated = String(primary)])  kotlin/String | @R|Anno|(position = String(error) [evaluated = String(error)])  Foo)|): R|@R|Anno|(position = String(return) [evaluated = String(return)])  union(kotlin/String | Foo)| {
         ^foo String()
     }

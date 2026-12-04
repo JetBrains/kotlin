@@ -194,9 +194,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(p/E | p/A)>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<union(p/E | p/A)>|[Unresolved]() RichError>
         }
 
     }
@@ -210,13 +210,13 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(errors=kotlin/String | p/E | p/F | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
+    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(p/A | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
             LAZY_super<<implicit>>
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] class Entry : R|p/I<union(primary={p/A=} ERROR CLASS: Loop in supertypes involving p/A, errors=p/UseError)>| {
+    public final? [ResolvedTo(SUPER_TYPES)] class Entry : R|p/I<union(p/A | p/UseError)>| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Entry] constructor(): R|p/Entry| {
             LAZY_super<<implicit>>
         }
@@ -239,9 +239,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(p/E | p/A)>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<union(p/E | p/A)>|[Unresolved]() RichError>
         }
 
     }
@@ -255,13 +255,13 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(errors=kotlin/String | p/E | p/F | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
+    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(p/A | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
             LAZY_super<<implicit>>
         }
 
     }
-    public final? [ResolvedTo(TYPES)] class Entry : R|p/I<union(primary={p/A=} ERROR CLASS: Loop in supertypes involving p/A, errors=p/UseError)>| {
+    public final? [ResolvedTo(TYPES)] class Entry : R|p/I<union(p/A | p/UseError)>| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Entry] constructor(): R|p/Entry| {
             LAZY_super<<implicit>>
         }
@@ -284,9 +284,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(p/E | p/A)>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<union(p/E | p/A)>|[Unresolved]() RichError>
         }
 
     }
@@ -300,13 +300,13 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(errors=kotlin/String | p/E | p/F | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
+    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(p/A | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
             LAZY_super<<implicit>>
         }
 
     }
-    public final [ResolvedTo(STATUS)] class Entry : R|p/I<union(primary={p/A=} ERROR CLASS: Loop in supertypes involving p/A, errors=p/UseError)>| {
+    public final [ResolvedTo(STATUS)] class Entry : R|p/I<union(p/A | p/UseError)>| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Entry] constructor(): R|p/Entry| {
             LAZY_super<<implicit>>
         }
@@ -329,9 +329,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(p/E | p/A)>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<union(p/E | p/A)>|[Unresolved]() RichError>
         }
 
     }
@@ -345,13 +345,13 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(errors=kotlin/String | p/E | p/F | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
+    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(p/A | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
             LAZY_super<<implicit>>
         }
 
     }
-    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] class Entry : R|p/I<union(primary={p/A=} ERROR CLASS: Loop in supertypes involving p/A, errors=p/UseError)>| {
+    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] class Entry : R|p/I<union(p/A | p/UseError)>| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Entry] constructor(): R|p/Entry| {
             LAZY_super<<implicit>>
         }
@@ -374,9 +374,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(p/E | p/A)>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<union(p/E | p/A)>|[Unresolved]() RichError>
         }
 
     }
@@ -390,13 +390,13 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(errors=kotlin/String | p/E | p/F | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
+    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(p/A | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
             LAZY_super<<implicit>>
         }
 
     }
-    public final [ResolvedTo(CONTRACTS)] class Entry : R|p/I<union(primary={p/A=} ERROR CLASS: Loop in supertypes involving p/A, errors=p/UseError)>| {
+    public final [ResolvedTo(CONTRACTS)] class Entry : R|p/I<union(p/A | p/UseError)>| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Entry] constructor(): R|p/Entry| {
             LAZY_super<<implicit>>
         }
@@ -419,9 +419,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(p/E | p/A)>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<union(p/E | p/A)>|[Unresolved]() RichError>
         }
 
     }
@@ -435,13 +435,13 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(errors=kotlin/String | p/E | p/F | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
+    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(p/A | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
             LAZY_super<<implicit>>
         }
 
     }
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] class Entry : R|p/I<union(primary={p/A=} ERROR CLASS: Loop in supertypes involving p/A, errors=p/UseError)>| {
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] class Entry : R|p/I<union(p/A | p/UseError)>| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Entry] constructor(): R|p/Entry| {
             LAZY_super<<implicit>>
         }
@@ -464,9 +464,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(p/E | p/A)>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<union(p/E | p/A)>|[Unresolved]() RichError>
         }
 
     }
@@ -480,13 +480,13 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(errors=kotlin/String | p/E | p/F | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
+    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(p/A | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
             LAZY_super<<implicit>>
         }
 
     }
-    public final [ResolvedTo(CONSTANT_EVALUATION)] class Entry : R|p/I<union(primary={p/A=} ERROR CLASS: Loop in supertypes involving p/A, errors=p/UseError)>| {
+    public final [ResolvedTo(CONSTANT_EVALUATION)] class Entry : R|p/I<union(p/A | p/UseError)>| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Entry] constructor(): R|p/Entry| {
             LAZY_super<<implicit>>
         }
@@ -509,9 +509,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(p/E | p/A)>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<union(p/E | p/A)>|[Unresolved]() RichError>
         }
 
     }
@@ -525,13 +525,13 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(errors=kotlin/String | p/E | p/F | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
+    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(p/A | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
             LAZY_super<<implicit>>
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] class Entry : R|p/I<union(primary={p/A=} ERROR CLASS: Loop in supertypes involving p/A, errors=p/UseError)>| {
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] class Entry : R|p/I<union(p/A | p/UseError)>| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Entry] constructor(): R|p/Entry| {
             LAZY_super<<implicit>>
         }
@@ -554,9 +554,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(p/E | p/A)>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<union(p/E | p/A)>|[Unresolved]() RichError>
         }
 
     }
@@ -570,13 +570,13 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(errors=kotlin/String | p/E | p/F | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
+    public final? [ResolvedTo(SUPER_TYPES)] class E : R|p/I<union(p/A | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
             LAZY_super<<implicit>>
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] class Entry : R|p/I<union(primary={p/A=} ERROR CLASS: Loop in supertypes involving p/A, errors=p/UseError)>| {
+    public final [ResolvedTo(BODY_RESOLVE)] class Entry : R|p/I<union(p/A | p/UseError)>| {
         public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Entry] constructor(): R|p/Entry| {
             super<R|kotlin/Any|>()
         }
@@ -591,13 +591,13 @@ FILE: [ResolvedTo(BODY_RESOLVE)] main.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] class E : R|p/I<union(primary=kotlin/String, errors=p/E | p/F | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
+    public final [ResolvedTo(BODY_RESOLVE)] class E : R|p/I<union(p/A | p/UseError)>|, <ERROR TYPE REF: Loop in supertypes involving p/E> {
         public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] constructor(): R|p/E| {
             super<R|kotlin/Any|>()
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] class Entry : R|p/I<union(primary=kotlin/String, errors=p/E | p/F | p/UseError)>| {
+    public final [ResolvedTo(BODY_RESOLVE)] class Entry : R|p/I<union(p/A | p/UseError)>| {
         public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Entry] constructor(): R|p/Entry| {
             super<R|kotlin/Any|>()
         }

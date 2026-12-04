@@ -1,6 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // FIR_DUMP
-// MUTE_LL_FIR: KT-91920, KT-91352 the attributes of annotation aliases depend on whether the alias is already resolved
+// IGNORE_NON_REVERSED_RESOLVE: KT-91920, KT-91352 the attributes of annotation aliases depend on whether the alias is already resolved
 error class E1
 
 typealias UV = UnsafeVariance

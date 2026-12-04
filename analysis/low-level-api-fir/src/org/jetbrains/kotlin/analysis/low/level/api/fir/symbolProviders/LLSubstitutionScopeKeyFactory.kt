@@ -156,9 +156,8 @@ class LLSubstitutionScopeKeyFactory(private val session: LLFirSession) : Substit
     private inline fun ConeKotlinType.forEachNestedType(action: (index: Int, type: ConeKotlinType) -> Unit) {
         val unionType = lowerBoundIfFlexible() as? ConeUnionType
         if (unionType != null) {
-            action(0, unionType.primaryType)
-            for ([index, errorType] in unionType.richErrorTypes.withIndex()) {
-                action(index + 1, errorType)
+            for ([index, component] in unionType.components.withIndex()) {
+                action(index, component)
             }
             return
         }

@@ -24,10 +24,10 @@ import org.jetbrains.kotlin.types.TypeApproximatorConfiguration
 import org.jetbrains.kotlin.util.PerformanceManagerImpl
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-
-class FirApproximationTest {
+class ConeTypeUnitTests {
     @Test
     @OptIn(DelicateIntersectionConstructor::class)
     fun `approximation of intersection type with upper bound`() {
@@ -47,6 +47,53 @@ class FirApproximationTest {
 
             assertTrue(approximatedType.intersectedTypes.none { it is ConeIntegerLiteralConstantType })
             assertNotNull(approximatedType.upperBoundForApproximation)
+        }
+    }
+
+    @OptIn(DelicateUnionConstructor::class)
+    @Test
+    fun nonErrorComponents() {
+        runWithSession { session ->
+            assertEquals(
+                StandardClassIds.Nothing.constructClassLikeType(),
+                ConeUnionType(
+                    [
+                        StandardClassIds.Nothing.constructClassLikeType(),
+                        StandardClassIds.RichError.constructClassLikeType()
+                    ],
+                    Empty
+                ).nonErrorComponent(session)
+            )
+            assertEquals(
+                StandardClassIds.Nothing.constructClassLikeType(isMarkedNullable = true),
+                ConeUnionType(
+                    [
+                        StandardClassIds.Nothing.constructClassLikeType(isMarkedNullable = true),
+                        StandardClassIds.RichError.constructClassLikeType()
+                    ],
+                    Empty
+                ).nonErrorComponent(session)
+            )
+            assertEquals(
+                StandardClassIds.Nothing.constructClassLikeType(),
+                ConeUnionType(
+                    [
+                        StandardClassIds.RichError.constructClassLikeType(),
+                        StandardClassIds.Nothing.constructClassLikeType(),
+                    ],
+                    Empty
+                ).nonErrorComponent(session)
+            )
+            assertEquals(
+                StandardClassIds.Nothing.constructClassLikeType(isMarkedNullable = true),
+                ConeUnionType(
+                    [
+                        StandardClassIds.RichError.constructClassLikeType(isMarkedNullable = true),
+                        StandardClassIds.Nothing.constructClassLikeType(),
+                    ],
+                    Empty
+                ).nonErrorComponent(session)
+            )
         }
     }
 

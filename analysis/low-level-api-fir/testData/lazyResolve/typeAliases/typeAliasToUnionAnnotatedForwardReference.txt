@@ -85,7 +85,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
 
     }
     public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
-    public final [ResolvedTo(SUPER_TYPES)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final [ResolvedTo(SUPER_TYPES)] typealias ResolveMe = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 TYPES:
@@ -103,7 +103,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
 
     }
     public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
-    public final [ResolvedTo(TYPES)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final [ResolvedTo(TYPES)] typealias ResolveMe = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 STATUS:
@@ -121,7 +121,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
 
     }
     public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
-    public final [ResolvedTo(STATUS)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final [ResolvedTo(STATUS)] typealias ResolveMe = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 EXPECT_ACTUAL_MATCHING:
@@ -139,7 +139,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
 
     }
     public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
-    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias ResolveMe = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 CONTRACTS:
@@ -157,7 +157,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
 
     }
     public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
-    public final [ResolvedTo(CONTRACTS)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final [ResolvedTo(CONTRACTS)] typealias ResolveMe = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 IMPLICIT_TYPES_BODY_RESOLVE:
@@ -175,7 +175,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
 
     }
     public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias ResolveMe = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 CONSTANT_EVALUATION:
@@ -193,7 +193,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
 
     }
     public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
-    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias ResolveMe = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 ANNOTATION_ARGUMENTS:
@@ -211,7 +211,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
 
     }
     public final [ResolvedTo(SUPER_TYPES)] typealias AnnAlias = R|Ann|
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias ResolveMe = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 BODY_RESOLVE:
@@ -229,7 +229,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
 
     }
     public final [ResolvedTo(SUPER_TYPES)] typealias AnnAlias = R|Ann|
-    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 FILE RAW TO BODY:
@@ -247,5 +247,5 @@ FILE: [ResolvedTo(BODY_RESOLVE)] typeAliasToUnionAnnotatedForwardReference.kt
 
     }
     public final [ResolvedTo(BODY_RESOLVE)] typealias AnnAlias = R|Ann|
-    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final [ResolvedTo(BODY_RESOLVE)] typealias TB = R|kotlin/String|

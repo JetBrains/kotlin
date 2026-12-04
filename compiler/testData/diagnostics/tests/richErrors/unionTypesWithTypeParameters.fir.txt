@@ -7,13 +7,13 @@ FILE: unionTypesWithTypeParameters.kt
     }
     public final typealias TA = R|kotlin/RichError|
     public final typealias TA2 = R|kotlin/CharSequence|
-    public final fun <T, V : R|kotlin/NonError|, E : R|kotlin/RichError|, E2 : R|{TA=} kotlin/RichError|, E3 : R|E|, E4 : R|union(primary=V, errors=Foo)|, E5 : R|union(errors=E | Foo)|, E6 : R|E5|, E7 : R|union(primary=kotlin/String, errors=E6)|, E8 : R|{TA2=} kotlin/CharSequence|> test(a: R|union(primary=T, errors=Foo)|, b: R|union(primary=V, errors=Foo)|, c: R|union(errors=E | Foo)|, d: R|union(errors=E2 | Foo)|, e: <ERROR TYPE REF: Non-error component must appear first>, f: <ERROR TYPE REF: Non-error component must appear first>, g: R|union(errors=Foo | E)|, h: R|union(errors=Foo | E2)|, i: R|union(primary=kotlin/String, errors=E3)|, j: R|union(primary=E4, errors=Foo)|, k: R|union(errors=E5 | Foo)|, l: <ERROR TYPE REF: Non-error component must appear first>): R|kotlin/Unit| {
+    public final fun <T, V : R|kotlin/NonError|, E : R|kotlin/RichError|, E2 : R|{TA=} kotlin/RichError|, E3 : R|E|, E4 : R|union(V | Foo)|, E5 : R|union(E | Foo)|, E6 : R|union(kotlin/Nothing | E5)|, E7 : R|union(kotlin/String | E6)|, E8 : R|{TA2=} kotlin/CharSequence|> test(a: R|union(T | Foo)|, b: R|union(V | Foo)|, c: R|union(E | Foo)|, d: R|union(E2 | Foo)|, e: R|union(Foo | T)|, f: R|union(Foo | V)|, g: R|union(Foo | E)|, h: R|union(Foo | E2)|, i: R|union(kotlin/String | E3)|, j: R|union(E4 | Foo)|, k: R|union(E5 | Foo)|, l: R|union(kotlin/String | E8)|): R|kotlin/Unit| {
     }
-    public final val <E : R|kotlin/RichError|> R|union(errors=E | Foo)|.prop: R|kotlin/Int|
+    public final val <E : R|kotlin/RichError|> R|union(E | Foo)|.prop: R|kotlin/Int|
         public get(): R|kotlin/Int| {
             ^ Int(1)
         }
-    public final val <T> R|union(primary=T, errors=Foo)|.prop2: R|kotlin/Int|
+    public final val <T> R|union(T | Foo)|.prop2: R|kotlin/Int|
         public get(): R|kotlin/Int| {
             ^ Int(1)
         }
@@ -22,27 +22,27 @@ FILE: unionTypesWithTypeParameters.kt
             super<R|kotlin/Any|>()
         }
 
-        public final fun test(a: R|union(primary=T, errors=Foo)|, b: R|union(primary=V, errors=Foo)|, c: R|union(errors=E | Foo)|, d: R|union(errors=E2 | Foo)|, e: <ERROR TYPE REF: Non-error component must appear first>, f: <ERROR TYPE REF: Non-error component must appear first>, g: R|union(errors=Foo | E)|, h: R|union(errors=Foo | E2)|): R|kotlin/Unit| {
+        public final fun test(a: R|union(T | Foo)|, b: R|union(V | Foo)|, c: R|union(E | Foo)|, d: R|union(E2 | Foo)|, e: R|union(Foo | T)|, f: R|union(Foo | V)|, g: R|union(Foo | E)|, h: R|union(Foo | E2)|): R|kotlin/Unit| {
         }
 
     }
-    public final fun <G : R|kotlin/CharSequence|, T : R|kotlin/collections/List<union(primary=F, errors=Foo)>|, F : R|union(primary=G, errors=Foo)|> boundsWithUnionAndDependency(): R|kotlin/Unit| {
+    public final fun <G : R|kotlin/CharSequence|, T : R|kotlin/collections/List<union(F | Foo)>|, F : R|union(G | Foo)|> boundsWithUnionAndDependency(): R|kotlin/Unit| {
     }
-    public final val <G : R|kotlin/CharSequence|, T : R|kotlin/collections/List<union(primary=F, errors=Foo)>|, F : R|union(primary=G, errors=Foo)|> R|T|.boundsWithUnionAndDependency: R|kotlin/Int|
+    public final val <G : R|kotlin/CharSequence|, T : R|kotlin/collections/List<union(F | Foo)>|, F : R|union(G | Foo)|> R|T|.boundsWithUnionAndDependency: R|kotlin/Int|
         public get(): R|kotlin/Int| {
             ^ Int(1)
         }
-    public abstract interface I<G : R|kotlin/CharSequence|, T : R|kotlin/collections/List<union(primary=F, errors=Foo)>|, F : R|union(primary=G, errors=Foo)|> : R|kotlin/Any| {
+    public abstract interface I<G : R|kotlin/CharSequence|, T : R|kotlin/collections/List<union(F | Foo)>|, F : R|union(G | Foo)|> : R|kotlin/Any| {
     }
-    public final fun <G : R|kotlin/CharSequence|, T : R|union(primary=F, errors=Foo)|, F : R|union(primary=G, errors=Foo)|> boundsWithUnionAndDependency2(): R|kotlin/Unit| {
+    public final fun <G : R|kotlin/CharSequence|, T : R|union(F | Foo)|, F : R|union(G | Foo)|> boundsWithUnionAndDependency2(): R|kotlin/Unit| {
     }
-    public final fun <G : R|kotlin/CharSequence?|, T : R|union(primary=F & Any, errors=Foo)|, F : R|union(primary=G?, errors=Foo)|> boundsWithUnionAndDependency3(): R|kotlin/Unit| {
+    public final fun <G : R|kotlin/CharSequence?|, T : R|union(F & Any | Foo)|, F : R|union(G? | Foo)|> boundsWithUnionAndDependency3(): R|kotlin/Unit| {
     }
     public final fun <T : <ERROR TYPE REF: Type parameter T has cyclic bounds>> loop1(): R|kotlin/Unit| {
     }
     public final fun <T : <ERROR TYPE REF: Type parameter T has cyclic bounds>> loop2(): R|kotlin/Unit| {
     }
-    public final fun <T : <ERROR TYPE REF: Type parameter T has cyclic bounds>, R : R|union(errors=T | kotlin/RichError)|> loop1(): R|kotlin/Unit| {
+    public final fun <T : <ERROR TYPE REF: Type parameter T has cyclic bounds>, R : R|union(T | kotlin/RichError)|> loop1(): R|kotlin/Unit| {
     }
-    public final fun <T : R|kotlin/RichError?|, R : R|T|> boundedByNullableRichError(a: R|union(primary=T, errors=Foo)|, b: <ERROR TYPE REF: Non-error component must appear first>, c: R|union(primary=R, errors=Foo)|, d: <ERROR TYPE REF: Non-error component must appear first>): R|kotlin/Unit| {
+    public final fun <T : R|kotlin/RichError?|, R : R|T|> boundedByNullableRichError(a: R|union(T | Foo)|, b: R|union(Foo | T)|, c: R|union(R | Foo)|, d: R|union(Foo | R)|): R|kotlin/Unit| {
     }

@@ -147,7 +147,7 @@ private fun ConeKotlinType.scope(
                 ?: listOf(StandardTypes.Any)
         useSiteSession.typeContext.intersectTypes(supertypes).scope(useSiteSession, scopeSession, requiredMembersPhase)
     }
-    is ConeUnionType -> primaryType.scope(useSiteSession, scopeSession, requiredMembersPhase)
+    is ConeUnionType -> nonErrorComponent(useSiteSession).scope(useSiteSession, scopeSession, requiredMembersPhase)
     else -> null
 }
 
