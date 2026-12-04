@@ -6,15 +6,14 @@
 package org.jetbrains.kotlin.fir.backend.utils
 
 import com.intellij.psi.PsiCompiledElement
-import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.KtLightSourceElement
 import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.*
-import org.jetbrains.kotlin.fir.psi
 import org.jetbrains.kotlin.fir.references.FirReference
 import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
@@ -24,6 +23,7 @@ import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
+import org.jetbrains.kotlin.java.direct.parse.JavaLightTreeStructure
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.syntax.KotlinSyntaxIdSets
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
@@ -89,16 +89,17 @@ internal inline fun <T : IrElement> KtSourceElement?.convertWithOffsets(
     val endOffset: Int
 
     if (
-        isCompiledElement((this as? KtPsiSourceElement)?.psi) ||
-        this?.kind is KtFakeSourceElementKind.DataClassGeneratedMembers ||
-        this?.kind == KtFakeSourceElementKind.ImplicitThisReceiverExpression ||
-        this?.kind == KtFakeSourceElementKind.ImplicitContextParameterArgument
+        this == null ||
+        !isKotlinSource() ||
+        kind is KtFakeSourceElementKind.DataClassGeneratedMembers ||
+        kind == KtFakeSourceElementKind.ImplicitThisReceiverExpression ||
+        kind == KtFakeSourceElementKind.ImplicitContextParameterArgument
     ) {
         startOffset = UNDEFINED_OFFSET
         endOffset = UNDEFINED_OFFSET
     } else {
-        startOffset = this?.startOffsetSkippingComments(keywordTokens) ?: UNDEFINED_OFFSET
-        endOffset = this?.endOffset ?: UNDEFINED_OFFSET
+        startOffset = startOffsetSkippingComments(keywordTokens)
+        endOffset = this.endOffset
     }
 
     return f(startOffset, endOffset)
@@ -143,27 +144,42 @@ internal inline fun <T : IrElement> FirStatement.convertWithOffsets(
 ): T {
     val startOffset: Int
     val endOffset: Int
-    if (isCompiledElement(psi) || calleeReference.source?.kind == KtFakeSourceElementKind.ImplicitContextParameterArgument) {
+    val source = source
+    if (source == null ||
+        !source.isKotlinSource() ||
+        calleeReference.source?.kind == KtFakeSourceElementKind.ImplicitContextParameterArgument
+    ) {
         startOffset = UNDEFINED_OFFSET
         endOffset = UNDEFINED_OFFSET
     } else {
         startOffset = calleeReference.source?.startOffsetSkippingComments() ?: UNDEFINED_OFFSET
-        endOffset = source?.endOffset ?: UNDEFINED_OFFSET
+        endOffset = source.endOffset
     }
     return f(startOffset, endOffset)
 }
 
-private fun isCompiledElement(element: PsiElement?): Boolean {
-    if (element == null) {
+/**
+ * Returns `false` for Java sources and for compiled (including stub-based) declarations.
+ *
+ * The syntax services (like `getStartOffsetSkippingComments`) work correctly only for Kotlin sources: they rely on Kotlin
+ * token sets (like `KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET`) and handle Kotlin-specific syntax (like `val`/`var`).
+ * So they must not be called for other sources, which get `UNDEFINED_OFFSET` instead.
+ */
+private fun KtSourceElement.isKotlinSource(): Boolean {
+    if (this is KtLightSourceElement && treeStructure is JavaLightTreeStructure) {
+        // TODO: KT-92378 Replace with an `isJava` check of the source's tree
+        //  instead of checking the parse-tree-specific `KtLightSourceElement` and `JavaLightTreeStructure`
         return false
     }
 
-    if (element is PsiCompiledElement) {
-        return true
+    val psi = (this as? KtPsiSourceElement)?.psi ?: return true
+
+    if (psi is PsiCompiledElement) {
+        return false
     }
 
-    val containingFile = element.containingFile
-    return containingFile !is KtFile || containingFile.isCompiled
+    val containingFile = psi.containingFile
+    return containingFile is KtFile && !containingFile.isCompiled
 }
 
 /**
