@@ -87,7 +87,8 @@ private static final long serialVersionUID = 0L;
     ERROR_TYPE_UNSUPPORTED_MODEL_ID(3),
     /**
      * <pre>
-     * The parameters name a unit this project does not serve, or a parameterless model got parameters, empty bytes included
+     * The parameters name a unit, scope or coverage this project does not serve, or leave the scope or coverage
+     * unspecified; or a parameterless model got parameters, empty bytes included
      * </pre>
      *
      * <code>ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS = 4;</code>
@@ -159,7 +160,8 @@ private static final long serialVersionUID = 0L;
     public static final int ERROR_TYPE_UNSUPPORTED_MODEL_ID_VALUE = 3;
     /**
      * <pre>
-     * The parameters name a unit this project does not serve, or a parameterless model got parameters, empty bytes included
+     * The parameters name a unit, scope or coverage this project does not serve, or leave the scope or coverage
+     * unspecified; or a parameterless model got parameters, empty bytes included
      * </pre>
      *
      * <code>ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS = 4;</code>
