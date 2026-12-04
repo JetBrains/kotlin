@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.analysis.jvm.checkers.expression
 
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -14,7 +13,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirQualifiedAccessE
 import org.jetbrains.kotlin.fir.analysis.diagnostics.jvm.FirJvmErrors.JAVA_CLASS_INHERITS_KT_PRIVATE_CLASS
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
-import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.java.enhancement.inheritedKtPrivateCls
 import org.jetbrains.kotlin.fir.references.toResolvedCallableSymbol
 
@@ -22,9 +20,6 @@ object FirJavaClassInheritsKtPrivateClassExpressionChecker : FirQualifiedAccessE
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirQualifiedAccessExpression) {
-        if (LanguageFeature.ProhibitJavaClassInheritingPrivateKotlinClass.isDisabled())
-            return
-
         val calleeSymbol = expression.calleeReference.toResolvedCallableSymbol() ?: return
         val inheritedKtPrivateCls = calleeSymbol.inheritedKtPrivateCls
         if (inheritedKtPrivateCls != null) {

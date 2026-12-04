@@ -3,7 +3,6 @@
 // ISSUE: KT-71480
 // ISSUE: KT-71511
 // ISSUE: KT-73387  vvvv
-// LANGUAGE: +ProhibitJavaClassInheritingPrivateKotlinClass
 
 // FILE: J1.java
 public class J1 extends Outer.Base1 { }

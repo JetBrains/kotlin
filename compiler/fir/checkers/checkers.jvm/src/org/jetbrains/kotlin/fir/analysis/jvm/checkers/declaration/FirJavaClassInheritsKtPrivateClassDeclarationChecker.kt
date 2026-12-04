@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.analysis.jvm.checkers.declaration
 
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -14,16 +13,12 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirConstructorChec
 import org.jetbrains.kotlin.fir.analysis.diagnostics.jvm.FirJvmErrors.JAVA_CLASS_INHERITS_KT_PRIVATE_CLASS
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
-import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.java.enhancement.inheritedKtPrivateCls
 
 object FirJavaClassInheritsKtPrivateClassDeclarationChecker : FirConstructorChecker(MppCheckerKind.Common) {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirConstructor) {
-        if (LanguageFeature.ProhibitJavaClassInheritingPrivateKotlinClass.isDisabled())
-            return
-
         val delegatedConstructorCall = declaration.delegatedConstructor ?: return
         val resolvedDelegatedConstructor = declaration.symbol.resolvedDelegatedConstructor ?: return
         val inheritedKtPrivateCls = resolvedDelegatedConstructor.inheritedKtPrivateCls

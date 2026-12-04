@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-70157
-// LANGUAGE: +ProhibitJavaClassInheritingPrivateKotlinClass
 // FILE: Some.java
 
 public class Some {
