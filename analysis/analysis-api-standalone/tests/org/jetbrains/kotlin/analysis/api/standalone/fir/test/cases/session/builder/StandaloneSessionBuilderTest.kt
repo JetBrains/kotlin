@@ -9,6 +9,7 @@ package org.jetbrains.kotlin.analysis.api.standalone.fir.test.cases.session.buil
 
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.*
+import com.intellij.psi.impl.file.impl.JavaFileManager
 import com.intellij.psi.impl.source.PsiClassReferenceType
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.testFramework.LightVirtualFile
@@ -41,6 +42,7 @@ import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtSourceModu
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.compiler.CliVirtualFileFinderFactory
+import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCliJavaFileManagerImpl
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleGraph
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -636,6 +638,23 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         val checker = KotlinJavaModuleAccessibilityChecker.getInstance(setup.session.project)
 
         Assertions.assertNull(checker.checkAccessibility(sharedFile.virtualFile, outsideFile, FqName.ROOT))
+    }
+
+    @Test
+    fun testJavaModuleLookupDoesNotDependOnAccessibilityChecks() {
+        val setup = buildJavaModuleResolutionTestSession()
+        val project = setup.session.project
+        val javaFileManager = project.getService(JavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
+        val scope = GlobalSearchScope.allScope(project)
+        val modulesBeforeCheck = javaFileManager.findModules("sourceA", scope)
+        val sharedFile = setup.session.modulesWithFiles.getValue(setup.sourceA).single { it.name == "shared.kt" }
+        val dependencyFile = setup.session.modulesWithFiles.getValue(setup.dependency).single { it.name == "Dependency.java" }
+        val checker = KotlinJavaModuleAccessibilityChecker.getInstance(project)
+
+        Assertions.assertNull(checker.checkAccessibility(sharedFile.virtualFile, dependencyFile.virtualFile, FqName("dependency")))
+
+        val modulesAfterCheck = javaFileManager.findModules("sourceA", scope)
+        Assertions.assertEquals(modulesBeforeCheck, modulesAfterCheck)
     }
 
     @Test

@@ -242,14 +242,10 @@ object StandaloneProjectFactory {
         val project = environment.project
         val sourceFiles = projectStructureProvider.allSourceFiles
         val javaFileManager = project.getService(JavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
-        val javaModuleFinder = CliJavaModuleFinder(jdkHome?.toFile(), createStubConfigurationForReporting(), javaFileManager, null)
-        val javaModuleGraph = JavaModuleGraph(
-            javaModuleFinder,
-            LockBasedStorageManager("StandaloneJavaModuleGraph"),
-        )
+        val javaFileManagerModuleFinder = createJavaModuleFinder(jdkHome, javaFileManager)
 
         val allSourceFileRoots = sourceFiles.map { JavaRoot(it.virtualFile, JavaRoot.RootType.SOURCE) }
-        val jdkRoots = getDefaultJdkModuleRoots(javaModuleFinder, javaModuleGraph)
+        val jdkRoots = getDefaultJdkModuleRoots(javaFileManagerModuleFinder)
         val libraryRoots = getAllBinaryRoots(modules, environment.environment)
 
         val rootsWithSingleJavaFileRoots = buildList {
@@ -298,7 +294,7 @@ object StandaloneProjectFactory {
             ),
             SingleJavaFileRootsIndex(singleJavaFileRoots),
             usePsiClassFilesReading = true,
-            javaModuleFinder = javaModuleFinder,
+            javaModuleFinder = javaFileManagerModuleFinder,
             perfManager = null, // Don't care about pure compiler performance in Analysis API
         )
 
@@ -306,6 +302,12 @@ object StandaloneProjectFactory {
         val fileFinderFactory = CliVirtualFileFinderFactory(rootsIndex, false, perfManager = null)
         project.registerService(VirtualFileFinderFactory::class.java, fileFinderFactory)
         project.registerService(MetadataFinderFactory::class.java, CliMetadataFinderFactory(fileFinderFactory))
+
+        // The resolver registers source modules lazily. Sharing its finder with the Java file manager would make `findModules`
+        // order-dependent. A separate finder keeps lookup stable, but Java PSI cannot resolve source modules in Standalone. Supporting
+        // that requires eager registration in a shared finder.
+        val resolverJavaModuleFinder = createJavaModuleFinder(jdkHome, javaFileManager)
+        val resolverJavaModuleGraph = JavaModuleGraph(resolverJavaModuleFinder, LockBasedStorageManager("StandaloneJavaModuleGraph"))
 
         // To implement the platform components required by the Analysis API for its own implementation of `JavaModuleResolver`, we use a
         // Standalone-specific compiler resolver. This is a bit of an indirection (compiler Java module resolver -> platform components ->
@@ -315,8 +317,8 @@ object StandaloneProjectFactory {
         // Note that the registered `JavaModuleResolver` will still be the `KaFirJavaModuleResolver` registered by the Analysis API engine,
         // not `StandaloneJavaModuleResolver`.
         val delegateJavaModuleResolver = StandaloneJavaModuleResolver(
-            javaModuleGraph,
-            javaModuleFinder,
+            resolverJavaModuleGraph,
+            resolverJavaModuleFinder,
             projectStructureProvider,
             project,
             fileFinderFactory,
@@ -336,21 +338,28 @@ object StandaloneProjectFactory {
         jdkHome: Path?,
     ): List<Path> {
         val javaFileManager = project.getService(JavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
-        val javaModuleFinder = CliJavaModuleFinder(jdkHome?.toFile(), createStubConfigurationForReporting(), javaFileManager, null)
-        val javaModuleGraph = JavaModuleGraph(javaModuleFinder, LockBasedStorageManager.NO_LOCKS)
+        val javaModuleFinder = createJavaModuleFinder(jdkHome, javaFileManager)
 
-        val javaRoots = getDefaultJdkModuleRoots(javaModuleFinder, javaModuleGraph)
+        val javaRoots = getDefaultJdkModuleRoots(javaModuleFinder)
         return javaRoots.map { getBinaryPath(it.file) }
     }
+
+    private fun createJavaModuleFinder(jdkHome: Path?, javaFileManager: KotlinCliJavaFileManagerImpl) = CliJavaModuleFinder(
+        jdkHome?.toFile(),
+        createStubConfigurationForReporting(),
+        javaFileManager,
+        jdkRelease = null
+    )
 
     /**
      * Computes the [JavaRoot]s of the JDK's default modules.
      *
      * @see ClasspathRootsResolver.addModularRoots
      */
-    private fun getDefaultJdkModuleRoots(javaModuleFinder: CliJavaModuleFinder, javaModuleGraph: JavaModuleGraph): List<JavaRoot> {
+    private fun getDefaultJdkModuleRoots(javaModuleFinder: CliJavaModuleFinder): List<JavaRoot> {
         // In contrast to `ClasspathRootsResolver.addModularRoots`, we do not need to handle automatic Java modules because JDK modules
         // aren't automatic.
+        val javaModuleGraph = JavaModuleGraph(javaModuleFinder, LockBasedStorageManager.NO_LOCKS)
         return javaModuleGraph.getAllDependencies(javaModuleFinder.computeDefaultRootModules()).flatMap { moduleName ->
             val module = javaModuleFinder.findModule(moduleName) ?: return@flatMap emptyList()
             val result = module.getJavaModuleRoots()
