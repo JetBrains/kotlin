@@ -2,6 +2,8 @@ public final class C /* C*/ {
   @org.jetbrains.annotations.NotNull()
   public static final @org.jetbrains.annotations.NotNull() C.Companion Companion;
 
+  /* deprecated */ public final int getG();//  getG()
+
   @org.jetbrains.annotations.NotNull()
   public final @org.jetbrains.annotations.NotNull() java.lang.String getB();//  getB()
 
@@ -22,8 +24,6 @@ public final class C /* C*/ {
 
   public final int getE();//  getE()
 
-  public final int getG();//  getG()
-
   public final void setC(int);//  setC(int)
 
   public final void setD(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setD(@org.jetbrains.annotations.NotNull() java.lang.String)
@@ -43,6 +43,8 @@ public static final class Companion /* C.Companion*/ {
 public final class NonLocalDestructuringDeclarationsKt /* NonLocalDestructuringDeclarationsKt*/ {
   private static final int z = 0 /* initializer type: int */;
 
+  /* deprecated */ public static final int getG();//  getG()
+
   @org.jetbrains.annotations.NotNull()
   public static final @org.jetbrains.annotations.NotNull() java.lang.String getB();//  getB()
 
@@ -60,8 +62,6 @@ public final class NonLocalDestructuringDeclarationsKt /* NonLocalDestructuringD
   public static final int getC();//  getC()
 
   public static final int getE();//  getE()
-
-  public static final int getG();//  getG()
 
   public static final int getZ();//  getZ()
 

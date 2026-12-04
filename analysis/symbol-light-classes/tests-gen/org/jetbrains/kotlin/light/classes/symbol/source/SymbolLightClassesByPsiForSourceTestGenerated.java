@@ -179,6 +179,12 @@ public class SymbolLightClassesByPsiForSourceTestGenerated extends AbstractSymbo
   }
 
   @Test
+  @TestMetadata("deprecatedHiddenConstructorWithDefaultValues.kt")
+  public void testDeprecatedHiddenConstructorWithDefaultValues() {
+    run("deprecatedHiddenConstructorWithDefaultValues.kt");
+  }
+
+  @Test
   @TestMetadata("deprecatedHiddenProperty_accessors.kt")
   public void testDeprecatedHiddenProperty_accessors() {
     run("deprecatedHiddenProperty_accessors.kt");
@@ -302,6 +308,12 @@ public class SymbolLightClassesByPsiForSourceTestGenerated extends AbstractSymbo
   @TestMetadata("interfaceWithOnlyPrivateImplementationsWithSettingDisable.kt")
   public void testInterfaceWithOnlyPrivateImplementationsWithSettingDisable() {
     run("interfaceWithOnlyPrivateImplementationsWithSettingDisable.kt");
+  }
+
+  @Test
+  @TestMetadata("javaLangDeprecated.kt")
+  public void testJavaLangDeprecated() {
+    run("javaLangDeprecated.kt");
   }
 
   @Test
@@ -458,6 +470,12 @@ public class SymbolLightClassesByPsiForSourceTestGenerated extends AbstractSymbo
   @TestMetadata("simpleFunctions.kt")
   public void testSimpleFunctions() {
     run("simpleFunctions.kt");
+  }
+
+  @Test
+  @TestMetadata("sinceKotlinDeprecation.kt")
+  public void testSinceKotlinDeprecation() {
+    run("sinceKotlinDeprecation.kt");
   }
 
   @Test

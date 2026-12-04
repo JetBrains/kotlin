@@ -10,6 +10,7 @@ import com.intellij.psi.util.MethodSignature
 import org.jetbrains.kotlin.analysis.internal.utils.IndentedTextBuilder
 import org.jetbrains.kotlin.analysis.internal.utils.buildIndentedText
 import org.jetbrains.kotlin.load.java.JvmAbi
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 
 fun PsiClass.renderClass() = PsiClassRenderer.renderClass(this)
@@ -241,10 +242,11 @@ class PsiClassRenderer private constructor(
             .joinToString(separator = " ", postfix = " ")
             .takeIf { it.isNotBlank() }
             ?: ""
+        val prefix = annotations + renderDeprecation()
 
-        val initializingClass = initializingClass ?: return "$annotations$name"
+        val initializingClass = initializingClass ?: return "$prefix$name"
         return buildIndentedText {
-            append(annotations)
+            append(prefix)
             appendLine("$name {")
             renderMembers(initializingClass)
             append("}")
@@ -337,6 +339,7 @@ class PsiClassRenderer private constructor(
         annotationsBuffer.sort()
 
         val resultBuffer = StringBuffer(annotationsBuffer.joinToString(separator = ""))
+        resultBuffer.append(renderDeprecation())
         for (modifier in PsiModifier.MODIFIERS.filter(::hasModifierProperty)) {
             if (modifier != PsiModifier.FINAL || !(this is PsiClass && this.isEnum)) {
                 resultBuffer.append(modifier).append(" ")
@@ -344,4 +347,18 @@ class PsiClassRenderer private constructor(
         }
         return resultBuffer.toString()
     }
+
+    /**
+     * Marks a deprecated declaration that has no deprecation annotation, such as an accessor of a deprecated property.
+     */
+    private fun PsiModifierListOwner.renderDeprecation(): String = when {
+        this !is PsiDocCommentOwner || !isDeprecated -> ""
+        annotations.any { it.qualifiedName in DEPRECATED_ANNOTATIONS } -> ""
+        else -> "/* deprecated */ "
+    }
 }
+
+private val DEPRECATED_ANNOTATIONS: Set<String> = setOf(
+    CommonClassNames.JAVA_LANG_DEPRECATED,
+    StandardClassIds.Annotations.Deprecated.asFqNameString(),
+)
