@@ -131,8 +131,8 @@ public object KotlinSyntaxTokenIds {
 
     public const val ABSTRACT_MODIFIER: SyntaxId = FINALLY_KEYWORD + 1
     public const val ENUM_MODIFIER: SyntaxId = ABSTRACT_MODIFIER + 1
-    public const val CONTRACT_MODIFIER: SyntaxId = ENUM_MODIFIER + 1
-    public const val OPEN_MODIFIER: SyntaxId = CONTRACT_MODIFIER + 1
+    public const val CONTRACT_KEYWORD: SyntaxId = ENUM_MODIFIER + 1
+    public const val OPEN_MODIFIER: SyntaxId = CONTRACT_KEYWORD + 1
     public const val INNER_MODIFIER: SyntaxId = OPEN_MODIFIER + 1
     public const val OVERRIDE_MODIFIER: SyntaxId = INNER_MODIFIER + 1
     public const val PRIVATE_MODIFIER: SyntaxId = OVERRIDE_MODIFIER + 1
