@@ -263,6 +263,11 @@ internal class SimpleTypeImpl(
 ) : AbiType.Simple
 
 @ExperimentalLibraryAbiReader
+internal class UnionTypeImpl(
+    override val types: List<AbiType>
+) : AbiType.Union
+
+@ExperimentalLibraryAbiReader
 internal object StarProjectionImpl : AbiTypeArgument.StarProjection
 
 @ExperimentalLibraryAbiReader
