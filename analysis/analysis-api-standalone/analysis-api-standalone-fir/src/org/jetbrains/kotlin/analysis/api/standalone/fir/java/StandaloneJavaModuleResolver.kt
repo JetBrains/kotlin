@@ -60,7 +60,9 @@ internal class StandaloneJavaModuleResolver(
 
     @OptIn(VirtualFileBasedApi::class)
     override fun getAnnotationsForModuleOwnerOfClass(classId: ClassId): List<JavaAnnotation>? {
-        val virtualFile = sourceFileFinder.findSourceOrBinaryVirtualFile(classId)
+        val virtualFile = sourceFileFinder
+            .takeIf { sourceJavaModules.modulesByKaSourceModule.isNotEmpty() }
+            ?.findSourceOrBinaryVirtualFile(classId)
             ?: classpathFinder.findSourceOrBinaryClassFile(classId)?.virtualFile
             ?: return null
         return (findJavaModule(virtualFile) as? JavaModule.Explicit)?.moduleInfo?.annotations
