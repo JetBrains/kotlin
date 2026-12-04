@@ -1,4 +1,3 @@
-// LANGUAGE: +AllowSuperCallToJavaInterface
 // TARGET_BACKEND: JVM
 // FILE: I.java
 public interface I {

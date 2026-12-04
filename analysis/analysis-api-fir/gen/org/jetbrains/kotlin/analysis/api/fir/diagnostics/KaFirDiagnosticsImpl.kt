@@ -641,11 +641,6 @@ internal class SuperCallWithDefaultParametersImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.SuperCallWithDefaultParameters
 
-internal class InterfaceCantCallDefaultMethodViaSuperImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.InterfaceCantCallDefaultMethodViaSuper
-
 internal class JavaClassInheritsKtPrivateClassImpl(
     override val javaClassId: ClassId,
     override val privateKotlinType: KaType,

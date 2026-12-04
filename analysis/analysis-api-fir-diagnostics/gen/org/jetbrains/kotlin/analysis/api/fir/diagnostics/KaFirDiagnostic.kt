@@ -884,13 +884,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface InterfaceCantCallDefaultMethodViaSuper : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<InterfaceCantCallDefaultMethodViaSuper>
-            get() = InterfaceCantCallDefaultMethodViaSuper::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface JavaClassInheritsKtPrivateClass : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<JavaClassInheritsKtPrivateClass>
             get() = JavaClassInheritsKtPrivateClass::class

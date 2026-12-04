@@ -5350,12 +5350,6 @@ private fun KaDiagnosticConverterBuilder.addConversions107() {
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions108() {
-    add(FirJvmErrors.INTERFACE_CANT_CALL_DEFAULT_METHOD_VIA_SUPER) { firDiagnostic ->
-        InterfaceCantCallDefaultMethodViaSuperImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.INAPPLICABLE_EAGER_INITIALIZATION.errorFactory) { firDiagnostic ->
         InapplicableEagerInitializationErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,

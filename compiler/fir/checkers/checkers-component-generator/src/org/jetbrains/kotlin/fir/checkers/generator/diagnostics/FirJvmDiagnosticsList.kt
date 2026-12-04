@@ -192,7 +192,6 @@ object JVM_DIAGNOSTICS_LIST : DiagnosticList("FirJvmErrors") {
     }
 
     val SUPER by object : DiagnosticGroup("Super") {
-        val INTERFACE_CANT_CALL_DEFAULT_METHOD_VIA_SUPER by error<PsiElement>(PositioningStrategyKind.REFERENCE_BY_QUALIFIED)
         val JAVA_CLASS_INHERITS_KT_PRIVATE_CLASS by error<KtElement> {
             parameter<ClassId>("javaClassId")
             parameter<ConeKotlinType>("privateKotlinType")
