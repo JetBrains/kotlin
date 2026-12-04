@@ -9734,13 +9734,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface InlineClassInExternalDeclaration : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<InlineClassInExternalDeclaration>
-            get() = InlineClassInExternalDeclaration::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface ExtensionFunctionInExternalDeclaration : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<ExtensionFunctionInExternalDeclaration>
             get() = ExtensionFunctionInExternalDeclaration::class

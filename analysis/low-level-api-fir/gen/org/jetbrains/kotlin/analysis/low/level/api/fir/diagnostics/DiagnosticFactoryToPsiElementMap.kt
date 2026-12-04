@@ -1221,7 +1221,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirJsErrors.EXTERNAL_ENUM_ENTRY_WITH_BODY to KtElement::class.java,
     FirJsErrors.ENUM_CLASS_IN_EXTERNAL_DECLARATION_WARNING to KtDeclaration::class.java,
     FirJsErrors.INLINE_CLASS_IN_EXTERNAL_DECLARATION_WARNING to KtElement::class.java,
-    FirJsErrors.INLINE_CLASS_IN_EXTERNAL_DECLARATION to KtElement::class.java,
     FirJsErrors.EXTENSION_FUNCTION_IN_EXTERNAL_DECLARATION to KtElement::class.java,
     FirJsErrors.JS_EXTERNAL_INHERITORS_ONLY to KtDeclaration::class.java,
     FirJsErrors.JS_EXTERNAL_ARGUMENT to KtExpression::class.java,

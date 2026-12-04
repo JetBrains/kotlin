@@ -832,12 +832,6 @@ private fun KaDiagnosticConverterBuilder.addConversions11() {
             token,
         )
     }
-    add(FirJsErrors.INLINE_CLASS_IN_EXTERNAL_DECLARATION) { firDiagnostic ->
-        InlineClassInExternalDeclarationImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirWasmErrors.EXPORT_DECLARATION_WITH_CONTEXT_PARAMETERS) { firDiagnostic ->
         ExportDeclarationWithContextParametersImpl(
             firDiagnostic as KtDiagnosticWithSource,

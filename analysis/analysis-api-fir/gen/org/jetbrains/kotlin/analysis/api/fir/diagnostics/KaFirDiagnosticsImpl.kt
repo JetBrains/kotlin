@@ -6871,11 +6871,6 @@ internal class InlineClassInExternalDeclarationWarningImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.InlineClassInExternalDeclarationWarning
 
-internal class InlineClassInExternalDeclarationImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.InlineClassInExternalDeclaration
-
 internal class ExtensionFunctionInExternalDeclarationImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
