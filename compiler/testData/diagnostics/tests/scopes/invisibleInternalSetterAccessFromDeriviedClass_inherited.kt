@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// LANGUAGE:-ProhibitAccessToInvisibleSetterFromDerivedClass
 
 // MODULE: m1
 // FILE: base.kt
