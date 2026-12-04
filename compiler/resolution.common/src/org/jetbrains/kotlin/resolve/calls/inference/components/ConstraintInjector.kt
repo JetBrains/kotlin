@@ -195,9 +195,7 @@ class ConstraintInjector(
     ) {
         with(TypeCheckerStateForConstraintInjector(c, position)) {
             processGivenConstraints(constraintSet)
-            if (languageVersionSettings.supportsFeature(LanguageFeature.InferenceEnhancementsIn21)) {
-                processConstraintsIgnoringForksData()
-            }
+            processConstraintsIgnoringForksData()
         }
     }
 

@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.resolve.calls.inference.components
 
 import org.jetbrains.kotlin.builtins.functions.AllowedToUsedOnlyInK1
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.config.LanguageFeature.InferenceEnhancementsIn21
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.resolve.calls.inference.model.Constraint
 import org.jetbrains.kotlin.types.AbstractNullabilityChecker
@@ -289,7 +288,7 @@ abstract class TypeCheckerStateForConstraintSystem(
                      * fun <T> foo(x: T?) {}
                      * fun <K> main(z: K) { foo(z) }
                      * ```
-                     * In 2.1 (see [org.jetbrains.kotlin.config.LanguageFeature.InferenceEnhancementsIn21])
+                     * In 2.1
                      * we enhanced the logic here, as a conclusion `Foo <: T?` --> `Foo <: T` might be mathematically wrong
                      * (e.g., when Foo is a type parameter with nullable upper bound, and T is a type parameter/variable with not-nullable upper bounds),
                      * thus provoking sometimes an unexpected contradiction,
@@ -404,7 +403,7 @@ abstract class TypeCheckerStateForConstraintSystem(
      *
      * The order (1), (2) in a fork is important as we prefer a less-conservative constraint `Foo <: T` to be used.
      *
-     * @return true if a fork was created, false otherwise. Does nothing (and returns false) in pre-2.1 versions.
+     * @return true if a fork was created, false otherwise.
      */
     private fun addForkPointForDifferentDnnAndMarkedNotNullable(
         subType: KotlinTypeMarker,
@@ -413,8 +412,6 @@ abstract class TypeCheckerStateForConstraintSystem(
         isFromNullabilityConstraint: Boolean,
         isNoInfer: Boolean,
     ): Boolean = with(extensionTypeContext) {
-        if (!languageVersionSettings.supportsFeature(InferenceEnhancementsIn21)) return false
-
         val dnnSubType = subType.makeDefinitelyNotNullOrNotNull()
         if (dnnSubType == notNullSubType) return false
 
