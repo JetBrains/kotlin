@@ -56,7 +56,8 @@ private enum class TestProperty(shortName: String) {
     MINIDUMP_ANALYZER("minidumpAnalyzer"),
     USE_PROVISIONED_XCODE("useProvisionedXcode"),
     JDK_VERSION("jdkVersion"),
-    DEPEND_ON_PLATFORM_LIBS("dependOnPlatformLibs")
+    DEPEND_ON_PLATFORM_LIBS("dependOnPlatformLibs"),
+    COMPRESSED_REFS("compressedRefs")
     ;
 
     val fullName = "kotlin.internal.native.test.$shortName"
@@ -144,6 +145,10 @@ private open class NativeArgsProvider @Inject constructor(
     @get:Input
     @get:Optional
     protected val xctestFramework = providers.testProperty(XCTEST_FRAMEWORK)
+
+    @get:Input
+    @get:Optional
+    protected val compressedRefs = providers.testProperty(COMPRESSED_REFS)
 
     private val xcTestEnabled = xctestFramework.map { it == "true" }.orElse(false)
 
@@ -288,7 +293,8 @@ private open class NativeArgsProvider @Inject constructor(
             xctestFramework.orNull?.let { "-D${XCTEST_FRAMEWORK.fullName}=$it" },
             "-D${CUSTOM_KLIBS.fullName}=${customKlibs.joinToString(File.pathSeparator) { it.absolutePath }}".takeIf { customKlibs.isNotEmpty() },
             if (minidumpAnalyzer.isEmpty) null else "-D${MINIDUMP_ANALYZER.fullName}=${minidumpAnalyzer.singleFile.absolutePath}",
-            "-D${DEPEND_ON_PLATFORM_LIBS.fullName}=${dependOnPlatformLibs.get()}"
+            "-D${DEPEND_ON_PLATFORM_LIBS.fullName}=${dependOnPlatformLibs.get()}",
+            compressedRefs.orNull?.let { "-D${COMPRESSED_REFS.fullName}=$it" }
         )
     }
 }

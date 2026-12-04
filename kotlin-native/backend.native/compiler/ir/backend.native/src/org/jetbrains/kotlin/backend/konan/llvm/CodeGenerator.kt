@@ -761,8 +761,9 @@ internal abstract class FunctionGenerationContext(
     }
 
     private fun decompressRef(offset: LLVMValueRef): LLVMValueRef {
+        val compressedRefsShift = 3
         val base = load(codegen.intPtrType, importGlobal("Kotlin_mm_compressedRefsBase", codegen.intPtrType))
-        val address = intToPtr(add(base, shl(zext(offset, codegen.intPtrType), 3)), llvm.pointerType)
+        val address = intToPtr(add(base, shl(zext(offset, codegen.intPtrType), compressedRefsShift)), llvm.pointerType)
         return select(icmpEq(offset, llvm.int32(0)), llvm.kNull, address)
     }
 

@@ -465,6 +465,9 @@ class NativeSecondStageCompilationConfig(
         if (compressedRefs && (target.pointerBits() != 64 || target.family == Family.MINGW || gc != GC.CONCURRENT_MARK_AND_SWEEP || allocationMode != AllocationMode.CUSTOM || produce == CompilerOutputKind.DYNAMIC_CACHE)) {
             configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, "Compressed references require a 64-bit non-MinGW target, CMS GC and the custom allocator, and are not supported for dynamic caches")
             false
+        } else if (compressedRefs && disableMmap) {
+            configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, "Compressed references require 'disableMmap=false'. The 'pagedAllocator=false' option disables mmap by default.")
+            false
         } else {
             compressedRefs
         }

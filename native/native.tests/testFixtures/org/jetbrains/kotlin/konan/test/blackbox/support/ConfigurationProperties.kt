@@ -79,7 +79,8 @@ enum class ClassLevelProperty(val shortName: String) {
     C_INTERFACE_MODE("cInterfaceMode"),
     XCTEST_FRAMEWORK("xctest"),
     BINARY_OPTIONS("binaryOptions"),
-    DEPEND_ON_PLATFORM_LIBS("dependOnPlatformLibs")
+    DEPEND_ON_PLATFORM_LIBS("dependOnPlatformLibs"),
+    COMPRESSED_REFS("compressedRefs")
     ;
 
     val propertyName = fullPropertyName(shortName)

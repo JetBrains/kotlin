@@ -107,16 +107,12 @@ void alloc::Allocator::scheduleFinalization(gc::GCHandle gcHandle) noexcept {
 }
 
 void alloc::initObjectPool() noexcept {
-#if !KONAN_WINDOWS
     if (compiler::compressedRefs()) HeapReservation::instance();
-#endif
 }
 
 void* alloc::allocateRuntimePermanentObject(size_t size) noexcept {
-#if !KONAN_WINDOWS
     // Permanent objects can be referenced from the heap, so they must be inside the compressed references window too.
     if (compiler::compressedRefs()) return HeapReservation::instance().allocateRuntimePermanent(size);
-#endif
     return std::calloc(1, size);
 }
 

@@ -301,10 +301,19 @@ object NativeTestSupport {
     private fun computeGCScheduler(enforcedProperties: EnforcedProperties): GCScheduler =
         ClassLevelProperty.GC_SCHEDULER.readValueOrNull(enforcedProperties, GCSchedulerType.values()).let { GCScheduler(it) }
 
-    private fun computeBinaryOptions(enforcedProperties: EnforcedProperties): ExplicitBinaryOptions =
-        ClassLevelProperty.BINARY_OPTIONS.readValue(
+    private fun computeBinaryOptions(enforcedProperties: EnforcedProperties): ExplicitBinaryOptions {
+        val binaryOptions = ClassLevelProperty.BINARY_OPTIONS.readValue(
             enforcedProperties, { it.split(",") }, emptyList()
-        ).let(::ExplicitBinaryOptions)
+        )
+        val compressedRefs = ClassLevelProperty.COMPRESSED_REFS.readValue(
+            enforcedProperties,
+            transform = String::toBooleanStrictOrNull,
+            default = null,
+        )
+        return ExplicitBinaryOptions(
+            if (compressedRefs == null) binaryOptions else binaryOptions + "compressedRefs=$compressedRefs"
+        )
+    }
 
     private fun computeAllocator(enforcedProperties: EnforcedProperties): Allocator {
         val paged = ClassLevelProperty.PAGED_ALLOCATOR.readValue(
