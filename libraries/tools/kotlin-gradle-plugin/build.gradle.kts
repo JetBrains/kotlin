@@ -310,6 +310,17 @@ configurations.all {
             useVersion("1.80")
             because("CVE-2024-34447, CVE-2024-30172, CVE-2024-30171, CVE-2024-29857")
         }
+
+        // bcpkix-jdk18on and bcpg-jdk18on declare their dependencies on bcutil-jdk18on and
+        // bcprov-jdk18on as version ranges ([1.80,1.81)), so Gradle resolves the newest patch
+        // published in the range (e.g. 1.80.2), which has no checksums in the frozen
+        // verification-metadata.xml of this release branch and fails dependency verification.
+        // Pin to the version verified in verification-metadata.xml.
+        if (requested.group == "org.bouncycastle" &&
+            (requested.name == "bcutil-jdk18on" || requested.name == "bcprov-jdk18on")
+        ) {
+            useVersion("1.80")
+        }
     }
 }
 
