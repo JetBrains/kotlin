@@ -124,7 +124,6 @@ fun IrType.substitute(substitutionMap: Map<IrTypeParameterSymbol, IrType>): IrTy
     if (errorUnionElements.isNotEmpty()) {
         return irRichErrorType(
             anyClassifier = classifier,
-            nullability = nullability,
             annotations = newAnnotations,
             errorUnionElements = errorUnionElements.memoryOptimizedMap { it.substitute(substitutionMap) as IrSimpleType }
         )
