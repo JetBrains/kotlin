@@ -10,6 +10,7 @@ import java.net.URI
 internal abstract class ToolingDiagnosticFactory(
     private val predefinedSeverity: KotlinToolingDiagnosticsSeverity,
     private val predefinedGroup: DiagnosticGroup,
+    private val predefinedProblemGroup: PredefinedProblemGroup = predefinedGroup.defaultPredefinedProblemGroup,
 ) {
     open val id: String = this::class.simpleName!!
 
@@ -37,6 +38,7 @@ internal abstract class ToolingDiagnosticFactory(
         id = if (idSuffix.isNotBlank()) "${id}_$idSuffix" else id,
         group = group ?: predefinedGroup,
         severity = severity ?: predefinedSeverity,
+        problemGroup = predefinedProblemGroup,
         throwable = throwable,
         builder = builder
     )
@@ -149,6 +151,7 @@ internal object ToolingDiagnostics {
         val id: String,
         val group: DiagnosticGroup,
         val severity: KotlinToolingDiagnosticsSeverity,
+        val problemGroup: PredefinedProblemGroup,
         val throwable: Throwable?,
         val title: String? = null,
         val descriptionBuilder: (() -> String)? = null,
@@ -164,12 +167,14 @@ internal object ToolingDiagnostics {
         id: String,
         group: DiagnosticGroup,
         severity: KotlinToolingDiagnosticsSeverity,
+        problemGroup: PredefinedProblemGroup,
         throwable: Throwable? = null,
     ) : TitleStep, DescriptionStep, SolutionStep, OptionalStep, NoOpStep {
         private var state = BuilderState(
             id = id,
             group = group,
             severity = severity,
+            problemGroup = problemGroup,
             throwable = throwable
         )
 
@@ -214,7 +219,8 @@ internal object ToolingDiagnostics {
             identifier = ToolingDiagnostic.ID(
                 state.id,
                 checkNotNull(state.title) { "Title is required for diagnostic with ID ${state.id}" },
-                state.group
+                state.group,
+                state.problemGroup,
             ),
             messageBuilder = checkNotNull(state.descriptionBuilder) { "Description is required for diagnostic with ID ${state.id}" },
             severity = checkNotNull(state.severity) { "Severity is required for diagnostic with ID ${state.id}" },
@@ -238,7 +244,8 @@ internal object ToolingDiagnostics {
         id: String,
         group: DiagnosticGroup,
         severity: KotlinToolingDiagnosticsSeverity,
+        problemGroup: PredefinedProblemGroup = group.defaultPredefinedProblemGroup,
         throwable: Throwable? = null,
         builder: TitleStep.() -> NoOpStep,
-    ) = BuilderImpl(id, group, severity, throwable).apply { builder() }.build()
+    ) = BuilderImpl(id, group, severity, problemGroup, throwable).apply { builder() }.build()
 }
