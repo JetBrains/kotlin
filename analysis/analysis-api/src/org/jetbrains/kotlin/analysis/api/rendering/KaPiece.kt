@@ -314,7 +314,7 @@ public class KaPiece<T> private constructor() {
          * [KaRenderingOption.PrimaryConstructorInClassHeader]).
          *
          * A primary constructor with annotations or an explicit visibility is rendered with a leading space and the `constructor`
-         * keyword, as in `class Foo private constructor(x: Int)`. Without parameters, the parentheses are omitted.
+         * keyword, as in `class Foo private constructor(x: Int)`. Parentheses are omitted when redundant.
          */
         public val PrimaryConstructor: KaPiece<KaConstructorSymbol> = create()
 
@@ -398,8 +398,11 @@ public class KaPiece<T> private constructor() {
          */
         public val SupertypeList: KaPiece<KaClassSymbol> = create()
 
-        /** A single supertype, including the constructor call parentheses of a class supertype, e.g. `Base()`. */
-        public val Supertype: KaPiece<KaType> = create()
+        /**
+         * A single supertype. A class supertype includes the constructor call parentheses, e.g. `Base()`, unless the class which lists
+         * it does not call the constructor in its header.
+         */
+        public val Supertype: KaPiece<Pair<KaType, KaClassSymbol>> = create()
 
         /**
          * The body of a class, containing its member declarations, including the braces and the leading space, e.g. ` { ... }`.

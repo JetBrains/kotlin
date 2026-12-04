@@ -1,0 +1,9 @@
+class Any
+
+fun <T> elvisLike(x: T, y: T & kotlin.Any): T & kotlin.Any
+
+fun <T> (T & kotlin.Any).receiver()
+
+fun <T> typeArgument(list: kotlin.collections.List<T & kotlin.Any>, shadowing: test.pkg.Any)
+
+fun <T> functionType(function: (T & kotlin.Any) -> T & kotlin.Any)

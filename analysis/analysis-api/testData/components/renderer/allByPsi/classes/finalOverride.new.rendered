@@ -1,0 +1,77 @@
+interface Interface {
+  fun function()
+
+  val property: Int
+}
+
+abstract class Base : Interface {
+  open fun openFunction()
+}
+
+open class Open : Base() {
+  final override fun function()
+
+  final override val property: Int
+    get()
+
+  override fun openFunction()
+
+  fun explicitlyFinal()
+}
+
+abstract class Abstract : Base() {
+  final override fun function()
+
+  abstract override fun openFunction()
+}
+
+sealed class Sealed : Base() {
+  final override fun function()
+}
+
+open class WithConstructorProperty(final override val property: Int) : Base() {
+  override fun function()
+}
+
+open class Outer {
+  open inner class Inner : Base() {
+    final override fun function()
+
+    override val property: Int
+      get()
+  }
+}
+
+enum class Enum : Interface {
+  ENTRY {
+    override fun inEntry()
+  },
+  FINAL_IN_ENTRY {
+    override fun inEntry()
+  };
+
+  final override fun function()
+
+  override val property: Int
+    get()
+
+  open fun inEntry()
+}
+
+class Final : Base() {
+  override fun function()
+
+  override val property: Int
+    get()
+}
+
+object Object : Base() {
+  override fun function()
+
+  override val property: Int
+    get()
+}
+
+interface Derived : Interface {
+  override fun function()
+}

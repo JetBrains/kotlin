@@ -1,0 +1,50 @@
+@Target(allowedTargets = [kotlin.annotation.AnnotationTarget.CONSTRUCTOR])
+annotation class Ctor
+
+actual class Primary actual constructor
+
+actual class PrimaryWithProperty actual constructor(x: Int) {
+  val x: Int
+}
+
+actual class PrimaryWithVisibility internal actual constructor(x: Int)
+
+actual class PrimaryWithAnnotation @Ctor
+actual constructor(x: Int)
+
+actual class NonActualPrimary(x: Int)
+
+actual class Secondary {
+  actual constructor(s: String)
+
+  internal actual constructor(i: Int)
+
+  @Ctor
+  actual constructor(l: Long)
+
+  constructor(b: Boolean)
+}
+
+actual class PrimaryAndSecondary actual constructor(x: Int) {
+  actual constructor()
+}
+
+actual class Outer {
+  actual class Nested actual constructor
+
+  actual inner class Inner {
+    actual constructor(s: String)
+  }
+}
+
+actual annotation class Annotation actual constructor(x: Int) {
+  val x: Int
+}
+
+actual annotation class AnnotationWithExplicitActual actual constructor(x: Int) {
+  val x: Int
+}
+
+actual inline value class Value actual constructor(x: Int) {
+  val x: Int
+}

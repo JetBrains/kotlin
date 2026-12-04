@@ -1,0 +1,1 @@
+object Singleton : lib.Base(), lib.Interface

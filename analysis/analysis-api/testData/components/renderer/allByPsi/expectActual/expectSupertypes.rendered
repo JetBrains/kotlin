@@ -1,0 +1,31 @@
+open class Base
+
+interface Interface
+
+expect class Expect : Base()
+
+expect class ExpectWithPrimary expect constructor(x: Int) : Base(), Interface
+
+expect class ExpectWithSecondary : Base() {
+  expect constructor()
+}
+
+expect object ExpectObject : Base()
+
+expect class ExpectOuter {
+  expect class Nested : Base()
+
+  expect companion object : Base()
+}
+
+expect interface ExpectInterface : Interface
+
+actual class Actual : Base()
+
+actual class ActualWithPrimary actual constructor(x: Int) : Base(), Interface
+
+actual class ActualWithSecondary : Base() {
+  actual constructor()
+}
+
+actual object ActualObject : Base()
