@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.isNodeType
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
+import org.jetbrains.kotlin.lexer.KtKeywordToken
 import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.lexer.KtSingleValueToken
 import org.jetbrains.kotlin.lexer.KtToken
@@ -224,6 +225,17 @@ class PsiKmpSyntaxIdsConsistencyTest {
             val psiIds = psiSet.types.map { it.syntaxId() }
             assertEquals(psiIds.toSortedSet(), idSet.toSortedSet(), "$name: KotlinSyntaxIdSets and PSI sets differ")
         }
+    }
+
+    /**
+     * The rule that a literal may not be glued to a keyword is declared separately for PSI/LightTree (`KtLiteralPrefixAndSuffix`,
+     * any [KtKeywordToken]) and for the KMP parse tree ([KotlinSyntaxElementTypes.KEYWORDS_AND_MODIFIERS]), so the two must match.
+     */
+    @Test
+    fun keywordsAndModifiers() {
+        val psiKeywordIds = KtTokens::class.java.declaredFields.mapNotNull { (it.get(null) as? KtKeywordToken)?.syntaxId() }
+        val kmpKeywordIds = KotlinSyntaxElementTypes.KEYWORDS_AND_MODIFIERS.map { it.syntaxId }
+        assertEquals(psiKeywordIds.toSortedSet(), kmpKeywordIds.toSortedSet(), "PSI and KMP keywords differ")
     }
 
     @Test
