@@ -170,8 +170,6 @@ class WebIsolatedProjectsSupportIT : KGPBaseTest() {
                             binaries.executable()
                         }
                         wasmWasi {
-                            @Suppress("DEPRECATION")
-                            nodejs()
                             wasmtime()
                             binaries.executable()
                         }

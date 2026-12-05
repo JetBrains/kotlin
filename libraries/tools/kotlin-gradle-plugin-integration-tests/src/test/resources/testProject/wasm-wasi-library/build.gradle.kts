@@ -10,7 +10,7 @@ repositories {
 kotlin {
 
     wasmWasi {
-        nodejs {}
+        wasmtime {}
         binaries.library()
     }
 
