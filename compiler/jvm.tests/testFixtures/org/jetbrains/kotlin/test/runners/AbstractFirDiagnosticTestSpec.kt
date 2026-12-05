@@ -22,6 +22,7 @@ abstract class AbstractFirDiagnosticTestSpecBase(parser: FirParser) : AbstractFi
     }
 }
 
+abstract class AbstractFirKmpTreeDiagnosticTestSpec : AbstractFirDiagnosticTestSpecBase(FirParser.KmpTree)
 abstract class AbstractFirLightTreeDiagnosticTestSpec : AbstractFirDiagnosticTestSpecBase(FirParser.LightTree)
 
 fun TestConfigurationBuilder.baseFirSpecDiagnosticTestConfiguration() {

@@ -20,6 +20,8 @@ dependencies {
     implementation(project(":compiler:frontend.common-psi"))
     implementation(project(":core:compiler.common.web"))
 
+    implementation(project(":compiler:java-direct")) // TODO: remove once KT-92378 is fixed
+
     compileOnly(intellijCore())
 }
 

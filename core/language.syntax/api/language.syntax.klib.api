@@ -6,6 +6,20 @@
 // - Show declarations: true
 
 // Library unique name: <org.jetbrains.kotlin:language.syntax>
+final value class org.jetbrains.kotlin.syntax/SyntaxIdSet : kotlin.collections/Iterable<kotlin/Int> { // org.jetbrains.kotlin.syntax/SyntaxIdSet|null[0]
+    final fun contains(kotlin/Int): kotlin/Boolean // org.jetbrains.kotlin.syntax/SyntaxIdSet.contains|contains(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin.syntax/SyntaxIdSet.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.jetbrains.kotlin.syntax/SyntaxIdSet.hashCode|hashCode(){}[0]
+    final fun iterator(): kotlin.collections/Iterator<kotlin/Int> // org.jetbrains.kotlin.syntax/SyntaxIdSet.iterator|iterator(){}[0]
+    final fun plus(kotlin/Int): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/SyntaxIdSet.plus|plus(kotlin.Int){}[0]
+    final fun plus(org.jetbrains.kotlin.syntax/SyntaxIdSet): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/SyntaxIdSet.plus|plus(org.jetbrains.kotlin.syntax.SyntaxIdSet){}[0]
+    final fun toString(): kotlin/String // org.jetbrains.kotlin.syntax/SyntaxIdSet.toString|toString(){}[0]
+
+    final object Companion { // org.jetbrains.kotlin.syntax/SyntaxIdSet.Companion|null[0]
+        final fun of(kotlin/IntArray...): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/SyntaxIdSet.Companion.of|of(kotlin.IntArray...){}[0]
+    }
+}
+
 final object org.jetbrains.kotlin.syntax/BasicSyntaxElementTypeIds { // org.jetbrains.kotlin.syntax/BasicSyntaxElementTypeIds|null[0]
     final const val BAD_CHARACTER // org.jetbrains.kotlin.syntax/BasicSyntaxElementTypeIds.BAD_CHARACTER|{}BAD_CHARACTER[0]
         final fun <get-BAD_CHARACTER>(): kotlin/Int // org.jetbrains.kotlin.syntax/BasicSyntaxElementTypeIds.BAD_CHARACTER.<get-BAD_CHARACTER>|<get-BAD_CHARACTER>(){}[0]
@@ -49,6 +63,37 @@ final object org.jetbrains.kotlin.syntax/KDocSyntaxTokenIds { // org.jetbrains.k
         final fun <get-TAG_NAME>(): kotlin/Int // org.jetbrains.kotlin.syntax/KDocSyntaxTokenIds.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
     final const val TEXT // org.jetbrains.kotlin.syntax/KDocSyntaxTokenIds.TEXT|{}TEXT[0]
         final fun <get-TEXT>(): kotlin/Int // org.jetbrains.kotlin.syntax/KDocSyntaxTokenIds.TEXT.<get-TEXT>|<get-TEXT>(){}[0]
+}
+
+final object org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets { // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets|null[0]
+    final val ALL_ASSIGNMENTS // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.ALL_ASSIGNMENTS|{}ALL_ASSIGNMENTS[0]
+        final fun <get-ALL_ASSIGNMENTS>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.ALL_ASSIGNMENTS.<get-ALL_ASSIGNMENTS>|<get-ALL_ASSIGNMENTS>(){}[0]
+    final val ALL_SAFE_ACCESSES // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.ALL_SAFE_ACCESSES|{}ALL_SAFE_ACCESSES[0]
+        final fun <get-ALL_SAFE_ACCESSES>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.ALL_SAFE_ACCESSES.<get-ALL_SAFE_ACCESSES>|<get-ALL_SAFE_ACCESSES>(){}[0]
+    final val AUGMENTED_ASSIGNMENTS // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.AUGMENTED_ASSIGNMENTS|{}AUGMENTED_ASSIGNMENTS[0]
+        final fun <get-AUGMENTED_ASSIGNMENTS>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.AUGMENTED_ASSIGNMENTS.<get-AUGMENTED_ASSIGNMENTS>|<get-AUGMENTED_ASSIGNMENTS>(){}[0]
+    final val COMMENTS // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.COMMENTS|{}COMMENTS[0]
+        final fun <get-COMMENTS>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.COMMENTS.<get-COMMENTS>|<get-COMMENTS>(){}[0]
+    final val INSIDE_DIRECTIVE_EXPRESSIONS // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.INSIDE_DIRECTIVE_EXPRESSIONS|{}INSIDE_DIRECTIVE_EXPRESSIONS[0]
+        final fun <get-INSIDE_DIRECTIVE_EXPRESSIONS>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.INSIDE_DIRECTIVE_EXPRESSIONS.<get-INSIDE_DIRECTIVE_EXPRESSIONS>|<get-INSIDE_DIRECTIVE_EXPRESSIONS>(){}[0]
+    final val MODALITY_MODIFIERS // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.MODALITY_MODIFIERS|{}MODALITY_MODIFIERS[0]
+        final fun <get-MODALITY_MODIFIERS>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.MODALITY_MODIFIERS.<get-MODALITY_MODIFIERS>|<get-MODALITY_MODIFIERS>(){}[0]
+    final val MODIFIERS // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.MODIFIERS|{}MODIFIERS[0]
+        final fun <get-MODIFIERS>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.MODIFIERS.<get-MODIFIERS>|<get-MODIFIERS>(){}[0]
+    final val QUALIFIED_ACCESS // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.QUALIFIED_ACCESS|{}QUALIFIED_ACCESS[0]
+        final fun <get-QUALIFIED_ACCESS>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.QUALIFIED_ACCESS.<get-QUALIFIED_ACCESS>|<get-QUALIFIED_ACCESS>(){}[0]
+    final val TYPE_ELEMENT_TYPES // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.TYPE_ELEMENT_TYPES|{}TYPE_ELEMENT_TYPES[0]
+        final fun <get-TYPE_ELEMENT_TYPES>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.TYPE_ELEMENT_TYPES.<get-TYPE_ELEMENT_TYPES>|<get-TYPE_ELEMENT_TYPES>(){}[0]
+    final val UNWRAPPABLE_TOKEN_TYPES // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.UNWRAPPABLE_TOKEN_TYPES|{}UNWRAPPABLE_TOKEN_TYPES[0]
+        final fun <get-UNWRAPPABLE_TOKEN_TYPES>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.UNWRAPPABLE_TOKEN_TYPES.<get-UNWRAPPABLE_TOKEN_TYPES>|<get-UNWRAPPABLE_TOKEN_TYPES>(){}[0]
+    final val VAL_VAR // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.VAL_VAR|{}VAL_VAR[0]
+        final fun <get-VAL_VAR>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.VAL_VAR.<get-VAL_VAR>|<get-VAL_VAR>(){}[0]
+    final val VISIBILITY_MODIFIERS // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.VISIBILITY_MODIFIERS|{}VISIBILITY_MODIFIERS[0]
+        final fun <get-VISIBILITY_MODIFIERS>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.VISIBILITY_MODIFIERS.<get-VISIBILITY_MODIFIERS>|<get-VISIBILITY_MODIFIERS>(){}[0]
+    final val WHITESPACES // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.WHITESPACES|{}WHITESPACES[0]
+        final fun <get-WHITESPACES>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.WHITESPACES.<get-WHITESPACES>|<get-WHITESPACES>(){}[0]
+    final val WHITE_SPACE_OR_COMMENT_BIT_SET // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.WHITE_SPACE_OR_COMMENT_BIT_SET|{}WHITE_SPACE_OR_COMMENT_BIT_SET[0]
+        final fun <get-WHITE_SPACE_OR_COMMENT_BIT_SET>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.WHITE_SPACE_OR_COMMENT_BIT_SET.<get-WHITE_SPACE_OR_COMMENT_BIT_SET>|<get-WHITE_SPACE_OR_COMMENT_BIT_SET>(){}[0]
 }
 
 final object org.jetbrains.kotlin.syntax/KotlinSyntaxNodeTypeIds { // org.jetbrains.kotlin.syntax/KotlinSyntaxNodeTypeIds|null[0]
@@ -353,8 +398,8 @@ final object org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds { // org.jetbrains
         final fun <get-CONTEXT_KEYWORD>(): kotlin/Int // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.CONTEXT_KEYWORD.<get-CONTEXT_KEYWORD>|<get-CONTEXT_KEYWORD>(){}[0]
     final const val CONTINUE_KEYWORD // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.CONTINUE_KEYWORD|{}CONTINUE_KEYWORD[0]
         final fun <get-CONTINUE_KEYWORD>(): kotlin/Int // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.CONTINUE_KEYWORD.<get-CONTINUE_KEYWORD>|<get-CONTINUE_KEYWORD>(){}[0]
-    final const val CONTRACT_MODIFIER // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.CONTRACT_MODIFIER|{}CONTRACT_MODIFIER[0]
-        final fun <get-CONTRACT_MODIFIER>(): kotlin/Int // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.CONTRACT_MODIFIER.<get-CONTRACT_MODIFIER>|<get-CONTRACT_MODIFIER>(){}[0]
+    final const val CONTRACT_KEYWORD // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.CONTRACT_KEYWORD|{}CONTRACT_KEYWORD[0]
+        final fun <get-CONTRACT_KEYWORD>(): kotlin/Int // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.CONTRACT_KEYWORD.<get-CONTRACT_KEYWORD>|<get-CONTRACT_KEYWORD>(){}[0]
     final const val CROSSINLINE_MODIFIER // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.CROSSINLINE_MODIFIER|{}CROSSINLINE_MODIFIER[0]
         final fun <get-CROSSINLINE_MODIFIER>(): kotlin/Int // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.CROSSINLINE_MODIFIER.<get-CROSSINLINE_MODIFIER>|<get-CROSSINLINE_MODIFIER>(){}[0]
     final const val DANGLING_NEWLINE // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.DANGLING_NEWLINE|{}DANGLING_NEWLINE[0]
@@ -608,5 +653,8 @@ final object org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds { // org.jetbrains
     final const val WHILE_KEYWORD // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.WHILE_KEYWORD|{}WHILE_KEYWORD[0]
         final fun <get-WHILE_KEYWORD>(): kotlin/Int // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.WHILE_KEYWORD.<get-WHILE_KEYWORD>|<get-WHILE_KEYWORD>(){}[0]
 }
+
+final const val org.jetbrains.kotlin.syntax/SYNTAX_ELEMENT_TYPES_COUNT // org.jetbrains.kotlin.syntax/SYNTAX_ELEMENT_TYPES_COUNT|{}SYNTAX_ELEMENT_TYPES_COUNT[0]
+    final fun <get-SYNTAX_ELEMENT_TYPES_COUNT>(): kotlin/Int // org.jetbrains.kotlin.syntax/SYNTAX_ELEMENT_TYPES_COUNT.<get-SYNTAX_ELEMENT_TYPES_COUNT>|<get-SYNTAX_ELEMENT_TYPES_COUNT>(){}[0]
 
 final fun (kotlin/Int).org.jetbrains.kotlin.syntax/isExpression(): kotlin/Boolean // org.jetbrains.kotlin.syntax/isExpression|isExpression@kotlin.Int(){}[0]

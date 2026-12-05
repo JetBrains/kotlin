@@ -24,4 +24,5 @@ abstract class AbstractJvmIrSourceRangesTest(parser: FirParser) : AbstractJvmIrT
     }
 }
 
+open class AbstractFirKmpTreeJvmIrSourceRangesTest : AbstractJvmIrSourceRangesTest(FirParser.KmpTree)
 open class AbstractFirLightTreeJvmIrSourceRangesTest : AbstractJvmIrSourceRangesTest(FirParser.LightTree)

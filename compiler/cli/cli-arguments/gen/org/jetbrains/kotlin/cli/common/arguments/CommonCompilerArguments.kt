@@ -664,6 +664,17 @@ with bodies.""",
         }
 
     @Argument(
+        value = "-Xkotlin-direct",
+        description = """Parse Kotlin sources with the experimental platform-independent parser
+and build the frontend representation directly from its syntax tree.""",
+    )
+    var kotlinDirect: Boolean = false
+        set(value) {
+            checkFrozen()
+            field = value
+        }
+
+    @Argument(
         value = "-Xlist-phases",
         description = "List backend phases.",
     )

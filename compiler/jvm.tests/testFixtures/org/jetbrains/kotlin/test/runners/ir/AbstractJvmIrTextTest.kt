@@ -47,6 +47,8 @@ abstract class AbstractJvmIrTextTest(val parser: FirParser) : AbstractKotlinComp
 }
 
 
+open class AbstractFirKmpTreeJvmIrTextTest : AbstractJvmIrTextTest(FirParser.KmpTree)
+
 open class AbstractFirLightTreeJvmIrTextTest : AbstractJvmIrTextTest(FirParser.LightTree) {
     override fun configure(builder: TestConfigurationBuilder) {
         super.configure(builder)

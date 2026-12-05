@@ -103,7 +103,7 @@ abstract class AbstractForeignAnnotationsTestBase(
 
         useFailureSuppressors(::FirFailingTestSuppressor)
 
-        useMetaInfoProcessors(::PsiLightTreeMetaInfoProcessor)
+        useMetaInfoProcessors(::ParseTreeMetaInfoProcessor)
 
         forTestsMatching("compiler/testData/diagnostics/foreignAnnotationsTests/tests/*") {
             defaultDirectives {

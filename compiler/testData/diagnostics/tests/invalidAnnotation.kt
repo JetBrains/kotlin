@@ -1,13 +1,13 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 // ISSUE: KT-49962
-// COMPARE_WITH_LIGHT_TREE
+// COMPARE_PARSE_TREES
 
 import java.io.*
 
 class X<K, V> constructor() : Closeable {
 
-    @Throws(IOException::<!UNRESOLVED_REFERENCE!>claut<!><!SYNTAX!>(<!UNRESOLVED_REFERENCE!>key<!><!SYNTAX{LT}!>: K<!>, <!UNRESOLVED_REFERENCE!>value<!><!SYNTAX{LT}!>: V<!>) {
+    @Throws(IOException::<!UNRESOLVED_REFERENCE!>claut<!><!SYNTAX!>(<!UNRESOLVED_REFERENCE!>key<!><!SYNTAX{LT;KMP}!>: K<!>, <!UNRESOLVED_REFERENCE!>value<!><!SYNTAX{LT;KMP}!>: V<!>) {
     }<!><!SYNTAX!><!>
 
     @Throws(IOException::class)

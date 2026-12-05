@@ -8,19 +8,17 @@ package org.jetbrains.kotlin.fir.builder
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.element.SyntaxTokenTypes.ERROR_ELEMENT
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.KtLightSourceElement
 import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.lightTree.converter.AbstractTreeRawFirBuilder
-import org.jetbrains.kotlin.kmp.lexer.BasicElementTypes
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.DOT
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.SAFE_ACCESS
-import org.jetbrains.kotlin.kmp.parser.KtNodeTypes
+import org.jetbrains.kotlin.fir.syntax.KmpSourceElement
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.DOT
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.SAFE_ACCESS
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
-import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.SyntaxId
 import org.jetbrains.kotlin.syntax.isExpression
@@ -28,37 +26,25 @@ import org.jetbrains.kotlin.syntax.isExpression
 @Suppress("UnstableApiUsage")
 abstract class AbstractMultiplatformParsingRawFirBuilder(
     baseSession: FirSession,
-    val treeStructure: KotlinLightTreeStructure,
+    val tree: LightSyntaxTree,
     context: Context<LightNode> = Context(),
 ) : AbstractTreeRawFirBuilder<LightNode, SyntaxElementType>(baseSession, context) {
-    protected val tree: LightSyntaxTree
-        get() = treeStructure.tree
-
     override val LightNode.elementType: SyntaxElementType
         get() = tree.getType(this)
 
-    override fun SyntaxElementType.typeToTokenId(): SyntaxId {
-        val nodeTypeId = KtNodeTypes.getElementTypeId(this)
-        if (nodeTypeId != BasicSyntaxElementTypeIds.NO_ID) return nodeTypeId
-        val tokenId = KtTokens.getElementTypeId(this)
-        if (tokenId != BasicSyntaxElementTypeIds.NO_ID) return tokenId
-        return BasicElementTypes.getElementTypeId(this)
-    }
+    override fun SyntaxElementType.typeToTokenId(): SyntaxId = syntaxId
 
     override fun KtSourceElement.isChildInParentheses(): Boolean {
-        require(this is KtLightSourceElement)
-        return (treeStructure.getParent(lighterASTNode) as? KotlinLightAstNode)?.node?.tokenType == KtNodeTypes.PARENTHESIZED
+        require(this is KmpSourceElement)
+        return tree.getParent(node)?.let { tree.getType(it) == KotlinSyntaxElementTypes.PARENTHESIZED } ?: false
     }
 
     override fun LightNode.toFirSourceElement(kind: KtFakeSourceElementKind?): KtSourceElement {
-        val startOffset = tree.getStartOffset(this)
-        val endOffset = tree.getEndOffset(this)
-        val lighterNode = KotlinLightAstNode(tree, this)
-        return KtLightSourceElement(lighterNode, startOffset, endOffset, treeStructure, kind ?: KtRealSourceElementKind)
+        return KmpSourceElement(this, tree, kind = kind ?: KtRealSourceElementKind)
     }
 
     override fun KtSourceElement.toNode(): LightNode {
-        return ((this as KtLightSourceElement).lighterASTNode as KotlinLightAstNode).node
+        return (this as KmpSourceElement).node
     }
 
     val LightNode.tokenType: SyntaxElementType

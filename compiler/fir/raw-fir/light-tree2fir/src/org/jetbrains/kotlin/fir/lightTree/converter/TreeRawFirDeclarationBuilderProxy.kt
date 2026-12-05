@@ -322,11 +322,10 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun ModifierList<Node>.consume(modifierList: Node, isInClass: Boolean = false) {
         modifierList.forEachChildren {
             when (it.toTokenId()) {
-                KotlinSyntaxNodeTypeIds.ANNOTATION -> annotations += it
+                KotlinSyntaxNodeTypeIds.ANNOTATION,
                 KotlinSyntaxNodeTypeIds.ANNOTATION_ENTRY -> annotations += it
                 KotlinSyntaxNodeTypeIds.CONTEXT_PARAMETER_LIST -> contextLists += it
-                KotlinSyntaxTokenIds.IN_MODIFIER, KotlinSyntaxTokenIds.FUN_MODIFIER, KotlinSyntaxTokenIds.ERROR_MODIFIER -> addModifier(it.toTokenId(), isInClass)
-                in KotlinSyntaxTokenIds.ABSTRACT_MODIFIER..KotlinSyntaxTokenIds.ACTUAL_MODIFIER -> addModifier(it.toTokenId(), isInClass)
+                in KotlinSyntaxIdSets.MODIFIERS -> addModifier(it.toTokenId(), isInClass)
             }
         }
     }
@@ -560,7 +559,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
                         val delegationSpecifiers = superTypeList?.let { convertDelegationSpecifiers(it) }
                         var delegatedSuperTypeRef: FirTypeRef? = delegationSpecifiers?.superTypeCalls?.lastOrNull()?.delegatedSuperTypeRef
-                        val delegatedConstructorSource: KtLightSourceElement? = delegationSpecifiers?.superTypeCalls?.lastOrNull()?.source
+                        val delegatedConstructorSource: KtSourceElement? = delegationSpecifiers?.superTypeCalls?.lastOrNull()?.source
 
                         val superTypeRefs = mutableListOf<FirTypeRef>()
 
@@ -749,7 +748,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                     val superTypeRefs = mutableListOf<FirTypeRef>()
                     var delegatedSuperTypeRef: FirTypeRef? = null
                     var classBody: Node? = null
-                    var delegatedConstructorSource: KtLightSourceElement? = null
+                    var delegatedConstructorSource: KtSourceElement? = null
                     var delegatedSuperCalls: List<DelegatedConstructorWrapper>? = null
                     var delegateFields: List<FirField>? = null
 
@@ -908,7 +907,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                                     DelegatedConstructorWrapper(
                                         classWrapper.delegatedSelfTypeRef,
                                         enumSuperTypeCallEntry,
-                                        superTypeCallEntry?.toFirSourceElement() as KtLightSourceElement?,
+                                        superTypeCallEntry?.toFirSourceElement(),
                                     )
                                 ),
                                 companionBlockCollector,
@@ -918,7 +917,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                                 null,
                                 enumEntry.toFirSourceElement(),
                                 enumClassWrapper,
-                                superTypeCallEntry?.toFirSourceElement() as KtLightSourceElement?,
+                                superTypeCallEntry?.toFirSourceElement(),
                                 isEnumEntry = true,
                                 containingClassIsExpectClass = containingClassIsExpectClass
                             )?.let { declarations += it.firConstructor }
@@ -1066,7 +1065,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         primaryConstructor: Node?,
         selfTypeSource: KtSourceElement?,
         classWrapper: ClassWrapper<Node>,
-        delegatedConstructorSource: KtLightSourceElement?,
+        delegatedConstructorSource: KtSourceElement?,
         isEnumEntry: Boolean = false,
         containingClassIsExpectClass: Boolean,
         isImplicitlyActual: Boolean = false,
@@ -1110,7 +1109,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             val generateDelegatedConstructorCall = !headerMode || context.forceKeepingTheBodyInHeaderMode
             val firDelegatedCall = runIf(generateDelegatedSuperCall && generateDelegatedConstructorCall) {
                 fun createDelegatedConstructorCall(
-                    delegatedConstructorSource: KtLightSourceElement?,
+                    delegatedConstructorSource: KtSourceElement?,
                     delegatedSuperTypeRef: FirTypeRef,
                     arguments: List<FirExpression>,
                 ): FirDelegatedConstructorCall {
@@ -2330,7 +2329,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                     index++
                 }
                 KotlinSyntaxNodeTypeIds.SUPER_TYPE_CALL_ENTRY -> convertConstructorInvocation(it).apply {
-                    superTypeCalls += DelegatedConstructorWrapper(first, second, it.toFirSourceElement() as KtLightSourceElement)
+                    superTypeCalls += DelegatedConstructorWrapper(first, second, it.toFirSourceElement())
                     superTypeRefs += first
                     index++
                 }

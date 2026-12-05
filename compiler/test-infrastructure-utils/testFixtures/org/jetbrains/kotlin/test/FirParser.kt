@@ -5,6 +5,12 @@
 
 package org.jetbrains.kotlin.test
 
-enum class FirParser {
-    Psi, LightTree, KmpTree
+enum class FirParser(val title: String) {
+    Psi("PSI"),
+    LightTree("LT"),
+    KmpTree("KMP");
+
+    companion object {
+        val Default = LightTree
+    }
 }

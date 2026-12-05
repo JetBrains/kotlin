@@ -107,7 +107,7 @@ fun TestConfigurationBuilder.jvmTestConfigurationWithSingleFrontendFacade(
         setupHandlersForDiagnosticTest()
     }
 
-    useMetaInfoProcessors(::PsiLightTreeMetaInfoProcessor)
+    useMetaInfoProcessors(::ParseTreeMetaInfoProcessor)
     useAfterAnalysisCheckers(testDataConsistencyHandler)
     useFailureSuppressors(::FirFailingTestSuppressor)
     configureCommonDiagnosticTestPaths()

@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.test.directives.TestPhaseDirectives.LATEST_PHASE_IN_
 import org.jetbrains.kotlin.test.frontend.fir.FirFailingTestSuppressor
 import org.jetbrains.kotlin.test.frontend.fir.TagsGeneratorChecker
 import org.jetbrains.kotlin.test.frontend.fir.handlers.NonSourceErrorMessagesHandler
-import org.jetbrains.kotlin.test.frontend.fir.handlers.PsiLightTreeMetaInfoProcessor
+import org.jetbrains.kotlin.test.frontend.fir.handlers.ParseTreeMetaInfoProcessor
 import org.jetbrains.kotlin.test.services.PhasedPipelineChecker
 import org.jetbrains.kotlin.test.services.TestPhase
 import org.jetbrains.kotlin.utils.bind
@@ -61,7 +61,7 @@ abstract class AbstractFirPhasedDiagnosticTest(val parser: FirParser) : Abstract
             commonBackendHandlersForCodegenTest(includeNoCompilationErrorsHandler = false)
         }
 
-        useMetaInfoProcessors(::PsiLightTreeMetaInfoProcessor)
+        useMetaInfoProcessors(::ParseTreeMetaInfoProcessor)
         useAfterAnalysisCheckers(::NonSourceErrorMessagesHandler)
         useFailureSuppressors(::PhasedPipelineChecker, ::FirFailingTestSuppressor)
         enableMetaInfoHandler()

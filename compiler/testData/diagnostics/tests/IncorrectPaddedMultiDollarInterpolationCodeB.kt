@@ -2,7 +2,7 @@
 // LANGUAGE: -MultiDollarInterpolation
 // WITH_STDLIB
 
-// COMPARE_WITH_LIGHT_TREE
+// COMPARE_PARSE_TREES
 // REASON: differences in syntax error reporting
 
 // interpolation prefix length: 0, 1, 2, 4, 8

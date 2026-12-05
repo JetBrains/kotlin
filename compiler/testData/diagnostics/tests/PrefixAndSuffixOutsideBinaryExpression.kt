@@ -2,7 +2,7 @@
 // WITH_STDLIB
 // ISSUE: KT-88961
 
-// COMPARE_WITH_LIGHT_TREE
+// COMPARE_PARSE_TREES
 // REASON: guards that both checker implementations agree on these, see KT-88961
 
 // Here the literal sits at the edge of a parent that is not a binary expression, so the adjacent leaf can only be
