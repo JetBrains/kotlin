@@ -12,7 +12,6 @@ import org.jetbrains.dokka.utilities.DokkaLogger
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.documentation.analyzer.ids.generateDeclarationId
-import org.jetbrains.kotlin.documentation.analyzer.internal.toKdElementId
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbols
 import org.jetbrains.kotlin.analysis.api.session.analyze
@@ -171,20 +170,6 @@ private fun resolveKDocLinkToDRI(kDocLink: KDocLink): DRI? {
 }
 
 /**
- * Resolves a KDoc link to the ID of the linked element, or `null` if the link is unresolved.
- *
- * If the link is ambiguous, i.e. leads to more than one declaration,
- * it returns deterministically any declaration.
- */
-internal fun KDocLink.resolveKDocLinkToKdElementId(): KdElementId? {
-    analyze(this) {
-        val symbol = resolveToSymbol(this@resolveKDocLinkToKdElementId)
-            ?: return null
-        return getDRIFromSymbol(symbol).toKdElementId()
-    }
-}
-
-/**
  * Resolves a KDoc link to the structured target of a KDM documentation link.
  *
  * A link to the extension receiver is represented by [KdDocumentationElement.Link.Target.Receiver]; links to
@@ -217,10 +202,10 @@ internal fun KDocLink.resolveKDocLinkToKdDocumentationLinkTarget(): KdDocumentat
                 KdDocumentationElement.Link.Target.TypeParameter(
                     index = (owner as? KaDeclarationSymbol)?.typeParameters?.indexOfFirst { it == symbol }
                         ?: error("Type parameter $symbol is not owned by a declaration"),
-                    containerElementId = generateDeclarationId(owner),
+                    containerElementId = KdElementId(generateDeclarationId(owner)),
                 )
             }
-            else -> KdDocumentationElement.Link.Target.Element(generateDeclarationId(symbol))
+            else -> KdDocumentationElement.Link.Target.Element(KdElementId(generateDeclarationId(symbol)))
         }
     }
 }

@@ -1,12 +1,4 @@
 fragment main
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "Kotlin enum with synthetic members. "
-  }
-]
-
 fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/].documentation:
 [
   {
@@ -27,7 +19,10 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "kotlin/IllegalArgumentException///PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/IllegalArgumentException"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -47,7 +42,7 @@ val entries: EnumEntries<Test> [sample/Test/entries/#/companion/PointingToDeclar
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "kotlin.enums/EnumEntries///PointingToDeclaration/"
+      "elementId": "kotlin.enums/EnumEntries"
     },
     "label": [
       {

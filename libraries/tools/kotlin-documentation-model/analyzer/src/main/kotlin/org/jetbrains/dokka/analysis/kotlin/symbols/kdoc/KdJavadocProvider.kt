@@ -16,6 +16,7 @@ import com.intellij.psi.PsiParameterList
 import com.intellij.psi.PsiTypeParameter
 import com.intellij.psi.PsiTypeParameterList
 import com.intellij.psi.impl.source.javadoc.PsiDocParamRef
+import com.intellij.psi.impl.source.tree.JavaDocElementType
 import com.intellij.psi.javadoc.PsiDocComment
 import com.intellij.psi.javadoc.PsiDocTag
 import com.intellij.psi.javadoc.PsiDocToken
@@ -25,10 +26,8 @@ import com.intellij.psi.javadoc.PsiSnippetDocTag
 import org.jetbrains.dokka.analysis.java.parsers.doctag.clearSnippetMarkupSpec
 import org.jetbrains.dokka.analysis.java.parsers.doctag.readSnippetBodyLines
 import org.jetbrains.dokka.analysis.java.util.from
-import org.jetbrains.dokka.analysis.java.util.referenceElement
 import org.jetbrains.dokka.analysis.java.util.referenceElementOrSelf
 import org.jetbrains.dokka.analysis.java.util.resolveToGetDri
-import org.jetbrains.dokka.analysis.java.util.resolveToElement
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
@@ -38,10 +37,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.directlyOverriddenSymbols
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
-import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.documentation.KdDocumentationElement
 import org.jetbrains.kotlin.documentation.analyzer.internal.toKdDocumentationLinkTarget
-import org.jetbrains.kotlin.documentation.analyzer.internal.toKdElementId
 
 /**
  * Builds the KDM documentation of a symbol from its JavaDoc. The description and block-tag contents
@@ -143,45 +140,78 @@ private fun Array<PsiDocTag>.paramTagContent(
     .toList()
 
 /**
- * JavaDoc block tags whose first word is a *subject*: the name or reference the tag is about, as
- * opposed to its free-text description. The subject is removed from the tag content.
+ * JavaDoc block tags whose first non-whitespace data element is a *subject*: the name or reference
+ * the tag is about, as opposed to its free-text description. The subject is removed from the tag
+ * content; [KdDocumentationElement.Tag.subject] contains its resolved target, or `null` when the
+ * name does not resolve.
  *
  * Per the [JavaDoc spec](https://docs.oracle.com/en/java/javase/27/docs/specs/javadoc/doc-comment-spec.html):
- * - `@param parameter-name description` / `@param <type-parameter-name> description`: the (type) parameter name.
- * - `@throws exception-name description`: the exception class name or a type variable.
+ * - `@param parameter-name description`: the value-parameter name.
+ * - `@param <type-parameter-name> description`: the type-parameter name, including angle brackets.
+ * - `@throws exception-name description`: the exception class name or type-variable reference.
  * - `@exception exception-name description`: same as `@throws`.
- * - `@see reference label`: the referenced program element. The `@see "string"` and `@see <a href=...>` forms
- *   have no reference, so their first word is just the start of the text.
- * - `@serialField field-name field-type field-description`: the field name. The field type stays in the content.
+ * - `@see reference label`: the referenced program element. The `@see "string"` and
+ *   `@see <a href=...>` forms have no reference or subject; their text is ordinary content.
  * - `@provides service-type description`: the service type a module provides.
  * - `@uses service-type description`: the service type a module uses.
  *
+ * `@serialField field-name field-type field-description` is not listed: its first word names a
+ * component of `serialPersistentFields`, not an API element, so KDM cannot resolve it to a
+ * [KdDocumentationElement.Tag.subject]. Keeping the whole `field-name field-type field-description`
+ * triple in the content avoids losing the serialized-field name.
+ *
  * `@spec URL title` is not listed: its first word is a URL, not a name or reference.
  */
-private val tagsWithSubject = setOf("param", "throws", "exception", "see", "serialField", "provides", "uses")
+private val tagsWithSubject = setOf("param", "throws", "exception", "see", "provides", "uses")
+
+/**
+ * The first data element of a block tag that names the API element or parameter the tag is about.
+ *
+ * For `@see`, only a program-element reference is a subject. The `@see "string"` and
+ * `@see <a href=...>` forms are plain text: they have no subject, so their content is kept intact.
+ */
+private fun PsiDocTag.kdSubjectElement(): PsiElement? {
+    val firstDataElement = dataElements.firstOrNull() ?: return null
+    if (name !in tagsWithSubject) return null
+    if (name == "see" && firstDataElement !is PsiMarkdownReferenceLink && !firstDataElement.isJavaDocReference()) {
+        return null
+    }
+    return firstDataElement
+}
+
+private fun PsiElement?.isJavaDocReference(): Boolean =
+    this?.node?.elementType == JavaDocElementType.DOC_REFERENCE_HOLDER ||
+            this?.node?.elementType == JavaDocElementType.DOC_METHOD_OR_FIELD_REF
 
 private fun PsiDocTag.toKdDocumentationTag(isMarkdownComment: Boolean): KdDocumentationElement.Tag {
     // `dataElements` excludes whitespace, so the subject (e.g. the parameter name of @param) is clean
-    val subject = if (name in tagsWithSubject) dataElements.firstOrNull()?.kdSubjectText() else null
+    val subjectElement = kdSubjectElement()
+    val subject = subjectElement?.kdSubjectText()
     val contentElements = children
         .filterNot { it.node?.elementType == JavaDocTokenType.DOC_TAG_NAME }
-        .filterNot { subject != null && it == dataElements.firstOrNull() }
+        .filterNot { subject != null && it == subjectElement }
     return KdDocumentationElement.Tag(
         name = name,
-        subject = resolveKdElementId(),
-        content = contentElements.toKdDocumentationContent(isMarkdownComment),
+        subject = if (subject != null) resolveKdSubjectTarget(subjectElement) else null,
+        // `@serialField` keeps its whole `field-name field-type field-description` triple as content;
+        // the PSI separates those parts, so their same-line separators must be preserved.
+        content = contentElements.toKdDocumentationContent(
+            isMarkdownComment,
+            preserveSpacesBetweenDataElements = name == "serialField",
+        ),
     )
 }
 
-private fun PsiDocTag.resolveKdElementDri(): DRI? {
-    val subjectElement = dataElements.firstOrNull()
+private fun resolveKdElementDri(subjectElement: PsiElement): DRI? {
     (subjectElement as? PsiMarkdownReferenceLink)?.let { return it.resolveKdElementDri() }
-    return ((subjectElement as? PsiDocParamRef)?.resolveToGetDri()
-        ?: resolveToElement()
-        ?: referenceElement()?.resolveToGetDri())?.let { DRI.from(it) }
+    val resolvedElement = (subjectElement as? PsiDocParamRef)?.resolveToGetDri()
+        ?: subjectElement.firstChild?.referenceElementOrSelf()?.resolveToGetDri()
+        ?: subjectElement.takeIf { it.node.elementType == JavaDocElementType.DOC_METHOD_OR_FIELD_REF }?.resolveToGetDri()
+    return resolvedElement?.let { DRI.from(it) }
 }
 
-private fun PsiDocTag.resolveKdElementId(): KdElementId? = resolveKdElementDri()?.toKdElementId()
+private fun resolveKdSubjectTarget(subjectElement: PsiElement): KdDocumentationElement.Link.Target? =
+    resolveKdElementDri(subjectElement)?.toKdDocumentationLinkTarget()
 
 private fun PsiMarkdownReferenceLink.resolveKdElementDri(): DRI? {
     val linkElement = linkElement ?: return null
@@ -191,10 +221,15 @@ private fun PsiMarkdownReferenceLink.resolveKdElementDri(): DRI? {
         ?: if (isShortLink) JavaDocUtil.findReferenceTarget(manager, "#$reference", this) else null)
         ?.let { DRI.from(it) }
 }
-// TODO do not use DRI
+
+private fun PsiInlineDocTag.resolveKdElementDri(): DRI? =
+    resolveKdElementDri(dataElements.firstOrNull() ?: return null)
+
+// TODO: do not use DRI
 private fun PsiMarkdownReferenceLink.resolveKdLinkTarget(): KdDocumentationElement.Link.Target? =
     resolveKdElementDri()?.toKdDocumentationLinkTarget()
-// TODO do not use DRI
+
+// TODO: do not use DRI
 private fun PsiInlineDocTag.resolveKdLinkTarget(): KdDocumentationElement.Link.Target? =
     resolveKdElementDri()?.toKdDocumentationLinkTarget()
 
@@ -215,7 +250,10 @@ private fun String.withoutMarkdownLinePrefixSpacing(): String =
  * reduced to their line breaks, and leading whitespace before the content is dropped, mirroring the
  * raw text extraction of KDoc ([org.jetbrains.kotlin.kdoc.psi.impl.KDocTag.getContent]).
  */
-private fun List<PsiElement>.toKdDocumentationContent(isMarkdownComment: Boolean): List<KdDocumentationElement> {
+private fun List<PsiElement>.toKdDocumentationContent(
+    isMarkdownComment: Boolean,
+    preserveSpacesBetweenDataElements: Boolean = false,
+): List<KdDocumentationElement> {
     val nodes = mutableListOf<KdDocumentationElement>()
     val text = StringBuilder()
     var contentStarted = false
@@ -258,7 +296,11 @@ private fun List<PsiElement>.toKdDocumentationContent(isMarkdownComment: Boolean
                 // whitespace and the `*` or `///` continuation-line prefixes are reduced to line breaks;
                 // a standalone prefix token is never comment content or list markup
                 if (contentStarted) {
-                    text.append("\n".repeat(StringUtil.countNewLines(element.text)))
+                    val newLines = StringUtil.countNewLines(element.text)
+                    when {
+                        newLines > 0 -> text.append("\n".repeat(newLines))
+                        preserveSpacesBetweenDataElements -> text.append(" ")
+                    }
                 }
                 if (isMarkdownComment && element.text.contains("\n")) {
                     afterPrefix = true
