@@ -7,6 +7,7 @@ import org.gradle.api.services.BuildServiceParameters
 import org.gradle.api.tasks.compile.AbstractCompile
 import org.gradle.api.tasks.testing.AbstractTestTask
 import org.gradle.api.tasks.testing.Test
+import org.gradle.api.tasks.testing.TestFailureDetails
 import org.gradle.api.tasks.testing.TestFilter
 import org.gradle.api.tasks.testing.TestResult
 import org.gradle.api.tasks.testing.TestResult.ResultType
@@ -20,6 +21,7 @@ import org.gradle.tooling.events.task.TaskFinishEvent
 import javax.inject.Inject
 import java.lang.reflect.Field
 import java.lang.reflect.Method
+import java.nio.charset.StandardCharsets
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentMap
 import java.util.concurrent.atomic.AtomicLong
@@ -842,7 +844,7 @@ public class TestDescriptorWrapper extends DescriptorWrapper {
     ResultType resultType = result != null ? result.getResultType() : ResultType.SUCCESS
     switch (resultType) {
       case ResultType.FAILURE:
-        WrappedException exception = new WrappedException(result.getException())
+        WrappedException exception = new WrappedException(result.getException(), result.getFailures().isEmpty() ? null : result.getFailures().get(0).getDetails())
         List<ServiceMessage> messages = attacheBigFailTestMessage(exception, testCounter)
         ServiceMessage failure = exception.getServiceMessage(testName).withFlowId(flowId)
         List<ServiceMessage> allMessages = new ArrayList<ServiceMessage>(messages)
@@ -1143,7 +1145,8 @@ class WrappedException extends Exception {
   private static final int MIN_ATTACHED_MESSAGE_SIZE = Integer.getInteger(Constants.MIN_ATTACHED_TEST_EXCEPTION_SYSTEM_PROP, MAX_MESSAGE_SIZE)
 
   final Throwable th
-  private final  int maxLength
+  private final TestFailureDetails failureDetails
+  private final int maxLength
   private final String DELIMITER
   private final String message
   private final String thMessage
@@ -1156,12 +1159,26 @@ class WrappedException extends Exception {
   }
 
   /**
+   * @param th             original exception
+   * @param failureDetails failure details extracted by Gradle in the test worker. Used to get expected/actual values
+   *                       without requiring exception classes (e.g. opentest4j) to be loadable in the Gradle daemon,
+   *                       where the exception may arrive as a placeholder.
+   */
+  WrappedException(Throwable th, TestFailureDetails failureDetails) {
+    this(th, MAX_MESSAGE_SIZE, failureDetails)
+  }
+
+  /**
 
    * @param th   original exception
    * @param length max message length
    */
   WrappedException(Throwable th, int maxLength) {
+    this(th, maxLength, null)
+  }
 
+  WrappedException(Throwable th, int maxLength, TestFailureDetails failureDetails) {
+    this.failureDetails = failureDetails
     this.th = th != null ? th : new Exception() {
       @Override void printStackTrace(PrintWriter printWriter) { }
       @Override void printStackTrace(PrintStream ps) { }
@@ -1220,43 +1237,39 @@ class WrappedException extends Exception {
   }
 
   private Map.Entry<String, String> extractComparisonFailure(Throwable th) {
-    Map.Entry<String, String> comparisonFailure = extractComparisonFailureWithComparisonFailureUtil(th)
+    Map.Entry<String, String> comparisonFailure = extractComparisonFailureFromGradleDetails(failureDetails)
     if (comparisonFailure != null) return comparisonFailure
 
-    comparisonFailure = extractOpenTest4jFailure(th)
+    comparisonFailure = extractComparisonFailureWithComparisonFailureUtil(th)
     if (comparisonFailure != null) return comparisonFailure
 
     String actual = getFieldValue(th, 'fActual')
     String expected = getFieldValue(th, 'fExpected')
-    if (actual != null && expected != null) return new AbstractMap.SimpleEntry<String, String>(actual, expected)String message = th.getLocalizedMessage()
+    if (actual != null && expected != null) return new AbstractMap.SimpleEntry<String, String>(actual, expected)
+
+    String message = th.getLocalizedMessage()
     if (message == null) return null
 
-    Map.Entry<String, String> res = parseComparison(message, "expected:<", "> but was:<", ">") // JUnit 4 (no spaces after ':' or 'was:')
-    if (res != null) return res
-    res = parseComparison(message, "expected: <", "> but was: <", ">") // JUnit 5 / OpenTest4j (spaces after ':' and 'was:')
-    if (res != null) return res
-    return parseComparison(message, "expected [", "] but found [", "]") // TestNG
+    return parseComparison(message, "expected:<", "> but was:<", ">") ?:
+           parseComparison(message, "expected [", "] but found [", "]")
   }
 
-  private Map.Entry<String, String> extractOpenTest4jFailure(Throwable th) {
+  private static Map.Entry<String, String> extractComparisonFailureFromGradleDetails(TestFailureDetails details) {
+    if (details == null) return null
     try {
-      Method getExpected = th.getClass().getMethod("getExpected")
-      Method getActual = th.getClass().getMethod("getActual")
-      Object expectedObj = getExpected.invoke(th)
-      Object actualObj = getActual.invoke(th)
-      if (expectedObj != null && actualObj != null) {
-        Method getValueExpected = expectedObj.getClass().getMethod("getValue")
-        Method getValueActual = actualObj.getClass().getMethod("getValue")
-        Object expectedVal = getValueExpected.invoke(expectedObj)
-        Object actualVal = getValueActual.invoke(actualObj)
-        if (expectedVal != null && actualVal != null) {
-          return new AbstractMap.SimpleEntry<String, String>(actualVal.toString(), expectedVal.toString())
-        }
+        if (!details.isAssertionFailure() && !details.isFileComparisonFailure()) return null // For org.opentest4j.FileInfo values Gradle puts the file path into expected/actual and the file bytes
+        // into expectedContent/actualContent. Only the FileInfo side has content, so pick each side separately.
+        String expected = contentOrValue(details.getExpectedContent(), details.getExpected())
+        String actual = contentOrValue(details.getActualContent(), details.getActual())
+        if (expected != null && actual != null) {
+          return new AbstractMap.SimpleEntry<String, String>(actual, expected)
       }
-    } catch (Throwable ignored) {
-    }
-
+    } catch (Throwable ignored) { }
     return null
+  }
+
+  private static String contentOrValue(byte[] content, String value) {
+    return content != null ? new String(content, StandardCharsets.UTF_8) : value
   }
 
   private static Map.Entry<String, String> extractComparisonFailureWithComparisonFailureUtil(Throwable th) {
