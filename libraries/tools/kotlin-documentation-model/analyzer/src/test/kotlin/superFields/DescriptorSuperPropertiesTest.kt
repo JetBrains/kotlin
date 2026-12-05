@@ -4,12 +4,11 @@
 
 package superFields
 
-import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.InheritedMember
 import org.jetbrains.dokka.model.IsVar
-import org.jetbrains.dokka.model.KotlinVisibility
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -179,6 +178,7 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
             }
         }
     }
+
     @Test
     fun `kotlin inheriting java should have a synthetic property whenever field is public api`() {
         val configuration = dokkaConfiguration {
@@ -187,11 +187,10 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                     sourceRoots = listOf("src/")
                     analysisPlatform = "jvm"
                     name = "jvm"
-                    documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PROTECTED
-                    )
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
             }
         }
 
@@ -241,11 +240,10 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                     sourceRoots = listOf("src/")
                     analysisPlatform = "jvm"
                     name = "jvm"
-                    documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PROTECTED
-                    )
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
             }
         }
 
@@ -275,13 +273,13 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                 assertNotNull(property.setter)
 
                 val propertyVisibility = property.visibility.values.single()
-                assertEquals(KotlinVisibility.Protected, propertyVisibility)
+                assertEquals(KdVisibility.PROTECTED, propertyVisibility)
 
                 val getterVisibility = property.getter.visibility.values.single()
-                assertEquals(KotlinVisibility.Protected, getterVisibility)
+                assertEquals(KdVisibility.PROTECTED, getterVisibility)
 
                 val setterVisibility = property.setter.visibility.values.single()
-                assertEquals(KotlinVisibility.Protected, setterVisibility)
+                assertEquals(KdVisibility.PROTECTED, setterVisibility)
 
                 val inheritedFrom = property.extra[InheritedMember]?.inheritedFrom?.values?.single()
                 assertEquals(DRI(packageName = "test", classNames = "A"), inheritedFrom)
@@ -299,11 +297,10 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                     sourceRoots = listOf("src/")
                     analysisPlatform = "jvm"
                     name = "jvm"
-                    documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PROTECTED
-                    )
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
             }
         }
 
@@ -331,7 +328,7 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                 assertNull(property.setter)
 
                 val propertyVisibility = property.visibility.values.single()
-                assertEquals(KotlinVisibility.Protected, propertyVisibility)
+                assertEquals(KdVisibility.PROTECTED, propertyVisibility)
 
                 val inheritedFrom = property.extra[InheritedMember]?.inheritedFrom?.values?.single()
                 assertEquals(DRI(packageName = "test", classNames = "A"), inheritedFrom)

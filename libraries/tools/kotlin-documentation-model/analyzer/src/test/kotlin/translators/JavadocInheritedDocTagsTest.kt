@@ -4,13 +4,13 @@
 
 package translators
 
-import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.links.PointingToDeclaration
 import org.jetbrains.dokka.model.DModule
 import org.jetbrains.dokka.model.doc.*
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,8 +24,10 @@ class JavadocInheritedDocTagsTest : BaseAbstractTest() {
         sourceSets {
             sourceSet {
                 sourceRoots = listOf("src/main/java")
-                documentedVisibilities = setOf(DokkaConfiguration.Visibility.PUBLIC, DokkaConfiguration.Visibility.PACKAGE)
             }
+        }
+        filters {
+            visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
         }
     }
 
@@ -224,7 +226,7 @@ class JavadocInheritedDocTagsTest : BaseAbstractTest() {
     fun `work with params`() {
         performTagsTest { module ->
             val function = module.findFunction("sample", "Subclass", "test2")
-            val (asdTag, xdTag) = function.documentation.values.first().children.filterIsInstance<Param>()
+            val [asdTag, xdTag] = function.documentation.values.first().children.filterIsInstance<Param>()
                 .sortedBy { it.name }
 
             val expectedAsdTag = Param(

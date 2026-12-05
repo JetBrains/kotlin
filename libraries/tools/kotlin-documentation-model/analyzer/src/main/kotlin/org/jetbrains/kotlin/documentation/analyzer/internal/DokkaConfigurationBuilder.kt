@@ -5,27 +5,29 @@
 
 package org.jetbrains.kotlin.documentation.analyzer.internal
 
-import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.DokkaConfigurationImpl
 import org.jetbrains.dokka.DokkaSourceSetID
 import org.jetbrains.dokka.DokkaSourceSetImpl
 import org.jetbrains.dokka.Platform
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerPlatform
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerSourceSet
+import org.jetbrains.kotlin.documentation.analyzer.KdFilters
 
 /**
  * Builds the [DokkaConfigurationImpl] used to drive the (internal) Dokka analysis pipeline out of the public,
  * KDM-shaped [KdAnalyzerSourceSet] inputs.
- *
- * Every [org.jetbrains.dokka.DokkaConfiguration.Visibility] is requested (not just `public`), since filtering
- * by visibility is a concern of KDM consumers, not of the model itself: every declaration ends up in the model
- * with its own [org.jetbrains.kotlin.documentation.KdVisibility].
  */
-internal fun buildDokkaConfiguration(moduleName: String, sourceSets: List<KdAnalyzerSourceSet>): DokkaConfigurationImpl =
+internal fun buildDokkaConfiguration(
+    moduleName: String,
+    sourceSets: List<KdAnalyzerSourceSet>,
+    filters: KdFilters,
+): DokkaConfigurationImpl =
     DokkaConfigurationImpl(
         moduleName = moduleName,
         sourceSets = sourceSets.map { it.toDokkaSourceSet(moduleName) },
         finalizeCoroutines = false,
+        filters = filters,
     )
 
 private fun KdAnalyzerSourceSet.toDokkaSourceSet(scopeId: String): DokkaSourceSetImpl = DokkaSourceSetImpl(
@@ -35,7 +37,6 @@ private fun KdAnalyzerSourceSet.toDokkaSourceSet(scopeId: String): DokkaSourceSe
     sourceRoots = sourceRoots.mapTo(linkedSetOf()) { it.toFile() },
     dependentSourceSets = dependsOn.map { DokkaSourceSetID(scopeId, it) }.toSet(),
     analysisPlatform = platform.toDokkaPlatform(),
-    documentedVisibilities = DokkaConfiguration.Visibility.entries.toSet(), // TODO KT-90416
     skipEmptyPackages = false,
 )
 

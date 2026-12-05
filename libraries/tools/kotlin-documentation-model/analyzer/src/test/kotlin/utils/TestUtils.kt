@@ -8,6 +8,7 @@ import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.model.doc.*
 import org.jetbrains.dokka.model.doc.P
+import org.jetbrains.kotlin.documentation.KdVisibility
 import kotlin.collections.orEmpty
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
@@ -112,3 +113,11 @@ internal val Bound.name: String?
         is UnresolvedBound -> "<ERROR CLASS>"
         is TypeAliased -> typeAlias.name
     }
+
+internal val KdVisibility.Companion.javaVisibilities: Set<KdVisibility>
+    get() = setOf(
+        KdVisibility.PUBLIC,
+        KdVisibility.PRIVATE,
+        KdVisibility.PACKAGE_PROTECTED,
+        KdVisibility.PACKAGE_PRIVATE,
+    )

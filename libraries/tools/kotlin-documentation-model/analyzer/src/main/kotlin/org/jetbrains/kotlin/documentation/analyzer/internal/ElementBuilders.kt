@@ -130,7 +130,7 @@ internal fun buildFunctionElement(function: DFunction, sourceSet: DokkaConfigura
         extensionReceiverParameter = function.receiver?.toKdExtensionReceiverParameter(sourceSet),
         contextParameters = function.contextParameters.map { it.toKdContextParameter(sourceSet) },
         overridens = function.extra[OverriddenMembers]?.members?.get(sourceSet).orEmpty().map { it.toKdElementId() }.distinct(),
-        visibility = function.visibility[sourceSet]?.toKdVisibility() ?: KdVisibility.PUBLIC,
+        visibility = function.visibility[sourceSet] ?: KdVisibility.PUBLIC,
         modality = function.modifier[sourceSet]?.toKdModality() ?: KdModality.FINAL,
         since = function.extra.sinceIn(function, sourceSet),
         deprecated = function.extra.deprecatedIn(function, sourceSet),
@@ -148,7 +148,7 @@ internal fun buildConstructorElement(constructor: DFunction, sourceSet: DokkaCon
         mappedTo = null, // TODO KT-90419
         typeParameters = constructor.generics.map { it.toKdTypeParameter(sourceSet) },
         valueParameters = constructor.parameters.map { it.toKdValueParameter(sourceSet) },
-        visibility = constructor.visibility[sourceSet]?.toKdVisibility() ?: KdVisibility.PUBLIC,
+        visibility = constructor.visibility[sourceSet] ?: KdVisibility.PUBLIC,
         since = constructor.extra.sinceIn(constructor, sourceSet),
         deprecated = constructor.extra.deprecatedIn(constructor, sourceSet),
         throws = constructor.extra.throwsIn(constructor, sourceSet),
@@ -203,7 +203,7 @@ internal fun buildPropertyElement(
         extensionReceiverParameter = property.receiver?.toKdExtensionReceiverParameter(sourceSet),
         contextParameters = property.contextParameters.map { it.toKdContextParameter(sourceSet) },
         overridens = property.extra[OverriddenMembers]?.members?.get(sourceSet).orEmpty().map { it.toKdElementId() }.distinct(),
-        visibility = property.visibility[sourceSet]?.toKdVisibility() ?: KdVisibility.PUBLIC,
+        visibility = property.visibility[sourceSet] ?: KdVisibility.PUBLIC,
         modality = property.modifier[sourceSet]?.toKdModality() ?: KdModality.FINAL,
         since = property.extra.sinceIn(property, sourceSet),
         deprecated = property.extra.deprecatedIn(property, sourceSet),
@@ -219,7 +219,7 @@ internal fun buildTypealiasElement(typeAlias: DTypeAlias, sourceSet: DokkaConfig
         typeParameters = typeAlias.generics.map { it.toKdTypeParameter(sourceSet) },
         underlyingType = requireNotNull(typeAlias.underlyingType[sourceSet]) { "Missing underlying type for ${typeAlias.dri} in $sourceSet" }.toKdType(sourceSet),
         declarations = emptyList(), // TODO KT-91717 on Dokka's side
-        visibility = typeAlias.visibility[sourceSet]?.toKdVisibility() ?: KdVisibility.PUBLIC,
+        visibility = typeAlias.visibility[sourceSet] ?: KdVisibility.PUBLIC,
         since = typeAlias.extra.sinceIn(typeAlias, sourceSet),
         deprecated = typeAlias.extra.deprecatedIn(typeAlias, sourceSet),
         annotations = typeAlias.extra.annotationsIn(sourceSet),
@@ -293,7 +293,7 @@ internal fun buildClassElement(
         typeParameters = generics.map { it.toKdTypeParameter(sourceSet) },
         superTypes = superTypes.map { it.typeConstructor.toKdType(sourceSet) },
         declarations = declarations,
-        visibility = node.visibility[sourceSet]?.toKdVisibility() ?: KdVisibility.PUBLIC,
+        visibility = node.visibility[sourceSet] ?: KdVisibility.PUBLIC,
         modality = modality,
         since = since,
         deprecated = deprecated,
@@ -370,18 +370,6 @@ private fun Expression.toKdExpression(): KdExpression = KdExpression(
 // endregion
 
 // region Visibility / modality
-
-internal fun Visibility.toKdVisibility(): KdVisibility = when (this) {
-    is KotlinVisibility.Public -> KdVisibility.PUBLIC
-    is KotlinVisibility.Private -> KdVisibility.PRIVATE
-    is KotlinVisibility.Protected -> KdVisibility.PROTECTED
-    is KotlinVisibility.Internal -> KdVisibility.INTERNAL
-    is JavaVisibility.Public -> KdVisibility.PUBLIC
-    is JavaVisibility.Private -> KdVisibility.PRIVATE
-    // Java's `protected` is visible to the whole package too, unlike Kotlin's `protected`.
-    is JavaVisibility.Protected -> KdVisibility.PACKAGE_PROTECTED
-    is JavaVisibility.Default -> KdVisibility.PACKAGE_PRIVATE
-}
 
 internal fun Modifier.toKdModality(): KdModality = when (this) {
     is KotlinModifier.Abstract -> KdModality.ABSTRACT

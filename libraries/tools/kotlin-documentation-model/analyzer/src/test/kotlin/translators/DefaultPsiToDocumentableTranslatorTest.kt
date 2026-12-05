@@ -4,14 +4,13 @@
 
 package translators
 
-import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.DokkaConfiguration.Visibility
 import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.links.PointingToDeclaration
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.model.doc.*
+import org.jetbrains.kotlin.documentation.KdVisibility
 import kotlin.test.*
 
 class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
@@ -564,11 +563,10 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/")
-                    documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PROTECTED
-                    )
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
             }
         }
         testInline(
@@ -587,7 +585,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 val testedClass = module.packages.single().classlikes.single { it.name == "A" }
 
                 val property = testedClass.properties.single { it.name == "a" }
-                assertEquals(JavaVisibility.Protected, property.visibility.values.single())
+                assertEquals(KdVisibility.PROTECTED, property.visibility.values.single())
                 assertNull(property.getter)
                 assertNull(property.setter)
 
@@ -910,7 +908,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                     testedClass.constructors.first().parameters.isEmpty(),
                     "Expect default constructor doesn't have params"
                 )
-                assertEquals(JavaVisibility.Public, testedClass.constructors.first().visibility())
+                assertEquals(KdVisibility.PUBLIC, testedClass.constructors.first().visibility())
             }
         }
     }
@@ -921,8 +919,10 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/java")
-                    documentedVisibilities = setOf(Visibility.PUBLIC, Visibility.PACKAGE)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
             }
         }
 
@@ -939,7 +939,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 val testedClass = module.findClasslike(packageName = "test", "A") as DClass
 
                 assertEquals(1, testedClass.constructors.size, "Expect 1 default constructor")
-                assertEquals(JavaVisibility.Default, testedClass.constructors.first().visibility())
+                assertEquals(KdVisibility.PACKAGE_PRIVATE, testedClass.constructors.first().visibility())
             }
         }
     }
@@ -950,8 +950,10 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/java")
-                    documentedVisibilities = setOf(Visibility.PUBLIC, Visibility.PRIVATE)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PRIVATE)
             }
         }
 
@@ -970,7 +972,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 val testedClass = parentClass.classlikes.single { it.name == "PrivateNested" } as DClass
 
                 assertEquals(1, testedClass.constructors.size, "Expect 1 default constructor")
-                assertEquals(JavaVisibility.Private, testedClass.constructors.first().visibility())
+                assertEquals(KdVisibility.PRIVATE, testedClass.constructors.first().visibility())
             }
         }
     }
@@ -981,8 +983,10 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/java")
-                    documentedVisibilities = setOf(Visibility.PUBLIC, Visibility.PRIVATE)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PRIVATE)
             }
         }
 
@@ -1000,7 +1004,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 val testedClass = module.findClasslike(packageName = "test", "A") as DClass
 
                 assertEquals(1, testedClass.constructors.size, "Expect 1 declared constructor")
-                assertEquals(JavaVisibility.Private, testedClass.constructors.first().visibility())
+                assertEquals(KdVisibility.PRIVATE, testedClass.constructors.first().visibility())
             }
         }
     }

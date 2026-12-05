@@ -50,10 +50,6 @@ internal class DokkaBase : DokkaPlugin() {
         }
     }
 
-    val documentableVisibilityFilter: Extension<PreMergeDocumentableTransformer, *, *> by extending {
-        preMergeDocumentableTransformer providing ::DocumentableVisibilityFilterTransformer
-    }
-
     val obviousFunctionsVisbilityFilter: Extension<PreMergeDocumentableTransformer, *, *> by extending {
         preMergeDocumentableTransformer providing ::ObviousFunctionsDocumentableFilterTransformer
     }
@@ -72,7 +68,6 @@ internal class DokkaBase : DokkaPlugin() {
                 deprecatedDocumentableFilter,
                 suppressedDocumentableFilter,
                 suppressedByAnnotationsFilter,
-                documentableVisibilityFilter,
                 suppressedBySuppressTagDocumentableFilter,
                 obviousFunctionsVisbilityFilter,
                 inheritedEntriesVisbilityFilter,
