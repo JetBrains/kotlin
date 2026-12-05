@@ -30,6 +30,9 @@ import java.util.concurrent.atomic.AtomicReference
  * Records the paths of the projects with JS or WasmJS targets,
  * so the root project can collect their npm dependency reports without accessing other projects.
  *
+ * Also records the path of the project that applies [KotlinSharedNpmProjectPlugin] for each platform,
+ * so the projects with JS or WasmJS targets can consume the installed shared npm project without accessing that project.
+ *
  * With Isolated Projects the root project is configured before the other projects,
  * so the root project must only read the registry lazily, when its npm dependency reports are resolved.
  *
@@ -38,8 +41,9 @@ import java.util.concurrent.atomic.AtomicReference
  * Without the settings plugin, KGP registers it as a fallback, see [Project.sharedNpmProjectsRegistry].
  *
  * This is a configuration-time only service. With the configuration cache, tasks get a fresh, empty instance at execution time.
- * That is why the registered projects can only be read through [addRegisteredProjects], which adds them to a configuration:
- * the configuration cache stores the resolved configuration, so the registry is never read at execution time.
+ * That is why the registered projects can only be read through [addRegisteredProjects] and [addCollectorProjects],
+ * which add them to a configuration: the configuration cache stores the resolved configuration,
+ * so the registry is never read at execution time.
  */
 internal abstract class KotlinSharedNpmProjectsRegistry : BuildService<BuildServiceParameters.None> {
 
@@ -67,6 +71,14 @@ internal abstract class KotlinSharedNpmProjectsRegistry : BuildService<BuildServ
     private val state: AtomicReference<State> = AtomicReference(State.Collecting())
 
     /**
+     * The path of the project that applies [KotlinSharedNpmProjectPlugin], per platform.
+     *
+     * Used by subprojects to fetch the shared npm project.
+     */
+    private val collectorProjects: AtomicReference<Map<KotlinWebPlatformType, String>> =
+        AtomicReference(mapOf())
+
+    /**
      * Register the project at [projectPath] as having a [platform] target.
      *
      * @return `false` if the registered projects were already read, so this project is not collected.
@@ -89,6 +101,31 @@ internal abstract class KotlinSharedNpmProjectsRegistry : BuildService<BuildServ
 
         return updated is State.Collecting
     }
+
+    /**
+     * Register the project at [projectPath] as providing the shared npm project of [platform].
+     *
+     * Fails if another project already provides it.
+     */
+    fun registerCollectorProject(projectPath: String, platform: KotlinWebPlatformType) {
+        collectorProjects.updateAndGet { current ->
+            val existing = current[platform]
+            check(existing == null || existing == projectPath) {
+                "The '${platform.platformName}' shared npm project is already provided by project '$existing', " +
+                        "so project '$projectPath' cannot provide it too. " +
+                        "Apply the KotlinSharedNpmProjectPlugin to only one project."
+            }
+            current.plus(platform to projectPath)
+        }
+    }
+
+    /**
+     * The path of the project registered as providing the shared npm project of [platform], if any.
+     *
+     * Must only be called by [Companion.addCollectorProjects].
+     */
+    private fun readCollectorProjectPaths(platform: KotlinWebPlatformType): Set<String> =
+        setOfNotNull(collectorProjects.get()[platform])
 
     /**
      * The paths of the projects registered with a [platform] target. Seals the registry.
@@ -136,7 +173,7 @@ internal abstract class KotlinSharedNpmProjectsRegistry : BuildService<BuildServ
         /**
          * Lazily adds the projects registered with a [platform] target to [sharedDependencies].
          *
-         * This is the only way to read the registry.
+         * This is the only way to read the projects with targets. See [addCollectorProjects] for the collector projects.
          * The projects are read when [sharedDependencies] is resolved, after Isolated Projects has configured the other projects.
          */
         internal fun addRegisteredProjects(
@@ -149,6 +186,26 @@ internal abstract class KotlinSharedNpmProjectsRegistry : BuildService<BuildServ
                 registry.map { service ->
                     service.readProjectPaths(platform).map { registeredPath ->
                         dependencies.projectCompat(registeredPath)
+                    }
+                }
+            )
+        }
+
+        /**
+         * Lazily adds the projects that provide the shared npm project of [platform] to [sharedNpmProject].
+         *
+         * The projects are read when [sharedNpmProject] is resolved, after all projects are configured.
+         */
+        internal fun addCollectorProjects(
+            registry: Provider<KotlinSharedNpmProjectsRegistry>,
+            sharedNpmProject: Configuration,
+            platform: KotlinWebPlatformType,
+            dependencies: DependencyHandler,
+        ) {
+            sharedNpmProject.dependencies.addAllLater(
+                registry.map { service ->
+                    service.readCollectorProjectPaths(platform).map { path ->
+                        dependencies.projectCompat(path)
                     }
                 }
             )
@@ -265,6 +322,34 @@ internal fun addSharedNpmProjectsFromRegistry(
     KotlinSharedNpmProjectsRegistry.addRegisteredProjects(
         registry = registry,
         sharedDependencies = sharedDependencies,
+        platform = platform,
+        dependencies = project.dependencies,
+    )
+}
+
+/**
+ * Registers this project as providing the shared npm project of [platform],
+ * so the projects with [platform] targets can consume it, see [addCollectorProjectFromRegistry].
+ */
+internal fun Project.registerAsCollectorProject(platform: KotlinWebPlatformType) {
+    sharedNpmProjectsRegistry()?.get()?.registerCollectorProject(path, platform)
+}
+
+/**
+ * Lazily adds the project that provides the shared npm project of [platform] to [sharedNpmProject].
+ *
+ * Without the registry, adds nothing.
+ */
+internal fun addCollectorProjectFromRegistry(
+    project: Project,
+    sharedNpmProject: Configuration,
+    platform: KotlinWebPlatformType,
+) {
+    val registry = project.sharedNpmProjectsRegistry()
+        ?: return
+    KotlinSharedNpmProjectsRegistry.addCollectorProjects(
+        registry = registry,
+        sharedNpmProject = sharedNpmProject,
         platform = platform,
         dependencies = project.dependencies,
     )

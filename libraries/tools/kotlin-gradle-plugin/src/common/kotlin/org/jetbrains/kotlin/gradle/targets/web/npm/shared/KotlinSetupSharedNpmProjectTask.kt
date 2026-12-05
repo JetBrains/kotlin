@@ -18,6 +18,9 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.PackageJson
 import org.jetbrains.kotlin.gradle.targets.js.npm.fixSemver
 import java.io.File
 
+/** The directory of the shared npm project that contains a workspace per compilation. */
+internal const val SHARED_NPM_PACKAGES_DIRECTORY = "packages"
+
 /**
  * Assembles the shared-npm-project for one platform from the collected npm dependency reports:
  * one workspace `package.json` per compilation plus the root `package.json` listing all workspaces.
@@ -42,18 +45,14 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
     @TaskAction
     protected fun assemble() {
         val outputDirectory = outputDirectory.get().asFile
-        val packagesDirectory = outputDirectory.resolve("packages")
+        val packagesDirectory = outputDirectory.resolve(SHARED_NPM_PACKAGES_DIRECTORY)
         packagesDirectory.deleteRecursively()
 
-        val reports = reportFiles.files.associateWith { file -> file.npmDependencyReportOrNull() }
-        val invalidFiles = reports.filterValues { it == null }.keys.sorted()
-        if (invalidFiles.isNotEmpty()) {
-            reportDiagnostic(KotlinToolingDiagnostics.SharedNpmProjectInvalidNpmDependencyReport(invalidFiles))
-            return
-        }
+        val reports = validNpmDependencyReports(reportFiles.files.sorted())
+            ?: return
 
         val workspaceVersion = fixSemver(rootPackageVersion.get())
-        val workspaceNames = reports.values.filterNotNull()
+        val workspaceNames = reports.values
             .map { report ->
                 val name = report.compilation
                 report.toPackageJson(workspaceVersion).saveTo(packagesDirectory.resolve(name).resolve(NpmProject.PACKAGE_JSON))
@@ -63,8 +62,33 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
 
         PackageJson(rootPackageName.get(), workspaceVersion).apply {
             private = true
-            workspaces = workspaceNames.map { "packages/$it" }
+            workspaces = workspaceNames.map { "$SHARED_NPM_PACKAGES_DIRECTORY/$it" }
         }.saveTo(outputDirectory.resolve(NpmProject.PACKAGE_JSON))
+    }
+
+    /**
+     * The npm dependency reports in [files], or `null` if a diagnostic was reported because they are not valid.
+     */
+    private fun validNpmDependencyReports(files: List<File>): Map<File, NpmDependencyReport>? {
+        val reports = files.associateWith { file -> file.npmDependencyReportOrNull() }
+        val invalidFiles = reports.filterValues { it == null }.keys.toList()
+        if (invalidFiles.isNotEmpty()) {
+            reportDiagnostic(KotlinToolingDiagnostics.SharedNpmProjectInvalidNpmDependencyReport(invalidFiles))
+            return null
+        }
+        val validReports = reports.mapValues { (_, report) -> checkNotNull(report) }
+
+        // Ignore case: on case-insensitive file systems, workspaces whose names differ only in case share a directory.
+        val duplicateWorkspaces = validReports.entries
+            .groupBy({ (_, report) -> report.compilation.lowercase() }, { (file, _) -> file })
+            .filterValues { it.size > 1 }
+            .toSortedMap()
+        if (duplicateWorkspaces.isNotEmpty()) {
+            reportDiagnostic(KotlinToolingDiagnostics.SharedNpmProjectDuplicateWorkspace(duplicateWorkspaces))
+            return null
+        }
+
+        return validReports
     }
 
     private fun File.npmDependencyReportOrNull(): NpmDependencyReport? =

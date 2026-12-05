@@ -659,6 +659,65 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("Compilations with the same output module name fail the shared npm project setup")
+    @GradleTest
+    fun testDuplicateWorkspaceNamesFailSetup(gradleVersion: GradleVersion) {
+        assertDuplicateWorkspaceNamesFailSetup(gradleVersion, "same-name", "same-name")
+    }
+
+    @DisplayName("Compilations with output module names that differ only in case fail the shared npm project setup")
+    @GradleTest
+    fun testWorkspaceNamesDifferingInCaseFailSetup(gradleVersion: GradleVersion) {
+        // On case-insensitive file systems both workspaces would be written to the same directory.
+        assertDuplicateWorkspaceNamesFailSetup(gradleVersion, "same-name", "Same-Name")
+    }
+
+    /**
+     * Sets the output module name of the JS target of `:lib-a` to [libAModuleName] and of `:lib-b` to [libBModuleName],
+     * and asserts that the setup task reports the npm dependency reports of both as duplicate workspaces,
+     * for the main and for the test compilations.
+     */
+    private fun assertDuplicateWorkspaceNamesFailSetup(
+        gradleVersion: GradleVersion,
+        libAModuleName: String,
+        libBModuleName: String,
+    ) {
+        val moduleNames = mapOf("lib-a" to libAModuleName, "lib-b" to libBModuleName)
+        project("emptyKts", gradleVersion) {
+            enableWebIsolatedProjectsSupportPreview()
+            applyKotlinEcosystemSettingsPlugin()
+            plugins {
+                kotlin("multiplatform").apply(false)
+            }
+
+            moduleNames.forEach { (name, moduleName) ->
+                includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = name) {
+                    buildScriptInjection {
+                        project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                        kotlinMultiplatform.apply {
+                            js {
+                                outputModuleName.set(moduleName)
+                                nodejs()
+                            }
+                        }
+                    }
+                }
+            }
+
+            buildAndFail("kotlinJsSetupSharedNpmProject") {
+                moduleNames.forEach { (name, moduleName) ->
+                    listOf(moduleName, "$moduleName-test").forEach { workspace ->
+                        val report = projectPath.resolve("$name/build/kotlin-npm/js/npm-dep-reports/$workspace/npm-dep-report.json")
+                        assertHasDiagnostic(
+                            KotlinToolingDiagnostics.SharedNpmProjectDuplicateWorkspace,
+                            withSubstring = report.toString(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * Replaces the npm dependency report of `:lib` with [writeInvalidReport],
      * and excludes its report task so the setup task reads the invalid report.

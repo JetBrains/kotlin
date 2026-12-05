@@ -28,7 +28,8 @@ import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.dependsOnNpmTooling
-import org.jetbrains.kotlin.gradle.targets.js.ir.nodeJsRoot
+import org.jetbrains.kotlin.gradle.targets.js.ir.npmRootPackageDirectory
+import org.jetbrains.kotlin.gradle.targets.js.ir.npmVersions
 import org.jetbrains.kotlin.gradle.targets.js.ir.npmToolingDir
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
@@ -71,7 +72,7 @@ internal abstract class EsmBundleKotlinJsTests @Inject constructor(
 
     @get:Internal
     override val requiredNpmDependencies: Set<RequiredKotlinJsDependency> = setOf(
-        compilation.nodeJsRoot().versions.kotlinWebHelpers
+        compilation.npmVersions().kotlinWebHelpers
     )
 
     /**
@@ -196,9 +197,10 @@ internal fun KotlinJsIrCompilation.locateOrRegisterEsmBundleKotlinJsTestsTask():
             KotlinJsBinaryMode.DEVELOPMENT
         ).single()
 
-        task.npmToolingEnvDir.value(npmToolingDir).finalizeValue()
+        // Not finalized: with Preview, querying it resolves the shared npm project, which must wait until all projects are configured.
+        task.npmToolingEnvDir.value(npmToolingDir).disallowChanges()
         val rootProjectDir = project.rootDir
-        val npmRootPackageDirectory = nodeJsRoot().rootPackageDirectory
+        val npmRootPackageDirectory = this@locateOrRegisterEsmBundleKotlinJsTestsTask.npmRootPackageDirectory()
         task.npmRootPackageDirectory.set(npmRootPackageDirectory)
         task.npmRootPackagePrefix.set(npmRootPackageDirectory.map { it.asFile.relativeTo(rootProjectDir).invariantSeparatorsPath })
         task.importMapLoaderFile.set(importMapTask.flatMap { it.importMapLoaderFile })
