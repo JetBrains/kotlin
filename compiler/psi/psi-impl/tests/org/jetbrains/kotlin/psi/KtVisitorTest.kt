@@ -34,6 +34,72 @@ class KtVisitorTest : KotlinTestWithEnvironment() {
     }
 
     @Test
+    fun testImportAliasVisiting() {
+        val file = KtPsiFactory(project).createFile("""import foo.Bar as Baz""")
+        val calledMethods = mutableListOf<String>()
+        file.accept(object : KtTreeVisitorVoid() {
+            override fun visitImportAlias(importAlias: KtImportAlias) {
+                calledMethods += "visitImportAlias"
+                super.visitImportAlias(importAlias)
+            }
+
+            override fun visitKtElement(element: KtElement) {
+                if (element is KtImportAlias) {
+                    calledMethods += "visitKtElement"
+                }
+
+                super.visitKtElement(element)
+            }
+        })
+
+        assertEquals(listOf("visitImportAlias", "visitKtElement"), calledMethods)
+    }
+
+    @Test
+    fun testFileAnnotationListAndUseSiteTargetVisiting() {
+        val file = KtPsiFactory(project).createFile("""@file:Suppress("foo")""")
+        val calledMethods = mutableListOf<String>()
+        file.accept(object : KtTreeVisitorVoid() {
+            override fun visitFileAnnotationList(fileAnnotationList: KtFileAnnotationList) {
+                calledMethods += "visitFileAnnotationList"
+                super.visitFileAnnotationList(fileAnnotationList)
+            }
+
+            override fun visitAnnotationUseSiteTarget(annotationTarget: KtAnnotationUseSiteTarget) {
+                calledMethods += "visitAnnotationUseSiteTarget"
+                super.visitAnnotationUseSiteTarget(annotationTarget)
+            }
+        })
+
+        assertEquals(listOf("visitFileAnnotationList", "visitAnnotationUseSiteTarget"), calledMethods)
+    }
+
+    @Test
+    fun testBackingFieldAndInterpolationPrefixVisiting() {
+        val file = KtPsiFactory(project).createFile(
+            """
+            val foo: Any
+                field = $$"bar"
+            """.trimIndent()
+        )
+
+        val calledMethods = mutableListOf<String>()
+        file.accept(object : KtTreeVisitorVoid() {
+            override fun visitBackingField(backingField: KtBackingField) {
+                calledMethods += "visitBackingField"
+                super.visitBackingField(backingField)
+            }
+
+            override fun visitStringInterpolationPrefix(prefix: KtStringInterpolationPrefix) {
+                calledMethods += "visitStringInterpolationPrefix"
+                super.visitStringInterpolationPrefix(prefix)
+            }
+        })
+
+        assertEquals(listOf("visitBackingField", "visitStringInterpolationPrefix"), calledMethods)
+    }
+
+    @Test
     fun testHiddenTokensInStringConcatenation() {
         val expectedComments = listOf("/* Block comment before plus */", "/* Block comment after plus */", "// Line comment")
 
