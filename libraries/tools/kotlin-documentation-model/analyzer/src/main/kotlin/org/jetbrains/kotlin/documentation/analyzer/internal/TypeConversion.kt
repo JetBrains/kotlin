@@ -30,7 +30,7 @@ private fun AnnotationParameterValue.toKdAnnotationArgumentValue(): KdAnnotation
     is AnnotationValue -> Annotation(annotation.toKdAnnotation())
     is ArrayValue -> Array(value.map { it.toKdAnnotationArgumentValue() })
     is EnumValue -> EnumEntry(enumDri.toKdElementId())
-    is ClassValue -> Classlike(classDRI.toKdElementId())
+    is ClassValue -> ClassLike(classDRI.toKdElementId())
     is IntValue -> Const(KdConstExpression(KdConstValue.Int(value), expression = null))
     is LongValue -> Const(KdConstExpression(KdConstValue.Long(value), expression = null))
     is FloatValue -> Const(KdConstExpression(KdConstValue.Float(value), expression = null))
