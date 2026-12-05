@@ -370,7 +370,7 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
         for (primaryConstructorParameter in primaryConstructorParameters) {
             val parameterTypeRef = primaryConstructorParameter.resolvedReturnTypeRef
 
-            val recursionType = parameterTypeRef.coneType.getValueClassTypeRecursionType()
+            val recursionType = parameterTypeRef.coneType.getInlineValueClassTypeRecursionType()
 
             val correspondingProperty = primaryConstructorParameter.correspondingProperty
             when {
@@ -404,20 +404,10 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
                     )
                 }
 
-                // Currently, it is decided to forbid recursive value classes even for full value classes because they require implementation on non-JVM platforms.
-                // As they can be expressed in Java, the prohibition creates a subtle difference between Java's and Kotlin's recursive unconstructible value classes.
-                // Also, there appears a minor inconsistency between unconstructible value and non-value classes in Kotlin.
-                // Neither of the issues affects any meaningful code.
                 recursionType != null -> when (recursionType) {
-                    Plain -> reportOn(
-                        parameterTypeRef.source, kind.isWillBecomeValueClass,
-                        FirErrors.VALUE_CLASS_CANNOT_BE_RECURSIVE, FirErrors.WILL_BECOME_VALUE_CLASS_CANNOT_BE_RECURSIVE,
-                    )
-                    ViaTypeParameters -> reportOn(
-                        parameterTypeRef.source, kind.isWillBecomeValueClass,
-                        FirErrors.VALUE_CLASS_CANNOT_BE_RECURSIVE_VIA_TYPE_PARAMETERS,
-                        FirErrors.WILL_BECOME_VALUE_CLASS_CANNOT_BE_RECURSIVE_VIA_TYPE_PARAMETERS,
-                    )
+                    Plain -> reporter.reportOn(parameterTypeRef.source, FirErrors.VALUE_CLASS_CANNOT_BE_RECURSIVE)
+                    ViaTypeParameters ->
+                        reporter.reportOn(parameterTypeRef.source, FirErrors.VALUE_CLASS_CANNOT_BE_RECURSIVE_VIA_TYPE_PARAMETERS)
                 }
             }
         }

@@ -2264,16 +2264,6 @@ internal class WillBecomeValueClassCannotExtendIdentityClassesImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.WillBecomeValueClassCannotExtendIdentityClasses
 
-internal class WillBecomeValueClassCannotBeRecursiveImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.WillBecomeValueClassCannotBeRecursive
-
-internal class WillBecomeValueClassCannotBeRecursiveViaTypeParametersImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.WillBecomeValueClassCannotBeRecursiveViaTypeParameters
-
 internal class WillBecomeValueClassCannotBeCloneableImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
