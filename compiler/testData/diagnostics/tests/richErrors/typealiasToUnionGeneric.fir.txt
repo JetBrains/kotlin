@@ -5,28 +5,28 @@ FILE: typealiasToUnionGeneric.kt
         }
 
     }
-    public final typealias ListRes<T> = R|union(primary=kotlin/collections/List<T>, errors=E)|
-    public final fun resString(): R|{ListRes<kotlin/String>=} union(primary=kotlin/collections/List<kotlin/String>, errors=E)| {
+    public final typealias ListRes<T> = R|union(kotlin/collections/List<T> | E)|
+    public final fun resString(): R|{ListRes<kotlin/String>=} union(kotlin/collections/List<kotlin/String> | E)| {
         ^resString R|kotlin/collections/listOf|<R|kotlin/String|>(String())
     }
-    public final fun resNullableString(): R|{ListRes<kotlin/String?>=} union(primary=kotlin/collections/List<kotlin/String?>, errors=E)| {
+    public final fun resNullableString(): R|{ListRes<kotlin/String?>=} union(kotlin/collections/List<kotlin/String?> | E)| {
         ^resNullableString R|kotlin/collections/listOf|<R|kotlin/String?|>(Null(null))
     }
-    public final fun listRes(l: R|kotlin/collections/List<kotlin/Int>|): R|{ListRes<kotlin/Int>=} union(primary=kotlin/collections/List<kotlin/Int>, errors=E)| {
+    public final fun listRes(l: R|kotlin/collections/List<kotlin/Int>|): R|{ListRes<kotlin/Int>=} union(kotlin/collections/List<kotlin/Int> | E)| {
         ^listRes R|<local>/l|
     }
-    public final fun listResOfE(l: R|kotlin/collections/List<E>|): R|{ListRes<E>=} union(primary=kotlin/collections/List<E>, errors=E)| {
+    public final fun listResOfE(l: R|kotlin/collections/List<E>|): R|{ListRes<E>=} union(kotlin/collections/List<E> | E)| {
         ^listResOfE R|<local>/l|
     }
-    public final fun nestedListRes(): R|{ListRes<{ListRes<kotlin/Int>=} union(primary=kotlin/collections/List<kotlin/Int>, errors=E)>=} union(primary=kotlin/collections/List<{ListRes<kotlin/Int>=} union(primary=kotlin/collections/List<kotlin/Int>, errors=E)>, errors=E)| {
+    public final fun nestedListRes(): R|{ListRes<{ListRes<kotlin/Int>=} union(kotlin/collections/List<kotlin/Int> | E)>=} union(kotlin/collections/List<{ListRes<kotlin/Int>=} union(kotlin/collections/List<kotlin/Int> | E)> | E)| {
         ^nestedListRes R|kotlin/collections/listOf|<R|kotlin/collections/List<kotlin/Int>|>(R|kotlin/collections/listOf|<R|kotlin/Int|>(Int(1)))
     }
-    public final fun <T> id(x: R|{ListRes<T>=} union(primary=kotlin/collections/List<T>, errors=E)|): R|{ListRes<T>=} union(primary=kotlin/collections/List<T>, errors=E)| {
+    public final fun <T> id(x: R|{ListRes<T>=} union(kotlin/collections/List<T> | E)|): R|{ListRes<T>=} union(kotlin/collections/List<T> | E)| {
         ^id R|<local>/x|
     }
-    public final fun star(x: R|{ListRes<*>=} union(primary=kotlin/collections/List<*>, errors=E)|): R|kotlin/Unit| {
+    public final fun star(x: R|{ListRes<*>=} union(kotlin/collections/List<*> | E)|): R|kotlin/Unit| {
     }
-    public final fun inProjection(x: R|{ListRes<in kotlin/Int>=} union(primary=kotlin/collections/List<in kotlin/Int>, errors=E)|): R|kotlin/Unit| {
+    public final fun inProjection(x: R|{ListRes<in kotlin/Int>=} union(kotlin/collections/List<in kotlin/Int> | E)|): R|kotlin/Unit| {
     }
-    public final fun mapOfListRes(m: R|kotlin/collections/Map<kotlin/String, {ListRes<kotlin/Int>=} union(primary=kotlin/collections/List<kotlin/Int>, errors=E)>|): R|kotlin/Unit| {
+    public final fun mapOfListRes(m: R|kotlin/collections/Map<kotlin/String, {ListRes<kotlin/Int>=} union(kotlin/collections/List<kotlin/Int> | E)>|): R|kotlin/Unit| {
     }

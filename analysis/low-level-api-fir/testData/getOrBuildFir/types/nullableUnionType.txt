@@ -13,4 +13,4 @@ FILE: [ResolvedTo(IMPORTS)] nullableUnionType.kt
         }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun foo([ResolvedTo(TYPES)] p: R|union(primary=kotlin/String?, errors=Foo)|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun foo([ResolvedTo(TYPES)] p: R|union(kotlin/String? | Foo)|): R|kotlin/Unit| { LAZY_BLOCK }

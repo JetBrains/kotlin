@@ -24,4 +24,4 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(TYPES)] typealias U = R|union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)|
+    public final [ResolvedTo(TYPES)] typealias U = R|union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)|

@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.types.ConeUnionType
 import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.types.errorComponents
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.unionSuperTypeOrNull
 
@@ -38,9 +39,9 @@ object FirErrorSafeCallChecker : FirSafeCallExpressionChecker(MppCheckerKind.Com
 
         val selectorReturnType = (expression.selector as? FirExpression)?.resolvedType as? ConeUnionType ?: return
         val receiverUnionSuperType = expression.receiver.resolvedType.unionSuperTypeOrNull(context.session) ?: return
-        val receiverErrorClassIds = receiverUnionSuperType.richErrorTypes.mapNotNull { it.classId }
+        val receiverErrorClassIds = receiverUnionSuperType.errorComponents().mapNotNull { it.classId }
 
-        for (selectorErrorComponent in selectorReturnType.richErrorTypes) {
+        for (selectorErrorComponent in selectorReturnType.errorComponents()) {
             if (selectorErrorComponent.classId in receiverErrorClassIds) {
                 reporter.reportOn(
                     expression.source,

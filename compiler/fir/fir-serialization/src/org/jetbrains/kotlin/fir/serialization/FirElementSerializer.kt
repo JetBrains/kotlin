@@ -1117,9 +1117,9 @@ class FirElementSerializer private constructor(
                 // the union type uses union_abbreviated_type/union_abbreviated_type_id and union_type_annotation.
                 // Example: @A {X =} (@B {Y =} String) | E1 is serialized with
                 // union_type_annotation=A, union_abbreviated_type=X, annotation=B, abbreviated_type=Y
-                return typeProto(type.primaryType).apply {
+                return typeProto(type.nonErrorComponent()).apply {
                     val useTypeTable = useTypeTable()
-                    type.richErrorTypes.forEach {
+                    type.errorComponents().forEach {
                         val richErrorProto = typeProto(it)
                         if (useTypeTable) {
                             addRichErrorId(typeTable[richErrorProto])

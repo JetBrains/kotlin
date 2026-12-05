@@ -62,7 +62,7 @@ class FirSamResolver(
         }
 
         is ConeFlexibleType -> isSamType(expandedType.lowerBound) && isSamType(expandedType.upperBound)
-        is ConeUnionType -> isSamType(expandedType.primaryType)
+        is ConeUnionType -> isSamType(expandedType.components.first())
         else -> false
     }
 
@@ -111,7 +111,7 @@ class FirSamResolver(
 
             is ConeCapturedType -> expandedType.constructor.lowerType?.let { getSamInfoForPossibleSamType(it) }
 
-            is ConeUnionType -> getSamInfoForPossibleSamType(expandedType.primaryType)
+            is ConeUnionType -> getSamInfoForPossibleSamType(expandedType.components.first())
         }
     }
 

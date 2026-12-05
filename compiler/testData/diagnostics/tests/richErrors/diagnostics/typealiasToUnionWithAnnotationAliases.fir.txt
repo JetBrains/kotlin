@@ -7,15 +7,15 @@ FILE: typealiasToUnionWithAnnotationAliases.kt
     }
     public final typealias UV = R|kotlin/UnsafeVariance|
     public final typealias Ext = R|kotlin/ExtensionFunctionType|
-    public final typealias Sink<T> = R|(@R|UV|()  T) -> union(primary=kotlin/String, errors=E1)|
+    public final typealias Sink<T> = R|(@R|UV|()  T) -> union(kotlin/String | E1)|
     public final typealias PlainSink<T> = R|(@R|UV|()  T) -> kotlin/String|
     public abstract interface Variance<out T> : R|kotlin/Any| {
-        public abstract fun sink(): R|{Sink<T>=} (@R|UV|()  T) -> union(primary=kotlin/String, errors=E1)|
+        public abstract fun sink(): R|{Sink<T>=} (@R|UV|()  T) -> union(kotlin/String | E1)|
 
         public abstract fun plainSink(): R|{PlainSink<T>=} (@R|UV|()  T) -> kotlin/String|
 
     }
-    public final typealias ExtensionUnion = R|union(primary=@R|Ext|()  (kotlin/String) -> kotlin/Unit, errors=E1)|
+    public final typealias ExtensionUnion = R|union(@R|Ext|()  (kotlin/String) -> kotlin/Unit | E1)|
     public final typealias ExtensionPlain = R|@R|Ext|()  (kotlin/String) -> kotlin/Unit|
     public final typealias UV0 = R|kotlin/UnsafeVariance|
     public final typealias UV1 = R|{UV0=} kotlin/UnsafeVariance|

@@ -15,8 +15,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 IMPORTS:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -35,8 +35,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 COMPILER_REQUIRED_ANNOTATIONS:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -55,8 +55,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             public? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 COMPANION_GENERATION:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -75,8 +75,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             public? [ResolvedTo(COMPANION_GENERATION)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 SUPER_TYPES:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -95,8 +95,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             public? [ResolvedTo(SUPER_TYPES)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 TYPES:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -115,8 +115,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             public? [ResolvedTo(TYPES)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 STATUS:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -135,8 +135,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             public [ResolvedTo(STATUS)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 EXPECT_ACTUAL_MATCHING:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -155,8 +155,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             public [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 CONTRACTS:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -175,8 +175,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             public [ResolvedTo(CONTRACTS)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 IMPLICIT_TYPES_BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -199,8 +199,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 CONSTANT_EVALUATION:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -223,8 +223,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 ANNOTATION_ARGUMENTS:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -247,8 +247,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
@@ -271,8 +271,8 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionBound.kt
             }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(primary=A, errors=E)|
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias AE = R|union(A | E)|
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|{AE=} union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 FILE RAW TO BODY:
 FILE: [ResolvedTo(BODY_RESOLVE)] typeAliasToUnionBound.kt
@@ -295,6 +295,6 @@ FILE: [ResolvedTo(BODY_RESOLVE)] typeAliasToUnionBound.kt
             }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] typealias AE = R|union(primary=A, errors=E)|
-    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T : R|{AE=} union(primary=A, errors=E)|> test([ResolvedTo(BODY_RESOLVE)] t: R|T|): R|kotlin/Unit| {
+    public final [ResolvedTo(BODY_RESOLVE)] typealias AE = R|union(A | E)|
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T : R|{AE=} union(A | E)|> test([ResolvedTo(BODY_RESOLVE)] t: R|T|): R|kotlin/Unit| {
     }

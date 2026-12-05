@@ -23,52 +23,52 @@ FILE: typeAliasSubstitution.kt
         }
 
     }
-    public final typealias TA2<T> = R|union(primary={TA<TA<T>>=} Box<union(primary={TA<T>=} Box<union(primary=T, errors=E)>, errors=E)>, errors=E3)|
-    public final typealias TA<T> = R|Box<union(primary=T, errors=E)>|
+    public final typealias TA2<T> = R|union({TA<TA<T>>=} Box<union(TA<T> | E)> | E3)|
+    public final typealias TA<T> = R|Box<union(T | E)>|
     public final typealias NE2 = R|E2?|
-    public final fun test1(): R|{TA<kotlin/Int>=} Box<union(primary=kotlin/Int, errors=E)>| {
+    public final fun test1(): R|{TA<kotlin/Int>=} Box<union(kotlin/Int | E)>| {
         ^test1 R|/Box.Box|<R|kotlin/Int|>(Int(1))
     }
-    public final fun test2(): R|{TA<kotlin/Int>=} Box<union(primary=kotlin/Int, errors=E)>| {
+    public final fun test2(): R|{TA<kotlin/Int>=} Box<union(kotlin/Int | E)>| {
         ^test2 R|/Box.Box|<R|E|>(R|/E.E|())
     }
-    public final fun test3(): R|{TA<out kotlin/Number>=} Box<union(primary=ERROR CLASS: Illegal projection in typealias expansion, errors=E)>| {
+    public final fun test3(): R|{TA<out kotlin/Number>=} Box<union(ERROR CLASS: Illegal projection in typealias expansion | E)>| {
         ^test3 R|/Box.Box|<R|E|>(R|/E.E|())
     }
-    public final fun test4(): R|{TA<in kotlin/String>=} Box<union(primary=ERROR CLASS: Illegal projection in typealias expansion, errors=E)>| {
+    public final fun test4(): R|{TA<in kotlin/String>=} Box<union(ERROR CLASS: Illegal projection in typealias expansion | E)>| {
         ^test4 R|/Box.Box|<R|E|>(R|/E.E|())
     }
-    public final fun test5(): R|{TA<*>=} Box<union(primary=ERROR CLASS: Illegal projection in typealias expansion, errors=E)>| {
+    public final fun test5(): R|{TA<*>=} Box<union(ERROR CLASS: Illegal projection in typealias expansion | E)>| {
         ^test5 R|/Box.Box|<R|E|>(R|/E.E|())
     }
-    public final fun test6(): R|{TA<E2>=} Box<union(errors=E2 | E)>| {
+    public final fun test6(): R|{TA<E2>=} Box<union(E2 | E)>| {
         ^test6 R|/Box.Box|<R|E|>(R|/E.E|())
     }
-    public final fun test7(): R|{TA<E2?>=} Box<union(primary=kotlin/Nothing?, errors=E2 | E)>| {
+    public final fun test7(): R|{TA<E2?>=} Box<union(E2? | E)>| {
         ^test7 R|/Box.Box|<R|E|>(R|/E.E|())
     }
-    public final fun test7_(): R|{TA<E2?>=} Box<union(primary=kotlin/Nothing?, errors=E2 | E)>| {
+    public final fun test7_(): R|{TA<E2?>=} Box<union(E2? | E)>| {
         ^test7_ R|/Box.Box|<R|kotlin/Nothing|>(Null(null))
     }
-    public final fun test7_2(): R|{TA<{NE2=} E2?>=} Box<union(primary=kotlin/Nothing?, errors={NE2=} E2 | E)>| {
+    public final fun test7_2(): R|{TA<{NE2=} E2?>=} Box<union({NE2=} E2? | E)>| {
         ^test7_2 R|/Box.Box|<R|kotlin/Nothing|>(Null(null))
     }
-    public final fun test7_3(): R|{TA<{NE2=} E2?>=} Box<union(primary=kotlin/Nothing?, errors={NE2=} E2 | E)>| {
+    public final fun test7_3(): R|{TA<{NE2=} E2?>=} Box<union({NE2=} E2? | E)>| {
         ^test7_3 R|/Box.Box|<R|E2|>(R|/E2.E2|())
     }
-    public final fun test8(): R|{TA<union(primary=kotlin/String, errors=E2)>=} Box<union(primary=kotlin/String, errors=E2 | E)>| {
+    public final fun test8(): R|{TA<union(kotlin/String | E2)>=} Box<union(kotlin/String | E2 | E)>| {
         ^test8 R|/Box.Box|<R|E|>(R|/E.E|())
     }
-    public final fun test9(): R|{TA<union(primary=kotlin/Nothing?, errors=E2)>=} Box<union(primary=kotlin/Nothing?, errors=E2 | E)>| {
+    public final fun test9(): R|{TA<union(kotlin/Nothing? | E2)>=} Box<union(kotlin/Nothing? | E2 | E)>| {
         ^test9 R|/Box.Box|<R|E|>(R|/E.E|())
     }
-    public final fun test10(): R|{TA<union(errors=E2 | E3)>=} Box<union(errors=E2 | E3 | E)>| {
+    public final fun test10(): R|{TA<union(E2 | E3)>=} Box<union(E2 | E3 | E)>| {
         ^test10 R|/Box.Box|<R|E|>(R|/E.E|())
     }
-    public final fun <X : R|kotlin/RichError|, Y> test11(x: R|X|): R|{TA<union(primary=Y, errors=X)>=} Box<union(primary=Y, errors=X | E)>| {
+    public final fun <X : R|kotlin/RichError|, Y> test11(x: R|X|): R|{TA<union(Y | X)>=} Box<union(Y | X | E)>| {
         ^test11 R|/Box.Box|<R|X|>(R|<local>/x|)
     }
-    public final fun <X : R|kotlin/RichError|, Y> test12(x: R|X|): R|{TA<ERROR CLASS: Non-error component must appear first>=} Box<union(primary=ERROR CLASS: Non-error component must appear first, errors=E)>| {
+    public final fun <X : R|kotlin/RichError|, Y> test12(x: R|X|): R|{TA<union(X | Y)>=} Box<union(X | Y | E)>| {
         ^test12 R|/Box.Box|<R|X|>(R|<local>/x|)
     }
     public final fun callableReference(): R|kotlin/Unit| {
@@ -77,10 +77,10 @@ FILE: typeAliasSubstitution.kt
         lval <unused var>: <ERROR TYPE REF: Unresolved reference: size> = Q|TA|<in R|kotlin/String|>::<Unresolved reference: size>#
         lval <unused var>: <ERROR TYPE REF: Unresolved reference: size> = Q|TA|<*>::<Unresolved reference: size>#
     }
-    public final typealias TAError<T> = R|Box<ERROR CLASS: Non-error component must appear first>|
-    public final typealias TABoth<X, Y> = R|Box<ERROR CLASS: Non-error component must appear first>|
-    public final fun <T1 : R|{TA<kotlin/String>=} Box<union(primary=kotlin/String, errors=E)>|, T2 : R|{TA<T2>=} Box<union(errors=T2 | E)>|, T3 : R|{NE2=} E2?|> bounded(a: R|union(primary=T1, errors=E2)|, b: R|union(primary=T2, errors=E2)|, c: <ERROR TYPE REF: Non-error component must appear first>, d: <ERROR TYPE REF: Non-error component must appear first>): R|kotlin/Unit| {
+    public final typealias TAError<T> = R|Box<union(kotlin/String | T)>|
+    public final typealias TABoth<X, Y> = R|Box<union(X | Y)>|
+    public final fun <T1 : R|{TA<kotlin/String>=} Box<union(kotlin/String | E)>|, T2 : R|{TA<T2>=} Box<union(T2 | E)>|, T3 : R|{NE2=} E2?|> bounded(a: R|union(T1 | E2)|, b: R|union(T2 | E2)|, c: R|union(E2 | T2)|, d: R|union(kotlin/String | T3)|): R|kotlin/Unit| {
     }
-    public final fun <A, B : R|kotlin/CharSequence?|, C : R|kotlin/RichError?|> nullableBounds(a: R|{TA<A>=} Box<union(primary=A, errors=E)>|, b: R|{TA<B>=} Box<union(primary=B, errors=E)>|, c: R|{TA<C>=} Box<union(primary=C, errors=E)>|, c2: R|Box<union(primary=C, errors=E)>|): R|kotlin/Unit| {
-        lval x: R|Box<union(primary=C, errors=E)>| = R|/Box.Box|<R|C?|>(Null(null))
+    public final fun <A, B : R|kotlin/CharSequence?|, C : R|kotlin/RichError?|> nullableBounds(a: R|{TA<A>=} Box<union(A | E)>|, b: R|{TA<B>=} Box<union(B | E)>|, c: R|{TA<C>=} Box<union(C | E)>|, c2: R|Box<union(C | E)>|): R|kotlin/Unit| {
+        lval x: R|Box<union(C | E)>| = R|/Box.Box|<R|C?|>(Null(null))
     }

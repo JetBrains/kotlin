@@ -50,7 +50,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionForwardReferenceNonError.kt
         }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias ResolveMe = <ERROR TYPE REF: Non-error component must appear first>
+    public final [ResolvedTo(SUPER_TYPES)] typealias ResolveMe = R|union(E1 | {TB=} kotlin/String)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 TYPES:
@@ -61,7 +61,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionForwardReferenceNonError.kt
         }
 
     }
-    public final [ResolvedTo(TYPES)] typealias ResolveMe = <ERROR TYPE REF: Non-error component must appear first>
+    public final [ResolvedTo(TYPES)] typealias ResolveMe = R|union(E1 | {TB=} kotlin/String)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 STATUS:
@@ -72,7 +72,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionForwardReferenceNonError.kt
         }
 
     }
-    public final [ResolvedTo(STATUS)] typealias ResolveMe = <ERROR TYPE REF: Non-error component must appear first>
+    public final [ResolvedTo(STATUS)] typealias ResolveMe = R|union(E1 | {TB=} kotlin/String)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 EXPECT_ACTUAL_MATCHING:
@@ -83,7 +83,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionForwardReferenceNonError.kt
         }
 
     }
-    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias ResolveMe = <ERROR TYPE REF: Non-error component must appear first>
+    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias ResolveMe = R|union(E1 | {TB=} kotlin/String)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 CONTRACTS:
@@ -94,7 +94,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionForwardReferenceNonError.kt
         }
 
     }
-    public final [ResolvedTo(CONTRACTS)] typealias ResolveMe = <ERROR TYPE REF: Non-error component must appear first>
+    public final [ResolvedTo(CONTRACTS)] typealias ResolveMe = R|union(E1 | {TB=} kotlin/String)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 IMPLICIT_TYPES_BODY_RESOLVE:
@@ -105,7 +105,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionForwardReferenceNonError.kt
         }
 
     }
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias ResolveMe = <ERROR TYPE REF: Non-error component must appear first>
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias ResolveMe = R|union(E1 | {TB=} kotlin/String)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 CONSTANT_EVALUATION:
@@ -116,7 +116,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionForwardReferenceNonError.kt
         }
 
     }
-    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias ResolveMe = <ERROR TYPE REF: Non-error component must appear first>
+    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias ResolveMe = R|union(E1 | {TB=} kotlin/String)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 ANNOTATION_ARGUMENTS:
@@ -127,7 +127,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionForwardReferenceNonError.kt
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias ResolveMe = <ERROR TYPE REF: Non-error component must appear first>
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias ResolveMe = R|union(E1 | {TB=} kotlin/String)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 BODY_RESOLVE:
@@ -138,7 +138,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionForwardReferenceNonError.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = <ERROR TYPE REF: Non-error component must appear first>
+    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|union(E1 | {TB=} kotlin/String)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 FILE RAW TO BODY:
@@ -149,5 +149,5 @@ FILE: [ResolvedTo(BODY_RESOLVE)] typeAliasToUnionForwardReferenceNonError.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = <ERROR TYPE REF: Non-error component must appear first>
+    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|union(E1 | {TB=} kotlin/String)|
     public final [ResolvedTo(BODY_RESOLVE)] typealias TB = R|kotlin/String|

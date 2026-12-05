@@ -254,8 +254,10 @@ class Fir2IrTypeConverter(
                 approximated.toIrType(typeOrigin)
             }
             is ConeUnionType -> {
-                val errorUnionElements = (sequenceOf(type.primaryType) + type.richErrorTypes.asSequence())
-                    .mapTo(ArrayList(type.richErrorTypes.size + 1)) {
+                // Union components are saved in normalized form to IR
+                val errorComponents = type.errorComponents()
+                val errorUnionElements = (sequenceOf(type.nonErrorComponent()) + errorComponents.asSequence())
+                    .mapTo(ArrayList(errorComponents.size + 1)) {
                         when (val irType = it.toIrType()) {
                             is IrSimpleType -> irType
                             is IrDynamicType -> error("unexpected dynamic type in a union type")

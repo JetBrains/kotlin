@@ -22,4 +22,4 @@ FILE: [ResolvedTo(IMPORTS)] annotationOnUnionComponent.kt
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun f(): R|union(primary=@R|Anno|(i = Int(1) [evaluated = Int(1)])  kotlin/String, errors=E)| { LAZY_BLOCK }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun f(): R|union(@R|Anno|(i = Int(1) [evaluated = Int(1)])  kotlin/String | E)| { LAZY_BLOCK }
