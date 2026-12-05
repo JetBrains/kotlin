@@ -17,8 +17,10 @@ accessing compiler internals directly.
 | [`kotlin-build-tools-generator`](kotlin-build-tools-generator)                                             | KotlinPoet-based code generator producing compiler argument classes from `:compiler:arguments` and API version file |
 | [`kotlin-build-statistics`](kotlin-build-statistics)                                                       | Shared library for build metric collection (times, performance, GC, attributes); used by impl and KGP               |
 | [`util-kotlinpoet`](util-kotlinpoet)                                                                       | KotlinPoet utility helpers shared by code generators in the BTA area                                                |
+| [`kotlin-build-tools-api-backports`](kotlin-build-tools-api-backports)                                     | Compiler-dependent code packaged into the API jar and run with older compilers by compatibility wrappers; avoid adding code here, see its [README](kotlin-build-tools-api-backports/README.md) |
 | [`kotlin-build-tools-api-tests`](kotlin-build-tools-api-tests)                                             | Main integration test suite (JUnit 5, multiple named test suites)                                                   |
 | [`kotlin-build-tools-api-forward-tests`](kotlin-build-tools-api-forward-tests) | Tests the forward compatibility guarantee (X+1)                                                                     |
+| [`kotlin-build-tools-version-coverage-check`](kotlin-build-tools-version-coverage-check)                   | Checks that the backward compatibility suites cover the published versions in the compatibility window, except explicitly excluded ones |
 
 ## Architecture: ClassLoader Isolation
 
@@ -42,7 +44,9 @@ All in `kotlin-build-tools-api/src/main/kotlin/org/jetbrains/kotlin/buildtools/a
 
 - `KotlinToolchains` — factory entry point; creates `BuildSession` instances (`KotlinToolchains.kt`)
 - `BuildSession` (`AutoCloseable`) — manages caches, thread pools, and daemon connections
-- `Toolchain` (sealed interface) — `JvmPlatformToolchain`, `CriToolchain`, `AbiValidationToolchain`
+- `Toolchain` — `JvmPlatformToolchain`, `JsPlatformToolchain`, `WasmPlatformToolchain`, `KotlinMetadataPlatformToolchain`,
+  `NativePlatformToolchain`, `CriToolchain`, `AbiValidationToolchain`; `getToolchain` throws `UnsupportedToolchainException`
+  if the loaded implementation does not provide the requested one
 - `BuildOperation<R>` / `BuildOperation.Builder` — type-safe operation configuration (`BuildOperation.kt`)
 - `ExecutionPolicy` — `InProcess` vs `WithDaemon` (`ExecutionPolicy.kt`)
 - `KotlinLogger` — pluggable logging interface (`KotlinLogger.kt`)
@@ -73,17 +77,31 @@ BTA version X is guaranteed to work with implementation versions [X-3, X+1]
 - **Forward compat (X+1):** tested in `kotlin-build-tools-api-forward-tests`
 - When adding an API change that may break compatibility, add tests to both modules and run locally to verify
 
+### Compatibility wrappers
+
+The API can be newer than the loaded implementation. `KotlinWrapperPre<version>` classes cover the difference: each one adapts
+implementations older than `<version>` to the current API. An implementation gets every wrapper whose version is newer than its own
+(see `KotlinToolchains.toCompatibilityWrapper`).
+
+- When investigating a problem that occurs only with an older implementation, check the wrappers applied to it, not only the
+  implementation itself
+- When adding API that older implementations do not support, decide what happens with them and handle it in the wrapper:
+  emulate the new behavior or fail with a clear error
+
 ## Running Tests
 
 ```bash
 # Run all tests (testExample is excluded from check — run it explicitly if needed)
 ./gradlew :compiler:build-tools:kotlin-build-tools-api-tests:check
 
-# Run against a specific BTA impl version (pattern: testCompatibility<version>)
-./gradlew :compiler:build-tools:kotlin-build-tools-api-tests:testCompatibility2.3.20
+# Run against a specific BTA impl version (versions: `compatibilityTestsVersions` in kotlin-build-tools-api-tests/build.gradle.kts)
+./gradlew :compiler:build-tools:kotlin-build-tools-api-tests:testCompatibility<version>
 
 # Run against current snapshot impl
 ./gradlew :compiler:build-tools:kotlin-build-tools-api-tests:testCompatibilitySnapshot
+
+# Run a single test class; works with any suite task
+./gradlew :compiler:build-tools:kotlin-build-tools-api-tests:testCompatibilitySnapshot --tests "*NonIncrementalCompilationSmokeTest" -q
 
 # Classpath/module-path escaping edge cases
 ./gradlew :compiler:build-tools:kotlin-build-tools-api-tests:testEscapableCharacters
@@ -100,7 +118,8 @@ BTA version X is guaranteed to work with implementation versions [X-3, X+1]
 
 ## Writing Tests
 
-See [`kotlin-build-tools-api-tests/README.md`](kotlin-build-tools-api-tests/README.md) for full conventions. Key rules:
+Before writing, changing or reviewing tests, you MUST read [`kotlin-build-tools-api-tests/README.md`](kotlin-build-tools-api-tests/README.md):
+it has the full conventions. Key rules:
 
 - All tests extend `BaseTest` (`src/main/kotlin/BaseTest.kt`)
 - All compilation tests extend `BaseCompilationTest` (`src/main/kotlin/compilation/BaseCompilationTest.kt`)
@@ -108,7 +127,11 @@ See [`kotlin-build-tools-api-tests/README.md`](kotlin-build-tools-api-tests/READ
 - Add `@TestMetadata` pointing to the relevant test data directory for IDE navigation
 - Keep test classes small — tests run in parallel
 - Use the scenario DSL for incremental compilation tests; see `src/testExample/kotlin/ExampleIncrementalScenarioTest.kt`
-- Annotate strategy-agnostic tests with `@DefaultStrategyAgnosticCompilationTest`
+- Pick the parameterized annotation from `src/main/kotlin/compilation/model/TestAnnotations.kt` by what the test depends on
+- Test what BTA is responsible for; check compiler output only as proof of that, do not cover the variants of a compiler feature
+- Compare versions with `KotlinToolingVersion`, not as strings; skip with `assumeTrue`, not with an early `return`
+- Check the result, not only success or failure: prefer exact assertions, and use `expectFailWithError` for expected failures
+- Look through `src/main/resources/modules` for a suitable module before adding new test data
 - Add a new test suite by appending its name to `businessLogicTestSuits` in `build.gradle.kts`
 - Compatibility suites (`testCompatibility*`): add tests sparingly — they run once per listed version
 

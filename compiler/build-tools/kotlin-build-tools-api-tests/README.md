@@ -12,8 +12,8 @@ The module defines test suites using the `jvm-test-suite` plugin.
 #### Test suites:
 
 * Compatibility: a special test suit that runs against a set of implementation versions
-    * Use `./gradlew :compiler:build-tools:kotlin-build-tools-api-tests:testCompatibility1.9.20`
-      to run the tests against BTA implementation 1.9.20
+    * Use `./gradlew :compiler:build-tools:kotlin-build-tools-api-tests:testCompatibility<version>`
+      to run the tests against a specific BTA implementation version (see `compatibilityTestsVersions` in the [build.gradle.kts](./build.gradle.kts))
     * Use `./gradlew :compiler:build-tools:kotlin-build-tools-api-tests:testCompatibilitySnapshot`
       to run the tests against the current BTA implementation
     * Avoid adding new tests here unless you can articulate their necessity as they will be executed multiple times significantly increasing
@@ -46,16 +46,29 @@ Few rules you should follow while writing tests:
   an entry to `businessLogicTestSuits` in the [build.gradle.kts](./build.gradle.kts)
 - All test classes should extend [BaseTest](./src/main/kotlin/BaseTest.kt)
 - Set the `@TestMetadata(...)` annotation to provide convenient Intellij IDEA navigation to the test data. It does not support navigation to multiple test data locations, thus please put a link to at least one tested module
+- Test what BTA is responsible for: options and defaults, incremental compilation, results, errors. Check compiler output when it
+  proves that this works (an option or a plugin setting took effect, incremental compilation gave the right result), but do not
+  cover the variants of a compiler feature here
+- Compare versions with `KotlinToolingVersion`, not as strings: as a string, a pre-release (`X.Y.Z-Beta1`) is greater than its release
+  (`X.Y.Z`). For a feature new in `X.Y.Z`, use `KotlinToolingVersion(X, Y, Z, "snapshot")` as the threshold: every `-dev`, `-Beta`
+  and `-RC` build of `X.Y.Z` passes it. With `null` instead of `"snapshot"`, pre-release builds of `X.Y.Z` do not pass.
+  Skip with `assumeTrue`, not with an early `return`, so that the test is reported as skipped
+- Look through `src/main/resources/modules` for a suitable module before adding new test data
 
 The rules specific to compilation tests:
 
 - All the compilation test classes should extend [BaseCompilationTest](./src/main/kotlin/compilation/BaseCompilationTest.kt)
 - Consider using the scenario DSL for the incremental compilation tests, a usage example is
   located [here](src/testExample/kotlin/ExampleIncrementalScenarioTest.kt)
-- Mark the compilation test with the `DefaultStrategyAgnosticCompilationTest` annotation if the test is expected to perform exactly
-  the same using the daemon or in-process compiler execution strategy.
+- Pick the parameterized annotation from [TestAnnotations.kt](src/main/kotlin/compilation/model/TestAnnotations.kt) by what the test
+  depends on: BTA v1 and v2 or v2 only, execution policy, platform. For example, use `DefaultStrategyAgnosticCompilationTest` if the test
+  is expected to perform exactly the same on BTA v1 and v2 using the daemon or in-process compiler execution strategy
 - If you're writing a test for a specific strategy, consider configuring it manually
-  through `CompilationService.makeCompilerExecutionStrategyConfiguration()`
+  through `KotlinToolchains.createInProcessExecutionPolicy()` or `KotlinToolchains.daemonExecutionPolicyBuilder()`
+- Check the result, not only that the compilation succeeded or failed:
+  - success: prefer exact checks (`assertOutputs`, `assertCompiledSources`, `assertClassDeclarations`); the `*Contain(s)` variants do not
+    notice extra files or declarations, so use them only when the full set does not matter
+  - expected failure: check the error, for example with `expectFailWithError`; a bare `expectFail()` passes on any compilation error
 
 #### The scenario DSL
 
