@@ -56,23 +56,29 @@ class BodyGenerator(
      * Returns true if [call] should be emitted as a tail call.
      *
      * [WasmTailCallLowering] marks structurally tail-positioned calls with
-     * [WASM_TAIL_CALL] origin. On top of that, the caller's Wasm result type
-     * must match the callee's, because `return_call` requires them to be equal.
+     * [WASM_TAIL_CALL] origin. On top of that, the callee's Wasm result type must match the caller's:
+     * `return_call` requires the callee's results to be subtypes of the caller's results.
      *
-     * [calleeReturnType] defaults to the callee's declared return type. Indirect (callRef)
+     * [calleeIrType] defaults to the callee's declared return type. Indirect (callRef)
      * dispatch passes the concrete result type the wasm function type is built from,
      * because the callRef intrinsic itself declares the erased type parameter `T`.
      */
     private fun isEligibleForTailCall(
         call: IrFunctionAccessExpression,
         callee: IrFunction,
-        calleeReturnType: IrType = callee.returnType,
+        calleeIrType: IrType = callee.returnType,
     ): Boolean {
         if (call.origin !== WASM_TAIL_CALL) return false
         val caller = functionContext.irFunction ?: return false
-        val callerResultType = wasmModuleTypeTransformer.transformResultType(caller.returnType)
-        val calleeResultType = wasmModuleTypeTransformer.transformResultType(calleeReturnType)
-        return callerResultType == calleeResultType
+        val callerWasmType = wasmModuleTypeTransformer.transformResultType(caller.returnType)
+        val calleeWasmType = wasmModuleTypeTransformer.transformResultType(calleeIrType)
+        if (callerWasmType == calleeWasmType) return true
+
+        // Check subtyping of Kotlin class types (that are lowered to `ref` types).
+        // `return_call` is eligible with subtyping.
+        return wasmModuleTypeTransformer.isRuntimeClassRefResultType(calleeIrType) &&
+                wasmModuleTypeTransformer.isRuntimeClassRefResultType(caller.returnType) &&
+                isDownCastAlwaysSuccessInRuntime(fromType = calleeIrType, toType = caller.returnType)
     }
 
     fun WasmExpressionBuilder.buildGetUnit() {
@@ -853,7 +859,7 @@ class BodyGenerator(
             callRefArguments.forEach { generateExpression(it!!) }
             val functionTypeReference = typeCodegenContext.referenceWasmFunctionType(wasmFunctionType)
             generateExpression(call.arguments[0]!!)
-            val isTailCallRef = isEligibleForTailCall(call, call.symbol.owner, calleeReturnType = resultType)
+            val isTailCallRef = isEligibleForTailCall(call, call.symbol.owner, calleeIrType = resultType)
             body.buildInstr(
                 if (isTailCallRef) WasmOp.RETURN_CALL_REF else WasmOp.CALL_REF,
                 location,
