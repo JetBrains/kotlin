@@ -34,4 +34,3 @@ fun DependencyHandler.publishedCompile(
     dependencyConfiguration: Action<ExternalModuleDependency>
 ): ExternalModuleDependency =
     addDependencyTo(this, "publishedCompile", dependencyNotation, dependencyConfiguration)
-
