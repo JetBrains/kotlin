@@ -5,24 +5,40 @@
 
 package org.jetbrains.kotlin.gradle.plugin.importmodel
 
+import org.gradle.api.GradleException
+import org.gradle.api.Project
 import org.gradle.api.UnknownDomainObjectException
+import org.gradle.api.plugins.JavaPluginExtension
+import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.DATA_PATH
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
 import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.kotlinToolingVersion
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithJvm
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.kotlin
+import org.jetbrains.kotlin.gradle.util.propertiesExtension
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.proto.BaseModel
+import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.Error
 import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.Result
+import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.parameters
+import org.jetbrains.kotlin.importmodels.proto.SourceRoot
+import org.jetbrains.kotlin.importmodels.proto.Version
+import org.jetbrains.kotlin.importmodels.proto.compilationUnitId
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 class KotlinImportModelProducerTest {
     @Test
@@ -32,19 +48,19 @@ class KotlinImportModelProducerTest {
         val producer = KotlinImportModelProducer(project)
 
         assertEquals(
-            listOf(KotlinImportModelIds.BASE, KotlinImportModelIds.PROJECT_INFORMATION),
+            listOf(
+                KotlinImportModelIds.BASE,
+                KotlinImportModelIds.PROJECT_INFORMATION,
+                // One compilationUnit request per unit, units ordered by id
+                KotlinImportModelIds.COMPILATION_UNIT,
+                KotlinImportModelIds.COMPILATION_UNIT,
+            ),
             producer.enumerateRequests().map { it.modelId },
         )
 
         val base = producer.serveRequest(KotlinImportModelIds.BASE, null).baseModel()
         assertEquals(KotlinImportModelIds.BASE, base.id)
-        assertEquals(project.kotlinToolingVersion.major, base.pluginVersion.major)
-        assertEquals(project.kotlinToolingVersion.minor, base.pluginVersion.minor)
-        assertEquals(project.kotlinToolingVersion.patch, base.pluginVersion.patch)
-        // hasClassifier, not the getter: an unset field returns "" and would fail
-        // against a release version's null classifier
-        assertEquals(project.kotlinToolingVersion.classifier != null, base.pluginVersion.hasClassifier())
-        project.kotlinToolingVersion.classifier?.let { assertEquals(it, base.pluginVersion.classifier) }
+        assertVersionEquals(project.kotlinToolingVersion, base.pluginVersion)
         assertEquals(listOf(BaseModel.Capability.CAPABILITY_KOTLIN_JVM), base.capabilitiesList)
 
         val projectModel = producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null).projectModel()
@@ -71,6 +87,7 @@ class KotlinImportModelProducerTest {
         val project = buildProjectWithJvm { }
         project.evaluate()
         val producer = KotlinImportModelProducer(project)
+        val parameters = compilationUnitRequestParameters(project.importModelUnits().singleNamed("main"))
 
         assertContentEquals(
             producer.serveRequest(KotlinImportModelIds.BASE, null),
@@ -80,6 +97,256 @@ class KotlinImportModelProducerTest {
             producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null),
             producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null),
         )
+        assertContentEquals(
+            producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, parameters),
+            producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, parameters),
+        )
+    }
+
+    @Test
+    fun `serves a compilation unit with its roots, outputs and purpose`() {
+        val project = buildProjectWithCompilerRefIndexPinned(false)
+        project.tasks.withType(KotlinCompile::class.java).configureEach { task ->
+            task.kotlinCompilerVersion.set(pinnedCompilerVersion)
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertEquals(KotlinImportModelIds.COMPILATION_UNIT, model.id)
+        assertEquals(":|:|jvm|main", model.parameters.compilationUnitId.value)
+        assertEquals("main", model.name)
+        assertEquals(CompilationUnitModel.Platform.PLATFORM_JVM, model.platform)
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN, model.purpose)
+        // A version distinct from KGP's own proves the model echoes the task's, not the plugin's
+        assertVersionEquals(pinnedCompilerVersion, model.compilerVersion)
+
+        assertEquals(
+            listOf("src/main/java", "src/main/kotlin", "src/main/resources"),
+            model.sourceRootsList.map { it.path },
+        )
+        assertEquals(
+            listOf(
+                SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE,
+                SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE,
+                SourceRoot.Kind.SOURCE_ROOT_KIND_RESOURCE,
+            ),
+            model.sourceRootsList.map { it.kind },
+        )
+        // The plugin adds the Java root to the Kotlin sources, and a root shared with the
+        // Java sources is not pure Kotlin; a resource root never is
+        assertEquals(listOf(false, true, false), model.sourceRootsList.map { it.isPureKotlin })
+
+        assertEquals(listOf("build/classes/kotlin/main"), model.outputsList.map { it.path })
+        assertEquals(listOf(CompilationUnitModel.Output.Kind.OUTPUT_KIND_CLASSES), model.outputsList.map { it.kind })
+    }
+
+    @Test
+    fun `serves classes only when the Build Tools API does not run the compilation`() {
+        val project = buildProjectWithCompilerRefIndexPinned(true)
+        project.tasks.withType(KotlinCompile::class.java).configureEach { task ->
+            task.runViaBuildToolsApi.set(false)
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertEquals(listOf(CompilationUnitModel.Output.Kind.OUTPUT_KIND_CLASSES), model.outputsList.map { it.kind })
+    }
+
+    @Test
+    fun `serves classes only when incremental compilation is off`() {
+        val project = buildProjectWithCompilerRefIndexPinned(true)
+        project.propertiesExtension.set("kotlin.incremental", false)
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertEquals(listOf(CompilationUnitModel.Output.Kind.OUTPUT_KIND_CLASSES), model.outputsList.map { it.kind })
+    }
+
+    @Test
+    fun `serves the test and test fixtures purposes of their units`() {
+        val project = buildProjectWithJvm { plugins.apply("java-test-fixtures") }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val purposes = listOf("main", "test", "testFixtures").associate { name ->
+            name to producer.serveCompilationUnit(project, name).purpose
+        }
+
+        assertEquals(
+            mapOf(
+                "main" to CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN,
+                "test" to CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST,
+                "testFixtures" to CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST_FIXTURES,
+            ),
+            purposes,
+        )
+    }
+
+    @Test
+    fun `serves an unknown purpose as unspecified`() {
+        // A compilation no known purpose value represents answers UNSPECIFIED
+        val project = buildProjectWithJvm { kotlinJvmExtension.target.compilations.create("integrationTest") }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveCompilationUnit(project, "integrationTest")
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_UNSPECIFIED, model.purpose)
+    }
+
+    @Test
+    fun `serves the CRI output beside classes when the Build Tools API and CRI are enabled`() {
+        val project = buildProjectWithCompilerRefIndexPinned(true)
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertEquals(
+            listOf(
+                CompilationUnitModel.Output.Kind.OUTPUT_KIND_CLASSES,
+                CompilationUnitModel.Output.Kind.OUTPUT_KIND_CRI,
+            ),
+            model.outputsList.map { it.kind },
+        )
+        // The compiler declares both outputs, distinct and lexically ordered
+        assertEquals(model.outputsList.map { it.path }.distinct(), model.outputsList.map { it.path })
+        assertEquals(model.outputsList.map { it.path }.sorted(), model.outputsList.map { it.path })
+    }
+
+    @Test
+    fun `serves classes only when CRI is not enabled`() {
+        val project = buildProjectWithCompilerRefIndexPinned(false)
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertEquals(listOf(CompilationUnitModel.Output.Kind.OUTPUT_KIND_CLASSES), model.outputsList.map { it.kind })
+    }
+
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    @Test
+    fun `serves the kind of each declaration, the generated kind winning shared paths`() {
+        val project = buildProjectWithJvm {
+            fun generator(name: String, output: String) = tasks.register(name) { task ->
+                task.outputs.dir(project.layout.buildDirectory.dir(output))
+            }
+            val generateFirst = generator("generateFirst", "generated/first")
+            val generateThird = generator("generateThird", "generated/third")
+            val generateSharedGenerated = generator("generateSharedGenerated", "generated/shared")
+            val generateSharedSource = generator("generateSharedSource", "generated/shared")
+            val generateResources = generator("generateResources", "generated/resources")
+
+            kotlinExtension.sourceSets.getByName("main").apply {
+                generatedKotlin.apply {
+                    srcDir(generateFirst)
+                    srcDir(generateSharedGenerated)
+                }
+                // A generator declared through the kotlin or resource directories themselves
+                // keeps the kind of its declaration
+                kotlin.srcDir(generateThird)
+                kotlin.srcDir(generateSharedSource)
+                resources.srcDir(generateResources)
+            }
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertEquals(SourceRoot.Kind.SOURCE_ROOT_KIND_GENERATED, model.kindOf("build/generated/first"))
+        assertEquals(SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE, model.kindOf("build/generated/third"))
+        // A path two declarations share keeps one root, the generated kind
+        assertEquals(SourceRoot.Kind.SOURCE_ROOT_KIND_GENERATED, model.kindOf("build/generated/shared"))
+        assertEquals(SourceRoot.Kind.SOURCE_ROOT_KIND_RESOURCE, model.kindOf("build/generated/resources"))
+    }
+
+    @Test
+    fun `serves both output kinds when classes and CRI share a path`() {
+        // One directory carries two semantic outputs; deduplicating by path would drop one
+        val project = buildProjectWithCompilerRefIndexPinned(true)
+        project.evaluate()
+        val compileTask = project.tasks.getByName("compileKotlin") as KotlinCompile
+        compileTask.destinationDirectory.set(
+            compileTask.taskBuildCacheableOutputDirectory.get().dir(DATA_PATH),
+        )
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertEquals(1, model.outputsList.map { it.path }.distinct().size)
+        assertEquals(
+            listOf(
+                CompilationUnitModel.Output.Kind.OUTPUT_KIND_CLASSES,
+                CompilationUnitModel.Output.Kind.OUTPUT_KIND_CRI,
+            ),
+            model.outputsList.map { it.kind },
+        )
+    }
+
+    @Test
+    fun `serves a Kotlin root with a nested Java root as not pure`() {
+        val project = buildProjectWithJvm {
+            kotlinExtension.sourceSets.getByName("main").kotlin.srcDir("src/shared")
+            extensions.getByType(JavaPluginExtension::class.java).sourceSets.getByName("main").java.srcDir("src/shared/java")
+        }
+        project.evaluate()
+
+        assertRootNotPure(project, "src/shared")
+    }
+
+    @Test
+    fun `serves a Kotlin root nested in a Java root as not pure`() {
+        val project = buildProjectWithJvm {
+            extensions.getByType(JavaPluginExtension::class.java).sourceSets.getByName("main").java.srcDir("src/shared")
+            kotlinExtension.sourceSets.getByName("main").kotlin.srcDir("src/shared/kotlin")
+        }
+        project.evaluate()
+
+        assertRootNotPure(project, "src/shared/kotlin")
+    }
+
+    @Test
+    fun `serves a unit without the compiler version when its lookup fails`() {
+        // The version lookup resolves the build-tools classpath graph; a failure there must
+        // leave the unit served, its version absent
+        val project = buildProjectWithJvm { }
+        project.evaluate()
+        project.tasks.withType(KotlinCompile::class.java).configureEach { task ->
+            task.kotlinCompilerVersion.set(
+                project.provider { throw GradleException("the build-tools classpath does not resolve") },
+            )
+        }
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN, model.purpose)
+        assertFalse(model.hasCompilerVersion())
+    }
+
+    @Test
+    fun `serves a unit without the compiler version when its lookup yields none`() {
+        // The build-tools classpath can resolve no version without throwing; the unit still
+        // serves, its version absent
+        val project = buildProjectWithJvm { }
+        project.evaluate()
+        project.tasks.withType(KotlinCompile::class.java).configureEach { task ->
+            task.kotlinCompilerVersion.set(project.provider { null })
+        }
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN, model.purpose)
+        assertFalse(model.hasCompilerVersion())
     }
 
     @Test
@@ -103,6 +370,13 @@ class KotlinImportModelProducerTest {
         assertEquals(
             Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_ID,
             producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null).errorType(),
+        )
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_ID,
+            producer.serveRequest(
+                KotlinImportModelIds.COMPILATION_UNIT,
+                CompilationUnitModel.Parameters.getDefaultInstance().toByteArray(),
+            ).errorType(),
         )
         // Multiplatform projects report no capability until their models are served by the later tickets
         assertEquals(
@@ -136,6 +410,74 @@ class KotlinImportModelProducerTest {
             Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
             producer.serveRequest(KotlinImportModelIds.BASE, byteArrayOf(0)).errorType(),
         )
+        // Empty parameter bytes count as absent, so the parameterless models serve them
+        assertContentEquals(
+            producer.serveRequest(KotlinImportModelIds.BASE, null),
+            producer.serveRequest(KotlinImportModelIds.BASE, ByteArray(0)),
+        )
+        assertContentEquals(
+            producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null),
+            producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, ByteArray(0)),
+        )
+    }
+
+    @Test
+    fun `answers absent, malformed, or empty unit parameters with UNKNOWN_MODEL_PARAMS`() {
+        val project = buildProjectWithJvm { }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        // Absent parameters
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+            producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, null).errorType(),
+        )
+        // Malformed bytes
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+            producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, byteArrayOf(-1, -1, -1)).errorType(),
+        )
+        // Empty parameter bytes are absent parameters
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+            producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, ByteArray(0)).errorType(),
+        )
+        // Parameters that carry no compilation unit id
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+            producer.serveRequest(
+                KotlinImportModelIds.COMPILATION_UNIT,
+                parameters { compilationUnitId = compilationUnitId { value = "" } }.toByteArray(),
+            ).errorType(),
+        )
+    }
+
+    @Test
+    fun `serves a compilation named testFixtures without the plugin as unspecified`() {
+        // The fixtures purpose belongs to the compilation the java-test-fixtures plugin
+        // creates; the name alone is not the role
+        val project = buildProjectWithJvm { kotlinJvmExtension.target.compilations.create("testFixtures") }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveCompilationUnit(project, "testFixtures")
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_UNSPECIFIED, model.purpose)
+    }
+
+    @Test
+    fun `answers a unit the project does not serve with UNSUPPORTED_MODEL_PARAMS`() {
+        val project = buildProjectWithJvm { }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+        val foreignUnitParameters = parameters {
+            compilationUnitId = compilationUnitId { value = ":|:|jvm|foreignUnit" }
+        }.toByteArray()
+
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+            producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, foreignUnitParameters).errorType(),
+        )
     }
 
     @Test
@@ -164,8 +506,52 @@ class KotlinImportModelProducerTest {
     }
 }
 
+// The CRI flag defaults to !isCiBuild(), so the tests pin it explicitly
+private fun buildProjectWithCompilerRefIndexPinned(enabled: Boolean) = buildProjectWithJvm(
+    preApplyCode = {
+        propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_GENERATE_COMPILER_REF_INDEX, enabled)
+    },
+)
+
+private val pinnedCompilerVersion = KotlinToolingVersion(7, 8, 910, "Beta")
+
+private fun List<ImportModelUnit>.singleNamed(name: String): ImportModelUnit = single { it.compilation.name == name }
+
+private fun assertRootNotPure(project: Project, path: String) {
+    val model = KotlinImportModelProducer(project).serveMainCompilationUnit(project)
+    val root = model.sourceRootsList.single { it.path == path }
+    assertEquals(SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE, root.kind)
+    // hasIsPureKotlin, not the getter: an absent field also reads false
+    assertTrue(root.hasIsPureKotlin())
+    assertFalse(root.isPureKotlin)
+}
+
+// hasClassifier, not the getter: an unset field returns "" and would fail against a null classifier
+private fun assertVersionEquals(expected: KotlinToolingVersion, actual: Version) {
+    assertEquals(expected.major, actual.major)
+    assertEquals(expected.minor, actual.minor)
+    assertEquals(expected.patch, actual.patch)
+    assertEquals(expected.classifier != null, actual.hasClassifier())
+    expected.classifier?.let { assertEquals(it, actual.classifier) }
+}
+
+private fun KotlinImportModelProducer.serveCompilationUnit(project: Project, name: String): CompilationUnitModel =
+    serveRequest(
+        KotlinImportModelIds.COMPILATION_UNIT,
+        compilationUnitRequestParameters(project.importModelUnits().singleNamed(name)),
+    ).compilationUnitModel()
+
+private fun KotlinImportModelProducer.serveMainCompilationUnit(project: Project): CompilationUnitModel =
+    serveCompilationUnit(project, "main")
+
+private fun CompilationUnitModel.kindOf(path: String): SourceRoot.Kind =
+    sourceRootsList.single { it.path == path }.kind
+
 private fun ByteArray.errorType(): Error.Type = Result.parseFrom(this).error.errorType
 
 private fun ByteArray.baseModel(): BaseModel = Result.parseFrom(this).model.unpack(BaseModel::class.java)
 
 private fun ByteArray.projectModel(): ProjectModel = Result.parseFrom(this).model.unpack(ProjectModel::class.java)
+
+private fun ByteArray.compilationUnitModel(): CompilationUnitModel =
+    Result.parseFrom(this).model.unpack(CompilationUnitModel::class.java)

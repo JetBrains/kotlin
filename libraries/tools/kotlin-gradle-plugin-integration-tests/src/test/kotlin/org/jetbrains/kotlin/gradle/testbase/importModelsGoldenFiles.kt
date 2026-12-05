@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle.testbase
 
 import org.jetbrains.kotlin.importmodels.internal.protobuf.com.google.protobuf.Any
 import org.jetbrains.kotlin.importmodels.proto.BaseModel
+import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.Result
 import org.jetbrains.kotlin.importmodels.proto.version
@@ -24,6 +25,7 @@ import kotlin.io.path.readText
 import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import org.jetbrains.kotlin.importmodels.proto.error as importModelError
 import org.jetbrains.kotlin.importmodels.proto.result as resultModel
 
@@ -52,60 +54,61 @@ internal fun assertExpectedImportModelsPresentInDump(
     val dumpRoot = importModelsDumpRoot(projectPath)
     // listDirectoryEntries fails on a missing directory, so an update run cannot pass without a dump
     val dumpEntryNames = dumpRoot.listDirectoryEntries().map { it.name }.sorted()
-    val dumpedModelIds = dumpEntryNames
+    val dumpedFileKeys = dumpEntryNames
         .filter { it.endsWith(".txt") || it.endsWith(".bin") }
         .map { it.substringBeforeLast('.') }
         .distinct()
         .sorted()
-    // A golden file's name is the model id, so the golden files are the expected model set
-    val goldenModelIds = if (goldenRoot.isDirectory()) importModelIds(goldenRoot) else emptyList()
+    // A golden file's name is its request's file key, so the golden files are the expected request set
+    val goldenFileKeys = if (goldenRoot.isDirectory()) importModelGoldenFileKeys(goldenRoot) else emptyList()
     // Gradle prints canonical paths, so the placeholder targets the project's real path
     val projectDir = projectPath.toRealPath().toString()
     val mismatches = buildList {
-        if (dumpedModelIds.isEmpty() && goldenModelIds.isEmpty()) {
-            add("Nothing to assert: no models in the dump and no golden files")
+        if (dumpedFileKeys.isEmpty() && goldenFileKeys.isEmpty()) {
+            add("Nothing to assert: no requests in the dump and no golden files")
         }
         for (fileName in dumpEntryNames.filter { !it.endsWith(".txt") && !it.endsWith(".bin") }) {
             add("Unexpected file '$fileName' in the dump")
         }
-        for (modelId in goldenModelIds) {
-            if (modelId !in dumpedModelIds) {
-                add("Model '$modelId' has a golden file, but the dump does not contain it: delete the golden file if the model is gone")
+        for (fileKey in goldenFileKeys) {
+            if (fileKey !in dumpedFileKeys) {
+                add("Request '$fileKey' has a golden file, but the dump does not contain it: delete the golden file if the request is gone")
             }
         }
-        for (modelId in dumpedModelIds) {
-            if (!updateTestData && modelId !in goldenModelIds) {
-                add("Model '$modelId' is in the dump but has no golden file: run with -Pkotlin.test.update.test.data=true to generate it")
+        for (fileKey in dumpedFileKeys) {
+            if (!updateTestData && fileKey !in goldenFileKeys) {
+                add("Request '$fileKey' is in the dump but has no golden file: run with -Pkotlin.test.update.test.data=true to generate it")
             }
-            val txtFile = dumpRoot / "$modelId.txt"
-            val binFile = dumpRoot / "$modelId.bin"
-            if (!txtFile.isRegularFile()) add("The dump has no '$modelId.txt'")
-            if (!binFile.isRegularFile()) add("The dump has no '$modelId.bin' beside '$modelId.txt'")
+            val txtFile = dumpRoot / "$fileKey.txt"
+            val binFile = dumpRoot / "$fileKey.bin"
+            if (!txtFile.isRegularFile()) add("The dump has no '$fileKey.txt'")
+            if (!binFile.isRegularFile()) add("The dump has no '$fileKey.bin' beside '$fileKey.txt'")
             // An incomplete pair produces no golden file on an update run
             if (!txtFile.isRegularFile() || !binFile.isRegularFile()) continue
             val fromBin = try {
                 Result.parseFrom(binFile.readBytes())
             } catch (e: IOException) {
-                add("The binary leg of '$modelId' does not parse: ${e.message}")
+                add("The binary leg of '$fileKey' does not parse: ${e.message}")
                 continue
             }
             val dumpedText = txtFile.readText().removeSuffix("\n")
             val printedText = ImportModelsTextFormat.printResult(fromBin).removeSuffix("\n")
             if (printedText != dumpedText) {
-                add("The text leg of '$modelId' is not the printed form of its binary leg")
+                add("The text leg of '$fileKey' is not the printed form of its binary leg")
             }
             val actual = normalizeImportModelsResultText(fromBin, projectDir)
                 .trimTrailingWhitespacesAndAddNewlineAtEOF()
-            val goldenFile = goldenRoot / "$modelId.txt"
+            val goldenFile = goldenRoot / "$fileKey.txt"
             if (updateTestData) {
                 goldenFile.parent.createDirectories()
                 goldenFile.writeText(actual)
-                // The serialized Result bytes beside the golden file are the fixture for IDEA-side tests that do not run Gradle
-                resultBytesFile(goldenFile).writeBytes(binFile.readBytes())
-            } else if (modelId in goldenModelIds) {
+                // The Result bytes beside the golden file are the fixture for IDEA-side tests
+                // that do not run Gradle, written from the normalized result so the fixture stays portable
+                resultBytesFile(goldenFile).writeBytes(ImportModelsTextFormat.parseResult(actual).toByteArray())
+            } else if (fileKey in goldenFileKeys) {
                 val expected = goldenFile.readText().trimTrailingWhitespacesAndAddNewlineAtEOF()
                 if (expected != actual) {
-                    add("Dumped model '$modelId' differs from its golden file $goldenFile")
+                    add("Dumped request '$fileKey' differs from its golden file $goldenFile")
                 }
             }
         }
@@ -113,7 +116,8 @@ internal fun assertExpectedImportModelsPresentInDump(
     if (mismatches.isNotEmpty()) throw AssertionError(mismatches.joinToString("\n"))
 }
 
-private fun importModelIds(directory: Path): List<String> =
+/** The request file keys the checked-in goldens of [directory] cover, in order. */
+internal fun importModelGoldenFileKeys(directory: Path): List<String> =
     directory.listDirectoryEntries("*.txt").map { it.name.removeSuffix(".txt") }.sorted()
 
 private val updateTestData: Boolean
@@ -143,7 +147,8 @@ internal fun assertImportModelsGoldenResult(
 /**
  * Asserts the serialized `Result` bytes checked in beside a golden file hold the golden file's
  * model, type URL included. The comparison runs both sides through [normalizeResult], so the
- * embedded plugin version and set-like field order are not content; every other difference fails.
+ * embedded plugin and compiler versions and set-like field order are not content; every other
+ * difference fails.
  */
 internal fun assertFixtureMatchesGolden(golden: Path, bytesFile: Path) {
     val result = Result.parseFrom(bytesFile.readBytes())
@@ -175,9 +180,9 @@ private fun assertMatchesGoldenFile(goldenFile: Path, actual: String, missingGol
 }
 
 /**
- * Normalizes a dumped `Result` for comparison as readable TextFormat: the KGP version becomes a
- * sentinel, set-like fields sort, and the project's absolute path becomes a placeholder;
- * order-significant content is left as the dump wrote it.
+ * Normalizes a dumped `Result` for comparison as readable TextFormat: the KGP and compiler
+ * versions become sentinels, set-like fields sort, and the project's absolute path becomes a
+ * placeholder; order-significant content is left as the dump wrote it.
  */
 internal fun normalizeImportModelsResultText(result: Result, projectDir: String): String {
     // The dir is replaced in its escaped form and only as a whole path component,
@@ -206,6 +211,9 @@ private fun normalizeResult(result: Result): Result = when {
     result.model.`is`(ProjectModel::class.java) -> resultModel {
         model = Any.pack(normalizeProjectModel(result.model.unpack(ProjectModel::class.java)))
     }
+    result.model.`is`(CompilationUnitModel::class.java) -> resultModel {
+        model = Any.pack(normalizeCompilationUnitModel(result.model.unpack(CompilationUnitModel::class.java)))
+    }
     else -> result
 }
 
@@ -222,3 +230,30 @@ private fun normalizeProjectModel(model: ProjectModel): ProjectModel = ProjectMo
     .clearCompilationUnitIds()
     .addAllCompilationUnitIds(model.compilationUnitIdsList.sortedBy { it.value })
     .build()
+
+private fun normalizeCompilationUnitModel(model: CompilationUnitModel): CompilationUnitModel {
+    val builder = CompilationUnitModel.newBuilder(model)
+        .clearSourceRoots()
+        .addAllSourceRoots(model.sourceRootsList.sortedWith(compareBy({ it.path }, { it.kindValue })))
+        .clearOutputs()
+        .addAllOutputs(model.outputsList.sortedWith(compareBy({ it.path }, { it.kindValue })))
+    // The compiler version moves with the build, like the base model's plugin version
+    if (model.hasCompilerVersion()) builder.compilerVersion = version { classifier = "COMPILER_VERSION" }
+    return builder.build()
+}
+
+/**
+ * Asserts the model of a served [response] answers its request's parameters: the compilation-unit
+ * model echoes them, and a model without parameters serves only a request that carries none.
+ */
+internal fun assertImportModelParametersEchoed(response: KotlinImportModelResponse) {
+    val result = Result.parseFrom(response.resultBytes)
+    assertEquals(Result.ResultCase.MODEL, result.resultCase)
+    if (result.model.`is`(CompilationUnitModel::class.java)) {
+        val echoedParameters = result.model.unpack(CompilationUnitModel::class.java).parameters
+        val requestedParameters = CompilationUnitModel.Parameters.parseFrom(requireNotNull(response.request.parameters))
+        assertEquals(requestedParameters, echoedParameters)
+        return
+    }
+    assertNull(response.request.parameters)
+}

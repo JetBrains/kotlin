@@ -406,7 +406,7 @@ fun <T> TestProject.buildModel(
 
     assertBuildScriptsDoNotReferenceTestTempDirectories()
     writePathReferencesToGradleProperties()
-    return withToolingConnection { connection ->
+    return withToolingConnection(gradleRunner.projectDir) { connection ->
         val modelBuilder = connection.model(modelClass)
         modelBuilder
             .applyIf(progressListener != null) { addProgressListener(progressListener) }
@@ -420,15 +420,16 @@ fun <T> TestProject.buildModel(
 }
 
 /**
- * Opens a Tooling API connection to the test project, closes it after [use] returns,
+ * Opens a Tooling API connection to [targetProjectDir], closes it after [use] returns,
  * and shares the distribution selection between the tooling helpers.
  */
 private fun <T> TestProject.withToolingConnection(
+    targetProjectDir: File,
     use: (ProjectConnection) -> T,
 ): T {
     // TODO KT-92153 share the connection's Gradle user home with the TestKit dir
     val connector = GradleConnector.newConnector()
-        .forProjectDirectory(gradleRunner.projectDir)
+        .forProjectDirectory(targetProjectDir)
         .useDistribution(gradleDistributionUri(gradleVersion))
     try {
         return use(connector.connect())
@@ -445,11 +446,14 @@ internal fun assumeBuildActionsSupported() {
  * Runs a [BuildAction] against a real Tooling API connection to the project,
  * the way an IDE requests models; no task is requested, so the action observes
  * the configured project only, and the run fails when a task executes anyway.
+ * The connection targets [targetProjectDir], this project's directory by default,
+ * so a multi-project build can serve its subprojects' models.
  * The connection is closed before returning.
  */
 fun <T> TestProject.runBuildAction(
     action: BuildAction<T>,
     buildOptions: BuildOptions = this.buildOptions,
+    targetProjectDir: File = gradleRunner.projectDir,
 ): T {
     assumeBuildActionsSupported()
     val executedTaskNames = mutableListOf<String>()
@@ -472,7 +476,7 @@ fun <T> TestProject.runBuildAction(
     )
     assertBuildScriptsDoNotReferenceTestTempDirectories()
     writePathReferencesToGradleProperties()
-    val result = withToolingConnection { connection ->
+    val result = withToolingConnection(targetProjectDir) { connection ->
         // TODO KT-92152 pass the project's environment variables to the action run, like buildModel does
         connection.action(action)
             .addProgressListener(taskProgress)

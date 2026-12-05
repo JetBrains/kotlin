@@ -55,6 +55,26 @@ public final class KotlinImportModels {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_org_jetbrains_kotlin_importmodels_proto_ProjectModel_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceRoot_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_org_jetbrains_kotlin_importmodels_proto_SourceRoot_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_Parameters_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_Parameters_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_Output_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_Output_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -90,7 +110,40 @@ public final class KotlinImportModels {
       "ILITY_KOTLIN_JVM\020\001\"t\n\014ProjectModel\022\n\n\002id" +
       "\030\001 \001(\t\022X\n\024compilation_unit_ids\030\002 \003(\0132:.o" +
       "rg.jetbrains.kotlin.importmodels.proto.C" +
-      "ompilationUnitIdB\002P\001b\010editionsp\350\007"
+      "ompilationUnitId\"\201\002\n\nSourceRoot\022\014\n\004path\030" +
+      "\001 \001(\t\022F\n\004kind\030\002 \001(\01628.org.jetbrains.kotl" +
+      "in.importmodels.proto.SourceRoot.Kind\022\026\n" +
+      "\016is_pure_kotlin\030\003 \001(\010\"\204\001\n\004Kind\022 \n\034SOURCE" +
+      "_ROOT_KIND_UNSPECIFIED\020\000\022\033\n\027SOURCE_ROOT_" +
+      "KIND_SOURCE\020\001\022\036\n\032SOURCE_ROOT_KIND_GENERA" +
+      "TED\020\002\022\035\n\031SOURCE_ROOT_KIND_RESOURCE\020\003\"\246\010\n" +
+      "\024CompilationUnitModel\022\n\n\002id\030\001 \001(\t\022\\\n\npar" +
+      "ameters\030\002 \001(\0132H.org.jetbrains.kotlin.imp" +
+      "ortmodels.proto.CompilationUnitModel.Par" +
+      "ameters\022\014\n\004name\030\003 \001(\t\022X\n\010platform\030\004 \001(\0162" +
+      "F.org.jetbrains.kotlin.importmodels.prot" +
+      "o.CompilationUnitModel.Platform\022V\n\007purpo" +
+      "se\030\005 \001(\0162E.org.jetbrains.kotlin.importmo" +
+      "dels.proto.CompilationUnitModel.Purpose\022" +
+      "U\n\007outputs\030\006 \003(\0132D.org.jetbrains.kotlin." +
+      "importmodels.proto.CompilationUnitModel." +
+      "Output\022I\n\014source_roots\030\007 \003(\01323.org.jetbr" +
+      "ains.kotlin.importmodels.proto.SourceRoo" +
+      "t\022J\n\020compiler_version\030\010 \001(\01320.org.jetbra" +
+      "ins.kotlin.importmodels.proto.Version\032e\n" +
+      "\nParameters\022W\n\023compilation_unit_id\030\001 \001(\013" +
+      "2:.org.jetbrains.kotlin.importmodels.pro" +
+      "to.CompilationUnitId\032\302\001\n\006Output\022\014\n\004path\030" +
+      "\001 \001(\t\022W\n\004kind\030\002 \001(\0162I.org.jetbrains.kotl" +
+      "in.importmodels.proto.CompilationUnitMod" +
+      "el.Output.Kind\"Q\n\004Kind\022\033\n\027OUTPUT_KIND_UN" +
+      "SPECIFIED\020\000\022\027\n\023OUTPUT_KIND_CLASSES\020\001\022\023\n\017" +
+      "OUTPUT_KIND_CRI\020\002\"6\n\010Platform\022\030\n\024PLATFOR" +
+      "M_UNSPECIFIED\020\000\022\020\n\014PLATFORM_JVM\020\001\"\221\001\n\007Pu" +
+      "rpose\022#\n\037COMPILATION_PURPOSE_UNSPECIFIED" +
+      "\020\000\022\034\n\030COMPILATION_PURPOSE_MAIN\020\001\022\034\n\030COMP" +
+      "ILATION_PURPOSE_TEST\020\002\022%\n!COMPILATION_PU" +
+      "RPOSE_TEST_FIXTURES\020\003B\002P\001b\010editionsp\350\007"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -133,6 +186,30 @@ public final class KotlinImportModels {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_org_jetbrains_kotlin_importmodels_proto_ProjectModel_descriptor,
         new java.lang.String[] { "Id", "CompilationUnitIds", });
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceRoot_descriptor =
+      getDescriptor().getMessageTypes().get(6);
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceRoot_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_org_jetbrains_kotlin_importmodels_proto_SourceRoot_descriptor,
+        new java.lang.String[] { "Path", "Kind", "IsPureKotlin", });
+    internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_descriptor =
+      getDescriptor().getMessageTypes().get(7);
+    internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_descriptor,
+        new java.lang.String[] { "Id", "Parameters", "Name", "Platform", "Purpose", "Outputs", "SourceRoots", "CompilerVersion", });
+    internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_Parameters_descriptor =
+      internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_descriptor.getNestedTypes().get(0);
+    internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_Parameters_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_Parameters_descriptor,
+        new java.lang.String[] { "CompilationUnitId", });
+    internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_Output_descriptor =
+      internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_descriptor.getNestedTypes().get(1);
+    internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_Output_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_org_jetbrains_kotlin_importmodels_proto_CompilationUnitModel_Output_descriptor,
+        new java.lang.String[] { "Path", "Kind", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.AnyProto.getDescriptor();
   }

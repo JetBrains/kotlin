@@ -1,0 +1,44 @@
+model {
+  [type.googleapis.com/org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel] {
+    id: "compilationUnit"
+    parameters {
+      compilation_unit_id {
+        value: ":|:|jvm|main"
+      }
+    }
+    name: "main"
+    platform: PLATFORM_JVM
+    purpose: COMPILATION_PURPOSE_MAIN
+    outputs {
+      path: "build/classes/kotlin/main"
+      kind: OUTPUT_KIND_CLASSES
+    }
+    outputs {
+      path: "build/kotlin/compileKotlin/cacheable/cri"
+      kind: OUTPUT_KIND_CRI
+    }
+    source_roots {
+      path: "build/generated/kotlin"
+      kind: SOURCE_ROOT_KIND_GENERATED
+      is_pure_kotlin: true
+    }
+    source_roots {
+      path: "src/main/java"
+      kind: SOURCE_ROOT_KIND_SOURCE
+      is_pure_kotlin: false
+    }
+    source_roots {
+      path: "src/main/kotlin"
+      kind: SOURCE_ROOT_KIND_SOURCE
+      is_pure_kotlin: true
+    }
+    source_roots {
+      path: "src/main/resources"
+      kind: SOURCE_ROOT_KIND_RESOURCE
+      is_pure_kotlin: false
+    }
+    compiler_version {
+      classifier: "COMPILER_VERSION"
+    }
+  }
+}
