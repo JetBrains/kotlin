@@ -8,7 +8,6 @@
 package org.jetbrains.kotlin.documentation.analyzer.internal
 
 import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.links.parent
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.model.doc.DocTag
 import org.jetbrains.dokka.model.doc.Since
@@ -25,6 +24,15 @@ internal typealias DokkaSourceSet = DokkaConfiguration.DokkaSourceSet
 /** The `inline`/`infix`/`suspend`/`static`/... modifiers of the subject of [this] property container, in [sourceSet]. */
 internal fun <C : Documentable> PropertyContainer<C>.extraModifiersIn(sourceSet: DokkaSourceSet): Set<ExtraModifiers> {
     return this[AdditionalModifiers]?.content?.get(sourceSet).orEmpty()
+}
+
+private fun <C : Documentable> PropertyContainer<C>.isExternalIn(sourceSet: DokkaConfiguration.DokkaSourceSet): Boolean {
+    val mods = extraModifiersIn(sourceSet)
+    return ExtraModifiers.KotlinOnlyModifiers.External in mods || ExtraModifiers.JavaOnlyModifiers.Native in mods
+}
+
+private fun <C : Documentable> PropertyContainer<C>.isInlineIn(sourceSet: DokkaConfiguration.DokkaSourceSet): Boolean {
+    return ExtraModifiers.KotlinOnlyModifiers.Inline in extraModifiersIn(sourceSet)
 }
 
 internal val DClasslike.extra: PropertyContainer<DClasslike>
@@ -117,11 +125,11 @@ internal fun buildFunctionElement(function: DFunction, sourceSet: DokkaConfigura
     return KdFunction(
         name = function.name,
         isCompanion = function.extra[IsCompanion] != null,
-        isExternal = ExtraModifiers.KotlinOnlyModifiers.External in mods || ExtraModifiers.JavaOnlyModifiers.Native in mods,
+        isExternal = function.extra.isExternalIn(sourceSet),
         isSuspend = ExtraModifiers.KotlinOnlyModifiers.Suspend in mods,
         isOperator = ExtraModifiers.KotlinOnlyModifiers.Operator in mods,
         isInfix = ExtraModifiers.KotlinOnlyModifiers.Infix in mods,
-        isInline = ExtraModifiers.KotlinOnlyModifiers.Inline in mods,
+        isInline = function.extra.isInlineIn(sourceSet),
         isTailRec = ExtraModifiers.KotlinOnlyModifiers.TailRec in mods,
         mappedTo = null, // TODO KT-90419
         returnType = function.type.toKdType(sourceSet),
@@ -160,18 +168,15 @@ internal fun buildConstructorElement(constructor: DFunction, sourceSet: DokkaCon
 internal fun buildPropertyElement(
     property: DProperty,
     sourceSet: DokkaConfiguration.DokkaSourceSet,
-    getterId: KdElementId?,
-    setterId: KdElementId?,
+    getter: KdPropertyAccessor?,
+    setter: KdPropertyAccessor?,
 ): KdProperty {
     val mods = property.extra.extraModifiersIn(sourceSet)
     return KdProperty(
         name = property.name,
-        isInline = ExtraModifiers.KotlinOnlyModifiers.Inline in mods ||
-                property.getter?.extra?.extraModifiersIn(sourceSet)?.contains(ExtraModifiers.KotlinOnlyModifiers.Inline) == true &&
-                (property.setter == null || property.setter.extra.extraModifiersIn(sourceSet).contains(ExtraModifiers.KotlinOnlyModifiers.Inline)),
+        isInline = property.isInlineIn(sourceSet),
         isCompanion = property.extra[IsCompanion] != null,
-        isExternal = ExtraModifiers.KotlinOnlyModifiers.External in mods || ExtraModifiers.JavaOnlyModifiers.Native in mods,
-        isSuspend = ExtraModifiers.KotlinOnlyModifiers.Suspend in mods, // TODO KT-91717 AA does not support `suspend` for properties
+        isExternal = property.extra.isExternalIn(sourceSet),
         isMutable = property.extra[IsVar] != null,
         isFromPrimaryConstructor = property.extra[IsAlsoParameter]?.inSourceSets.orEmpty().any { it.sourceSetID == sourceSet.sourceSetID },
         isLateinit = ExtraModifiers.KotlinOnlyModifiers.LateInit in mods,
@@ -195,8 +200,8 @@ internal fun buildPropertyElement(
                 KdConstExpression(value, expression.toKdExpression())
             }
         } else null,
-        getter = getterId,
-        setter = setterId,
+        getter = getter,
+        setter = setter,
         mappedTo = null, // TODO KT-90419
         type = property.type.toKdType(sourceSet),
         typeParameters = property.generics.map { it.toKdTypeParameter(sourceSet) },
@@ -207,10 +212,45 @@ internal fun buildPropertyElement(
         modality = property.modifier[sourceSet]?.toKdModality() ?: KdModality.FINAL,
         since = property.extra.sinceIn(property, sourceSet),
         deprecated = property.extra.deprecatedIn(property, sourceSet),
-        throws = property.extra.throwsIn(property, sourceSet),
         annotations = property.extra.annotationsIn(sourceSet),
         documentation = KdDocumentation.EMPTY,
     )
+}
+
+/** A property is inline if declared so, or if all its accessors are inline. */
+private fun DProperty.isInlineIn(sourceSet: DokkaConfiguration.DokkaSourceSet): Boolean {
+    return ExtraModifiers.KotlinOnlyModifiers.Inline in extra.extraModifiersIn(sourceSet) ||
+            getter?.extra?.isInlineIn(sourceSet) == true && (setter == null || setter.extra.isInlineIn(sourceSet))
+}
+
+/**
+ * Builds a [KdPropertyAccessor.Custom] for a Kotlin [accessor] of [property],
+ * or returns `null` if the accessor has no facts of its own and so is the default one.
+ * Being `inline`/`external` is not a fact of its own when the whole property is `inline`/`external`.
+ */
+internal fun buildCustomPropertyAccessor(
+    accessor: DFunction,
+    property: DProperty,
+    sourceSet: DokkaConfiguration.DokkaSourceSet,
+): KdPropertyAccessor.Custom? {
+    val mods = accessor.extra.extraModifiersIn(sourceSet)
+    val propertyVisibility = property.visibility[sourceSet]?.toKdVisibility() ?: KdVisibility.PUBLIC
+    val custom = KdPropertyAccessor.Custom(
+        isInline = ExtraModifiers.KotlinOnlyModifiers.Inline in mods,
+        isExternal = ExtraModifiers.KotlinOnlyModifiers.External in mods,
+        visibility = accessor.visibility[sourceSet]?.toKdVisibility() ?: propertyVisibility,
+        deprecated = accessor.extra.deprecatedIn(accessor, sourceSet),
+        throws = accessor.extra.throwsIn(accessor, sourceSet),
+        annotations = accessor.extra.annotationsIn(sourceSet),
+    )
+    val isDefault =
+        (!custom.isInline || property.isInlineIn(sourceSet)) &&
+                (!custom.isExternal || property.extra.isExternalIn(sourceSet)) &&
+                custom.visibility == propertyVisibility &&
+                custom.deprecated == null &&
+                custom.throws.isEmpty() &&
+                custom.annotations.isEmpty()
+    return custom.takeUnless { isDefault }
 }
 
 internal fun buildTypealiasElement(typeAlias: DTypeAlias, sourceSet: DokkaConfiguration.DokkaSourceSet): KdTypealias =
@@ -226,35 +266,11 @@ internal fun buildTypealiasElement(typeAlias: DTypeAlias, sourceSet: DokkaConfig
         documentation = KdDocumentation.EMPTY,
     )
 
-internal fun buildEnumEntryElement(enumEntry: DEnumEntry, sourceSet: DokkaConfiguration.DokkaSourceSet): KdProperty =
-    KdProperty(
+internal fun buildEnumEntryElement(enumEntry: DEnumEntry, sourceSet: DokkaConfiguration.DokkaSourceSet): KdEnumEntry =
+    KdEnumEntry(
         name = enumEntry.name,
-        isInline = false,
-        isCompanion = false,
-        isExternal = false,
-        isSuspend = false,
-        isMutable = false,
-        isFromPrimaryConstructor = false,
-        isLateinit = false,
-        constExpression = null,
-        getter = null,
-        setter = null,
-        mappedTo = null, // TODO KT-90419
-        type = KdClassLikeType(
-            qualifiers = listOf(KdClassTypeQualifier(enumEntry.dri.parent.classNames.orEmpty().substringAfterLast('.'), emptyList())),
-            classLikeId = enumEntry.dri.parent.toKdElementId(),
-            isMarkedNullable = false,
-            annotations = emptyList(),
-        ),
-        typeParameters = emptyList(),
-        extensionReceiver = null,
-        contextParameters = emptyList(),
-        overridens = emptyList(),
-        visibility = KdVisibility.PUBLIC,
-        modality = KdModality.FINAL,
         since = enumEntry.extra.sinceIn(enumEntry, sourceSet),
         deprecated = enumEntry.extra.deprecatedIn(enumEntry, sourceSet),
-        throws = enumEntry.extra.throwsIn(enumEntry, sourceSet),
         annotations = enumEntry.extra.annotationsIn(sourceSet),
         documentation = KdDocumentation.EMPTY,
     )

@@ -18,6 +18,12 @@ abstract class ModifiableProperties {
     lateinit var initialized: String
 
     open var openValue: String
+
+    var privateSetter: String
+        private set
+
+    var protectedSetter: String
+        protected set
 }
 
 interface Properties<T> {

@@ -18,8 +18,8 @@ import org.jetbrains.kotlin.documentation.*
  * Expected output is stored beside the fixture, with variants where Java analysis modes differ.
  *
  * Each test prints values of one type [T], encoded with [serializer], usually the [fieldName] field of every element and of the parts nested in it.
- * The test walks each element and the parts nested in it (type, extension receiver, context, and value parameters),
- * calling the matching hook with [DumpScope] scoped to that part's path,
+ * The test walks each element and the parts nested in it (type, extension receiver, context, and value parameters,
+ * and property accessors), calling the matching hook with [DumpScope] scoped to that part's path,
  * e.g. `.valueParameters[0]`. Nested parts are visited before the element's own values.
  */
 abstract class AbstractElementDumpGoldenTest<T : Any>(
@@ -49,6 +49,7 @@ abstract class AbstractElementDumpGoldenTest<T : Any>(
     protected open fun DumpScope<T>.extensionReceiver(receiver: KdExtensionReceiver) {}
     protected open fun DumpScope<T>.contextParameter(parameter: KdContextParameter) {}
     protected open fun DumpScope<T>.valueParameter(parameter: KdValueParameter) {}
+    protected open fun DumpScope<T>.accessor(accessor: KdPropertyAccessor) {}
 
     private fun selectValues(element: KdElement): Map<String, T?> =
         mutableMapOf<String, T?>().also { DumpScope("", fieldName, it).visit(element) }
@@ -78,13 +79,15 @@ abstract class AbstractElementDumpGoldenTest<T : Any>(
                 typeParameters(element.typeParameters)
                 extensionReceiver(element.extensionReceiver)
                 contextParameters(element.contextParameters)
+                element.getter?.let { nested("getter").accessor(it) }
+                element.setter?.let { nested("setter").accessor(it) }
             }
             is KdConstructor -> {
                 typeParameters(element.typeParameters)
                 valueParameters(element.valueParameters)
             }
             is KdTypealias -> typeParameters(element.typeParameters)
-            is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> {}
+            is KdModule, is KdPackage, is KdEnumEntry, is KdRefinedElement, is KdInheritedMember -> {}
         }
         element(element)
     }
@@ -126,6 +129,7 @@ abstract class AbstractAnnotationsGoldenTest : AbstractElementDumpGoldenTest<Lis
             is KdClass -> element.annotations
             is KdFunction -> element.annotations
             is KdProperty -> element.annotations
+            is KdEnumEntry -> element.annotations
             is KdConstructor -> element.annotations
             is KdTypealias -> element.annotations
             is KdRefinedElement, is KdInheritedMember -> return
@@ -136,6 +140,7 @@ abstract class AbstractAnnotationsGoldenTest : AbstractElementDumpGoldenTest<Lis
     override fun DumpScope<List<KdAnnotation>>.extensionReceiver(receiver: KdExtensionReceiver) = put(receiver.annotations)
     override fun DumpScope<List<KdAnnotation>>.contextParameter(parameter: KdContextParameter) = put(parameter.annotations)
     override fun DumpScope<List<KdAnnotation>>.valueParameter(parameter: KdValueParameter) = put(parameter.annotations)
+    override fun DumpScope<List<KdAnnotation>>.accessor(accessor: KdPropertyAccessor) = put((accessor as? KdPropertyAccessor.Custom)?.annotations)
 }
 
 abstract class AbstractDeprecatedGoldenTest : AbstractElementDumpGoldenTest<KdDeprecated>(
@@ -147,11 +152,14 @@ abstract class AbstractDeprecatedGoldenTest : AbstractElementDumpGoldenTest<KdDe
             is KdClass -> element.deprecated
             is KdFunction -> element.deprecated
             is KdProperty -> element.deprecated
+            is KdEnumEntry -> element.deprecated
             is KdConstructor -> element.deprecated
             is KdTypealias -> element.deprecated
             is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> return
         }
     )
+
+    override fun DumpScope<KdDeprecated>.accessor(accessor: KdPropertyAccessor) = put((accessor as? KdPropertyAccessor.Custom)?.deprecated)
 }
 
 abstract class AbstractSinceGoldenTest : AbstractElementDumpGoldenTest<String>(
@@ -163,6 +171,7 @@ abstract class AbstractSinceGoldenTest : AbstractElementDumpGoldenTest<String>(
             is KdClass -> element.since
             is KdFunction -> element.since
             is KdProperty -> element.since
+            is KdEnumEntry -> element.since
             is KdConstructor -> element.since
             is KdTypealias -> element.since
             is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> return
@@ -179,11 +188,13 @@ abstract class AbstractThrowsGoldenTest : AbstractElementDumpGoldenTest<List<KdT
     override fun DumpScope<List<KdThrows>>.element(element: KdElement): Unit = put(
         when (element) {
             is KdFunction -> element.throws
-            is KdProperty -> element.throws
             is KdConstructor -> element.throws
-            is KdModule, is KdPackage, is KdClass, is KdTypealias, is KdRefinedElement, is KdInheritedMember -> return
+            is KdModule, is KdPackage, is KdClass, is KdProperty, is KdEnumEntry, is KdTypealias, is KdRefinedElement,
+            is KdInheritedMember -> return
         }
     )
+
+    override fun DumpScope<List<KdThrows>>.accessor(accessor: KdPropertyAccessor) = put((accessor as? KdPropertyAccessor.Custom)?.throws)
 }
 
 abstract class AbstractOverridensGoldenTest : AbstractElementDumpGoldenTest<List<KdElementId>>(
@@ -194,9 +205,17 @@ abstract class AbstractOverridensGoldenTest : AbstractElementDumpGoldenTest<List
         when (element) {
             is KdFunction -> element.overridens
             is KdProperty -> element.overridens
-            is KdModule, is KdPackage, is KdClass, is KdConstructor, is KdTypealias, is KdRefinedElement, is KdInheritedMember -> return
+            is KdModule, is KdPackage, is KdClass, is KdConstructor, is KdEnumEntry, is KdTypealias, is KdRefinedElement,
+            is KdInheritedMember -> return
         }
     )
+}
+
+abstract class AbstractAccessorsGoldenTest : AbstractElementDumpGoldenTest<KdPropertyAccessor>(
+    serializer = KdPropertyAccessor.serializer(),
+    fieldName = null,
+) {
+    override fun DumpScope<KdPropertyAccessor>.accessor(accessor: KdPropertyAccessor) = put(accessor)
 }
 
 abstract class AbstractTypesGoldenTest : AbstractElementDumpGoldenTest<KdType>(
@@ -209,7 +228,7 @@ abstract class AbstractTypesGoldenTest : AbstractElementDumpGoldenTest<KdType>(
             is KdFunction -> put("returnType", element.returnType)
             is KdProperty -> put(element.type)
             is KdTypealias -> put("underlyingType", element.underlyingType)
-            is KdModule, is KdPackage, is KdConstructor, is KdRefinedElement, is KdInheritedMember -> {}
+            is KdModule, is KdPackage, is KdConstructor, is KdEnumEntry, is KdRefinedElement, is KdInheritedMember -> {}
         }
     }
 

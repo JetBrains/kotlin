@@ -19,36 +19,25 @@ fun externalException(): Unit [sample//externalException/#/PointingToDeclaration
 fun plain(): Unit [sample//plain/#/PointingToDeclaration/].throws:
 []
 
-fun getDocumentedProperty(): String [sample//getDocumentedProperty/#/PointingToDeclaration/].throws:
+val documentedProperty: String [sample//documentedProperty/#/PointingToDeclaration/].getter.throws:
 [
   {
     "classLikeId": "sample/SecondException///PointingToDeclaration/"
   }
 ]
 
-val documentedProperty: String [sample//documentedProperty/#/PointingToDeclaration/].throws:
-[
-  {
-    "classLikeId": "sample/SecondException///PointingToDeclaration/"
-  }
-]
-
-fun getAccessors(): String [sample//getAccessors/#/PointingToDeclaration/].throws:
+var accessors: String [sample//accessors/#/PointingToDeclaration/].getter.throws:
 [
   {
     "classLikeId": "sample/FirstException///PointingToDeclaration/"
   }
 ]
-
-fun setAccessors(value: String): Unit [sample//setAccessors/#kotlin.String/PointingToDeclaration/].throws:
+var accessors: String [sample//accessors/#/PointingToDeclaration/].setter.throws:
 [
   {
     "classLikeId": "sample/SecondException///PointingToDeclaration/"
   }
 ]
-
-var accessors: String [sample//accessors/#/PointingToDeclaration/].throws:
-[]
 
 constructor() [sample/FirstException/FirstException/#/PointingToDeclaration/].throws:
 []
@@ -90,6 +79,25 @@ fun externalException(): Unit [sample/JavaDeclarations/externalException/#/Point
 fun plain(): Unit [sample/JavaDeclarations/plain/#/PointingToDeclaration/].throws:
 []
 
+fun getValue(): String [sample/JavaDeclarations/getValue/#/PointingToDeclaration/].throws:
+[
+  {
+    "classLikeId": "sample/FirstException///PointingToDeclaration/"
+  }
+]
+
+fun setValue(value: String): Unit [sample/JavaDeclarations/setValue/#java.lang.String/PointingToDeclaration/].throws:
+[
+  {
+    "classLikeId": "sample/SecondException///PointingToDeclaration/"
+  }
+]
+
+var value: String [sample/JavaDeclarations/value/#/PointingToDeclaration/].getter.throws:
+null
+var value: String [sample/JavaDeclarations/value/#/PointingToDeclaration/].setter.throws:
+null
+
 embeddedElements: fun initCause(cause: Throwable): Throwable [kotlin/Throwable/initCause/#java.lang.Throwable/PointingToDeclaration/].throws:
 []
 
@@ -108,20 +116,28 @@ embeddedElements: fun fillInStackTrace(): Throwable [kotlin/Throwable/fillInStac
 embeddedElements: fun addSuppressed(exception: Throwable): Unit [kotlin/Throwable/addSuppressed/#java.lang.Throwable/PointingToDeclaration/].throws:
 []
 
-embeddedElements: val message: String? [kotlin/Throwable/message/#/PointingToDeclaration/].throws:
+embeddedElements: fun getLocalizedMessage(): String [kotlin/Throwable/getLocalizedMessage/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: val cause: Throwable? [kotlin/Throwable/cause/#/PointingToDeclaration/].throws:
+embeddedElements: val localizedMessage: String [kotlin/Throwable/localizedMessage/#/PointingToDeclaration/].getter.throws:
+null
+
+embeddedElements: fun getSuppressed(): Array<Throwable> [kotlin/Throwable/getSuppressed/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: val localizedMessage: String [kotlin/Throwable/localizedMessage/#/PointingToDeclaration/].throws:
+embeddedElements: val suppressed: Array<Throwable> [kotlin/Throwable/suppressed/#/PointingToDeclaration/].getter.throws:
+null
+
+embeddedElements: fun getStackTrace(): Array<StackTraceElement> [kotlin/Throwable/getStackTrace/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: val suppressed: Array<Throwable> [kotlin/Throwable/suppressed/#/PointingToDeclaration/].throws:
+embeddedElements: fun setStackTrace(stackTrace: Array<StackTraceElement>): Unit [kotlin/Throwable/setStackTrace/#java.lang.StackTraceElement[]/PointingToDeclaration/].throws:
 []
 
-embeddedElements: var stackTrace: Array<StackTraceElement> [kotlin/Throwable/stackTrace/#/PointingToDeclaration/].throws:
-[]
+embeddedElements: var stackTrace: Array<StackTraceElement> [kotlin/Throwable/stackTrace/#/PointingToDeclaration/].getter.throws:
+null
+embeddedElements: var stackTrace: Array<StackTraceElement> [kotlin/Throwable/stackTrace/#/PointingToDeclaration/].setter.throws:
+null
 
 embeddedElements: constructor() [java.lang/Exception/Exception/#/PointingToDeclaration/].throws:
 []
@@ -145,9 +161,6 @@ embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.An
 []
 
 embeddedElements: fun hashCode(): Int [kotlin/Any/hashCode/#/PointingToDeclaration/].throws:
-[]
-
-embeddedElements: val serialVersionUID: Long [java.lang/Exception/serialVersionUID/#/companion/PointingToDeclaration/].throws:
 []
 
 embeddedElements: constructor(message: String, cause: Throwable, enableSuppression: Boolean, writableStackTrace: Boolean) [kotlin/Throwable/Throwable/#kotlin.String#kotlin.Throwable#kotlin.Boolean#kotlin.Boolean/PointingToDeclaration/].throws:

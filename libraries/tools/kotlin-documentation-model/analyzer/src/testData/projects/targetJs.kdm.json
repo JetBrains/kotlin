@@ -137,7 +137,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": true,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -164,7 +163,6 @@
           "modality": "ABSTRACT",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/JsOptions/count/#/PointingToDeclaration/": {
@@ -174,7 +172,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": true,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -201,7 +198,6 @@
           "modality": "ABSTRACT",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/JsOptions///PointingToDeclaration/": {
@@ -472,7 +468,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -499,7 +494,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/JsGreeter///PointingToDeclaration/": {
