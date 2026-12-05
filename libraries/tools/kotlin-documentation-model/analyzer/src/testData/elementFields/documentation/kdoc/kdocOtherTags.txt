@@ -41,6 +41,9 @@ fun documented(): Unit [sample//documented/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "sample",
-    "subject": "sample//sampleFunction/#/PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample#sampleFunction#KK4ERoLQuv0"
+    }
   }
 ]

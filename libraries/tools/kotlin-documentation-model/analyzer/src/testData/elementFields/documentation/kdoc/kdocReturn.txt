@@ -43,7 +43,7 @@ fun rounded(value: Double): Int [sample//rounded/#kotlin.Double/PointingToDeclar
         "kind": "link",
         "target": {
           "kind": "element",
-          "elementId": "kotlin/Int///PointingToDeclaration/"
+          "elementId": "kotlin/Int"
         },
         "label": [
           {
