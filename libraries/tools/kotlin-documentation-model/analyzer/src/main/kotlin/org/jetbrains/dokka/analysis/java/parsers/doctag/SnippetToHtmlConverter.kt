@@ -5,14 +5,10 @@
 package org.jetbrains.dokka.analysis.java.parsers.doctag
 
 import com.intellij.codeInsight.javadoc.JavaDocUtil
-import com.intellij.psi.JavaDocTokenType
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import com.intellij.psi.PsiWhiteSpace
-import com.intellij.psi.javadoc.PsiDocToken
 import com.intellij.psi.javadoc.PsiSnippetAttribute
 import com.intellij.psi.javadoc.PsiSnippetDocTag
-import com.intellij.psi.javadoc.PsiSnippetDocTagBody
 import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.analysis.java.util.from
 import org.jetbrains.dokka.analysis.java.util.getLocation
@@ -96,7 +92,7 @@ internal class DefaultSnippetToHtmlConverter(
         val lang = attributeList.getAttribute(PsiSnippetAttribute.LANG_ATTRIBUTE)?.value?.value
 
         // Note: each line from inline/external snippet includes its trailing '\n'
-        val inlineSnippetLines = value.body?.lines()?.takeIf { it.isNotEmpty() }
+        val inlineSnippetLines = value.body?.readSnippetBodyLines()?.takeIf { it.isNotEmpty() }
 
         val externalSnippetLines = run {
             val fileAttr = attributeList.getAttribute(PsiSnippetAttribute.FILE_ATTRIBUTE)?.value
@@ -192,11 +188,10 @@ internal class DefaultSnippetToHtmlConverter(
         main@ for (line in linesWithNewlines) {
             val currentLineOperations = regions.mapNotNull { it.operation }.toMutableList()
 
-            val markupSpec = line.findMarkupSpec()
+            val markupSpec = line.findSnippetMarkupSpec()
 
             if (markupSpec != null || nextLineMarkupTags.isNotEmpty()) {
-                val markupTags = (nextLineMarkupTags + (markupSpec?.splitMarkupTags()
-                    ?: emptyList())).filter { it.isNotBlank() }
+                val markupTags = nextLineMarkupTags + (markupSpec?.splitSnippetMarkupTags() ?: emptyList())
 
                 nextLineMarkupTags.clear()
 
@@ -207,11 +202,19 @@ internal class DefaultSnippetToHtmlConverter(
                 }
 
                 for (markupTag in markupTags) {
-                    val (tagName, attributes) = markupTag.parseMarkupTag(logger) ?: continue
+                    val (name, attributes) = markupTag.parseSnippetMarkupTag() ?: continue
+                    val allowedAttributes = attributes.entries.mapNotNull { entry ->
+                        if (entry.key !in ALLOWED_ATTRS[name].orEmpty()) {
+                            logger.warn("unsupported attribute ${entry.key} in @$name markup tag")
+                            null
+                        } else {
+                            entry.key to entry.value
+                        }
+                    }.toMap()
 
-                    when (tagName) {
+                    when (name) {
                         "start" -> {
-                            val regionName = attributes["region"]
+                            val regionName = allowedAttributes["region"]
                             if (regionName == null) {
                                 logger.warn("@start tag without specified 'region' attribute")
                                 continue
@@ -228,7 +231,7 @@ internal class DefaultSnippetToHtmlConverter(
                         }
 
                         "end" -> {
-                            val regionName = attributes["region"]
+                            val regionName = allowedAttributes["region"]
                             if (regionName != null) {
                                 val toRemove = regions.lastOrNull { it.regionName == regionName }
 
@@ -263,22 +266,22 @@ internal class DefaultSnippetToHtmlConverter(
                         }
 
                         "replace", "highlight", "link" -> {
-                            val operation = when (tagName) {
-                                "replace" -> createReplaceOperation(attributes, logger)
-                                "highlight" -> createHighlightOperation(attributes, logger)
-                                "link" -> createLinkOperation(attributes, context, logger)
+                            val operation = when (name) {
+                                "replace" -> createReplaceOperation(allowedAttributes, logger)
+                                "highlight" -> createHighlightOperation(allowedAttributes, logger)
+                                "link" -> createLinkOperation(allowedAttributes, context, logger)
                                 else -> null
                             } ?: continue
 
-                            if (attributes.contains("region")) {
-                                regions.add(Region(attributes["region"], operation))
+                            if (allowedAttributes.contains("region")) {
+                                regions.add(Region(allowedAttributes["region"], operation))
                             }
 
                             currentLineOperations.add(operation)
                         }
 
                         else -> {
-                            logger.warn("unrecognized tag @$tagName in the markup comment")
+                            logger.warn("unrecognized tag @$name in the markup comment")
                         }
                     }
                 }
@@ -408,40 +411,6 @@ internal class DefaultSnippetToHtmlConverter(
         if (element.isNotBlank()) this.append(element)
     }
 
-    // Copied from https://github.com/JetBrains/intellij-community/blob/4a0ea4a70a7d2c1a14318c3d88ca632bcbe27e2f/java/java-impl/src/com/intellij/codeInsight/javadoc/SnippetMarkup.java#L402
-    private fun PsiSnippetDocTagBody.lines(): List<String> {
-        val output = mutableListOf<String>()
-        var first = true
-
-        for (element in children) {
-            when (element) {
-                is PsiDocToken -> {
-                    if (element.tokenType == JavaDocTokenType.DOC_COMMENT_DATA) {
-                        output.add(element.text)
-                    }
-                }
-
-                is PsiWhiteSpace -> {
-                    val text = element.text
-
-                    if (text.contains("\n")) {
-                        val idx = output.lastIndex
-
-                        if (idx >= 0 && !output[idx].endsWith("\n")) {
-                            output[idx] = output[idx] + "\n" // append newline to last line
-                        } else if (first) {
-                            first = false
-                        } else {
-                            output.add("\n") // add empty line
-                        }
-                    }
-                }
-            }
-        }
-
-        return output
-    }
-
     private fun readExternalSnippetLines(attribute: PsiElement, fileName: String): List<String>? {
         /**
          * Try to resolve the snippet file through PSI reference resolution (for files in `snippet-files`)
@@ -464,7 +433,7 @@ internal class DefaultSnippetToHtmlConverter(
     }
 
     private fun String.clearMarkupSpecAndApplyMarkup(typedMarkupOperations: List<TypedMarkupOperation>) =
-        this.clearMarkupSpec().applyMarkup(typedMarkupOperations)
+        this.clearSnippetMarkupSpec().applyMarkup(typedMarkupOperations)
 
     private fun String.applyMarkup(typedMarkupOperations: List<TypedMarkupOperation>): String = typedMarkupOperations
         .sortedBy { it.type.priority }
@@ -494,37 +463,6 @@ internal class DefaultSnippetToHtmlConverter(
         return result.toString()
     }
 
-    private fun String.clearMarkupSpec() = this.replace(MARKUP_SPEC, "").trimEnd() + "\n"
-
-    private fun String.findMarkupSpec(): String? = MARKUP_SPEC.find(this)?.groupValues?.get(2)
-
-    private fun String.splitMarkupTags() = this.split(MARKUP_TAG_SPLIT)
-
-    private fun String.parseMarkupTag(logger: SnippetLogger): Pair<String, Map<String, String?>>? {
-        val markupTagName = MARKUP_TAG.find(this)?.groupValues?.get(1) ?: return null
-
-        val attributes = ATTRIBUTE.findAll(
-            this.removePrefix(
-                "@$markupTagName"
-            ).trimStart()
-        ).mapNotNull { match ->
-            val attributeName = match.groupValues[1]
-            if (ALLOWED_ATTRS[markupTagName]?.contains(attributeName) != true) {
-                logger.warn("unsupported attribute '$attributeName' in @$markupTagName markup tag")
-                null
-            } else {
-                // Only one of 4-6 groups will be matched
-                // Check each group sequentially with `takeIf { it.isNotBlank() }`,
-                // because non-matched groups return empty strings - treat blank as "not matched"
-                attributeName to (match.groupValues[4].takeIf { it.isNotBlank() }
-                    ?: match.groupValues[5].takeIf { it.isNotBlank() }
-                    ?: match.groupValues[6].takeIf { it.isNotBlank() })
-            }
-        }.toMap()
-
-        return markupTagName to attributes
-    }
-
     private companion object {
         private val ALLOWED_ATTRS = mapOf(
             "start" to setOf("region"),
@@ -534,26 +472,6 @@ internal class DefaultSnippetToHtmlConverter(
             "link" to setOf("substring", "regex", "region", "target", "type")
         )
 
-        private const val ALLOWED_TAGS = "start|end|highlight|replace|link"
-
-        // group1: comment syntax
-        // group2: entire markup comment, @tag + attributes
-        private val MARKUP_SPEC = Regex("(//|#|rem|REM|')\\s*(@(?:$ALLOWED_TAGS)(?:\\s.+)?)$")
-
-        // group1: tag name only
-        private val MARKUP_TAG = Regex("@($ALLOWED_TAGS)\\s*")
-
-        private val MARKUP_TAG_SPLIT = Regex("(?=@(?:$ALLOWED_TAGS)\\s)")
-
-        // name=value
-        // group 1: `name`
-        // group 2: `=value` part
-        // group 3: `value` part
-        // only one of 4-6 groups will be matched
-        // group 4: value inside single quotes
-        // group 5: value inside double quotes
-        // group 6: unquoted value
-        private val ATTRIBUTE = Regex("(\\w+)\\s*(=\\s*('([^']*)'|\"([^\"]*)\"|(\\S*)))?\\s*")
 
         private val INTERNAL_HTML_TAG = Regex("</?(?:b|i|mark|a)(?:\\s[^>]*?)? dokka-internal>")
 

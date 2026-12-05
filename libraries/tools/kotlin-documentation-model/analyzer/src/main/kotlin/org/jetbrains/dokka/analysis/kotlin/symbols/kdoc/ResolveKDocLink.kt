@@ -10,6 +10,8 @@ import org.jetbrains.dokka.analysis.kotlin.symbols.utils.getLocation
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.utilities.DokkaLogger
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
+import org.jetbrains.kotlin.documentation.KdElementId
+import org.jetbrains.kotlin.documentation.analyzer.internal.toKdElementId
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbols
 import org.jetbrains.kotlin.analysis.api.session.analyze
@@ -163,6 +165,20 @@ private fun resolveKDocLinkToDRI(kDocLink: KDocLink): DRI? {
         val linkedSymbol = resolveToSymbol(kDocLink)
         return if (linkedSymbol == null) null
         else getDRIFromSymbol(linkedSymbol)
+    }
+}
+
+/**
+ * Resolves a KDoc link to the ID of the linked element, or `null` if the link is unresolved.
+ *
+ * If the link is ambiguous, i.e. leads to more than one declaration,
+ * it returns deterministically any declaration.
+ */
+internal fun KDocLink.resolveKDocLinkToKdElementId(): KdElementId? {
+    analyze(this) {
+        val symbol = resolveToSymbol(this@resolveKDocLinkToKdElementId)
+            ?: return null
+        return getDRIFromSymbol(symbol).toKdElementId()
     }
 }
 

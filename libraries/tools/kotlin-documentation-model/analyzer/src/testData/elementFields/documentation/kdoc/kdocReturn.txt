@@ -1,0 +1,52 @@
+fragment main
+fun half(value: Int): Int [sample//half/#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A function returning a documented value.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "return",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "half of the input"
+        }
+      ]
+    }
+  ]
+}
+
+fun rounded(value: Double): Int [sample//rounded/#kotlin.Double/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A function whose return documentation contains a link.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "return",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the rounded "
+        },
+        {
+          "kind": "documentationLink",
+          "address": "kotlin/Int///PointingToDeclaration/",
+          "children": [
+            {
+              "kind": "rawMarkdown",
+              "content": "Int"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

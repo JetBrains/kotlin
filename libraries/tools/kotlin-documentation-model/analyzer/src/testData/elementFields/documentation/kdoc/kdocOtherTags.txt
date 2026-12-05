@@ -1,0 +1,45 @@
+fragment main
+fun sampleFunction(): Int [sample//sampleFunction/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A sample used by the `@sample` tag."
+    }
+  ]
+}
+
+fun documented(): Unit [sample//documented/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A declaration with metadata tags.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "author",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "Example Author"
+        }
+      ]
+    },
+    {
+      "name": "since",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "1.2"
+        }
+      ]
+    },
+    {
+      "name": "sample",
+      "subject": "sampleFunction",
+      "link": "sample//sampleFunction/#/PointingToDeclaration/"
+    }
+  ]
+}

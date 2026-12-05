@@ -1,0 +1,163 @@
+fragment main
+constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Creates a user with the provided name."
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "name",
+      "link": "sample/User//#kotlin.String/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the user name"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "User",
+      "link": "sample/User///PointingToDeclaration/"
+    }
+  ]
+}
+constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the stored user name"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "String",
+      "link": "kotlin/String///PointingToDeclaration/"
+    }
+  ]
+}
+
+constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Secondary constructor documentation.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "count",
+      "link": "sample/User//#kotlin.Int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the number used to generate a name"
+        }
+      ]
+    }
+  ]
+}
+constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the number used to generate a name"
+    }
+  ]
+}
+
+fun getName(): String [sample/User/getName/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the stored user name"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "String",
+      "link": "kotlin/String///PointingToDeclaration/"
+    }
+  ]
+}
+
+val name: String [sample/User/name/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the stored user name"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "String",
+      "link": "kotlin/String///PointingToDeclaration/"
+    }
+  ]
+}
+
+class User [sample/User///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A class with a documented explicit primary constructor.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "constructor",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "Creates a user with the provided name."
+        }
+      ]
+    },
+    {
+      "name": "param",
+      "subject": "name",
+      "link": "sample/User//#kotlin.String/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the user name"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "User",
+      "link": "sample/User///PointingToDeclaration/"
+    },
+    {
+      "name": "property",
+      "subject": "name",
+      "link": "sample/User/name/#/PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the stored user name"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "String",
+      "link": "kotlin/String///PointingToDeclaration/"
+    }
+  ]
+}

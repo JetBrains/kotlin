@@ -1,0 +1,95 @@
+fragment main
+fun repeated(times: Int): String [sample//repeated/kotlin.String#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "An extension function with receiver documentation.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "receiver",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the string to repeat"
+        }
+      ]
+    }
+  ]
+}
+
+fun contextValue(): Int [sample//contextValue/kotlin.Int##/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A context function with context-parameter documentation.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "value",
+      "link": "sample//contextValue/kotlin.Int##/PointingToContextParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the value used as context"
+        }
+      ]
+    }
+  ]
+}
+fun contextValue(): Int [sample//contextValue/kotlin.Int##/PointingToDeclaration/].contextParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the value used as context"
+    }
+  ]
+}
+
+fun getInitial(): Char [sample//getInitial/kotlin.String#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "An extension property with receiver documentation.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "receiver",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the string whose first character is returned"
+        }
+      ]
+    }
+  ]
+}
+
+val initial: Char [sample//initial/kotlin.String#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "An extension property with receiver documentation.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "receiver",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the string whose first character is returned"
+        }
+      ]
+    }
+  ]
+}

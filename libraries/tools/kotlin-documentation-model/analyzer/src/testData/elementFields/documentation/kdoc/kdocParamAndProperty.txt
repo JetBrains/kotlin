@@ -1,0 +1,360 @@
+fragment main
+constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A class with type-parameter documentation.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "T",
+      "link": "sample/Parametrized///PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the element type"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Parametrized",
+      "link": "sample/Parametrized///PointingToDeclaration/"
+    },
+    {
+      "name": "property",
+      "subject": "size",
+      "link": "sample/Parametrized/size/#/PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the number of elements"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Int",
+      "link": "kotlin/Int///PointingToDeclaration/"
+    }
+  ]
+}
+constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToDeclaration/].typeParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the element type"
+    }
+  ]
+}
+constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the number of elements"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "Int",
+      "link": "kotlin/Int///PointingToDeclaration/"
+    }
+  ]
+}
+
+fun getSize(): Int [sample/Parametrized/getSize/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the number of elements"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "Int",
+      "link": "kotlin/Int///PointingToDeclaration/"
+    }
+  ]
+}
+
+val size: Int [sample/Parametrized/size/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the number of elements"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "Int",
+      "link": "kotlin/Int///PointingToDeclaration/"
+    }
+  ]
+}
+
+class Parametrized [sample/Parametrized///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A class with type-parameter documentation.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "T",
+      "link": "sample/Parametrized///PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the element type"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Parametrized",
+      "link": "sample/Parametrized///PointingToDeclaration/"
+    },
+    {
+      "name": "property",
+      "subject": "size",
+      "link": "sample/Parametrized/size/#/PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the number of elements"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Int",
+      "link": "kotlin/Int///PointingToDeclaration/"
+    }
+  ]
+}
+class Parametrized [sample/Parametrized///PointingToDeclaration/].typeParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the element type"
+    }
+  ]
+}
+
+constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A class with type-parameter documentation.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "property",
+      "subject": "size",
+      "link": "sample/Parametrized2/size/#/PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the number of elements"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Int",
+      "link": "kotlin/Int///PointingToDeclaration/"
+    },
+    {
+      "name": "param",
+      "subject": "T",
+      "link": "sample/Parametrized2///PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the element type"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Parametrized",
+      "link": "sample/Parametrized///PointingToDeclaration/"
+    }
+  ]
+}
+constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingToDeclaration/].typeParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the element type"
+    }
+  ]
+}
+constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the number of elements"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "Int",
+      "link": "kotlin/Int///PointingToDeclaration/"
+    },
+    {
+      "name": "param",
+      "subject": "T",
+      "link": "sample/Parametrized2///PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the element type"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Parametrized",
+      "link": "sample/Parametrized///PointingToDeclaration/"
+    }
+  ]
+}
+
+fun getSize(): Int [sample/Parametrized2/getSize/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the number of elements"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "Int",
+      "link": "kotlin/Int///PointingToDeclaration/"
+    },
+    {
+      "name": "param",
+      "subject": "T",
+      "link": "sample/Parametrized2///PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the element type"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Parametrized",
+      "link": "sample/Parametrized///PointingToDeclaration/"
+    }
+  ]
+}
+
+val size: Int [sample/Parametrized2/size/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the number of elements"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "Int",
+      "link": "kotlin/Int///PointingToDeclaration/"
+    },
+    {
+      "name": "param",
+      "subject": "T",
+      "link": "sample/Parametrized2///PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the element type"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Parametrized",
+      "link": "sample/Parametrized///PointingToDeclaration/"
+    }
+  ]
+}
+
+class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A class with type-parameter documentation.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "property",
+      "subject": "size",
+      "link": "sample/Parametrized2/size/#/PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the number of elements"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Int",
+      "link": "kotlin/Int///PointingToDeclaration/"
+    },
+    {
+      "name": "param",
+      "subject": "T",
+      "link": "sample/Parametrized2///PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the element type"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Parametrized",
+      "link": "sample/Parametrized///PointingToDeclaration/"
+    }
+  ]
+}
+class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].typeParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the element type"
+    }
+  ]
+}

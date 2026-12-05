@@ -1,0 +1,76 @@
+fragment main
+fun seeAlso(): Unit [sample//seeAlso/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A function with see-also links.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "Target",
+      "link": "sample/Target///PointingToDeclaration/"
+    },
+    {
+      "name": "see",
+      "subject": "seeAlso",
+      "link": "sample//seeAlso/#/PointingToDeclaration/"
+    }
+  ]
+}
+
+fun getTarget(): Target [sample//getTarget/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A property with a see-also link.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "Target",
+      "link": "sample/Target///PointingToDeclaration/"
+    }
+  ]
+}
+
+val target: Target [sample//target/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A property with a see-also link.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "Target",
+      "link": "sample/Target///PointingToDeclaration/"
+    }
+  ]
+}
+
+constructor() [sample/Target/Target/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A type used as a `@see` target."
+    }
+  ]
+}
+
+class Target [sample/Target///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "A type used as a `@see` target."
+    }
+  ]
+}

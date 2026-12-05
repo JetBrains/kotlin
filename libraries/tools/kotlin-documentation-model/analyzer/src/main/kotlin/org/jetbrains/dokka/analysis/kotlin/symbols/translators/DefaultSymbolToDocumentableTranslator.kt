@@ -20,7 +20,10 @@ import org.jetbrains.dokka.analysis.java.JavaAnalysisPlugin
 import org.jetbrains.dokka.analysis.java.SyntheticElementDocumentationProvider
 import org.jetbrains.dokka.analysis.java.parsers.JavadocParser
 import org.jetbrains.dokka.analysis.java.util.PsiDocumentableSource
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdDocumentationExtra
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getGenerateJavaDocDocumentationFrom
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getKdDocumentationFrom
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.toKdDocumentationExtra
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getGeneratedKDocDocumentationFrom
 import org.jetbrains.dokka.analysis.kotlin.symbols.services.KtPsiDocumentableSource
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getJavaDocDocumentationFrom
@@ -225,6 +228,7 @@ internal class DokkaSymbolVisitor(
             extra = PropertyContainer.withAll(
                 getDokkaAnnotationsFrom(typeAliasSymbol)?.toSourceSetDependent()?.toAnnotations(),
                 ancestryInfo.exceptionInSupertypesOrNull(),
+                kdDocumentationExtraFrom(typeAliasSymbol),
             )
         )
     }
@@ -287,7 +291,8 @@ internal class DokkaSymbolVisitor(
                             ?.toAdditionalModifiers(),
                         getDokkaAnnotationsFrom(namedClassSymbol)?.toSourceSetDependent()?.toAnnotations(),
                         ImplementedInterfaces(ancestryInfo.allImplementedInterfaces().toSourceSetDependent()),
-                        ancestryInfo.exceptionInSupertypesOrNull()
+                        ancestryInfo.exceptionInSupertypesOrNull(),
+                        kdDocumentationExtraFrom(namedClassSymbol),
                     )
                 )
 
@@ -313,7 +318,8 @@ internal class DokkaSymbolVisitor(
                     namedClassSymbol.additionalExtras()?.toSourceSetDependent()?.toAdditionalModifiers(),
                     getDokkaAnnotationsFrom(namedClassSymbol)?.toSourceSetDependent()?.toAnnotations(),
                     ImplementedInterfaces(ancestryInfo.allImplementedInterfaces().toSourceSetDependent()),
-                    ancestryInfo.exceptionInSupertypesOrNull()
+                    ancestryInfo.exceptionInSupertypesOrNull(),
+                    kdDocumentationExtraFrom(namedClassSymbol),
                 )
             )
 
@@ -338,7 +344,8 @@ internal class DokkaSymbolVisitor(
                     namedClassSymbol.additionalExtras()?.toSourceSetDependent()?.toAdditionalModifiers(),
                     getDokkaAnnotationsFrom(namedClassSymbol)?.toSourceSetDependent()?.toAnnotations(),
                     ImplementedInterfaces(ancestryInfo.allImplementedInterfaces().toSourceSetDependent()),
-                    ancestryInfo.exceptionInSupertypesOrNull()
+                    ancestryInfo.exceptionInSupertypesOrNull(),
+                    kdDocumentationExtraFrom(namedClassSymbol),
                 )
             )
 
@@ -360,6 +367,7 @@ internal class DokkaSymbolVisitor(
                 extra = PropertyContainer.withAll(
                     namedClassSymbol.additionalExtras()?.toSourceSetDependent()?.toAdditionalModifiers(),
                     getDokkaAnnotationsFrom(namedClassSymbol)?.toSourceSetDependent()?.toAnnotations(),
+                    kdDocumentationExtraFrom(namedClassSymbol),
                 )
             )
 
@@ -416,7 +424,8 @@ internal class DokkaSymbolVisitor(
                         namedClassSymbol.additionalExtras()?.toSourceSetDependent()
                             ?.toAdditionalModifiers(),
                         getDokkaAnnotationsFrom(namedClassSymbol)?.toSourceSetDependent()?.toAnnotations(),
-                        ImplementedInterfaces(ancestryInfo.allImplementedInterfaces().toSourceSetDependent())
+                        ImplementedInterfaces(ancestryInfo.allImplementedInterfaces().toSourceSetDependent()),
+                        kdDocumentationExtraFrom(namedClassSymbol),
                     )
                 )
             }
@@ -530,7 +539,8 @@ internal class DokkaSymbolVisitor(
             sourceSets = setOf(sourceSet),
             expectPresentInSet = sourceSet.takeIf { isExpect },
             extra = PropertyContainer.withAll(
-                getDokkaAnnotationsFrom(enumEntrySymbol)?.toSourceSetDependent()?.toAnnotations()
+                getDokkaAnnotationsFrom(enumEntrySymbol)?.toSourceSetDependent()?.toAnnotations(),
+                kdDocumentationExtraFrom(enumEntrySymbol),
             )
         )
     }
@@ -594,6 +604,7 @@ internal class DokkaSymbolVisitor(
                         IsAlsoParameter(listOf(sourceSet))
                     },
                     @OptIn(ExperimentalDokkaApi::class) IsCompanion.takeIf { @OptIn(KaExperimentalApi::class) propertySymbol.isCompanion },
+                    kdDocumentationExtraFrom(propertySymbol),
                 )
             )
         }
@@ -638,6 +649,7 @@ internal class DokkaSymbolVisitor(
                     // non-final java property should be var
                     takeUnless { javaFieldSymbol.isVal }?.let { IsVar },
                     @OptIn(ExperimentalDokkaApi::class) IsCompanion.takeIf { @OptIn(KaExperimentalApi::class) javaFieldSymbol.isCompanion },
+                    kdDocumentationExtraFrom(javaFieldSymbol),
                 )
             )
         }
@@ -707,7 +719,8 @@ internal class DokkaSymbolVisitor(
             extra = PropertyContainer.withAll(
                 propertyAccessorSymbol.additionalExtras()?.toSourceSetDependent()?.toAdditionalModifiers(),
                 inheritedFrom?.let { InheritedMember(it.toSourceSetDependent()) },
-                getDokkaAnnotationsFrom(propertyAccessorSymbol)?.toSourceSetDependent()?.toAnnotations()
+                getDokkaAnnotationsFrom(propertyAccessorSymbol)?.toSourceSetDependent()?.toAnnotations(),
+                kdDocumentationExtraFrom(propertyAccessorSymbol),
             )
         )
     }
@@ -765,7 +778,8 @@ internal class DokkaSymbolVisitor(
             extra = PropertyContainer.withAll(
                 getDokkaAnnotationsFrom(constructorSymbol)?.toSourceSetDependent()?.toAnnotations(),
                 getCheckedExceptions(constructorSymbol),
-                takeIf { constructorSymbol.isPrimary }?.let { PrimaryConstructorExtra }
+                takeIf { constructorSymbol.isPrimary }?.let { PrimaryConstructorExtra },
+                kdDocumentationExtraFrom(constructorSymbol),
             )
         )
     }
@@ -818,6 +832,7 @@ internal class DokkaSymbolVisitor(
                     ObviousMember.takeIf { isObvious(functionSymbol, inheritedFrom) },
                     getCheckedExceptions(functionSymbol),
                     @OptIn(ExperimentalDokkaApi::class) IsCompanion.takeIf { @OptIn(KaExperimentalApi::class) functionSymbol.isCompanion },
+                    kdDocumentationExtraFrom(functionSymbol),
                 )
             )
         }
@@ -846,7 +861,8 @@ internal class DokkaSymbolVisitor(
         extra = PropertyContainer.withAll(
             valueParameterSymbol.additionalExtras()?.toSourceSetDependent()?.toAdditionalModifiers(),
             getDokkaAnnotationsFrom(valueParameterSymbol)?.toSourceSetDependent()?.toAnnotations(),
-            getDefaultValue(valueParameterSymbol, index)?.let { DefaultValue(it.toSourceSetDependent()) }
+            getDefaultValue(valueParameterSymbol, index)?.let { DefaultValue(it.toSourceSetDependent()) },
+            kdDocumentationExtraFrom(valueParameterSymbol),
         )
     )
 
@@ -864,6 +880,7 @@ internal class DokkaSymbolVisitor(
             sourceSets = setOf(sourceSet),
             extra = PropertyContainer.withAll(
                getDokkaAnnotationsFrom(contextParameterSymbol)?.toSourceSetDependent()?.toAnnotations(),
+               kdDocumentationExtraFrom(contextParameterSymbol),
             )
         )
     }
@@ -879,7 +896,8 @@ internal class DokkaSymbolVisitor(
         documentation = getDocumentation(receiverParameterSymbol)?.toSourceSetDependent() ?: emptyMap(),
         sourceSets = setOf(sourceSet),
         extra = PropertyContainer.withAll(
-            getDokkaAnnotationsFrom(receiverParameterSymbol)?.toSourceSetDependent()?.toAnnotations()
+            getDokkaAnnotationsFrom(receiverParameterSymbol)?.toSourceSetDependent()?.toAnnotations(),
+            kdDocumentationExtraFrom(receiverParameterSymbol),
         )
     )
 
@@ -943,7 +961,8 @@ internal class DokkaSymbolVisitor(
             sourceSets = setOf(sourceSet),
             extra = PropertyContainer.withAll(
                 typeParameterSymbol.additionalExtras()?.toSourceSetDependent()?.toAdditionalModifiers(),
-                getDokkaAnnotationsFrom(typeParameterSymbol)?.toSourceSetDependent()?.toAnnotations()
+                getDokkaAnnotationsFrom(typeParameterSymbol)?.toSourceSetDependent()?.toAnnotations(),
+                kdDocumentationExtraFrom(typeParameterSymbol),
             )
         )
     }
@@ -1044,6 +1063,18 @@ internal class DokkaSymbolVisitor(
         val documentation = getDocumentation(symbol) ?: return null
         return documentation.removePropertyTag()
     }
+
+    /**
+     * The KDM documentation of a symbol (raw Markdown/HTML text + semantic links and tags, see
+     * [getKdDocumentationFrom]), embedded into the created Documentable as a [KdDocumentationExtra].
+     */
+    context(_: KaSession)
+    private fun kdDocumentationExtraFrom(symbol: KaDeclarationSymbol): KdDocumentationExtra? =
+        getKdDocumentationFrom(
+            symbol = symbol,
+            isJavaDocEnabled = javadocParser != null,
+            syntheticJavaDocProvider = syntheticJavaDocProvider,
+        )?.toSourceSetDependent()?.toKdDocumentationExtra()
 
     context(_: KaSession)
     private fun getDocumentation(symbol: KaSymbol) = when(symbol.origin) {

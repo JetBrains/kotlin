@@ -1,0 +1,28 @@
+fragment main
+fun m(): Unit [sample/Impl/m/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Prefix. "
+    },
+    {
+      "kind": "inheritDoc",
+      "address": null
+    },
+    {
+      "kind": "rawHtml",
+      "content": " Suffix."
+    }
+  ]
+}
+
+fun m(): Unit [sample/Base/m/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Base doc."
+    }
+  ]
+}

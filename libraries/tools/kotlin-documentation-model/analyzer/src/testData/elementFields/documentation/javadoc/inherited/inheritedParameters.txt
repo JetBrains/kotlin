@@ -1,0 +1,300 @@
+fragment main
+fun m(a: Int, b: Int): R [sample/KotlinImpl/m/#kotlin.Int#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Base doc."
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "a",
+      "link": "sample/Base/m/#int#int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base a"
+        }
+      ]
+    },
+    {
+      "name": "param",
+      "subject": "b",
+      "link": "sample/Base/m/#int#int/PointingToCallableParameters(1)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base b"
+        }
+      ]
+    },
+    {
+      "name": "param",
+      "subject": "<R>",
+      "link": "sample/Base/m/#int#int/PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base R"
+        }
+      ]
+    }
+  ]
+}
+
+fun renamed(changed: Int): Unit [sample/KotlinImpl/renamed/#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "tags": [
+    {
+      "name": "param",
+      "subject": "original",
+      "link": "sample/Base/renamed/#int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base original"
+        }
+      ]
+    }
+  ]
+}
+
+fun m(a: Int, b: Int): R [sample/PartialImpl/m/#int#int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Own doc."
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "a",
+      "link": "sample/PartialImpl/m/#int#int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "own a"
+        }
+      ]
+    },
+    {
+      "name": "param",
+      "subject": "b",
+      "link": "sample/PartialImpl/m/#int#int/PointingToCallableParameters(1)/",
+      "content": [
+        {
+          "kind": "inheritDoc",
+          "address": null
+        }
+      ]
+    }
+  ]
+}
+fun m(a: Int, b: Int): R [sample/PartialImpl/m/#int#int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "own a"
+    }
+  ]
+}
+fun m(a: Int, b: Int): R [sample/PartialImpl/m/#int#int/PointingToDeclaration/].valueParameters[1].documentation:
+{
+  "content": [
+    {
+      "kind": "inheritDoc",
+      "address": null
+    }
+  ]
+}
+
+fun renamed(original: Int): Unit [sample/PartialImpl/renamed/#int/PointingToDeclaration/].documentation:
+{
+  "tags": [
+    {
+      "name": "param",
+      "subject": "original",
+      "link": "sample/Base/renamed/#int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base original"
+        }
+      ]
+    }
+  ]
+}
+
+fun m(a: Int, b: Int): R [sample/Impl/m/#int#int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Base doc."
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "a",
+      "link": "sample/Base/m/#int#int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base a"
+        }
+      ]
+    },
+    {
+      "name": "param",
+      "subject": "b",
+      "link": "sample/Base/m/#int#int/PointingToCallableParameters(1)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base b"
+        }
+      ]
+    },
+    {
+      "name": "param",
+      "subject": "<R>",
+      "link": "sample/Base/m/#int#int/PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base R"
+        }
+      ]
+    }
+  ]
+}
+fun m(a: Int, b: Int): R [sample/Impl/m/#int#int/PointingToDeclaration/].typeParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "base R"
+    }
+  ]
+}
+
+fun renamed(changed: Int): Unit [sample/Impl/renamed/#int/PointingToDeclaration/].documentation:
+{
+  "tags": [
+    {
+      "name": "param",
+      "subject": "original",
+      "link": "sample/Base/renamed/#int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base original"
+        }
+      ]
+    }
+  ]
+}
+
+fun m(a: Int, b: Int): R [sample/Base/m/#int#int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Base doc."
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "a",
+      "link": "sample/Base/m/#int#int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base a"
+        }
+      ]
+    },
+    {
+      "name": "param",
+      "subject": "b",
+      "link": "sample/Base/m/#int#int/PointingToCallableParameters(1)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base b"
+        }
+      ]
+    },
+    {
+      "name": "param",
+      "subject": "<R>",
+      "link": "sample/Base/m/#int#int/PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base R"
+        }
+      ]
+    }
+  ]
+}
+fun m(a: Int, b: Int): R [sample/Base/m/#int#int/PointingToDeclaration/].typeParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "base R"
+    }
+  ]
+}
+fun m(a: Int, b: Int): R [sample/Base/m/#int#int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "base a"
+    }
+  ]
+}
+fun m(a: Int, b: Int): R [sample/Base/m/#int#int/PointingToDeclaration/].valueParameters[1].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "base b"
+    }
+  ]
+}
+
+fun renamed(original: Int): Unit [sample/Base/renamed/#int/PointingToDeclaration/].documentation:
+{
+  "tags": [
+    {
+      "name": "param",
+      "subject": "original",
+      "link": "sample/Base/renamed/#int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base original"
+        }
+      ]
+    }
+  ]
+}
+fun renamed(original: Int): Unit [sample/Base/renamed/#int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "base original"
+    }
+  ]
+}
