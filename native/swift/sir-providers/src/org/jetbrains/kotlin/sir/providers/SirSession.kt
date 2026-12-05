@@ -47,6 +47,8 @@ public interface SirSession :
     public val useSiteModule: KaModule
     public val moduleToTranslate: KaModule
 
+    public val collectionsV2: Boolean get() = false
+
     public val enumGenerator: SirEnumGenerator
 
     public val declarationNamer: SirDeclarationNamer
@@ -262,6 +264,7 @@ public sealed interface SirTranslationResult {
         public val auxExtension: SirExtension,
         public val samConverter: SirDeclaration?,
         public val sealedType: SirScopeDefiningDeclaration?,
+        public val typedListDeclarations: Triple<SirProtocol, SirExtension, SirStruct>?,
     ) : SirTranslationResult {
         override val primaryDeclaration: SirDeclaration get() = declaration
         // `declaration` MUST stay first: callers use `allDeclarations.firstIsInstanceOrNull<SirProtocol>()`
@@ -277,6 +280,9 @@ public sealed interface SirTranslationResult {
                 auxExtension,
                 samConverter,
                 sealedType,
+                typedListDeclarations?.first,
+                typedListDeclarations?.second,
+                typedListDeclarations?.third,
             )
     }
 
