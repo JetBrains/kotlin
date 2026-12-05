@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.gradle.targets.js.npm.tasks
 
+import com.google.gson.Gson
+import com.google.gson.JsonObject
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
@@ -132,17 +134,22 @@ abstract class KotlinImportMapGenerateTask : DefaultTask() {
     @TaskAction
     fun generate() {
         val nodeModulesDir = nodeModulesDirectory.getFile()
+        val inputDir = inputDirectory.getFile()
 
         val modules = NpmProjectModules(
-            inputDirectory.getFile(),
-            packageJsonEntries = listOf("module", "main"),
+            inputDir,
+            packageJsonEntries = PACKAGE_JSON_ENTRIES,
             indexFileSuffixes = listOf(JS_SUFFIX, ".mjs")
         )
 
         val importMap = KotlinWebImportMap(
-            imports = collectModuleNames(nodeModulesDir.toPath()).associateWith { moduleName ->
-                modulePath(modules, moduleName)
-            }
+            imports = collectModuleNames(nodeModulesDir.toPath())
+                .mapNotNull { moduleName ->
+                    modulePath(modules, inputDir, moduleName)?.let {
+                        moduleName to it
+                    }
+                }
+                .toMap()
         )
 
         val text = importMap.toJson()
@@ -218,15 +225,71 @@ abstract class KotlinImportMapGenerateTask : DefaultTask() {
 
     private fun modulePath(
         modules: NpmProjectModules,
+        inputDir: File,
         moduleName: String,
-    ): String {
-        val resolvedFile = modules.resolve(moduleName) ?: error("Module $moduleName not found")
+    ): String? {
+        val resolvedFile = modules.resolve(moduleName) ?: run {
+            checkModuleCanBeSkipped(inputDir, moduleName)
+            return null
+        }
+
         val relativeFile = if (flattenPaths.getOrElse(false)) {
             val nodeModulesDir = resolvedFile.nearestNodeModules()
             resolvedFile.relativeTo(nodeModulesDir)
         } else resolvedFile.relativeTo(rootDirectory.getFile())
         return "${pathPrefix.getOrElse("")}/${relativeFile.invariantSeparatorsPath}"
     }
+
+    /**
+     * Packages without a JavaScript entry point (e.g. packages with type declarations only, such as `undici-types`)
+     * can't be imported, so they are skipped.
+     *
+     * However, if `package.json` declares an entry point that doesn't exist, the package is broken,
+     * and skipping it would only postpone the failure to runtime in the browser.
+     */
+    private fun checkModuleCanBeSkipped(inputDir: File, moduleName: String) {
+        val packageJsonFile = findPackageJson(inputDir, moduleName)
+        val packageJson = packageJsonFile?.let { readPackageJson(it) }
+        val declaredEntry = packageJson?.let { declaredEntryPoint(it) }
+        if (declaredEntry != null) {
+            error("Module $moduleName declares entry point '$declaredEntry' in $packageJsonFile, but it can't be resolved")
+        }
+
+        if (packageJson?.has(PACKAGE_JSON_EXPORTS) == true) {
+            logger.info(
+                "Module $moduleName declares only the '$PACKAGE_JSON_EXPORTS' field in $packageJsonFile, " +
+                        "which is not supported yet (see KT-92331). Skipped."
+            )
+            return
+        }
+
+        logger.info(
+            "Module $moduleName has no JavaScript entry point " +
+                    "(neither ${PACKAGE_JSON_ENTRIES.joinToString(" nor ") { "'$it'" }} in $PACKAGE_JSON, nor index file). Skipped."
+        )
+    }
+
+    /**
+     * Looks up `package.json` of [moduleName] in the same `node_modules` directories as [NpmProjectModules.resolve].
+     */
+    private fun findPackageJson(inputDir: File, moduleName: String): File? =
+        generateSequence(inputDir) { it.parentFile }
+            .map { it.resolve(NODE_MODULES).resolve(moduleName).resolve(PACKAGE_JSON) }
+            .firstOrNull { it.isFile }
+
+    private fun readPackageJson(packageJsonFile: File): JsonObject? =
+        packageJsonFile.reader().use {
+            Gson().fromJson(it, JsonObject::class.java)
+        }
+
+    private fun declaredEntryPoint(packageJson: JsonObject): String? =
+        PACKAGE_JSON_ENTRIES.firstNotNullOfOrNull { key ->
+            val value = packageJson.get(key)
+            // An empty entry is used by some packages with type declarations only
+            if (value != null && value.isJsonPrimitive && value.asJsonPrimitive.isString) {
+                value.asString.takeIf { it.isNotBlank() }
+            } else null
+        }
 
     private fun File.nearestNodeModules(): File {
         var current: File = this
@@ -239,6 +302,10 @@ abstract class KotlinImportMapGenerateTask : DefaultTask() {
 
     companion object {
         const val NAME = "generateImportMap"
+
+        private val PACKAGE_JSON_ENTRIES = listOf("module", "main")
+
+        private const val PACKAGE_JSON_EXPORTS = "exports"
     }
 }
 
