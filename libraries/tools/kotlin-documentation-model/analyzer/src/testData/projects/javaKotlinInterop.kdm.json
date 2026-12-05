@@ -41,6 +41,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "point",
@@ -60,10 +61,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -137,7 +138,7 @@
             "annotations": []
           },
           "typeParameters": [],
-          "extensionReceiverParameter": null,
+          "extensionReceiver": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
