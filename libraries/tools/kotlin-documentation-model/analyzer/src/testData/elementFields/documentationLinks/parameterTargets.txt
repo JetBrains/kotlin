@@ -1,0 +1,9 @@
+fragment main
+fun withAllParameterKinds(p: T): T [sample//withAllParameterKinds/kotlin.Int#kotlin.String#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].documentation.links:
+[
+  "sample/Test",
+  "valueParameter[0]",
+  "contextParameter[0]",
+  "typeParameter[0 of sample#withAllParameterKinds#w2iitaXJo2E]",
+  "receiver"
+]

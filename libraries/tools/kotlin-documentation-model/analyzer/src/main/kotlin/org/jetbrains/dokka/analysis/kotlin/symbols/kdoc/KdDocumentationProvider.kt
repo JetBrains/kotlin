@@ -129,7 +129,7 @@ private fun KDocTag.toKdDocumentationTag(): KdDocumentationElement.Tag? {
     val subjectLink = getSubjectLink()
     return KdDocumentationElement.Tag(
         name = name,
-        subject = subjectLink?.resolveKDocLinkToKdElementId(),
+        subject = subjectLink?.resolveKDocLinkToKdDocumentationLinkTarget(),
         content = buildKdDocumentationContent(),
     )
 }

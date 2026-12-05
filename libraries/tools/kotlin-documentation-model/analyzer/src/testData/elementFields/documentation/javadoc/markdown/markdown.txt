@@ -41,6 +41,26 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   }
 ]
 
+fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "parameter of type "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  }
+]
 fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
 [
   {
@@ -85,7 +105,10 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Test/m/#int/PointingToCallableParameters(0)/",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
     "content": [
       {
         "kind": "markdown",
@@ -137,7 +160,10 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "java.lang/IllegalStateException///PointingToDeclaration/"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -148,27 +174,10 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Test///PointingToDeclaration/"
-  }
-]
-fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "parameter of type "
-  },
-  {
-    "kind": "link",
-    "target": {
+    "subject": {
       "kind": "element",
       "elementId": "sample/Test///PointingToDeclaration/"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "Test"
-      }
-    ]
+    }
   }
 ]
 

@@ -1,4 +1,11 @@
 fragment main
+constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the number of elements"
+  }
+]
 constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToDeclaration/].documentation:
 [
   {
@@ -11,7 +18,11 @@ constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToD
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Parametrized///PointingToGenericParameters(0)/",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Parametrized"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -22,12 +33,18 @@ constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToD
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Parametrized///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Parametrized"
+    }
   },
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Parametrized/size/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Parametrized#size#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -38,21 +55,10 @@ constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToD
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/Int///PointingToDeclaration/"
-  }
-]
-constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToDeclaration/].typeParameters[0].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the element type"
-  }
-]
-constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the number of elements"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/Int"
+    }
   }
 ]
 
@@ -68,7 +74,10 @@ fun getSize(): Int [sample/Parametrized/getSize/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/Int///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/Int"
+    }
   }
 ]
 
@@ -84,10 +93,20 @@ val size: Int [sample/Parametrized/size/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/Int///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/Int"
+    }
   }
 ]
 
+class Parametrized [sample/Parametrized///PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the element type"
+  }
+]
 class Parametrized [sample/Parametrized///PointingToDeclaration/].documentation:
 [
   {
@@ -100,7 +119,11 @@ class Parametrized [sample/Parametrized///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Parametrized///PointingToGenericParameters(0)/",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Parametrized"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -111,12 +134,18 @@ class Parametrized [sample/Parametrized///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Parametrized///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Parametrized"
+    }
   },
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Parametrized/size/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Parametrized#size#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -127,17 +156,20 @@ class Parametrized [sample/Parametrized///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/Int///PointingToDeclaration/"
-  }
-]
-class Parametrized [sample/Parametrized///PointingToDeclaration/].typeParameters[0].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the element type"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/Int"
+    }
   }
 ]
 
+constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the number of elements"
+  }
+]
 constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingToDeclaration/].documentation:
 [
   {
@@ -150,7 +182,10 @@ constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingT
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Parametrized2/size/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Parametrized2#size#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -161,12 +196,19 @@ constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingT
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/Int///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/Int"
+    }
   },
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Parametrized2///PointingToGenericParameters(0)/",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Parametrized2"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -177,21 +219,10 @@ constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingT
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Parametrized///PointingToDeclaration/"
-  }
-]
-constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingToDeclaration/].typeParameters[0].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the element type"
-  }
-]
-constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the number of elements"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Parametrized"
+    }
   }
 ]
 
@@ -207,12 +238,19 @@ fun getSize(): Int [sample/Parametrized2/getSize/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/Int///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/Int"
+    }
   },
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Parametrized2///PointingToGenericParameters(0)/",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Parametrized2"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -223,7 +261,10 @@ fun getSize(): Int [sample/Parametrized2/getSize/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Parametrized///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Parametrized"
+    }
   }
 ]
 
@@ -239,12 +280,19 @@ val size: Int [sample/Parametrized2/size/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/Int///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/Int"
+    }
   },
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Parametrized2///PointingToGenericParameters(0)/",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Parametrized2"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -255,10 +303,20 @@ val size: Int [sample/Parametrized2/size/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Parametrized///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Parametrized"
+    }
   }
 ]
 
+class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the element type"
+  }
+]
 class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].documentation:
 [
   {
@@ -271,7 +329,10 @@ class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Parametrized2/size/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Parametrized2#size#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -282,12 +343,19 @@ class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/Int///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/Int"
+    }
   },
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Parametrized2///PointingToGenericParameters(0)/",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Parametrized2"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -298,13 +366,9 @@ class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Parametrized///PointingToDeclaration/"
-  }
-]
-class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].typeParameters[0].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the element type"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Parametrized"
+    }
   }
 ]
