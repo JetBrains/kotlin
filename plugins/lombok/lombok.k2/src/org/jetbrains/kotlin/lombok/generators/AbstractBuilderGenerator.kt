@@ -125,7 +125,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             // Currently it's not important if property has backing field or not to include it in builder,
             // but even if it is included, we don't want to report anything as we consider the situation as questionable.
             // See also KT-90822.
-            !resolveInProcess && !hasBackingField && hasExplicitReturnType-> null
+            !resolveInProcess && !hasBackingField && hasExplicitReturnType-> NotIncludedReason.HAS_NO_BACKING_FIELD
             // If we have parameters, we never include any properties,
             // but we don't report ones that have matching names (as in fact they are INCLUDED as parameters).
             name in parameterNames -> NotIncludedReason.NOT_REPORTED
@@ -523,6 +523,8 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                             modality = Modality.FINAL
                             visibility = Visibilities.Private
                             source = newSource
+                        }.also {
+                            it.correspondingPropertyForBuilderSetter = itemSymbol
                         }.symbol
                     }
                 }
@@ -945,7 +947,10 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 modality = Modality.OPEN,
                 key = BuilderGeneratorKey(BuilderDeclarationType.Function.Setter),
                 source = item.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default),
-            )
+            ).apply {
+                @OptIn(SymbolInternals::class)
+                fir.correspondingPropertyForBuilderSetter = item
+            }
         }
     }
 
@@ -1532,3 +1537,6 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             return this is FirNamedFunctionSymbol && !isStatic && getContainingClassSymbol()?.isCompanion == false
         }
 }
+
+private object CorrespondingPropertyForBuilderSetterKey : FirDeclarationDataKey()
+internal var FirCallableDeclaration.correspondingPropertyForBuilderSetter: FirVariableSymbol<*>? by FirDeclarationDataRegistry.data(CorrespondingPropertyForBuilderSetterKey)
