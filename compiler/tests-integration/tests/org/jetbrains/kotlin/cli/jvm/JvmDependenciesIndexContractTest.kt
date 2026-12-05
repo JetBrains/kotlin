@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesDynamicCompoundIndex
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndex
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndexImpl
 import org.jetbrains.kotlin.cli.jvm.index.JvmIndexKotlinClassFinder
+import org.jetbrains.kotlin.cli.jvm.index.nio.NioRootEntryFactory
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.jvm.environment.asJvmClasspathRootId
@@ -81,13 +82,17 @@ abstract class JvmDependenciesIndexContractTestBase {
         return dir
     }
 
-    /** Creates a jar under [tempDir] with the given entries (empty content by default). */
+    /**
+     * Creates a jar under [tempDir] with the given entries. The file [entries] hold one placeholder byte, because FastJar takes an entry
+     * without content for a directory; [content] gives the contents of further files.
+     */
     protected fun jar(name: String, vararg entries: String, content: Map<String, ByteArray> = emptyMap()): Path {
         val jar = tempDir.resolve(name)
         jar.parent.createDirectories()
         ZipOutputStream(jar.outputStream()).use { out ->
             for (entry in entries) {
                 out.putNextEntry(ZipEntry(entry))
+                if (!entry.endsWith("/")) out.write(0)
                 out.closeEntry()
             }
             for (entry in content) {
@@ -647,7 +652,7 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
 
     @Test
     fun handleOfDirectoryEntryKnowsItsRootAndSiblings() {
-        val sub = dir("cp/out/sub", "p/A\$B.class", "p/A\$1.class", content = mapOf("p/A.class" to byteArrayOf(42)))
+        val sub = dir("cp/out/sub", "p/A\$B.class", "p/A\$1.class", "p/A\$sub/C.class", content = mapOf("p/A.class" to byteArrayOf(42)))
         val index = createIndex(listOf(sub.dirRoot()))
         val a = index.findClassFiles(classId("p/A"), CLASS).single()
         assertEquals(JvmClasspathRootId.of(sub), a.rootId)
@@ -660,6 +665,7 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
         assertEquals(a.rootId, nested.rootId)
         assertEquals("A\$1", checkNotNull(a.sibling("A\$1.class")) { "a literal `\$` is kept in the name" }.nameWithoutExtension)
         assertNull(a.sibling("Missing.class"))
+        assertNull(a.sibling("A\$sub"), "a directory is not a sibling file")
 
         assertTrue(a.isAcceptedBy(sub), "root equal to the classpath root")
         assertTrue(a.isAcceptedBy(tempDir.resolve("cp/out")), "directory root under a classpath directory")
@@ -670,7 +676,7 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
 
     @Test
     fun handleOfJarEntryKnowsItsRootAndSiblings() {
-        val lib = jar("cp/lib.jar", "p/B.class", content = mapOf("p/A.class" to byteArrayOf(1, 2)))
+        val lib = jar("cp/lib.jar", "p/B.class", "p/A\$sub/C.class", content = mapOf("p/A.class" to byteArrayOf(1, 2)))
         val index = createIndex(listOf(lib.jarRoot()))
         val a = index.findClassFiles(classId("p/A"), CLASS).single()
         assertEquals(lib.pathForVfs() + JAR_SEPARATOR + "p/A.class", a.pathForDiagnostics)
@@ -679,6 +685,7 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
         assertArrayEquals(byteArrayOf(1, 2), a.readBytes())
         assertEquals(a.rootId, checkNotNull(a.sibling("B.class")).rootId)
         assertNull(a.sibling("C.class"))
+        assertNull(a.sibling("A\$sub"), "a directory is not a sibling file")
 
         assertTrue(a.isAcceptedBy(lib), "jar root equal to the classpath root")
         assertFalse(a.isAcceptedBy(tempDir.resolve("cp")), "jar inside a classpath directory")
@@ -690,6 +697,17 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
 
 class JvmDependenciesIndexImplContractTest : AbstractJvmDependenciesIndexContractTest() {
     override fun createIndex(roots: List<JavaRoot>): JvmDependenciesIndex = JvmDependenciesIndexImpl(roots)
+}
+
+/** The same contract holds for a [JvmDependenciesIndexImpl] whose roots have NIO entries ([NioRootEntryFactory]). */
+class JvmDependenciesIndexNioEntriesContractTest : AbstractJvmDependenciesIndexContractTest() {
+    private val fastJarFileSystem = LazyFastJarFileSystem()
+
+    @AfterEach
+    fun clearArchives() = fastJarFileSystem.clear()
+
+    override fun createIndex(roots: List<JavaRoot>): JvmDependenciesIndex =
+        JvmDependenciesIndexImpl(roots, NioRootEntryFactory(fastJarFileSystem.archivesFor(roots)))
 }
 
 /** The same contract holds for a first-only [JvmDependenciesDynamicCompoundIndex] wrapping a single [JvmDependenciesIndexImpl]. */

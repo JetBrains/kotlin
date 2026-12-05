@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtension
 import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtensions
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndexBase
-import org.jetbrains.kotlin.cli.jvm.index.VfsClassFileHandle
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -27,7 +27,7 @@ import java.util.EnumSet
  * necessarily operate under a single-module view. Since class virtual files are cached, the performance impact from finding all files
  * instead of only the first is negligible.
  */
-internal class KotlinStandaloneJvmDependenciesIndex(roots: List<JavaRoot>) : JvmDependenciesIndexBase(roots) {
+internal class KotlinStandaloneJvmDependenciesIndex(roots: List<JavaRoot>) : JvmDependenciesIndexBase(roots, JvmRootEntryFactory.VFS) {
     /**
      * Contains a list of virtual files for every class in a package. The [String] key represents each class's relative name, separated by
      * dots (see the section below for more detail).
@@ -151,10 +151,10 @@ internal class KotlinStandaloneJvmDependenciesIndex(roots: List<JavaRoot>) : Jvm
 
     private fun computeClassFilesInPackage(packageFqName: FqName): ClassFilesByName {
         val result = HashMap<String, SmartList<BinaryClassFileHandle>>()
-        traverseVirtualFilesInPackage(packageFqName, ALL_ROOT_TYPES) { virtualFile, root ->
-            if (!virtualFile.isDirectory && virtualFile.extension in CACHED_EXTENSIONS) {
-                val relativeClassName = virtualFile.nameWithoutExtension.replace('$', '.')
-                result.getOrPut(relativeClassName, ::SmartList).add(VfsClassFileHandle(virtualFile, root))
+        traverseEntriesInPackage(packageFqName, ALL_ROOT_TYPES) { entry, root ->
+            if (!entry.isDirectory && entry.extension in CACHED_EXTENSIONS) {
+                val relativeClassName = entry.nameWithoutExtension.replace('$', '.')
+                result.getOrPut(relativeClassName, ::SmartList).add(entry.toHandle(root))
             }
             true // continue
         }
