@@ -23,34 +23,48 @@ import org.jetbrains.dokka.model.Documentable
 import org.jetbrains.dokka.model.SourceSetDependent
 import org.jetbrains.dokka.model.properties.ExtraProperty
 import org.jetbrains.dokka.model.properties.MergeStrategy
-import org.jetbrains.kotlin.documentation.KdDocumentation
+import org.jetbrains.kotlin.documentation.KdDocumentationElement
+
+/** Documentation content and block tags produced by the KDM documentation providers. */
+internal data class KdParsedDocumentation(
+    val content: List<KdDocumentationElement> = emptyList(),
+    val tags: List<KdDocumentationElement.Tag> = emptyList(),
+)
 
 /**
- * The [org.jetbrains.kotlin.documentation.KdDocumentation] of a [Documentable], per source set,
- * embedded as a Dokka extra. Attached by the symbols translator in parallel to the
- * `documentation` field (which holds the fully parsed Dokka documentation).
+ * The KDM documentation of a [Documentable], per source set, embedded as a Dokka extra. Attached
+ * by the symbols translator in parallel to the fully parsed Dokka documentation.
  */
 internal class KdDocumentationExtra(
-    val content: SourceSetDependent<KdDocumentation>
+    val content: SourceSetDependent<List<KdDocumentationElement>>,
+    val tags: SourceSetDependent<List<KdDocumentationElement.Tag>>,
 ) : ExtraProperty<Documentable> {
     companion object : ExtraProperty.Key<Documentable, KdDocumentationExtra> {
         override fun mergeStrategyFor(left: KdDocumentationExtra, right: KdDocumentationExtra): MergeStrategy<Documentable> =
-            MergeStrategy.Replace(KdDocumentationExtra(left.content + right.content))
+            MergeStrategy.Replace(
+                KdDocumentationExtra(
+                    content = left.content + right.content,
+                    tags = left.tags + right.tags,
+                )
+            )
     }
 
     override val key: ExtraProperty.Key<Documentable, *> = KdDocumentationExtra
 
-    override fun equals(other: Any?): Boolean = other is KdDocumentationExtra && other.content == content
-    override fun hashCode(): Int = content.hashCode()
+    override fun equals(other: Any?): Boolean =
+        other is KdDocumentationExtra && other.content == content && other.tags == tags
+
+    override fun hashCode(): Int = content.hashCode() * 31 + tags.hashCode()
 }
 
-internal fun SourceSetDependent<KdDocumentation>.toKdDocumentationExtra(): KdDocumentationExtra = KdDocumentationExtra(this)
+internal fun SourceSetDependent<KdParsedDocumentation>.toKdDocumentationExtra(): KdDocumentationExtra =
+    KdDocumentationExtra(
+        content = mapValues { it.value.content },
+        tags = mapValues { it.value.tags },
+    )
 
-/**
- * The [KdDocumentation] attached to a Documentable in the given source set via [KdDocumentationExtra],
- * or `null` when there is none.
- */
-internal fun Documentable.kdDocumentationIn(sourceSet: DokkaConfiguration.DokkaSourceSet): KdDocumentation? {
+/** The KDM documentation attached to a Documentable in the given source set via [KdDocumentationExtra]. */
+internal fun Documentable.kdDocumentationIn(sourceSet: DokkaConfiguration.DokkaSourceSet): KdParsedDocumentation {
     val extra = when (this) {
         is DModule -> extra[KdDocumentationExtra]
         is DPackage -> extra[KdDocumentationExtra]
@@ -67,5 +81,8 @@ internal fun Documentable.kdDocumentationIn(sourceSet: DokkaConfiguration.DokkaS
         is DTypeAlias -> extra[KdDocumentationExtra]
         else -> null
     }
-    return extra?.content?.get(sourceSet)
+    return KdParsedDocumentation(
+        content = extra?.content?.get(sourceSet).orEmpty(),
+        tags = extra?.tags?.get(sourceSet).orEmpty(),
+    )
 }

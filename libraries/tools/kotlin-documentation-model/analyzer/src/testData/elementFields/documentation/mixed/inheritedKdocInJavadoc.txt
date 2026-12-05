@@ -1,40 +1,32 @@
 fragment main
 constructor() [sample/KotlinBase/KotlinBase/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Inherited KDoc for the base. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Inherited KDoc for the base. "
+  }
+]
 
 fun foo(): Unit [sample/KotlinBase/foo/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Inherited KDoc for foo. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Inherited KDoc for foo. "
+  }
+]
 
 class KotlinBase [sample/KotlinBase///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Inherited KDoc for the base. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Inherited KDoc for the base. "
+  }
+]
 
 fun foo(): Unit [sample/JavaImpl/foo/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Inherited KDoc for foo. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Inherited KDoc for foo. "
+  }
+]

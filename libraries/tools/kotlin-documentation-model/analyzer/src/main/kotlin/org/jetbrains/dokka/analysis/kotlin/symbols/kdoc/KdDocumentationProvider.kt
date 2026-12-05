@@ -16,11 +16,7 @@ import org.jetbrains.kotlin.analysis.api.kdoc.findKDoc as findKDocInKaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
-import org.jetbrains.kotlin.documentation.KdDocTag
-import org.jetbrains.kotlin.documentation.KdDocNode
-import org.jetbrains.kotlin.documentation.KdDocumentation
-import org.jetbrains.kotlin.documentation.KdDocumentationLink
-import org.jetbrains.kotlin.documentation.KdRawMarkdown
+import org.jetbrains.kotlin.documentation.KdDocumentationElement
 import org.jetbrains.kotlin.kdoc.lexer.KDocTokens
 import org.jetbrains.kotlin.kdoc.parser.KDocElementTypes
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocLink
@@ -30,17 +26,16 @@ import org.jetbrains.kotlin.kdoc.psi.impl.KDocTag.Companion.indentationWhiteSpac
 import org.jetbrains.kotlin.psi.KtNonPublicApi
 
 /**
- * Builds the KDM [KdDocumentation] of a symbol from the KDoc resolved by the Analysis API
+ * Builds the KDM documentation of a symbol from the KDoc resolved by the Analysis API
  * ([KaKDocProvider.findKDoc][org.jetbrains.kotlin.analysis.api.components.KaKDocProvider.findKDoc]),
  * including KDoc inherited from overridden or expect declarations.
  *
- * The documentation is represented in the flat "raw text + semantic links" form: the description and
- * the block tag contents are kept as raw Markdown ([KdRawMarkdown]) as written in the source, with
- * only KDoc links extracted as structured [KdDocumentationLink] nodes. Markdown and HTML parsing of
- * the raw text runs is left to the consumer.
+ * The documentation is represented as [KdDocumentationElement]s: the description and block-tag
+ * contents are kept as raw Markdown as written in the source, with only KDoc links extracted as
+ * structured link nodes. Markdown and HTML parsing of the raw text runs is left to the consumer.
  */
 /**
- * Builds the KDM [KdDocumentation] of a symbol, mirroring the origin dispatch of the translator's
+ * Builds the KDM documentation of a symbol, mirroring the origin dispatch of the translator
  * `getDocumentation` (which produces the parsed Dokka documentation in parallel):
  *
  * - `SOURCE_MEMBER_GENERATED` in a Java context: the built-in JavaDoc templates of the synthetic
@@ -65,7 +60,7 @@ internal fun getKdDocumentationFrom(
     symbol: KaDeclarationSymbol,
     isJavaDocEnabled: Boolean,
     syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
-): KdDocumentation? = when (symbol.origin) {
+): KdParsedDocumentation? = when (symbol.origin) {
     SOURCE_MEMBER_GENERATED -> {
         if (symbol.containingSymbol?.origin?.isFromJava == true) {
             getGeneratedJavadocKdDocumentationFrom(symbol, syntheticJavaDocProvider)
@@ -87,14 +82,14 @@ internal fun getKdDocumentationFrom(
 /** The KDM documentation built from the KDoc resolved for the symbol by the Analysis API. */
 @OptIn(KaNonPublicApi::class, KtNonPublicApi::class)
 context(_: KaSession)
-private fun getKdKDocDocumentationFrom(symbol: KaDeclarationSymbol): KdDocumentation? {
+private fun getKdKDocDocumentationFrom(symbol: KaDeclarationSymbol): KdParsedDocumentation? {
     val kdoc = symbol.findKDocInKaSession() ?: return null
     return buildKdDocumentationFromSections(kdoc.primaryTag, kdoc.additionalSections)
 }
 
 /** Builds the KDM documentation from the primary KDoc section and all additional sections. */
 context(_: KaSession)
-internal fun buildKdDocumentationFromSections(mainTag: KDocTag, sections: List<KDocSection>): KdDocumentation {
+internal fun buildKdDocumentationFromSections(mainTag: KDocTag, sections: List<KDocSection>): KdParsedDocumentation {
     // the tag whose content is already the primary content, e.g. the `@constructor` tag of a
     // primary constructor's primary section; it must not be duplicated as a block tag
     val primaryContentTag = (mainTag as? KDocSection)?.firstChild as? KDocTag
@@ -105,9 +100,9 @@ internal fun buildKdDocumentationFromSections(mainTag: KDocTag, sections: List<K
     val blockTags = LinkedHashSet<KDocTag>()
     (listOf(mainTag) + sections).forEach { it.collectKDocTagsInto(blockTags) }
 
-    return KdDocumentation(
-        content = mainTag.buildKdDocContent(),
-        tags = blockTags.filterNot { it === primaryContentTag }.mapNotNull { it.toKdDocTag() },
+    return KdParsedDocumentation(
+        content = mainTag.buildKdDocumentationContent(),
+        tags = blockTags.filterNot { it === primaryContentTag }.mapNotNull { it.toKdDocumentationTag() },
     )
 }
 
@@ -129,14 +124,13 @@ private fun PsiElement.collectKDocTagsInto(into: MutableSet<KDocTag>) {
  * Maps a KDoc block tag (e.g. the `@param x ...` tag) to a KDM block tag.
  */
 context(_: KaSession)
-private fun KDocTag.toKdDocTag(): KdDocTag? {
+private fun KDocTag.toKdDocumentationTag(): KdDocumentationElement.Tag? {
     val name = name ?: return null
     val subjectLink = getSubjectLink()
-    return KdDocTag(
+    return KdDocumentationElement.Tag(
         name = name,
-        subject = subjectLink?.getLinkText(),
-        link = subjectLink?.resolveKDocLinkToKdElementId(),
-        content = buildKdDocContent(),
+        subject = subjectLink?.resolveKDocLinkToKdElementId(),
+        content = buildKdDocumentationContent(),
     )
 }
 
@@ -144,18 +138,18 @@ private fun KDocTag.toKdDocTag(): KdDocTag? {
  * Builds the flat content of a KDoc tag: raw Markdown text runs interleaved with KDoc links.
  *
  * Mirrors [KDocTag.getContent] (same whitespace, leading-asterisk and indented-code-block
- * handling, which is non-public there), extended to emit a [KdDocumentationLink] node for each
- * [KDocLink] instead of inlining its text.
+ * handling, which is non-public there), extended to emit a link node for each [KDocLink] instead
+ * of inlining its text.
  */
 context(_: KaSession)
-private fun KDocTag.buildKdDocContent(): List<KdDocNode> {
+private fun KDocTag.buildKdDocumentationContent(): List<KdDocumentationElement> {
     if (this is KDocSection) {
         // a named section's tokens live in its single inner KDocTag, see [KDocSection.getContent];
         // the default section's tokens are its own children
-        (firstChild as? KDocTag)?.let { return it.buildKdDocContent() }
+        (firstChild as? KDocTag)?.let { return it.buildKdDocumentationContent() }
     }
 
-    val nodes = mutableListOf<KdDocNode>()
+    val nodes = mutableListOf<KdDocumentationElement>()
     val text = StringBuilder()
     val codeBlockText = StringBuilder()
     var target: StringBuilder = text
@@ -165,7 +159,7 @@ private fun KDocTag.buildKdDocContent(): List<KdDocNode> {
 
     fun flushTextNode() {
         if (text.isNotEmpty()) {
-            nodes += KdRawMarkdown(text.toString())
+            nodes += KdDocumentationElement.Markdown(text.toString())
             text.setLength(0)
         }
     }
@@ -199,10 +193,16 @@ private fun KDocTag.buildKdDocContent(): List<KdDocNode> {
         if (type == KDocTokens.MARKDOWN_LINK) {
             flushTextNode()
             (child.psi as? KDocLink)?.let { link ->
-                nodes += KdDocumentationLink(
-                    address = link.resolveKDocLinkToKdElementId(),
-                    children = listOf(KdRawMarkdown(link.getLinkText())),
-                )
+                val label = listOf(KdDocumentationElement.Markdown(link.getLinkText()))
+                val target = link.resolveKDocLinkToKdDocumentationLinkTarget()
+                nodes += if (target != null) {
+                    KdDocumentationElement.Link(
+                        target = target,
+                        label = label,
+                    )
+                } else {
+                    label.single()
+                }
             }
             contentStarted = true
             continue

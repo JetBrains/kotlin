@@ -1,73 +1,39 @@
 fragment main
 constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Snippet without attributes.\n"
-    },
-    {
-      "kind": "snippet",
-      "body": "val indented = \"value\"\nval other = 1"
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Snippet without attributes.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "val indented = \"value\"\nval other = 1"
+  }
+]
 
 var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Snippet with an attribute without a value and markup without attributes.\n"
-    },
-    {
-      "kind": "snippet",
-      "attributes": {
-        "lang": ""
-      },
-      "body": "val highlighted = \"value\"\nval flagged = \"value\"\nval malformed = \"value\" // @\nval two = \"value\"",
-      "markupTags": [
-        {
-          "name": "highlight",
-          "body": "val highlighted = \"value\""
-        },
-        {
-          "name": "highlight",
-          "attributes": {
-            "substring": ""
-          },
-          "body": "val flagged = \"value\""
-        },
-        {
-          "name": "highlight",
-          "attributes": {
-            "substring": "value"
-          },
-          "body": "val two = \"value\""
-        },
-        {
-          "name": "replace",
-          "attributes": {
-            "regex": "v",
-            "replacement": "w"
-          },
-          "body": "val two = \"value\""
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Snippet with an attribute without a value and markup without attributes.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "val highlighted = \"value\"\nval flagged = \"value\"\nval malformed = \"value\" // @\nval two = \"value\""
+  }
+]
 
 class Test [sample/Test///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Snippet without attributes.\n"
-    },
-    {
-      "kind": "snippet",
-      "body": "val indented = \"value\"\nval other = 1"
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Snippet without attributes.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "val indented = \"value\"\nval other = 1"
+  }
+]

@@ -1,100 +1,80 @@
 fragment main
 fun bar(): Unit [sample/Impl/bar/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Overridden KDoc for bar in the middle. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Overridden KDoc for bar in the middle. "
+  }
+]
 
 fun foo(): Unit [sample/Impl/foo/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Inherited JavaDoc for foo."
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Inherited JavaDoc for foo."
+  }
+]
 
 fun baz(): Unit [sample/Impl/baz/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Own KDoc wins over the inherited one. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Own KDoc wins over the inherited one. "
+  }
+]
 
 fun bar(): Unit [sample/KotlinBase/bar/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Base KDoc for bar. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Base KDoc for bar. "
+  }
+]
 
 interface KotlinBase [sample/KotlinBase///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Base KDoc for the interface. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Base KDoc for the interface. "
+  }
+]
 
 constructor() [sample/Middle/Middle/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Base KDoc for the base class. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Base KDoc for the base class. "
+  }
+]
 
 fun bar(): Unit [sample/Middle/bar/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Overridden KDoc for bar in the middle. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Overridden KDoc for bar in the middle. "
+  }
+]
 
 fun baz(): Unit [sample/Middle/baz/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Base KDoc for baz. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Base KDoc for baz. "
+  }
+]
 
 class Middle [sample/Middle///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Base KDoc for the base class. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Base KDoc for the base class. "
+  }
+]
 
 fun foo(): Unit [sample/JavaBase/foo/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Inherited JavaDoc for foo."
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Inherited JavaDoc for foo."
+  }
+]
