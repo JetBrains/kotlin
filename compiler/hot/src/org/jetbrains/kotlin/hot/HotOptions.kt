@@ -1,0 +1,100 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.hot
+
+import java.io.File
+
+/**
+ * Daemon-specific options of the hot compiler, passed on the command line interleaved with regular
+ * compiler arguments. Every argument with the `--hot-` prefix is consumed by the daemon itself and
+ * is not forwarded to [org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments] parsing;
+ * everything else is a normal `kotlinc` argument.
+ *
+ * @property koderUrl base URL of a running KoDeR instance to push green artifacts to
+ *   (e.g. `http://localhost:8090`); absent means "compile only, do not push"
+ * @property statusFile file to overwrite with a small JSON status document after every
+ *   transaction, so tooling can poll the daemon without scraping logs
+ * @property debounceMs quiet period that must pass after a source change before a recompile
+ *   transaction starts (editors save in bursts; this coalesces them into one compile)
+ * @property pollMs source-watching poll interval
+ * @property once compile exactly once (cold start) and exit; used by scripts and tests
+ */
+data class HotOptions(
+    val koderUrl: String?,
+    val statusFile: File?,
+    val debounceMs: Long,
+    val pollMs: Long,
+    val once: Boolean,
+) {
+    companion object {
+        const val ARGUMENT_PREFIX = "--hot-"
+
+        /**
+         * Splits raw command-line arguments into daemon options and compiler arguments.
+         * Unknown `--hot-*` arguments are a hard error: a typo like `--hot-debounce` silently
+         * disabling watching is worse than refusing to start.
+         */
+        fun parse(args: Array<String>): Pair<HotOptions, List<String>> {
+            var koderUrl: String? = null
+            var statusFile: File? = null
+            var debounceMs = 250L
+            var pollMs = 100L
+            var once = false
+            val compilerArgs = mutableListOf<String>()
+
+            for (arg in args) {
+                if (!arg.startsWith(ARGUMENT_PREFIX)) {
+                    compilerArgs.add(arg)
+                    continue
+                }
+                val value = arg.removePrefix(ARGUMENT_PREFIX)
+                val name = value.substringBefore('=')
+                val option = value.substringAfter('=', "")
+                when (name) {
+                    "koder" -> koderUrl = option
+                    "status" -> statusFile = File(option)
+                    "debounce" -> debounceMs = option.toLongOrNull() ?: error("Invalid $arg")
+                    "poll" -> pollMs = option.toLongOrNull() ?: error("Invalid $arg")
+                    "once" -> once = true
+                    else -> error("Unknown hot compiler argument: $arg")
+                }
+            }
+            return HotOptions(koderUrl, statusFile, debounceMs, pollMs, once) to compilerArgs
+        }
+    }
+}
+
+/**
+ * Result of one hot compilation transaction.
+ *
+ * A transaction either commits (the previous green state is replaced by the new one) or is
+ * discarded wholesale (the resident state was only read, never mutated, so "rollback" is simply
+ * dropping the new trees). On [HotState.RED] the daemon keeps serving and pushing nothing: the
+ * running KoDeR application continues on the last green artifact.
+ */
+enum class HotState { COLD, GREEN, RED }
+
+data class HotResult(
+    val state: HotState,
+    val generation: Int,
+    val durationMs: Long,
+    val artifact: File?,
+    val errors: Int,
+) {
+    val isGreen: Boolean get() = state == HotState.GREEN
+
+    fun toJson(koderUrl: String?): String = buildString {
+        append("{\"generation\":").append(generation)
+        append(",\"state\":\"").append(state.name).append('"')
+        append(",\"ms\":").append(durationMs)
+        append(",\"errors\":").append(errors)
+        append(",\"pushed\":").append(isGreen && koderUrl != null)
+        artifact?.let { append(",\"artifact\":\"").append(escape(it.absolutePath)).append('"') }
+        append('}')
+    }
+
+    private fun escape(s: String): String = s.replace("\\", "\\\\").replace("\"", "\\\"")
+}

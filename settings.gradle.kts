@@ -229,6 +229,7 @@ include(
     ":compiler:cli-jklib",
     ":compiler:cli-metadata",
     ":compiler:cli:cli-native-klib",
+    ":compiler:hot",
     ":compiler:incremental-compilation-impl",
     ":compiler:incremental-compilation-klib:api",
     ":compiler:tests-compiler-utils",
