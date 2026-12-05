@@ -69,32 +69,32 @@ internal fun List<String>.checkNoneContains(other: CharSequence) {
     }
 }
 
+private fun backportsParserClass(implClassloader: ClassLoader): Class<*> =
+    implClassloader.loadClass("org.jetbrains.kotlin.buildtools.api.internal.backports.ParseCommandLineArgumentsKt")
+
 internal fun <A : CommonToolArguments> parseCommandLineArguments(
     args: List<String>,
     result: A,
     overrideArguments: Boolean = false,
     implClassloader: ClassLoader,
-) {
-    val parseCommandLineArgumentsClass =
-        implClassloader.loadClass("org.jetbrains.kotlin.buildtools.api.internal.backports.ParseCommandLineArgumentsKt")
+): Any? {
+    return backportsParserClass(implClassloader).getMethod(
+        "parseCommandLineArguments",
+        List::class.java,
+        implClassloader.loadClass("org.jetbrains.kotlin.cli.common.arguments.CommonToolArguments"),
+        Boolean::class.java
+    ).invoke(null, args, result, overrideArguments)
+}
 
-    fun parseCommandLineArguments(arguments: List<String>, compilerArgs: Any, overrideArguments: Boolean): Any? {
-        return parseCommandLineArgumentsClass.getMethod(
-            "parseCommandLineArguments",
-            List::class.java,
-            implClassloader.loadClass("org.jetbrains.kotlin.cli.common.arguments.CommonToolArguments"),
-            Boolean::class.java
-        ).invoke(null, arguments, compilerArgs, overrideArguments)
-    }
+internal fun validateArgumentsAllErrors(errors: Any?, implClassloader: ClassLoader): List<String> {
+    @Suppress("UNCHECKED_CAST")
+    return backportsParserClass(implClassloader).getMethod(
+        "validateArgumentsAllErrors",
+        implClassloader.loadClass("org.jetbrains.kotlin.buildtools.api.internal.backports.ArgumentParseErrors"),
+    ).invoke(null, errors) as List<String>
+}
 
-    fun validateArgumentsAllErrors(errors: Any?): List<String> {
-        @Suppress("UNCHECKED_CAST")
-        return parseCommandLineArgumentsClass.getMethod(
-            "validateArgumentsAllErrors",
-            implClassloader.loadClass("org.jetbrains.kotlin.buildtools.api.internal.backports.ArgumentParseErrors"),
-        ).invoke(null, errors) as List<String>
-    }
-
-    val errors = parseCommandLineArguments(args, result, overrideArguments)
-    validateArgumentsAllErrors(errors).firstOrNull()?.let { throw CompilerArgumentsParseException(it) }
+internal fun extractUnknownExtraFlags(errors: Any?): List<String> {
+    @Suppress("UNCHECKED_CAST")
+    return errors?.let { it.javaClass.getMethod("getUnknownExtraFlags").invoke(it) as List<String> }.orEmpty()
 }

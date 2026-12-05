@@ -26,7 +26,10 @@ import org.jetbrains.kotlin.buildtools.internal.compat.JvmCompilationOperationV1
 import org.jetbrains.kotlin.buildtools.internal.compat.JvmCompilationOperationV1Adapter.JvmSnapshotBasedIncrementalCompilationConfigurationV1Adapter.Companion.ROOT_PROJECT_DIR
 import org.jetbrains.kotlin.buildtools.internal.compat.JvmCompilationOperationV1Adapter.JvmSnapshotBasedIncrementalCompilationConfigurationV1Adapter.Companion.USE_FIR_RUNNER
 import org.jetbrains.kotlin.buildtools.internal.compat.arguments.JvmCompilerArgumentsImpl
+import org.jetbrains.kotlin.buildtools.internal.compat.arguments.extractUnknownExtraFlags
 import org.jetbrains.kotlin.buildtools.internal.compat.arguments.parseCommandLineArguments
+import org.jetbrains.kotlin.buildtools.internal.compat.arguments.validateArgumentsAllErrors
+import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.incremental.isJavaFile
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import java.io.ByteArrayOutputStream
@@ -184,19 +187,20 @@ private class JvmClasspathSnapshottingOperationV1Adapter private constructor(
 private class JvmCompilerArgumentsImplV1Adapter(
     val base: JvmCompilerArgumentsImpl,
     val implClassloader: ClassLoader,
+    val unknownExtraFlags: MutableSet<String> = mutableSetOf(),
 ) : JvmCompilerArguments.Builder by base, JvmCompilerArguments, DeepCopyable<JvmCompilerArgumentsImplV1Adapter> {
     override fun toArgumentStrings(): List<String> {
         return base.toArgumentStrings()
     }
 
     override fun deepCopy(): JvmCompilerArgumentsImplV1Adapter {
-        return JvmCompilerArgumentsImplV1Adapter(base.deepCopy(), implClassloader)
+        return JvmCompilerArgumentsImplV1Adapter(base.deepCopy(), implClassloader, unknownExtraFlags.toMutableSet())
     }
 
     @OptIn(DelicateBuildToolsApi::class)
     override fun applyCommandLineArguments(arguments: List<String>) {
         val compilerArgs = base.toCompilerArguments()
-        parseCommandLineArguments(arguments, compilerArgs, false, implClassloader)
+        parseAndValidateCompilerArgs(arguments, compilerArgs)
         val method = base.javaClass.getDeclaredMethod("applyCompilerArguments", compilerArgs.javaClass)
         method.isAccessible = true
         try {
@@ -204,6 +208,12 @@ private class JvmCompilerArgumentsImplV1Adapter(
         } catch (e: InvocationTargetException) {
             throw e.targetException
         }
+    }
+
+    private fun parseAndValidateCompilerArgs(arguments: List<String>, compilerArgs: K2JVMCompilerArguments) {
+        val errors = parseCommandLineArguments(arguments, compilerArgs, false, implClassloader)
+        validateArgumentsAllErrors(errors, implClassloader).firstOrNull()?.let { throw CompilerArgumentsParseException(it) }
+        unknownExtraFlags += extractUnknownExtraFlags(errors)
     }
 }
 
@@ -293,6 +303,7 @@ private class JvmCompilationOperationV1Adapter private constructor(
     ): CompilationResult {
         val config = compilationService.makeJvmCompilationConfiguration()
         logger?.let { config.useLogger(it) }
+        compilerArguments.unknownExtraFlags.forEach { logger?.warn("Flag is not supported by this version of the compiler: '$it'.") }
         this[INCREMENTAL_COMPILATION]?.let { icConfig ->
             if (icConfig !is JvmSnapshotBasedIncrementalCompilationConfigurationV1Adapter) return@let
             val snapshotBasedConfigV1 = config.makeClasspathSnapshotBasedIncrementalCompilationConfiguration()
