@@ -46,6 +46,8 @@ kotlin {
     }
 }
 
+registerKotlinSourceForVersionRange(GradlePluginVariant.GRADLE_MIN, GradlePluginVariant.GRADLE_99)
+
 binaryCompatibilityValidator {
     targets.configureEach {
         ignoredPackages.addAll(
@@ -732,11 +734,13 @@ tasks.check {
 }
 
 // Workaround for KT-75550
-tasks.named("gradle96Jar") {
-    enabled = false
+listOf("gradle99Jar").forEach { jarTaskName ->
+    tasks.named(jarTaskName) {
+        enabled = false
+    }
 }
 
-val gradlePluginVariantForFunctionalTests = GradlePluginVariant.GRADLE_96
+val gradlePluginVariantForFunctionalTests = GradlePluginVariant.GRADLE_99
 
 sourceSets.testFixtures {
     /*

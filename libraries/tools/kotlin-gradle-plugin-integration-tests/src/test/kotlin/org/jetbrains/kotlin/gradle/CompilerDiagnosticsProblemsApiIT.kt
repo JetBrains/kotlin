@@ -18,6 +18,7 @@ import org.junit.jupiter.api.DisplayName
 @GradleTestVersions(
     additionalVersions = [
         TestVersions.Gradle.G_9_5,
+        TestVersions.Gradle.G_9_8,
     ]
 )
 @OtherGradlePluginTests
@@ -50,7 +51,7 @@ class CompilerDiagnosticsProblemsApiIT : KGPBaseTest() {
                 assertOutputContains(Regex("""file:///.*deprecatedUsage\.kt"""))
                 assertOutputContainsAny("is deprecated", "Use newFunction instead")
                 assertProblemsReportContainsDiagnostic(
-                    "DEPRECATION",
+                    compilerProblemName("DEPRECATION", gradleVersion),
                     "Use newFunction instead",
                     gradleVersion,
                 )
@@ -91,7 +92,7 @@ class CompilerDiagnosticsProblemsApiIT : KGPBaseTest() {
 
                 // The warning should be reported to the Problems API HTML report
                 assertProblemsReportContainsDiagnostic(
-                    "DEPRECATION",
+                    compilerProblemName("DEPRECATION", gradleVersion),
                     "Use newFunction instead",
                     gradleVersion,
                 )
@@ -120,7 +121,7 @@ class CompilerDiagnosticsProblemsApiIT : KGPBaseTest() {
                 assertOutputContains(Regex("""file:///.*errorFile\.kt"""))
                 assertOutputContains(Regex("""[Uu]nresolved reference"""))
                 assertProblemsReportContainsDiagnostic(
-                    "UNRESOLVED_REFERENCE",
+                    compilerProblemName("UNRESOLVED_REFERENCE", gradleVersion),
                     "nresolved reference",
                     gradleVersion,
                 )
@@ -149,12 +150,12 @@ class CompilerDiagnosticsProblemsApiIT : KGPBaseTest() {
             gradleProperties.append("\norg.gradle.warning.mode=all\n")
             buildAndFail("compileKotlin") {
                 assertProblemsReportContainsDiagnostic(
-                    "RETURN_TYPE_MISMATCH",
+                    compilerProblemName("RETURN_TYPE_MISMATCH", gradleVersion),
                     "function 'first'",
                     gradleVersion,
                 )
                 assertProblemsReportContainsDiagnostic(
-                    "RETURN_TYPE_MISMATCH",
+                    compilerProblemName("RETURN_TYPE_MISMATCH", gradleVersion),
                     "function 'second'",
                     gradleVersion,
                 )
@@ -187,12 +188,12 @@ class CompilerDiagnosticsProblemsApiIT : KGPBaseTest() {
             gradleProperties.append("\norg.gradle.warning.mode=all\n")
             buildAndFail("compileKotlin") {
                 assertProblemsReportContainsDiagnostic(
-                    "compiler-error",
+                    compilerProblemName("compiler-error", gradleVersion),
                     "warnings found and -Werror specified",
                     gradleVersion,
                 )
                 assertProblemsReportContainsDiagnostic(
-                    "DEPRECATION",
+                    compilerProblemName("DEPRECATION", gradleVersion),
                     "Use newFunction instead",
                     gradleVersion,
                 )
