@@ -204,6 +204,11 @@ abstract class ParameterizedKaptStubConverter<
     }
 
     private val correctErrorTypes = kaptContext.options[KaptFlag.CORRECT_ERROR_TYPES]
+
+    /** How many types the error type correction has replaced so far. */
+    internal var correctedTypeCount = 0
+        private set
+
     private val strictMode = kaptContext.options[KaptFlag.STRICT]
     private val stripMetadata = kaptContext.options[KaptFlag.STRIP_METADATA]
 
@@ -452,7 +457,6 @@ abstract class ParameterizedKaptStubConverter<
         val flags = getClassAccessFlags(clazz, declaration)
 
         val isEnum = clazz.isEnum()
-        val isAnnotation = clazz.isAnnotation()
 
         val modifiers = convertModifiers(
             clazz,
@@ -470,21 +474,7 @@ abstract class ParameterizedKaptStubConverter<
         lineMappings.registerClass(clazz)
         val classPosition = lineMappings.getPosition(clazz)
 
-        val genericType = if (clazz.signature != null) {
-            signatureParser.parseClassSignature(clazz.signature, typeAnnotations)
-        } else {
-            fun rawSuperType(name: String, superTypeAnnotationIndex: Int): Expression = makeTypeFromAsmType(
-                Type.getObjectType(name), typeAnnotations.forTarget(TypeReference.newSuperTypeReference(superTypeAnnotationIndex)),
-                isVararg = false,
-            )
-
-            val rawSuperClass = rawSuperType(clazz.superName, SUPERCLASS_TYPE_ANNOTATION_INDEX)
-            val rawInterfaces = clazz.interfaces.mapIndexedNotNull { index, name ->
-                if (isAnnotation && name == "java/lang/annotation/Annotation") return@mapIndexedNotNull null
-                rawSuperType(name, index)
-            }
-            ClassGenericSignature(emptyList(), rawSuperClass, rawInterfaces)
-        }
+        val genericType = classGenericSignature(clazz, typeAnnotations)
 
         class EnumValueData(val field: FieldNode, val innerClass: InnerClassNode?, val correspondingClass: ClassNode?)
 
@@ -529,7 +519,7 @@ abstract class ParameterizedKaptStubConverter<
 
         val classMembers = mutableListOf<ClassMember<Element>>()
         // Instance fields of a record are its components
-        clazz.fields.filter { !it.isEnumValue() && (recordInfo == null || isStatic(it.access)) }.forEach { fieldNode ->
+        clazz.fields.filter { !it.isEnumValue() && (recordInfo == null || isStatic(it.access)) && !skipsMember(it) }.forEach { fieldNode ->
             val convertedField = convertField(fieldNode, clazz, lineMappings, packageFqName) ?: return@forEach
             classMembers.add(
                 ClassMember(
@@ -547,7 +537,7 @@ abstract class ParameterizedKaptStubConverter<
                 name == "values" && desc == "()[L${clazz.name};" ||
                         name == "valueOf" && desc == "(Ljava/lang/String;)L${clazz.name};")
 
-        clazz.methods.filter { !it.isImplicitEnumMethod() }.forEach { methodNode ->
+        clazz.methods.filter { !it.isImplicitEnumMethod() && !skipsMember(it) }.forEach { methodNode ->
             val convertedMethod =
                 convertMethod(methodNode, clazz, lineMappings, packageFqName, declaration, recordInfo)
                     ?: return@forEach
@@ -682,34 +672,65 @@ abstract class ParameterizedKaptStubConverter<
         return members.sortedWith(MembersPositionComparator(classPosition, positionsMap))
     }
 
+    private fun classGenericSignature(
+        clazz: ClassNode,
+        typeAnnotations: List<TypeAnnotation<Annotation>>,
+    ): ClassGenericSignature<Expression, TypeParameter> = if (clazz.signature != null) {
+        signatureParser.parseClassSignature(clazz.signature, typeAnnotations)
+    } else {
+        fun rawSuperType(name: String, superTypeAnnotationIndex: Int): Expression = makeTypeFromAsmType(
+            Type.getObjectType(name), typeAnnotations.forTarget(TypeReference.newSuperTypeReference(superTypeAnnotationIndex)),
+            isVararg = false,
+        )
+
+        val rawSuperClass = rawSuperType(clazz.superName, SUPERCLASS_TYPE_ANNOTATION_INDEX)
+        val rawInterfaces = clazz.interfaces.mapIndexedNotNull { index, name ->
+            if (clazz.isAnnotation() && name == "java/lang/annotation/Annotation") return@mapIndexedNotNull null
+            rawSuperType(name, index)
+        }
+        ClassGenericSignature(emptyList(), rawSuperClass, rawInterfaces)
+    }
+
     protected class ClassSupertypes<Expr>(val superClass: Expr?, val interfaces: List<Expr>)
     private class SuperTypeCalculationFailure : RuntimeException()
 
-    private fun calculateSuperTypes(
-        clazz: ClassNode, genericType: ClassGenericSignature<Expression, TypeParameter>, declaration: IrDeclaration,
-        typeAnnotations: List<TypeAnnotation<Annotation>>,
+    /** Whether [calculateSuperTypes] writes the supertypes of [clazz] from FIR instead of from its classfile. */
+    internal fun correctsSuperTypes(clazz: ClassNode, declaration: IrDeclaration, packageFqName: String): Boolean {
+        if (!correctErrorTypes) return false
+        val typeAnnotations = collectTypeAnnotations(clazz.visibleTypeAnnotations, clazz.invisibleTypeAnnotations, clazz, packageFqName)
+        val defaultSuperTypes = defaultSuperTypes(clazz, classGenericSignature(clazz, typeAnnotations), typeAnnotations)
+        return superTypesToCorrect(clazz, declaration, defaultSuperTypes) != null
+    }
+
+    private fun defaultSuperTypes(
+        clazz: ClassNode, genericType: ClassGenericSignature<Expression, TypeParameter>, typeAnnotations: List<TypeAnnotation<Annotation>>,
     ): ClassSupertypes<Expression> {
         val hasAnnotatedSuperClass =
             typeAnnotations.forTarget(TypeReference.newSuperTypeReference(SUPERCLASS_TYPE_ANNOTATION_INDEX)).isNotEmpty()
         val shouldEmitSuperClass = (clazz.superName != "java/lang/Object" || hasAnnotatedSuperClass) && !clazz.isEnum()
 
-        val defaultSuperTypes = ClassSupertypes(
+        return ClassSupertypes(
             if (shouldEmitSuperClass) genericType.superClass else null,
             genericType.interfaces
         )
+    }
 
+    // The written supertypes, if they differ from the classfile's in number or have error types
+    private fun superTypesToCorrect(
+        clazz: ClassNode, declaration: IrDeclaration, defaultSuperTypes: ClassSupertypes<Expression>,
+    ): Pair<FirTypeRef?, List<FirTypeRef>>? {
         if (!correctErrorTypes) {
-            return defaultSuperTypes
+            return null
         }
 
-        val firClass = ((declaration as? IrClass)?.metadata as? FirMetadataSource.Class)?.fir ?: return defaultSuperTypes
-        val classSymbol = (firClass as? FirRegularClass)?.symbol ?: return defaultSuperTypes
-        if (classSymbol.isLocal) return defaultSuperTypes
-        if (JvmClassName.internalNameByClassId(classSymbol.classId) != clazz.name) return defaultSuperTypes
+        val firClass = ((declaration as? IrClass)?.metadata as? FirMetadataSource.Class)?.fir ?: return null
+        val classSymbol = (firClass as? FirRegularClass)?.symbol ?: return null
+        if (classSymbol.isLocal) return null
+        if (JvmClassName.internalNameByClassId(classSymbol.classId) != clazz.name) return null
 
-        val [superClass, superInterfaces] = partitionSuperTypes(firClass) ?: return defaultSuperTypes
+        val [superClass, superInterfaces] = partitionSuperTypes(firClass) ?: return null
 
-        val session = kaptContext.firSession ?: return defaultSuperTypes
+        val session = kaptContext.firSession ?: return null
 
         val hasErrorTypes = (listOfNotNull(superClass) + superInterfaces).any { typeRef ->
             typeRef.coneType.forEachExpandedType(session) {
@@ -722,8 +743,18 @@ abstract class ParameterizedKaptStubConverter<
             superInterfaces.size == defaultSuperTypes.interfaces.size &&
             !hasErrorTypes
         ) {
-            return defaultSuperTypes
+            return null
         }
+
+        return superClass to superInterfaces
+    }
+
+    private fun calculateSuperTypes(
+        clazz: ClassNode, genericType: ClassGenericSignature<Expression, TypeParameter>, declaration: IrDeclaration,
+        typeAnnotations: List<TypeAnnotation<Annotation>>,
+    ): ClassSupertypes<Expression> {
+        val defaultSuperTypes = defaultSuperTypes(clazz, genericType, typeAnnotations)
+        val [superClass, superInterfaces] = superTypesToCorrect(clazz, declaration, defaultSuperTypes) ?: return defaultSuperTypes
 
         val firFile = findFirFile(declaration)
 
@@ -1229,7 +1260,7 @@ abstract class ParameterizedKaptStubConverter<
                 packageFqName,
                 info.visibleAnnotations,
                 info.invisibleAnnotations,
-                emptyList() /* TODO */
+                info.irAnnotations,
             )
 
             val type = stubParameterTypes[index]
@@ -1531,6 +1562,7 @@ abstract class ParameterizedKaptStubConverter<
         if (containsErrorTypes) {
             val typeRef = typeRefProvider()
             if (typeRef != null && firFile != null) {
+                correctedTypeCount++
                 @Suppress("UNCHECKED_CAST")
                 return ErrorTypeCorrector(this, firFile).convert(typeRef, typeAnnotations, typeMappingMode, isVararg) as T
             }
@@ -1541,6 +1573,7 @@ abstract class ParameterizedKaptStubConverter<
 
     private fun <T : Expression?> replaceNonExistentClass(type: T): T {
         if (correctErrorTypes && type != null && isNonExistentClass(type)) {
+            correctedTypeCount++
             @Suppress("UNCHECKED_CAST")
             return makeQualifiedName("java.lang.Object") as T
         }
@@ -1548,9 +1581,15 @@ abstract class ParameterizedKaptStubConverter<
         return type
     }
 
-    private fun FirAnnotation.convertNonErrorAnnotationType(type: IrType): Expression? =
+    /** Called with the type and the arguments (from [makeAssignExpression]) the stub gives [annotation]. */
+    internal open fun annotationConverted(annotation: AnnotationNode, type: Expression, arguments: List<Expression>) {}
+
+    /** Whether to leave out a field or method of a class: the stub has none for it. */
+    internal open fun skipsMember(member: Any): Boolean = false
+
+    private fun FirAnnotation.convertNonErrorAnnotationType(type: IrType, containingClass: ClassNode): Expression? =
         if (correctErrorTypes && type.containsErrorTypes())
-            convertFirType(resolvedType)
+            convertFirType(resolvedType, containingClass)
         else null
 
     private fun isValidQualifiedName(name: FqName) = name.pathSegments().all { isValidIdentifier(it.asString()) }
@@ -1641,7 +1680,9 @@ abstract class ParameterizedKaptStubConverter<
         containingClass: ClassNode,
         annotation: AnnotationNode,
         packageFqName: String? = "",
-        irAnnotation: IrAnnotation? = null
+        irAnnotation: IrAnnotation? = null,
+        // An annotation in an argument of another one, which FIR has as a call
+        nestedCall: FirFunctionCall? = null,
     ): Annotation {
         val annotationType = Type.getType(annotation.desc)
         val fqName = treeMaker.getQualifiedName(annotationType)
@@ -1657,11 +1698,12 @@ abstract class ParameterizedKaptStubConverter<
         val firSource = irAnnotation?.source as? FirAnnotationSourceElement
         val firAnnotation = firSource?.fir
         val convertedAnnotationType: Expression =
-            firAnnotation?.convertNonErrorAnnotationType(irAnnotation.type) ?: replaceNonExistentClass(makeQualifiedName(nameFromNode))
+            firAnnotation?.convertNonErrorAnnotationType(irAnnotation.type, containingClass)
+                ?: replaceNonExistentClass(makeQualifiedName(nameFromNode))
 
-        val firArgMapping = firAnnotation?.argumentMapping?.mapping ?: emptyMap()
-        val firOriginalArgMapping =
-            (firAnnotation as? FirAnnotationCall)?.resolvedArgumentMapping?.map { it.value.name to it.key }?.toMap().orEmpty()
+        val firCall: FirCall? = (firAnnotation as? FirAnnotationCall) ?: nestedCall
+        val firOriginalArgMapping = firCall?.resolvedArgumentMapping?.map { it.value.name to it.key }?.toMap().orEmpty()
+        val firArgMapping = firAnnotation?.argumentMapping?.mapping ?: firOriginalArgMapping
 
         val constantValues = pairedListToMap(annotation.values)
 
@@ -1679,6 +1721,7 @@ abstract class ParameterizedKaptStubConverter<
             }
         }
 
+        annotationConverted(annotation, convertedAnnotationType, convertedArguments)
         return makeAnnotation(convertedAnnotationType, convertedArguments)
     }
 
@@ -1700,11 +1743,11 @@ abstract class ParameterizedKaptStubConverter<
                 convertConstantValueArgumentsFir(containingClass, constantValue, value.unwrapArgumentsOfArrayOfCall())
             }
             is FirGetClassCall -> {
-                convertFirGetClassCall(value)
+                convertFirGetClassCall(value, containingClass)
             }
             is FirPropertyAccessExpression if (value.resolvedType is ConeErrorType) -> {
                 // Unresolved enum value
-                convertFirType(value.resolvedType)
+                convertFirType(value.resolvedType, containingClass)
             }
             else -> {
                 convertConstantValueArgumentsFir(containingClass, constantValue, listOfNotNull(value))
@@ -1724,10 +1767,10 @@ abstract class ParameterizedKaptStubConverter<
                 // the expected reason for "extra" args is class literals with error (missing) types
 
                 if (args.size == 1 && args[0] is FirSpreadArgumentExpression) {
-                    return convertFirSpreadArgumentExpression(args[0] as FirSpreadArgumentExpression)
+                    return convertFirSpreadArgumentExpression(args[0] as FirSpreadArgumentExpression, containingClass)
                 }
 
-                val convertedLiterals = args.mapNotNull(::convertFirGetClassCall)
+                val convertedLiterals = args.mapNotNull { convertFirGetClassCall(it, containingClass) }
                 if (convertedLiterals.size == args.size) {
                     return makeArray(convertedLiterals)
                 }
@@ -1748,6 +1791,18 @@ abstract class ParameterizedKaptStubConverter<
             }
         }
 
+        // Nested annotations are converted with their FIR too, as the classfile lacks their arguments that refer to unresolved classes
+        fun convertNested(node: Any?, call: FirExpression): Expression =
+            convertAnnotation(containingClass, node as AnnotationNode, packageFqName = null, irAnnotation = null, call as FirFunctionCall)
+        if (constantValue is AnnotationNode && args.singleOrNull() is FirFunctionCall) {
+            return convertNested(constantValue, args.single())
+        }
+        if (constantValue is List<*> && constantValue.size == args.size &&
+            constantValue.all { it is AnnotationNode } && args.all { it is FirFunctionCall }
+        ) {
+            return makeArray(constantValue.zip(args, ::convertNested))
+        }
+
         return convertLiteral(containingClass, constantValue)
     }
 
@@ -1760,13 +1815,16 @@ abstract class ParameterizedKaptStubConverter<
         return makeQualifiedName(fqName)
     }
 
-    private fun convertFirSpreadArgumentExpression(argumentExpression: FirSpreadArgumentExpression): Expression {
+    private fun convertFirSpreadArgumentExpression(
+        argumentExpression: FirSpreadArgumentExpression,
+        containingClass: ClassNode,
+    ): Expression {
         val arguments = when (val expression = argumentExpression.expression) {
             is FirCollectionLiteral -> expression.arguments
             is FirFunctionCall if (expression.isArrayOfOrArrayDotOfCall()) -> expression.unwrapArgumentsOfArrayOfCall()
             else -> return makeArray([])
         }
-        val converted = arguments.mapNotNull(::convertFirGetClassCall)
+        val converted = arguments.mapNotNull { convertFirGetClassCall(it, containingClass) }
         return makeArray(converted)
     }
 
@@ -1779,15 +1837,15 @@ abstract class ParameterizedKaptStubConverter<
         }
     }
 
-    private fun convertFirGetClassCall(expression: FirExpression): Expression? {
+    private fun convertFirGetClassCall(expression: FirExpression, containingClass: ClassNode): Expression? {
         if (expression !is FirGetClassCall) return null
         val kClassType = expression.resolvedType
         val type = kClassType.typeArguments.single().type ?: return null
-        val convertedType = convertFirType(type) ?: return null
+        val convertedType = convertFirType(type, containingClass) ?: return null
         return makeSelect(convertedType, "class")
     }
 
-    private fun convertFirType(originalType: ConeKotlinType): Expression? {
+    private fun convertFirType(originalType: ConeKotlinType, containingClass: ClassNode): Expression? {
         val possiblyArrayType = originalType.fullyExpandedType(kaptContext.firSession!!)
         var type = possiblyArrayType
         var arrayDimensions = 0
@@ -1795,19 +1853,20 @@ abstract class ParameterizedKaptStubConverter<
             type = type.typeArguments[0].type ?: StandardClassIds.Any.constructClassLikeType()
             arrayDimensions++
         }
-        val result = convertFirNonArrayType(type) ?: return null
+        val result = convertFirNonArrayType(type, containingClass) ?: return null
         return makeArrayType(result, arrayDimensions)
     }
 
-    private fun convertFirNonArrayType(type: ConeKotlinType): Expression? {
+    private fun convertFirNonArrayType(type: ConeKotlinType, containingClass: ClassNode): Expression? {
         if (type is ConeErrorType) {
             val diagnostic = type.diagnostic as? ConeUnresolvedError
             val simpleName = diagnostic?.qualifier ?: return null
             val outerType = (diagnostic as? ConeUnresolvedNameError)?.receiverInfo?.type
             return if (outerType == null) {
-                makeSimpleName(simpleName)
+                // An alias of an import is written as the imported name, as `ErrorTypeCorrector` does
+                aliasedImport(containingClass, simpleName)?.let { makeQualifiedName(it) } ?: makeSimpleName(simpleName)
             } else {
-                val convertedOuterType = convertFirType(outerType) ?: return null
+                val convertedOuterType = convertFirType(outerType, containingClass) ?: return null
                 makeSelect(convertedOuterType, simpleName)
             }
         }
@@ -1949,6 +2008,17 @@ abstract class ParameterizedKaptStubConverter<
     }
 
     private fun getFileForClass(c: ClassNode): FirFile? = kaptContext.origins[c]?.declaration?.let(::findFirFile)
+
+    private val aliasedImports = HashMap<FirFile, Map<String, FqName>>()
+
+    private fun aliasedImport(containingClass: ClassNode, name: String): FqName? {
+        val file = getFileForClass(containingClass) ?: return null
+        val byAlias = aliasedImports.getOrPut(file) {
+            file.imports.filter { !it.isAllUnder }
+                .mapNotNull { import -> import.aliasName?.let { alias -> import.importedFqName?.let { alias.asString() to it } } }.toMap()
+        }
+        return byAlias[name]
+    }
 
     private fun reportIfIllegalTypeUsage(containingClass: ClassNode, type: Type) {
         val file = getFileForClass(containingClass)

@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.gradle.internal
 
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileCollection
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
@@ -14,9 +15,13 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.CommandLineArgumentProvider
+import org.gradle.work.Incremental
 import org.gradle.work.InputChanges
 import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
@@ -29,6 +34,7 @@ import org.jetbrains.kotlin.gradle.dsl.KaptStubGenerationScheme
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.tasks.Kapt
+import org.jetbrains.kotlin.gradle.tasks.cleanOutputsAndLocalState
 import org.jetbrains.kotlin.gradle.tasks.toSingleCompilerPluginOptions
 import org.jetbrains.kotlin.gradle.utils.getJdkClassesRoots
 import org.jetbrains.kotlin.gradle.utils.listPropertyWithConvention
@@ -84,6 +90,24 @@ abstract class KaptWithoutKotlincTask @Inject constructor(
     @get:Input
     val isolateProcessorsFromBuildClasspath: Property<Boolean> = objectFactory.propertyWithConvention(false)
 
+    /**
+     * Set with `kapt.classfile.apt`: the stub task's classfiles, its incremental data directory. The processors then run over them and
+     * the origin files instead of javac over stubs, unless the stub task wrote Java stubs because the module has Java sources or a
+     * processor needs javac. The configuration then registers the switch as an input and sets [classfileAptStubs].
+     */
+    @get:Internal
+    internal abstract val classfileAptClasses: DirectoryProperty
+
+    /**
+     * With `kapt.classfile.apt`: the stub task's classfiles and origin files, whose changes drive KAPT's incremental annotation processing
+     * over classfiles as the changed stubs drive it over stubs. Empty with the switch off. Declared, not registered at runtime: Gradle
+     * reports the changes of declared incremental inputs only, and a change of any other input makes the run non-incremental.
+     */
+    @get:Incremental
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    internal abstract val classfileAptStubs: ConfigurableFileCollection
+
     init {
         // Skip annotation processing if no annotation processors were provided.
         onlyIf { task ->
@@ -126,10 +150,30 @@ abstract class KaptWithoutKotlincTask @Inject constructor(
         checkProcessorCachingSetup()
         checkAnnotationProcessorClasspath()
 
+        // With the switch on, the stub task wrote Java stubs instead of origin files if the module has Java sources or a processor needs
+        // javac: then this is KAPT3.
+        val classfileApt = classfileAptClasses.isPresent
+        val overClassfiles = classfileApt && stubsDir.asFile.get().walkTopDown().none { it.isFile && it.name.endsWith(".java") }
+        if (classfileApt && !overClassfiles) {
+            val hasJavaSources = source.files.any { !it.startsWith(stubsDir.asFile.get()) }
+            val reason = if (hasJavaSources) "the module has Java sources" else "a processor needs javac"
+            logger.info("Annotation processing over classfiles: the stub task wrote Java stubs ($reason); running javac")
+        }
+        // KAPT's caches over classfiles and over stubs must not be mixed: the local state records the mode, and a change of the mode
+        // rebuilds from scratch. Not with the switch off, nor without incremental annotation processing (no local state, every run
+        // rebuilds).
+        val classfileAptMarker = incAptCache.orNull?.asFile?.resolve("classfile-apt")?.takeIf { classfileApt }
+        if (classfileAptMarker != null && classfileAptMarker.exists() != overClassfiles) cleanOutputsAndLocalState()
         val incrementalChanges = getIncrementalChanges(inputChanges)
+        if (overClassfiles) classfileAptMarker?.apply { parentFile.mkdirs() }?.createNewFile()
         val (changedFiles, classpathChanges) = when (incrementalChanges) {
             is KaptIncrementalChanges.Unknown -> Pair(emptyList<File>(), emptyList<String>())
-            is KaptIncrementalChanges.Known -> Pair(incrementalChanges.changedSources.toList(), incrementalChanges.changedClasspathJvmNames)
+            // Over classfiles, the changed classfiles and origin files stand for the changed stubs.
+            is KaptIncrementalChanges.Known -> Pair(
+                incrementalChanges.changedSources.toList() +
+                        if (overClassfiles) inputChanges.getFileChanges(classfileAptStubs).map { it.file } else emptyList(),
+                incrementalChanges.changedClasspathJvmNames
+            )
         }
 
         val compileClasspath = classpath.files.toMutableList()
@@ -147,6 +191,7 @@ abstract class KaptWithoutKotlincTask @Inject constructor(
             if (includeCompileClasspath.get()) add("INCLUDE_COMPILE_CLASSPATH")
             if (incrementalChanges is KaptIncrementalChanges.Known) add("INCREMENTAL_APT")
             if (isolateProcessorsFromBuildClasspath.get()) add("ISOLATE_PROCESSORS_FROM_BUILD_CLASSPATH")
+            if (overClassfiles) add("CLASSFILE_APT")
         }
 
         val optionsForWorker = KaptOptionsForWorker(
@@ -174,7 +219,8 @@ abstract class KaptWithoutKotlincTask @Inject constructor(
             stubGenerationScheme.get().optionValue,
             detectMemoryLeaks.get().name,
 
-            disableClassloaderCacheForProcessors
+            disableClassloaderCacheForProcessors,
+            classfileAptClasses.orNull?.asFile?.takeIf { overClassfiles },
         )
 
         val kaptClasspath = kaptJars
@@ -337,18 +383,24 @@ private class KaptExecution @Inject constructor(
                 }
             }
 
-        private val cachedKaptClassLoaders = ConcurrentHashMap<Boolean, ClassLoader>()
+        // Keyed by the isolation and by annotation processing over classfiles, whose kapt class loader also loads KGP's ASM.
+        private val cachedKaptClassLoaders = ConcurrentHashMap<Pair<Boolean, Boolean>, ClassLoader>()
 
-        private val classLoadersCaches = ConcurrentHashMap<Boolean, ClassLoadersCache>()
+        private val classLoadersCaches = ConcurrentHashMap<Pair<Boolean, Boolean>, ClassLoadersCache>()
     }
 
     private val logger = LoggerFactory.getLogger(KaptExecution::class.java)
+
+    private val classfileApt = "CLASSFILE_APT" in optionsForWorker.flags
 
     override fun run() {
         val kaptClassLoader = getOrCreateKaptClassLoader()
         val classLoadersCacheForExecution = getOrCreateClassLoadersCache(kaptClassLoader)
 
-        val kaptMethod = kaptClassLoader.kaptClass("Kapt").declaredMethods.single { it.name == "kapt" }
+        val entryClass =
+            if (classfileApt) Class.forName("org.jetbrains.kotlin.kapt.classfileapt.ClsKapt", true, kaptClassLoader)
+            else kaptClassLoader.kaptClass("Kapt")
+        val kaptMethod = entryClass.declaredMethods.single { it.name == "kapt" }
         val executionToken = KaptExecutionToken()
         try {
             kaptMethod.invoke(null, createKaptOptions(kaptClassLoader, executionToken, classLoadersCacheForExecution))
@@ -358,7 +410,7 @@ private class KaptExecution @Inject constructor(
     }
 
     private fun getOrCreateKaptClassLoader(): ClassLoader =
-        cachedKaptClassLoaders.computeIfAbsent(isolateProcessorsFromBuildClasspath) { isolate ->
+        cachedKaptClassLoaders.computeIfAbsent(isolateProcessorsFromBuildClasspath to classfileApt) { (isolate, _) ->
             val rootClassLoader = if (isolate) {
                 JdkOnlyParentClassLoader(KaptExecution::class.java.classLoader)
             } else {
@@ -370,7 +422,7 @@ private class KaptExecution @Inject constructor(
     private fun getOrCreateClassLoadersCache(kaptClassLoader: ClassLoader): ClassLoadersCache? {
         if (classloadersCacheSize <= 0) return null
 
-        return classLoadersCaches.computeIfAbsent(isolateProcessorsFromBuildClasspath) { isolate ->
+        return classLoadersCaches.computeIfAbsent(isolateProcessorsFromBuildClasspath to classfileApt) { (isolate, _) ->
             logger.info("Initializing KAPT classloaders cache with size = $classloadersCacheSize")
             // When the isolation is enabled, skip the kapt jars in the parent chain of the cached processor
             // classloaders: otherwise kapt's own dependencies (e.g. kotlin-stdlib) leak into annotation
@@ -389,7 +441,14 @@ private class KaptExecution @Inject constructor(
             URLClassLoader(arrayOf(URL(toolsJarURLSpec)), rootClassLoader)
         else rootClassLoader
 
-        return URLClassLoader(kaptClasspath.map { it.toURI().toURL() }.toTypedArray(), classLoaderWithToolsJar)
+        val urls = kaptClasspath.map { it.toURI().toURL() }.toTypedArray()
+        if (!classfileApt) return URLClassLoader(urls, classLoaderWithToolsJar)
+        // The model over classfiles reads them with the ASM embedded in KGP.
+        return object : URLClassLoader(urls, classLoaderWithToolsJar) {
+            override fun findClass(name: String): Class<*> =
+                if (name.startsWith("org.jetbrains.org.objectweb.asm.")) KaptExecution::class.java.classLoader.loadClass(name)
+                else super.findClass(name)
+        }
     }
 
     private fun javacIsAlreadyHere(): Boolean {
@@ -446,7 +505,7 @@ private class KaptExecution @Inject constructor(
             sourcesOutputDir,
             classesOutputDir,
             stubsOutputDir,
-            stubsOutputDir, // sic!
+            classfileAptClassesDir ?: stubsOutputDir, // sic! (the stub task's classfiles with annotation processing over classfiles)
 
             processingClasspath,
             processors,
@@ -502,7 +561,10 @@ internal data class KaptOptionsForWorker(
     val stubGenerationScheme: String,
     val detectMemoryLeaks: String,
 
-    val disableClassloaderCacheForProcessors: Set<String>
+    val disableClassloaderCacheForProcessors: Set<String>,
+
+    /** With `kapt.classfile.apt`: the stub task's classfiles. */
+    val classfileAptClassesDir: File?,
 ) : Serializable
 
 internal enum class KaptDetectMemoryLeaksMode {

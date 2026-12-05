@@ -15,6 +15,7 @@ import com.sun.tools.javac.tree.JCTree
 import org.jetbrains.kotlin.kapt.base.incremental.IncrementalProcessor
 import org.jetbrains.kotlin.kapt.base.incremental.JavaClassCacheManager
 import org.jetbrains.kotlin.kapt.base.incremental.MentionedTypesTaskListener
+import org.jetbrains.kotlin.kapt.base.incremental.SourcesStructureAnalysis
 import org.jetbrains.kotlin.kapt.base.javac.KaptJavaFileManager
 import org.jetbrains.kotlin.kapt.base.util.KaptBaseError
 import org.jetbrains.kotlin.kapt.base.util.KaptLogger
@@ -109,14 +110,7 @@ fun KaptContext.doAnnotationProcessing(
         }
         sourcesStructureListener?.let { compiler.getTaskListeners().remove(it) }
 
-        cacheManager?.updateCache(processors, sourcesStructureListener?.failureReason != null)
-
-        sourcesStructureListener?.let {
-            if (logger.isVerbose) {
-                logger.info("Analyzing sources structure took ${it.time}[ms].")
-            }
-        }
-        reportIfRunningNonIncrementally(sourcesStructureListener, cacheManager, logger, processors)
+        finishIncrementalProcessing(cacheManager, processors, sourcesStructureListener, logger)
 
         val log = compilerAfterAP.log
 
@@ -185,8 +179,28 @@ private fun dumpFileReadHistory(fileManager: KaptJavaFileManager, reportFile: Fi
     reportFile.writeText(fileManager.renderFileReadHistory())
 }
 
+/**
+ * After the processing: records the processors' outputs in KAPT's cache (or invalidates it), and reports the analysis of the sources'
+ * structure ([analysis], null if none ran) and why processing is not incremental.
+ */
+fun finishIncrementalProcessing(
+    cacheManager: JavaClassCacheManager?,
+    processors: List<IncrementalProcessor>,
+    analysis: SourcesStructureAnalysis?,
+    logger: KaptLogger,
+) {
+    cacheManager?.updateCache(processors, analysis?.failureReason != null)
+
+    analysis?.let {
+        if (logger.isVerbose) {
+            logger.info("Analyzing sources structure took ${it.time}[ms].")
+        }
+    }
+    reportIfRunningNonIncrementally(analysis, cacheManager, logger, processors)
+}
+
 private fun reportIfRunningNonIncrementally(
-    listener: MentionedTypesTaskListener?,
+    listener: SourcesStructureAnalysis?,
     cacheManager: JavaClassCacheManager?,
     logger: KaptLogger,
     processors: List<IncrementalProcessor>
