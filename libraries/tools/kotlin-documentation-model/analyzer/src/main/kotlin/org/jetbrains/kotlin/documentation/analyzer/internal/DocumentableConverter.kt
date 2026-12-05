@@ -102,13 +102,14 @@ internal class DocumentableConverter(
 
         if (isVisibleFromDependentSourceSet(module, fragmentName)) {
             val packageIds = module.packages.mapNotNull { visitPackage(it, fragmentName, elements, embeddedElements) }
+            val sourceSet = pickDeclaredSourceSetOrNull(module.sourceSets, fragmentName)
+            val documentation = sourceSet?.let { module.kdDocumentationIn(it) }
             val element = KdModule(
                 name = module.name,
                 packages = packageIds,
-                annotations = pickDeclaredSourceSetOrNull(module.sourceSets, fragmentName)
-                    ?.let { module.extra.annotationsIn(it) }.orEmpty(),
-                documentation = pickDeclaredSourceSetOrNull(module.sourceSets, fragmentName)
-                    ?.let { module.kdDocumentationIn(it) } ?: KdDocumentation.EMPTY,
+                annotations = sourceSet?.let { module.extra.annotationsIn(it) }.orEmpty(),
+                documentation = documentation?.content.orEmpty(),
+                tags = documentation?.tags.orEmpty(),
             )
             elements.putElement(module.dri.toKdElementId(), element)
         }
@@ -198,13 +199,14 @@ internal class DocumentableConverter(
 
         // The root package and the module have the same textual DRI.
         val id = if (pkg.packageName.isEmpty()) KdElementId("package:${pkg.dri}") else pkg.dri.toKdElementId()
+        val sourceSet = pickDeclaredSourceSetOrDependent(pkg, fragmentName)
+        val (content, tags) = pkg.kdDocumentationIn(sourceSet)
         val element = KdPackage(
             name = pkg.packageName,
             declarations = declarations,
-            annotations = pickDeclaredSourceSetOrDependent(pkg, fragmentName)
-                .let { pkg.extra.annotationsIn(it) },
-            documentation = pickDeclaredSourceSetOrDependent(pkg, fragmentName)
-                .let { pkg.kdDocumentationIn(it) } ?: KdDocumentation.EMPTY,
+            annotations = pkg.extra.annotationsIn(sourceSet),
+            documentation = content,
+            tags = tags,
         )
         elements.putElement(id, element)
         return id

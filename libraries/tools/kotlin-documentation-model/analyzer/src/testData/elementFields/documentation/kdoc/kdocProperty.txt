@@ -1,198 +1,180 @@
 fragment main
 fun getAdult(): Boolean [sample//getAdult/sample.Person#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "A member property with its own KDoc."
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "A member property with its own KDoc."
+  }
+]
 
 val adult: Boolean [sample//adult/sample.Person#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "A member property with its own KDoc."
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "A member property with its own KDoc."
+  }
+]
 
 fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "An extension property.\n\n"
-    }
-  ],
-  "tags": [
-    {
-      "name": "receiver",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the string to measure"
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "An extension property.\n\n"
+  }
+]
+fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "receiver",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the string to measure"
+      }
+    ]
+  }
+]
 
 val firstCharacter: Char [sample//firstCharacter/kotlin.String#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "An extension property.\n\n"
-    }
-  ],
-  "tags": [
-    {
-      "name": "receiver",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the string to measure"
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "An extension property.\n\n"
+  }
+]
+val firstCharacter: Char [sample//firstCharacter/kotlin.String#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "receiver",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the string to measure"
+      }
+    ]
+  }
+]
 
 constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.Int/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "A class whose primary-constructor properties are documented.\n\n"
-    }
-  ],
-  "tags": [
-    {
-      "name": "property",
-      "subject": "name",
-      "link": "sample/Person/name/#/PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the person name"
-        }
-      ]
-    },
-    {
-      "name": "property",
-      "subject": "age",
-      "link": "sample/Person/age/#/PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the person age"
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "A class whose primary-constructor properties are documented.\n\n"
+  }
+]
+constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.Int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "property",
+    "subject": "sample/Person/name/#/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the person name"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "property",
+    "subject": "sample/Person/age/#/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the person age"
+      }
+    ]
+  }
+]
 constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "the person name"
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "the person name"
+  }
+]
 constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[1].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "the person age"
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "the person age"
+  }
+]
 
 fun getName(): String [sample/Person/getName/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "the person name"
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "the person name"
+  }
+]
 
 val name: String [sample/Person/name/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "the person name"
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "the person name"
+  }
+]
 
 fun getAge(): Int [sample/Person/getAge/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "the person age"
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "the person age"
+  }
+]
 
 fun setAge(value: Int): Unit [sample/Person/setAge/#kotlin.Int/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "the person age"
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "the person age"
+  }
+]
 
 var age: Int [sample/Person/age/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "the person age"
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "the person age"
+  }
+]
 
 class Person [sample/Person///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "A class whose primary-constructor properties are documented.\n\n"
-    }
-  ],
-  "tags": [
-    {
-      "name": "property",
-      "subject": "name",
-      "link": "sample/Person/name/#/PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the person name"
-        }
-      ]
-    },
-    {
-      "name": "property",
-      "subject": "age",
-      "link": "sample/Person/age/#/PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the person age"
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "A class whose primary-constructor properties are documented.\n\n"
+  }
+]
+class Person [sample/Person///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "property",
+    "subject": "sample/Person/name/#/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the person name"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "property",
+    "subject": "sample/Person/age/#/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the person age"
+      }
+    ]
+  }
+]

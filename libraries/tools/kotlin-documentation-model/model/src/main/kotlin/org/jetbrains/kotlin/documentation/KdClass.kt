@@ -39,7 +39,10 @@ data class KdClass(
     val since: String?,
     val deprecated: KdDeprecated?,
     val annotations: List<KdAnnotation>,
-    val documentation: KdDocumentation = KdDocumentation.EMPTY,
+    /** The main documentation content of the class, without block tags. */
+    val documentation: List<KdDocumentationElement> = emptyList(),
+    /** Block tags of the class, such as `@param`, `@return`, and `@see`. */
+    val tags: List<KdDocumentationElement.Tag> = emptyList(),
 ) : KdElement()
 
 /** The specific kind of a [KdClass]. */

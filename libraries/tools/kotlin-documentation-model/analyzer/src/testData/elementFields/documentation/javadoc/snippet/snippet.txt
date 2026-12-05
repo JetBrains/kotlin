@@ -1,95 +1,52 @@
 fragment main
 constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Snippet documentation.\n"
-    },
-    {
-      "kind": "snippet",
-      "attributes": {
-        "lang": "kotlin"
-      },
-      "body": "val value = \"plain\""
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Snippet documentation.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": "val value = \"plain\""
+  }
+]
 
 fun method(): Unit [sample/Test/method/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Snippet markup.\n"
-    },
-    {
-      "kind": "snippet",
-      "attributes": {
-        "lang": "kotlin"
-      },
-      "body": "val highlighted = \"value\"\nval replaced = \"old\"\nval linked = \"value\"",
-      "markupTags": [
-        {
-          "name": "highlight",
-          "attributes": {
-            "substring": "value",
-            "type": "bold"
-          },
-          "body": "val highlighted = \"value\""
-        },
-        {
-          "name": "replace",
-          "attributes": {
-            "substring": "old",
-            "replacement": "new"
-          },
-          "body": "val replaced = \"old\""
-        },
-        {
-          "name": "link",
-          "attributes": {
-            "substring": "value",
-            "target": "String"
-          },
-          "body": "val linked = \"value\""
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Snippet markup.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": "val highlighted = \"value\"\nval replaced = \"old\"\nval linked = \"value\""
+  }
+]
 
 var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "External snippet.\n"
-    },
-    {
-      "kind": "snippet",
-      "attributes": {
-        "file": "External.kt",
-        "region": "body"
-      },
-      "body": ""
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "External snippet.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "",
+    "text": ""
+  }
+]
 
 class Test [sample/Test///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Snippet documentation.\n"
-    },
-    {
-      "kind": "snippet",
-      "attributes": {
-        "lang": "kotlin"
-      },
-      "body": "val value = \"plain\""
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Snippet documentation.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": "val value = \"plain\""
+  }
+]

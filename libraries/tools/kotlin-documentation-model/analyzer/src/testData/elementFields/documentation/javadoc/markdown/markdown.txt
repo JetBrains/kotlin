@@ -1,204 +1,223 @@
 fragment main
 constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "A _Markdown_ class with a "
+[
+  {
+    "kind": "markdown",
+    "content": "A _Markdown_ class with a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "sample/Test///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "Test"
-        }
-      ]
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " link, a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
     },
-    {
-      "kind": "rawMarkdown",
-      "content": " link, a "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "sample/Test///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "custom label"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": " and `code`.\n\nA second paragraph with HTML:\n<b>embedded</b>\n\nAn indented code block:\n\n    val code = \"block\""
-    }
-  ]
-}
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "custom label"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " and `code`.\n\nA second paragraph with HTML:\n<b>embedded</b>\n\nAn indented code block:\n\n    val code = \"block\""
+  }
+]
 
 fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Method doc with a "
+[
+  {
+    "kind": "markdown",
+    "content": "Method doc with a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "sample/Test///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "Test"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": " link and "
-    },
-    {
-      "kind": "inlineCode",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "inline"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "."
-    }
-  ],
-  "tags": [
-    {
-      "name": "param",
-      "subject": "p",
-      "link": "sample/Test/m/#int/PointingToCallableParameters(0)/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "parameter of type "
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " link and "
+  },
+  {
+    "kind": "tag",
+    "name": "code",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "inline"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "."
+  }
+]
+fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": "sample/Test/m/#int/PointingToCallableParameters(0)/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "parameter of type "
+      },
+      {
+        "kind": "link",
+        "target": {
+          "kind": "element",
+          "elementId": "sample/Test///PointingToDeclaration/"
         },
-        {
-          "kind": "documentationLink",
-          "address": "sample/Test///PointingToDeclaration/",
-          "children": [
-            {
-              "kind": "rawMarkdown",
-              "content": "Test"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "return",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the "
+        "label": [
+          {
+            "kind": "markdown",
+            "content": "Test"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the "
+      },
+      {
+        "kind": "link",
+        "target": {
+          "kind": "element",
+          "elementId": "sample/Test/field/#/PointingToDeclaration/"
         },
-        {
-          "kind": "documentationLink",
-          "address": "sample/Test/field/#/PointingToDeclaration/",
-          "children": [
-            {
-              "kind": "rawMarkdown",
-              "content": "field"
-            }
-          ]
-        },
-        {
-          "kind": "rawMarkdown",
-          "content": " value"
-        }
-      ]
-    },
-    {
-      "name": "throws",
-      "subject": "IllegalStateException",
-      "link": "java.lang/IllegalStateException///PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "never thrown"
-        }
-      ]
-    },
-    {
-      "name": "see",
-      "subject": "Test",
-      "link": "sample/Test///PointingToDeclaration/"
-    }
-  ]
-}
+        "label": [
+          {
+            "kind": "markdown",
+            "content": "field"
+          }
+        ]
+      },
+      {
+        "kind": "markdown",
+        "content": " value"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "never thrown"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "sample/Test///PointingToDeclaration/"
+  }
+]
 fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "parameter of type "
+[
+  {
+    "kind": "markdown",
+    "content": "parameter of type "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "sample/Test///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "Test"
-        }
-      ]
-    }
-  ]
-}
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  }
+]
 
 var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Field doc."
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Field doc."
+  }
+]
 
 class Test [sample/Test///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "A _Markdown_ class with a "
+[
+  {
+    "kind": "markdown",
+    "content": "A _Markdown_ class with a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "sample/Test///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "Test"
-        }
-      ]
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " link, a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
     },
-    {
-      "kind": "rawMarkdown",
-      "content": " link, a "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "sample/Test///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "custom label"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": " and `code`.\n\nA second paragraph with HTML:\n<b>embedded</b>\n\nAn indented code block:\n\n    val code = \"block\""
-    }
-  ]
-}
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "custom label"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " and `code`.\n\nA second paragraph with HTML:\n<b>embedded</b>\n\nAn indented code block:\n\n    val code = \"block\""
+  }
+]

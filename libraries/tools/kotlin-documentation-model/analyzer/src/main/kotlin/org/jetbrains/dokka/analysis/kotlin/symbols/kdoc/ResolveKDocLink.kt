@@ -11,6 +11,7 @@ import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.utilities.DokkaLogger
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.documentation.KdElementId
+import org.jetbrains.kotlin.documentation.analyzer.ids.generateDeclarationId
 import org.jetbrains.kotlin.documentation.analyzer.internal.toKdElementId
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbols
@@ -19,6 +20,7 @@ import org.jetbrains.kotlin.analysis.api.session.useSiteModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.contextModule
 import org.jetbrains.kotlin.analysis.api.symbols.*
+import org.jetbrains.kotlin.documentation.KdDocumentationElement
 import org.jetbrains.kotlin.kdoc.psi.api.KDoc
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocLink
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocName
@@ -179,6 +181,47 @@ internal fun KDocLink.resolveKDocLinkToKdElementId(): KdElementId? {
         val symbol = resolveToSymbol(this@resolveKDocLinkToKdElementId)
             ?: return null
         return getDRIFromSymbol(symbol).toKdElementId()
+    }
+}
+
+/**
+ * Resolves a KDoc link to the structured target of a KDM documentation link.
+ *
+ * A link to the extension receiver is represented by [KdDocumentationElement.Link.Target.Receiver]; links to
+ * value, context, and type parameters use the corresponding structured target instead of encoding the parameter
+ * in an opaque [KdElementId].
+ */
+internal fun KDocLink.resolveKDocLinkToKdDocumentationLinkTarget(): KdDocumentationElement.Link.Target? {
+    analyze(this) {
+        val symbol = resolveToSymbol(this@resolveKDocLinkToKdDocumentationLinkTarget)
+            ?: return null
+        return when (symbol) {
+            is KaReceiverParameterSymbol -> KdDocumentationElement.Link.Target.Receiver
+            is KaValueParameterSymbol -> {
+                val owner = symbol.containingSymbol as? KaFunctionSymbol
+                    ?: error("Value parameter $symbol has no owning function")
+                KdDocumentationElement.Link.Target.ValueParameter(
+                    owner.valueParameters.indexOfFirst { it == symbol }
+                )
+            }
+            is KaContextParameterSymbol -> {
+                val owner = symbol.containingSymbol as? KaCallableSymbol
+                    ?: error("Context parameter $symbol has no owning callable")
+                KdDocumentationElement.Link.Target.ContextParameter(
+                    owner.contextParameters.indexOfFirst { it == symbol }
+                )
+            }
+            is KaTypeParameterSymbol -> {
+                val owner = symbol.containingSymbol
+                    ?: error("Type parameter $symbol has no owning declaration")
+                KdDocumentationElement.Link.Target.TypeParameter(
+                    index = (owner as? KaDeclarationSymbol)?.typeParameters?.indexOfFirst { it == symbol }
+                        ?: error("Type parameter $symbol is not owned by a declaration"),
+                    containerElementId = generateDeclarationId(owner),
+                )
+            }
+            else -> KdDocumentationElement.Link.Target.Element(generateDeclarationId(symbol))
+        }
     }
 }
 
