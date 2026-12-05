@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+#
+# Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+# Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+#
+# identity.sh <config> <out.json>: a clean `:kotlin-compiler:dist` build in a configuration of bench/configs (the
+# same arguments bench/bench2.sh uses), then the SHA-256 of every main class file of the repository
+# (class_hashes.py). Compare two outputs with compare_hashes.py. Env: KOSABI_PLUGIN_JARS, KOSABI_JARS, GRADLE_ARGS,
+# CFG_DIR (default bench/configs), OFFLINE=1.
+set -u
+CFG=${1:?config}; OUT=$(cd "$(dirname "${2:?out.json}")" && pwd)/$(basename "$2")
+HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
+CFG_DIR=${CFG_DIR:-$HERE/bench/configs}
+OFFLINE_ARG=; [ "${OFFLINE:-0}" = 1 ] && OFFLINE_ARG=--offline
+export KOSABI_REUSE=false
+v=$(sed "s#@KIT@#$HERE#g" "$CFG_DIR/$CFG")
+case $v in
+  '!'*) A=${v#!} ;;
+  *) A="-I $HERE/kosabi.init.gradle -Pkosabi.pluginJars=${KOSABI_PLUGIN_JARS:?} -Pkosabi.pluginDir=${KOSABI_JARS:?} -Pkosabi.javaAbi=stripped $v" ;;
+esac
+cd "$ROOT" || exit 1
+./gradlew $OFFLINE_ARG -q clean ${GRADLE_ARGS:-} > /dev/null 2>&1
+./gradlew $OFFLINE_ARG $A :kotlin-compiler:dist ${GRADLE_ARGS:-} > "$OUT.log" 2>&1
+rc=$?
+echo "build exit code $rc"
+[ $rc = 0 ] || exit $rc
+python3 "$HERE/class_hashes.py" "$ROOT" "$OUT"
