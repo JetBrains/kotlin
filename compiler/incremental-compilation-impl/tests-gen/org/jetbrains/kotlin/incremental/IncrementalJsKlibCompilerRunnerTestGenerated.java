@@ -63,7 +63,7 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
 
     @Test
     public void testAllFilesPresentInPureKotlinAbstractIncrementalJsKlibCompilerRunnerTest() {
-      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/pureKotlin"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^sealedClassesAddInheritor$)|(^sealedClassesWithExpectActual$)|(^bridgeWithThrows$)|(^unwrapJvmFieldInJvmNameFromObject$)|(^changeTypealiasTypeWithHierarchy$)|(^changeTopLevelTypeAlias$)|(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), false);
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/pureKotlin"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^sealedClassesAddInheritor$)|(^bridgeWithThrows$)|(^unwrapJvmFieldInJvmNameFromObject$)|(^changeTypealiasTypeWithHierarchy$)|(^changeTopLevelTypeAlias$)|(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), false);
     }
 
     @Test
