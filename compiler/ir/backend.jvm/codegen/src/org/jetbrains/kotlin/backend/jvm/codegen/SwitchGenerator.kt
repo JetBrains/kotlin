@@ -6,9 +6,14 @@
 package org.jetbrains.kotlin.backend.jvm.codegen
 
 import org.jetbrains.kotlin.backend.common.IrWhenUtils
+import org.jetbrains.kotlin.backend.jvm.JvmLoweredStatementOrigin
+import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.hasAnnotation
+import org.jetbrains.kotlin.ir.util.isFalseConst
+import org.jetbrains.kotlin.ir.util.isNullable
+import org.jetbrains.kotlin.ir.util.isTrueConst
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
 import org.jetbrains.org.objectweb.asm.Label
 import org.jetbrains.org.objectweb.asm.Type
@@ -32,7 +37,9 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
             if (branch is IrElseBranch) {
                 elseExpression = branch.result
             } else {
-                val conditions = IrWhenUtils.matchConditions<IrCall>(context.irBuiltIns.ororSymbol, branch.condition) ?: return null
+                val conditions = IrWhenUtils.matchConditions(context.irBuiltIns.ororSymbol, branch.condition) {
+                    it is IrCall || it.unwrapNullGuardedComparison() != null
+                }?.map { it as? IrCall ?: it.unwrapNullGuardedComparison()!! } ?: return null
                 val thenLabel = Label()
                 expressionToLabels.add(ExpressionToLabel(branch.result, thenLabel))
                 callToLabels += conditions.map { CallToLabel(it, thenLabel) }
@@ -48,66 +55,24 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
         // To generate a switch from a when it must be a comparison of a single
         // variable, the "subject", against a series of constants. We assume the
         // subject is the left hand side of the first condition, provided the
-        // first condition is a comparison. If the first condition is of the form:
-        //
-        //     CALL EQEQ(<unsafe-coerce><UInt, Int>(var),_)
-        //
-        // we must be trying to generate an _unsigned_ int switch, and need to
-        // account for unsafe-coerce in all comparisons that arise from the
-        // wrapping and unwrapping of the UInt inline class wrapper. Otherwise,
-        // this is a primitive Int or String switch, with a condition of the form
+        // first condition is a comparison of the form
         //
         //     CALL EQEQ(var,_)
+        //
+        // or, for Byte and Short subjects, CALL EQEQ(var.toInt(),_), or, for
+        // unsigned subjects, CALL EQEQ(<unsafe-coerce><UInt, Int>(var),_) (and
+        // similarly for UByte and UShort) arising from the unwrapping of the
+        // unsigned inline class.
 
         val firstCondition = callToLabels[0].call
         if (firstCondition.symbol != context.irBuiltIns.eqeqSymbol) return null
         val subject = firstCondition.arguments[0]
         return when {
-            subject is IrCall && subject.isCoerceFromUIntToInt() ->
-                generateUIntSwitch(subject.arguments[0]!! as? IrGetValue, calls, callToLabels, expressionToLabels, elseExpression)
-            subject is IrGetValue || subject is IrConst && subject.kind == IrConstKind.String -> // also generate tableswitch for literal string subject
+            subject is IrGetValue || subject is IrCall || subject is IrConst && subject.kind == IrConstKind.String -> // also generate tableswitch for literal string subject
                 generatePrimitiveSwitch(subject, calls, callToLabels, expressionToLabels, elseExpression)
             else ->
                 null
         }?.genOptimizedIfEnoughCases()
-    }
-
-    fun IrCall.isCoerceFromUIntToInt(): Boolean =
-        symbol == context.symbols.unsafeCoerceIntrinsic
-                && typeArguments[0]?.isUInt() == true
-                && typeArguments[1]?.isInt() == true
-
-    private fun generateUIntSwitch(
-        subject: IrGetValue?,
-        conditions: List<IrCall>,
-        callToLabels: ArrayList<CallToLabel>,
-        expressionToLabels: ArrayList<ExpressionToLabel>,
-        elseExpression: IrExpression?
-    ): Switch? {
-        if (subject == null) return null
-        // We check that all conditions are of the form
-        //    CALL EQEQ (<unsafe-coerce><UInt,Int>(subject),
-        //               <unsafe-coerce><UInt,Int>( Constant ))
-        if (!areConstUIntComparisons(conditions)) return null
-
-        // Filter repeated cases. Allowed in Kotlin but unreachable.
-        val cases = callToLabels.map {
-            val constCoercion = it.call.arguments[1]!! as IrCall
-            val constValue = (constCoercion.arguments[0] as IrConst).value
-            ValueToLabel(
-                constValue,
-                it.label
-            )
-        }.distinctBy { it.value }
-
-        expressionToLabels.removeUnreachableLabels(cases)
-
-        return IntSwitch(
-            subject,
-            elseExpression,
-            expressionToLabels,
-            cases
-        )
     }
 
     private fun generatePrimitiveSwitch(
@@ -117,28 +82,12 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
         expressionToLabels: ArrayList<ExpressionToLabel>,
         elseExpression: IrExpression?
     ): Switch? {
+        generateIntLikeSwitch(callToLabels, expressionToLabels, elseExpression)?.let { return it }
+
         // Checks if all conditions are CALL EQEQ(var,constant)
         if (!areConstantComparisons(conditions)) return null
 
         return when {
-            subject is IrGetValue && areConstIntComparisons(conditions) -> {
-                val cases = extractSwitchCasesAndFilterUnreachableLabels(callToLabels, expressionToLabels)
-                IntSwitch(
-                    subject,
-                    elseExpression,
-                    expressionToLabels,
-                    cases
-                )
-            }
-            subject is IrGetValue && areConstCharComparisons(conditions) -> {
-                val cases = extractSwitchCasesAndFilterUnreachableLabels(callToLabels, expressionToLabels)
-                IntSwitch(
-                    subject,
-                    elseExpression,
-                    expressionToLabels,
-                    cases.map { ValueToLabel((it.value as Char).code, it.label) }
-                )
-            }
             areConstStringComparisons(conditions) -> {
                 val cases = extractSwitchCasesAndFilterUnreachableLabels(callToLabels, expressionToLabels)
                 StringSwitch(
@@ -151,23 +100,6 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
             else ->
                 null
         }
-    }
-
-    // Check that all conditions are of the form
-    //
-    //  CALL EQEQ (<unsafe-coerce><UInt,Int>(subject), <unsafe-coerce><UInt,Int>( Constant ))
-    //
-    // where subject is taken to be the first variable compared on the left hand side, if any.
-    private fun areConstUIntComparisons(conditions: List<IrCall>): Boolean {
-        val lhs = conditions.map { it.takeIf { it.symbol == context.irBuiltIns.eqeqSymbol }?.arguments[0] as? IrCall }
-        if (lhs.any { it == null || !it.isCoerceFromUIntToInt() }) return false
-        val lhsVariableAccesses = lhs.map { it!!.arguments[0] as? IrGetValue }
-        if (lhsVariableAccesses.any { it == null || it.symbol != lhsVariableAccesses[0]!!.symbol }) return false
-
-        val rhs = conditions.map { it.arguments[1] as? IrCall }
-        if (rhs.any { it == null || !it.isCoerceFromUIntToInt() || it.arguments[0] !is IrConst }) return false
-
-        return true
     }
 
     private fun areConstantComparisons(conditions: List<IrCall>): Boolean {
@@ -197,12 +129,175 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
         return true
     }
 
-    private fun areConstIntComparisons(conditions: List<IrCall>): Boolean {
-        return checkTypeSpecifics(conditions, { it.isInt() }, { it.kind == IrConstKind.Int })
+    // Checks that all conditions are of the form
+    //
+    //   CALL EQEQ(var, constant)
+    //
+    // where var is the same variable of type Int, Char, Byte, Short, UInt, UByte or UShort (nullable or not), and
+    // constant is either `null` or a constant of the same type. Comparisons of Byte and Short values with constants
+    // are widened to Int, and comparisons of unsigned values are done on the underlying signed values, so conditions
+    // of the forms
+    //
+    //   CALL EQEQ(var.toInt(), Int constant)
+    //   CALL EQEQ(<unsafe-coerce><UInt, Int>(var), <unsafe-coerce><UInt, Int>(constant))
+    //
+    // are accepted as well (similarly for UByte and UShort), where var can also be implicitly cast from a nullable type.
+    //
+    // @return null if the conditions don't match this form.
+    private fun generateIntLikeSwitch(
+        callToLabels: List<CallToLabel>,
+        expressionToLabels: ArrayList<ExpressionToLabel>,
+        elseExpression: IrExpression?
+    ): IntSwitch? {
+        var subject: IrGetValue? = null
+        val allCases = ArrayList<ValueToLabel>(callToLabels.size)
+        for ((call, label) in callToLabels) {
+            if (call.symbol != context.irBuiltIns.eqeqSymbol) return null
+            val constant = call.arguments[1] ?: return null
+            val case = call.arguments[0]?.toIntSwitchCase(constant) ?: return null
+            val variable = case.first
+            if (subject == null) {
+                subject = variable
+            } else if (variable.symbol != subject.symbol) {
+                return null
+            }
+            allCases += ValueToLabel(case.second, label)
+        }
+        val switchSubject = subject ?: return null
+
+        // Don't generate repeated cases, which are unreachable but allowed in Kotlin.
+        // Only keep the first encountered case. A non-nullable subject never matches `null`.
+        val isNullableSubject = switchSubject.type.isNullable()
+        val cases = allCases.distinctBy { it.value }.filter { it.value != null || isNullableSubject }
+
+        expressionToLabels.removeUnreachableLabels(cases)
+
+        return IntSwitch(switchSubject, elseExpression, expressionToLabels, cases)
     }
 
-    private fun areConstCharComparisons(conditions: List<IrCall>): Boolean {
-        return checkTypeSpecifics(conditions, { it.isChar() }, { it.kind == IrConstKind.Char })
+    // @return the compared variable and the Int value of the constant (null for the `null` constant),
+    // or null if this is not a comparison of a supported variable with a constant.
+    private fun IrExpression.toIntSwitchCase(rhs: IrExpression): Pair<IrGetValue, Int?>? {
+        if (this is IrCall && isUnsignedToSignedCoercion()) {
+            val constantCoercion = rhs as? IrCall ?: return null
+            if (!constantCoercion.isUnsignedToSignedCoercion()) return null
+            if (constantCoercion.typeArguments[0]?.classifierOrNull != typeArguments[0]?.classifierOrNull) return null
+            val constant = constantCoercion.arguments[0] as? IrConst ?: return null
+            val variable = arguments[0]?.unwrapImplicitCast() as? IrGetValue ?: return null
+            if (variable.type.makeNotNull().classifierOrNull != typeArguments[0]?.classifierOrNull) return null
+            // Unsigned constants are stored as their signed counterparts, which are also the switch keys.
+            val value = when (constant.kind) {
+                IrConstKind.Int -> constant.value as Int
+                IrConstKind.Byte -> (constant.value as Byte).toInt()
+                IrConstKind.Short -> (constant.value as Short).toInt()
+                else -> return null
+            }
+            return variable to value
+        }
+
+        val constant = rhs as? IrConst ?: return null
+        if (this is IrCall) {
+            if (constant.kind != IrConstKind.Int || !isByteOrShortToInt()) return null
+            val variable = arguments[0]?.unwrapImplicitCast() as? IrGetValue ?: return null
+            if (!variable.type.makeNotNull().let { it.isByte() || it.isShort() }) return null
+            return variable to constant.value as Int
+        }
+
+        if (this !is IrGetValue) return null
+        val subjectType = type.makeNotNull()
+        val value = when (constant.kind) {
+            IrConstKind.Null -> if (subjectType.isIntSwitchSubjectType()) null else return null
+            IrConstKind.Int -> if (subjectType.isInt()) constant.value as Int else return null
+            IrConstKind.Char -> if (subjectType.isChar()) (constant.value as Char).code else return null
+            IrConstKind.Byte -> if (subjectType.isByte()) (constant.value as Byte).toInt() else return null
+            IrConstKind.Short -> if (subjectType.isShort()) (constant.value as Short).toInt() else return null
+            else -> return null
+        }
+        return this to value
+    }
+
+    private fun IrType.isIntSwitchSubjectType(): Boolean =
+        isInt() || isChar() || isByte() || isShort() || isUnsignedSwitchSubjectType()
+
+    private fun IrType.isUnsignedSwitchSubjectType(): Boolean =
+        isUInt() || isUByte() || isUShort()
+
+    private fun IrExpression.unwrapImplicitCast(): IrExpression =
+        if (this is IrTypeOperatorCall && operator == IrTypeOperator.IMPLICIT_CAST) argument else this
+
+    private fun IrCall.isUnsignedToSignedCoercion(): Boolean {
+        if (symbol != context.symbols.unsafeCoerceIntrinsic) return false
+        val from = typeArguments[0] ?: return false
+        val to = typeArguments[1] ?: return false
+        return from.isUInt() && to.isInt() || from.isUByte() && to.isByte() || from.isUShort() && to.isShort()
+    }
+
+    // A comparison of a nullable Byte, Short or unsigned variable with a constant is guarded by a null check, either
+    // as a folded safe call:
+    //
+    //   BLOCK {
+    //     WHEN(FOLDED_SAFE_CALL) {
+    //       !(var == null) -> CALL EQEQ(var.toInt(), Int constant)
+    //       else -> false
+    //     }
+    //   }
+    //
+    // or, for unsigned types, as:
+    //
+    //   BLOCK {
+    //     WHEN {
+    //       var == null -> false
+    //       else -> CALL EQEQ(<unsafe-coerce><UInt, Int>(var), <unsafe-coerce><UInt, Int>(constant))
+    //     }
+    //   }
+    //
+    // Such a condition is false when var is null, so it is equivalent to the inner comparison dispatched after the
+    // null check of the subject, which is what a switch does.
+    //
+    // @return the inner comparison, or null if this is not such a condition.
+    private fun IrExpression.unwrapNullGuardedComparison(): IrCall? {
+        val guard = (if (this is IrBlock) statements.singleOrNull() else this) as? IrWhen ?: return null
+        if (guard.branches.size != 2) return null
+        val firstBranch = guard.branches[0]
+        val elseBranch = guard.branches[1]
+        if (!elseBranch.condition.isTrueConst()) return null
+
+        val checkedVariable: IrGetValue
+        val comparison: IrExpression
+        when (guard.origin) {
+            JvmLoweredStatementOrigin.FOLDED_SAFE_CALL -> {
+                if (!elseBranch.result.isFalseConst()) return null
+                val notNullCheck = firstBranch.condition.let { if (it is IrComposite) it.statements.singleOrNull() else it } as? IrCall
+                if (notNullCheck == null || notNullCheck.symbol != context.irBuiltIns.booleanNotSymbol) return null
+                checkedVariable = notNullCheck.arguments[0]?.nullCheckedVariable() ?: return null
+                comparison = firstBranch.result
+            }
+            null -> {
+                if (!firstBranch.result.isFalseConst()) return null
+                checkedVariable = firstBranch.condition.nullCheckedVariable() ?: return null
+                comparison = elseBranch.result
+            }
+            else -> return null
+        }
+
+        if (comparison !is IrCall || comparison.symbol != context.irBuiltIns.eqeqSymbol) return null
+        val conversion = comparison.arguments[0] as? IrCall ?: return null
+        if (!conversion.isByteOrShortToInt() && !conversion.isUnsignedToSignedCoercion()) return null
+        val comparedVariable = conversion.arguments[0]?.unwrapImplicitCast() as? IrGetValue ?: return null
+        return comparison.takeIf { comparedVariable.symbol == checkedVariable.symbol }
+    }
+
+    // @return var if this is CALL EQEQ(var, null).
+    private fun IrExpression.nullCheckedVariable(): IrGetValue? {
+        if (this !is IrCall || symbol != context.irBuiltIns.eqeqSymbol) return null
+        if ((arguments[1] as? IrConst)?.kind != IrConstKind.Null) return null
+        return arguments[0] as? IrGetValue
+    }
+
+    private fun IrCall.isByteOrShortToInt(): Boolean {
+        val function = symbol.owner
+        val receiverType = function.dispatchReceiverParameter?.type ?: return false
+        return function.name.asString() == "toInt" && arguments.size == 1 && (receiverType.isByte() || receiverType.isShort())
     }
 
     private fun areConstStringComparisons(conditions: List<IrCall>): Boolean {
@@ -327,8 +422,12 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
         private val cases: List<ValueToLabel>
     ) : Switch(subject, elseExpression, expressionToLabels) {
 
+        // null is handled specially and will never be dispatched from the switch.
+        private val nullCaseLabel = cases.find { it.value == null }?.label
+        private val intCases = cases.filter { it.value != null }
+
         // IF is more compact when there are only 1 or fewer branches, in addition to else.
-        override fun shouldOptimize() = cases.size > 1
+        override fun shouldOptimize() = intCases.size > 1
 
         override fun genSwitch() {
             // Do not generate line numbers for the table switching. In particular,
@@ -349,12 +448,27 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
             // to the `x == 24` line. This is accomplished by ignoring the line number
             // information for the subject as the `when` line number has already been
             // emitted.
+            //
+            // A nullable subject is checked for null first, jumping to the case where null is handled, if defined,
+            // and to the default label otherwise. Then it is unboxed and dispatched by the switch.
             with(codegen) {
                 noLineNumberScope {
-                    val subjectValue = subject.accept(this, data)
-                    subjectValue.materializeAt(Type.INT_TYPE, subjectValue.irType)
+                    var subjectValue = subject.accept(this, data)
+                    if (subject.type.isNullable() && !AsmUtil.isPrimitive(subjectValue.type)) {
+                        subjectValue.materialize()
+                        mv.ifnull(nullCaseLabel ?: defaultLabel)
+                        // Reevaluating the subject is fine here because it is a read of a temporary.
+                        subjectValue = subject.accept(this, data)
+                    }
+                    val notNullSubjectType = subject.type.makeNotNull()
+                    if (notNullSubjectType.isUnsignedSwitchSubjectType()) {
+                        // Unbox the unsigned value to its underlying signed primitive (I, B or S), which is an int on the stack.
+                        subjectValue.materializeAt(typeMapper.mapType(notNullSubjectType), notNullSubjectType)
+                    } else {
+                        subjectValue.materializeAt(Type.INT_TYPE, subjectValue.irType)
+                    }
                 }
-                genIntSwitch(cases)
+                genIntSwitch(intCases)
             }
         }
     }
