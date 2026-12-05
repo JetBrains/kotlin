@@ -67,6 +67,7 @@ internal open class BaseKotlinCompileConfig<TASK : KotlinCompile> : AbstractKotl
                 task.project.plugins.withId("org.gradle.kotlin.kotlin-dsl") {
                     task.kotlinDslPluginIsPresent.value(true).disallowChanges()
                 }
+                task.kotlinPluginVersion.value(project.kotlinToolingVersion).disallowChanges()
                 task.kotlinCompilerVersion.value(
                     task.runViaBuildToolsApi.map {
                         @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
