@@ -6,8 +6,17 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "content": "Links:\n- a module "
   },
   {
-    "kind": "markdown",
-    "content": "java.base/"
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "java.base/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.base/"
+      }
+    ]
   },
   {
     "kind": "markdown",
@@ -82,8 +91,17 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "content": "\n- "
   },
   {
-    "kind": "markdown",
-    "content": "the `java.base` module"
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "java.base/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "the `java.base` module"
+      }
+    ]
   },
   {
     "kind": "markdown",
@@ -158,16 +176,34 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "content": "\n- a missing declaration "
   },
   {
-    "kind": "markdown",
-    "content": "Missing"
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "Missing"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Missing"
+      }
+    ]
   },
   {
     "kind": "markdown",
     "content": "\n- "
   },
   {
-    "kind": "markdown",
-    "content": "a missing label"
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "Missing"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a missing label"
+      }
+    ]
   }
 ]
 constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
@@ -183,7 +219,10 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": null
+    "subject": {
+      "kind": "unresolved",
+      "link": "Missing"
+    }
   },
   {
     "kind": "tag",
@@ -275,8 +314,17 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "content": "Links:\n- a module "
   },
   {
-    "kind": "markdown",
-    "content": "java.base/"
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "java.base/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.base/"
+      }
+    ]
   },
   {
     "kind": "markdown",
@@ -351,8 +399,17 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "content": "\n- "
   },
   {
-    "kind": "markdown",
-    "content": "the `java.base` module"
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "java.base/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "the `java.base` module"
+      }
+    ]
   },
   {
     "kind": "markdown",
@@ -427,16 +484,34 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "content": "\n- a missing declaration "
   },
   {
-    "kind": "markdown",
-    "content": "Missing"
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "Missing"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Missing"
+      }
+    ]
   },
   {
     "kind": "markdown",
     "content": "\n- "
   },
   {
-    "kind": "markdown",
-    "content": "a missing label"
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "Missing"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a missing label"
+      }
+    ]
   }
 ]
 class Test [sample/Test///PointingToDeclaration/].tags:
@@ -452,7 +527,10 @@ class Test [sample/Test///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": null
+    "subject": {
+      "kind": "unresolved",
+      "link": "Missing"
+    }
   },
   {
     "kind": "tag",

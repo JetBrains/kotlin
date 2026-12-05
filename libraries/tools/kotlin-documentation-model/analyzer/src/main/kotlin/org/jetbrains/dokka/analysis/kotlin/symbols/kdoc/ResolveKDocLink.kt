@@ -174,12 +174,13 @@ private fun resolveKDocLinkToDRI(kDocLink: KDocLink): DRI? {
  *
  * A link to the extension receiver is represented by [KdDocumentationElement.Link.Target.Receiver]; links to
  * value, context, and type parameters use the corresponding structured target instead of encoding the parameter
- * in an opaque [KdElementId].
+ * in an opaque [KdElementId]. Unresolved links preserve their original link text in
+ * [KdDocumentationElement.Link.Target.Unresolved].
  */
-internal fun KDocLink.resolveKDocLinkToKdDocumentationLinkTarget(): KdDocumentationElement.Link.Target? {
+internal fun KDocLink.resolveKDocLinkToKdDocumentationLinkTarget(): KdDocumentationElement.Link.Target {
     analyze(this) {
         val symbol = resolveToSymbol(this@resolveKDocLinkToKdDocumentationLinkTarget)
-            ?: return null
+            ?: return KdDocumentationElement.Link.Target.Unresolved(getLinkText())
         return when (symbol) {
             is KaReceiverParameterSymbol -> KdDocumentationElement.Link.Target.Receiver
             is KaValueParameterSymbol -> {

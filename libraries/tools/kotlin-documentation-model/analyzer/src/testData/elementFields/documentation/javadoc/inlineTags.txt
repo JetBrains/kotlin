@@ -40,8 +40,17 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "content": ", "
   },
   {
-    "kind": "html",
-    "content": "Missing"
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "Missing"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "Missing"
+      }
+    ]
   },
   {
     "kind": "html",
@@ -133,7 +142,10 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": null
+    "subject": {
+      "kind": "unresolved",
+      "link": "Missing"
+    }
   },
   {
     "kind": "tag",
@@ -207,7 +219,10 @@ fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "missing"
+    },
     "content": [
       {
         "kind": "html",
@@ -327,8 +342,17 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "content": ", "
   },
   {
-    "kind": "html",
-    "content": "Missing"
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "Missing"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "Missing"
+      }
+    ]
   },
   {
     "kind": "html",
@@ -420,7 +444,10 @@ class Test [sample/Test///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": null
+    "subject": {
+      "kind": "unresolved",
+      "link": "Missing"
+    }
   },
   {
     "kind": "tag",

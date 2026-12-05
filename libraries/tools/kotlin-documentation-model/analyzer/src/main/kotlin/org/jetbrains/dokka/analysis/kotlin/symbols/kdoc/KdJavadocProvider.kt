@@ -142,8 +142,8 @@ private fun Array<PsiDocTag>.paramTagContent(
 /**
  * JavaDoc block tags whose first non-whitespace data element is a *subject*: the name or reference
  * the tag is about, as opposed to its free-text description. The subject is removed from the tag
- * content; [KdDocumentationElement.Tag.subject] contains its resolved target, or `null` when the
- * name does not resolve.
+ * content; [KdDocumentationElement.Tag.subject] contains its resolved target, or an unresolved
+ * target preserving the original reference when the name does not resolve.
  *
  * Per the [JavaDoc spec](https://docs.oracle.com/en/java/javase/27/docs/specs/javadoc/doc-comment-spec.html):
  * - `@param parameter-name description`: the value-parameter name.
@@ -192,7 +192,7 @@ private fun PsiDocTag.toKdDocumentationTag(isMarkdownComment: Boolean): KdDocume
         .filterNot { subject != null && it == subjectElement }
     return KdDocumentationElement.Tag(
         name = name,
-        subject = if (subject != null) resolveKdSubjectTarget(subjectElement) else null,
+        subject = if (subjectElement != null && subject != null) resolveKdSubjectTarget(subjectElement) else null,
         // `@serialField` keeps its whole `field-name field-type field-description` triple as content;
         // the PSI separates those parts, so their same-line separators must be preserved.
         content = contentElements.toKdDocumentationContent(
@@ -210,8 +210,15 @@ private fun resolveKdElementDri(subjectElement: PsiElement): DRI? {
     return resolvedElement?.let { DRI.from(it) }
 }
 
-private fun resolveKdSubjectTarget(subjectElement: PsiElement): KdDocumentationElement.Link.Target? =
+private fun resolveKdSubjectTarget(subjectElement: PsiElement): KdDocumentationElement.Link.Target =
     resolveKdElementDri(subjectElement)?.toKdDocumentationLinkTarget()
+        ?: KdDocumentationElement.Link.Target.Unresolved(subjectElement.kdUnresolvedLinkText())
+
+private fun PsiElement.kdUnresolvedLinkText(): String =
+    when (this) {
+        is PsiMarkdownReferenceLink -> linkElement?.text
+        else -> text
+    }?.trim().orEmpty()
 
 private fun PsiMarkdownReferenceLink.resolveKdElementDri(): DRI? {
     val linkElement = linkElement ?: return null
@@ -226,12 +233,14 @@ private fun PsiInlineDocTag.resolveKdElementDri(): DRI? =
     resolveKdElementDri(dataElements.firstOrNull() ?: return null)
 
 // TODO: do not use DRI
-private fun PsiMarkdownReferenceLink.resolveKdLinkTarget(): KdDocumentationElement.Link.Target? =
+private fun PsiMarkdownReferenceLink.resolveKdLinkTarget(): KdDocumentationElement.Link.Target =
     resolveKdElementDri()?.toKdDocumentationLinkTarget()
+        ?: KdDocumentationElement.Link.Target.Unresolved(linkElement?.text.orEmpty())
 
 // TODO: do not use DRI
-private fun PsiInlineDocTag.resolveKdLinkTarget(): KdDocumentationElement.Link.Target? =
+private fun PsiInlineDocTag.resolveKdLinkTarget(): KdDocumentationElement.Link.Target =
     resolveKdElementDri()?.toKdDocumentationLinkTarget()
+        ?: KdDocumentationElement.Link.Target.Unresolved(dataElements.firstOrNull()?.text.orEmpty())
 
 /** The subject text of a block tag, or `null` for a tag without a subject (e.g. a bare `@param`). */
 private fun PsiElement.kdSubjectText(): String? = when (this) {
@@ -274,14 +283,10 @@ private fun List<PsiElement>.toKdDocumentationContent(
                 val label = element.label?.text ?: element.linkElement?.text.orEmpty()
                 val labelElements = listOf(label.toKdRawText(isMarkdownComment))
                 val target = element.resolveKdLinkTarget()
-                nodes += if (target != null) {
-                    KdDocumentationElement.Link(
-                        target = target,
-                        label = labelElements,
-                    )
-                } else {
-                    labelElements.single()
-                }
+                nodes += KdDocumentationElement.Link(
+                    target = target,
+                    label = labelElements,
+                )
                 contentStarted = true
                 afterPrefix = false
             }
@@ -336,14 +341,10 @@ private fun PsiInlineDocTag.toKdDocumentationElement(isMarkdownComment: Boolean)
             val label = dataElements.drop(1).joinToString("") { it.text }.ifBlank { reference }
             val labelElements = listOf(label.orEmpty().toKdRawText(isMarkdownComment))
             val target = resolveKdLinkTarget()
-            if (target != null) {
-                KdDocumentationElement.Link(
-                    target = target,
-                    label = labelElements,
-                )
-            } else {
-                labelElements.single()
-            }
+            KdDocumentationElement.Link(
+                target = target,
+                label = labelElements,
+            )
         }
         "code" -> KdDocumentationElement.Tag(
             name = name,

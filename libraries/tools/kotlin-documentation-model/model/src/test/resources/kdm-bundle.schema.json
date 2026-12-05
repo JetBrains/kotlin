@@ -1125,6 +1125,9 @@
                     "$ref": "#/$defs/typeParameter"
                 },
                 {
+                    "$ref": "#/$defs/unresolved"
+                },
+                {
                     "$ref": "#/$defs/valueParameter"
                 }
             ]
@@ -1173,6 +1176,23 @@
             },
             "required": [
                 "type"
+            ],
+            "additionalProperties": false
+        },
+        "unresolved": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "unresolved"
+                },
+                "link": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "type",
+                "link"
             ],
             "additionalProperties": false
         },

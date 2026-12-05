@@ -109,4 +109,5 @@ private fun KdDocumentationElement.Link.Target.render(): String = when (this) {
     is KdDocumentationElement.Link.Target.ValueParameter -> "valueParameter[$index]"
     is KdDocumentationElement.Link.Target.ContextParameter -> "contextParameter[$index]"
     is KdDocumentationElement.Link.Target.TypeParameter -> "typeParameter[$index of ${containerElementId.value}]"
+    is KdDocumentationElement.Link.Target.Unresolved -> "unresolved[$link]"
 }

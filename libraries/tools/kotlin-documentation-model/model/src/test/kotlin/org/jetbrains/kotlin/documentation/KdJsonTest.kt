@@ -214,6 +214,7 @@ class KdJsonTest {
     fun `documentation with raw markdown, links, tags and samples round-trips through JSON`() {
         val linkTargetId = KdElementId("kotlin/String")
         val parameterTarget = KdDocumentationElement.Link.Target.ValueParameter(0)
+        val unresolvedTarget = KdDocumentationElement.Link.Target.Unresolved("Missing")
         val content = listOf(
             KdDocumentationElement.Markdown("First sentence with link "),
             KdDocumentationElement.Link(
@@ -234,6 +235,10 @@ class KdJsonTest {
                 content = listOf(KdDocumentationElement.Text("#count")),
             ),
             KdDocumentationElement.Sample(language = "kotlin", text = "val x = 1"),
+            KdDocumentationElement.Link(
+                target = unresolvedTarget,
+                label = listOf(KdDocumentationElement.Markdown("Missing")),
+            ),
         )
         val tags = listOf(
             KdDocumentationElement.Tag(
@@ -250,6 +255,11 @@ class KdJsonTest {
                 name = "return",
                 subject = null,
                 content = listOf(KdDocumentationElement.Markdown("a new instance")),
+            ),
+            KdDocumentationElement.Tag(
+                name = "see",
+                subject = unresolvedTarget,
+                content = listOf(KdDocumentationElement.Markdown("missing declaration")),
             ),
         )
 
@@ -272,6 +282,8 @@ class KdJsonTest {
         val sample = assertIs<KdDocumentationElement.Sample>(decodedContent[7])
         assertEquals("kotlin", sample.language)
         assertEquals("val x = 1", sample.text)
+        val unresolvedLink = assertIs<KdDocumentationElement.Link>(decodedContent[8])
+        assertEquals("Missing", assertIs<KdDocumentationElement.Link.Target.Unresolved>(unresolvedLink.target).link)
 
         val paramTag = decodedTags.single { it.name == "param" }
         assertEquals(parameterTarget, paramTag.subject)
@@ -279,5 +291,7 @@ class KdJsonTest {
         assertIs<KdDocumentationElement.Link>(paramTag.content[1])
         val returnTag = decodedTags.single { it.name == "return" }
         assertEquals("a new instance", assertIs<KdDocumentationElement.Markdown>(returnTag.content.single()).content)
+        val seeTag = decodedTags.single { it.name == "see" }
+        assertEquals(unresolvedTarget, seeTag.subject)
     }
 }
