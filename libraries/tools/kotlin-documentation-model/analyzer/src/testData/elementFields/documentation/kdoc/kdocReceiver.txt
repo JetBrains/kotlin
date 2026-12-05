@@ -33,7 +33,10 @@ fun contextValue(): Int [sample//contextValue/kotlin.Int##/PointingToDeclaration
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample//contextValue/kotlin.Int##/PointingToContextParameters(0)/",
+    "subject": {
+      "kind": "contextParameter",
+      "index": 0
+    },
     "content": [
       {
         "kind": "markdown",

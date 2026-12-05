@@ -25,7 +25,7 @@ val SECOND: Test [sample/Test.SECOND///PointingToDeclaration/{"org.jetbrains.dok
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test/name/#/PointingToDeclaration/"
+      "elementId": "sample/Test#name#ctE8McQtNZQ"
     },
     "label": [
       {
@@ -50,7 +50,7 @@ constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
+      "elementId": "sample/Test"
     },
     "label": [
       {
@@ -69,7 +69,10 @@ constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Test/name/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Test#name#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -98,7 +101,10 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Test/tagged/#kotlin.Int/PointingToCallableParameters(0)/",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
     "content": [
       {
         "kind": "markdown",
@@ -108,7 +114,7 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
         "kind": "link",
         "target": {
           "kind": "element",
-          "elementId": "kotlin/Int///PointingToDeclaration/"
+          "elementId": "kotlin/Int"
         },
         "label": [
           {
@@ -132,7 +138,7 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
         "kind": "link",
         "target": {
           "kind": "element",
-          "elementId": "sample/Test.FIRST///PointingToDeclaration/{\"org.jetbrains.dokka.links.EnumEntryDRIExtra\":{\"key\":\"org.jetbrains.dokka.links.EnumEntryDRIExtra\"}}"
+          "elementId": "sample/Test#FIRST#CDaqKadASEI"
         },
         "label": [
           {
@@ -150,7 +156,10 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "kotlin/IllegalStateException///PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/IllegalStateException"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -161,7 +170,10 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Test///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Test"
+    }
   }
 ]
 fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
@@ -174,7 +186,7 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "kotlin/Int///PointingToDeclaration/"
+      "elementId": "kotlin/Int"
     },
     "label": [
       {
@@ -205,7 +217,10 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "kotlin/IllegalArgumentException///PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/IllegalArgumentException"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -241,7 +256,7 @@ val entries: EnumEntries<Test> [sample/Test/entries/#/companion/PointingToDeclar
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "kotlin.enums/EnumEntries///PointingToDeclaration/"
+      "elementId": "kotlin.enums/EnumEntries"
     },
     "label": [
       {
@@ -266,7 +281,7 @@ enum class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
+      "elementId": "sample/Test"
     },
     "label": [
       {
@@ -285,7 +300,10 @@ enum class Test [sample/Test///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Test/name/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Test#name#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",

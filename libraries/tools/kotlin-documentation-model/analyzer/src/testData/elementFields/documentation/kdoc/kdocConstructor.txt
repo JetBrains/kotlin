@@ -11,7 +11,10 @@ constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/User//#kotlin.String/PointingToCallableParameters(0)/",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
     "content": [
       {
         "kind": "markdown",
@@ -22,7 +25,10 @@ constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/User///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/User"
+    }
   }
 ]
 constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration/].valueParameters[0].documentation:
@@ -45,7 +51,10 @@ constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].ta
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/User//#kotlin.Int/PointingToCallableParameters(0)/",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
     "content": [
       {
         "kind": "markdown",
@@ -74,7 +83,10 @@ fun getName(): String [sample/User/getName/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/String///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/String"
+    }
   }
 ]
 
@@ -90,7 +102,10 @@ val name: String [sample/User/name/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/String///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/String"
+    }
   }
 ]
 
@@ -117,7 +132,10 @@ class User [sample/User///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/User//#kotlin.String/PointingToCallableParameters(0)/",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
     "content": [
       {
         "kind": "markdown",
@@ -128,12 +146,18 @@ class User [sample/User///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/User///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/User"
+    }
   },
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/User/name/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/User#name#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -144,6 +168,9 @@ class User [sample/User///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "kotlin/String///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/String"
+    }
   }
 ]

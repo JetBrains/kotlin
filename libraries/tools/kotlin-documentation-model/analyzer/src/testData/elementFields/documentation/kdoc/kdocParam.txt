@@ -11,7 +11,10 @@ fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample//printValue/#kotlin.Int#kotlin.String?/PointingToCallableParameters(0)/",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
     "content": [
       {
         "kind": "markdown",
@@ -22,7 +25,10 @@ fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample//printValue/#kotlin.Int#kotlin.String?/PointingToCallableParameters(1)/",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 1
+    },
     "content": [
       {
         "kind": "markdown",
@@ -58,7 +64,10 @@ fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.I
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample//toRadixString/kotlin.Int#kotlin.Int/PointingToCallableParameters(0)/",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
     "content": [
       {
         "kind": "markdown",

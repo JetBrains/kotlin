@@ -11,7 +11,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.fail
 
-private val overwriteExpectedOutput = System.getProperty("kdm.test.overwrite")?.toBoolean() ?: false // use -Dkdm.test.overwrite=true
+private val overwriteExpectedOutput = System.getProperty("kdm.test.overwrite")?.toBoolean() ?: false // set with -Pkdm.test.overwrite=true
 
 class KdJsonSchemaTest {
     private val schemaJson = Json {
@@ -33,7 +33,7 @@ class KdJsonSchemaTest {
             fail(
                 "The JSON schema generated for KdBundle differs from the checked-in golden file " +
                         "'${expectedSchemaFile.name}'. If this is an intentional, reviewed change to the KDM wire " +
-                        "format, rerun with -Dkdm.test.overwrite=true to update it" +
+                        "format, rerun with -Pkdm.test.overwrite=true to update it" +
                         (if (overwriteExpectedOutput) " (file has been updated, rerun the test to verify)." else ".")
             )
         }

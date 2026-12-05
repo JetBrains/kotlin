@@ -11,7 +11,10 @@ constructor(x: Int) [sample/Point/Point/#kotlin.Int/PointingToDeclaration/].tags
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Point/x/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Point#x#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -56,7 +59,10 @@ class Point [sample/Point///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Point/x/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Point#x#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",

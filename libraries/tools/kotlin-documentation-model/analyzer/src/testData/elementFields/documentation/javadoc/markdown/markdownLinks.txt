@@ -175,7 +175,10 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Test///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
+    }
   },
   {
     "kind": "tag",
@@ -185,7 +188,10 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "java.lang/IllegalStateException///PointingToDeclaration/"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -207,7 +213,10 @@ fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Test/m/#int/PointingToCallableParameters(0)/",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
     "content": [
       {
         "kind": "markdown",
@@ -218,7 +227,11 @@ fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Test/m/#int/PointingToGenericParameters(0)/",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Test/m/#int/PointingToDeclaration/"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -431,7 +444,10 @@ class Test [sample/Test///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Test///PointingToDeclaration/"
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
+    }
   },
   {
     "kind": "tag",
@@ -441,7 +457,10 @@ class Test [sample/Test///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "java.lang/IllegalStateException///PointingToDeclaration/"
+    },
     "content": [
       {
         "kind": "markdown",

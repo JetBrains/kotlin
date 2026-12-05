@@ -71,7 +71,10 @@ constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Person/name/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Person#name#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -82,7 +85,10 @@ constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Person/age/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Person#age#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -158,7 +164,10 @@ class Person [sample/Person///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Person/name/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Person#name#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",
@@ -169,7 +178,10 @@ class Person [sample/Person///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "property",
-    "subject": "sample/Person/age/#/PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Person#age#ctE8McQtNZQ"
+    },
     "content": [
       {
         "kind": "markdown",

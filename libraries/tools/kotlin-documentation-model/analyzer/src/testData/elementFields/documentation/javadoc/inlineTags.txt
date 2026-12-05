@@ -113,7 +113,11 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Test///PointingToGenericParameters(0)/",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Test///PointingToDeclaration/"
+    },
     "content": [
       {
         "kind": "html",
@@ -138,7 +142,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
     "content": [
       {
         "kind": "html",
-        "content": "String the serial field"
+        "content": "name String the serial field"
       }
     ]
   },
@@ -174,7 +178,11 @@ fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Test/m/#int/PointingToGenericParameters(0)/",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Test/m/#int/PointingToDeclaration/"
+    },
     "content": [
       {
         "kind": "html",
@@ -185,7 +193,10 @@ fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Test/m/#int/PointingToCallableParameters(0)/",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
     "content": [
       {
         "kind": "html",
@@ -225,7 +236,10 @@ fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "exception",
-    "subject": "java.lang/IllegalArgumentException///PointingToDeclaration/",
+    "subject": {
+      "kind": "element",
+      "elementId": "java.lang/IllegalArgumentException///PointingToDeclaration/"
+    },
     "content": [
       {
         "kind": "html",
@@ -386,7 +400,11 @@ class Test [sample/Test///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": "sample/Test///PointingToGenericParameters(0)/",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Test///PointingToDeclaration/"
+    },
     "content": [
       {
         "kind": "html",
@@ -411,7 +429,7 @@ class Test [sample/Test///PointingToDeclaration/].tags:
     "content": [
       {
         "kind": "html",
-        "content": "String the serial field"
+        "content": "name String the serial field"
       }
     ]
   },

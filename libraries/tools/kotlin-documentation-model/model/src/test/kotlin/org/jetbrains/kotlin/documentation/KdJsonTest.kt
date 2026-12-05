@@ -213,7 +213,7 @@ class KdJsonTest {
     @Test
     fun `documentation with raw markdown, links, tags and samples round-trips through JSON`() {
         val linkTargetId = KdElementId("kotlin/String")
-        val parameterTargetId = KdElementId("pkg/Foo.parameters/0")
+        val parameterTarget = KdDocumentationElement.Link.Target.ValueParameter(0)
         val content = listOf(
             KdDocumentationElement.Markdown("First sentence with link "),
             KdDocumentationElement.Link(
@@ -238,7 +238,7 @@ class KdJsonTest {
         val tags = listOf(
             KdDocumentationElement.Tag(
                 name = "param",
-                subject = parameterTargetId,
+                subject = parameterTarget,
                 content = listOf(
                     KdDocumentationElement.Markdown("of type "),
                     KdDocumentationElement.Link(
@@ -274,7 +274,7 @@ class KdJsonTest {
         assertEquals("val x = 1", sample.text)
 
         val paramTag = decodedTags.single { it.name == "param" }
-        assertEquals(parameterTargetId, paramTag.subject)
+        assertEquals(parameterTarget, paramTag.subject)
         assertIs<KdDocumentationElement.Markdown>(paramTag.content[0])
         assertIs<KdDocumentationElement.Link>(paramTag.content[1])
         val returnTag = decodedTags.single { it.name == "return" }

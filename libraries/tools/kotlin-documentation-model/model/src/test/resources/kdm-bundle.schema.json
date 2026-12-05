@@ -1242,9 +1242,13 @@
                     "type": "string"
                 },
                 "subject": {
-                    "type": [
-                        "string",
-                        "null"
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocumentationElement.Link.Target"
+                        }
                     ]
                 },
                 "content": {
