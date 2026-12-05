@@ -1722,6 +1722,12 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
       }
 
       @Test
+      @TestMetadata("constantChangedUsedInAnnotation")
+      public void testConstantChangedUsedInAnnotation() {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/withJava/javaUsedInKotlin/constantChangedUsedInAnnotation/");
+      }
+
+      @Test
       @TestMetadata("constantPropertyChanged")
       public void testConstantPropertyChanged() {
         runTest("compiler/incremental-compilation-impl/testData/incremental/withJava/javaUsedInKotlin/constantPropertyChanged/");
@@ -2024,6 +2030,20 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
         @Test
         public void testAllFilesPresentInConstantChanged() {
           KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/withJava/javaUsedInKotlin/constantChanged"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), true);
+        }
+      }
+
+      @Nested
+      @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/withJava/javaUsedInKotlin/constantChangedUsedInAnnotation")
+      @TestDataPath("$PROJECT_ROOT")
+      public class ConstantChangedUsedInAnnotation {
+        private void run(String fileName) {
+          runTest("compiler/incremental-compilation-impl/testData/incremental/withJava/javaUsedInKotlin/constantChangedUsedInAnnotation/" + fileName);
+        }
+
+        @Test
+        public void testAllFilesPresentInConstantChangedUsedInAnnotation() {
+          KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/withJava/javaUsedInKotlin/constantChangedUsedInAnnotation"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), true);
         }
       }
 
@@ -3613,6 +3633,74 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
       @Test
       public void testAllFilesPresentInInvokeOverFun() {
         KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/resolution/invokeOverFun"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+  }
+
+  @Nested
+  @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion")
+  @TestDataPath("$PROJECT_ROOT")
+  public class ScopeExpansionAbstractIncrementalJvmCompilerRunnerTest {
+    private void run(String fileName) {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInScopeExpansionAbstractIncrementalJvmCompilerRunnerTest() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^protectedBecomesPublicAccessedTroughChild$)"), true);
+    }
+
+    @Test
+    @TestMetadata("changeTypeAliasAndUsage")
+    public void testChangeTypeAliasAndUsage() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/changeTypeAliasAndUsage/");
+    }
+
+    @Test
+    @TestMetadata("protectedBecomesInternal")
+    public void testProtectedBecomesInternal() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/protectedBecomesInternal/");
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/changeTypeAliasAndUsage")
+    @TestDataPath("$PROJECT_ROOT")
+    public class ChangeTypeAliasAndUsage {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/changeTypeAliasAndUsage/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInChangeTypeAliasAndUsage() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/changeTypeAliasAndUsage"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^protectedBecomesPublicAccessedTroughChild$)"), true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/protectedBecomesInternal")
+    @TestDataPath("$PROJECT_ROOT")
+    public class ProtectedBecomesInternal {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/protectedBecomesInternal/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInProtectedBecomesInternal() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/protectedBecomesInternal"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^protectedBecomesPublicAccessedTroughChild$)"), true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/protectedBecomesPublicAccessedTroughChild")
+    @TestDataPath("$PROJECT_ROOT")
+    public class ProtectedBecomesPublicAccessedTroughChild {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/protectedBecomesPublicAccessedTroughChild/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInProtectedBecomesPublicAccessedTroughChild() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/scopeExpansion/protectedBecomesPublicAccessedTroughChild"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^protectedBecomesPublicAccessedTroughChild$)"), true);
       }
     }
   }

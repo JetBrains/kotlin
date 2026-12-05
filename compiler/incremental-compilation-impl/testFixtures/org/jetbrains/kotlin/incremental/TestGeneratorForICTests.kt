@@ -27,8 +27,16 @@ fun main(args: Array<String>) {
                 modelForDirectoryBasedTest("incremental", "incrementalJvmCompilerOnly", extension = null, excludeParentDirs = true)
                 modelForDirectoryBasedTest("incremental", "sealed", extension = null, excludeParentDirs = true)
                 modelForDirectoryBasedTest("incremental", "resolution", extension = null, excludeParentDirs = true)
+                modelForDirectoryBasedTest(
+                    "incremental", "scopeExpansion", extension = null, excludeParentDirs = true,
+                    // KT-13677: the subclass is not recompiled when a member of its parent becomes public
+                    excludedPattern = "(^protectedBecomesPublicAccessedTroughChild$)"
+                )
             }
 
+            // Multi-module scenarios run on JS only: there is no multi-module runner for JVM here.
+            // Multi-module IC on JVM is tested in the Build Tools API tests, see testCrossModuleIncrementalChanges
+            // in compiler/build-tools/kotlin-build-tools-api-tests
             testClass<AbstractIncrementalJsKlibMultiModuleCompilerRunnerTest> {
                 modelForDirectoryBasedTest("incremental/multiModule", "common", extension = null, excludeParentDirs = true)
             }
@@ -48,6 +56,14 @@ fun main(args: Array<String>) {
                 )
                 modelForDirectoryBasedTest("incremental", "classHierarchyAffected", extension = null, recursive = false)
                 modelForDirectoryBasedTest("incremental", "js", extension = null, excludeParentDirs = true)
+                modelForDirectoryBasedTest(
+                    "incremental", "scopeExpansion", extension = null, excludeParentDirs = true,
+                    excludedPattern = listOf(
+                        "(^changeTypeAliasAndUsage$)", // KT-67482
+                        "(^protectedBecomesPublicAccessedTroughChild$)", // KT-67482
+                        "(^protectedBecomesInternal$)", // JVM only: uses @JvmField
+                    ).joinToString("|")
+                )
             }
 
             testClass<AbstractJvmProtoComparisonTest> {
