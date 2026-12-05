@@ -1,0 +1,5 @@
+expression: arrayOf("a", "b")
+annotationValue: ["a", "b"]
+annotationValueKind: ArrayValue
+annotationValueSource: CALL_EXPRESSION
+annotationValueSourceText: arrayOf("a", "b")

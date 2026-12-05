@@ -1,0 +1,5 @@
+expression: ["a", "b"]
+annotationValue: ["a", "b"]
+annotationValueKind: ArrayValue
+annotationValueSource: COLLECTION_LITERAL_EXPRESSION
+annotationValueSourceText: ["a", "b"]

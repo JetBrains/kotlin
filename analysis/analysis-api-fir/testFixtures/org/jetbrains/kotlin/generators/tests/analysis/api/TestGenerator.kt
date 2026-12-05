@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.generators.tests.analysis.api
 
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.annotations.*
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.analysisScopeProvider.AbstractCanBeAnalysedTest
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compileTimeConstantProvider.AbstractAnnotationValueEvaluatorTest
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compileTimeConstantProvider.AbstractCompileTimeConstantEvaluatorTest
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compilerFacility.AbstractCompilerFacilityTest
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compilerFacility.AbstractFirPluginPrototypeCompilerFacilityTestWithAnalysis
@@ -367,6 +368,10 @@ private fun AnalysisApiTestGroup.generateAnalysisApiComponentsTestsForSourceLike
     component("compileTimeConstantProvider") {
         test<AbstractCompileTimeConstantEvaluatorTest> {
             model(it, "evaluate")
+        }
+
+        test<AbstractAnnotationValueEvaluatorTest> {
+            model(it, "evaluateAsAnnotationValue")
         }
     }
 

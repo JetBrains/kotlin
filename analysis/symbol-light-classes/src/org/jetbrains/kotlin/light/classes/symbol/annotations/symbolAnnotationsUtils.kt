@@ -13,7 +13,6 @@ import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotation
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
 import org.jetbrains.kotlin.analysis.api.components.asPsiType
 import org.jetbrains.kotlin.analysis.api.javaInterop.isPrimitiveBacked
-import org.jetbrains.kotlin.analysis.api.session.useSiteModule
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaAnnotatedSymbol
 import org.jetbrains.kotlin.analysis.api.types.*
@@ -173,7 +172,7 @@ fun annotateByKtType(
             SymbolLightSimpleAnnotation(
                 classId.asFqNameString(),
                 annotationParent,
-                annotationApplication.arguments.map { it.toLightClassAnnotationArgument(useSiteModule) },
+                annotationApplication.arguments.map { it.toLightClassAnnotationArgument() },
                 annotationApplication.psi,
             )
         }

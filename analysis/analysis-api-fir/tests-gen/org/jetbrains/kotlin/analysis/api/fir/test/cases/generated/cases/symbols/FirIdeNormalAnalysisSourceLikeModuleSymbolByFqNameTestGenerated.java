@@ -75,6 +75,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByFqNameTestGenerated ext
   }
 
   @Test
+  @TestMetadata("classWithOmittedVarargAnnotationArgumentsFromCommonBinary.kt")
+  public void testClassWithOmittedVarargAnnotationArgumentsFromCommonBinary() {
+    run("classWithOmittedVarargAnnotationArgumentsFromCommonBinary.kt");
+  }
+
+  @Test
+  @TestMetadata("classWithOmittedVarargAnnotationArgumentsFromLibrary.kt")
+  public void testClassWithOmittedVarargAnnotationArgumentsFromLibrary() {
+    run("classWithOmittedVarargAnnotationArgumentsFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("enumEntry.kt")
   public void testEnumEntry() {
     run("enumEntry.kt");
@@ -288,6 +300,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByFqNameTestGenerated ext
   @TestMetadata("propertyFromAnnotationWithDefaultValueJs.kt")
   public void testPropertyFromAnnotationWithDefaultValueJs() {
     run("propertyFromAnnotationWithDefaultValueJs.kt");
+  }
+
+  @Test
+  @TestMetadata("propertyFromAnnotationWithOmittedVarargInDefaultValue.kt")
+  public void testPropertyFromAnnotationWithOmittedVarargInDefaultValue() {
+    run("propertyFromAnnotationWithOmittedVarargInDefaultValue.kt");
+  }
+
+  @Test
+  @TestMetadata("propertyFromAnnotationWithOmittedVarargInDefaultValueFromLibrary.kt")
+  public void testPropertyFromAnnotationWithOmittedVarargInDefaultValueFromLibrary() {
+    run("propertyFromAnnotationWithOmittedVarargInDefaultValueFromLibrary.kt");
   }
 
   @Test

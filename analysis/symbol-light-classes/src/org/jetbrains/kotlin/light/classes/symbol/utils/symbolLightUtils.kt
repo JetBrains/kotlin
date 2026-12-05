@@ -225,7 +225,7 @@ internal fun AnnotationValue.toAnnotationMemberValue(parent: PsiElement): PsiAnn
         SymbolLightSimpleAnnotation(
             fqName = classId.asFqNameString(),
             parent = parent,
-            arguments = normalizedArguments(),
+            arguments = arguments,
             kotlinOrigin = sourcePsi,
         )
     }
@@ -245,21 +245,6 @@ internal fun AnnotationValue.toAnnotationMemberValue(parent: PsiElement): PsiAnn
 
     is AnnotationValue.Unsupported -> null
 }
-
-internal fun AnnotationValue.Annotation.normalizedArguments(): List<AnnotationArgument> {
-    val args = arguments
-    val ctorSymbolPointer = constructorSymbolPointer ?: return args
-
-    return analyzeForLightClasses(useSiteModule) {
-        val constructorSymbol = restoreSymbolOrThrowIfDisposed(ctorSymbolPointer)
-        val params = constructorSymbol.valueParameters
-        val missingVarargParameterName =
-            params.singleOrNull { it.isVararg && !it.hasDeclaredDefaultValue }?.name?.takeIf { name -> args.none { it.name == name } }
-        if (missingVarargParameterName == null) args
-        else args + AnnotationArgument(missingVarargParameterName, AnnotationValue.Array(emptyList(), null))
-    }
-}
-
 
 private fun AnnotationValue.EnumValue.asPsiReferenceExpression(parent: PsiElement): SymbolPsiReference? {
     val fqName = this.callableId?.asSingleFqName()?.asString() ?: return null

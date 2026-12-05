@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.analysis.api.annotations.KaNamedAnnotationValue
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.evaluate.FirAnnotationValueConverter
 import org.jetbrains.kotlin.analysis.api.fir.toKaAnnotation
+import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.descriptors.annotations.KotlinTarget
 import org.jetbrains.kotlin.fir.FirAnnotationContainer
 import org.jetbrains.kotlin.fir.FirSession
@@ -74,9 +75,12 @@ internal fun annotationsByClassId(
 }
 
 context(analysisSession: KaFirSession)
-internal fun computeAnnotationArguments(annotation: FirAnnotation): List<KaNamedAnnotationValue> {
+internal fun computeAnnotationArguments(
+    annotation: FirAnnotation,
+    constructorSymbol: KaConstructorSymbol?,
+): List<KaNamedAnnotationValue> {
     if (annotation is FirAnnotationCall) {
-        if (annotation.arguments.isEmpty()) return emptyList()
+        if (annotation.arguments.isEmpty()) return FirAnnotationValueConverter.toNamedConstantValue(emptyMap(), constructorSymbol)
 
         val symbol = annotation.containingDeclarationSymbol
         if (symbol.fir.resolvePhase < FirResolvePhase.ANNOTATION_ARGUMENTS) {
@@ -89,7 +93,7 @@ internal fun computeAnnotationArguments(annotation: FirAnnotation): List<KaNamed
         symbol.lazyResolveToPhase(FirResolvePhase.ANNOTATION_ARGUMENTS)
     }
 
-    return FirAnnotationValueConverter.toNamedConstantValue(mapAnnotationParameters(annotation))
+    return FirAnnotationValueConverter.toNamedConstantValue(mapAnnotationParameters(annotation), constructorSymbol)
 }
 
 context(analysisSession: KaFirSession)
@@ -100,29 +104,23 @@ private fun computeTargetAnnotationArguments(
     nameMapper: (String) -> String?,
 ): List<KaNamedAnnotationValue> {
     val rawValues = annotation.findFromArgumentMapping(expectedEnumClass = expectedEnumClassId, nameMapper)
+    val token = analysisSession.token
+    val value = KaFirNamedAnnotationValue(
+        annotationParameterName,
+        KaArrayAnnotationValueImpl(
+            values = rawValues.map {
+                KaEnumEntryAnnotationValueImpl(
+                    callableId = CallableId(classId = expectedEnumClassId, callableName = Name.identifier(it)),
+                    sourcePsi = null,
+                    token
+                )
+            },
+            sourcePsi = null,
+            token
+        ),
+    )
 
-    if (rawValues.isNotEmpty()) {
-        val token = analysisSession.token
-
-        val value = KaFirNamedAnnotationValue(
-            annotationParameterName,
-            KaArrayAnnotationValueImpl(
-                values = rawValues.map {
-                    KaEnumEntryAnnotationValueImpl(
-                        callableId = CallableId(classId = expectedEnumClassId, callableName = Name.identifier(it)),
-                        sourcePsi = null,
-                        token
-                    )
-                },
-                sourcePsi = null,
-                token
-            ),
-        )
-
-        return listOf(value)
-    }
-
-    return emptyList()
+    return listOf(value)
 }
 
 context(analysisSession: KaFirSession)

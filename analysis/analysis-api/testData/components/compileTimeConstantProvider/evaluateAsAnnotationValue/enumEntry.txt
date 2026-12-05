@@ -1,0 +1,5 @@
+expression: AnnotationTarget.CLASS
+annotationValue: kotlin.annotation.AnnotationTarget.CLASS
+annotationValueKind: EnumEntryValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: AnnotationTarget.CLASS

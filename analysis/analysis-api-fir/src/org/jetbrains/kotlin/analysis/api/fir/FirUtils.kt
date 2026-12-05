@@ -87,10 +87,7 @@ internal fun FirAnnotation.toKaAnnotation(): KaAnnotation {
     return KaAnnotationImpl(
         classId = classId,
         psi = psi as? KtCallElement,
-        lazyArguments = if (this !is FirAnnotationCall || arguments.isNotEmpty())
-            lazy { computeAnnotationArguments(this) }
-        else
-            lazyOf(emptyList()),
+        lazyArguments = lazy { computeAnnotationArguments(this, constructorSymbol) },
         constructorSymbol = constructorSymbol,
         token = analysisSession.token,
     )
