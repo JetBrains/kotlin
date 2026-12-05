@@ -1,0 +1,16 @@
+fragment main
+fun foo(): Unit [sample/KotlinImpl/foo/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Inherited JavaDoc for foo."
+  }
+]
+
+fun foo(): Unit [sample/JavaBase/foo/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Inherited JavaDoc for foo."
+  }
+]

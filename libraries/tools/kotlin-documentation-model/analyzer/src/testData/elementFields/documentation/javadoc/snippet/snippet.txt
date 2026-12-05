@@ -1,0 +1,52 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Snippet documentation.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": "val value = \"plain\""
+  }
+]
+
+fun method(): Unit [sample/Test/method/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Snippet markup.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": "val highlighted = \"value\"\nval replaced = \"old\"\nval linked = \"value\""
+  }
+]
+
+var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "External snippet.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "",
+    "text": ""
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Snippet documentation.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": "val value = \"plain\""
+  }
+]

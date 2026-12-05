@@ -28,5 +28,8 @@ data class KdConstructor(
     val deprecated: KdDeprecated?,
     val throws: List<KdThrows>,
     val annotations: List<KdAnnotation>,
-    val documentation: KdDocumentation = KdDocumentation.EMPTY,
+    /** The main documentation content of the constructor, without block tags. */
+    val documentation: List<KdDocumentationElement> = emptyList(),
+    /** Block tags of the constructor, such as `@param`, `@throws`, and `@see`. */
+    val tags: List<KdDocumentationElement.Tag> = emptyList(),
 ) : KdElement()

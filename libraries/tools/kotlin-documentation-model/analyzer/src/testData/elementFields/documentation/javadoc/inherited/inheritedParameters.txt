@@ -1,0 +1,324 @@
+fragment main
+fun m(a: Int, b: Int): R [sample/KotlinImpl/m/#kotlin.Int#kotlin.Int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Base doc."
+  }
+]
+fun m(a: Int, b: Int): R [sample/KotlinImpl/m/#kotlin.Int#kotlin.Int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base a"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 1
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base b"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Base/m/#int#int/PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base R"
+      }
+    ]
+  }
+]
+
+fun renamed(changed: Int): Unit [sample/KotlinImpl/renamed/#kotlin.Int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base original"
+      }
+    ]
+  }
+]
+
+fun m(a: Int, b: Int): R [sample/PartialImpl/m/#int#int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Own doc."
+  }
+]
+fun m(a: Int, b: Int): R [sample/PartialImpl/m/#int#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "own a"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 1
+    },
+    "content": [
+      {
+        "kind": "tag",
+        "name": "inheritDoc",
+        "subject": null
+      }
+    ]
+  }
+]
+fun m(a: Int, b: Int): R [sample/PartialImpl/m/#int#int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "own a"
+  }
+]
+fun m(a: Int, b: Int): R [sample/PartialImpl/m/#int#int/PointingToDeclaration/].valueParameters[1].documentation:
+[
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  }
+]
+
+fun renamed(original: Int): Unit [sample/PartialImpl/renamed/#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base original"
+      }
+    ]
+  }
+]
+
+fun m(a: Int, b: Int): R [sample/Impl/m/#int#int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Base doc."
+  }
+]
+fun m(a: Int, b: Int): R [sample/Impl/m/#int#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base a"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 1
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base b"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Base/m/#int#int/PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base R"
+      }
+    ]
+  }
+]
+fun m(a: Int, b: Int): R [sample/Impl/m/#int#int/PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "base R"
+  }
+]
+
+fun renamed(changed: Int): Unit [sample/Impl/renamed/#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base original"
+      }
+    ]
+  }
+]
+
+fun m(a: Int, b: Int): R [sample/Base/m/#int#int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Base doc."
+  }
+]
+fun m(a: Int, b: Int): R [sample/Base/m/#int#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base a"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 1
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base b"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Base/m/#int#int/PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base R"
+      }
+    ]
+  }
+]
+fun m(a: Int, b: Int): R [sample/Base/m/#int#int/PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "base R"
+  }
+]
+fun m(a: Int, b: Int): R [sample/Base/m/#int#int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "base a"
+  }
+]
+fun m(a: Int, b: Int): R [sample/Base/m/#int#int/PointingToDeclaration/].valueParameters[1].documentation:
+[
+  {
+    "kind": "html",
+    "content": "base b"
+  }
+]
+
+fun renamed(original: Int): Unit [sample/Base/renamed/#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "base original"
+      }
+    ]
+  }
+]
+fun renamed(original: Int): Unit [sample/Base/renamed/#int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "base original"
+  }
+]

@@ -1,0 +1,481 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Inline tags: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "the test class"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test/m/#int/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "the m method"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "Missing"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "Missing"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ",\n"
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "#CONST"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "literal",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "<b>literal</b>"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "index",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "term"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " and "
+  },
+  {
+    "kind": "tag",
+    "name": "unknownTag",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "data"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "."
+  }
+]
+constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Test///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "type parameter doc"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": null
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": {
+      "kind": "unresolved",
+      "link": "Missing"
+    }
+  },
+  {
+    "kind": "tag",
+    "name": "serialField",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "name String the serial field"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "someone"
+      }
+    ]
+  }
+]
+constructor() [sample/Test/Test/#/PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "type parameter doc"
+  }
+]
+
+fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Method with a type parameter."
+  }
+]
+fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Test/m/#int/PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the result type"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the parameter"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "unresolved",
+      "link": "missing"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "a parameter that does not exist"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "tag",
+        "name": "code",
+        "subject": null,
+        "content": [
+          {
+            "kind": "text",
+            "content": "null"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "exception",
+    "subject": {
+      "kind": "element",
+      "elementId": "java.lang/IllegalArgumentException///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "when "
+      },
+      {
+        "kind": "tag",
+        "name": "code",
+        "subject": null,
+        "content": [
+          {
+            "kind": "text",
+            "content": "p"
+          }
+        ]
+      },
+      {
+        "kind": "html",
+        "content": " is negative"
+      }
+    ]
+  }
+]
+fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "the result type"
+  }
+]
+fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "the parameter"
+  }
+]
+
+val CONST: Int [sample/Test/CONST/#/companion/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "The constant."
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Inline tags: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "the test class"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test/m/#int/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "the m method"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "unresolved",
+      "link": "Missing"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "Missing"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ",\n"
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "#CONST"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "literal",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "<b>literal</b>"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "index",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "term"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " and "
+  },
+  {
+    "kind": "tag",
+    "name": "unknownTag",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "data"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "."
+  }
+]
+class Test [sample/Test///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Test///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "type parameter doc"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": null
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": {
+      "kind": "unresolved",
+      "link": "Missing"
+    }
+  },
+  {
+    "kind": "tag",
+    "name": "serialField",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "name String the serial field"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "someone"
+      }
+    ]
+  }
+]
+class Test [sample/Test///PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "type parameter doc"
+  }
+]

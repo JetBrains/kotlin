@@ -1,0 +1,322 @@
+fragment main
+fun plain(): Unit [sample//plain/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Undocumented on purpose. "
+  }
+]
+
+val FIRST: Test [sample/Test.FIRST///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "FIRST entry "
+  }
+]
+
+val SECOND: Test [sample/Test.SECOND///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "SECOND entry with a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test#name#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "name"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " link "
+  }
+]
+
+constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Enum class documentation with a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " link and a `code span`.\n\nA second paragraph with HTML:\n<iframe src=\"https://example.com\" title=\"Example\"></iframe>\n\n"
+  }
+]
+constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "property",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Test#name#ctE8McQtNZQ"
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the name of the entry"
+      }
+    ]
+  }
+]
+constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the name of the entry"
+  }
+]
+
+fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Tagged function with an indented code block:\n\n    val code = \"block\"\n\n"
+  }
+]
+fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "parameter of type "
+      },
+      {
+        "kind": "link",
+        "target": {
+          "kind": "element",
+          "elementId": "kotlin/Int"
+        },
+        "label": [
+          {
+            "kind": "markdown",
+            "content": "Int"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the "
+      },
+      {
+        "kind": "link",
+        "target": {
+          "kind": "element",
+          "elementId": "sample/Test#FIRST#CDaqKadASEI"
+        },
+        "label": [
+          {
+            "kind": "markdown",
+            "content": "FIRST"
+          }
+        ]
+      },
+      {
+        "kind": "markdown",
+        "content": " entry"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/IllegalStateException"
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "never thrown"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Test"
+    }
+  }
+]
+fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "parameter of type "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin/Int"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Int"
+      }
+    ]
+  }
+]
+
+fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Returns an array containing the constants of this enum type, in the order they're declared.\n\nThis method may be used to iterate over the constants.\n\nThe function returns a new instance of the array on every call.\nThe array could be mutated, so working with it may also require defensive copying.\nConsider using `entries` property as a more efficient alternative returning an immutable list of enum entries.\n"
+  }
+]
+
+fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Returns the enum constant of this type with the specified name. The string must match exactly an identifier used\nto declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)\n\n"
+  }
+]
+fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/IllegalArgumentException"
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "if this enum type has no constant with the specified name\n"
+      }
+    ]
+  }
+]
+
+fun getName(): String [sample/Test/getName/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the name of the entry"
+  }
+]
+
+val name: String [sample/Test/name/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the name of the entry"
+  }
+]
+
+val entries: EnumEntries<Test> [sample/Test/entries/#/companion/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Returns an immutable "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.enums/EnumEntries"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "kotlin.enums.EnumEntries"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " list containing the constants of this enum type, in the order they're declared."
+  }
+]
+
+enum class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Enum class documentation with a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " link and a `code span`.\n\nA second paragraph with HTML:\n<iframe src=\"https://example.com\" title=\"Example\"></iframe>\n\n"
+  }
+]
+enum class Test [sample/Test///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "property",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Test#name#ctE8McQtNZQ"
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the name of the entry"
+      }
+    ]
+  }
+]
+
+typealias Alias = Test [sample/Alias///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Typealias with its own KDoc. "
+  }
+]

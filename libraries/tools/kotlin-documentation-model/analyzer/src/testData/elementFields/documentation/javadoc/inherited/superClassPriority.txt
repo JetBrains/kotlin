@@ -1,0 +1,32 @@
+fragment main
+fun m(): Unit [sample/KotlinImpl/m/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Super class doc."
+  }
+]
+
+fun m(): Unit [sample/Impl/m/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Super class doc."
+  }
+]
+
+fun m(): Unit [sample/I/m/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Interface doc."
+  }
+]
+
+fun m(): Unit [sample/S/m/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Super class doc."
+  }
+]

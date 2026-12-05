@@ -15,6 +15,7 @@ import org.jetbrains.dokka.model.doc.Since
 import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.dokka.model.doc.Throws
 import org.jetbrains.dokka.model.properties.PropertyContainer
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.kdDocumentationIn
 import org.jetbrains.kotlin.documentation.*
 import org.jetbrains.dokka.model.AnnotationTarget as DokkaAnnotationTarget
 import org.jetbrains.dokka.model.doc.Deprecated as DeprecatedTag
@@ -82,8 +83,7 @@ private fun <C : DokkaAnnotationTarget> PropertyContainer<C>.deprecatedIn(
     return KdDeprecated(
         since = java?.stringArgument("since")
             ?: sinceKotlin?.stringArgument(if (level == KdDeprecationLevel.ERROR) "errorSince" else "warningSince"),
-        // KdDocumentation is still a placeholder, just as for declaration documentation.
-        message = KdDocumentation.EMPTY,
+        documentation = emptyList(),
         level = level,
         replaceWith = replacement?.stringArgument("expression")?.let { expression ->
             KdReplaceWith(
@@ -108,12 +108,12 @@ internal fun <C> PropertyContainer<C>.throwsIn(
         .filterIsInstance<ClassValue>().map { it.classDRI }
     val documented = documentable.documentation[sourceSet]?.children.orEmpty().filterIsInstance<Throws>()
         .mapNotNull { it.exceptionAddress }
-    // Documentation is a placeholder until KdDocumentation can represent tag contents.
     return (declared + annotated + documented).map { it.toKdElementId() }.distinct().map { KdThrows(it) }
 }
 
 internal fun buildFunctionElement(function: DFunction, sourceSet: DokkaConfiguration.DokkaSourceSet): KdFunction {
     val mods = function.extra.extraModifiersIn(sourceSet)
+    val (content, tags) = function.kdDocumentationIn(sourceSet)
     return KdFunction(
         name = function.name,
         isCompanion = function.extra[IsCompanion] != null,
@@ -136,12 +136,14 @@ internal fun buildFunctionElement(function: DFunction, sourceSet: DokkaConfigura
         deprecated = function.extra.deprecatedIn(function, sourceSet),
         throws = function.extra.throwsIn(function, sourceSet),
         annotations = function.extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = content,
+        tags = tags,
     )
 }
 
 internal fun buildConstructorElement(constructor: DFunction, sourceSet: DokkaConfiguration.DokkaSourceSet): KdConstructor {
     val mods = constructor.extra.extraModifiersIn(sourceSet)
+    val (content, tags) = constructor.kdDocumentationIn(sourceSet)
     return KdConstructor(
         isPrimary = constructor.extra[PrimaryConstructorExtra] != null,
         isExternal = ExtraModifiers.KotlinOnlyModifiers.External in mods || ExtraModifiers.JavaOnlyModifiers.Native in mods,
@@ -153,7 +155,8 @@ internal fun buildConstructorElement(constructor: DFunction, sourceSet: DokkaCon
         deprecated = constructor.extra.deprecatedIn(constructor, sourceSet),
         throws = constructor.extra.throwsIn(constructor, sourceSet),
         annotations = constructor.extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = content,
+        tags = tags,
     )
 }
 
@@ -164,6 +167,7 @@ internal fun buildPropertyElement(
     setterId: KdElementId?,
 ): KdProperty {
     val mods = property.extra.extraModifiersIn(sourceSet)
+    val (content, tags) = property.kdDocumentationIn(sourceSet)
     return KdProperty(
         name = property.name,
         isInline = ExtraModifiers.KotlinOnlyModifiers.Inline in mods ||
@@ -209,12 +213,14 @@ internal fun buildPropertyElement(
         deprecated = property.extra.deprecatedIn(property, sourceSet),
         throws = property.extra.throwsIn(property, sourceSet),
         annotations = property.extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = content,
+        tags = tags,
     )
 }
 
-internal fun buildTypealiasElement(typeAlias: DTypeAlias, sourceSet: DokkaConfiguration.DokkaSourceSet): KdTypealias =
-    KdTypealias(
+internal fun buildTypealiasElement(typeAlias: DTypeAlias, sourceSet: DokkaConfiguration.DokkaSourceSet): KdTypealias {
+    val (content, tags) = typeAlias.kdDocumentationIn(sourceSet)
+    return KdTypealias(
         name = typeAlias.name,
         typeParameters = typeAlias.generics.map { it.toKdTypeParameter(sourceSet) },
         underlyingType = requireNotNull(typeAlias.underlyingType[sourceSet]) { "Missing underlying type for ${typeAlias.dri} in $sourceSet" }.toKdType(sourceSet),
@@ -223,11 +229,14 @@ internal fun buildTypealiasElement(typeAlias: DTypeAlias, sourceSet: DokkaConfig
         since = typeAlias.extra.sinceIn(typeAlias, sourceSet),
         deprecated = typeAlias.extra.deprecatedIn(typeAlias, sourceSet),
         annotations = typeAlias.extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = content,
+        tags = tags,
     )
+}
 
-internal fun buildEnumEntryElement(enumEntry: DEnumEntry, sourceSet: DokkaConfiguration.DokkaSourceSet): KdProperty =
-    KdProperty(
+internal fun buildEnumEntryElement(enumEntry: DEnumEntry, sourceSet: DokkaConfiguration.DokkaSourceSet): KdProperty {
+    val (content, tags) = enumEntry.kdDocumentationIn(sourceSet)
+    return KdProperty(
         name = enumEntry.name,
         isInline = false,
         isCompanion = false,
@@ -256,8 +265,10 @@ internal fun buildEnumEntryElement(enumEntry: DEnumEntry, sourceSet: DokkaConfig
         deprecated = enumEntry.extra.deprecatedIn(enumEntry, sourceSet),
         throws = enumEntry.extra.throwsIn(enumEntry, sourceSet),
         annotations = enumEntry.extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = content,
+        tags = tags,
     )
+}
 
 internal fun buildClassElement(
     node: DClasslike,
@@ -266,6 +277,7 @@ internal fun buildClassElement(
     isCompanion: Boolean,
 ): KdClass {
     val mods = node.extra.extraModifiersIn(sourceSet)
+    val (content, tags) = node.kdDocumentationIn(sourceSet)
     val annotations = node.extra.annotationsIn(sourceSet)
     val since = node.extra.sinceIn(node, sourceSet)
     val deprecated = node.extra.deprecatedIn(node, sourceSet)
@@ -298,7 +310,8 @@ internal fun buildClassElement(
         since = since,
         deprecated = deprecated,
         annotations = annotations,
-        documentation = KdDocumentation.EMPTY,
+        documentation = content,
+        tags = tags,
     )
 }
 
@@ -318,7 +331,7 @@ private fun DTypeParameter.toKdTypeParameter(sourceSet: DokkaConfiguration.Dokka
         upperBounds = bounds.map { it.toKdType(sourceSet) },
         variance = variance,
         annotations = extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = this.kdDocumentationIn(sourceSet).content,
     )
 }
 
@@ -335,7 +348,7 @@ private fun DParameter.toKdValueParameter(sourceSet: DokkaConfiguration.DokkaSou
         isVararg = ExtraModifiers.KotlinOnlyModifiers.VarArg in mods,
         defaultValueExpression = defaultValueExpression,
         annotations = extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = this.kdDocumentationIn(sourceSet).content,
     )
 }
 
@@ -343,7 +356,7 @@ private fun DParameter.toKdExtensionReceiverParameter(sourceSet: DokkaConfigurat
     KdExtensionReceiverParameter(
         type = type.toKdType(sourceSet),
         annotations = extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = this.kdDocumentationIn(sourceSet).content,
     )
 
 private fun DParameter.toKdContextParameter(sourceSet: DokkaConfiguration.DokkaSourceSet): KdContextParameter =
@@ -351,7 +364,7 @@ private fun DParameter.toKdContextParameter(sourceSet: DokkaConfiguration.DokkaS
         name = name,
         type = type.toKdType(sourceSet),
         annotations = extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = this.kdDocumentationIn(sourceSet).content,
     )
 
 private fun Expression.toKdExpression(): KdExpression = KdExpression(

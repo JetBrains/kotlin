@@ -1,0 +1,98 @@
+fragment main
+fun repeated(times: Int): String [sample//repeated/kotlin.String#kotlin.Int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "An extension function with receiver documentation.\n\n"
+  }
+]
+fun repeated(times: Int): String [sample//repeated/kotlin.String#kotlin.Int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "receiver",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the string to repeat"
+      }
+    ]
+  }
+]
+
+fun contextValue(): Int [sample//contextValue/kotlin.Int##/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "A context function with context-parameter documentation.\n\n"
+  }
+]
+fun contextValue(): Int [sample//contextValue/kotlin.Int##/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "contextParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the value used as context"
+      }
+    ]
+  }
+]
+fun contextValue(): Int [sample//contextValue/kotlin.Int##/PointingToDeclaration/].contextParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the value used as context"
+  }
+]
+
+fun getInitial(): Char [sample//getInitial/kotlin.String#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "An extension property with receiver documentation.\n\n"
+  }
+]
+fun getInitial(): Char [sample//getInitial/kotlin.String#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "receiver",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the string whose first character is returned"
+      }
+    ]
+  }
+]
+
+val initial: Char [sample//initial/kotlin.String#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "An extension property with receiver documentation.\n\n"
+  }
+]
+val initial: Char [sample//initial/kotlin.String#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "receiver",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the string whose first character is returned"
+      }
+    ]
+  }
+]

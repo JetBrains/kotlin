@@ -1,0 +1,96 @@
+fragment main
+fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int#kotlin.String?/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "A function with parameter documentation.\n\n"
+  }
+]
+fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int#kotlin.String?/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the value to print\nwith a second line"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 1
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "an optional label"
+      }
+    ]
+  }
+]
+fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int#kotlin.String?/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the value to print\nwith a second line"
+  }
+]
+fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int#kotlin.String?/PointingToDeclaration/].valueParameters[1].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "an optional label"
+  }
+]
+
+fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "An extension with both receiver and value parameters.\n\n"
+  }
+]
+fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the radix used for conversion"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "receiver",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the number to convert"
+      }
+    ]
+  }
+]
+fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the radix used for conversion"
+  }
+]

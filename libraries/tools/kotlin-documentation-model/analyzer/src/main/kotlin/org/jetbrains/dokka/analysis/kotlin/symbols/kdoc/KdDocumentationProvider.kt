@@ -1,0 +1,253 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.dokka.analysis.kotlin.symbols.kdoc
+
+import com.intellij.lang.ASTNode
+import com.intellij.openapi.util.text.StringUtil
+import com.intellij.psi.PsiElement
+import com.intellij.psi.TokenType
+import org.jetbrains.dokka.analysis.java.SyntheticElementDocumentationProvider
+import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
+import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.kdoc.findKDoc as findKDocInKaSession
+import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
+import org.jetbrains.kotlin.documentation.KdDocumentationElement
+import org.jetbrains.kotlin.kdoc.lexer.KDocTokens
+import org.jetbrains.kotlin.kdoc.parser.KDocElementTypes
+import org.jetbrains.kotlin.kdoc.psi.impl.KDocLink
+import org.jetbrains.kotlin.kdoc.psi.impl.KDocSection
+import org.jetbrains.kotlin.kdoc.psi.impl.KDocTag
+import org.jetbrains.kotlin.kdoc.psi.impl.KDocTag.Companion.indentationWhiteSpaces
+import org.jetbrains.kotlin.psi.KtNonPublicApi
+
+/**
+ * Builds the KDM documentation of a symbol from the KDoc resolved by the Analysis API
+ * ([KaKDocProvider.findKDoc][org.jetbrains.kotlin.analysis.api.components.KaKDocProvider.findKDoc]),
+ * including KDoc inherited from overridden or expect declarations.
+ *
+ * The documentation is represented as [KdDocumentationElement]s: the description and block-tag
+ * contents are kept as raw Markdown as written in the source, with only KDoc links extracted as
+ * structured link nodes. Markdown and HTML parsing of the raw text runs is left to the consumer.
+ */
+/**
+ * Builds the KDM documentation of a symbol, mirroring the origin dispatch of the translator
+ * `getDocumentation` (which produces the parsed Dokka documentation in parallel):
+ *
+ * - `SOURCE_MEMBER_GENERATED` in a Java context: the built-in JavaDoc templates of the synthetic
+ *   enum methods (`values`/`valueOf`);
+ * - `SOURCE_MEMBER_GENERATED` otherwise: the built-in KDoc templates of the generated enum members
+ *   (`values`/`valueOf`/`entries`), or, for a generated constructor, the KDoc resolved by the
+ *   Analysis API;
+ * - `JAVA_SOURCE`: the raw JavaDoc comment of the declaration (see
+ *   [getKdJavaDocDocumentationFrom]), falling back to the KDoc resolved by the Analysis API
+ *   (including KDoc inherited from an overridden Kotlin declaration);
+ * - `JAVA_LIBRARY` and `LIBRARY`: no raw documentation; raw comments are not extracted from
+ *   compiled declarations;
+ * - everything else: the KDoc resolved by the Analysis API (including KDoc inherited from
+ *   overridden or expect declarations), falling back to the JavaDoc inherited from an overridden
+ *   Java declaration.
+ *
+ * @param isJavaDocEnabled mirrors the availability of Java analysis: JavaDoc is only considered
+ *   when it is `true` (i.e., on the JVM platform).
+ */
+context(_: KaSession)
+internal fun getKdDocumentationFrom(
+    symbol: KaDeclarationSymbol,
+    isJavaDocEnabled: Boolean,
+    syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
+): KdParsedDocumentation? = when (symbol.origin) {
+    SOURCE_MEMBER_GENERATED -> {
+        if (symbol.containingSymbol?.origin?.isFromJava == true) {
+            getGeneratedJavadocKdDocumentationFrom(symbol, syntheticJavaDocProvider)
+        } else {
+            getGeneratedKDocKdDocumentationFrom(symbol)
+                ?: if (symbol is KaConstructorSymbol) getKdKDocDocumentationFrom(symbol) else null
+        }
+    }
+    JAVA_SOURCE ->
+        (if (isJavaDocEnabled) getKdJavaDocDocumentationFrom(symbol) else null)
+            ?: getKdKDocDocumentationFrom(symbol)
+    JAVA_LIBRARY, LIBRARY -> null
+    else ->
+        getKdKDocDocumentationFrom(symbol)
+            ?: if (isJavaDocEnabled) getKdJavaDocDocumentationFrom(symbol) else null
+}
+
+
+/** The KDM documentation built from the KDoc resolved for the symbol by the Analysis API. */
+@OptIn(KaNonPublicApi::class, KtNonPublicApi::class)
+context(_: KaSession)
+private fun getKdKDocDocumentationFrom(symbol: KaDeclarationSymbol): KdParsedDocumentation? {
+    val kdoc = symbol.findKDocInKaSession() ?: return null
+    return buildKdDocumentationFromSections(kdoc.primaryTag, kdoc.additionalSections)
+}
+
+/** Builds the KDM documentation from the primary KDoc section and all additional sections. */
+context(_: KaSession)
+internal fun buildKdDocumentationFromSections(mainTag: KDocTag, sections: List<KDocSection>): KdParsedDocumentation {
+    // the tag whose content is already the primary content, e.g. the `@constructor` tag of a
+    // primary constructor's primary section; it must not be duplicated as a block tag
+    val primaryContentTag = (mainTag as? KDocSection)?.firstChild as? KDocTag
+
+    // `@param` and most other tags do not start their own PSI section (only `@constructor` and
+    // `@property` do, see [KDocKnownTag.isSectionStart]), so block tags are gathered from the tag
+    // tree instead of using [KDocCommentDescriptor.additionalSections] alone
+    val blockTags = LinkedHashSet<KDocTag>()
+    (listOf(mainTag) + sections).forEach { it.collectKDocTagsInto(blockTags) }
+
+    return KdParsedDocumentation(
+        content = mainTag.buildKdDocumentationContent(),
+        tags = blockTags.filterNot { it === primaryContentTag }.mapNotNull { it.toKdDocumentationTag() },
+    )
+}
+
+/**
+ * Collects the KDoc block tags ([KDOC_TAG][org.jetbrains.kotlin.kdoc.parser.KDocElementTypes.KDOC_TAG]
+ * elements) from this element's subtree, treating [KDocSection]s as transparent wrappers.
+ */
+private fun PsiElement.collectKDocTagsInto(into: MutableSet<KDocTag>) {
+    children.forEach { child ->
+        when (child) {
+            is KDocSection -> child.collectKDocTagsInto(into)
+            is KDocTag -> into.add(child)
+            else -> {} // content tokens
+        }
+    }
+}
+
+/**
+ * Maps a KDoc block tag (e.g. the `@param x ...` tag) to a KDM block tag.
+ */
+context(_: KaSession)
+private fun KDocTag.toKdDocumentationTag(): KdDocumentationElement.Tag? {
+    val name = name ?: return null
+    val subjectLink = getSubjectLink()
+    return KdDocumentationElement.Tag(
+        name = name,
+        subject = subjectLink?.resolveKDocLinkToKdDocumentationLinkTarget(),
+        content = buildKdDocumentationContent(),
+    )
+}
+
+/**
+ * Builds the flat content of a KDoc tag: raw Markdown text runs interleaved with KDoc links.
+ *
+ * Mirrors [KDocTag.getContent] (same whitespace, leading-asterisk and indented-code-block
+ * handling, which is non-public there), extended to emit a link node for each [KDocLink] instead
+ * of inlining its text.
+ */
+context(_: KaSession)
+private fun KDocTag.buildKdDocumentationContent(): List<KdDocumentationElement> {
+    if (this is KDocSection) {
+        // a named section's tokens live in its single inner KDocTag, see [KDocSection.getContent];
+        // the default section's tokens are its own children
+        (firstChild as? KDocTag)?.let { return it.buildKdDocumentationContent() }
+    }
+
+    val nodes = mutableListOf<KdDocumentationElement>()
+    val text = StringBuilder()
+    val codeBlockText = StringBuilder()
+    var target: StringBuilder = text
+    var contentStarted = false
+    var afterAsterisk = false
+    var indentedCodeBlock = false
+
+    fun flushTextNode() {
+        if (text.isNotEmpty()) {
+            nodes += KdDocumentationElement.Markdown(text.toString())
+            text.setLength(0)
+        }
+    }
+
+    fun flushCodeBlock() {
+        if (target === codeBlockText) {
+            text.append(trimCommonIndent(codeBlockText, indentedCodeBlock))
+            codeBlockText.setLength(0)
+            target = text
+        }
+    }
+
+    val children = node.getChildren(null)
+        .dropWhile { it.elementType == KDocTokens.TAG_NAME }
+        .dropWhile { it.elementType == TokenType.WHITE_SPACE }
+        .let { if (hasSubjectLink(it)) it.drop(1) else it }
+
+    for (child in children) {
+        val type = child.elementType
+        val childText = child.text
+        val isTextIndented = childText.isIndented()
+
+        if (type == KDocTokens.CODE_BLOCK_TEXT) {
+            indentedCodeBlock = (target !== codeBlockText || indentedCodeBlock) && isTextIndented
+            target = codeBlockText
+        } else if (KDocTokens.CONTENT_TOKENS.contains(type)) {
+            flushCodeBlock()
+            indentedCodeBlock = false
+        }
+
+        if (type == KDocTokens.MARKDOWN_LINK) {
+            flushTextNode()
+            (child.psi as? KDocLink)?.let { link ->
+                val label = listOf(KdDocumentationElement.Markdown(link.getLinkText()))
+                val target = link.resolveKDocLinkToKdDocumentationLinkTarget()
+                nodes += KdDocumentationElement.Link(
+                    target = target,
+                    label = label,
+                )
+            }
+            contentStarted = true
+            continue
+        }
+
+        if (KDocTokens.CONTENT_TOKENS.contains(type)) {
+            val trimLeadingSpaces = (!contentStarted || afterAsterisk) && !(target === codeBlockText || isTextIndented)
+            target.append(if (trimLeadingSpaces) childText.trimStart() else childText)
+            contentStarted = true
+            afterAsterisk = false
+        }
+        if (type == KDocTokens.LEADING_ASTERISK) {
+            afterAsterisk = true
+        }
+        if (type == TokenType.WHITE_SPACE && contentStarted) {
+            target.append("\n".repeat(StringUtil.countNewLines(childText)))
+        }
+        if (type == KDocElementTypes.KDOC_TAG) {
+            break
+        }
+    }
+
+    flushCodeBlock()
+    flushTextNode()
+    return nodes
+}
+
+/** copy-paste from the private [KDocTag.hasSubject] */
+private fun KDocTag.hasSubjectLink(children: List<ASTNode>): Boolean =
+    knownTag?.isReferenceRequired == true && children.firstOrNull()?.elementType == KDocTokens.MARKDOWN_LINK
+
+/** four spaces */
+private const val KDOC_INDENTATION = "    "
+
+private fun String.isIndented(): Boolean = startsWith(KDOC_INDENTATION) || startsWith("\t")
+
+/** copy-paste from the private [KDocTag.trimCommonIndent] */
+private fun trimCommonIndent(builder: StringBuilder, prepend4WhiteSpaces: Boolean): String {
+    val lines = builder.lines()
+    val minIndent = lines.filter { it.isNotBlank() }.minOfOrNull { it.calcIndent() } ?: 0
+
+    val processedLines = lines.map { line ->
+        if (line.isNotBlank()) {
+            line.drop(minIndent).let { if (prepend4WhiteSpaces) it.prependIndent(indentationWhiteSpaces) else it }
+        } else {
+            ""
+        }
+    }
+    return processedLines.joinToString("\n")
+}
+
+private fun String.calcIndent() = indexOfFirst { !it.isWhitespace() }

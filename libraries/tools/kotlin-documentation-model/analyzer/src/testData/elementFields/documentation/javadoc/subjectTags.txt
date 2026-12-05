@@ -1,0 +1,473 @@
+fragment main
+constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "JavaDoc block tags with resolved and unresolved subjects."
+  }
+]
+constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/SubjectTags///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the type parameter"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "unresolved",
+      "link": "missingParameter"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "an unresolved parameter name"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": null
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/SubjectTags///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the documented class"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/SubjectTags/serialField/#/PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the documented field"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingDeclaration"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "an unresolved reference"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "\"a quoted string is content, not a subject\""
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "<a href=\"https://example.com\">an HTML link is content, not a subject</a>"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "provides",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Service///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the service provided by the module"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "provides",
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingService"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "an unresolved service type"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "uses",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Service///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the service used by the module"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "uses",
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingService"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "another unresolved service type"
+      }
+    ]
+  }
+]
+constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "the type parameter"
+  }
+]
+
+fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Method with a value parameter."
+  }
+]
+fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the value parameter"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": {
+      "kind": "element",
+      "elementId": "java.lang/IllegalStateException///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "when the state is illegal"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingException"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "when the exception is unresolved"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "exception",
+    "subject": {
+      "kind": "element",
+      "elementId": "java.lang/IllegalArgumentException///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "when the argument is illegal"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "exception",
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingException"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "when the exception is unresolved"
+      }
+    ]
+  }
+]
+fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "the value parameter"
+  }
+]
+
+var serialField: String [sample/SubjectTags/serialField/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Field referenced by the class-level tags."
+  }
+]
+
+val serialPersistentFields: Array<ObjectStreamField> [sample/SubjectTags/serialPersistentFields/#/companion/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Components of the serialized form."
+  }
+]
+val serialPersistentFields: Array<ObjectStreamField> [sample/SubjectTags/serialPersistentFields/#/companion/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "serialField",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "serialField String the whole field-name field-type description triple remains content"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "serialField",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "missingSerialField String a serial-field name remains in content and has no target"
+      }
+    ]
+  }
+]
+
+class SubjectTags [sample/SubjectTags///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "JavaDoc block tags with resolved and unresolved subjects."
+  }
+]
+class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/SubjectTags///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the type parameter"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "unresolved",
+      "link": "missingParameter"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "an unresolved parameter name"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": null
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/SubjectTags///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the documented class"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/SubjectTags/serialField/#/PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the documented field"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingDeclaration"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "an unresolved reference"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "\"a quoted string is content, not a subject\""
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "<a href=\"https://example.com\">an HTML link is content, not a subject</a>"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "provides",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Service///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the service provided by the module"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "provides",
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingService"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "an unresolved service type"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "uses",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Service///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "the service used by the module"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "uses",
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingService"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "another unresolved service type"
+      }
+    ]
+  }
+]
+class SubjectTags [sample/SubjectTags///PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "the type parameter"
+  }
+]

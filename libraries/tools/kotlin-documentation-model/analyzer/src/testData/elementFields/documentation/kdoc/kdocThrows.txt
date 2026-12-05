@@ -1,0 +1,39 @@
+fragment main
+fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "A function with exception documentation.\n\n"
+  }
+]
+fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/IllegalArgumentException"
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "when value is negative"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "exception",
+    "subject": {
+      "kind": "element",
+      "elementId": "kotlin/IllegalStateException"
+    },
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "when the operation is no longer valid"
+      }
+    ]
+  }
+]

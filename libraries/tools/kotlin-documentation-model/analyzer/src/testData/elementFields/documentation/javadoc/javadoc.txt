@@ -1,0 +1,145 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Java class with <b>raw HTML</b> and an "
+  },
+  {
+    "kind": "tag",
+    "name": "code",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "inline"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " tag.\n A <a href=\"https://example.com\">link</a> too."
+  }
+]
+
+fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Method doc with a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "Test"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " link and "
+  },
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  },
+  {
+    "kind": "html",
+    "content": "."
+  }
+]
+fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": {
+      "kind": "valueParameter",
+      "index": 0
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "param doc"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "return doc"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": {
+      "kind": "element",
+      "elementId": "java.lang/IllegalStateException///PointingToDeclaration/"
+    },
+    "content": [
+      {
+        "kind": "html",
+        "content": "never thrown"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
+    }
+  }
+]
+fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "param doc"
+  }
+]
+
+var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Field doc."
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Java class with <b>raw HTML</b> and an "
+  },
+  {
+    "kind": "tag",
+    "name": "code",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "inline"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " tag.\n A <a href=\"https://example.com\">link</a> too."
+  }
+]
