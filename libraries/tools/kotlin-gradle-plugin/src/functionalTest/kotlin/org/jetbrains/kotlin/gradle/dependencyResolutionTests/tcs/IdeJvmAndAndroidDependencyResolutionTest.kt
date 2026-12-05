@@ -25,7 +25,9 @@ import org.jetbrains.kotlin.gradle.util.*
 import org.jetbrains.kotlin.gradle.utils.androidExtension
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class IdeJvmAndAndroidDependencyResolutionTest {
 
     @BeforeTest

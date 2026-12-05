@@ -17,6 +17,7 @@ In `:kotlin-gradle-plugin` the coverage-data variant (`coverageDataElementsForFu
 `jvm-test-suite` plugin combination, since `functionalTest` is a `JvmTestSuite` there. `:kotlin-gradle-plugin-integration-tests` cannot
 model its tests as a single suite (one umbrella task spans several `Test` tasks sharing an exec file), so it registers an equivalent
 variant manually via `registerKgpTestCoverageDataVariant`.
+The `functionalRepositoriesTest` task runs functional tests outside the suite, so `:kotlin-gradle-plugin` adds its exec file to `coverageDataElementsForFunctionalTest` as well.
 
 ## How to collect coverage
 
@@ -24,7 +25,7 @@ Test coverage collection is disabled by default. The reasons are performance and
 To run tests with coverage, pass `kgp.jacoco.enabled=true`:
 
 ```bash
-./gradlew :kotlin-gradle-plugin:functionalTest -Pkgp.jacoco.enabled=true
+./gradlew :kotlin-gradle-plugin:functionalTest :kotlin-gradle-plugin:functionalRepositoriesTest -Pkgp.jacoco.enabled=true
 ```
 
 or
@@ -50,7 +51,7 @@ By default each report task auto-triggers the relevant tests via Gradle's depend
 
 ```bash
 ./gradlew :kotlin-gradle-plugin-test-coverage:functionalCoverageReport -Pkgp.jacoco.enabled=true
-# triggers :kotlin-gradle-plugin:functionalTest
+# triggers :kotlin-gradle-plugin:functionalTest and :kotlin-gradle-plugin:functionalRepositoriesTest
 
 ./gradlew :kotlin-gradle-plugin-test-coverage:integrationCoverageReport -Pkgp.jacoco.enabled=true
 # triggers :kotlin-gradle-plugin-integration-tests:kgpAllParallelTests

@@ -25,6 +25,7 @@ import kotlin.test.assertEquals
 /**
  * Tests that verify dependencies added to the top-level block are visible in commonMain and commonTest source sets.
  */
+@KotlinBuildRepositoryTest
 class KotlinTopLevelDependenciesTest : SourceSetDependenciesResolution() {
 
     private fun Project.defaultTargets() {

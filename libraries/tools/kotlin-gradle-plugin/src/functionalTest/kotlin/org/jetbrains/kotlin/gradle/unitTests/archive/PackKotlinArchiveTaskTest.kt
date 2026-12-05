@@ -26,7 +26,9 @@ import java.io.File
 import java.util.zip.ZipInputStream
 import kotlin.test.Test
 import kotlin.test.*
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class PackKotlinArchiveTaskTest {
     @Test
     fun `assemble task depends on klibs metadata and project structure metadata`() {

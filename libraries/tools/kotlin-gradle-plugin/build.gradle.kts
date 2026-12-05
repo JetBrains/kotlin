@@ -542,6 +542,12 @@ gradlePlugin {
     }
 }
 
+/**
+ * JUnit tag of the functional tests that resolve Kotlin artifacts from the dev repository.
+ * Must match `KOTLIN_BUILD_REPOSITORY_TAG` in the functional test sources.
+ */
+val kotlinBuildRepositoryTag = "kotlin-build-repository"
+
 testing {
     suites {
         withType<JvmTestSuite>().configureEach {
@@ -609,7 +615,9 @@ testing {
                 }
                 implementation(intellijPlatformUtil())
                 implementation(libs.junit.jupiter.engine)
-                implementation(devPublish.dependency())
+                // Only the dev-publish-utils library, which doesn't trigger dev publishing.
+                // The tests that resolve from the dev repo run in `functionalRepositoriesTest`.
+                compileOnly(devPublish.dependency())
 
                 compileOnly(libs.android.gradle.plugin.gradle)
                 compileOnly(libs.android.gradle.plugin.gradle.api)
@@ -626,50 +634,10 @@ testing {
             targets.configureEach {
                 testTask.configure {
                     shouldRunAfter(test)
-
-                    systemProperty("kotlinVersion", kotlinBuildProperties.kotlinVersion.get())
-
-                    testFederation {
-                        smokeTests { includeAll() }
+                    useJUnitPlatform {
+                        excludeTags(kotlinBuildRepositoryTag)
                     }
-
-                    // These two lines are required for AGP 9+ to work with current KGP in tests
-                    systemProperty("org.gradle.project.android.builtInKotlin", "false")
-                    systemProperty("org.gradle.project.android.newDsl", "false")
-
-                    // Fixme: KT-87883
-                    systemProperty("org.gradle.project.android.sourceset.disallowProvider", "false")
-
-                    /* Provide a temp kotlin native distribution for the tests */
-                    useProvidedNativeBootstrapDistribution { distribution ->
-                        addClasspathDirectoryProperty(
-                            directory = distribution.map { it.root },
-                            classpath = project.files(distribution.map { it.distributionFingerprint }),
-                            property = "kotlin.native.home",
-                        )
-                    }
-
-                    androidSdkProvisioner {
-                        provideToThisTaskAsSystemProperty(ProvisioningType.SDK)
-                        dependsOn(acceptLicensesTask)
-                    }
-
-                    maxParallelForks = if (kotlinBuildProperties.isTeamcityBuild.get()) 2 else 8
-                    maxHeapSize = testMaxHeapSizeLarge.toJvmArg() // KT-72460 to investigate why we need to change heap size
-
-                    testLogging {
-                        events("passed", "skipped", "failed")
-                    }
-
-                    addClasspathProperty(
-                        project.files(layout.projectDirectory.dir("src/functionalTest/resources")),
-                        "resourcesPath"
-                    )
-
-                    addFileProperty(
-                        rootProject.isolated.projectDirectory.file("kotlin-native/konan/konan.properties"),
-                        "konanProperties"
-                    )
+                    configureFunctionalTestTask()
                 }
             }
         }
@@ -721,6 +689,53 @@ testing {
 
 tasks.check {
     dependsOn(testing.suites)
+}
+
+/** Configuration shared by the `functionalTest` and `functionalRepositoriesTest` tasks. */
+fun Test.configureFunctionalTestTask() {
+    systemProperty("kotlinVersion", kotlinBuildProperties.kotlinVersion.get())
+
+    testFederation {
+        smokeTests { includeAll() }
+    }
+
+    // These two lines are required for AGP 9+ to work with current KGP in tests
+    systemProperty("org.gradle.project.android.builtInKotlin", "false")
+    systemProperty("org.gradle.project.android.newDsl", "false")
+
+    // Fixme: KT-87883
+    systemProperty("org.gradle.project.android.sourceset.disallowProvider", "false")
+
+    /* Provide a temp kotlin native distribution for the tests */
+    useProvidedNativeBootstrapDistribution { distribution ->
+        addClasspathDirectoryProperty(
+            directory = distribution.map { it.root },
+            classpath = project.files(distribution.map { it.distributionFingerprint }),
+            property = "kotlin.native.home",
+        )
+    }
+
+    androidSdkProvisioner {
+        provideToThisTaskAsSystemProperty(ProvisioningType.SDK)
+        dependsOn(acceptLicensesTask)
+    }
+
+    maxParallelForks = if (kotlinBuildProperties.isTeamcityBuild.get()) 2 else 8
+    maxHeapSize = testMaxHeapSizeLarge.toJvmArg() // KT-72460 to investigate why we need to change heap size
+
+    testLogging {
+        events("passed", "skipped", "failed")
+    }
+
+    addClasspathProperty(
+        project.files(layout.projectDirectory.dir("src/functionalTest/resources")),
+        "resourcesPath"
+    )
+
+    addFileProperty(
+        rootProject.isolated.projectDirectory.file("kotlin-native/konan/konan.properties"),
+        "konanProperties"
+    )
 }
 
 // Workaround for KT-75550
@@ -783,6 +798,53 @@ functionalTestCompilation.associateWith(testFixturesCompilation)
 configurations.named(functionalTestCompilation.compileDependencyConfigurationName) {
     // Reject the main source set Gradle API dependency brought transitevely via test fixtures
     exclude("dev.gradleplugins", "gradle-api")
+}
+
+/**
+ * The dev repository location and the dev-publish-utils library that reads it.
+ * Resolving it publishes every `devPublication` project, so only `functionalRepositoriesTest` uses it.
+ */
+val functionalRepositoriesTestDevRepo = configurations.dependencyScope("functionalRepositoriesTestDevRepo") {
+    dependencies.addLater(devPublish.dependency())
+}
+val functionalRepositoriesTestDevRepoClasspath = configurations.resolvable("functionalRepositoriesTestDevRepoClasspath") {
+    extendsFrom(functionalRepositoriesTestDevRepo.get())
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+    }
+}
+
+/** Runs the functional tests tagged with `@KotlinBuildRepositoryTest`, which `functionalTest` excludes. */
+val functionalRepositoriesTest = tasks.register<Test>("functionalRepositoriesTest") {
+    description = "Runs the functional tests that resolve Kotlin artifacts from the dev Maven repository."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+
+    val functionalTestSourceSet = sourceSets.getByName("functionalTest")
+    testClassesDirs = functionalTestSourceSet.output.classesDirs
+    classpath = functionalTestSourceSet.runtimeClasspath + functionalRepositoriesTestDevRepoClasspath.get()
+
+    useJUnitPlatform {
+        includeTags(kotlinBuildRepositoryTag)
+    }
+    javaLauncher.convention(project.getToolchainLauncherFor(JdkMajorVersion.JDK_21_0))
+    shouldRunAfter(tasks.test)
+
+    configureFunctionalTestTask()
+}
+
+// Running `functionalTest` also runs the tagged tests, so it still runs every functional test.
+tasks.named("functionalTest") {
+    dependsOn(functionalRepositoriesTest)
+}
+
+// Report the coverage of `functionalRepositoriesTest` together with `functionalTest`,
+// through the coverage variant that `jacoco` creates for the `functionalTest` suite.
+configurations.matching { it.name == "coverageDataElementsForFunctionalTest" }.configureEach {
+    outgoing.artifact(functionalRepositoriesTest.map { it.extensions.getByType<JacocoTaskExtension>().destinationFile!! }) {
+        type = ArtifactTypeDefinition.BINARY_DATA_TYPE
+        builtBy(functionalRepositoriesTest)
+    }
 }
 
 val lincheckTestCompilation = kotlin.target.compilations.getByName("lincheckTest")

@@ -25,7 +25,9 @@ import org.jetbrains.kotlin.gradle.utils.targets
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class TestFixturesTest {
     @Test
     fun testNoDuplicatedClasspathInJvm() = testNoDuplicatedResourcesInClasspath(

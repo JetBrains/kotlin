@@ -22,7 +22,9 @@ import org.jetbrains.kotlin.gradle.util.*
 import kotlin.test.Test
 import kotlin.test.fail
 import kotlin.text.Regex.Companion.escape
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class IdeSourcesAndDocumentationResolutionTest {
 
     @Test

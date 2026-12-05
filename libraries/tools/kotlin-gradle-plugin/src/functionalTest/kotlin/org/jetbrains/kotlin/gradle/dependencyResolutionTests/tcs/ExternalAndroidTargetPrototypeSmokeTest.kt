@@ -25,7 +25,9 @@ import kotlin.test.Test
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
 import kotlin.test.fail
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class ExternalAndroidTargetPrototypeSmokeTest {
 
     @BeforeTest

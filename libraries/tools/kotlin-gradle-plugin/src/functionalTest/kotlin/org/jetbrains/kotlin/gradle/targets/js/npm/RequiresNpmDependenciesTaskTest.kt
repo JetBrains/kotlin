@@ -13,7 +13,9 @@ import org.jetbrains.kotlin.gradle.util.kotlin
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class RequiresNpmDependenciesTaskTest {
 
     @Test

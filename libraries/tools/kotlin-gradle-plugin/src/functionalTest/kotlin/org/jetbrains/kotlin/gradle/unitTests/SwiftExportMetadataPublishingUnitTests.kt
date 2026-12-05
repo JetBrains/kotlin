@@ -34,11 +34,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
 /**
  * None of these tests need a macOS host: publishing depends on the project having an Apple target, which
  * `KonanTarget.family` reports regardless of the host.
  */
+@KotlinBuildRepositoryTest
 class SwiftExportMetadataPublishingUnitTests {
 
     private fun SwiftExportMetadata.roundTrip(): SwiftExportMetadata {

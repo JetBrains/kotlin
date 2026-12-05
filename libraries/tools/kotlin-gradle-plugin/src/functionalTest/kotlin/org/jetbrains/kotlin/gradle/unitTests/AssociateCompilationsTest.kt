@@ -23,8 +23,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
 
+@KotlinBuildRepositoryTest
 class AssociateCompilationsTest {
 
     @Test

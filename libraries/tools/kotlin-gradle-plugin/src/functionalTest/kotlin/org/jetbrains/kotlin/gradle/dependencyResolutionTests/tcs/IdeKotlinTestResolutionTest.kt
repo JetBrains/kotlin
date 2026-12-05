@@ -23,7 +23,9 @@ import org.jetbrains.kotlin.gradle.util.setFunctionalTestMode
 import kotlin.collections.component1
 import kotlin.collections.component2
 import kotlin.test.*
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class IdeKotlinTestResolutionTest {
     private fun expectedKotlinTestDependenciesInTestSourceSets(kgpVersion: String) = mapOf(
         "commonTest" to listOf(

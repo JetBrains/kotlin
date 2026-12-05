@@ -18,9 +18,11 @@ import org.jetbrains.kotlin.konan.target.HostManager
 import org.junit.jupiter.api.Assumptions
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
 private const val STABLE_VERSION = "2.0.20"
 
+@KotlinBuildRepositoryTest
 class KotlinNativeToolchainTest {
 
     @Test

@@ -20,7 +20,9 @@ import org.jetbrains.kotlin.gradle.plugin.ide.dependencyResolvers.IdeTransformed
 import org.jetbrains.kotlin.gradle.plugin.ide.kotlinIdeMultiplatformImport
 import org.jetbrains.kotlin.gradle.util.*
 import kotlin.test.Test
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class IdeTransformedMetadataDependencyResolverTest {
 
     @Test

@@ -24,6 +24,7 @@ import kotlin.test.Test
 private val KotlinToolingVersion.advanceMajor: KotlinToolingVersion
     get() = KotlinToolingVersion(major + 1, minor, patch, classifier)
 
+@KotlinBuildRepositoryTest
 class StdlibVersionAlignmentTest : SourceSetDependenciesResolution() {
     private val jvmProject by lazy {
         buildProjectWithJvm {

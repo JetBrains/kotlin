@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Disabled
 import kotlin.test.assertEquals
 import kotlin.test.fail
 
+@KotlinBuildRepositoryTest
 class ResolvableMetadataConfigurationTest : SourceSetDependenciesResolution() {
 
     @Test

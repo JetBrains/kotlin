@@ -16,7 +16,9 @@ import org.jetbrains.kotlin.gradle.util.*
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.junit.jupiter.api.Assumptions
 import kotlin.test.*
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class KotlinJvmRunTest {
     @Test
     fun `test - simple jvm target`() = buildProjectWithMPP().runLifecycleAwareTest {

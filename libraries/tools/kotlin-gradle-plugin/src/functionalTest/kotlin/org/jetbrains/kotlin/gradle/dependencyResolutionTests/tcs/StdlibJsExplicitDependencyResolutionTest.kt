@@ -16,7 +16,9 @@ import org.jetbrains.kotlin.gradle.util.*
 import org.jetbrains.kotlin.util.assertDoesNotThrow
 import kotlin.test.Test
 import kotlin.test.fail
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class StdlibJsExplicitDependencyResolutionTest {
 
     @Test

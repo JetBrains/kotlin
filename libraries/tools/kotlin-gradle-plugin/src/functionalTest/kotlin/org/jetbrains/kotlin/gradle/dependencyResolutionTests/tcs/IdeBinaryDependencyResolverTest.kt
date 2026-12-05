@@ -22,7 +22,9 @@ import org.jetbrains.kotlin.gradle.utils.androidExtension
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.fail
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class IdeBinaryDependencyResolverTest {
 
     @Test

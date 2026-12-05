@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle.unitTests
 import org.gradle.api.Project
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 import org.jetbrains.kotlin.gradle.dependencyResolutionTests.configureRepositoriesForTests
 import org.jetbrains.kotlin.gradle.dsl.ParcelizeExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
@@ -29,6 +30,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+@KotlinBuildRepositoryTest
 class KotlinSubpluginApiTest {
     @Test
     fun `parcelize - is applicable to android only - old target`() {

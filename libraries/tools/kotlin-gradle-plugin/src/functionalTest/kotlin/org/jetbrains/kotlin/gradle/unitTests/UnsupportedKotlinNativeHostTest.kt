@@ -19,8 +19,10 @@ import org.jetbrains.kotlin.konan.target.HostManager
 import kotlin.test.Test
 import org.junit.jupiter.api.parallel.Isolated
 import kotlin.test.assertEquals
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
 @Isolated("Modifies system properties")
+@KotlinBuildRepositoryTest
 class UnsupportedKotlinNativeHostTest {
 
     @Test

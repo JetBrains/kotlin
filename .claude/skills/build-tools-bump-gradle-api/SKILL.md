@@ -123,10 +123,10 @@ Common categories of errors when bumping Gradle API:
 
 ## Step 5 — Run functionalTest and fix failures
 
-Run the functional tests (these use Gradle's `ProjectBuilder` API, not full integration tests):
+Run the functional tests (these use Gradle's `ProjectBuilder` API, not full integration tests). They run in two tasks: `functionalRepositoriesTest` runs the test classes annotated with `@KotlinBuildRepositoryTest`, which resolve Kotlin artifacts built in this repository, and `functionalTest` runs the rest.
 
 ```bash
-./gradlew :kotlin-gradle-plugin:functionalTest --quiet --console=plain --warning-mode=none 2>&1 | tail -80
+./gradlew :kotlin-gradle-plugin:functionalTest :kotlin-gradle-plugin:functionalRepositoriesTest --continue --quiet --console=plain --warning-mode=none 2>&1 | tail -80
 ```
 
 ### Fixing test failures
@@ -136,7 +136,7 @@ If failures occur:
 1. **Read the failure output carefully** — determine whether it's a compilation error,
    an assertion failure, or an exception at runtime.
 
-2. **Run just the failing test class** to iterate faster:
+2. **Run just the failing test class** to iterate faster, using the task that runs it:
    ```bash
    ./gradlew :kotlin-gradle-plugin:functionalTest --tests "org.jetbrains.kotlin.gradle.SomeTestClass" --quiet --console=plain --warning-mode=none
    ```
