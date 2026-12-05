@@ -63,7 +63,7 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
 
     @Test
     public void testAllFilesPresentInPureKotlinAbstractIncrementalJvmCompilerRunnerTest() {
-      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/pureKotlin"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^sealedClassesWithExpectActual$)|(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), false);
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/pureKotlin"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), false);
     }
 
     @Test
