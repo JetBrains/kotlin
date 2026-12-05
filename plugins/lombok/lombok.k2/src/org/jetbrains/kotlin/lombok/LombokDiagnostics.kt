@@ -71,6 +71,8 @@ import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.TO_BUILDER_CANNOT_OBTAIN
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.SINGULAR_REQUIRES_EXPLICIT_NAME
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.CANNOT_SINGULARIZE_NAME
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.COMPANION_OBJECT_SERIALIZABLE_CONFLICT
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.LOMBOK_GENERATED_DECLARATION_CLASH
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.NOT_INCLUDED_REASON
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UNSUPPORTED_SINGULAR_TYPE
@@ -91,6 +93,8 @@ object LombokCliDiagnostics : KtDiagnosticsContainer() {
 object LombokFirDiagnostics : KtDiagnosticsContainer() {
     val ANNOTATION_IS_NOT_SUPPORTED by strongWarning1<Name>()
     val ANNOTATION_ARGUMENT_IS_NOT_SUPPORTED by strongWarning1<Name>()
+    val LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL by error1<String>()
+    val LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER by error1<String>()
     val ANNOTATION_HAS_NO_EFFECT by strongWarning2<String, Collection<KotlinTarget>>()
     val LOG_PROPERTY_ALREADY_EXISTS by strongWarning1<Name>()
 
@@ -191,6 +195,16 @@ object LombokFirDiagnosticsMessages : BaseDiagnosticRendererFactory() {
             ANNOTATION_ARGUMENT_IS_NOT_SUPPORTED,
             "Lombok annotation argument ''{0}'' is not supported in Kotlin.",
             CommonRenderers.NAME
+        )
+        map.put(
+            LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL,
+            "Lombok annotation argument must be a string literal. Consider replacing it with ''{0}''.",
+            CommonRenderers.STRING,
+        )
+        map.put(
+            LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER,
+            "Lombok annotation argument ''{0}'' is not a valid Java identifier.",
+            CommonRenderers.STRING,
         )
         map.put(
             UNSUPPORTED_ACCESS_LEVEL,
