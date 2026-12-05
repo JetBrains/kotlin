@@ -282,16 +282,6 @@ private fun getNonPublicCallFromPublicInlineFactory(
     accessedSymbol: FirBasedSymbol<*>,
     source: KtSourceElement,
 ): KtDiagnosticFactory2<FirBasedSymbol<*>, FirBasedSymbol<*>> {
-    if (LanguageFeature.ProhibitPrivateOperatorCallInInline.isDisabled()) {
-        val isDelegatedPropertyAccessor = source.kind is KtFakeSourceElementKind.DelegatedPropertyAccessor
-        val isForLoopButNotIteratorCall = source.kind == KtFakeSourceElementKind.DesugaredForLoop &&
-                accessExpression.toReference(context.session)?.symbol?.memberDeclarationNameOrNull != OperatorNameConventions.ITERATOR
-
-        if (isDelegatedPropertyAccessor || isForLoopButNotIteratorCall) {
-            return FirErrors.NON_PUBLIC_CALL_FROM_PUBLIC_INLINE_DEPRECATION
-        }
-    }
-
     if (accessedSymbol is FirCallableSymbol && accessedSymbol.isInline) {
         return FirErrors.NON_PUBLIC_INLINE_CALL_FROM_PUBLIC_INLINE
     }

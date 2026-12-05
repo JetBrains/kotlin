@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.resolve.transformers.body.resolve
 
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.fir.FirTargetElement
 import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.expressions.*
@@ -307,20 +306,8 @@ class FirControlFlowStatementsResolveTransformer(transformer: FirAbstractBodyRes
         val expectedType = data.expectedType
         val lastStatementInBlock = (data as? ResolutionMode.WithExpectedType)?.lastStatementInBlock == true
 
-        val isObsoleteCompilerMode =
-            !LanguageFeature.ElvisInferenceImprovementsIn21.isEnabled()
         return when {
-            lastStatementInBlock && expectedType?.isUnitOrFlexibleUnit == true ->
-                when {
-                    isObsoleteCompilerMode ->
-                        // The problematic part is that we even forget about nullability
-                        // And forcefully run coercion to Unit of nullable LHS
-                        withExpectedType(
-                            expectedType, // Always Unit here
-                            lastStatementInBlock = true
-                        )
-                    else -> ResolutionMode.ContextDependent
-                }
+            lastStatementInBlock && expectedType?.isUnitOrFlexibleUnit == true -> ResolutionMode.ContextDependent
             // In general, it might be ResolutionMode.ContextDependent as in the Unit-case with modern LV.
             // The expected type should be applied at the completion stage for the whole elvis-call, thus affecting the inference
             // at the LHS, too.

@@ -21,7 +21,6 @@ import org.jetbrains.kotlin.fir.resolve.calls.*
 import org.jetbrains.kotlin.fir.resolve.inference.inferenceLogger
 import org.jetbrains.kotlin.fir.resolve.isIntegerLiteralOrOperatorCall
 import org.jetbrains.kotlin.fir.resolve.requiresCompanionBlockLf
-import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.FirScope
 import org.jetbrains.kotlin.fir.scopes.impl.originalForWrappedIntegerOperator
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -31,7 +30,6 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.resolve.calls.components.PostponedArgumentsAnalyzerContext
 import org.jetbrains.kotlin.resolve.calls.inference.model.ConstraintStorage
 import org.jetbrains.kotlin.resolve.calls.tasks.ExplicitReceiverKind
-import org.jetbrains.kotlin.util.OnlyForDefaultLanguageFeatureDisabled
 
 class CandidateFactory private constructor(
     val context: ResolutionContext,
@@ -168,14 +166,6 @@ class CandidateFactory private constructor(
             // Flag all references that are resolved from an convention operator call.
             normalizedSymbol?.let { result.addDiagnostic(NotFunctionAsOperator(normalizedSymbol)) }
         }
-        if (symbol is FirPropertySymbol && LanguageFeature.PrioritizedEnumEntries.isDisabled()) {
-            val containingClass = symbol.containingClassLookupTag()?.toRegularClassSymbol(context.session)?.fir
-            if (containingClass != null && symbol.fir.isEnumEntries(containingClass)) {
-                @OptIn(OnlyForDefaultLanguageFeatureDisabled::class) // PrioritizedEnumEntries
-                result.addDiagnostic(LowerPriorityToPreserveCompatibilityDiagnostic)
-            }
-        }
-
         if (dispatchReceiver.isInaccessibleAndInapplicable()) {
             result.addDiagnostic(dispatchReceiver.toInaccessibleReceiverDiagnostic())
         }

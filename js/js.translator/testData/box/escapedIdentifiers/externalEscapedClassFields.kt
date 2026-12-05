@@ -1,4 +1,3 @@
-// LANGUAGE: +JsAllowInvalidCharsIdentifiersEscaping
 
 package foo
 

@@ -1,4 +1,3 @@
-// LANGUAGE: +NullableNothingInReifiedPosition
 // ISSUE: KT-54227
 // IGNORE_BACKEND: JVM
 

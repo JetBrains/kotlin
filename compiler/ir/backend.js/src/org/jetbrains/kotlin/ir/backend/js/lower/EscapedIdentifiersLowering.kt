@@ -34,16 +34,14 @@ import org.jetbrains.kotlin.name.SpecialNames
 class EscapedIdentifiersLowering(context: JsIrBackendContext) : BodyLoweringPass {
     private val transformer = ReferenceTransformer(context)
     private val moduleKind = context.configuration[JSConfigurationKeys.MODULE_KIND]!!
-    private val isEscapedIdentifiersResolved =
-        context.configuration.languageVersionSettings.supportsFeature(LanguageFeature.JsAllowInvalidCharsIdentifiersEscaping)
 
     override fun lower(irFile: IrFile) {
-        if (!isEscapedIdentifiersResolved || moduleKind != ModuleKind.PLAIN) return
+        if (moduleKind != ModuleKind.PLAIN) return
         runOnFilePostfix(irFile, withLocalDeclarations = true)
     }
 
     override fun lower(irBody: IrBody, container: IrDeclaration) {
-        if (!isEscapedIdentifiersResolved || moduleKind != ModuleKind.PLAIN) return
+        if (moduleKind != ModuleKind.PLAIN) return
         irBody.transformChildrenVoid(transformer)
     }
 

@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-59664
-// LANGUAGE: +ProhibitInlineModifierOnPrimaryConstructorParameters
 // WITH_STDLIB
 
 enum class Foo(<!INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION_ERROR!>open <!WRONG_MODIFIER_TARGET!>inline<!> /* no effect */ val bar: String<!>) {

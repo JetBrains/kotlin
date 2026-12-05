@@ -16,7 +16,6 @@ object JvmExpressionCheckers : ExpressionCheckers() {
     )
 
     override val qualifiedAccessExpressionCheckers: Set<FirQualifiedAccessExpressionChecker> = setOf(
-        FirInterfaceDefaultMethodCallChecker,
         FirQualifiedAccessJavaNullabilityWarningChecker,
         FirJvmModuleAccessibilityQualifiedAccessChecker,
         FirJvmInlineTargetQualifiedAccessChecker,

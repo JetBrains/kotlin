@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.analysis.checkers.expression
 
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -21,7 +20,7 @@ object FirSingleNamedFunctionChecker : FirBlockChecker(MppCheckerKind.Common) {
         if (expression is FirSingleExpressionBlock && expression.statement is FirNamedFunction) {
             reporter.reportOn(
                 expression.statement.source,
-                FirErrors.SINGLE_ANONYMOUS_FUNCTION_WITH_NAME
+                FirErrors.SINGLE_ANONYMOUS_FUNCTION_WITH_NAME_ERROR
             )
         }
     }

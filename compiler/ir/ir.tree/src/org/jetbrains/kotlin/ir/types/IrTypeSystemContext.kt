@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.ir.types
 import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.builtins.functions.AllowedToUsedOnlyInK1
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
@@ -587,9 +586,7 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
         return substitute(type)
     }
 
-    override fun supportsImprovedVarianceInCst(): Boolean {
-        return irBuiltIns.languageVersionSettings.supportsFeature(LanguageFeature.ImprovedVarianceInCst)
-    }
+    override fun supportsImprovedVarianceInCst(): Boolean = true
 }
 
 fun extractTypeParameters(parent: IrDeclarationParent): List<IrTypeParameter> {

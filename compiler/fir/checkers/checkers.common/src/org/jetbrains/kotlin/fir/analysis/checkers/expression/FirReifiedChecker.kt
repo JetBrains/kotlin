@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.fir.analysis.checkers.expression
 import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -101,12 +100,12 @@ object FirReifiedChecker : FirQualifiedAccessExpressionChecker(MppCheckerKind.Co
     }
 
     @Suppress("SuspiciousWhenOverConeKotlinType") // other kinds of types are handled higher up in the call stack
-    private fun ConeKotlinType.cannotBeReified(languageVersionSettings: LanguageVersionSettings): Boolean = when (this) {
+    private fun ConeKotlinType.cannotBeReified(): Boolean = when (this) {
         is ConeCapturedType -> true
         is ConeDynamicType -> true
         is ConeUnionType -> true
         else if classId == StandardClassIds.NonError -> true
-        else -> unsupportedKindOfNothingAsReifiedOrInArray(languageVersionSettings) != null
+        else -> unsupportedKindOfNothingAsReifiedOrInArray() != null
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -179,7 +178,7 @@ object FirReifiedChecker : FirQualifiedAccessExpressionChecker(MppCheckerKind.Co
                     reporter.reportOn(source, FirErrors.DEFINITELY_NON_NULLABLE_AS_REIFIED)
                 }
             }
-            typeArgument.cannotBeReified(context.languageVersionSettings) -> {
+            typeArgument.cannotBeReified() -> {
                 reporter.reportOn(source, FirErrors.REIFIED_TYPE_FORBIDDEN_SUBSTITUTION, typeArgument)
             }
             typeArgument is ConeIntersectionType -> {

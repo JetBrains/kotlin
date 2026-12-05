@@ -1,5 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// LANGUAGE: +PrioritizedEnumEntries +ForbidEnumEntryNamedEntries
+// LANGUAGE: +ForbidEnumEntryNamedEntries
 // WITH_STDLIB
 // FIR_DUMP
 

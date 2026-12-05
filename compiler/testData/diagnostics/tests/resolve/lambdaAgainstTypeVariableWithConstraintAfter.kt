@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-58310
-// LANGUAGE: +CheckLambdaAgainstTypeVariableContradictionInResolution
 
 class Inv<T>
 

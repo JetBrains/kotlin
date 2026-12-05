@@ -34,7 +34,6 @@ object JsDeclarationCheckers : DeclarationCheckers() {
         FirJsExportedActualMatchExpectChecker,
         FirJsActualExternalInterfaceSuggestJsNoRuntimeChecker,
         FirJsBuiltinNameClashChecker,
-        FirJsNameCharsChecker,
         FirJsNameOnOverrideChecker,
         FirJsStaticChecker,
         FirJsNoRuntimeDeclarationChecker,
@@ -69,7 +68,6 @@ object JsDeclarationCheckers : DeclarationCheckers() {
     )
 
     override val fileCheckers: Set<FirFileChecker> = setOf(
-        FirJsPackageDirectiveChecker,
         FirMultipleJsExportDefaultAnnotationChecker,
         FirJsNameClashFileTopLevelDeclarationsChecker
     )

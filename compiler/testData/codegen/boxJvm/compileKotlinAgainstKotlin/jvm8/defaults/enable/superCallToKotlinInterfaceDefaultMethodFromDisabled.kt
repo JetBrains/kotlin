@@ -1,4 +1,3 @@
-// LANGUAGE: +AllowSuperCallToJavaInterface
 // TARGET_BACKEND: JVM
 // MODULE: lib
 // JVM_DEFAULT_MODE: enable

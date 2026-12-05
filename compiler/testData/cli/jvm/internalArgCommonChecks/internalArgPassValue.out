@@ -1,5 +1,5 @@
-warning: unknown language feature 'ProhibitImplementingVarByInheritedVal=true' in internal argument '-XXLanguage:+ProhibitImplementingVarByInheritedVal=true'.
-compiler/testData/cli/jvm/internalArgCommonChecks/internalArgEnableLanguageFeature.kt:9:1: error: class 'Impl' overrides 'var' property 'var a: String' defined in 'Interface' with inherited 'val' property 'val a: String' defined in 'Open'.
-class Impl : Open(), Interface
-^^^^^^^^^^
-COMPILATION_ERROR
+warning: unknown language feature 'ReportMissingErrorsOnForLoopOperatorCalls=true' in internal argument '-XXLanguage:+ReportMissingErrorsOnForLoopOperatorCalls=true'.
+compiler/testData/cli/jvm/internalArgCommonChecks/internalArgEnableLanguageFeature.kt:3:22: warning: cannot access 'fun iterator(): Iterator<String>': it is private in 'P1'. This will become an error in language version 2.6. See: https://youtrack.jetbrains.com/issue/KTLC-432
+fun s1() { for (x in P1()) println(x) }
+                     ^^^^
+OK

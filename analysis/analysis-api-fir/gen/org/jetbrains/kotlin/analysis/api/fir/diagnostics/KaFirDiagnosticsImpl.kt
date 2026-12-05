@@ -481,19 +481,6 @@ internal class MissingDependencySuperclassWarningImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.MissingDependencySuperclassWarning
 
-internal class MissingDependencyClassInLambdaParameterImpl(
-    override val type: KaType,
-    override val parameterName: Name,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.MissingDependencyClassInLambdaParameter
-
-internal class MissingDependencyClassInLambdaReceiverImpl(
-    override val type: KaType,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.MissingDependencyClassInLambdaReceiver
-
 internal class MissingDependencyClassInTypealiasImpl(
     override val missingType: KaType,
     override val declarationType: KaType,
@@ -653,11 +640,6 @@ internal class SuperCallWithDefaultParametersImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.SuperCallWithDefaultParameters
-
-internal class InterfaceCantCallDefaultMethodViaSuperImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.InterfaceCantCallDefaultMethodViaSuper
 
 internal class JavaClassInheritsKtPrivateClassImpl(
     override val javaClassId: ClassId,
@@ -1221,12 +1203,6 @@ internal class InapplicableTargetOnPropertyImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtAnnotationEntry>(firDiagnostic, token), KaFirDiagnostic.InapplicableTargetOnProperty
 
-internal class InapplicableTargetOnPropertyWarningImpl(
-    override val useSiteDescription: String,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtAnnotationEntry>(firDiagnostic, token), KaFirDiagnostic.InapplicableTargetOnPropertyWarning
-
 internal class InapplicableTargetPropertyImmutableImpl(
     override val useSiteDescription: String,
     firDiagnostic: KtDiagnosticWithSource,
@@ -1462,11 +1438,6 @@ internal class JsBuiltinNameClashImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.JsBuiltinNameClash
-
-internal class NameContainsIllegalCharsImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.NameContainsIllegalChars
 
 internal class JsNameClashImpl(
     override val name: String,
@@ -3642,14 +3613,6 @@ internal class VarImplementedByInheritedValErrorImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtNamedDeclaration>(firDiagnostic, token), KaFirDiagnostic.VarImplementedByInheritedValError
 
-internal class VarImplementedByInheritedValWarningImpl(
-    override val classOrObject: KaClassLikeSymbol,
-    override val overridingDeclaration: KaCallableSymbol,
-    override val overriddenDeclaration: KaCallableSymbol,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtNamedDeclaration>(firDiagnostic, token), KaFirDiagnostic.VarImplementedByInheritedValWarning
-
 internal class LateinitValOverriddenByValImpl(
     override val overridingDeclaration: KaCallableSymbol,
     override val overriddenDeclaration: KaCallableSymbol,
@@ -3822,11 +3785,6 @@ internal class SingleAnonymousFunctionWithNameErrorImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtFunction>(firDiagnostic, token), KaFirDiagnostic.SingleAnonymousFunctionWithNameError
 
-internal class SingleAnonymousFunctionWithNameWarningImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtFunction>(firDiagnostic, token), KaFirDiagnostic.SingleAnonymousFunctionWithNameWarning
-
 internal class AnonymousFunctionParameterWithDefaultValueImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
@@ -3972,40 +3930,20 @@ internal class MustBeInitializedImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtProperty>(firDiagnostic, token), KaFirDiagnostic.MustBeInitialized
 
-internal class MustBeInitializedWarningImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtProperty>(firDiagnostic, token), KaFirDiagnostic.MustBeInitializedWarning
-
 internal class MustBeInitializedOrBeFinalImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtProperty>(firDiagnostic, token), KaFirDiagnostic.MustBeInitializedOrBeFinal
-
-internal class MustBeInitializedOrBeFinalWarningImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtProperty>(firDiagnostic, token), KaFirDiagnostic.MustBeInitializedOrBeFinalWarning
 
 internal class MustBeInitializedOrBeAbstractImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtProperty>(firDiagnostic, token), KaFirDiagnostic.MustBeInitializedOrBeAbstract
 
-internal class MustBeInitializedOrBeAbstractWarningImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtProperty>(firDiagnostic, token), KaFirDiagnostic.MustBeInitializedOrBeAbstractWarning
-
 internal class MustBeInitializedOrFinalOrAbstractImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtProperty>(firDiagnostic, token), KaFirDiagnostic.MustBeInitializedOrFinalOrAbstract
-
-internal class MustBeInitializedOrFinalOrAbstractWarningImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtProperty>(firDiagnostic, token), KaFirDiagnostic.MustBeInitializedOrFinalOrAbstractWarning
 
 internal class ExplicitFieldMustBeInitializedImpl(
     firDiagnostic: KtDiagnosticWithSource,
@@ -5639,13 +5577,6 @@ internal class NonPublicInlineCallFromPublicInlineImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.NonPublicInlineCallFromPublicInline
 
-internal class NonPublicCallFromPublicInlineDeprecationImpl(
-    override val inlineDeclaration: KaSymbol,
-    override val referencedDeclaration: KaSymbol,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.NonPublicCallFromPublicInlineDeprecation
-
 internal class NonPublicDataCopyCallFromPublicInlineErrorImpl(
     override val inlineDeclaration: KaSymbol,
     firDiagnostic: KtDiagnosticWithSource,
@@ -5695,11 +5626,6 @@ internal class DeclarationCantBeInlinedDeprecationErrorImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtDeclaration>(firDiagnostic, token), KaFirDiagnostic.DeclarationCantBeInlinedDeprecationError
 
-internal class DeclarationCantBeInlinedDeprecationWarningImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtDeclaration>(firDiagnostic, token), KaFirDiagnostic.DeclarationCantBeInlinedDeprecationWarning
-
 internal class OverrideByInlineImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
@@ -5731,11 +5657,6 @@ internal class InlinePropertyWithBackingFieldDeprecationErrorImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtDeclaration>(firDiagnostic, token), KaFirDiagnostic.InlinePropertyWithBackingFieldDeprecationError
-
-internal class InlinePropertyWithBackingFieldDeprecationWarningImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtDeclaration>(firDiagnostic, token), KaFirDiagnostic.InlinePropertyWithBackingFieldDeprecationWarning
 
 internal class IllegalInlineParameterModifierImpl(
     firDiagnostic: KtDiagnosticWithSource,
@@ -5878,13 +5799,6 @@ internal class TypealiasAsCallableQualifierInImportErrorImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtImportDirective>(firDiagnostic, token), KaFirDiagnostic.TypealiasAsCallableQualifierInImportError
 
-internal class TypealiasAsCallableQualifierInImportWarningImpl(
-    override val typealiasName: Name,
-    override val originalClassName: Name,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtImportDirective>(firDiagnostic, token), KaFirDiagnostic.TypealiasAsCallableQualifierInImportWarning
-
 internal class IllegalSuspendFunctionCallImpl(
     override val suspendCallable: KaSymbol,
     firDiagnostic: KtDiagnosticWithSource,
@@ -5947,31 +5861,6 @@ internal class MultipleLabelsAreForbiddenImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtLabelReferenceExpression>(firDiagnostic, token), KaFirDiagnostic.MultipleLabelsAreForbidden
-
-internal class DeprecatedAccessToEnumEntryCompanionPropertyImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.DeprecatedAccessToEnumEntryCompanionProperty
-
-internal class DeprecatedAccessToEntryPropertyFromEnumImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.DeprecatedAccessToEntryPropertyFromEnum
-
-internal class DeprecatedAccessToEntriesPropertyImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.DeprecatedAccessToEntriesProperty
-
-internal class DeprecatedAccessToEnumEntryPropertyAsReferenceImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.DeprecatedAccessToEnumEntryPropertyAsReference
-
-internal class DeprecatedAccessToEntriesAsQualifierImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.DeprecatedAccessToEntriesAsQualifier
 
 internal class DeclarationOfEnumEntryEntriesErrorImpl(
     firDiagnostic: KtDiagnosticWithSource,
@@ -6428,13 +6317,6 @@ internal class NullabilityMismatchBasedOnExplicitTypeArgumentsForJavaImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.NullabilityMismatchBasedOnExplicitTypeArgumentsForJava
 
-internal class TypeMismatchWhenFlexibilityChangesImpl(
-    override val actualType: KaType,
-    override val expectedType: KaType,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.TypeMismatchWhenFlexibilityChanges
-
 internal class JavaClassOnCompanionImpl(
     override val actualType: KaType,
     override val expectedType: KaType,
@@ -6519,11 +6401,6 @@ internal class SynchronizedOnValueClassErrorImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtAnnotationEntry>(firDiagnostic, token), KaFirDiagnostic.SynchronizedOnValueClassError
-
-internal class SynchronizedOnValueClassWarningImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtAnnotationEntry>(firDiagnostic, token), KaFirDiagnostic.SynchronizedOnValueClassWarning
 
 internal class SynchronizedOnWillBecomeValueClassImpl(
     firDiagnostic: KtDiagnosticWithSource,
@@ -6837,12 +6714,6 @@ internal class SynchronizedBlockOnValueClassOrPrimitiveErrorImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.SynchronizedBlockOnValueClassOrPrimitiveError
 
-internal class SynchronizedBlockOnValueClassOrPrimitiveWarningImpl(
-    override val valueClassOrPrimitive: KaType,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.SynchronizedBlockOnValueClassOrPrimitiveWarning
-
 internal class JvmSyntheticOnDelegateImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
@@ -6938,11 +6809,6 @@ internal class InlineClassInExternalDeclarationWarningImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.InlineClassInExternalDeclarationWarning
-
-internal class InlineClassInExternalDeclarationImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.InlineClassInExternalDeclaration
 
 internal class ExtensionFunctionInExternalDeclarationImpl(
     firDiagnostic: KtDiagnosticWithSource,
@@ -7154,11 +7020,6 @@ internal class NonAbstractMemberOfExternalInterfaceImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtExpression>(firDiagnostic, token), KaFirDiagnostic.NonAbstractMemberOfExternalInterface
-
-internal class ExternalClassConstructorPropertyParameterImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtParameter>(firDiagnostic, token), KaFirDiagnostic.ExternalClassConstructorPropertyParameter
 
 internal class ExternalAnonymousInitializerImpl(
     firDiagnostic: KtDiagnosticWithSource,

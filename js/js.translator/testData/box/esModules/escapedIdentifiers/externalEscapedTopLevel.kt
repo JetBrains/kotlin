@@ -1,4 +1,3 @@
-// LANGUAGE: +JsAllowInvalidCharsIdentifiersEscaping
 // ES_MODULES
 // MODULE: main
 

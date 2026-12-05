@@ -34,13 +34,9 @@ import org.jetbrains.kotlin.config.LanguageFeature.ProhibitCallableReferencesToS
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitConstructorAndSupertypeOnTypealiasWithTypeProjection
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitExtendingAnnotationClasses
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitGenericQualifiersOnConstructorCalls
-import org.jetbrains.kotlin.config.LanguageFeature.ProhibitImplementingVarByInheritedVal
-import org.jetbrains.kotlin.config.LanguageFeature.ProhibitInlineModifierOnPrimaryConstructorParameters
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitIntersectionReifiedTypeParameter
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitNullableTypeThroughTypealias
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitScriptTopLevelInnerClasses
-import org.jetbrains.kotlin.config.LanguageFeature.ProhibitSingleNamedFunctionAsExpression
-import org.jetbrains.kotlin.config.LanguageFeature.ProhibitTypealiasAsCallableQualifierInImport
 import org.jetbrains.kotlin.config.LanguageFeature.TurnTypeCheckWarningsIntoErrors
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.config.MavenComparableVersion
@@ -178,8 +174,6 @@ object FirErrors : KtDiagnosticsContainer() {
     val MISSING_DEPENDENCY_CLASS_IN_PARAMETER_WITH_DEFAULT_VALUE: KtDiagnosticFactory1<ConeKotlinType> = KtDiagnosticFactory1("MISSING_DEPENDENCY_CLASS_IN_PARAMETER_WITH_DEFAULT_VALUE", WARNING, PositioningStrategyKinds.REFERENCED_NAME_BY_QUALIFIED, getRendererFactory())
     val MISSING_DEPENDENCY_SUPERCLASS: KtDiagnosticFactory2<FqName, FqName> = KtDiagnosticFactory2("MISSING_DEPENDENCY_SUPERCLASS", ERROR, PositioningStrategyKinds.REFERENCED_NAME_BY_QUALIFIED, getRendererFactory())
     val MISSING_DEPENDENCY_SUPERCLASS_WARNING: KtDiagnosticFactory2<FqName, FqName> = KtDiagnosticFactory2("MISSING_DEPENDENCY_SUPERCLASS_WARNING", WARNING, PositioningStrategyKinds.REFERENCED_NAME_BY_QUALIFIED, getRendererFactory())
-    val MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER: KtDiagnosticFactory2<ConeKotlinType, Name> = KtDiagnosticFactory2("MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER", WARNING, PositioningStrategyKinds.REFERENCED_NAME_BY_QUALIFIED, getRendererFactory())
-    val MISSING_DEPENDENCY_CLASS_IN_LAMBDA_RECEIVER: KtDiagnosticFactory1<ConeKotlinType> = KtDiagnosticFactory1("MISSING_DEPENDENCY_CLASS_IN_LAMBDA_RECEIVER", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val MISSING_DEPENDENCY_CLASS_IN_TYPEALIAS: KtDiagnosticFactory2<ConeKotlinType, ConeKotlinType> = KtDiagnosticFactory2("MISSING_DEPENDENCY_CLASS_IN_TYPEALIAS", WARNING, PositioningStrategyKinds.REFERENCED_NAME_BY_QUALIFIED, getRendererFactory())
     val MISSING_DEPENDENCY_IN_INFERRED_TYPE_ANNOTATION: KtDiagnosticFactoryForDeprecation1<ConeKotlinType> = KtDiagnosticFactoryForDeprecation1("MISSING_DEPENDENCY_IN_INFERRED_TYPE_ANNOTATION", ForbidImplicitTypeAnnotationWithMissingDependency, PositioningStrategyKinds.REFERENCED_NAME_BY_QUALIFIED, getRendererFactory())
     val ROOT_IDE_PACKAGE_DEPRECATED: KtDiagnosticFactory0 = KtDiagnosticFactory0("ROOT_IDE_PACKAGE_DEPRECATED", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
@@ -309,7 +303,6 @@ object FirErrors : KtDiagnosticsContainer() {
     val WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET: KtDiagnosticFactory3<String, String, Collection<KotlinTarget>> = KtDiagnosticFactory3("WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val ANNOTATION_WITH_USE_SITE_TARGET_ON_EXPRESSION: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("ANNOTATION_WITH_USE_SITE_TARGET_ON_EXPRESSION", ForbidAnnotationsWithUseSiteTargetOnExpressions, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val INAPPLICABLE_TARGET_ON_PROPERTY: KtDiagnosticFactory1<String> = KtDiagnosticFactory1("INAPPLICABLE_TARGET_ON_PROPERTY", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
-    val INAPPLICABLE_TARGET_ON_PROPERTY_WARNING: KtDiagnosticFactory1<String> = KtDiagnosticFactory1("INAPPLICABLE_TARGET_ON_PROPERTY_WARNING", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val INAPPLICABLE_TARGET_PROPERTY_IMMUTABLE: KtDiagnosticFactory1<String> = KtDiagnosticFactory1("INAPPLICABLE_TARGET_PROPERTY_IMMUTABLE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val INAPPLICABLE_TARGET_PROPERTY_HAS_NO_DELEGATE: KtDiagnosticFactory0 = KtDiagnosticFactory0("INAPPLICABLE_TARGET_PROPERTY_HAS_NO_DELEGATE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val INAPPLICABLE_TARGET_PROPERTY_HAS_NO_BACKING_FIELD: KtDiagnosticFactory0 = KtDiagnosticFactory0("INAPPLICABLE_TARGET_PROPERTY_HAS_NO_BACKING_FIELD", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
@@ -678,7 +671,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val OVERRIDING_FINAL_MEMBER_BY_DELEGATION: KtDiagnosticFactory2<FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory2("OVERRIDING_FINAL_MEMBER_BY_DELEGATION", ERROR, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
     val DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE: KtDiagnosticFactory2<FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory2("DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE", WARNING, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
     val VAR_OVERRIDDEN_BY_VAL: KtDiagnosticFactory2<FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory2("VAR_OVERRIDDEN_BY_VAL", ERROR, PositioningStrategyKinds.VAL_OR_VAR_NODE, getRendererFactory())
-    val VAR_IMPLEMENTED_BY_INHERITED_VAL: KtDiagnosticFactoryForDeprecation3<FirClassSymbol<*>, FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactoryForDeprecation3("VAR_IMPLEMENTED_BY_INHERITED_VAL", ProhibitImplementingVarByInheritedVal, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
+    val VAR_IMPLEMENTED_BY_INHERITED_VAL_ERROR: KtDiagnosticFactory3<FirClassSymbol<*>, FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory3("VAR_IMPLEMENTED_BY_INHERITED_VAL_ERROR", ERROR, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
     val LATEINIT_VAL_OVERRIDDEN_BY_VAL: KtDiagnosticFactory2<FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory2("LATEINIT_VAL_OVERRIDDEN_BY_VAL", ERROR, PositioningStrategyKinds.VAL_OR_VAR_NODE, getRendererFactory())
     val NON_FINAL_MEMBER_IN_FINAL_CLASS: KtDiagnosticFactory0 = KtDiagnosticFactory0("NON_FINAL_MEMBER_IN_FINAL_CLASS", WARNING, PositioningStrategyKinds.OPEN_MODIFIER, getRendererFactory())
     val NON_FINAL_MEMBER_IN_OBJECT: KtDiagnosticFactory0 = KtDiagnosticFactory0("NON_FINAL_MEMBER_IN_OBJECT", WARNING, PositioningStrategyKinds.OPEN_MODIFIER, getRendererFactory())
@@ -712,7 +705,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val NON_MEMBER_FUNCTION_NO_BODY: KtDiagnosticFactory1<FirCallableSymbol<*>> = KtDiagnosticFactory1("NON_MEMBER_FUNCTION_NO_BODY", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val FUNCTION_DECLARATION_WITH_NO_NAME: KtDiagnosticFactory0 = KtDiagnosticFactory0("FUNCTION_DECLARATION_WITH_NO_NAME", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val ANONYMOUS_FUNCTION_WITH_NAME: KtDiagnosticFactory0 = KtDiagnosticFactory0("ANONYMOUS_FUNCTION_WITH_NAME", ERROR, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
-    val SINGLE_ANONYMOUS_FUNCTION_WITH_NAME: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("SINGLE_ANONYMOUS_FUNCTION_WITH_NAME", ProhibitSingleNamedFunctionAsExpression, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
+    val SINGLE_ANONYMOUS_FUNCTION_WITH_NAME_ERROR: KtDiagnosticFactory0 = KtDiagnosticFactory0("SINGLE_ANONYMOUS_FUNCTION_WITH_NAME_ERROR", ERROR, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
     val ANONYMOUS_FUNCTION_PARAMETER_WITH_DEFAULT_VALUE: KtDiagnosticFactory0 = KtDiagnosticFactory0("ANONYMOUS_FUNCTION_PARAMETER_WITH_DEFAULT_VALUE", ERROR, PositioningStrategyKinds.PARAMETER_DEFAULT_VALUE, getRendererFactory())
     val USELESS_VARARG_ON_PARAMETER: KtDiagnosticFactory0 = KtDiagnosticFactory0("USELESS_VARARG_ON_PARAMETER", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val MULTIPLE_VARARG_PARAMETERS: KtDiagnosticFactory0 = KtDiagnosticFactory0("MULTIPLE_VARARG_PARAMETERS", ERROR, PositioningStrategyKinds.PARAMETER_VARARG_MODIFIER, getRendererFactory())
@@ -747,13 +740,9 @@ object FirErrors : KtDiagnosticsContainer() {
     val ABSTRACT_PROPERTY_WITHOUT_TYPE: KtDiagnosticFactory0 = KtDiagnosticFactory0("ABSTRACT_PROPERTY_WITHOUT_TYPE", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val LATEINIT_PROPERTY_WITHOUT_TYPE: KtDiagnosticFactory0 = KtDiagnosticFactory0("LATEINIT_PROPERTY_WITHOUT_TYPE", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val MUST_BE_INITIALIZED: KtDiagnosticFactory0 = KtDiagnosticFactory0("MUST_BE_INITIALIZED", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
-    val MUST_BE_INITIALIZED_WARNING: KtDiagnosticFactory0 = KtDiagnosticFactory0("MUST_BE_INITIALIZED_WARNING", WARNING, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val MUST_BE_INITIALIZED_OR_BE_FINAL: KtDiagnosticFactory0 = KtDiagnosticFactory0("MUST_BE_INITIALIZED_OR_BE_FINAL", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
-    val MUST_BE_INITIALIZED_OR_BE_FINAL_WARNING: KtDiagnosticFactory0 = KtDiagnosticFactory0("MUST_BE_INITIALIZED_OR_BE_FINAL_WARNING", WARNING, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val MUST_BE_INITIALIZED_OR_BE_ABSTRACT: KtDiagnosticFactory0 = KtDiagnosticFactory0("MUST_BE_INITIALIZED_OR_BE_ABSTRACT", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
-    val MUST_BE_INITIALIZED_OR_BE_ABSTRACT_WARNING: KtDiagnosticFactory0 = KtDiagnosticFactory0("MUST_BE_INITIALIZED_OR_BE_ABSTRACT_WARNING", WARNING, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT: KtDiagnosticFactory0 = KtDiagnosticFactory0("MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
-    val MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT_WARNING: KtDiagnosticFactory0 = KtDiagnosticFactory0("MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT_WARNING", WARNING, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val EXPLICIT_FIELD_MUST_BE_INITIALIZED: KtDiagnosticFactory0 = KtDiagnosticFactory0("EXPLICIT_FIELD_MUST_BE_INITIALIZED", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val EXTENSION_PROPERTY_MUST_HAVE_ACCESSORS_OR_BE_ABSTRACT: KtDiagnosticFactory0 = KtDiagnosticFactory0("EXTENSION_PROPERTY_MUST_HAVE_ACCESSORS_OR_BE_ABSTRACT", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val UNNECESSARY_LATEINIT: KtDiagnosticFactory0 = KtDiagnosticFactory0("UNNECESSARY_LATEINIT", WARNING, PositioningStrategyKinds.LATEINIT_MODIFIER, getRendererFactory())
@@ -1051,20 +1040,19 @@ object FirErrors : KtDiagnosticsContainer() {
     val RECURSION_IN_INLINE: KtDiagnosticFactory1<FirBasedSymbol<*>> = KtDiagnosticFactory1("RECURSION_IN_INLINE", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val NON_PUBLIC_CALL_FROM_PUBLIC_INLINE: KtDiagnosticFactory2<FirBasedSymbol<*>, FirBasedSymbol<*>> = KtDiagnosticFactory2("NON_PUBLIC_CALL_FROM_PUBLIC_INLINE", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val NON_PUBLIC_INLINE_CALL_FROM_PUBLIC_INLINE: KtDiagnosticFactory2<FirBasedSymbol<*>, FirBasedSymbol<*>> = KtDiagnosticFactory2("NON_PUBLIC_INLINE_CALL_FROM_PUBLIC_INLINE", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
-    val NON_PUBLIC_CALL_FROM_PUBLIC_INLINE_DEPRECATION: KtDiagnosticFactory2<FirBasedSymbol<*>, FirBasedSymbol<*>> = KtDiagnosticFactory2("NON_PUBLIC_CALL_FROM_PUBLIC_INLINE_DEPRECATION", WARNING, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val NON_PUBLIC_DATA_COPY_CALL_FROM_PUBLIC_INLINE: KtDiagnosticFactoryForDeprecation1<FirBasedSymbol<*>> = KtDiagnosticFactoryForDeprecation1("NON_PUBLIC_DATA_COPY_CALL_FROM_PUBLIC_INLINE", ErrorAboutDataClassCopyVisibilityChange, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val PROTECTED_CONSTRUCTOR_CALL_FROM_PUBLIC_INLINE: KtDiagnosticFactory2<FirBasedSymbol<*>, FirBasedSymbol<*>> = KtDiagnosticFactory2("PROTECTED_CONSTRUCTOR_CALL_FROM_PUBLIC_INLINE", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val PROTECTED_CALL_FROM_PUBLIC_INLINE_ERROR: KtDiagnosticFactory2<FirBasedSymbol<*>, FirBasedSymbol<*>> = KtDiagnosticFactory2("PROTECTED_CALL_FROM_PUBLIC_INLINE_ERROR", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val PRIVATE_CLASS_MEMBER_FROM_INLINE: KtDiagnosticFactory2<FirBasedSymbol<*>, FirBasedSymbol<*>> = KtDiagnosticFactory2("PRIVATE_CLASS_MEMBER_FROM_INLINE", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val SUPER_CALL_FROM_PUBLIC_INLINE: KtDiagnosticFactory1<FirBasedSymbol<*>> = KtDiagnosticFactory1("SUPER_CALL_FROM_PUBLIC_INLINE", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val DECLARATION_CANT_BE_INLINED: KtDiagnosticFactory0 = KtDiagnosticFactory0("DECLARATION_CANT_BE_INLINED", ERROR, PositioningStrategyKinds.INLINE_FUN_MODIFIER, getRendererFactory())
-    val DECLARATION_CANT_BE_INLINED_DEPRECATION: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("DECLARATION_CANT_BE_INLINED_DEPRECATION", ProhibitInlineModifierOnPrimaryConstructorParameters, PositioningStrategyKinds.INLINE_FUN_MODIFIER, getRendererFactory())
+    val DECLARATION_CANT_BE_INLINED_DEPRECATION_ERROR: KtDiagnosticFactory0 = KtDiagnosticFactory0("DECLARATION_CANT_BE_INLINED_DEPRECATION_ERROR", ERROR, PositioningStrategyKinds.INLINE_FUN_MODIFIER, getRendererFactory())
     val OVERRIDE_BY_INLINE: KtDiagnosticFactory0 = KtDiagnosticFactory0("OVERRIDE_BY_INLINE", WARNING, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val INVALID_DEFAULT_FUNCTIONAL_PARAMETER_FOR_INLINE: KtDiagnosticFactory1<FirValueParameterSymbol> = KtDiagnosticFactory1("INVALID_DEFAULT_FUNCTIONAL_PARAMETER_FOR_INLINE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val NOT_SUPPORTED_INLINE_PARAMETER_IN_INLINE_PARAMETER_DEFAULT_VALUE: KtDiagnosticFactory1<FirValueParameterSymbol> = KtDiagnosticFactory1("NOT_SUPPORTED_INLINE_PARAMETER_IN_INLINE_PARAMETER_DEFAULT_VALUE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val REIFIED_TYPE_PARAMETER_IN_OVERRIDE: KtDiagnosticFactory0 = KtDiagnosticFactory0("REIFIED_TYPE_PARAMETER_IN_OVERRIDE", ERROR, PositioningStrategyKinds.REIFIED_MODIFIER, getRendererFactory())
     val INLINE_PROPERTY_WITH_BACKING_FIELD: KtDiagnosticFactory0 = KtDiagnosticFactory0("INLINE_PROPERTY_WITH_BACKING_FIELD", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
-    val INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION", ProhibitInlineModifierOnPrimaryConstructorParameters, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
+    val INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION_ERROR: KtDiagnosticFactory0 = KtDiagnosticFactory0("INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION_ERROR", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val ILLEGAL_INLINE_PARAMETER_MODIFIER: KtDiagnosticFactory0 = KtDiagnosticFactory0("ILLEGAL_INLINE_PARAMETER_MODIFIER", ERROR, PositioningStrategyKinds.INLINE_PARAMETER_MODIFIER, getRendererFactory())
     val INLINE_SUSPEND_FUNCTION_TYPE_UNSUPPORTED: KtDiagnosticFactory0 = KtDiagnosticFactory0("INLINE_SUSPEND_FUNCTION_TYPE_UNSUPPORTED", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val INEFFICIENT_EQUALS_OVERRIDING_IN_VALUE_CLASS: KtDiagnosticFactory1<ConeKotlinType> = KtDiagnosticFactory1("INEFFICIENT_EQUALS_OVERRIDING_IN_VALUE_CLASS", WARNING, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
@@ -1083,7 +1071,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val FUNCTION_TYPE_OF_TOO_LARGE_ARITY: KtDiagnosticFactory2<ClassId, Int> = KtDiagnosticFactory2("FUNCTION_TYPE_OF_TOO_LARGE_ARITY", ERROR, PositioningStrategyKinds.IMPORT_LAST_NAME, getRendererFactory())
     val K_SUSPEND_FUNCTION_TYPE_OF_DANGEROUSLY_LARGE_ARITY: KtDiagnosticFactory2<ClassId, Int> = KtDiagnosticFactory2("K_SUSPEND_FUNCTION_TYPE_OF_DANGEROUSLY_LARGE_ARITY", WARNING, PositioningStrategyKinds.IMPORT_LAST_NAME, getRendererFactory())
     val OPERATOR_RENAMED_ON_IMPORT: KtDiagnosticFactory0 = KtDiagnosticFactory0("OPERATOR_RENAMED_ON_IMPORT", WARNING, PositioningStrategyKinds.IMPORT_LAST_NAME, getRendererFactory())
-    val TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT: KtDiagnosticFactoryForDeprecation2<Name, Name> = KtDiagnosticFactoryForDeprecation2("TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT", ProhibitTypealiasAsCallableQualifierInImport, PositioningStrategyKinds.IMPORT_LAST_BUT_ONE_NAME, getRendererFactory())
+    val TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT_ERROR: KtDiagnosticFactory2<Name, Name> = KtDiagnosticFactory2("TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT_ERROR", ERROR, PositioningStrategyKinds.IMPORT_LAST_BUT_ONE_NAME, getRendererFactory())
 
     // Suspend errors
     val ILLEGAL_SUSPEND_FUNCTION_CALL: KtDiagnosticFactory1<FirBasedSymbol<*>> = KtDiagnosticFactory1("ILLEGAL_SUSPEND_FUNCTION_CALL", ERROR, PositioningStrategyKinds.REFERENCED_NAME_BY_QUALIFIED, getRendererFactory())
@@ -1102,11 +1090,6 @@ object FirErrors : KtDiagnosticsContainer() {
     val MULTIPLE_LABELS_ARE_FORBIDDEN: KtDiagnosticFactory0 = KtDiagnosticFactory0("MULTIPLE_LABELS_ARE_FORBIDDEN", ERROR, PositioningStrategyKinds.LABEL, getRendererFactory())
 
     // Enum.entries resolve deprecations
-    val DEPRECATED_ACCESS_TO_ENUM_ENTRY_COMPANION_PROPERTY: KtDiagnosticFactory0 = KtDiagnosticFactory0("DEPRECATED_ACCESS_TO_ENUM_ENTRY_COMPANION_PROPERTY", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
-    val DEPRECATED_ACCESS_TO_ENTRY_PROPERTY_FROM_ENUM: KtDiagnosticFactory0 = KtDiagnosticFactory0("DEPRECATED_ACCESS_TO_ENTRY_PROPERTY_FROM_ENUM", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
-    val DEPRECATED_ACCESS_TO_ENTRIES_PROPERTY: KtDiagnosticFactory0 = KtDiagnosticFactory0("DEPRECATED_ACCESS_TO_ENTRIES_PROPERTY", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
-    val DEPRECATED_ACCESS_TO_ENUM_ENTRY_PROPERTY_AS_REFERENCE: KtDiagnosticFactory0 = KtDiagnosticFactory0("DEPRECATED_ACCESS_TO_ENUM_ENTRY_PROPERTY_AS_REFERENCE", WARNING, PositioningStrategyKinds.REFERENCED_NAME_BY_QUALIFIED, getRendererFactory())
-    val DEPRECATED_ACCESS_TO_ENTRIES_AS_QUALIFIER: KtDiagnosticFactory0 = KtDiagnosticFactory0("DEPRECATED_ACCESS_TO_ENTRIES_AS_QUALIFIER", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val DECLARATION_OF_ENUM_ENTRY_ENTRIES: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("DECLARATION_OF_ENUM_ENTRY_ENTRIES", ForbidEnumEntryNamedEntries, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
 
     // Compatibility issues

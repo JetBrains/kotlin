@@ -136,7 +136,7 @@ object FirImportsChecker : FirFileChecker(MppCheckerKind.Common) {
                     if (parentClassLikeSymbol is FirTypeAliasSymbol) {
                         reporter.reportOn(
                             import.source,
-                            FirErrors.TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT,
+                            FirErrors.TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT_ERROR,
                             parentClassLikeSymbol.name,
                             parentClassSymbol.name
                         )

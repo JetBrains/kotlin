@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-37115
-// LANGUAGE_FEATURE_TOGGLED: InferMoreImplicationsFromBooleanExpressions
 
 fun test1(foo: String?) {
     foo != null || throw IllegalArgumentException()

@@ -1,6 +1,5 @@
 // RUN_PLAIN_BOX_FUNCTION
 // INFER_MAIN_MODULE
-// LANGUAGE: +JsAllowInvalidCharsIdentifiersEscaping
 
 // MODULE: export_invalid_name_class
 // FILE: lib.kt

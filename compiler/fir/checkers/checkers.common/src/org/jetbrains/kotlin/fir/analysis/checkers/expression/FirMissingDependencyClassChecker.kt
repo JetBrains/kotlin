@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.analysis.checkers.expression
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.config.AnalysisFlags
-import org.jetbrains.kotlin.config.LanguageFeature.ForbidLambdaParameterWithMissingDependencyType
 import org.jetbrains.kotlin.config.LanguageFeature.ForbidUsingExpressionTypesWithInaccessibleContent
 import org.jetbrains.kotlin.config.LanguageFeature.ForbidUsingParameterWithDefaultValueTypesWithInaccessibleContent
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
@@ -178,14 +177,6 @@ internal interface FirMissingDependencyClassProxy {
             // We report an error MISSING_DEPENDENCY_CLASS generally,
             // but report a deprecation warning in two corner cases instead to avoid breaking code immediately
             when (missingTypeOrigin) {
-                is LambdaParameter if missingType.typeArguments.isEmpty() && ForbidLambdaParameterWithMissingDependencyType.isDisabled() -> {
-                    reporter.reportOn(
-                        source, FirErrors.MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER, missingType, missingTypeOrigin.name
-                    )
-                }
-                is LambdaReceiver if missingType.typeArguments.isEmpty() && ForbidLambdaParameterWithMissingDependencyType.isDisabled() -> {
-                    reporter.reportOn(source, FirErrors.MISSING_DEPENDENCY_CLASS_IN_LAMBDA_RECEIVER, missingType)
-                }
                 is Expression if ForbidUsingExpressionTypesWithInaccessibleContent.isDisabled() -> {
                     reporter.reportOn(source, FirErrors.MISSING_DEPENDENCY_CLASS_IN_EXPRESSION_TYPE, missingType)
                 }

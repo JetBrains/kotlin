@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// LANGUAGE: +PrioritizedEnumEntries
 // WITH_STDLIB
 // FIR_DUMP
 

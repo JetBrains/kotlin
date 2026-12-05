@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-67221
-// LANGUAGE: +ImprovedCapturedTypeApproximationInInference
 // FILE: simple.kt
 package simple
 

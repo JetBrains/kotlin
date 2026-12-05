@@ -1,6 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-74459
-// LANGUAGE: -ForbidUsingExpressionTypesWithInaccessibleContent -ForbidLambdaParameterWithMissingDependencyType -AllowEagerSupertypeAccessibilityChecks -ForbidUsingParameterWithDefaultValueTypesWithInaccessibleContent
+// LANGUAGE: -ForbidUsingExpressionTypesWithInaccessibleContent -AllowEagerSupertypeAccessibilityChecks -ForbidUsingParameterWithDefaultValueTypesWithInaccessibleContent
 // MODULE: base
 // FILE: base.kt
 
@@ -38,9 +38,9 @@ fun foo(s: String) {
     <!MISSING_DEPENDENCY_CLASS_IN_EXPRESSION_TYPE!>impl<!>(s, f = { <!MISSING_DEPENDENCY_SUPERCLASS_WARNING!>Derived<!>() })
 
     Another(s)
-    <!MISSING_DEPENDENCY_CLASS_IN_EXPRESSION_TYPE!>Another<!>(s) <!MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER!>{ false }<!>
-    <!MISSING_DEPENDENCY_CLASS_IN_EXPRESSION_TYPE!>Another<!>(s) <!MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER!>{ <!MISSING_DEPENDENCY_CLASS!>it<!> == <!MISSING_DEPENDENCY_CLASS!>it<!> }<!>
-    <!MISSING_DEPENDENCY_CLASS_IN_EXPRESSION_TYPE!>Another<!>(s) <!MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER!>{ <!MISSING_DEPENDENCY_CLASS!>it<!>.<!UNRESOLVED_REFERENCE!>hashCode<!>() == 0 }<!>
+    <!MISSING_DEPENDENCY_CLASS_IN_EXPRESSION_TYPE!>Another<!>(s) <!MISSING_DEPENDENCY_CLASS!>{ false }<!>
+    <!MISSING_DEPENDENCY_CLASS_IN_EXPRESSION_TYPE!>Another<!>(s) <!MISSING_DEPENDENCY_CLASS!>{ <!MISSING_DEPENDENCY_CLASS!>it<!> == <!MISSING_DEPENDENCY_CLASS!>it<!> }<!>
+    <!MISSING_DEPENDENCY_CLASS_IN_EXPRESSION_TYPE!>Another<!>(s) <!MISSING_DEPENDENCY_CLASS!>{ <!MISSING_DEPENDENCY_CLASS!>it<!>.<!UNRESOLVED_REFERENCE!>hashCode<!>() == 0 }<!>
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, equalityExpression, functionDeclaration, functionalType, integerLiteral,

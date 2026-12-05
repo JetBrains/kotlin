@@ -110,9 +110,6 @@ class ResultTypeResolver(
         return typeApproximator.approximateToSubType(this, TypeApproximatorConfiguration.InternalTypesApproximation) ?: this
     }
 
-    private val useImprovedCapturedTypeApproximation: Boolean =
-        languageVersionSettings.supportsFeature(LanguageFeature.ImprovedCapturedTypeApproximationInInference)
-
     private val discriminateNothingAsNullabilityConstraintInInference: Boolean =
         languageVersionSettings.supportsFeature(LanguageFeature.DiscriminateNothingAsNullabilityConstraintInInference)
 
@@ -127,7 +124,7 @@ class ResultTypeResolver(
         val subType = variableWithConstraints.findSubType()
         val superType = variableWithConstraints.findSuperType()
 
-        val [preparedSubType, preparedSuperType] = if (c.isK2 && useImprovedCapturedTypeApproximation) {
+        val [preparedSubType, preparedSuperType] = if (c.isK2) {
             variableWithConstraints.prepareSubAndSuperTypes(subType, superType)
         } else {
             variableWithConstraints.prepareSubAndSuperTypesLegacy(subType, superType)
@@ -216,7 +213,7 @@ class ResultTypeResolver(
      * If [resultType] and [approximatedResultType] are referentially equal, it means there is nothing to approximate in the first place.
      * Therefore `false` is returned.
      *
-     * Only used when [LanguageFeature.ImprovedCapturedTypeApproximationInInference] is enabled.
+     * Only used for K2.
      */
     context(c: Context)
     private fun shouldBeUsedWithoutApproximation(
@@ -260,7 +257,7 @@ class ResultTypeResolver(
     /**
      * Old heuristic used to determine when result types from lower/upper constraints should be approximated or not.
      *
-     * Becomes obsolete after [LanguageFeature.ImprovedCapturedTypeApproximationInInference] is enabled.
+     * Only used for non-K2 type systems.
      */
     context(c: Context)
     private fun similarOrCloselyBoundCapturedTypes(subType: KotlinTypeMarker?, superType: KotlinTypeMarker?): Boolean {
@@ -508,34 +505,7 @@ class ResultTypeResolver(
 
     context(c: Context)
     private fun computeUpperType(upperConstraints: List<Constraint>): KotlinTypeMarker {
-        return if (languageVersionSettings.supportsFeature(LanguageFeature.AllowEmptyIntersectionsInResultTypeResolver)) {
-            c.intersectTypes(upperConstraints.map { it.type })
-        } else {
-            val intersectionUpperType = c.intersectTypes(upperConstraints.map { it.type })
-            val resultIsActuallyIntersection = intersectionUpperType.typeConstructor().isIntersection()
-
-            val isThereUnwantedIntersectedTypes = if (resultIsActuallyIntersection) {
-                val intersectionSupertypes = intersectionUpperType.typeConstructor().supertypes()
-                val intersectionClasses = intersectionSupertypes.count {
-                    it.typeConstructor().isClassTypeConstructor() && !it.typeConstructor().isInterface()
-                }
-                val areThereIntersectionFinalClasses = intersectionSupertypes.any { it.typeConstructor().isCommonFinalClassConstructor() }
-                intersectionClasses > 1 || areThereIntersectionFinalClasses
-            } else false
-
-            val upperType = if (isThereUnwantedIntersectedTypes) {
-                /*
-                 * We shouldn't infer a type variable into the intersection type if there is an explicit expected type,
-                 * otherwise it can lead to something like this:
-                 *
-                 * fun <T : String> materialize(): T = null as T
-                 * val bar: Int = materialize() // no errors, T is inferred into String & Int
-                 */
-                val filteredUpperConstraints = upperConstraints.filterNot { it.isExpectedTypePosition() }.map { it.type }
-                if (filteredUpperConstraints.isNotEmpty()) c.intersectTypes(filteredUpperConstraints) else intersectionUpperType
-            } else intersectionUpperType
-            upperType
-        }
+        return c.intersectTypes(upperConstraints.map { it.type })
     }
 
     context(c: Context)

@@ -45,7 +45,6 @@ object FirArrayOfNullableNothingQualifiedChecker : FirQualifiedAccessExpressionC
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirQualifiedAccessExpression) {
-        if (LanguageFeature.NullableNothingInReifiedPosition.isDisabled()) return
         val resolvedType = expression.resolvedType
         checkTypeAndTypeArguments(resolvedType, expression.calleeReference.source)
     }

@@ -94,12 +94,10 @@ class ConeOverloadConflictResolver(
 
         // The same logic as at
         val filteredOverrides = filterOverrides(fixedCandidates)
-        // noCompatibilityMode == true in K2 by default
-        val noCompatibilityMode = with(transformerComponents) { disableCompatibilityModeForNewInference() }
         val discriminationFlags = DiscriminationFlags(
-            // (in compatibility mode the next two are already filtered on tower resolver level)
-            lowPrioritySAMs = noCompatibilityMode,
-            adaptationsInPostponedAtoms = noCompatibilityMode,
+            // (they were already filtered on tower resolver level in the old compatibility mode)
+            lowPrioritySAMs = true,
+            adaptationsInPostponedAtoms = true,
             generics = discriminateGenerics,
 
             SAMs = true,
@@ -474,15 +472,8 @@ class ConeOverloadConflictResolver(
 
         private val ClassId.isUnsigned: Boolean get() = this in StandardClassIds.unsignedTypes
 
-        private val useCorrectSignedCheck: Boolean =
-            inferenceComponents.session.languageVersionSettings.supportsFeature(LanguageFeature.CorrectSpecificityCheckForSignedAndUnsigned)
-
         private val ClassId.isSignedIntegerType: Boolean
-            get() = if (useCorrectSignedCheck) {
-                this in StandardClassIds.signedIntegerTypes
-            } else {
-                !isUnsigned
-            }
+            get() = this in StandardClassIds.signedIntegerTypes
 
         private val discriminateSuspend: Boolean =
             inferenceComponents.session.languageVersionSettings.supportsFeature(LanguageFeature.DiscriminateSuspendInOverloadResolution)

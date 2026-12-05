@@ -112,7 +112,6 @@ val removedCommonCompilerArguments by compilerArgumentsLevel(CompilerArgumentsLe
             Enables(LanguageFeature.NewInference),
             Enables(LanguageFeature.SamConversionPerArgument),
             Enables(LanguageFeature.FunctionReferenceWithDefaultValueAsOtherType),
-            Enables(LanguageFeature.DisableCompatibilityModeForNewInference),
         )
 
         lifecycle(

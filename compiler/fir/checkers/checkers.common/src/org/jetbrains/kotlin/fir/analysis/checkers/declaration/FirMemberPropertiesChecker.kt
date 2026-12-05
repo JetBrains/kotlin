@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.fir.analysis.checkers.declaration
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.contracts.description.isDefinitelyVisited
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
@@ -40,7 +39,7 @@ object FirMemberPropertiesChecker : FirClassChecker(MppCheckerKind.Common) {
         }
 
         val staticGraph = declaration.staticControlFlowGraphReference?.controlFlowGraph
-        if (staticGraph != null && LanguageFeature.ProperUninitializedEnumEntryAccessAnalysis.isEnabled()) {
+        if (staticGraph != null) {
             declaration.collectInitializationInfo(staticGraph, static = true)
         }
     }

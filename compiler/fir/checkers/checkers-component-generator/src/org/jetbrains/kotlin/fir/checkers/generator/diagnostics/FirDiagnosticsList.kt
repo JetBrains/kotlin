@@ -203,13 +203,6 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
             parameter<FqName>("missingTypeConstructorName")
             parameter<FqName>("declarationTypeConstructorName")
         }
-        val MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER by warning<PsiElement>(PositioningStrategyKind.REFERENCED_NAME_BY_QUALIFIED) {
-            parameter<ConeKotlinType>("type")
-            parameter<Name>("parameterName")
-        }
-        val MISSING_DEPENDENCY_CLASS_IN_LAMBDA_RECEIVER by warning<PsiElement> {
-            parameter<ConeKotlinType>("type")
-        }
         val MISSING_DEPENDENCY_CLASS_IN_TYPEALIAS by warning<PsiElement>(PositioningStrategyKind.REFERENCED_NAME_BY_QUALIFIED) {
             parameter<ConeKotlinType>("missingType")
             parameter<ConeKotlinType>("declarationType")
@@ -483,9 +476,6 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         )
 
         val INAPPLICABLE_TARGET_ON_PROPERTY by error<KtAnnotationEntry> {
-            parameter<String>("useSiteDescription")
-        }
-        val INAPPLICABLE_TARGET_ON_PROPERTY_WARNING by warning<KtAnnotationEntry> {
             parameter<String>("useSiteDescription")
         }
         val INAPPLICABLE_TARGET_PROPERTY_IMMUTABLE by error<KtAnnotationEntry> {
@@ -1534,8 +1524,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
             parameter<FirCallableSymbol<*>>("overridingDeclaration")
             parameter<FirCallableSymbol<*>>("overriddenDeclaration")
         }
-        val VAR_IMPLEMENTED_BY_INHERITED_VAL by deprecationError<KtNamedDeclaration>(
-            LanguageFeature.ProhibitImplementingVarByInheritedVal,
+        val VAR_IMPLEMENTED_BY_INHERITED_VAL_ERROR by error<KtNamedDeclaration>(
             PositioningStrategyKind.DECLARATION_NAME,
         ) {
             parameter<FirClassSymbol<*>>("classOrObject")
@@ -1634,10 +1623,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
 
         val FUNCTION_DECLARATION_WITH_NO_NAME by error<KtFunction>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
         val ANONYMOUS_FUNCTION_WITH_NAME by error<KtFunction>(PositioningStrategyKind.DECLARATION_NAME)
-        val SINGLE_ANONYMOUS_FUNCTION_WITH_NAME by deprecationError<KtFunction>(
-            LanguageFeature.ProhibitSingleNamedFunctionAsExpression,
-            PositioningStrategyKind.DECLARATION_NAME
-        )
+        val SINGLE_ANONYMOUS_FUNCTION_WITH_NAME_ERROR by error<KtFunction>(PositioningStrategyKind.DECLARATION_NAME)
 
         val ANONYMOUS_FUNCTION_PARAMETER_WITH_DEFAULT_VALUE by error<KtParameter>(PositioningStrategyKind.PARAMETER_DEFAULT_VALUE)
         val USELESS_VARARG_ON_PARAMETER by warning<KtParameter>()
@@ -1689,17 +1675,11 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         val LATEINIT_PROPERTY_WITHOUT_TYPE by error<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
 
         val MUST_BE_INITIALIZED by error<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
-        val MUST_BE_INITIALIZED_WARNING by warning<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
         val MUST_BE_INITIALIZED_OR_BE_FINAL by error<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
-        val MUST_BE_INITIALIZED_OR_BE_FINAL_WARNING by warning<KtProperty>(
-            PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS
-        )
         val MUST_BE_INITIALIZED_OR_BE_ABSTRACT by error<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
-        val MUST_BE_INITIALIZED_OR_BE_ABSTRACT_WARNING by warning<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
         val MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT by error<KtProperty>(
             PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS
         )
-        val MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT_WARNING by warning<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
         val EXPLICIT_FIELD_MUST_BE_INITIALIZED by error<KtBackingField>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
 
         val EXTENSION_PROPERTY_MUST_HAVE_ACCESSORS_OR_BE_ABSTRACT by error<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
@@ -2345,11 +2325,6 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
             parameter<Symbol>("referencedDeclaration")
         }
 
-        val NON_PUBLIC_CALL_FROM_PUBLIC_INLINE_DEPRECATION by warning<KtElement>(PositioningStrategyKind.REFERENCE_BY_QUALIFIED) {
-            parameter<Symbol>("inlineDeclaration")
-            parameter<Symbol>("referencedDeclaration")
-        }
-
         val NON_PUBLIC_DATA_COPY_CALL_FROM_PUBLIC_INLINE by deprecationError<KtElement>(
             LanguageFeature.ErrorAboutDataClassCopyVisibilityChange,
             PositioningStrategyKind.REFERENCE_BY_QUALIFIED
@@ -2377,10 +2352,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         }
 
         val DECLARATION_CANT_BE_INLINED by error<KtDeclaration>(PositioningStrategyKind.INLINE_FUN_MODIFIER)
-        val DECLARATION_CANT_BE_INLINED_DEPRECATION by deprecationError<KtDeclaration>(
-            LanguageFeature.ProhibitInlineModifierOnPrimaryConstructorParameters,
-            PositioningStrategyKind.INLINE_FUN_MODIFIER,
-        )
+        val DECLARATION_CANT_BE_INLINED_DEPRECATION_ERROR by error<KtDeclaration>(PositioningStrategyKind.INLINE_FUN_MODIFIER)
 
         val OVERRIDE_BY_INLINE by warning<KtDeclaration>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
 
@@ -2395,8 +2367,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         val REIFIED_TYPE_PARAMETER_IN_OVERRIDE by error<KtElement>(PositioningStrategyKind.REIFIED_MODIFIER)
 
         val INLINE_PROPERTY_WITH_BACKING_FIELD by error<KtDeclaration>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
-        val INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION by deprecationError<KtDeclaration>(
-            LanguageFeature.ProhibitInlineModifierOnPrimaryConstructorParameters,
+        val INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION_ERROR by error<KtDeclaration>(
             PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS,
         )
 
@@ -2476,8 +2447,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
 
         val OPERATOR_RENAMED_ON_IMPORT by warning<KtImportDirective>(PositioningStrategyKind.IMPORT_LAST_NAME)
 
-        val TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT by deprecationError<KtImportDirective>(
-            LanguageFeature.ProhibitTypealiasAsCallableQualifierInImport,
+        val TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT_ERROR by error<KtImportDirective>(
             PositioningStrategyKind.IMPORT_LAST_BUT_ONE_NAME,
         ) {
             parameter<Name>("typealiasName")
@@ -2512,13 +2482,6 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
     }
 
     val ENUM_ENTRIES_DEPRECATIONS by object : DiagnosticGroup("Enum.entries resolve deprecations") {
-        val DEPRECATED_ACCESS_TO_ENUM_ENTRY_COMPANION_PROPERTY by warning<PsiElement>()
-        val DEPRECATED_ACCESS_TO_ENTRY_PROPERTY_FROM_ENUM by warning<PsiElement>()
-        val DEPRECATED_ACCESS_TO_ENTRIES_PROPERTY by warning<PsiElement>()
-        val DEPRECATED_ACCESS_TO_ENUM_ENTRY_PROPERTY_AS_REFERENCE by warning<PsiElement>(
-            PositioningStrategyKind.REFERENCED_NAME_BY_QUALIFIED
-        )
-        val DEPRECATED_ACCESS_TO_ENTRIES_AS_QUALIFIER by warning<PsiElement>()
         val DECLARATION_OF_ENUM_ENTRY_ENTRIES by deprecationError<KtEnumEntry>(
             LanguageFeature.ForbidEnumEntryNamedEntries, PositioningStrategyKind.DECLARATION_NAME
         )

@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// LANGUAGE: +NullableNothingInReifiedPosition
 
 typealias A<T> = Array<T>
 typealias AA<T> = A<A<T>>

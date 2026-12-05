@@ -1,9 +1,3 @@
-interface Interface {
-    var a: String
-}
+class P1 { private operator fun iterator(): Iterator<String> = listOf("p").iterator() }
 
-open class Open {
-    val a: String = "default"
-}
-
-class Impl : Open(), Interface
+fun s1() { for (x in P1()) println(x) }

@@ -873,7 +873,7 @@ internal object EagerResolveOfCallableReferences : ResolutionStage() {
 
                     sink.yieldDiagnostic(UnsuccessfulCallableReferenceArgument)
                 } else @OptIn(OnlyForDefaultLanguageFeatureDisabled::class) when (applicability) {
-                    CandidateApplicability.RESOLVED_NEED_PRESERVE_COMPATIBILITY /* DisableCompatibilityModeForNewInference, PrioritizedEnumEntries */ ->
+                    CandidateApplicability.RESOLVED_NEED_PRESERVE_COMPATIBILITY /* EnumEntries */ ->
                         sink.reportDiagnostic(LowerPriorityToPreserveCompatibilityDiagnostic)
                     else -> {
                     }
@@ -1181,25 +1181,6 @@ internal object LowerPriorityIfDynamic : ResolutionStage() {
     }
 }
 
-internal object ConstraintSystemForks : ResolutionStage() {
-    context(sink: CheckerSink, context: ResolutionContext)
-    override suspend fun check(candidate: Candidate) {
-        if (candidate.system.hasContradiction) return
-
-        if (candidate.system.areThereContradictionsInForks()) {
-            check(!LanguageFeature.ConsiderForkPointsWhenCheckingContradictions.isEnabled()) {
-                "This part should only work for obsolete language-version settings"
-            }
-            // resolving constraints would lead to regular errors reported
-            candidate.system.resolveForkPointsConstraints()
-
-            for (error in candidate.system.errors) {
-                sink.reportDiagnostic(InferenceError(error))
-            }
-        }
-    }
-}
-
 internal object TypeParameterAsCallable : ResolutionStage() {
     context(sink: CheckerSink, context: ResolutionContext)
     override suspend fun check(candidate: Candidate) {
@@ -1213,8 +1194,6 @@ internal object TypeParameterAsCallable : ResolutionStage() {
 internal object CheckLambdaAgainstTypeVariableContradiction : ResolutionStage() {
     context(sink: CheckerSink, context: ResolutionContext)
     override suspend fun check(candidate: Candidate) {
-        if (!LanguageFeature.CheckLambdaAgainstTypeVariableContradictionInResolution.isEnabled()) return
-
         val csBuilder = candidate.csBuilder
 
         // No need to report additional errors if we already have a contradiction.

@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.fir.analysis.js.checkers.expression
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
@@ -14,7 +13,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirQualifiedAccessExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.diagnostics.js.FirJsErrors
-import org.jetbrains.kotlin.fir.analysis.js.checkers.sanitizeName
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.isEnabled
@@ -60,7 +58,7 @@ object FirJsDynamicCallChecker : FirQualifiedAccessExpressionChecker(MppCheckerK
             expression is FirComponentCall -> reporter.reportOn(
                 expression.source, FirJsErrors.WRONG_OPERATION_WITH_DYNAMIC, "`destructuring declaration"
             )
-            else -> checkIdentifier(callee)
+            else -> {}
         }
 
         forAllSpreadArgumentsOf(expression) {
@@ -119,16 +117,4 @@ object FirJsDynamicCallChecker : FirQualifiedAccessExpressionChecker(MppCheckerK
         }
     }
 
-    context(reporter: DiagnosticReporter, context: CheckerContext)
-    private fun checkIdentifier(
-        namedReference: FirResolvedNamedReference,
-    ) {
-        if (LanguageFeature.JsAllowInvalidCharsIdentifiersEscaping.isEnabled()) {
-            return
-        }
-        val name = namedReference.name.identifierOrNullIfSpecial ?: return
-        if (sanitizeName(name) != name) {
-            reporter.reportOn(namedReference.source, FirJsErrors.NAME_CONTAINS_ILLEGAL_CHARS)
-        }
-    }
 }

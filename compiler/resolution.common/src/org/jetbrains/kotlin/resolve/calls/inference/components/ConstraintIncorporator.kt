@@ -167,7 +167,6 @@ class ConstraintIncorporator(
     // NB: The result is reflexive
     private fun Constraint.computeNewDerivedFrom(other: Constraint): Set<TypeVariableMarker> =
         when {
-            !languageVersionSettings.supportsFeature(LanguageFeature.StricterConstraintIncorporationRecursionDetector) -> emptySet()
             derivedFrom.isEmpty() -> other.derivedFrom
             other.derivedFrom.isEmpty() -> derivedFrom
             else -> derivedFrom + other.derivedFrom

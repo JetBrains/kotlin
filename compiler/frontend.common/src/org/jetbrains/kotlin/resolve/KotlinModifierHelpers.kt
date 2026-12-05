@@ -310,10 +310,6 @@ object KotlinModifierHelpers {
             ifUnsupported(
                 LanguageFeature.ForbidInlineEnumEntries,
                 KotlinTarget.ENUM_ENTRY
-            ),
-            ifUnsupported(
-                LanguageFeature.ProhibitInlineModifierOnPrimaryConstructorParameters,
-                KotlinTarget.PROPERTY_PARAMETER
             )
         ),
         NOINLINE_MODIFIER to always(KotlinTarget.VALUE_PARAMETER),

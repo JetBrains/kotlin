@@ -1,5 +1,4 @@
 // JS_MODULE_KIND: COMMON_JS
-// LANGUAGE: +JsAllowInvalidCharsIdentifiersEscaping
 
 // FILE: lib.kt
 @file:JsModule("lib")

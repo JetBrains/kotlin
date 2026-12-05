@@ -375,7 +375,7 @@ private fun KaDiagnosticConverterBuilder.addConversions1() {
             token,
         )
     }
-    add(FirErrors.VAR_IMPLEMENTED_BY_INHERITED_VAL.errorFactory) { firDiagnostic ->
+    add(FirErrors.VAR_IMPLEMENTED_BY_INHERITED_VAL_ERROR) { firDiagnostic ->
         VarImplementedByInheritedValErrorImpl(
             firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(firDiagnostic.a),
             firSymbolBuilder.callableBuilder.buildCallableSymbol(firDiagnostic.b),
@@ -481,18 +481,6 @@ private fun KaDiagnosticConverterBuilder.addConversions3() {
     }
     add(FirErrors.ENUM_ENTRY_AS_TYPE) { firDiagnostic ->
         EnumEntryAsTypeImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION.warningFactory) { firDiagnostic ->
-        InlinePropertyWithBackingFieldDeprecationWarningImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.DEPRECATED_ACCESS_TO_ENUM_ENTRY_PROPERTY_AS_REFERENCE) { firDiagnostic ->
-        DeprecatedAccessToEnumEntryPropertyAsReferenceImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -781,13 +769,6 @@ private fun KaDiagnosticConverterBuilder.addConversions9() {
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions10() {
-    add(FirErrors.MISSING_DEPENDENCY_CLASS_IN_LAMBDA_RECEIVER) { firDiagnostic ->
-        MissingDependencyClassInLambdaReceiverImpl(
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.PROJECTION_IN_TYPE_OF_ANNOTATION_MEMBER.warningFactory) { firDiagnostic ->
         ProjectionInTypeOfAnnotationMemberWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -841,12 +822,6 @@ private fun KaDiagnosticConverterBuilder.addConversions11() {
     }
     add(FirJvmErrors.THROWS_IN_ANNOTATION.warningFactory) { firDiagnostic ->
         ThrowsInAnnotationWarningImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirJsErrors.INLINE_CLASS_IN_EXTERNAL_DECLARATION) { firDiagnostic ->
-        InlineClassInExternalDeclarationImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -1044,14 +1019,6 @@ private fun KaDiagnosticConverterBuilder.addConversions16() {
     }
     add(FirErrors.INCONSISTENT_BACKING_FIELD_TYPE) { firDiagnostic ->
         InconsistentBackingFieldTypeImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT.warningFactory) { firDiagnostic ->
-        TypealiasAsCallableQualifierInImportWarningImpl(
-            firDiagnostic.a,
-            firDiagnostic.b,
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -1960,12 +1927,6 @@ private fun KaDiagnosticConverterBuilder.addConversions36() {
             token,
         )
     }
-    add(FirErrors.MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT_WARNING) { firDiagnostic ->
-        MustBeInitializedOrFinalOrAbstractWarningImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.UNNECESSARY_LATEINIT) { firDiagnostic ->
         UnnecessaryLateinitImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -2275,7 +2236,7 @@ private fun KaDiagnosticConverterBuilder.addConversions42() {
             token,
         )
     }
-    add(FirJvmErrors.SYNCHRONIZED_ON_VALUE_CLASS.errorFactory) { firDiagnostic ->
+    add(FirJvmErrors.SYNCHRONIZED_ON_VALUE_CLASS_ERROR) { firDiagnostic ->
         SynchronizedOnValueClassErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
@@ -2831,12 +2792,6 @@ private fun KaDiagnosticConverterBuilder.addConversions56() {
             firDiagnostic.c.map { firCallableSymbol ->
                 firSymbolBuilder.callableBuilder.buildCallableSymbol(firCallableSymbol)
             },
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.DEPRECATED_ACCESS_TO_ENTRY_PROPERTY_FROM_ENUM) { firDiagnostic ->
-        DeprecatedAccessToEntryPropertyFromEnumImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -3499,12 +3454,6 @@ private fun KaDiagnosticConverterBuilder.addConversions70() {
     }
     add(FirErrors.DECLARATION_CANT_BE_INLINED) { firDiagnostic ->
         DeclarationCantBeInlinedImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirJvmErrors.SYNCHRONIZED_ON_VALUE_CLASS.warningFactory) { firDiagnostic ->
-        SynchronizedOnValueClassWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -4891,12 +4840,6 @@ private fun KaDiagnosticConverterBuilder.addConversions98() {
             token,
         )
     }
-    add(FirErrors.DEPRECATED_ACCESS_TO_ENUM_ENTRY_COMPANION_PROPERTY) { firDiagnostic ->
-        DeprecatedAccessToEnumEntryCompanionPropertyImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions99() {
@@ -5383,12 +5326,6 @@ private fun KaDiagnosticConverterBuilder.addConversions107() {
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions108() {
-    add(FirJvmErrors.INTERFACE_CANT_CALL_DEFAULT_METHOD_VIA_SUPER) { firDiagnostic ->
-        InterfaceCantCallDefaultMethodViaSuperImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.INAPPLICABLE_EAGER_INITIALIZATION.errorFactory) { firDiagnostic ->
         InapplicableEagerInitializationErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -5805,12 +5742,6 @@ private fun KaDiagnosticConverterBuilder.addConversions116() {
             token,
         )
     }
-    add(FirErrors.MUST_BE_INITIALIZED_OR_BE_ABSTRACT_WARNING) { firDiagnostic ->
-        MustBeInitializedOrBeAbstractWarningImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirJvmErrors.DANGEROUS_CHARACTERS) { firDiagnostic ->
         DangerousCharactersImpl(
             firDiagnostic.a,
@@ -5863,12 +5794,6 @@ private fun KaDiagnosticConverterBuilder.addConversions117() {
     }
     add(FirErrors.EXPECT_REFINEMENT_ANNOTATION_WRONG_TARGET) { firDiagnostic ->
         ExpectRefinementAnnotationWrongTargetImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.DEPRECATED_ACCESS_TO_ENTRIES_PROPERTY) { firDiagnostic ->
-        DeprecatedAccessToEntriesPropertyImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -6282,12 +6207,6 @@ private fun KaDiagnosticConverterBuilder.addConversions124() {
             token,
         )
     }
-    add(FirErrors.MUST_BE_INITIALIZED_WARNING) { firDiagnostic ->
-        MustBeInitializedWarningImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.COMPANION_BLOCK_MEMBER_EXTENSION) { firDiagnostic ->
         CompanionBlockMemberExtensionImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -6296,14 +6215,6 @@ private fun KaDiagnosticConverterBuilder.addConversions124() {
     }
     add(FirJvmErrors.JVM_EXPOSE_BOXED_CANNOT_BE_THE_SAME) { firDiagnostic ->
         JvmExposeBoxedCannotBeTheSameImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirJvmErrors.TYPE_MISMATCH_WHEN_FLEXIBILITY_CHANGES) { firDiagnostic ->
-        TypeMismatchWhenFlexibilityChangesImpl(
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.b),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -6568,12 +6479,6 @@ private fun KaDiagnosticConverterBuilder.addConversions129() {
             token,
         )
     }
-    add(FirWebCommonErrors.EXTERNAL_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER) { firDiagnostic ->
-        ExternalClassConstructorPropertyParameterImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirWasmErrors.WRONG_JS_INTEROP_TYPE) { firDiagnostic ->
         WrongJsInteropTypeImpl(
             firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
@@ -6667,13 +6572,6 @@ private fun KaDiagnosticConverterBuilder.addConversions131() {
             token,
         )
     }
-    add(FirErrors.INAPPLICABLE_TARGET_ON_PROPERTY_WARNING) { firDiagnostic ->
-        InapplicableTargetOnPropertyWarningImpl(
-            firDiagnostic.a,
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.INCOMPATIBLE_MODIFIERS) { firDiagnostic ->
         IncompatibleModifiersImpl(
             firDiagnostic.a,
@@ -6709,7 +6607,7 @@ private fun KaDiagnosticConverterBuilder.addConversions131() {
             token,
         )
     }
-    add(FirJvmErrors.SYNCHRONIZED_BLOCK_ON_VALUE_CLASS_OR_PRIMITIVE.errorFactory) { firDiagnostic ->
+    add(FirJvmErrors.SYNCHRONIZED_BLOCK_ON_VALUE_CLASS_OR_PRIMITIVE_ERROR) { firDiagnostic ->
         SynchronizedBlockOnValueClassOrPrimitiveErrorImpl(
             firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
             firDiagnostic as KtDiagnosticWithSource,
@@ -6757,12 +6655,6 @@ private fun KaDiagnosticConverterBuilder.addConversions132() {
             firDiagnostic.a,
             firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.b),
             firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.c),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.MUST_BE_INITIALIZED_OR_BE_FINAL_WARNING) { firDiagnostic ->
-        MustBeInitializedOrBeFinalWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -6835,12 +6727,6 @@ private fun KaDiagnosticConverterBuilder.addConversions134() {
         WrongNumberOfTypeArgumentsInGetClassWarningImpl(
             firDiagnostic.a,
             firSymbolBuilder.buildSymbol(firDiagnostic.b),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.SINGLE_ANONYMOUS_FUNCTION_WITH_NAME.warningFactory) { firDiagnostic ->
-        SingleAnonymousFunctionWithNameWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -7415,7 +7301,7 @@ private fun KaDiagnosticConverterBuilder.addConversions145() {
             token,
         )
     }
-    add(FirErrors.INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION.errorFactory) { firDiagnostic ->
+    add(FirErrors.INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION_ERROR) { firDiagnostic ->
         InlinePropertyWithBackingFieldDeprecationErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
@@ -7513,14 +7399,6 @@ private fun KaDiagnosticConverterBuilder.addConversions148() {
             firSymbolBuilder.buildSymbol(firDiagnostic.a),
             firSymbolBuilder.buildSymbol(firDiagnostic.b),
             firDiagnostic.c,
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.NON_PUBLIC_CALL_FROM_PUBLIC_INLINE_DEPRECATION) { firDiagnostic ->
-        NonPublicCallFromPublicInlineDeprecationImpl(
-            firSymbolBuilder.buildSymbol(firDiagnostic.a),
-            firSymbolBuilder.buildSymbol(firDiagnostic.b),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -7729,15 +7607,6 @@ private fun KaDiagnosticConverterBuilder.addConversions155() {
     add(FirJsErrors.CALL_TO_JS_MODULE_WITHOUT_MODULE_SYSTEM) { firDiagnostic ->
         CallToJsModuleWithoutModuleSystemImpl(
             firSymbolBuilder.buildSymbol(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.VAR_IMPLEMENTED_BY_INHERITED_VAL.warningFactory) { firDiagnostic ->
-        VarImplementedByInheritedValWarningImpl(
-            firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(firDiagnostic.a),
-            firSymbolBuilder.callableBuilder.buildCallableSymbol(firDiagnostic.b),
-            firSymbolBuilder.callableBuilder.buildCallableSymbol(firDiagnostic.c),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -8181,7 +8050,7 @@ private fun KaDiagnosticConverterBuilder.addConversions164() {
             token,
         )
     }
-    add(FirErrors.TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT.errorFactory) { firDiagnostic ->
+    add(FirErrors.TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT_ERROR) { firDiagnostic ->
         TypealiasAsCallableQualifierInImportErrorImpl(
             firDiagnostic.a,
             firDiagnostic.b,
@@ -8267,7 +8136,7 @@ private fun KaDiagnosticConverterBuilder.addConversions166() {
             token,
         )
     }
-    add(FirErrors.DECLARATION_CANT_BE_INLINED_DEPRECATION.errorFactory) { firDiagnostic ->
+    add(FirErrors.DECLARATION_CANT_BE_INLINED_DEPRECATION_ERROR) { firDiagnostic ->
         DeclarationCantBeInlinedDeprecationErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
@@ -8469,12 +8338,6 @@ private fun KaDiagnosticConverterBuilder.addConversions170() {
     }
     add(FirErrors.CAST_NEVER_SUCCEEDS) { firDiagnostic ->
         CastNeverSucceedsImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.DECLARATION_CANT_BE_INLINED_DEPRECATION.warningFactory) { firDiagnostic ->
-        DeclarationCantBeInlinedDeprecationWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -8694,7 +8557,7 @@ private fun KaDiagnosticConverterBuilder.addConversions174() {
             token,
         )
     }
-    add(FirErrors.SINGLE_ANONYMOUS_FUNCTION_WITH_NAME.errorFactory) { firDiagnostic ->
+    add(FirErrors.SINGLE_ANONYMOUS_FUNCTION_WITH_NAME_ERROR) { firDiagnostic ->
         SingleAnonymousFunctionWithNameErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
@@ -8710,12 +8573,6 @@ private fun KaDiagnosticConverterBuilder.addConversions174() {
     add(FirErrors.UNUSED_ANONYMOUS_PARAMETER) { firDiagnostic ->
         UnusedAnonymousParameterImpl(
             firSymbolBuilder.buildSymbol(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.DEPRECATED_ACCESS_TO_ENTRIES_AS_QUALIFIER) { firDiagnostic ->
-        DeprecatedAccessToEntriesAsQualifierImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -9480,13 +9337,6 @@ private fun KaDiagnosticConverterBuilder.addConversions191() {
             token,
         )
     }
-    add(FirJvmErrors.SYNCHRONIZED_BLOCK_ON_VALUE_CLASS_OR_PRIMITIVE.warningFactory) { firDiagnostic ->
-        SynchronizedBlockOnValueClassOrPrimitiveWarningImpl(
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions192() {
@@ -9626,14 +9476,6 @@ private fun KaDiagnosticConverterBuilder.addConversions193() {
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions194() {
-    add(FirErrors.MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER) { firDiagnostic ->
-        MissingDependencyClassInLambdaParameterImpl(
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
-            firDiagnostic.b,
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.NON_PRIVATE_OR_PROTECTED_CONSTRUCTOR_IN_SEALED) { firDiagnostic ->
         NonPrivateOrProtectedConstructorInSealedImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -9856,12 +9698,6 @@ private fun KaDiagnosticConverterBuilder.addConversions198() {
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions199() {
-    add(FirJsErrors.NAME_CONTAINS_ILLEGAL_CHARS) { firDiagnostic ->
-        NameContainsIllegalCharsImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.ABSTRACT_MEMBER_INCORRECTLY_DELEGATED.errorFactory) { firDiagnostic ->
         AbstractMemberIncorrectlyDelegatedErrorImpl(
             firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(firDiagnostic.a),

@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.fir.java.enhancement
 
 import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
@@ -127,9 +126,7 @@ private fun ConeRigidType.enhanceInflexibleType(
         effectiveQualifiers.definitelyNotNull,
         nullabilityFromQualifiers,
         enhancedTag,
-        convertNestedErrorsToWarnings = convertErrorToWarning ||
-                effectiveQualifiers.isNullabilityQualifierForWarning &&
-                !session.languageVersionSettings.supportsFeature(LanguageFeature.SupportJavaErrorEnhancementOfArgumentsOfWarningLevelEnhanced),
+        convertNestedErrorsToWarnings = convertErrorToWarning,
         precomputedTypeArguments,
     )
 
@@ -139,10 +136,7 @@ private fun ConeRigidType.enhanceInflexibleType(
                 || convertErrorToWarning)
     ) {
         val newAttributes = attributes.add(
-            EnhancedTypeForWarningAttribute(
-                enhanced.enhancedTypeForWarningOrSelf,
-                isDeprecation = convertErrorToWarning && effectiveQualifiers.enhancesSomethingForError()
-            )
+            EnhancedTypeForWarningAttribute(enhanced.enhancedTypeForWarningOrSelf)
         )
 
         if (enhancedTag != lookupTag && !effectiveQualifiers.isMutabilityQualifierForWarning) {

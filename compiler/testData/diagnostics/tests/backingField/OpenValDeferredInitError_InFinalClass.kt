@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -DEBUG_INFO_LEAKING_THIS
-// LANGUAGE:+ProhibitOpenValDeferredInitialization
 interface Base {
     val foo: Int
 }

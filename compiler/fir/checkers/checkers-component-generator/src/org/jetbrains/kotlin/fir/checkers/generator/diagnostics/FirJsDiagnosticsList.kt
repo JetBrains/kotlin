@@ -49,7 +49,6 @@ object JS_DIAGNOSTICS_LIST : DiagnosticList("FirJsErrors") {
         val JS_BUILTIN_NAME_CLASH by error<KtElement>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT) {
             parameter<String>("name")
         }
-        val NAME_CONTAINS_ILLEGAL_CHARS by error<KtElement>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT)
         val JS_NAME_CLASH by error<KtElement>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT) {
             parameter<String>("name")
             parameter<Collection<FirBasedSymbol<*>>>("existing")
@@ -84,7 +83,6 @@ object JS_DIAGNOSTICS_LIST : DiagnosticList("FirJsErrors") {
         val EXTERNAL_ENUM_ENTRY_WITH_BODY by error<KtElement>()
         val ENUM_CLASS_IN_EXTERNAL_DECLARATION_WARNING by warning<KtDeclaration>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT)
         val INLINE_CLASS_IN_EXTERNAL_DECLARATION_WARNING by warning<KtElement>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT)
-        val INLINE_CLASS_IN_EXTERNAL_DECLARATION by error<KtElement>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT)
         val EXTENSION_FUNCTION_IN_EXTERNAL_DECLARATION by error<KtElement>(PositioningStrategyKind.FUNCTION_TYPE_RECEIVER)
         val JS_EXTERNAL_INHERITORS_ONLY by error<KtDeclaration>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT) {
             parameter<FirClassLikeSymbol<*>>("parent")

@@ -136,7 +136,7 @@ class NewConstraintSystemImpl(
     override fun asReadOnlyStorage(): ConstraintStorage {
         checkState(State.BUILDING, State.FREEZED)
 
-        if (languageVersionSettings.supportsFeature(LanguageFeature.ConsiderForkPointsWhenCheckingContradictions) && areThereContradictionsInForks()) {
+        if (areThereContradictionsInForks()) {
             // If there are contradictions already, we might apply all the forks because CS is anyway already failed
             resolveForkPointsConstraints()
         }
@@ -322,8 +322,6 @@ class NewConstraintSystemImpl(
             )
 
             if (storage.hasContradiction) return true
-
-            if (!languageVersionSettings.supportsFeature(LanguageFeature.ConsiderForkPointsWhenCheckingContradictions)) return false
 
             // Since 2.2 at each hasContradiction check, we make sure that all forks might be successfully resolved, too
             return areThereContradictionsInForks()

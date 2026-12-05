@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// LANGUAGE: +AllowSuperCallToJavaInterface
 // FILE: JavaInterface.java
 
 public interface JavaInterface {

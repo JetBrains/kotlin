@@ -3,7 +3,6 @@
 // NATIVE error: name contains illegal characters: "()"
 // IGNORE_IR_DESERIALIZATION_TEST: NATIVE
 // IGNORE_BACKEND: NATIVE
-// LANGUAGE: +JsAllowInvalidCharsIdentifiersEscaping
 
 // Sanitization is needed here because DxChecker reports ParseException on parentheses in names.
 

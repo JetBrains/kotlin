@@ -1,4 +1,3 @@
-// LANGUAGE: +NullableNothingInReifiedPosition
 // ISSUE: KT-54227
 
 // FILE: lib.kt

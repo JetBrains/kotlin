@@ -26,11 +26,7 @@ class ClassicUnstableAndK2LanguageFeaturesSkipConfigurator(testServices: TestSer
             LanguageFeature.EnableNameBasedDestructuringShortForm,
         )
 
-        private val permittedK2Features = setOf(
-            // This feature existed even before v2.0.0, but was enabled only for Kotlin/JS compiler running in IR mode.
-            // In v2.0.0 the legacy mode of the Kotlin/JS compiler has been dropped, thus the feature became de-facto stable since LV 2.0.
-            LanguageFeature.JsAllowValueClassesInExternals
-        )
+        private val permittedK2Features: Set<LanguageFeature> = emptySet()
     }
 
     override fun shouldSkipTest(): Boolean {
