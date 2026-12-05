@@ -59,7 +59,7 @@ class CapturingTAOwner<T> {
     typealias Capturing = List<<!UNRESOLVED_REFERENCE!>T<!>>
     typealias Capturing2<T2> = Map<<!UNRESOLVED_REFERENCE!>T<!>, T2>
     inner class Inner<T>
-    typealias Capturing3 = <!TYPEALIAS_EXPANSION_CAPTURES_OUTER_TYPE_PARAMETERS!>Inner<Int><!>
+    typealias Capturing3 = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<Int><!>
 
     typealias FunTA = (Int, List<<!UNRESOLVED_REFERENCE!>T<!>>) -> Unit
 }

@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.fir.scopes.getNestedClassifierScope
 import org.jetbrains.kotlin.fir.scopes.impl.FirMemberTypeParameterScope
 import org.jetbrains.kotlin.fir.scopes.impl.nestedClassifierScope
 import org.jetbrains.kotlin.fir.scopes.impl.wrapNestedClassifierScopeWithSubstitutionForSuperType
+import org.jetbrains.kotlin.fir.scopes.impl.wrapNestedClassifierScopeWithoutSubstitution
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReplSnippetSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeAliasSymbol
@@ -44,6 +45,7 @@ import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitor
 import org.jetbrains.kotlin.util.PrivateForInline
 import org.jetbrains.kotlin.utils.addIfNotNull
+import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 
 class FirSupertypeResolverProcessor(session: FirSession, scopeSession: ScopeSession) : FirTransformerBasedResolveProcessor(
@@ -180,11 +182,12 @@ private fun createOtherScopesForNestedClassesOrCompanion(
     scopeSession: ScopeSession,
     supertypeSupplier: SupertypeSupplier,
     withCompanionScopes: Boolean,
+    forStaticNestedClass: Boolean,
 ): Collection<FirScope> =
     mutableListOf<FirScope>().apply {
         // Note: from higher priority to lower priority
         // See also: BodyResolveContext.withScopesForClass
-        addIfNotNull(session.nestedClassifierScope(klass))
+        addIfNotNull(session.nestedClassifierScope(klass)?.applyIf(forStaticNestedClass) { wrapNestedClassifierScopeWithoutSubstitution() })
         if (withCompanionScopes) {
             val companionObjects = klass.declarations.filterIsInstance<FirRegularClass>().filter { it.isCompanion }
             for (companionObject in companionObjects) {
@@ -196,8 +199,12 @@ private fun createOtherScopesForNestedClassesOrCompanion(
             lookupInterfaces = false, deep = true, substituteTypes = true, useSiteSession = session,
             supertypeSupplier = supertypeSupplier
         ).mapNotNullTo(this) {
-            it.lookupTag.getNestedClassifierScope(session, scopeSession)
-                ?.wrapNestedClassifierScopeWithSubstitutionForSuperType(it, session)
+            val superTypeNestedClassifierScope = it.lookupTag.getNestedClassifierScope(session, scopeSession)
+            if (forStaticNestedClass) {
+                superTypeNestedClassifierScope?.wrapNestedClassifierScopeWithoutSubstitution()
+            } else {
+                superTypeNestedClassifierScope?.wrapNestedClassifierScopeWithSubstitutionForSuperType(it, session)
+            }
         }
         // The type parameters scope has already been
         // added by this time;
@@ -658,6 +665,7 @@ internal abstract class FirSupertypeScopeProvider(
                 scopeSession = scopeSession,
                 supertypeSupplier = supertypeSupplier,
                 withCompanionScopes = withCompanionScopes,
+                forStaticNestedClass = forStaticNestedClass,
             )
         )
     }

@@ -39,6 +39,7 @@ import org.jetbrains.kotlin.fir.scopes.getNestedClassifierScope
 import org.jetbrains.kotlin.fir.scopes.impl.FirMemberTypeParameterScope
 import org.jetbrains.kotlin.fir.scopes.impl.nestedClassifierScope
 import org.jetbrains.kotlin.fir.scopes.impl.wrapNestedClassifierScopeWithSubstitutionForSuperType
+import org.jetbrains.kotlin.fir.scopes.impl.wrapNestedClassifierScopeWithoutSubstitution
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRef
@@ -61,7 +62,6 @@ fun <F : FirClassLikeDeclaration> F.runTypeResolvePhaseForLocalClass(
     currentScopeList: List<FirScope>,
     useSiteFile: FirFile,
     containingDeclarations: List<FirDeclaration>,
-    lastCompanionBlockOwner: FirClass?,
 ): F {
     val transformer = FirTypeResolveTransformer(
         session,
@@ -69,7 +69,6 @@ fun <F : FirClassLikeDeclaration> F.runTypeResolvePhaseForLocalClass(
         currentScopeList,
         initialCurrentFile = useSiteFile,
         classDeclarationsStack = containingDeclarations.filterIsInstanceTo(ArrayDeque()),
-        lastCompanionBlockOwner = lastCompanionBlockOwner,
     )
 
     return this.transform(transformer, null)
@@ -82,7 +81,6 @@ open class FirTypeResolveTransformer(
     initialScopes: List<FirScope> = emptyList(),
     initialCurrentFile: FirFile? = null,
     @property:PrivateForInline val classDeclarationsStack: ArrayDeque<FirClass> = ArrayDeque(),
-    private var lastCompanionBlockOwner: FirClass? = null,
 ) : FirAbstractTreeTransformer<Any?>(FirResolvePhase.TYPES) {
     /**
      * All current scopes sorted from outermost to innermost.
@@ -102,16 +100,10 @@ open class FirTypeResolveTransformer(
     @set:PrivateForInline
     var staticScopesBefore: PersistentList<FirScope>? = null
 
-    private inline fun <T> withCompanionBlockIf(value: Boolean, crossinline action: () -> T): T {
+    private inline fun <T> withStaticScopes(value: Boolean, crossinline action: () -> T): T {
         return withScopeCleanup {
             if (value) scopes = staticScopes
-            val oldLastCompanionBlockOwner = lastCompanionBlockOwner
-            try {
-                if (value) lastCompanionBlockOwner = classDeclarationsStack.last()
-                action()
-            } finally {
-                lastCompanionBlockOwner = oldLastCompanionBlockOwner
-            }
+            action()
         }
     }
 
@@ -242,7 +234,7 @@ open class FirTypeResolveTransformer(
     }
 
     override fun transformProperty(property: FirProperty, data: Any?): FirProperty = whileAnalysing(session, property) {
-        withCompanionBlockIf(property.isCompanionBlockMember) {
+        withStaticScopes(property.isCompanionBlockMember) {
             addTypeParametersScope(property)
             resolveTypeParameterBounds(property)
             property
@@ -309,7 +301,7 @@ open class FirTypeResolveTransformer(
         namedFunction: FirNamedFunction,
         data: Any?,
     ): FirNamedFunction = whileAnalysing(session, namedFunction) {
-        withCompanionBlockIf(namedFunction.isCompanionBlockMember) {
+        withStaticScopes(namedFunction.isCompanionBlockMember) {
             addTypeParametersScope(namedFunction)
 
             resolveTypeParameterBounds(namedFunction)
@@ -426,8 +418,7 @@ open class FirTypeResolveTransformer(
             TypeResolutionConfiguration(
                 scopes.asReversed(),
                 classDeclarationsStack,
-                currentFile,
-                lastCompanionBlockOwner = lastCompanionBlockOwner
+                currentFile
             )
         )
     }
@@ -439,8 +430,7 @@ open class FirTypeResolveTransformer(
             val configuration = TypeResolutionConfiguration(
                 scopes.asReversed(),
                 classDeclarationsStack,
-                currentFile,
-                lastCompanionBlockOwner = lastCompanionBlockOwner
+                currentFile
             )
             session.typeResolver.resolveEqualityBoundTypeOrNull(getClassLhs, configuration)
         }
@@ -608,11 +598,12 @@ open class FirTypeResolveTransformer(
         ).asReversed()
 
         val scopesToAdd = mutableListOf<FirScope>()
+        val staticScopesToAdd = mutableListOf<FirScope>()
 
         for (superType in superTypes) {
             superType.lookupTag.getNestedClassifierScope(session, scopeSession)?.let { nestedClassifierScope ->
-                val scope = nestedClassifierScope.wrapNestedClassifierScopeWithSubstitutionForSuperType(superType, session)
-                scopesToAdd.add(scope)
+                scopesToAdd.add(nestedClassifierScope.wrapNestedClassifierScopeWithSubstitutionForSuperType(superType, session))
+                staticScopesToAdd.add(nestedClassifierScope.wrapNestedClassifierScopeWithoutSubstitution())
             }
         }
 
@@ -623,15 +614,29 @@ open class FirTypeResolveTransformer(
             // companion.
             firClass.companionObjectSymbol?.fir
                 ?.let(session::nestedClassifierScope)
-                ?.let(scopesToAdd::add)
+                ?.let {
+                    scopesToAdd.add(it)
+                    staticScopesToAdd.add(it)
+                }
 
-            session.nestedClassifierScope(firClass)?.let(scopesToAdd::add)
+            session.nestedClassifierScope(firClass)?.let {
+                scopesToAdd.add(it)
+                staticScopesToAdd.add(it.wrapNestedClassifierScopeWithoutSubstitution())
+            }
 
-            addScopes(scopesToAdd)
-            addTypeParametersScope(firClass)
+            if (firClass.typeParameters.isNotEmpty()) {
+                scopesToAdd.add(FirMemberTypeParameterScope(firClass))
+            }
+
+            scopes = scopes.addingAll(scopesToAdd)
+            staticScopes = staticScopes.addingAll(staticScopesToAdd)
         } else {
-            session.nestedClassifierScope(firClass)?.let(scopesToAdd::add)
-            addScopes(scopesToAdd)
+            session.nestedClassifierScope(firClass)?.let {
+                scopesToAdd.add(it)
+                staticScopesToAdd.add(it.wrapNestedClassifierScopeWithoutSubstitution())
+            }
+            scopes = scopes.addingAll(scopesToAdd)
+            staticScopes = staticScopes.addingAll(staticScopesToAdd)
         }
 
         action()
