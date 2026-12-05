@@ -74,23 +74,23 @@ public final error class Error2 : kotlin/RichError {
 // ------------------------------------------
 package {
 
-  // signature: bar(Ljava/lang/Object;)V
+  // signature: bar-fjIsR9g(Ljava/lang/Object;)V
   public final fun bar(x: kotlin/Nothing | Error1 | Error2): kotlin/Unit
 
-  // signature: baz()Ljava/lang/Object;
+  // signature: baz-qppoVmk()Ljava/lang/Object;
   public final fun baz(): kotlin/String | Error1 | Error2
 
-  // signature: extension(Ljava/lang/Object;)V
+  // signature: extension-0KAmTNs(Ljava/lang/Object;)V
   public final fun kotlin/Int | Error1.extension(): kotlin/Unit
 
-  // signature: foo(Ljava/lang/Object;)V
+  // signature: foo-Q43T8q8(Ljava/lang/Object;)V
   public final fun foo(x: kotlin/String | Error1 | Error2): kotlin/Unit
 
-  // signature: foobar()Ljava/lang/Object;
+  // signature: foobar-DeYVyA0()Ljava/lang/Object;
   public final fun foobar(): kotlin/Nothing | Error1 | Error2
 
   // field: annotatedType:Ljava/lang/Object;
-  // getter: getAnnotatedType()Ljava/lang/Object;
+  // getter: getAnnotatedType-qppoVmk()Ljava/lang/Object;
   public final val annotatedType: @Ann1 (@Ann2 kotlin/String | @Ann3 Error1)
     public final get
 

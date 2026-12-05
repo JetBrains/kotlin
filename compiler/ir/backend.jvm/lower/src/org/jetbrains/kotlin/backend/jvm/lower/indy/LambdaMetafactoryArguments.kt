@@ -204,6 +204,20 @@ internal class LambdaMetafactoryArgumentsBuilder(
         val nonFakeOverriddenFuns = samMethod.allOverridden().filterNot { it.isFakeOverride }
         val relevantOverriddenFuns = if (samMethod.isFakeOverride) nonFakeOverriddenFuns else nonFakeOverriddenFuns + samMethod
 
+        val samMethodJvmName = context.defaultMethodSignatureMapper.mapFunctionName(samMethod)
+        if (relevantOverriddenFuns.any { context.defaultMethodSignatureMapper.mapFunctionName(it) != samMethodJvmName }) {
+            /*
+             LambdaMetafactory cannot create bridges for methods of different names. Consider this code
+
+                 fun interface A<T> { fun accept(x: T): String }
+                 fun interface B { fun accept(x: String | Err): String }
+                 fun interface Both : A<String | Err>, B
+
+              Here Both.accept overrides A.accept and B.accept, one of which is mangled and the other is not.
+             */
+            return null
+        }
+
         // Create a fake instance method as if it was defined in a class implementing SAM interface
         // (such class would be eventually created by LambdaMetafactory at run-time).
         val fakeClass = context.irFactory.buildClass { name = Name.special("<fake>") }

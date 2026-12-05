@@ -335,6 +335,7 @@ internal class AddContinuationLowering(context: JvmBackendContext) : SuspendLowe
                             if (view.isInline) JvmLoweredDeclarationOrigin.FOR_INLINE_STATE_MACHINE_TEMPLATE
                             else JvmLoweredDeclarationOrigin.FOR_INLINE_STATE_MACHINE_TEMPLATE_CAPTURES_CROSSINLINE
                     }.apply {
+                        errorUnionManglingApplied = true
                         copyAnnotationsFrom(view)
                         copyFunctionSignatureFrom(view)
                         copyAttributes(view)

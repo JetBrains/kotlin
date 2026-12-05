@@ -72,3 +72,6 @@ var IrMutableAnnotationContainer.isJavaLangDeprecatedOnlyAddedByCompiler: Boolea
 var IrFunction.isIndyImplementationMethod: Boolean by irFlag(copyByDefault = false)
 
 var IrSimpleFunction.syntheticMethodForProperty: IrProperty? by irAttribute(true)
+
+// Lets the signature mapper know that this function has been already mangled w.r.t. error union types
+var IrSimpleFunction.errorUnionManglingApplied: Boolean by irFlag(copyByDefault = true)

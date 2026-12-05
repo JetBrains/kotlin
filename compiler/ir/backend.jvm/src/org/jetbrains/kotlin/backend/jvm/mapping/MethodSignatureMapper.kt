@@ -101,7 +101,18 @@ class MethodSignatureMapper(private val context: JvmBackendContext, private val 
         getClass()?.hasEqualFqName(JAVA_LANG_RECORD_FQ_NAME) == true
 
     private fun mangleMemberNameIfRequired(name: String, function: IrSimpleFunction): String {
-        val newName = sanitizeNameIfNeeded(name, context.config.languageVersionSettings)
+        if (function.origin == IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER) {
+            // Make sure "$default" is at the end
+            val originalFunction = function.originalForDefaultAdapter
+                ?: error("Default adapter should have an original function: ${function.render()}")
+            return mapFunctionName(originalFunction) + JvmAbi.DEFAULT_PARAMS_IMPL_SUFFIX
+        }
+
+        var newName = sanitizeNameIfNeeded(name, context.config.languageVersionSettings)
+
+        errorUnionHash(function)?.let {
+            newName += "-$it"
+        }
 
         val suffix = if (function.isTopLevel) {
             if (function.isInvisibleInMultifilePart()) function.parentAsClass.name.asString() else null
@@ -110,11 +121,6 @@ class MethodSignatureMapper(private val context: JvmBackendContext, private val 
                 NameUtils.sanitizeAsJavaIdentifier(getModuleNameForClassMember(it))
             }
         } ?: return newName
-
-        if (function.origin == IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER) {
-            assert(newName.endsWith(JvmAbi.DEFAULT_PARAMS_IMPL_SUFFIX)) { "Default adapter should end with \$default: ${function.render()}" }
-            return newName.substringBeforeLast(JvmAbi.DEFAULT_PARAMS_IMPL_SUFFIX) + "$" + suffix + JvmAbi.DEFAULT_PARAMS_IMPL_SUFFIX
-        }
 
         return "$newName$$suffix"
     }
