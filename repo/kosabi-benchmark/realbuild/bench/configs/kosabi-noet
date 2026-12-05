@@ -1,0 +1,1 @@
+--no-build-cache -Pkosabi.modesFile=@KIT@/kosabi-modes.flat-no-explicit-types.properties -Pkosabi.maxParallelAbis=12 -Pkosabi.compileClasspathSubstitutions=:kotlin-stdlib-jdk7=:kotlin-stdlib,:kotlin-stdlib-jdk8=:kotlin-stdlib -Pkosabi.declarationCompilations=:kotlin-stdlib:compileOnlyDeclarations
