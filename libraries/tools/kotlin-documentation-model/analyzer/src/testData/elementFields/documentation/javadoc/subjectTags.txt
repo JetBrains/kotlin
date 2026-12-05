@@ -26,7 +26,10 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "missingParameter"
+    },
     "content": [
       {
         "kind": "html",
@@ -70,7 +73,10 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingDeclaration"
+    },
     "content": [
       {
         "kind": "html",
@@ -117,7 +123,10 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "provides",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingService"
+    },
     "content": [
       {
         "kind": "html",
@@ -142,7 +151,10 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "uses",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingService"
+    },
     "content": [
       {
         "kind": "html",
@@ -199,7 +211,10 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "throws",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingException"
+    },
     "content": [
       {
         "kind": "html",
@@ -224,7 +239,10 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "exception",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingException"
+    },
     "content": [
       {
         "kind": "html",
@@ -309,7 +327,10 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "param",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "missingParameter"
+    },
     "content": [
       {
         "kind": "html",
@@ -353,7 +374,10 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingDeclaration"
+    },
     "content": [
       {
         "kind": "html",
@@ -400,7 +424,10 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "provides",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingService"
+    },
     "content": [
       {
         "kind": "html",
@@ -425,7 +452,10 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "uses",
-    "subject": null,
+    "subject": {
+      "kind": "unresolved",
+      "link": "MissingService"
+    },
     "content": [
       {
         "kind": "html",

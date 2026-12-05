@@ -195,14 +195,10 @@ private fun KDocTag.buildKdDocumentationContent(): List<KdDocumentationElement> 
             (child.psi as? KDocLink)?.let { link ->
                 val label = listOf(KdDocumentationElement.Markdown(link.getLinkText()))
                 val target = link.resolveKDocLinkToKdDocumentationLinkTarget()
-                nodes += if (target != null) {
-                    KdDocumentationElement.Link(
-                        target = target,
-                        label = label,
-                    )
-                } else {
-                    label.single()
-                }
+                nodes += KdDocumentationElement.Link(
+                    target = target,
+                    label = label,
+                )
             }
             contentStarted = true
             continue

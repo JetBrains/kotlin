@@ -53,8 +53,8 @@ sealed class KdDocumentationElement {
      * A KDoc or JavaDoc tag, such as `@param`, `@return`, `{@code ...}`, or a custom tag.
      *
      * @property name the tag name without its `@` or `{@...}` syntax.
-     * @property subject the target of the API element or one of its parts the tag is about, or `null` when the tag
-     *   has no subject or the subject cannot be resolved.
+     * @property subject the target of the API element or one of its parts the tag is about, or `null` when the
+     *   tag has no subject. Unresolved subjects are represented by `Link.Target.Unresolved`.
      * @property content the structured body of the tag.
      */
     @Serializable
@@ -94,7 +94,7 @@ sealed class KdDocumentationElement {
         val label: List<KdDocumentationElement> = emptyList(),
     ) : KdDocumentationElement() {
 
-        /** The part of an API declaration referenced by a documentation link. */
+        /** The target of a documentation link: a declaration or one of its parts, or the original unresolved link. */
         @Serializable
         sealed class Target {
             /**
@@ -145,6 +145,15 @@ sealed class KdDocumentationElement {
                 val index: Int,
                 val containerElementId: KdElementId,
             ) : Target()
+
+            /**
+             * A link or tag subject that could not be resolved.
+             *
+             * @property link the original link text.
+             */
+            @Serializable
+            @SerialName("unresolved")
+            data class Unresolved(val link: String) : Target()
         }
     }
 }
