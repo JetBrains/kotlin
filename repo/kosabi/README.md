@@ -1,0 +1,65 @@
+# Kosabi source-only ABIs in this build: chained mode (proof of concept)
+
+[Kosabi](https://github.com/meta/buck2/tree/main/prelude/toolchains/android/src/com/facebook/buck/jvm/kotlin/compilerplugins/kosabi)
+builds a source-only ABI of each Kotlin module from the module's own sources: declarations of other modules are
+stubbed, so the ABI does not wait for the compilation of the module's dependencies. Consumers compile against the
+ABIs instead of the full classes, so a compilation waits only for the short ABI tasks of its dependencies.
+
+This directory wires Kosabi into the normal `./gradlew` build. It is off by default: without
+`-Pkotlin.build.kosabi.plugin`, `settings.gradle.kts` applies nothing from here and the build is unchanged.
+
+## Chained mode
+
+Every module with a Kosabi ABI builds it against the Kosabi ABIs of its dependencies
+(`kosabi-modes.chained.properties`; `class` modules publish their classes, unlisted modules keep the stock build).
+No source changes are needed.
+
+## Use it
+
+1. Get Kosabi: the prebuilt jars of a release built from meta/buck2 `d180ec93ffed`, verified against the sha256s in
+   `kosabi-release.sha256` and `kosabi-inputs.txt`:
+   ```
+   repo/kosabi/fetch-kosabi.sh /path/to/kosabi
+   ```
+   Or build the same sources yourself, with public inputs only:
+   ```
+   git clone https://github.com/meta/buck2 /path/to/buck2
+   git -C /path/to/buck2 checkout d180ec93ffedc3fd1c6282f3d3996ce9e2f8084b
+   repo/kosabi/build-kosabi.sh /path/to/buck2 /path/to/kosabi
+   ```
+2. Build:
+   ```
+   ./gradlew :kotlin-compiler:dist -x test \
+       -Pkotlin.build.kosabi.plugin=$(cat /path/to/kosabi/plugin-classpath.txt) -Pkosabi.pluginDir=/path/to/kosabi
+   ```
+   The plugin's settings (`kosabi.*`) are in `gradle.properties`; `-Pkosabi.<name>=` overrides one.
+
+`kosabi.settings.gradle` applies the Kosabi Gradle plugin to the Kotlin/JVM projects (each on its own buildscript
+classpath, never the root's) and makes two build changes that matter only with Kosabi: the code generators and the
+`:compiler:arguments` JSON generator run on the bootstrap standard library, so they do not wait for the build's own.
+
+## Check that the output does not change
+
+Kosabi must not change a single class file. Build stock and Kosabi from `clean` and compare every class file:
+```
+./gradlew clean && ./gradlew :kotlin-compiler:dist -x test
+find . -path '*/build/classes/*' -name '*.class' -exec sha256sum {} + | sort -k2 > /tmp/stock.sha
+./gradlew clean && ./gradlew :kotlin-compiler:dist -x test -Pkotlin.build.kosabi.plugin=... -Pkosabi.pluginDir=...
+find . -path '*/build/classes/*' -name '*.class' -exec sha256sum {} + | sort -k2 > /tmp/kosabi.sha
+join -1 2 -2 2 /tmp/stock.sha /tmp/kosabi.sha | awk '$2 != $3' | wc -l   # expected: 0
+```
+The Kosabi build compiles 17 fewer class files (`kotlin-build-tools-cri-impl`; `dist` needs only its ABI).
+
+## Time it
+
+Measure clean builds with a warm daemon, interleaved with stock: for example 3 blocks of (stop the daemon, one
+warm-up build, 3 timed builds) per configuration, and compare medians. The benchmark kit (`repo/kosabi-benchmark`,
+pull request #10421) automates this, together with the identity check, a check of every kept inline body against
+the real classes and a check of the standard library's ABI.
+
+## Limits
+
+- No Kosabi artifact on a public package repository yet: the jars come from a release built from meta/buck2
+  `d180ec93ffed`, or from `build-kosabi.sh`.
+- The Kosabi plugin reads its settings as Gradle properties, so they live in `gradle.properties`.
+- Proof of concept: needs a discussion before review or merge.
