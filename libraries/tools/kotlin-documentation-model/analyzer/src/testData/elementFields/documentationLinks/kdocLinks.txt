@@ -1,20 +1,18 @@
 fragment main
 constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation.links:
 [
-  "sample/Test///PointingToDeclaration/",
-  "sample/Foo///PointingToDeclaration/",
-  "unresolved"
+  "sample/Test",
+  "sample/Foo"
 ]
 
 fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].documentation.links:
 [
-  "sample/Test///PointingToDeclaration/",
-  "sample/Foo///PointingToDeclaration/"
+  "sample/Test",
+  "sample/Foo"
 ]
 
 class Test [sample/Test///PointingToDeclaration/].documentation.links:
 [
-  "sample/Test///PointingToDeclaration/",
-  "sample/Foo///PointingToDeclaration/",
-  "unresolved"
+  "sample/Test",
+  "sample/Foo"
 ]

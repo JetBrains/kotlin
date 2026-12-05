@@ -1,20 +1,16 @@
 fragment main
 fun foo(): Unit [sample/KotlinImpl/foo/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Inherited JavaDoc for foo."
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Inherited JavaDoc for foo."
+  }
+]
 
 fun foo(): Unit [sample/JavaBase/foo/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Inherited JavaDoc for foo."
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Inherited JavaDoc for foo."
+  }
+]
