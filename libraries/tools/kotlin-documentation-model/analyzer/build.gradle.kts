@@ -51,7 +51,6 @@ dependencies {
     api(project(":tools:kotlin-documentation-model:model"))
 
     implementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
-    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.jsoup)
     implementation(libs.jetbrains.markdown)

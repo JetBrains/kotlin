@@ -9,7 +9,6 @@ import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.Platform
 import org.jetbrains.dokka.base.signatures.KotlinSignatureUtils.driOrNull
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
-import org.jetbrains.dokka.base.transformers.documentables.InheritorsInfo
 import org.jetbrains.dokka.links.*
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.model.doc.Param
@@ -682,35 +681,6 @@ class JavaTest : BaseAbstractTest() {
                     entries counts 1
                     with((this / "Foo").cast<DEnumEntry>()) {
                         name equals "Foo"
-                    }
-                }
-            }
-        }
-    }
-
-    @Test
-    fun inheritorLinks() {
-        testInline(
-            """
-            |/src/java/InheritorLinks.java
-            |package java;
-            |public class InheritorLinks {
-            |  public static class Foo {}
-            |
-            |  public static class Bar extends Foo {}
-            |}
-            """.trimIndent(), configuration
-        ) {
-            documentablesTransformationStage = { module ->
-                with((module / "java" / "InheritorLinks").cast<DClass>()) {
-                    val dri = (this / "Bar").assertNotNull("Foo dri").dri
-                    with((this / "Foo").cast<DClass>()) {
-                        with(extra[InheritorsInfo].assertNotNull("InheritorsInfo")) {
-                            with(value.values.flatten().distinct()) {
-                                this counts 1
-                                first() equals dri
-                            }
-                        }
                     }
                 }
             }

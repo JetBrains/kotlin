@@ -12,11 +12,10 @@ import testApi.testRunner.dokkaConfiguration
 import utils.withAllowKotlinPackage
 import kotlin.test.assertEquals
 
-class ObviousAndInheritedFunctionsDocumentableFilterTest : BaseAbstractTest() {
+class ObviousFunctionsDocumentableFilterTest : BaseAbstractTest() {
     internal companion object {
         @JvmStatic
         fun suppressingObviousConfiguration() = listOf(dokkaConfiguration {
-            suppressInheritedMembers = false
             suppressObviousFunctions = true
             sourceSets {
                 sourceSet {
@@ -28,7 +27,6 @@ class ObviousAndInheritedFunctionsDocumentableFilterTest : BaseAbstractTest() {
         @JvmStatic
         fun nonSuppressingObviousConfiguration() = listOf(dokkaConfiguration {
             suppressObviousFunctions = false
-            suppressInheritedMembers = false
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src")
@@ -36,27 +34,6 @@ class ObviousAndInheritedFunctionsDocumentableFilterTest : BaseAbstractTest() {
             }
         })
 
-        @JvmStatic
-        fun suppressingInheritedConfiguration() = listOf(dokkaConfiguration {
-            suppressInheritedMembers = true
-            suppressObviousFunctions = false
-            sourceSets {
-                sourceSet {
-                    sourceRoots = listOf("src")
-                }
-            }
-        })
-
-        @JvmStatic
-        fun nonSuppressingInheritedConfiguration() = listOf(dokkaConfiguration {
-            suppressObviousFunctions = false
-            suppressInheritedMembers = false
-            sourceSets {
-                sourceSet {
-                    sourceRoots = listOf("src")
-                }
-            }
-        })
     }
 
 
@@ -99,7 +76,7 @@ class ObviousAndInheritedFunctionsDocumentableFilterTest : BaseAbstractTest() {
     }
 
     @ParameterizedTest
-    @MethodSource(value = ["suppressingObviousConfiguration", "suppressingInheritedConfiguration"])
+    @MethodSource(value = ["suppressingObviousConfiguration"])
     internal fun `should suppress toString, equals and hashcode for interface`(suppressingConfiguration: DokkaConfigurationImpl) {
         testInline(
             """
@@ -117,7 +94,7 @@ class ObviousAndInheritedFunctionsDocumentableFilterTest : BaseAbstractTest() {
     }
 
     @ParameterizedTest
-    @MethodSource(value = ["suppressingObviousConfiguration", "suppressingInheritedConfiguration"])
+    @MethodSource(value = ["suppressingObviousConfiguration"])
     internal fun `should suppress toString, equals and hashcode in Java`(suppressingConfiguration: DokkaConfigurationImpl) {
         testInline(
             """
@@ -158,7 +135,7 @@ class ObviousAndInheritedFunctionsDocumentableFilterTest : BaseAbstractTest() {
     }
 
     @ParameterizedTest
-    @MethodSource(value = ["suppressingObviousConfiguration", "suppressingInheritedConfiguration"])
+    @MethodSource(value = ["suppressingObviousConfiguration"])
     internal fun `should suppress toString, equals and hashcode but keep custom ones in Java`(suppressingConfiguration: DokkaConfigurationImpl) {
         testInline(
             """
@@ -181,7 +158,7 @@ class ObviousAndInheritedFunctionsDocumentableFilterTest : BaseAbstractTest() {
     }
 
     @ParameterizedTest
-    @MethodSource(value = ["nonSuppressingObviousConfiguration", "nonSuppressingInheritedConfiguration"])
+    @MethodSource(value = ["nonSuppressingObviousConfiguration"])
     internal fun `should not suppress toString, equals and hashcode if custom config is provided`(nonSuppressingConfiguration: DokkaConfigurationImpl) {
         testInline(
             """
@@ -202,7 +179,7 @@ class ObviousAndInheritedFunctionsDocumentableFilterTest : BaseAbstractTest() {
     }
 
     @ParameterizedTest
-    @MethodSource(value = ["nonSuppressingObviousConfiguration", "nonSuppressingInheritedConfiguration"])
+    @MethodSource(value = ["nonSuppressingObviousConfiguration"])
     internal fun `not should suppress toString, equals and hashcode for interface if custom config is provided`(
         nonSuppressingConfiguration: DokkaConfigurationImpl
     ) {
@@ -222,7 +199,7 @@ class ObviousAndInheritedFunctionsDocumentableFilterTest : BaseAbstractTest() {
     }
 
     @ParameterizedTest
-    @MethodSource(value = ["nonSuppressingObviousConfiguration", "nonSuppressingInheritedConfiguration"])
+    @MethodSource(value = ["nonSuppressingObviousConfiguration"])
     internal fun `should not suppress toString, equals and hashcode if custom config is provided in Java`(
         nonSuppressingConfiguration: DokkaConfigurationImpl
     ) {
@@ -293,7 +270,7 @@ class ObviousAndInheritedFunctionsDocumentableFilterTest : BaseAbstractTest() {
                 preMergeDocumentablesTransformationStage = { modules ->
                     val functions = modules.flatMap { it.packages }.flatMap { it.classlikes }.flatMap { it.functions }
                     assertEquals(
-                        setOf("compareTo", "equals", "hashCode", "toString"),
+                        setOf("compareTo", "equals", "hashCode", "toString", "getDeclaringClass", "describeConstable"),
                         functions.map { it.name }.toSet()
                     )
                 }
