@@ -14,13 +14,13 @@ class Mutable {
 
     var w: Int = 0
 
-    private var y: String by Delegates.observable("") { _, _, _ ->
+    private var <!BUILDER_PROPERTY_NOT_INCLUDED!>y<!>: String by Delegates.observable("OK") { _, _, _ ->
         w++
     }
 
     private val <!BUILDER_PROPERTY_NOT_INCLUDED!>zz<!> = mutableListOf<Boolean>()
 
-    var z: List<Boolean>
+    var <!BUILDER_PROPERTY_NOT_INCLUDED!>z<!>: List<Boolean>
         get() = zz
         set(arg) {
             zz.addAll(arg)
@@ -33,7 +33,7 @@ class Mutable {
         fun create(): Mutable {
             return builder()
                 .x(1)
-                .y("OK")
+                .y("Fail: y")
                 .z(listOf(false, true))
                 .build()
         }
@@ -43,8 +43,8 @@ class Mutable {
 fun box(): String {
     val m = Mutable.create()
     assertEquals(4, m.x, "Fail x: ${m.x}")
-    assertEquals(1, m.w, "Fail x: ${m.w}")
-    assertTrue(!m.z[0] && m.z[1] && m.z[2], "Fail z: ${m.z}")
+    assertEquals(0, m.w, "Fail x: ${m.w}")
+    assertTrue(m.z.size == 0, "Fail z: ${m.z}")
 
     return m.res()
 }

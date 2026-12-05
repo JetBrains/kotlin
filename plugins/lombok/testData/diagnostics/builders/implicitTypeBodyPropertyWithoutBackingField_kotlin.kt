@@ -6,12 +6,12 @@ import kotlin.properties.Delegates
 
 @Builder
 class Entity {
-    var explicitDelegated: Int by Delegates.notNull()
+    var <!BUILDER_PROPERTY_NOT_INCLUDED!>explicitDelegated<!>: Int by Delegates.notNull()
 
     // Implicit type, error should be reported
     var <!BUILDER_PROPERTY_NOT_INCLUDED_ERROR!>implicitDelegated<!> by Delegates.notNull<Int>()
 
-    var explicitAccessors: Int
+    var <!BUILDER_PROPERTY_NOT_INCLUDED!>explicitAccessors<!>: Int
         get() = 1
         set(value) {}
 
