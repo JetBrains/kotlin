@@ -4261,6 +4261,7 @@ public class kotlin/jvm/internal/Intrinsics {
 	public static fun throwIllegalArgument (Ljava/lang/String;)V
 	public static fun throwIllegalState ()V
 	public static fun throwIllegalState (Ljava/lang/String;)V
+	public static fun throwInitializedPropertyAssignmentException (Ljava/lang/String;)V
 	public static fun throwJavaNpe ()V
 	public static fun throwJavaNpe (Ljava/lang/String;)V
 	public static fun throwNpe ()V
@@ -4823,6 +4824,10 @@ public abstract interface class kotlin/properties/ReadOnlyProperty {
 public abstract interface class kotlin/properties/ReadWriteProperty : kotlin/properties/ReadOnlyProperty {
 	public abstract fun getValue (Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;
 	public abstract fun setValue (Ljava/lang/Object;Lkotlin/reflect/KProperty;Ljava/lang/Object;)V
+}
+
+public final class kotlin/properties/internal/Uninitialized {
+	public static final fun getUninitializedSentinelObject ()Ljava/lang/Object;
 }
 
 public final class kotlin/random/PlatformRandomKt {

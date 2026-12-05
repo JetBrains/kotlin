@@ -60,10 +60,13 @@ class Fir2IrLazyProperty(
         classifierStorage.preCacheTypeParameters(fir)
     }
 
-    override var annotations: List<IrAnnotation> by createLazyAnnotations()
+    override var annotations: List<IrAnnotation> by when {
+        fir.setter == null && fir.isLateinitVal -> createLazyAnnotations { it.withoutSetterAndSetterParameterTargeted() }
+        else -> createLazyAnnotations()
+    }
 
     override var isVar: Boolean
-        get() = fir.isVar
+        get() = fir.isVarOrLateinitVal
         set(_) = mutationNotSupported()
 
     override var isConst: Boolean
@@ -146,7 +149,7 @@ class Fir2IrLazyProperty(
                 symbols.backingFieldSymbol,
                 c.visibilityConverter.convertToDescriptorVisibility(visibility),
                 fir.name,
-                fir.isVal,
+                !fir.isVarOrLateinitVal,
                 initializer,
                 backingFieldType
             ).also { field ->
@@ -175,7 +178,7 @@ class Fir2IrLazyProperty(
                 symbols.backingFieldSymbol,
                 c.visibilityConverter.convertToDescriptorVisibility(fir.visibility),
                 fir.name,
-                fir.isVal,
+                !fir.isVarOrLateinitVal,
                 fir.initializer,
                 type
             ).also { field ->
@@ -199,6 +202,7 @@ class Fir2IrLazyProperty(
                 fir.delegate != null -> IrDeclarationOrigin.DELEGATED_PROPERTY_ACCESSOR
                 origin == IrDeclarationOrigin.FAKE_OVERRIDE -> origin
                 origin == IrDeclarationOrigin.DELEGATED_MEMBER -> origin
+                fir.isLateinitVal -> IrDeclarationOrigin.LATEINIT_VAL_ACCESSOR
                 fir.getter is FirDefaultPropertyGetter -> IrDeclarationOrigin.DEFAULT_PROPERTY_ACCESSOR
                 else -> origin
             },
@@ -216,7 +220,7 @@ class Fir2IrLazyProperty(
     }
 
     override var setter: IrSimpleFunction? = run {
-        if (!fir.isVar || symbols.setterSymbol == null) return@run null
+        if (!fir.isVarOrLateinitVal || symbols.setterSymbol == null) return@run null
         Fir2IrLazyPropertyAccessor(
             c, startOffset, endOffset,
             origin = when {
@@ -224,6 +228,7 @@ class Fir2IrLazyProperty(
                 fir.delegate != null -> IrDeclarationOrigin.DELEGATED_PROPERTY_ACCESSOR
                 origin == IrDeclarationOrigin.FAKE_OVERRIDE -> origin
                 origin == IrDeclarationOrigin.DELEGATED_MEMBER -> origin
+                fir.isLateinitVal -> IrDeclarationOrigin.LATEINIT_VAL_ACCESSOR
                 fir.setter is FirDefaultPropertySetter -> IrDeclarationOrigin.DEFAULT_PROPERTY_ACCESSOR
                 else -> origin
             },
@@ -282,7 +287,11 @@ class Fir2IrLazyProperty(
                     name = valueParameter?.name?.takeUnless { firAccessor is FirDefaultPropertySetter },
                     isCrossinline = valueParameter?.isCrossinline == true,
                     isNoinline = valueParameter?.isNoinline == true
-                )
+                ).also {
+                    if (firAccessor == null && fir.isLateinitVal) {
+                        annotationGenerator.generateForSetterParameterWithoutFirDeclaration(it, fir)
+                    }
+                }
             }
         }
 

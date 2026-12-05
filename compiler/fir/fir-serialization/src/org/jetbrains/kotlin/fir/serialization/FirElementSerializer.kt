@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.serialization
 
+import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
 import org.jetbrains.kotlin.builtins.functions.isBuiltin
@@ -493,7 +494,14 @@ class FirElementSerializer private constructor(
         var hasGetter = false
         var hasSetter = false
 
-        val hasAnnotations = property.nonSourceAnnotations(session).isNotEmpty()
+        val propertyAnnotations = property.nonSourceAnnotations(session).let { annotations ->
+            if (property.isLateinitValWithoutSetterDeclaration) {
+                annotations.withoutSetterAndSetterParameterTargeted()
+            } else {
+                annotations
+            }
+        }
+        val hasAnnotations = propertyAnnotations.isNotEmpty()
                 || property.backingField?.nonSourceAnnotations(session)?.isNotEmpty() == true
                 || extension.hasAdditionalAnnotations(property)
                 || property.backingField?.let { extension.hasAdditionalAnnotations(it) } == true
@@ -534,19 +542,22 @@ class FirElementSerializer private constructor(
         }
 
         val setter = property.setter ?: with(property) {
-            if (origin == FirDeclarationOrigin.Delegated && isVar) {
+            if (origin == FirDeclarationOrigin.Delegated && isVar || isLateinitValWithoutSetterDeclaration) {
                 // since we generate the default accessor on fir2ir anyway (Fir2IrDeclarationStorage.createIrProperty), we have to
-                // serialize it accordingly at least for delegates to fix issues like #KT-57373
+                // serialize it accordingly at least for delegates to fix issues like #KT-57373 and for `lateinit val` properties
                 // TODO: rewrite accordingly after fixing #KT-58233
                 FirDefaultPropertySetter(
-                    source = null,
+                    source = source?.fakeElement(KtFakeSourceElementKind.DefaultAccessor.Setter),
                     moduleData = moduleData,
                     origin = origin,
                     propertyTypeRef = returnTypeRef,
                     visibility = visibility,
                     propertySymbol = symbol,
                     modality = modality,
-                )
+                    parameterAnnotations = annotations.onlySetterParameterTargeted(),
+                ).apply {
+                    replaceAnnotations(property.annotations.onlySetterTargeted())
+                }
             } else null
         }
         if (setter != null) {

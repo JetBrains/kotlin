@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.isInterface
+import org.jetbrains.kotlin.fir.declarations.utils.isLateInit
 import org.jetbrains.kotlin.fir.declarations.utils.visibility
 import org.jetbrains.kotlin.fir.diagnostics.ConeIntermediateDiagnostic
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
@@ -66,6 +67,9 @@ fun FirMemberDeclaration.isNotPrivateOrShouldBeSerialized(produceHeaderKlib: Boo
             // TODO: stop preserving private type aliases once KT-17229 is fixed.
             || (this as? FirClass)?.isInterface == true || this is FirTypeAlias
 }
+
+val FirProperty.isLateinitValWithoutSetterDeclaration: Boolean
+    get() = isVal && isLateInit && setter == null
 
 fun <
         MessageType : GeneratedMessageLite.ExtendableMessage<MessageType>,

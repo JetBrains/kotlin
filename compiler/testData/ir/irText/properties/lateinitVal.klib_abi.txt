@@ -1,0 +1,37 @@
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: false
+// - Show declarations: true
+
+// Library unique name: <main>
+open class /Base { // /Base|null[0]
+    final var annotated // /Base.annotated|{}annotated[0]
+        final fun <get-annotated>(): kotlin/String // /Base.annotated.<get-annotated>|<get-annotated>(){}[0]
+        final fun <set-annotated>(kotlin/String) // /Base.annotated.<set-annotated>|<set-annotated>(kotlin.String){}[0]
+    final var restricted // /Base.restricted|{}restricted[0]
+        final fun <get-restricted>(): kotlin/String // /Base.restricted.<get-restricted>|<get-restricted>(){}[0]
+    open var value // /Base.value|{}value[0]
+        open fun <get-value>(): kotlin/String // /Base.value.<get-value>|<get-value>(){}[0]
+        open fun <set-value>(kotlin/String) // /Base.value.<set-value>|<set-value>(kotlin.String){}[0]
+    constructor <init>() // /Base.<init>|<init>(){}[0]
+    final fun assign() // /Base.assign|assign(){}[0]
+}
+final class /Inherits : /Base { // /Inherits|null[0]
+    constructor <init>() // /Inherits.<init>|<init>(){}[0]
+}
+open annotation class /OnParameter : kotlin/Annotation { // /OnParameter|null[0]
+    constructor <init>() // /OnParameter.<init>|<init>(){}[0]
+}
+open annotation class /OnSetter : kotlin/Annotation { // /OnSetter|null[0]
+    constructor <init>() // /OnSetter.<init>|<init>(){}[0]
+}
+final class /Overrides : /Base { // /Overrides|null[0]
+    final var value // /Overrides.value|{}value[0]
+        final fun <get-value>(): kotlin/String // /Overrides.value.<get-value>|<get-value>(){}[0]
+        final fun <set-value>(kotlin/String) // /Overrides.value.<set-value>|<set-value>(kotlin.String){}[0]
+    constructor <init>() // /Overrides.<init>|<init>(){}[0]
+}
+final var /topLevel // /topLevel|{}topLevel[0]
+    final fun <get-topLevel>(): kotlin/Int? // /topLevel.<get-topLevel>|<get-topLevel>(){}[0]
+    final fun <set-topLevel>(kotlin/Int?) // /topLevel.<set-topLevel>|<set-topLevel>(kotlin.Int?){}[0]
+final fun /assignThroughBase(/Base) // /assignThroughBase|assignThroughBase(Base){}[0]
