@@ -278,6 +278,26 @@ class ObjCExportNamerTest : InlineSourceTestEnvironment {
     }
 
     @Test
+    fun `test - Instant Companion name collision suppresses error`() {
+        val problemCollector = TestObjCExportProblemCollector()
+        val module = compileAndDeserializeSources("class Dummy")
+        val instantCompanion = module.findClassAcrossModuleDependencies(ClassId.fromString("kotlin/time/Instant"))!!
+            .companionObjectDescriptor!!
+        val fromEpochSecondsMethods = instantCompanion.unsubstitutedMemberScope
+            .getContributedFunctions(Name.identifier("fromEpochSeconds"), NoLookupLocation.FROM_TEST)
+
+        val namer = createObjCExportNamer(
+            configuration = createCollisionNamerConfig(ObjCExportNameCollisionMode.ERROR),
+            problemCollector = problemCollector,
+        )
+
+        val selectors = fromEpochSecondsMethods.map { namer.getSelector(it) }
+
+        assertTrue(selectors.any { it.endsWith("_:") }, "Expected a mangled selector among $selectors")
+        assertEquals(0, problemCollector.errors.size)
+    }
+
+    @Test
     fun `test - Appendable name collision suppresses warning`() {
         val problemCollector = TestObjCExportProblemCollector()
         val module = compileAndDeserializeSources("class Dummy")
