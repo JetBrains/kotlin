@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.ir.backend.js.ic
 import org.jetbrains.kotlin.backend.common.serialization.IrFileDeserializer
 import org.jetbrains.kotlin.backend.common.serialization.SignatureAndKind
 import org.jetbrains.kotlin.backend.common.serialization.and
-import org.jetbrains.kotlin.backend.common.serialization.kind
 import org.jetbrains.kotlin.backend.common.serialization.signatureAndKindOrNull
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.declarations.*
@@ -155,14 +154,7 @@ internal sealed class FileSignatureProvider(val irFile: IrFile, val srcFile: Kot
             // Otherwise, the unbound symbol is unreachable, and it cannot appear in IC dependency graph, so we can ignore them.
             val deserializedSymbols: Map<SignatureAndKind, IrSymbol> = fileDeserializer.symbolDeserializer
                 .deserializedSymbolsWithOwnersInCurrentFile
-                .mapNotNull { [signature, symbol] ->
-                    if (!symbol.isBound) {
-                        // Filter out unbound symbols.
-                        return@mapNotNull null
-                    }
-
-                    signature and symbol.kind() to symbol
-                }.toMap()
+                .filterValues { /* Filter out unbound symbols */ it.isBound }
             return collectImplementedSymbol(deserializedSymbols)
         }
     }

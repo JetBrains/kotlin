@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.backend.common.serialization.DeserializationStrategy
 import org.jetbrains.kotlin.backend.common.serialization.DeserializationStrategyResolver
 import org.jetbrains.kotlin.backend.common.serialization.IrLinkerInternalApi
 import org.jetbrains.kotlin.backend.common.serialization.IrModuleDeserializer
+import org.jetbrains.kotlin.backend.common.serialization.IrModuleWithoutFilesDeserializationQueue
 import org.jetbrains.kotlin.backend.common.serialization.KotlinIrLinker
 import org.jetbrains.kotlin.backend.common.serialization.SignatureAndKind
 import org.jetbrains.kotlin.backend.common.serialization.TopLevelCallableIdAndKind
@@ -65,6 +66,23 @@ class KonanInteropModuleDeserializer(
     private val linker: KotlinIrLinker,
     override val strategyResolver: DeserializationStrategyResolver = DeserializationStrategy.ON_DEMAND,
 ) : IrModuleDeserializer(moduleFragment, klib.versions.abiVersion ?: KotlinAbiVersion.CURRENT), CInteropModuleDeserializer {
+
+    @OptIn(IrLinkerInternalApi::class)
+    private val deserializationQueue = object : IrModuleWithoutFilesDeserializationQueue(parent = linker.deserializationQueue) {
+        override fun drain() {
+            // Take a snapshot, as deserialization may reload the metadata of the Klib.
+            for (id in metadataReader.getDeclaredDeclarationIds().toList()) {
+                // Nested classes cannot be loaded here directly, as all class members should be loaded only when deserializing
+                // their parent class.
+                if (id.kind == BinarySymbolData.SymbolKind.CLASS_SYMBOL && !id.relativeDeclarationName.isOneSegmentFQN()) continue
+
+                // Declarations that have already been converted to IR (e.g., by `contains()` or when referenced from another declaration)
+                // are not retrieved again, so nothing is deserialized twice, even if this function is called more than once.
+                deserializeTopLevelDeclarations(id)
+            }
+        }
+    }
+
     // Interop Klibs have no real IR files, so the strategy is resolved once for the synthetic file name.
     private val isFullDeserializationRequested: Boolean =
         strategyResolver(NativeStandardInteropNames.cTypeDefinitionsFileName).theWholeWorld
@@ -72,21 +90,13 @@ class KonanInteropModuleDeserializer(
     init {
         require(klib.isCInteropLibrary())
 
-        if (isFullDeserializationRequested) {
+        // Interop Klibs have no real IR files, so the strategy is resolved once for the synthetic file name.
+        if (strategyResolver(NativeStandardInteropNames.cTypeDefinitionsFileName).theWholeWorld) {
             // Schedule the full deserialization, but don't run it right away: at this point the current module deserializer
             // is not yet registered in the linker, so references between declarations of this module would not be resolved.
-            @OptIn(IrLinkerInternalApi::class)
-            linker.modulesWithReachableTopLevels.add(this)
+            deserializationQueue.enqueueFullDeserializationOfModule()
         }
     }
-
-    // Allow to link against a declaration from another C interop module, even if this module also defines one with the same signature.
-    // This avoids an error when two declarations could try to bind to the same signature (KT-89825). Now, the first one to be deserialized
-    // will be used from all modules.
-    // This is only enabled for interop Klibs because:
-    // a) For compatibility with previous versions of Kotlin.
-    // b) They are likely more susceptible to duplicated declarations then regular Klibs, e.g. when two C libraries use the same header file.
-    override val preferLinkingToTheCurrentModule: Boolean get() = false
 
     private val symbolTable = linker.symbolTable
     private val metadataReader = KlibMetadataReader(klib)
@@ -217,60 +227,6 @@ class KonanInteropModuleDeserializer(
         }
 
         return null
-    }
-
-    override fun contains(idSig: IdSignature): Boolean {
-        if (!idSig.isInteropSignature()) {
-            return false
-        }
-
-        val commonSignature = ((idSig as? IdSignature.AccessorSignature)?.propertySignature ?: idSig)
-                as? IdSignature.CommonSignature ?: return false
-        val topLevelSignature = commonSignature.topLevelSignature() as IdSignature.CommonSignature
-        val packageFqName = topLevelSignature.packageFqName()
-        if (packageFqName != definedPackageFqName) {
-            return false
-        }
-
-        // First, check for the presence of a top-level class. We assume that if it exists, all its members should also exist.
-        // Note: Along classes, C-interop Klibs also define type aliases. However, all types in IR and metadata already provide their
-        // expanded representation, and type aliases are not otherwise useful in IR, so there is no need to deserialize them.
-        val topLevelName = FqName(topLevelSignature.declarationFqName)
-        val topLevelClassId = MetadataDeclarationId(BinarySymbolData.SymbolKind.CLASS_SYMBOL, packageFqName, topLevelName)
-        if (topLevelClassId in metadataReader.getDeclaredDeclarationIds()) {
-            return true
-        }
-
-        if (FqName(commonSignature.declarationFqName).isOneSegmentFQN()) {
-            // If no top-level class is found for a given FQ name, there may also exist such a top-level function or property.
-            // Unfortunately, for them, there is no quick way to tell if an interop Klib contains one with a given signature, because
-            // metadata does not store IdSignatures. It's necessary to invoke the actual deserialization, which will compute the signatures
-            // on the fly, then match against the requested one.
-            // Note: The following check will return a false positive if the symbol for a given function or property is already bound.
-            // If this would indeed happen, it's most likely because the symbol was deserialized by another instance of
-            // KonanInteropModuleDeserializer, most likely by its contains() method. At this time we don't consider it a problem,
-            // because we usually stop on the first module deserializer to return true, and don't call contains() afterwards.
-            @OptIn(IrLinkerInternalApi::class)
-            return findAndEnqueueSymbolOrNull(idSig and FUNCTION_SYMBOL) != null ||
-                    findAndEnqueueSymbolOrNull(idSig and PROPERTY_SYMBOL) != null
-        }
-        return false
-    }
-
-    override fun deserializeReachableDeclarations() {
-        // Unless full deserialization is requested, declarations are deserialized on demand, in `tryDeserializeIrSymbol()`.
-        if (!isFullDeserializationRequested) return
-
-        // Take a snapshot, as deserialization may reload the metadata of the Klib.
-        for (id in metadataReader.getDeclaredDeclarationIds().toList()) {
-            // Nested classes cannot be loaded here directly, as all class members should be loaded only when deserializing
-            // their parent class.
-            if (id.kind == BinarySymbolData.SymbolKind.CLASS_SYMBOL && !id.relativeDeclarationName.isOneSegmentFQN()) continue
-
-            // Declarations that have already been converted to IR (e.g., by `contains()` or when referenced from another declaration)
-            // are not retrieved again, so nothing is deserialized twice, even if this function is called more than once.
-            deserializeTopLevelDeclarations(id)
-        }
     }
 
     @IrLinkerInternalApi

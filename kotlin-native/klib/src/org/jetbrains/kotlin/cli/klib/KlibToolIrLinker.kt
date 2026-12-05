@@ -158,13 +158,6 @@ internal class KlibToolIrLinker(
             }.last().symbol
         }
 
-        override fun contains(idSig: IdSignature): Boolean {
-            val packageFqName = (idSig as? IdSignature.CommonSignature)?.packageFqName() ?: return false
-            return EMULATED_PACKAGE_NAMES.any { packageFqName.startsWith(it) }
-        }
-
-        override fun deserializeReachableDeclarations() = Unit
-
         @OptIn(UnsafeDuringIrConstructionAPI::class)
         private fun generateStubClass(symbol: IrClassSymbol, outerClass: IrClass?): IrClass {
             val signature = symbol.signature as IdSignature.CommonSignature

@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.backend.common.serialization.IrLinkerInternalApi
 import org.jetbrains.kotlin.backend.common.serialization.IrModuleDeserializer
 import org.jetbrains.kotlin.backend.common.serialization.SignatureAndKind
 import org.jetbrains.kotlin.backend.common.serialization.TopLevelCallableIdAndKind
-import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
+import org.jetbrains.kotlin.backend.common.serialization.and
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.SourceElement
@@ -62,9 +62,6 @@ internal class KonanForwardDeclarationModuleDeserializer(
         }?.symbol
     }
 
-    override fun contains(idSig: IdSignature): Boolean =
-        idSig is IdSignature.CommonSignature && idSig.packageFqName() in contributedPackageNames
-
     override val contributedPackageNames: Set<FqName> = NativeForwardDeclarationKind.packageFqNameToKind.keys
 
     private fun buildForwardDeclarationClassStub(signature: IdSignature.CommonSignature): IrClass? {
@@ -99,9 +96,7 @@ internal class KonanForwardDeclarationModuleDeserializer(
         )
 
         @OptIn(IrLinkerInternalApi::class)
-        val superClassSymbol = linker.deserializeOrReturnUnboundIrSymbolIfPartialLinkageEnabled(
-            superClassSignature, BinarySymbolData.SymbolKind.CLASS_SYMBOL, this
-        ) as IrClassSymbol
+        val superClassSymbol = linker.findAndEnqueueSymbolOrUnbound(superClassSignature and CLASS_SYMBOL,) as IrClassSymbol
         clazz.superTypes = listOf(superClassSymbol.defaultTypeWithoutArguments)
 
         val irPackage = getOrCreateContainingPackage(kind.packageFqName)
