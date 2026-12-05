@@ -416,8 +416,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.DELEGATED_PROPERTY_INSIDE_WILL_BECOME_VALUE_CLASS to PsiElement::class.java,
     FirErrors.WILL_BECOME_VALUE_CLASS_CANNOT_IMPLEMENT_INTERFACE_BY_DELEGATION to PsiElement::class.java,
     FirErrors.WILL_BECOME_VALUE_CLASS_CANNOT_EXTEND_IDENTITY_CLASSES to KtElement::class.java,
-    FirErrors.WILL_BECOME_VALUE_CLASS_CANNOT_BE_RECURSIVE to KtElement::class.java,
-    FirErrors.WILL_BECOME_VALUE_CLASS_CANNOT_BE_RECURSIVE_VIA_TYPE_PARAMETERS to KtElement::class.java,
     FirErrors.WILL_BECOME_VALUE_CLASS_CANNOT_BE_CLONEABLE to KtDeclaration::class.java,
     FirErrors.VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION to KtDeclaration::class.java,
     FirErrors.INLINE_VALUE_CLASS_WITHOUT_EXPLICIT_INLINE.warningFactory to KtDeclaration::class.java,

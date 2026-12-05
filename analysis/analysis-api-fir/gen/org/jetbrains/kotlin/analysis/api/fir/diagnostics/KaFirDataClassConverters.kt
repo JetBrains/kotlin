@@ -1187,12 +1187,6 @@ private fun KaDiagnosticConverterBuilder.addConversions20() {
             token,
         )
     }
-    add(FirErrors.WILL_BECOME_VALUE_CLASS_CANNOT_BE_RECURSIVE) { firDiagnostic ->
-        WillBecomeValueClassCannotBeRecursiveImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.EXTENSION_IN_CLASS_REFERENCE_NOT_ALLOWED) { firDiagnostic ->
         ExtensionInClassReferenceNotAllowedImpl(
             firSymbolBuilder.callableBuilder.buildCallableSymbol(firDiagnostic.a),
@@ -7699,12 +7693,6 @@ private fun KaDiagnosticConverterBuilder.addConversions154() {
     }
     add(FirErrors.ANNOTATION_ON_ANNOTATION_ARGUMENT) { firDiagnostic ->
         AnnotationOnAnnotationArgumentImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.WILL_BECOME_VALUE_CLASS_CANNOT_BE_RECURSIVE_VIA_TYPE_PARAMETERS) { firDiagnostic ->
-        WillBecomeValueClassCannotBeRecursiveViaTypeParametersImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

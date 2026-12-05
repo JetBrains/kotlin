@@ -61,7 +61,6 @@ import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.types.TypeApproximatorConfiguration
 import org.jetbrains.kotlin.types.model.KotlinTypeMarker
 import org.jetbrains.kotlin.types.model.TypeCheckerProviderContext
-import org.jetbrains.kotlin.types.model.isNullableType
 import org.jetbrains.kotlin.util.ImplementationStatus
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import kotlin.contracts.ExperimentalContracts
@@ -181,42 +180,31 @@ fun ConeKotlinType.isInlineClass(session: FirSession): Boolean =
     with(session.typeContext) { typeConstructor().isInlineClass() }
 
 context(_: CheckerContext)
-fun ConeKotlinType.getValueClassTypeRecursionType(): RecursionType? =
-    getValueClassTypeRecursionType(hashSetOf())
+fun ConeKotlinType.getInlineValueClassTypeRecursionType(): RecursionType? =
+    getInlineValueClassTypeRecursionType(hashSetOf())
 
 enum class RecursionType { Plain, ViaTypeParameters }
 
 context(c: CheckerContext)
-private fun ConeKotlinType.getValueClassTypeRecursionType(
+private fun ConeKotlinType.getInlineValueClassTypeRecursionType(
     visited: HashSet<ConeKotlinType>,
-): RecursionType? = context(c.session.typeContext) {
-    val plainRegularClass = toRegularClassSymbol()
+): RecursionType? {
+    val plainRegularClass = toRegularClassSymbol(c.session)
     val expectedRecursionType = if (plainRegularClass != null) Plain else ViaTypeParameters
 
+    // TODO(KT-92382): taking leastUpperBound here might not be correct. For `inline value class IVC(x: T) where T : A, T : B`,
+    //  it results in `A & B` type. Instead, we might want to consider all upper bounds separately.
     val asRegularClass = plainRegularClass ?: leastUpperBound(c.session).toRegularClassSymbol(c.session) ?: return null
+    if (!asRegularClass.isInlineClass) return null
     val primaryConstructor = asRegularClass.primaryConstructorIfAny(c.session) ?: return null
-    val isOrWillBeFullValueClass = asRegularClass.isFullValueClass ||
-            !asRegularClass.isValue && asRegularClass.hasWillBecomeValueAnnotation()
-    // A nullable full value class is a reference, so recursion through it is allowed (e.g. `value class Nat(val previous: Nat?)`).
-    // An inline class is represented by its underlying type, so recursion through it is forbidden even if it is nullable,
-    // though there is no need to forbid it for a nullable one either (e.g. `inline value class Nat(val previous: Nat?)`), see KT-86498.
-    val isSubjectForCheck = when {
-        asRegularClass.isInlineClass -> true
-        asRegularClass.isFullValueClass && (asRegularClass.isAbstract || asRegularClass.isSealed) -> false
-        else -> isOrWillBeFullValueClass && !isNullableType()
-    }
-    if (!isSubjectForCheck) return null
 
     if (!visited.add(this)) return expectedRecursionType
-    // A nullable inline class is represented by its underlying type made nullable, e.g. `I?` of `inline value class I(val a: A)` as `A?`,
-    // which is not recursive if `A` is a full value class.
-    val isNullableInlineClass = asRegularClass.isInlineClass && isNullableType()
+
     val hasRecursionInParameters = primaryConstructor.valueParameterSymbols.any {
-        val type = it.resolvedReturnType
-        val representedType = if (isNullableInlineClass) type.withNullability(nullable = true, c.session.typeContext) else type
-        representedType.getValueClassTypeRecursionType(visited) != null
+        it.resolvedReturnType.getInlineValueClassTypeRecursionType(visited) != null
     }
-    return (if (hasRecursionInParameters) expectedRecursionType else null).also { visited.remove(this) }
+    visited.remove(this)
+    return if (hasRecursionInParameters) expectedRecursionType else null
 }
 
 context(context: CheckerContext)

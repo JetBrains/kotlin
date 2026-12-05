@@ -3192,20 +3192,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface WillBecomeValueClassCannotBeRecursive : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<WillBecomeValueClassCannotBeRecursive>
-            get() = WillBecomeValueClassCannotBeRecursive::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface WillBecomeValueClassCannotBeRecursiveViaTypeParameters : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<WillBecomeValueClassCannotBeRecursiveViaTypeParameters>
-            get() = WillBecomeValueClassCannotBeRecursiveViaTypeParameters::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface WillBecomeValueClassCannotBeCloneable : KaFirDiagnostic<KtDeclaration> {
         override val diagnosticClass: KClass<WillBecomeValueClassCannotBeCloneable>
             get() = WillBecomeValueClassCannotBeCloneable::class
