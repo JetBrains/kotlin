@@ -125,6 +125,18 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("implicitNullableFlexibleType.kt")
+  public void testImplicitNullableFlexibleType() {
+    run("implicitNullableFlexibleType.kt");
+  }
+
+  @Test
+  @TestMetadata("innerClassOfGenericClassType.kt")
+  public void testInnerClassOfGenericClassType() {
+    run("innerClassOfGenericClassType.kt");
+  }
+
+  @Test
   @TestMetadata("multifileFacadeFunction.kt")
   public void testMultifileFacadeFunction() {
     run("multifileFacadeFunction.kt");
@@ -422,6 +434,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   @TestMetadata("typealiasUnsignedConst.kt")
   public void testTypealiasUnsignedConst() {
     run("typealiasUnsignedConst.kt");
+  }
+
+  @Test
+  @TestMetadata("unnamedContextParameter.kt")
+  public void testUnnamedContextParameter() {
+    run("unnamedContextParameter.kt");
   }
 
   @Test

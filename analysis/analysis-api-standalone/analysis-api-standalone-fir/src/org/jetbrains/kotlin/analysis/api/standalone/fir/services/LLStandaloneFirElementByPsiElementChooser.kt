@@ -8,43 +8,45 @@ package org.jetbrains.kotlin.analysis.api.standalone.fir.services
 import com.intellij.psi.util.parentsOfType
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.services.LLFirElementByPsiElementChooser
-import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.cache.createEmptySession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecificEntries
-import org.jetbrains.kotlin.builtins.StandardNames
-import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
-import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.builder.BodyBuildingMode
-import org.jetbrains.kotlin.fir.builder.PsiRawFirBuilder
+import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.realPsi
-import org.jetbrains.kotlin.fir.resolve.ScopeSession
-import org.jetbrains.kotlin.fir.scopes.FirContainingNamesAwareScope
-import org.jetbrains.kotlin.fir.scopes.FirScope
-import org.jetbrains.kotlin.fir.scopes.FirScopeProvider
-import org.jetbrains.kotlin.fir.scopes.FirTypeScope
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitNullableAnyTypeRef
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.hasActualModifier
 import org.jetbrains.kotlin.psi.psiUtil.hasExpectModifier
+import org.jetbrains.kotlin.psi.psiUtil.hasSuspendModifier
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.addToStdlib.forEachZipped
+import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
+import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
 /**
  * In Standalone mode, deserialized elements don't have sources, so we need to implement [LLFirElementByPsiElementChooser] based on
  * component comparison (see [LLFirElementByPsiElementChooser]).
  *
- * TODO: KT-92074, We might be able to remove this service if KT-65836 is viable (using stub-based deserialized symbol providers in Standalone mode).
+ * TODO: KT-65836, We might be able to remove this service if stub-based deserialized symbol providers can be used in Standalone mode.
  */
 @KaImplementationDetail
 class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChooser() {
     override fun isMatchingValueParameter(psi: KtParameter, fir: FirValueParameter): Boolean {
         if (fir.realPsi != null) return fir.realPsi === psi
 
-        return fir.name == psi.nameAsSafeName
+        return fir.name == psi.deserializedName
     }
+
+    /**
+     * The name of the deserialized value parameter for [this] decompiled one: the deserializers give unnamed context parameters `_` the
+     * special name [SpecialNames.UNDERSCORE_FOR_UNUSED_VAR].
+     */
+    private val KtParameter.deserializedName: Name
+        get() = if (name == "_") SpecialNames.UNDERSCORE_FOR_UNUSED_VAR else nameAsSafeName
 
     override fun isMatchingTypeParameter(psi: KtTypeParameter, fir: FirTypeParameter): Boolean {
         if (fir.realPsi != null) return fir.realPsi === psi
@@ -87,21 +89,17 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
     }
 
     private fun receiverTypeMatches(psi: KtCallableDeclaration, fir: FirCallableDeclaration): Boolean {
-        if ((fir.receiverParameter != null) != (psi.receiverTypeReference != null)) return false
-        if (fir.receiverParameter != null && !isTheSameTypes(
-                psi.receiverTypeReference!!,
-                fir.receiverParameter!!.typeRef,
-                isVararg = false,
-            )
-        ) {
-            return false
+        val psiReceiverTypeReference = psi.receiverTypeReference
+        val firReceiverParameter = fir.receiverParameter
+        if (psiReceiverTypeReference == null || firReceiverParameter == null) {
+            return psiReceiverTypeReference == null && firReceiverParameter == null
         }
-        return true
+        return areSameTypes(psiReceiverTypeReference, firReceiverParameter.typeRef)
     }
 
     private fun returnTypesMatch(psi: KtCallableDeclaration, fir: FirCallableDeclaration): Boolean {
         if (psi is KtConstructor<*>) return true
-        return isTheSameTypes(psi.typeReference!!, fir.returnTypeRef, isVararg = false)
+        return areSameTypes(psi.typeReference!!, fir.returnTypeRef)
     }
 
     private fun typeParametersMatch(psiFunction: KtCallableDeclaration, firFunction: FirCallableDeclaration): Boolean {
@@ -117,14 +115,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             val expectedBounds = expectedTypeParameter.symbol.resolvedBounds.filter { it !is FirImplicitNullableAnyTypeRef }
             if (candidateBounds.size != expectedBounds.size) return false
             expectedBounds.forEachZipped(candidateBounds) { expectedBound, candidateBound ->
-                if (!isTheSameTypes(
-                        candidateBound,
-                        expectedBound,
-                        isVararg = false
-                    )
-                ) {
-                    return false
-                }
+                if (!areSameTypes(candidateBound, expectedBound)) return false
             }
         }
         return true
@@ -140,10 +131,10 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
         }
 
         firParameters.forEachZipped(psiParameters) { expectedParameter, candidateParameter ->
-            if (expectedParameter.name.toString() != candidateParameter.name) return false
+            if (expectedParameter.name != candidateParameter.deserializedName) return false
             if (expectedParameter.isVararg != candidateParameter.isVarArg) return false
             val candidateParameterType = candidateParameter.typeReference ?: return false
-            if (!isTheSameTypes(candidateParameterType, expectedParameter.returnTypeRef, isVararg = expectedParameter.isVararg)) {
+            if (!areSameTypes(candidateParameterType, expectedParameter.returnTypeRef, isVararg = expectedParameter.isVararg)) {
                 return false
             }
         }
@@ -170,7 +161,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
 
                 firContextParameters.forEachZipped(contextReceivers) { expectedParameter, candidateParameterType ->
                     val typeReference = candidateParameterType.typeReference() ?: return false
-                    if (!isTheSameTypes(typeReference, expectedParameter.returnTypeRef, isVararg = false)) {
+                    if (!areSameTypes(typeReference, expectedParameter.returnTypeRef)) {
                         return false
                     }
                 }
@@ -180,160 +171,166 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
         }
     }
 
-    private fun FirTypeRef.renderTypeAsKotlinType(isVararg: Boolean = false): String {
-        val rendered = when (this) {
-            is FirResolvedTypeRef -> coneType.renderTypeAsKotlinType()
-            is FirUserTypeRef -> {
-                val renderedQualifier = qualifier.joinToString(separator = ".") { part ->
-                    buildString {
-                        append(part.name)
-                        if (part.typeArgumentList.typeArguments.isNotEmpty()) {
-                            part.typeArgumentList.typeArguments.joinTo(this, prefix = "<", postfix = ">") { it.renderTypeAsKotlinType() }
-                        }
-                    }
-                }
-                if (isMarkedNullable) "$renderedQualifier?" else renderedQualifier
+    private fun areSameTypes(psiTypeReference: KtTypeReference, firTypeReference: FirTypeRef, isVararg: Boolean = false): Boolean {
+        val renderedPsiType = psiTypeReference.renderTypeAsKotlinType()
+        val renderedPsiParameterType = if (isVararg) renderedPsiType.asArrayType() else renderedPsiType
+        return renderedPsiParameterType == firTypeReference.renderTypeAsKotlinType()
+    }
+
+    // The type references of decompiled declarations and the types of deserialized declarations are rendered in the same format, so
+    // that the same types have the same renderings: classes are rendered with their fully qualified names (which decompiled
+    // declarations use) and type annotations are omitted.
+
+    private fun KtTypeReference.renderTypeAsKotlinType(): String {
+        // Nested nullable types are flattened, and the `suspend` modifier of a function type can be on the nullable type, as in
+        // `(suspend () -> Unit)?`.
+        var isSuspend = allModifierLists.any { it.hasSuspendModifier() }
+        var typeElement = typeElement
+        val isNullable = typeElement is KtNullableType
+        while (typeElement is KtNullableType) {
+            isSuspend = isSuspend || typeElement.allModifierLists.any { it.hasSuspendModifier() }
+            typeElement = typeElement.innerType
+        }
+
+        val rendered = when (typeElement) {
+            is KtUserType -> renderUserType(typeElement)
+            is KtFunctionType -> renderFunctionType(typeElement, isSuspend)
+            is KtIntersectionType -> renderIntersectionType(typeElement)
+            is KtDynamicType -> DYNAMIC_TYPE
+            else -> errorWithAttachment("Unsupported type element: ${typeElement?.let { it::class.simpleName }}") {
+                withPsiEntry("typeReference", this@renderTypeAsKotlinType)
             }
-            is FirFunctionTypeRef -> {
-                val classId = if (isSuspend) {
-                    StandardNames.getSuspendFunctionClassId(parametersCount)
-                } else {
-                    StandardNames.getFunctionClassId(parametersCount)
-                }
-                buildString {
-                    append(classId.asSingleFqName().toString())
-                    val parameters = buildList {
-                        receiverTypeRef?.let(::add)
-                        parameters.mapTo(this) { it.returnTypeRef }
-                        returnTypeRef.let(::add)
-                    }
-                    if (parameters.isNotEmpty()) {
-                        append(parameters.joinToString(prefix = "<", postfix = ">") { it.renderTypeAsKotlinType() })
-                    }
-                    if (isMarkedNullable) {
-                        append("?")
-                    }
-                }
+        }
+        return rendered.withNullability(isNullable)
+    }
+
+    /**
+     * Renders [userType] with the type arguments of all its qualifier parts, from the innermost to the outermost one: a cone type of an
+     * inner class has the type arguments of its outer classes after its own ones, e.g., `Outer<A>.Inner<B>` has `<B, A>`.
+     */
+    private fun renderUserType(userType: KtUserType): String {
+        val qualifierParts = generateSequence(userType) { it.qualifier }.toList()
+        val name = qualifierParts.asReversed().joinToString(separator = ".") { part ->
+            part.referencedName ?: errorWithAttachment("Incomplete user type") {
+                withPsiEntry("userType", userType)
             }
-            else -> errorWithFirSpecificEntries("Invalid type reference", fir = this)
         }
-        return if (isVararg) {
-            rendered.asArrayType()
-        } else {
-            rendered
-        }
+        return renderClassType(name, qualifierParts.flatMap { it.typeArguments }.map { it.renderTypeAsKotlinType() })
     }
 
-    private fun String.asArrayType(): String {
-        arrayClassIdByElementType[this]?.let { return it }
-        return "kotlin.Array<out $this>"
-    }
-
-    private val arrayClassIdByElementType: Map<String, String> = buildList {
-        StandardClassIds.primitiveArrayTypeByElementType.mapTo(this) { [classId, arrayClassId] ->
-            classId.asString().replace('/', '.') to arrayClassId.asString().replace('/', '.')
-        }
-        StandardClassIds.unsignedArrayTypeByElementType.mapTo(this) { [classId, arrayClassId] ->
-            classId.asString().replace('/', '.') to arrayClassId.asString().replace('/', '.')
-        }
-    }.toMap()
-
-    private fun FirTypeProjection.renderTypeAsKotlinType() = when (this) {
-        is FirStarProjection -> "*"
-        is FirTypeProjectionWithVariance -> buildString {
-            append(variance.label)
-            if (variance != Variance.INVARIANT) {
-                append(" ")
+    /**
+     * Renders [functionType] as its function class type, which has the type arguments for the context parameters, the receiver, the
+     * value parameters and the return type, in this order.
+     */
+    private fun renderFunctionType(functionType: KtFunctionType, isSuspend: Boolean): String {
+        val contextParameterTypeReferences = functionType.contextReceiversTypeReferences
+        val receiverTypeReference = functionType.receiverTypeReference
+        val parameterTypeReferences = functionType.parameters.map { parameter ->
+            parameter.typeReference ?: errorWithAttachment("Function type parameter without a type") {
+                withPsiEntry("functionType", functionType)
             }
-            append(typeRef.renderTypeAsKotlinType())
         }
-        is FirPlaceholderProjection -> "_"
+        val returnTypeReference = functionType.returnTypeReference ?: errorWithAttachment("Function type without a return type") {
+            withPsiEntry("functionType", functionType)
+        }
+
+        val argumentTypeReferences = buildList {
+            addAll(contextParameterTypeReferences)
+            addIfNotNull(receiverTypeReference)
+            addAll(parameterTypeReferences)
+            add(returnTypeReference)
+        }
+        val functionTypeKind = if (isSuspend) FunctionTypeKind.SuspendFunction else FunctionTypeKind.Function
+        return renderClassType(
+            functionTypeKind.numberedClassId(argumentTypeReferences.size - 1).asFqNameString(),
+            argumentTypeReferences.map { it.renderTypeAsKotlinType() },
+        )
     }
 
-    private fun isTheSameTypes(
-        psiTypeReference: KtTypeReference,
-        coneTypeReference: FirTypeRef,
-        isVararg: Boolean
-    ): Boolean =
-        psiTypeReference.toKotlinTypeReference().renderTypeAsKotlinType(isVararg) == coneTypeReference.renderTypeAsKotlinType()
-
-    @Suppress("DEPRECATION_ERROR")
-    private fun KtTypeReference.toKotlinTypeReference(): FirTypeRef {
-        // Maybe resolve all types here to not to work with FirTypeRef directly
-        // TODO: KT-92074
-        return PsiRawFirBuilder(
-            createEmptySession(LanguageVersionSettingsImpl.DEFAULT),
-            DummyScopeProvider,
-            bodyBuildingMode = BodyBuildingMode.NORMAL
-        ).buildTypeReference(this)
+    /**
+     * Decompiled declarations only have intersection types as definitely non-nullable types `T & kotlin.Any`.
+     */
+    private fun renderIntersectionType(intersectionType: KtIntersectionType): String {
+        val leftTypeReference = intersectionType.getLeftTypeRef()
+        val rightTypeReference = intersectionType.getRightTypeRef()
+        if (leftTypeReference == null || rightTypeReference == null) {
+            errorWithAttachment("Incomplete intersection type") {
+                withPsiEntry("intersectionType", intersectionType)
+            }
+        }
+        return renderIntersectionType(leftTypeReference.renderTypeAsKotlinType(), rightTypeReference.renderTypeAsKotlinType())
     }
+
+    private fun KtTypeProjection.renderTypeAsKotlinType(): String {
+        val variance = when (projectionKind) {
+            KtProjectionKind.STAR -> return STAR_PROJECTION
+            KtProjectionKind.IN -> Variance.IN_VARIANCE
+            KtProjectionKind.OUT -> Variance.OUT_VARIANCE
+            KtProjectionKind.NONE -> Variance.INVARIANT
+        }
+        val typeReference = typeReference ?: errorWithAttachment("Type projection without a type") {
+            withPsiEntry("typeProjection", this@renderTypeAsKotlinType)
+        }
+        return renderTypeProjection(variance, typeReference.renderTypeAsKotlinType())
+    }
+
+    private fun FirTypeRef.renderTypeAsKotlinType(): String {
+        if (this !is FirResolvedTypeRef) {
+            errorWithFirSpecificEntries("Type references of deserialized declarations should be resolved", fir = this)
+        }
+        return coneType.renderTypeAsKotlinType()
+    }
+
+    private fun String.asArrayType(): String =
+        arrayTypeByElementType[this]
+            ?: renderClassType(StandardClassIds.Array.asFqNameString(), listOf(renderTypeProjection(Variance.OUT_VARIANCE, this)))
 
     private fun ConeKotlinType.renderTypeAsKotlinType(): String {
         val rendered = when (this) {
-            is ConeClassLikeType -> buildString {
-                append(lookupTag.classId.asString())
-                if (typeArguments.isNotEmpty()) {
-                    append(typeArguments.joinToString(prefix = "<", postfix = ">", separator = ", ") { it.renderTypeAsKotlinType() })
-                }
-            }
+            is ConeClassLikeType -> renderClassType(lookupTag.classId.asFqNameString(), typeArguments.map { it.renderTypeAsKotlinType() })
             is ConeTypeVariableType -> typeConstructor.name.asString()
             is ConeLookupTagBasedType -> lookupTag.name.asString()
+            is ConeDefinitelyNotNullType -> renderIntersectionType(original.renderTypeAsKotlinType(), StandardClassIds.Any.asFqNameString())
+
+            // Must precede `ConeFlexibleType`, as `dynamic` is a flexible type with the bounds `Nothing` and `Any?`
+            is ConeDynamicType -> DYNAMIC_TYPE
 
             // NOTE: Flexible types can occur not only as implicit return types,
             // but also as implicit parameter types, for example in setters with implicit types
-            is ConeFlexibleType -> {
-                // since Kotlin decompiler always "renders" flexible types as their lower bound, we can do the same here
-                lowerBound.renderTypeAsKotlinType()
-            }
+            // Since the Kotlin decompiler always renders flexible types as their lower bounds, we can do the same here. The lower bound
+            // is rendered with its own nullability, so it's returned as is.
+            is ConeFlexibleType -> return lowerBound.renderTypeAsKotlinType()
 
             else -> errorWithFirSpecificEntries("Type should not be present in Kotlin declaration", coneType = this)
-        }.replace('/', '.')
-
-        val nullabilitySuffix = if (isMarkedNullable) "?" else ""
-
-        return rendered + nullabilitySuffix
+        }
+        return rendered.withNullability(isMarkedNullable)
     }
 
     private fun ConeTypeProjection.renderTypeAsKotlinType(): String = when (this) {
-        ConeStarProjection -> "*"
-        is ConeKotlinTypeProjectionIn -> "in ${type.renderTypeAsKotlinType()}"
-        is ConeKotlinTypeProjectionOut -> "out ${type.renderTypeAsKotlinType()}"
+        ConeStarProjection -> STAR_PROJECTION
+        is ConeKotlinTypeProjectionIn -> renderTypeProjection(Variance.IN_VARIANCE, type.renderTypeAsKotlinType())
+        is ConeKotlinTypeProjectionOut -> renderTypeProjection(Variance.OUT_VARIANCE, type.renderTypeAsKotlinType())
         is ConeKotlinTypeConflictingProjection -> "CONFLICTING-PROJECTION ${type.renderTypeAsKotlinType()}"
         is ConeKotlinType -> renderTypeAsKotlinType()
     }
 
-    private object DummyScopeProvider : FirScopeProvider() {
-        override fun getUseSiteMemberScope(
-            klass: FirClass,
-            useSiteSession: FirSession,
-            scopeSession: ScopeSession,
-            memberRequiredPhase: FirResolvePhase?,
-        ): FirTypeScope = shouldNotBeCalled()
+    private fun renderClassType(name: String, typeArguments: List<String>): String =
+        if (typeArguments.isEmpty()) name else typeArguments.joinToString(prefix = "$name<", postfix = ">")
 
-        override fun getTypealiasConstructorScope(
-            typeAlias: FirTypeAlias,
-            useSiteSession: FirSession,
-            scopeSession: ScopeSession,
-        ): FirScope = shouldNotBeCalled()
+    private fun renderTypeProjection(variance: Variance, renderedType: String): String =
+        if (variance == Variance.INVARIANT) renderedType else "${variance.label} $renderedType"
 
-        override fun getStaticCallableMemberScope(
-            klass: FirClass,
-            useSiteSession: FirSession,
-            scopeSession: ScopeSession
-        ): FirContainingNamesAwareScope = shouldNotBeCalled()
+    private fun renderIntersectionType(renderedLeftType: String, renderedRightType: String): String =
+        "$renderedLeftType & $renderedRightType"
 
-        override fun getStaticCallableMemberScopeForBackend(
-            klass: FirClass,
-            useSiteSession: FirSession,
-            scopeSession: ScopeSession,
-        ): FirContainingNamesAwareScope = shouldNotBeCalled()
+    private fun String.withNullability(isNullable: Boolean): String = if (isNullable) "$this?" else this
 
-        override fun getNestedClassifierScope(
-            klass: FirClass,
-            useSiteSession: FirSession,
-            scopeSession: ScopeSession
-        ): FirContainingNamesAwareScope = shouldNotBeCalled()
+    private companion object {
+        private const val STAR_PROJECTION = "*"
+        private const val DYNAMIC_TYPE = "dynamic"
 
-        private fun shouldNotBeCalled(): Nothing = error("Should not be called in RawFirBuilder while converting KtTypeReference")
+        private val arrayTypeByElementType: Map<String, String> =
+            (StandardClassIds.primitiveArrayTypeByElementType + StandardClassIds.unsignedArrayTypeByElementType).entries
+                .associate { [elementClassId, arrayClassId] -> elementClassId.asFqNameString() to arrayClassId.asFqNameString() }
     }
 }
