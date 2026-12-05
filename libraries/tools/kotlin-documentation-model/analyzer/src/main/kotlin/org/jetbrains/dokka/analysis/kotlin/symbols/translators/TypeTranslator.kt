@@ -6,7 +6,6 @@ package org.jetbrains.dokka.analysis.kotlin.symbols.translators
 
 import com.intellij.psi.PsiElement
 import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.analysis.kotlin.symbols.translators.AnnotationTranslator.Companion.getPresentableName
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterOutAny
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.getLocation
 import org.jetbrains.dokka.links.DRI
@@ -19,6 +18,7 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.annotations.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.*
+import org.jetbrains.kotlin.types.Variance
 
 internal const val ERROR_CLASS_NAME = "<ERROR CLASS>"
 
@@ -89,7 +89,6 @@ internal class TypeTranslator(
         GenericTypeConstructor(
             dri = getDRIFromClassType(classType),
             projections = classType.typeArguments.map { toProjection(it, location) },
-            presentableName = classType.getPresentableName(),
             extra = PropertyContainer.withAll(
                 getDokkaAnnotationsFrom(classType)?.toSourceSetDependent()?.toAnnotations()
             )
@@ -101,11 +100,11 @@ internal class TypeTranslator(
         projections = functionalType.typeArguments.map { toProjection(it, location) },
         isExtensionFunction = functionalType.receiverType != null,
         isSuspendable = functionalType.isSuspend,
-        presentableName = functionalType.getPresentableName(),
         extra = PropertyContainer.withAll(
             getDokkaAnnotationsFrom(functionalType)?.toSourceSetDependent()?.toAnnotations()
         ),
-        contextParametersCount = functionalType.contextParameterTypes.size
+        contextParametersCount = functionalType.contextParameterTypes.size,
+        valueParameterNames = @OptIn(KaExperimentalApi::class) functionalType.parameters.map { it.name?.asString() },
     )
 
     context(_: KaSession)
@@ -125,7 +124,6 @@ internal class TypeTranslator(
             is KaTypeParameterType -> TypeParameter(
                 dri = getDRIFromTypeParameter(type.symbol),
                 name = type.name.asString(),
-                presentableName = type.getPresentableName(),
                 extra = PropertyContainer.withAll(
                     getDokkaAnnotationsFrom(type)?.toSourceSetDependent()?.toAnnotations()
                 )
@@ -135,17 +133,18 @@ internal class TypeTranslator(
                 @OptIn(KaNonPublicApi::class)
                 UnresolvedBound(type.presentableText ?: type.toString())
             }
-            is KaFunctionType -> toFunctionalTypeConstructorFrom(type, location)
+            is KaFunctionType -> when {
+                type.isLambdaType -> toFunctionalTypeConstructorFrom(type, location)
+                else -> toTypeConstructorFrom(type, location)
+            }
             is KaDynamicType -> Dynamic
             is KaDefinitelyNotNullType -> DefinitelyNonNullable(
                 toBoundFrom(type.original, location)
             )
-
-            // Flexible types represent Java platform types (e.g., `String` in Java becomes `String..String?`).
-            // Ideally, we'd use the upper bound (nullable) since Java types have no nullability guarantees,
-            // but the PSI module doesn't wrap Java types in Nullable, and changing that would be too invasive.
-            // Using the lower bound (non-nullable) for consistency with the PSI implementation.
-            is KaFlexibleType -> toBoundFrom(type.lowerBound, location)
+            is KaFlexibleType -> FlexibleType(
+                lowerBound = toBoundFrom(type.lowerBound, location),
+                upperBound = toBoundFrom(type.upperBound, location),
+            )
             // can occur in the return type of Kotlin getters
             is KaIntersectionType -> toBoundFromNoAbbreviation(@OptIn(KaExperimentalApi::class) type.approximateToDenotableSupertypeOrSelf(false), location)
             is KaCapturedType -> throw NotImplementedError("`KaCapturedType` is not supported")
@@ -206,7 +205,10 @@ internal class TypeTranslator(
         }
 
         is KaFunctionType -> TypeConstructorWithKind(
-            toFunctionalTypeConstructorFrom(type, location),
+            when {
+                type.isLambdaType -> toFunctionalTypeConstructorFrom(type, location)
+                else -> toTypeConstructorFrom(type, location)
+            },
             KotlinClassKindTypes.CLASS
         )
 
@@ -219,6 +221,14 @@ internal class TypeTranslator(
         is KaTypeParameterType -> throw NotImplementedError()
         else -> throw NotImplementedError()
     }
+
+    /**
+     * Whether this function type can be written as a lambda type, e.g. `(A) -> B`.
+     * Reflection types, e.g. `KFunction1<A, B>`, and types with projected arguments, e.g. `Function1<*, B>`, can't,
+     * so they are represented as ordinary class types.
+     */
+    private val KaFunctionType.isLambdaType: Boolean
+        get() = !isReflectType && typeArguments.all { it is KaTypeArgumentWithVariance && it.variance == Variance.INVARIANT }
 
     context(_: KaSession)
     private fun getDokkaAnnotationsFrom(annotated: KaAnnotated): List<Annotations.Annotation>? =

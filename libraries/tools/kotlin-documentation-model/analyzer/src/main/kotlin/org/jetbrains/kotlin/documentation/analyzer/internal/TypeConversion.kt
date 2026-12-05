@@ -56,10 +56,10 @@ internal fun <C : AnnotationTarget> PropertyContainer<C>.annotationsIn(sourceSet
 
 // region Types
 
-// TODO KT-91717 [FlexibleType] is not present in Documentable model
 internal fun Bound.toKdType(sourceSet: DokkaSourceSet): KdType = when (this) {
     is Nullable -> inner.toKdType(sourceSet).withNullable(true)
     is DefinitelyNonNullable -> KdDefinitelyNotNullType(inner.toKdType(sourceSet))
+    is FlexibleType -> KdFlexibleType(lowerBound.toKdType(sourceSet), upperBound.toKdType(sourceSet))
     is TypeParameter -> KdTypeParameterType(
         name = name,
         containerElementId = dri.copy(target = PointingToDeclaration).toKdElementId(),
@@ -102,14 +102,20 @@ internal fun Bound.toKdType(sourceSet: DokkaSourceSet): KdType = when (this) {
 
 @OptIn(org.jetbrains.dokka.ExperimentalDokkaApi::class)
 private fun FunctionalTypeConstructor.toFunctionalType(sourceSet: DokkaSourceSet): KdFunctionalType {
-    val arguments = projections.map { it.toKdTypeProjection(sourceSet) }
+    val arguments = projections.map { projection ->
+        // Function types with projected type arguments are represented as class-like types.
+        val invariant = projection as? Invariance<*> ?: error("Functional type $dri has a projected type argument: $projection")
+        invariant.inner.toKdType(sourceSet)
+    }
     val receiverIndex = contextParametersCount
     val valueParametersStart = receiverIndex + if (isExtensionFunction) 1 else 0
     return KdFunctionalType(
         returnType = arguments.lastOrNull()
             ?: error("Functional type $dri has no type arguments; expected at least the return type"),
         receiverType = if (isExtensionFunction) arguments[receiverIndex] else null,
-        valueParameterTypes = arguments.subList(valueParametersStart, arguments.lastIndex),
+        valueParameters = arguments.subList(valueParametersStart, arguments.lastIndex).mapIndexed { index, type ->
+            KdFunctionalTypeValueParameter(name = valueParameterNames[index], type = type)
+        },
         contextParameterTypes = arguments.take(contextParametersCount),
         isSuspend = isSuspendable,
         isMarkedNullable = false,
@@ -137,9 +143,9 @@ private fun toClassLikeType(
 }
 
 private fun Projection.toKdTypeProjection(sourceSet: DokkaSourceSet): KdTypeProjection = when (this) {
-    is Invariance<*> -> KdTypeProjection.Invariant(inner.toKdType(sourceSet))
-    is Covariance<*> -> KdTypeProjection.Out(inner.toKdType(sourceSet))
-    is Contravariance<*> -> KdTypeProjection.In(inner.toKdType(sourceSet))
+    is Invariance<*> -> KdTypeProjection.Type(inner.toKdType(sourceSet), KdTypeVariance.INVARIANT)
+    is Covariance<*> -> KdTypeProjection.Type(inner.toKdType(sourceSet), KdTypeVariance.OUT)
+    is Contravariance<*> -> KdTypeProjection.Type(inner.toKdType(sourceSet), KdTypeVariance.IN)
     Star -> KdTypeProjection.Star
     else -> error("Unknown projection: $this")
 }

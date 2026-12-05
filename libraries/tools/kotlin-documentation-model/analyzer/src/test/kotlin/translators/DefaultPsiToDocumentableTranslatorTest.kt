@@ -443,7 +443,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 val setter = property.setter
                 assertNotNull(setter)
                 assertEquals(1, setter.parameters.size)
-                assertEquals(GenericTypeConstructor(DRI("kotlin", "Int"), emptyList(), null), setter.parameters[0].type)
+                assertEquals(GenericTypeConstructor(DRI("kotlin", "Int"), emptyList()), setter.parameters[0].type)
 
                 val regularSetterFunctions = testClass.functions.filter { it.name == "setA" }
                 assertEquals(4, regularSetterFunctions.size)
@@ -714,13 +714,16 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             configuration
         ) {
             documentablesMergingStage = { module ->
-                val expectedType = GenericTypeConstructor(
+                // Java types are platform types: `JavaEnum!` and `Array<(out) JavaEnum!>!`
+                val enumType = GenericTypeConstructor(
                     dri = DRI(packageName = "test", classNames = "JavaEnum", target = PointingToDeclaration),
                     projections = emptyList()
                 )
-                val expectedArrayType = GenericTypeConstructor(
-                    dri = DRI("kotlin", "Array", target = PointingToDeclaration),
-                    projections = listOf(Invariance(expectedType))
+                val expectedType = FlexibleType(enumType, Nullable(enumType))
+                val arrayDri = DRI("kotlin", "Array", target = PointingToDeclaration)
+                val expectedArrayType = FlexibleType(
+                    lowerBound = GenericTypeConstructor(arrayDri, listOf(Invariance(expectedType))),
+                    upperBound = Nullable(GenericTypeConstructor(arrayDri, listOf(Covariance(expectedType)))),
                 )
 
                 val classWithEnumUsage = module.packages.single().classlikes.single { it.name == "ContainingEnumType" }

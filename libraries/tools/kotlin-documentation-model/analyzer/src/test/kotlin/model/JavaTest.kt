@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.testFederation.MustRunAlways
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import utils.assertContains
 import utils.assertNotNull
+import utils.lowerBoundIfFlexible
 import utils.name
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -140,7 +141,7 @@ class JavaTest : BaseAbstractTest() {
                     ).sorted()
                     for (implementedInterface in implementedInterfaces) {
                         assertEquals(
-                            ((implementedInterface.projections.single() as Invariance<*>).inner as TypeParameter).name,
+                            ((implementedInterface.projections.single() as Invariance<*>).inner.lowerBoundIfFlexible as TypeParameter).name,
                             "T"
                         )
                     }
@@ -197,7 +198,7 @@ class JavaTest : BaseAbstractTest() {
                     assertEquals(interfaceType.kind, JavaClassKindTypes.INTERFACE)
                     assertEquals(interfaceType.typeConstructor.dri.classNames, "Bar")
                     val generic =
-                        (interfaceType.typeConstructor.projections.single() as Invariance<*>).inner as GenericTypeConstructor
+                        (interfaceType.typeConstructor.projections.single() as Invariance<*>).inner.lowerBoundIfFlexible as GenericTypeConstructor
                     assertEquals(generic.dri.classNames, "String")
                 }
             }
@@ -243,7 +244,7 @@ class JavaTest : BaseAbstractTest() {
                     assertEquals(superclassType.kind, JavaClassKindTypes.CLASS)
                     assertEquals(superclassType.typeConstructor.dri.classNames, "Bar")
                     val generic =
-                        (superclassType.typeConstructor.projections.single() as Invariance<*>).inner as GenericTypeConstructor
+                        (superclassType.typeConstructor.projections.single() as Invariance<*>).inner.lowerBoundIfFlexible as GenericTypeConstructor
                     assertEquals(generic.dri.classNames, "String")
                 }
             }
@@ -336,8 +337,9 @@ class JavaTest : BaseAbstractTest() {
                 }
                 with((module / "java" / "DocumentClassFactoryRegistry").cast<DClass>()) {
                     functions.forEach {
-                        (it.type as GenericTypeConstructor).dri.classNames equals "DocumentClassFactory"
-                        ((it.type.projections[0] as Invariance<*>).inner as TypeParameter).dri.classNames equals "DocumentClassFactoryRegistry"
+                        val type = it.type.lowerBoundIfFlexible as GenericTypeConstructor
+                        type.dri.classNames equals "DocumentClassFactory"
+                        ((type.projections[0] as Invariance<*>).inner.lowerBoundIfFlexible as TypeParameter).dri.classNames equals "DocumentClassFactoryRegistry"
                     }
                 }
             }
@@ -780,20 +782,20 @@ class JavaTest : BaseAbstractTest() {
 
                     for (function in functions) {
                         val param = function.parameters.single()
-                        val type = param.type as GenericTypeConstructor
+                        val type = param.type.lowerBoundIfFlexible as GenericTypeConstructor
                         val variance = type.projections.single()
 
                         when (function.name) {
                             "superBound" -> {
                                 assertTrue(variance is Contravariance<*>)
                                 val bound = variance.inner
-                                assertEquals((bound as GenericTypeConstructor).dri.classNames, "String")
+                                assertEquals((bound.lowerBoundIfFlexible as GenericTypeConstructor).dri.classNames, "String")
                             }
 
                             "extendsBound" -> {
                                 assertTrue(variance is Covariance<*>)
                                 val bound = variance.inner
-                                assertEquals((bound as GenericTypeConstructor).dri.classNames, "String")
+                                assertEquals((bound.lowerBoundIfFlexible as GenericTypeConstructor).dri.classNames, "String")
                             }
 
                             "unbounded" -> {

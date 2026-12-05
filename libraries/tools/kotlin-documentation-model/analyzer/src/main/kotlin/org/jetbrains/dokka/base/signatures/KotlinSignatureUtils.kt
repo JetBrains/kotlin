@@ -46,6 +46,7 @@ internal object KotlinSignatureUtils : JvmSignatureUtils {
                 is TypeConstructor -> dri
                 is Nullable -> inner.driOrNull
                 is DefinitelyNonNullable -> inner.driOrNull
+                is FlexibleType -> lowerBound.driOrNull
                 is PrimitiveJavaType -> dri
                 is Void -> DriOfUnit
                 is JavaObject -> DriOfAny
@@ -60,6 +61,7 @@ internal object KotlinSignatureUtils : JvmSignatureUtils {
         is TypeConstructor -> listOf(dri) + projections.flatMap { it.drisOfAllNestedBounds }
         is Nullable -> inner.drisOfAllNestedBounds
         is DefinitelyNonNullable -> inner.drisOfAllNestedBounds
+        is FlexibleType -> (lowerBound.drisOfAllNestedBounds + upperBound.drisOfAllNestedBounds).distinct()
         is PrimitiveJavaType -> listOf(dri)
         is Void -> listOf(DriOfUnit)
         is JavaObject -> listOf(DriOfAny)

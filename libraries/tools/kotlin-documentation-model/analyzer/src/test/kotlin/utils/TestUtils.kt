@@ -99,10 +99,15 @@ internal fun <T : Documentable> T?.docs() = this?.documentation.orEmpty().values
 internal val DClass.supers
     get() = supertypes.flatMap { it.component2() }
 
+/** The lower bound of a Java platform type, e.g. `String` for `String!`, or the bound itself otherwise. */
+internal val Bound.lowerBoundIfFlexible: Bound
+    get() = if (this is FlexibleType) lowerBound else this
+
 internal val Bound.name: String?
     get() = when (this) {
         is Nullable -> inner.name
         is DefinitelyNonNullable -> inner.name
+        is FlexibleType -> lowerBound.name
         is TypeParameter -> name
         is PrimitiveJavaType -> name
         is TypeConstructor -> dri.classNames

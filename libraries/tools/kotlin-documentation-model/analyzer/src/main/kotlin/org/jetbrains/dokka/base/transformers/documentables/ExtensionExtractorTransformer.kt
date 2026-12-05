@@ -155,6 +155,7 @@ internal class ExtensionExtractorTransformer : DocumentableTransformer {
     private fun Callable.findReceiverDRIs(bound: Bound): Sequence<DRI> = when (bound) {
         is Nullable -> findReceiverDRIs(bound.inner)
         is DefinitelyNonNullable -> findReceiverDRIs(bound.inner)
+        is FlexibleType -> findReceiverDRIs(bound.lowerBound)
         is TypeParameter ->
             if (this is DFunction && bound.dri == this.dri)
                 generics.find { it.name == bound.name }?.bounds?.asSequence()?.flatMap { findReceiverDRIs(it) }
