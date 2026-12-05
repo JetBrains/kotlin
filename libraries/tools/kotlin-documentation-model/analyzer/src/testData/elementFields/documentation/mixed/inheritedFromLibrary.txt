@@ -1,20 +1,16 @@
 fragment main
 constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Kotlin class overriding library members without own docs. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Kotlin class overriding library members without own docs. "
+  }
+]
 
 class Test [sample/Test///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Kotlin class overriding library members without own docs. "
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Kotlin class overriding library members without own docs. "
+  }
+]

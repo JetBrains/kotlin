@@ -1,382 +1,436 @@
 fragment main
 constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Inline tags: "
+[
+  {
+    "kind": "html",
+    "content": "Inline tags: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "sample/Test///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawHtml",
-          "content": "the test class"
-        }
-      ]
+    "label": [
+      {
+        "kind": "html",
+        "content": "the test class"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test/m/#int/PointingToDeclaration/"
     },
-    {
-      "kind": "rawHtml",
-      "content": ", "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "sample/Test/m/#int/PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawHtml",
-          "content": "the m method"
-        }
-      ]
-    },
-    {
-      "kind": "rawHtml",
-      "content": ", "
-    },
-    {
-      "kind": "documentationLink",
-      "address": null,
-      "children": [
-        {
-          "kind": "rawHtml",
-          "content": "Missing"
-        }
-      ]
-    },
-    {
-      "kind": "rawHtml",
-      "content": ",\n"
-    },
-    {
-      "kind": "unknownInlineJavaDocTag",
-      "name": "value",
-      "content": "#CONST"
-    },
-    {
-      "kind": "rawHtml",
-      "content": ", "
-    },
-    {
-      "kind": "unknownInlineJavaDocTag",
-      "name": "literal",
-      "content": "<b>literal</b>"
-    },
-    {
-      "kind": "rawHtml",
-      "content": ", "
-    },
-    {
-      "kind": "unknownInlineJavaDocTag",
-      "name": "index",
-      "content": "term"
-    },
-    {
-      "kind": "rawHtml",
-      "content": " and "
-    },
-    {
-      "kind": "unknownInlineJavaDocTag",
-      "name": "unknownTag",
-      "content": "data"
-    },
-    {
-      "kind": "rawHtml",
-      "content": "."
-    }
-  ],
-  "tags": [
-    {
-      "name": "param",
-      "subject": "<T>",
-      "link": "sample/Test///PointingToGenericParameters(0)/",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "type parameter doc"
-        }
-      ]
-    },
-    {
-      "name": "param"
-    },
-    {
-      "name": "see",
-      "subject": "Missing"
-    },
-    {
-      "name": "serialField",
-      "subject": "name",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "String the serial field"
-        }
-      ]
-    },
-    {
-      "name": "author",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "someone"
-        }
-      ]
-    }
-  ]
-}
+    "label": [
+      {
+        "kind": "html",
+        "content": "the m method"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "html",
+    "content": "Missing"
+  },
+  {
+    "kind": "html",
+    "content": ",\n"
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "#CONST"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "literal",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "<b>literal</b>"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "index",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "term"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " and "
+  },
+  {
+    "kind": "tag",
+    "name": "unknownTag",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "data"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "."
+  }
+]
+constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": "sample/Test///PointingToGenericParameters(0)/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "type parameter doc"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": null
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": null
+  },
+  {
+    "kind": "tag",
+    "name": "serialField",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "String the serial field"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "someone"
+      }
+    ]
+  }
+]
 constructor() [sample/Test/Test/#/PointingToDeclaration/].typeParameters[0].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "type parameter doc"
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "type parameter doc"
+  }
+]
 
 fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Method with a type parameter."
-    }
-  ],
-  "tags": [
-    {
-      "name": "param",
-      "subject": "<R>",
-      "link": "sample/Test/m/#int/PointingToGenericParameters(0)/",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "the result type"
-        }
-      ]
-    },
-    {
-      "name": "param",
-      "subject": "p",
-      "link": "sample/Test/m/#int/PointingToCallableParameters(0)/",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "the parameter"
-        }
-      ]
-    },
-    {
-      "name": "param",
-      "subject": "missing",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "a parameter that does not exist"
-        }
-      ]
-    },
-    {
-      "name": "return",
-      "content": [
-        {
-          "kind": "inlineCode",
-          "children": [
-            {
-              "kind": "rawHtml",
-              "content": "null"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "exception",
-      "subject": "IllegalArgumentException",
-      "link": "java.lang/IllegalArgumentException///PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "when "
-        },
-        {
-          "kind": "inlineCode",
-          "children": [
-            {
-              "kind": "rawHtml",
-              "content": "p"
-            }
-          ]
-        },
-        {
-          "kind": "rawHtml",
-          "content": " is negative"
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Method with a type parameter."
+  }
+]
+fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": "sample/Test/m/#int/PointingToGenericParameters(0)/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "the result type"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": "sample/Test/m/#int/PointingToCallableParameters(0)/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "the parameter"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "a parameter that does not exist"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "tag",
+        "name": "code",
+        "subject": null,
+        "content": [
+          {
+            "kind": "text",
+            "content": "null"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "exception",
+    "subject": "java.lang/IllegalArgumentException///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "when "
+      },
+      {
+        "kind": "tag",
+        "name": "code",
+        "subject": null,
+        "content": [
+          {
+            "kind": "text",
+            "content": "p"
+          }
+        ]
+      },
+      {
+        "kind": "html",
+        "content": " is negative"
+      }
+    ]
+  }
+]
 fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].typeParameters[0].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "the result type"
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "the result type"
+  }
+]
 fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "the parameter"
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "the parameter"
+  }
+]
 
 val CONST: Int [sample/Test/CONST/#/companion/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "The constant."
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "The constant."
+  }
+]
 
 class Test [sample/Test///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Inline tags: "
+[
+  {
+    "kind": "html",
+    "content": "Inline tags: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "sample/Test///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawHtml",
-          "content": "the test class"
-        }
-      ]
+    "label": [
+      {
+        "kind": "html",
+        "content": "the test class"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test/m/#int/PointingToDeclaration/"
     },
-    {
-      "kind": "rawHtml",
-      "content": ", "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "sample/Test/m/#int/PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawHtml",
-          "content": "the m method"
-        }
-      ]
-    },
-    {
-      "kind": "rawHtml",
-      "content": ", "
-    },
-    {
-      "kind": "documentationLink",
-      "address": null,
-      "children": [
-        {
-          "kind": "rawHtml",
-          "content": "Missing"
-        }
-      ]
-    },
-    {
-      "kind": "rawHtml",
-      "content": ",\n"
-    },
-    {
-      "kind": "unknownInlineJavaDocTag",
-      "name": "value",
-      "content": "#CONST"
-    },
-    {
-      "kind": "rawHtml",
-      "content": ", "
-    },
-    {
-      "kind": "unknownInlineJavaDocTag",
-      "name": "literal",
-      "content": "<b>literal</b>"
-    },
-    {
-      "kind": "rawHtml",
-      "content": ", "
-    },
-    {
-      "kind": "unknownInlineJavaDocTag",
-      "name": "index",
-      "content": "term"
-    },
-    {
-      "kind": "rawHtml",
-      "content": " and "
-    },
-    {
-      "kind": "unknownInlineJavaDocTag",
-      "name": "unknownTag",
-      "content": "data"
-    },
-    {
-      "kind": "rawHtml",
-      "content": "."
-    }
-  ],
-  "tags": [
-    {
-      "name": "param",
-      "subject": "<T>",
-      "link": "sample/Test///PointingToGenericParameters(0)/",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "type parameter doc"
-        }
-      ]
-    },
-    {
-      "name": "param"
-    },
-    {
-      "name": "see",
-      "subject": "Missing"
-    },
-    {
-      "name": "serialField",
-      "subject": "name",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "String the serial field"
-        }
-      ]
-    },
-    {
-      "name": "author",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "someone"
-        }
-      ]
-    }
-  ]
-}
+    "label": [
+      {
+        "kind": "html",
+        "content": "the m method"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "html",
+    "content": "Missing"
+  },
+  {
+    "kind": "html",
+    "content": ",\n"
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "#CONST"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "literal",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "<b>literal</b>"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "index",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "term"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " and "
+  },
+  {
+    "kind": "tag",
+    "name": "unknownTag",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "data"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "."
+  }
+]
+class Test [sample/Test///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": "sample/Test///PointingToGenericParameters(0)/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "type parameter doc"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": null
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": null
+  },
+  {
+    "kind": "tag",
+    "name": "serialField",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "String the serial field"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "someone"
+      }
+    ]
+  }
+]
 class Test [sample/Test///PointingToDeclaration/].typeParameters[0].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "type parameter doc"
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "type parameter doc"
+  }
+]

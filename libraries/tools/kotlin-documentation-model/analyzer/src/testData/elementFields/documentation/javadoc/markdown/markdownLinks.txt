@@ -1,458 +1,452 @@
 fragment main
 constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Links:\n- a module "
+[
+  {
+    "kind": "markdown",
+    "content": "Links:\n- a module "
+  },
+  {
+    "kind": "markdown",
+    "content": "java.base/"
+  },
+  {
+    "kind": "markdown",
+    "content": " TODO unresolved Java module\n- a package "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util////PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": null,
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "java.base/"
-        }
-      ]
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.util"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a class "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String///PointingToDeclaration/"
     },
-    {
-      "kind": "rawMarkdown",
-      "content": " TODO unresolved Java module\n- a package "
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a field "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "java.util////PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "java.util"
-        }
-      ]
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String#CASE_INSENSITIVE_ORDER"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a method "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/chars/#/PointingToDeclaration/"
     },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- a class "
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String#chars()"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "markdown",
+    "content": "the `java.base` module"
+  },
+  {
+    "kind": "markdown",
+    "content": " TODO unresolved Java module\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util////PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "String"
-        }
-      ]
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "the `java.util` package"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String///PointingToDeclaration/"
     },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- a field "
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a class"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "String#CASE_INSENSITIVE_ORDER"
-        }
-      ]
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a field"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/chars/#/PointingToDeclaration/"
     },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- a method "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String/chars/#/PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "String#chars()"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": null,
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the `java.base` module"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": " TODO unresolved Java module\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "java.util////PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the `java.util` package"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "a class"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "a field"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String/chars/#/PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "a method"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- a missing declaration "
-    },
-    {
-      "kind": "documentationLink",
-      "address": null,
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "Missing"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": null,
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "a missing label"
-        }
-      ]
-    }
-  ],
-  "tags": [
-    {
-      "name": "see",
-      "subject": "Test",
-      "link": "sample/Test///PointingToDeclaration/"
-    },
-    {
-      "name": "see",
-      "subject": "Missing"
-    },
-    {
-      "name": "throws",
-      "subject": "IllegalStateException",
-      "link": "java.lang/IllegalStateException///PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "never thrown"
-        }
-      ]
-    }
-  ]
-}
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a method"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a missing declaration "
+  },
+  {
+    "kind": "markdown",
+    "content": "Missing"
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "markdown",
+    "content": "a missing label"
+  }
+]
+constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "sample/Test///PointingToDeclaration/"
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": null
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "never thrown"
+      }
+    ]
+  }
+]
 
 fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Method doc."
-    }
-  ],
-  "tags": [
-    {
-      "name": "param",
-      "subject": "p",
-      "link": "sample/Test/m/#int/PointingToCallableParameters(0)/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the parameter"
-        }
-      ]
-    },
-    {
-      "name": "param",
-      "subject": "<R>",
-      "link": "sample/Test/m/#int/PointingToGenericParameters(0)/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the result type"
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Method doc."
+  }
+]
+fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": "sample/Test/m/#int/PointingToCallableParameters(0)/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the parameter"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "param",
+    "subject": "sample/Test/m/#int/PointingToGenericParameters(0)/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the result type"
+      }
+    ]
+  }
+]
 fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].typeParameters[0].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "the result type"
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "the result type"
+  }
+]
 fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "the parameter"
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "the parameter"
+  }
+]
 
 var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Field doc with a snippet: "
-    },
-    {
-      "kind": "snippet",
-      "body": "val x = 1"
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "Field doc with a snippet: "
+  },
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "val x = 1"
+  }
+]
 
 class Test [sample/Test///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "Links:\n- a module "
+[
+  {
+    "kind": "markdown",
+    "content": "Links:\n- a module "
+  },
+  {
+    "kind": "markdown",
+    "content": "java.base/"
+  },
+  {
+    "kind": "markdown",
+    "content": " TODO unresolved Java module\n- a package "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util////PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": null,
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "java.base/"
-        }
-      ]
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.util"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a class "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String///PointingToDeclaration/"
     },
-    {
-      "kind": "rawMarkdown",
-      "content": " TODO unresolved Java module\n- a package "
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a field "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "java.util////PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "java.util"
-        }
-      ]
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String#CASE_INSENSITIVE_ORDER"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a method "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/chars/#/PointingToDeclaration/"
     },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- a class "
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String#chars()"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "markdown",
+    "content": "the `java.base` module"
+  },
+  {
+    "kind": "markdown",
+    "content": " TODO unresolved Java module\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util////PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "String"
-        }
-      ]
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "the `java.util` package"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String///PointingToDeclaration/"
     },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- a field "
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a class"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
     },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "String#CASE_INSENSITIVE_ORDER"
-        }
-      ]
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a field"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/chars/#/PointingToDeclaration/"
     },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- a method "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String/chars/#/PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "String#chars()"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": null,
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the `java.base` module"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": " TODO unresolved Java module\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "java.util////PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "the `java.util` package"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String///PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "a class"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "a field"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": "java.lang/String/chars/#/PointingToDeclaration/",
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "a method"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- a missing declaration "
-    },
-    {
-      "kind": "documentationLink",
-      "address": null,
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "Missing"
-        }
-      ]
-    },
-    {
-      "kind": "rawMarkdown",
-      "content": "\n- "
-    },
-    {
-      "kind": "documentationLink",
-      "address": null,
-      "children": [
-        {
-          "kind": "rawMarkdown",
-          "content": "a missing label"
-        }
-      ]
-    }
-  ],
-  "tags": [
-    {
-      "name": "see",
-      "subject": "Test",
-      "link": "sample/Test///PointingToDeclaration/"
-    },
-    {
-      "name": "see",
-      "subject": "Missing"
-    },
-    {
-      "name": "throws",
-      "subject": "IllegalStateException",
-      "link": "java.lang/IllegalStateException///PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "never thrown"
-        }
-      ]
-    }
-  ]
-}
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a method"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a missing declaration "
+  },
+  {
+    "kind": "markdown",
+    "content": "Missing"
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "markdown",
+    "content": "a missing label"
+  }
+]
+class Test [sample/Test///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "sample/Test///PointingToDeclaration/"
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": null
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "never thrown"
+      }
+    ]
+  }
+]

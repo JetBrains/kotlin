@@ -1,34 +1,33 @@
 fragment main
 fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawMarkdown",
-      "content": "A function with exception documentation.\n\n"
-    }
-  ],
-  "tags": [
-    {
-      "name": "throws",
-      "subject": "IllegalArgumentException",
-      "link": "kotlin/IllegalArgumentException///PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "when value is negative"
-        }
-      ]
-    },
-    {
-      "name": "exception",
-      "subject": "IllegalStateException",
-      "link": "kotlin/IllegalStateException///PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawMarkdown",
-          "content": "when the operation is no longer valid"
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "markdown",
+    "content": "A function with exception documentation.\n\n"
+  }
+]
+fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "kotlin/IllegalArgumentException///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "when value is negative"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "exception",
+    "subject": "kotlin/IllegalStateException///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "when the operation is no longer valid"
+      }
+    ]
+  }
+]

@@ -21,5 +21,8 @@ data class KdPackage(
 
     /** Java-only, for now. */
     val annotations: List<KdAnnotation>,
-    val documentation: KdDocumentation = KdDocumentation.EMPTY,
+    /** The main documentation content of the package, without block tags. */
+    val documentation: List<KdDocumentationElement> = emptyList(),
+    /** Block tags of the package, such as `@see` and custom tags. */
+    val tags: List<KdDocumentationElement.Tag> = emptyList(),
 ) : KdElement()

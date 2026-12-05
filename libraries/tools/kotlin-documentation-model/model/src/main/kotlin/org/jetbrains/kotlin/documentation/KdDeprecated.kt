@@ -14,7 +14,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class KdDeprecated(
     val since: String?,
-    val message: KdDocumentation = KdDocumentation.EMPTY,
+    /** The deprecation message, represented as documentation content. */
+    val documentation: List<KdDocumentationElement> = emptyList(),
     val level: KdDeprecationLevel,
     val replaceWith: KdReplaceWith?,
 )

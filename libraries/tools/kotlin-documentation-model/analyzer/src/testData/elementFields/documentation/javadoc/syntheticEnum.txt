@@ -1,63 +1,63 @@
 fragment main
 fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Returns an array containing the constants of this enum\n type, in the order they're declared.  This method may be\n used to iterate over the constants."
-    }
-  ],
-  "tags": [
-    {
-      "name": "return",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "an array containing the constants of this enum\n type, in the order they're declared"
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Returns an array containing the constants of this enum\n type, in the order they're declared.  This method may be\n used to iterate over the constants."
+  }
+]
+fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "an array containing the constants of this enum\n type, in the order they're declared"
+      }
+    ]
+  }
+]
 
 fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Returns the enum constant of this type with the specified\n name.\n The string must match exactly an identifier used to declare\n an enum constant in this type.  (Extraneous whitespace\n characters are not permitted.)"
-    }
-  ],
-  "tags": [
-    {
-      "name": "return",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "the enum constant with the specified name"
-        }
-      ]
-    },
-    {
-      "name": "throws",
-      "subject": "IllegalArgumentException",
-      "link": "java.lang/IllegalArgumentException///PointingToDeclaration/",
-      "content": [
-        {
-          "kind": "rawHtml",
-          "content": "if this enum type has no\n constant with the specified name"
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Returns the enum constant of this type with the specified\n name.\n The string must match exactly an identifier used to declare\n an enum constant in this type.  (Extraneous whitespace\n characters are not permitted.)"
+  }
+]
+fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "the enum constant with the specified name"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "java.lang/IllegalArgumentException///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "if this enum type has no\n constant with the specified name"
+      }
+    ]
+  }
+]
 
 enum class Test [sample/Test///PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "rawHtml",
-      "content": "Java enum with synthetic members."
-    }
-  ]
-}
+[
+  {
+    "kind": "html",
+    "content": "Java enum with synthetic members."
+  }
+]
