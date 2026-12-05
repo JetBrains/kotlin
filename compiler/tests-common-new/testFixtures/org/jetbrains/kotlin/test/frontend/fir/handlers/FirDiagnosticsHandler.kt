@@ -74,7 +74,7 @@ import org.jetbrains.kotlin.test.model.TestFile
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.*
 import org.jetbrains.kotlin.test.testInfraError
-import org.jetbrains.kotlin.test.utils.AbstractTwoAttributesMetaInfoProcessor
+import org.jetbrains.kotlin.test.utils.AbstractModeAttributesMetaInfoProcessor
 import org.jetbrains.kotlin.test.utils.MultiModuleInfoDumper
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
@@ -571,7 +571,7 @@ private class DebugDiagnosticConsumer(
     }
 }
 
-class PsiLightTreeMetaInfoProcessor(testServices: TestServices) : AbstractTwoAttributesMetaInfoProcessor(testServices) {
+class PsiLightTreeMetaInfoProcessor(testServices: TestServices) : AbstractModeAttributesMetaInfoProcessor(testServices) {
     companion object {
         const val PSI = "PSI"
         const val LT = "LT" // Light Tree
