@@ -1,5 +1,4 @@
 // LANGUAGE: +RichErrors
-// IGNORE_SYMBOL_LIGHT_CLASSES: KT-89111
 package test
 
 error class Foo

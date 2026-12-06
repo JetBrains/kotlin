@@ -2750,6 +2750,12 @@ public class JsSymbolLightClassesByPsiForSourceTestGenerated extends AbstractJsS
     }
 
     @Test
+    @TestMetadata("unionTypesInSignatures.kt")
+    public void testUnionTypesInSignatures() {
+      run("unionTypesInSignatures.kt");
+    }
+
+    @Test
     @TestMetadata("unionTypesMultipleBounds.kt")
     public void testUnionTypesMultipleBounds() {
       run("unionTypesMultipleBounds.kt");
