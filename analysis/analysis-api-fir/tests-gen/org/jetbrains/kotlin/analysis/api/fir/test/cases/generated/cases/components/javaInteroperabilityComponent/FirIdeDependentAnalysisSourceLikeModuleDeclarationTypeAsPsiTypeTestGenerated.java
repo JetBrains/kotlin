@@ -488,6 +488,30 @@ public class FirIdeDependentAnalysisSourceLikeModuleDeclarationTypeAsPsiTypeTest
   }
 
   @Test
+  @TestMetadata("unionType.kt")
+  public void testUnionType() {
+    run("unionType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeAsTypeArgument.kt")
+  public void testUnionTypeAsTypeArgument() {
+    run("unionTypeAsTypeArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeOfErrorTypes.kt")
+  public void testUnionTypeOfErrorTypes() {
+    run("unionTypeOfErrorTypes.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeWithPrimitive.kt")
+  public void testUnionTypeWithPrimitive() {
+    run("unionTypeWithPrimitive.kt");
+  }
+
+  @Test
   @TestMetadata("valueClass.kt")
   public void testValueClass() {
     run("valueClass.kt");

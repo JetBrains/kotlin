@@ -1,0 +1,7 @@
+Type:
+KaUnionType:
+  annotations: []
+  type: union(primary=kotlin/Int, errors=NotFound)
+
+mapToJvmTypeDescriptor:
+Ljava/lang/Object;

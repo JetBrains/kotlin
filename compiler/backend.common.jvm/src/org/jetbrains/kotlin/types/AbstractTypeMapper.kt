@@ -128,6 +128,10 @@ object AbstractTypeMapper {
                     it
                 }
 
+            // A union type is erased to `Any`, as in FIR2IR
+            typeConstructor.isUnion() ->
+                mapType(context, nullableAnyType(), mode, sw, materialized)
+
             else ->
                 throw UnsupportedOperationException("Unknown type $type")
         }

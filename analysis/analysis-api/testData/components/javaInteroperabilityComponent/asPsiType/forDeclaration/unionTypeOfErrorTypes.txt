@@ -1,0 +1,2 @@
+KaType: NotFound | AccessDenied
+PsiType: @org.jetbrains.annotations.NotNull() java.lang.Object

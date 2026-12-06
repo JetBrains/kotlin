@@ -128,9 +128,21 @@ public class FirIdeNormalAnalysisSourceLikeModuleMapToJvmTypeDescriptorTestGener
   }
 
   @Test
+  @TestMetadata("typeParameterWithUnionBound.kt")
+  public void testTypeParameterWithUnionBound() {
+    run("typeParameterWithUnionBound.kt");
+  }
+
+  @Test
   @TestMetadata("uint.kt")
   public void testUint() {
     run("uint.kt");
+  }
+
+  @Test
+  @TestMetadata("unionType.kt")
+  public void testUnionType() {
+    run("unionType.kt");
   }
 
   @Test
