@@ -2,4 +2,4 @@ enum class ErrorEnum
 
 annotation class ErrorAnnotation
 
-interface ErrorInterface
+interface ErrorInterface : kotlin.RichError()
