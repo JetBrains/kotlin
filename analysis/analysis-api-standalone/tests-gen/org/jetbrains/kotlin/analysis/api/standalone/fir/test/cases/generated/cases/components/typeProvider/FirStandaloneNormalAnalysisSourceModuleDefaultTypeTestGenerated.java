@@ -62,6 +62,12 @@ public class FirStandaloneNormalAnalysisSourceModuleDefaultTypeTestGenerated ext
   }
 
   @Test
+  @TestMetadata("errorClass.kt")
+  public void testErrorClass() {
+    run("errorClass.kt");
+  }
+
+  @Test
   @TestMetadata("innerClass.kt")
   public void testInnerClass() {
     run("innerClass.kt");

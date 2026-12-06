@@ -290,6 +290,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleDeclarationTypeAsPsiTypeTestGen
   }
 
   @Test
+  @TestMetadata("errorClass.kt")
+  public void testErrorClass() {
+    run("errorClass.kt");
+  }
+
+  @Test
   @TestMetadata("errorTypeInNestedTypeArgument.kt")
   public void testErrorTypeInNestedTypeArgument() {
     run("errorTypeInNestedTypeArgument.kt");
