@@ -1,7 +1,8 @@
 // Static caches of custom klibs are compiled without dependencies between them, which fails for
 // Compose runtime klibs (e.g. kotlinx-coroutines-core depending on atomicfu).
 // IGNORE_NATIVE: cacheMode=STATIC_EVERYWHERE
-// IGNORE_NATIVE: cacheMode=STATIC_PER_FILE_EVERYWHERE
+// DISABLE_NATIVE: cacheMode=INCREMENTAL_PER_FILE
+// ^ KT-86264: per-file caches of kotlinx-coroutines-core 1.11.0 crash
 // IGNORE_NATIVE: cacheMode=STATIC_USE_HEADERS_EVERYWHERE
 // FREE_COMPILER_ARGS: -Xverify-ir=none
 // REASON: Compose runtime klib used in tests is compiled with Kotlin 2.3.20, whose Compose plugin

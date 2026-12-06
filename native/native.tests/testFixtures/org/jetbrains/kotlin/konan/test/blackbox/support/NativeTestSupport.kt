@@ -354,20 +354,22 @@ object NativeTestSupport {
             CacheMode.Alias.NO -> return CacheMode.WithoutCache
             CacheMode.Alias.STATIC_ONLY_DIST -> false
             CacheMode.Alias.STATIC_EVERYWHERE -> true
-            CacheMode.Alias.STATIC_PER_FILE_EVERYWHERE -> true
+            // STATIC_PER_FILE_EVERYWHERE is a temporary fallback: in fact INCREMENTAL_PER_FILE is used from tests
+            CacheMode.Alias.INCREMENTAL_PER_FILE, CacheMode.Alias.STATIC_PER_FILE_EVERYWHERE -> false
             CacheMode.Alias.STATIC_USE_HEADERS_EVERYWHERE -> true
         }
-        val makePerFileCaches = cacheMode == CacheMode.Alias.STATIC_PER_FILE_EVERYWHERE
         val useHeaders = cacheMode == CacheMode.Alias.STATIC_USE_HEADERS_EVERYWHERE
 
-        return if (defaultCache == CacheMode.Alias.NO)
-            CacheMode.WithoutCache
-        else CacheMode.WithStaticCache(
-            useStaticCacheForUserLibraries,
-            makePerFileCaches,
-            useHeaders,
-            cacheMode
-        )
+        return when {
+            defaultCache == CacheMode.Alias.NO -> CacheMode.WithoutCache
+            cacheMode == CacheMode.Alias.INCREMENTAL_PER_FILE
+                    || cacheMode == CacheMode.Alias.STATIC_PER_FILE_EVERYWHERE -> CacheMode.WithIncrementalCache
+            else -> CacheMode.WithStaticCache(
+                useStaticCacheForUserLibraries,
+                useHeaders,
+                cacheMode
+            )
+        }
     }
 
     private fun computeTestMode(enforcedProperties: EnforcedProperties): TestMode =
