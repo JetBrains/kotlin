@@ -1092,3 +1092,8 @@ if (buildProperties.isKotlinNativeEnabled.get()) {
     include(":native:native.tests:cli-tests")
     include(":kotlin-native:tools:minidump-analyzer")
 }
+
+// Kosabi source-only ABIs (proof of concept, off by default): see repo/kosabi/README.md.
+if (providers.gradleProperty("kotlin.build.kosabi.plugin").isPresent) {
+    apply(from = "repo/kosabi/kosabi.settings.gradle")
+}
