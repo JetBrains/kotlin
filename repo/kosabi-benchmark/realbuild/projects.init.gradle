@@ -1,0 +1,13 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+// Writes "<project path>\t<project directory>" for every project of the root build to the file named by
+// -Pkosabi.projectsFile.
+gradle.projectsLoaded { g ->
+  if (g.parent != null) return
+  def f = new File(g.startParameter.projectProperties["kosabi.projectsFile"])
+  f.text = ""
+  g.rootProject.allprojects { p -> f << "${p.path}\t${p.projectDir}\n" }
+}
