@@ -1,0 +1,36 @@
+KaPropertyGetterSymbol:
+  anchorPsi: null
+  annotations: []
+  callableId: /Base.getFoo
+  contextParameters: []
+  contextReceivers: []
+  hasStableParameterNames: true
+  isActual: false
+  isCompanion: false
+  isExpect: false
+  isExtension: false
+  isExternal: false
+  isInline: false
+  isNotDefault: true
+  isOverride: true
+  location: PROPERTY
+  modality: OPEN
+  origin: JAVA_SYNTHETIC_PROPERTY
+  psi: PsiMethodImpl
+  realPsi: null
+  receiverParameter: null
+  returnType: KaFlexibleType:
+    annotations: []
+    type: ft<it(kotlin/Int & T), it(kotlin/Int? & T?)>
+  typeParameters: []
+  valueParameters: []
+  visibility: PUBLIC
+  getDispatchReceiver(): KaIntersectionType:
+    annotations: []
+    type: it(Base<kotlin/Int> & Base<T>)
+  getContainingFileSymbol: null
+  getContainingJvmClassName: Base
+  getContainingModule: KaSourceModule "Sources of main"
+  deprecation: null
+  javaMethodName: getFoo
+  importableFqName: null

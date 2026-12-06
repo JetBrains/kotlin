@@ -1,0 +1,8 @@
+Inital from Sources of main:
+override val foo: kotlin.String!
+  get()
+
+Restored in Sources of restoreInContextOf:
+open val foo: kotlin.String
+  @java.lang.Override
+  get()

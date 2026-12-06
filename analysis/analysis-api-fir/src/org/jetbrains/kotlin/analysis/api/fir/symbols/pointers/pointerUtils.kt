@@ -15,10 +15,16 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.FirCallableSign
 import org.jetbrains.kotlin.analysis.utils.printer.prettyPrint
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
+import org.jetbrains.kotlin.fir.isIntersectionOverride
+import org.jetbrains.kotlin.fir.isSubstitutionOverride
 import org.jetbrains.kotlin.fir.scopes.FirScope
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.SyntheticSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirSyntheticPropertySymbol
+import org.jetbrains.kotlin.fir.types.ConeIntersectionType
+import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import java.lang.reflect.Modifier
@@ -61,14 +67,13 @@ internal inline fun <reified D : FirCallableDeclaration> FirScope.findMemberWith
     signature: FirCallableSignature,
     processor: FirScope.((FirBasedSymbol<*>) -> Unit) -> Unit,
 ): KaCallableSymbol? {
-    val ownerLookupTag = owner.toLookupTag()
     var foundSymbol: KaCallableSymbol? = null
     processor { candidate ->
         val declaration = candidate.fir
         if (declaration is D && signature.hasTheSameSignature(declaration)) {
             // The builder unwraps substitution overrides with unchanged signatures, so the containing class is checked on its result
             val symbol = analysisSession.firSymbolBuilder.callableBuilder.buildCallableSymbol(declaration.symbol)
-            if (symbol.firSymbol.containingClassLookupTag() == ownerLookupTag) {
+            if (symbol.isMemberOf(owner)) {
                 foundSymbol = symbol
             }
         }
@@ -76,6 +81,51 @@ internal inline fun <reified D : FirCallableDeclaration> FirScope.findMemberWith
 
     return foundSymbol
 }
+
+/**
+ * Returns whether [owner] is the containing class of this symbol.
+ */
+internal fun KaCallableSymbol.isMemberOf(owner: FirClassSymbol<*>): Boolean =
+    firSymbol.containingClassLookupTag() == owner.toLookupTag()
+
+/**
+ * Whether this callable is a fake override in the scope of the class that contains it, e.g., a substitution override in a subclass of a
+ * generic class.
+ *
+ * Fake overrides of a use site, in the scope of a parameterized type or of an intersection type, don't count: the scope of the class has
+ * their original declarations instead.
+ */
+internal val FirCallableSymbol<*>.isDeclarationSiteFakeOverride: Boolean
+    get() {
+        val symbol = unwrapUseSiteSubstitutionOverrides()
+        return when {
+            symbol.isSubstitutionOverride -> true
+            symbol.isIntersectionOverride -> symbol.dispatchReceiverType !is ConeIntersectionType
+            else -> false
+        }
+    }
+
+/**
+ * Whether this property comes from the synthetic properties scope of a class and all its accessors are
+ * [declaration-site fake overrides][isDeclarationSiteFakeOverride] in that class.
+ *
+ * Such a property is contained in that class, but it's the property of a superclass, e.g., `foo` in the scope of `Derived`:
+ *
+ * ```java
+ * public class Base<T> {
+ *     public T getFoo() { return null; }
+ *     public void setFoo(T value) {}
+ * }
+ *
+ * public class Derived extends Base<String> {}
+ * ```
+ *
+ * A property from the member scope of a Java class is the property of that class, whichever accessors it has.
+ */
+internal val FirSyntheticPropertySymbol.isFakeOverride: Boolean
+    get() = this is SyntheticSymbol &&
+            getterSymbol?.delegateFunctionSymbol?.isDeclarationSiteFakeOverride == true &&
+            setterSymbol?.delegateFunctionSymbol?.isDeclarationSiteFakeOverride != false
 
 internal inline fun <reified D : FirCallableDeclaration> Collection<FirCallableSymbol<*>>.findDeclarationWithSignatureBySymbols(
     signature: FirCallableSignature,
