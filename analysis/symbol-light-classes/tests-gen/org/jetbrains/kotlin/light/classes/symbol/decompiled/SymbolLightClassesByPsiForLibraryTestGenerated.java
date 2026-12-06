@@ -2694,6 +2694,12 @@ public class SymbolLightClassesByPsiForLibraryTestGenerated extends AbstractSymb
     }
 
     @Test
+    @TestMetadata("unionTypesInSignatures.kt")
+    public void testUnionTypesInSignatures() {
+      run("unionTypesInSignatures.kt");
+    }
+
+    @Test
     @TestMetadata("unionTypesMultipleBounds.kt")
     public void testUnionTypesMultipleBounds() {
       run("unionTypesMultipleBounds.kt");

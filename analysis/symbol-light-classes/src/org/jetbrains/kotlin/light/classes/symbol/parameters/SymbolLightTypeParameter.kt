@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.sourcePsiSafe
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaErrorType
 import org.jetbrains.kotlin.analysis.api.types.KaTypeMappingMode
+import org.jetbrains.kotlin.analysis.api.types.KaUnionType
 import org.jetbrains.kotlin.asJava.classes.KotlinSuperTypeListBuilder
 import org.jetbrains.kotlin.asJava.classes.lazyPub
 import org.jetbrains.kotlin.light.classes.symbol.annotations.AnnotationsBox
@@ -75,6 +76,9 @@ internal class SymbolLightTypeParameter private constructor(
                     when (type) {
                         is KaClassType -> type.classId != StandardClassIds.Any
                         is KaErrorType -> false
+
+                        // A union type is `Object` in the class file, like `Any`
+                        is KaUnionType -> false
                         else -> true
                     }
                 }
