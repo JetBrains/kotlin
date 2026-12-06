@@ -17,6 +17,9 @@ import java.io.File
  *   (e.g. `http://localhost:8090`); absent means "compile only, do not push"
  * @property statusFile file to overwrite with a small JSON status document after every
  *   transaction, so tooling can poll the daemon without scraping logs
+ * @property controlFile file the daemon writes its control-port handshake into
+ *   (`{"port":..,"pid":..}`) once its HTTP control surface ([HotControlServer]) is up;
+ *   lets tooling retarget pushes, trigger compiles and stop the daemon over HTTP
  * @property debounceMs quiet period that must pass after a source change before a recompile
  *   transaction starts (editors save in bursts; this coalesces them into one compile)
  * @property pollMs source-watching poll interval
@@ -25,6 +28,7 @@ import java.io.File
 data class HotOptions(
     val koderUrl: String?,
     val statusFile: File?,
+    val controlFile: File?,
     val debounceMs: Long,
     val pollMs: Long,
     val once: Boolean,
@@ -40,6 +44,7 @@ data class HotOptions(
         fun parse(args: Array<String>): Pair<HotOptions, List<String>> {
             var koderUrl: String? = null
             var statusFile: File? = null
+            var controlFile: File? = null
             var debounceMs = 250L
             var pollMs = 100L
             var once = false
@@ -56,13 +61,14 @@ data class HotOptions(
                 when (name) {
                     "koder" -> koderUrl = option
                     "status" -> statusFile = File(option)
+                    "control" -> controlFile = File(option)
                     "debounce" -> debounceMs = option.toLongOrNull() ?: error("Invalid $arg")
                     "poll" -> pollMs = option.toLongOrNull() ?: error("Invalid $arg")
                     "once" -> once = true
                     else -> error("Unknown hot compiler argument: $arg")
                 }
             }
-            return HotOptions(koderUrl, statusFile, debounceMs, pollMs, once) to compilerArgs
+            return HotOptions(koderUrl, statusFile, controlFile, debounceMs, pollMs, once) to compilerArgs
         }
     }
 }

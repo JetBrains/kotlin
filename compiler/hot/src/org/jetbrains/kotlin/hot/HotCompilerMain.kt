@@ -34,7 +34,7 @@ import kotlin.system.exitProcess
  *   <sources> -cp <classpath> -module-name <name> \
  *   -Xplugin=<koder-plugin.jar> -P plugin:koder:output-dir=<dir> \
  *   [--hot-koder=http://localhost:8090] [--hot-status=<file>] \
- *   [--hot-debounce=<ms>] [--hot-poll=<ms>] [--hot-once]
+ *   [--hot-control=<file>] [--hot-debounce=<ms>] [--hot-poll=<ms>] [--hot-once]
  * ```
  *
  * The daemon performs one cold compile (full feature parity with `kotlinc`: the very same
@@ -91,11 +91,37 @@ fun main(rawArgs: Array<String>) {
                 )
             },
         )
-        val bridge = options.koderUrl?.let(::KoderBridge)
+        val pushTarget = HotPushTarget(options.koderUrl)
+
+        // Transactions are serialized: the watch loop and the control server's compile
+        // endpoint share one lock, so two concurrent triggers can never interleave.
+        val transactionLock = Any()
+        var lastResult: HotResult? = null
+        fun runTransaction(): HotResult = synchronized(transactionLock) {
+            val result = session.compileOnce()
+            lastResult = result
+            report(result, options, pushTarget)
+            result
+        }
+        fun statusJson(): String = lastResult?.toJson(pushTarget.url)
+            ?: """{"generation":0,"state":"COLD","ms":0,"errors":0,"pushed":false}"""
+
+        val controlServer = options.controlFile?.takeIf { !options.once }?.let { controlFile ->
+            HotControlServer.start(
+                status = ::statusJson,
+                compileNow = ::runTransaction,
+                pushTarget = pushTarget,
+                portFile = controlFile,
+                onExit = {
+                    System.err.println("[hot] exit requested via control API")
+                    exitProcess(ExitCode.OK.code)
+                },
+            )
+        }
+
         val watcher = SourceWatcher(session.watchRoots, options.debounceMs, options.pollMs)
 
-        val cold = session.compileOnce()
-        report(cold, options, bridge)
+        val cold = runTransaction()
         if (!cold.isGreen) {
             // A red cold start is a broken project: report and let the user fix it, unless
             // watching is on and they want the daemon to wait for fixes.
@@ -111,27 +137,27 @@ fun main(rawArgs: Array<String>) {
         while (true) {
             val changed = watcher.awaitChange()
             System.err.println("[hot] change detected: ${changed.joinToString(", ")}")
-            val result = session.compileOnce()
-            report(result, options, bridge)
+            runTransaction()
         }
     } finally {
         Disposer.dispose(rootDisposable)
     }
 }
 
-private fun report(result: HotResult, options: HotOptions, bridge: KoderBridge?) {
+private fun report(result: HotResult, options: HotOptions, pushTarget: HotPushTarget) {
     System.err.println(
         "[hot] #${result.generation} ${result.state.name} in ${result.durationMs} ms" +
                 (result.artifact?.let { ", artifact ${it.path}" } ?: "") +
                 (if (result.errors > 0) ", ${result.errors} error(s)" else "")
     )
-    options.statusFile?.writeText(result.toJson(options.koderUrl) + "\n")
+    options.statusFile?.writeText(result.toJson(pushTarget.url) + "\n")
     if (result.isGreen) {
         val artifact = result.artifact
-        if (bridge == null) return
+        val url = pushTarget.url ?: return
         if (artifact == null) {
             System.err.println("[hot] green but no KIR artifact found — is the koder plugin's output-dir configured?")
         } else {
+            val bridge = KoderBridge(url)
             var attempts = 0
             while (!bridge.push(artifact) && attempts < 3) {
                 Thread.sleep(500)

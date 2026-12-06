@@ -74,8 +74,23 @@ java -cp kotlin-compiler.jar:hot.jar org.jetbrains.kotlin.hot.HotCompilerMainKt 
     -Xplugin=<plugin.jar> -P plugin:<id>:<option>=<value> \
     [--hot-koder=http://localhost:8090]   # push target (KoDeR REST API)
     [--hot-status=<file>]                 # JSON status per transaction, for tooling
+    [--hot-control=<file>]                # HTTP control API; the daemon writes its port here
     [--hot-debounce=<ms>] [--hot-poll=<ms>] [--hot-once]
 ```
+
+With `--hot-control=<file>` the daemon additionally runs a small HTTP control surface
+(loopback only) and writes its port into `<file>` as `{"port":<n>}`. This is how a build
+tool keeps one daemon alive across many CLI invocations (the compiler session stays hot)
+and adapts it to each fresh application process:
+
+| method & path       | body / effect                                                     |
+|---|---|
+| `GET /hot/status`   | the last transaction result (same document as `--hot-status`)      |
+| `POST /hot/compile` | run one transaction now, synchronously; returns the result JSON  |
+| `POST /hot/target`  | `{"url":"http://localhost:8090"}` — retarget green-artifact pushes |
+| `POST /hot/exit`    | stop the daemon cleanly                                            |
+
+The watch loop and `/hot/compile` share one lock, so transactions never interleave.
 
 All non-`--hot-*` arguments are plain `kotlinc` arguments, parsed by the same parser and run
 through the same configuration phase (plugin loading, compiler flags, language settings).
