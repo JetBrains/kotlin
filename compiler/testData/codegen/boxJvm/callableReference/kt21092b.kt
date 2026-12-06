@@ -1,4 +1,5 @@
 // TARGET_BACKEND: JVM
+// LANGUAGE: -ForbidJavaClassPropertyReferences
 // WITH_STDLIB
 // ISSUE: KT-21092, KT-81931
 

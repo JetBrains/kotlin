@@ -1,4 +1,5 @@
 // TARGET_BACKEND: JVM
+// LANGUAGE: -ForbidSamConstructorCallsWithMissingDependencySupertype
 // MODULE: dep
 // FILE: dep/Callback.java
 
