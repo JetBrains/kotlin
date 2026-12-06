@@ -155,9 +155,11 @@ private class KaFirCompletionExtensionCandidateChecker(
      * @param receiverExpression a qualified expression receiver (e.g., `foo` in `foo?.bar()`, or in `foo.bar`).
      *
      * The function unwraps certain receiver expressions. For instance, for safe calls direct counterpart to a [KtSafeQualifiedExpression]
-     * is (FirCheckedSafeCallSubject)[org.jetbrains.kotlin.fir.expressions.FirCheckedSafeCallSubject] which requires additional unwrapping
+     * or a [KtErrorSafeQualifiedExpression] is a
+     * [FirCheckedSafeCallSubject][org.jetbrains.kotlin.fir.expressions.FirCheckedSafeCallSubject], which requires additional unwrapping
      * to be used for call resolution.
      */
+    @OptIn(KtExperimentalApi::class)
     private fun getExplicitReceiverInfo(receiverExpression: KtExpression): ExplicitReceiverInfo? {
         if (receiverExpression is KtStatementExpression) {
             // FIR for 'KtStatementExpression' is not a 'FirExpression'
@@ -165,7 +167,7 @@ private class KaFirCompletionExtensionCandidateChecker(
         }
 
         val parentCall = receiverExpression.getQualifiedExpressionForReceiver()
-        if (parentCall is KtSafeQualifiedExpression) {
+        if (parentCall is KtSafeQualifiedExpression || parentCall is KtErrorSafeQualifiedExpression) {
             val firSafeCall = parentCall.getOrBuildFirOfType<FirSafeCallExpression>(resolutionFacade)
             return ExplicitReceiverInfo(firSafeCall.checkedSubjectRef.value)
         }
