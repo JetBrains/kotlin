@@ -239,6 +239,7 @@ FUNCTIONAL INTERFACE:
   isFun: true
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: CLASS
   modality: ABSTRACT

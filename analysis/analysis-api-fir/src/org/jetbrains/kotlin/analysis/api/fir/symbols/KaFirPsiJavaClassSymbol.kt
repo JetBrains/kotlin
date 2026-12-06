@@ -132,6 +132,7 @@ internal class KaFirPsiJavaClassSymbol private constructor(
     override val isData: Boolean get() = entryPointImplementation { false }
     override val isInline: Boolean get() = entryPointImplementation { false }
     override val isValue: Boolean get() = entryPointImplementation { false }
+    override val isRichError: Boolean get() = entryPointImplementation { false }
     override val isExternal: Boolean get() = entryPointImplementation { false }
     override val isActual: Boolean get() = entryPointImplementation { false }
     override val isExpect: Boolean get() = entryPointImplementation { false }

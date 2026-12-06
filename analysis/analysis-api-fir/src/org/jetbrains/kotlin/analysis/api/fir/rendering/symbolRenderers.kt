@@ -262,6 +262,7 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
                 if (symbol.isInline) add(KtTokens.INLINE_KEYWORD)
                 if (symbol.isValue) add(KtTokens.VALUE_KEYWORD)
                 if (symbol.isFun) add(KtTokens.FUN_KEYWORD)
+                if (symbol.isRichError) add(KtTokens.ERROR_KEYWORD)
             }
             is KaTypeAliasSymbol -> {
                 addAll(commonModifiers(symbol))
