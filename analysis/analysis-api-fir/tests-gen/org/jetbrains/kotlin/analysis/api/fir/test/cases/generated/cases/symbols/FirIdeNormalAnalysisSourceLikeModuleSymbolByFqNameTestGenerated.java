@@ -255,6 +255,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByFqNameTestGenerated ext
   }
 
   @Test
+  @TestMetadata("nonErrorJs.kt")
+  public void testNonErrorJs() {
+    run("nonErrorJs.kt");
+  }
+
+  @Test
   @TestMetadata("nothing.kt")
   public void testNothing() {
     run("nothing.kt");

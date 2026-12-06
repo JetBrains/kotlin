@@ -25,7 +25,9 @@ import org.jetbrains.kotlin.fir.SessionConfiguration
 import org.jetbrains.kotlin.fir.backend.jvm.FirJvmTypeMapper
 import org.jetbrains.kotlin.fir.resolve.providers.FirProvider
 import org.jetbrains.kotlin.fir.resolve.providers.FirSymbolProvider
+import org.jetbrains.kotlin.fir.resolve.providers.impl.AnalysisApiOnly
 import org.jetbrains.kotlin.fir.resolve.providers.impl.FirExtensionSyntheticFunctionInterfaceProvider
+import org.jetbrains.kotlin.fir.resolve.providers.impl.FirNonErrorSymbolProvider
 import org.jetbrains.kotlin.fir.resolve.transformers.FirDummyCompilerLazyDeclarationResolver
 import org.jetbrains.kotlin.fir.scopes.FirKotlinScopeProvider
 import org.jetbrains.kotlin.fir.session.registerCommonComponents
@@ -116,6 +118,7 @@ class LLFirBuiltinsSessionFactory(private val project: Project) {
                 )
 
                 add(FirExtensionSyntheticFunctionInterfaceProvider(session, moduleData, kotlinScopeProvider))
+                add(@OptIn(AnalysisApiOnly::class) FirNonErrorSymbolProvider.create(session, moduleData, kotlinScopeProvider))
                 platformSessionConfiguration.createPlatformSpecificSymbolProvidersForBuiltinsSession(session).forEach(::add)
             }
 

@@ -14,9 +14,7 @@ import org.jetbrains.kotlin.fir.deserialization.SingleModuleDataProvider
 import org.jetbrains.kotlin.fir.java.deserialization.OptionalAnnotationClassesProvider
 import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.resolve.providers.FirSymbolProvider
-import org.jetbrains.kotlin.fir.resolve.providers.impl.AnalysisApiOnly
 import org.jetbrains.kotlin.fir.resolve.providers.impl.FirCloneableSymbolProvider
-import org.jetbrains.kotlin.fir.resolve.providers.impl.FirNonErrorSymbolProvider
 import org.jetbrains.kotlin.fir.scopes.kotlinScopeProvider
 import org.jetbrains.kotlin.load.kotlin.PackageAndMetadataPartProvider
 import org.jetbrains.kotlin.utils.addIfNotNull
@@ -44,10 +42,6 @@ internal fun createSymbolProvidersWithOptionalAnnotationClassesProvider(
     }
 }
 
-@OptIn(AnalysisApiOnly::class)
 internal fun createSyntheticSymbolProviders(session: LLFirBuiltinsAndCloneableSession): List<FirSymbolProvider> {
-    return listOf(
-        FirCloneableSymbolProvider(session, session.moduleData, session.kotlinScopeProvider),
-        FirNonErrorSymbolProvider.create(session, session.moduleData, session.kotlinScopeProvider),
-    )
+    return listOf(FirCloneableSymbolProvider(session, session.moduleData, session.kotlinScopeProvider))
 }
