@@ -62,8 +62,8 @@ object FirDiagnosticsDirectives : SimpleDirectivesContainer() {
 
     val LATEST_LV_DIFFERENCE by directive(
         description = """
-            Diagnostics differs between latest stable and latest language version
-            Separate file for latest LV should be checked
+            Diagnostics differ between the latest stable and the latest language version: the test data has a `.latestLV.kt` variant.
+            Required in the test data and all its variants exactly when `.latestLV.kt` exists
         """.trimIndent()
     )
 
