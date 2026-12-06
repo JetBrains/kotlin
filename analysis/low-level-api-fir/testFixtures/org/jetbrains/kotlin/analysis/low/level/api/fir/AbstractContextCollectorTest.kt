@@ -31,11 +31,16 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
+import org.jetbrains.kotlin.test.services.moduleStructure
 import org.jetbrains.kotlin.types.SmartcastStability
 
 abstract class AbstractContextCollectorTest : AbstractAnalysisApiBasedTest() {
+    override val additionalDirectives: List<DirectivesContainer>
+        get() = super.additionalDirectives + ContextCollectorConsistencyChecker.Directives
+
     override fun doTestByMainFile(mainFile: KtFile, mainModule: KtTestModule, testServices: TestServices) {
         // In `IGNORE_SELF` mode, the copy passes see the original file's declarations as the first two passes left them.
         // Sessions aren't cached strongly, so hold the original FIR file, and with it its session, until the copy passes are done.
@@ -61,6 +66,13 @@ abstract class AbstractContextCollectorTest : AbstractAnalysisApiBasedTest() {
         )
 
         check(mainFile.getOrBuildFirFile(resolutionFacade) === originalFirFile) { "The original FIR file must not be rebuilt" }
+
+        // Resolves the whole file, so it goes after the passes that render the original file
+        ContextCollectorConsistencyChecker.assertConsistency(
+            ContextCollectorConsistencyChecker.findInconsistencies(mainFile, resolutionFacade),
+            testServices.moduleStructure.allDirectives,
+            testServices.assertions,
+        )
     }
 
     private fun createFileCopy(file: KtFile): KtFile {

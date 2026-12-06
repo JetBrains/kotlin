@@ -1,0 +1,38 @@
+Tower Data Context:
+    Element 0
+        Scope: FirDefaultStarImportingScope
+    Element 1
+        Scope: FirExplicitStarImportingScope
+    Element 2
+        Scope: FirDefaultSimpleImportingScope
+    Element 3
+        Scope: FirDefaultSimpleImportingScope
+    Element 4
+        Scope: FirPackageMemberScope
+    Element 5
+        Scope: FirExplicitSimpleImportingScope
+    Element 6
+        Scope: FirLocalScope
+    Element 7
+        Scope: FirLocalScope
+            Properties:
+                FirLocalPropertySymbol lvar a: R|kotlin/Any?|
+Expression Stability: STABLE_VALUE
+Smart Casts:
+    FirLocalPropertySymbol lvar a: R|kotlin/Any?|
+    Stability: STABLE_VALUE
+    Types:
+        kotlin.Int
+
+FILE: [ResolvedTo(IMPORTS)] lambdaInPreviousArgument.kt
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] fun take([ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] callback: R|() -> kotlin/Unit|, [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] a: R|kotlin/Any|): R|kotlin/Unit| {
+        ^take Q|kotlin/Unit|
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] fun test(): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar a: R|kotlin/Any?|
+        R|<local>/a| = Int(42)
+        R|/take|([ResolvedTo(BODY_RESOLVE)] take@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            R|<local>/a| = Null(null)
+        }
+        , R|<local>/a|)
+    }

@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.analysis.low.level.api.fir.diagnostic.compiler.base
 
 import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirOnlyNonReversedTestSuppressor
 import org.jetbrains.kotlin.analysis.low.level.api.fir.compiler.based.AbstractLLCompilerBasedTest
+import org.jetbrains.kotlin.analysis.low.level.api.fir.compiler.based.LLContextCollectorConsistencyChecker
 import org.jetbrains.kotlin.analysis.low.level.api.fir.diagnostic.compiler.based.facades.LLFirAnalyzerFacadeFactoryWithoutPreresolve
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.configuration.jvmTestConfigurationWithSingleFrontendFacade
@@ -39,6 +40,7 @@ abstract class AbstractLLDiagnosticsTest : AbstractLLCompilerBasedTest() {
 
             useFailureSuppressors(::ContractViolationSuppressor)
             useFailureSuppressors(::LLFirOnlyNonReversedTestSuppressor)
+            useAfterAnalysisCheckers(::LLContextCollectorConsistencyChecker)
         }
     }
 }
