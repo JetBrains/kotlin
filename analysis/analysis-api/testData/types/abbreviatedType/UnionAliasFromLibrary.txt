@@ -1,0 +1,59 @@
+KaUnionType:
+  abbreviation: KaUsualClassType:
+    abbreviation: null
+    annotations: []
+    classId: library1/UnionAlias
+    qualifiers: [
+      KaResolvedClassTypeQualifier:
+        name: UnionAlias
+        symbol: KaTypeAliasSymbol(library1/UnionAlias)
+        typeArguments: []
+    ]
+    symbol: KaTypeAliasSymbol(library1/UnionAlias)
+    typeArguments: []
+    isMarkedNullable: false
+    isNullable: false
+    hasFlexibleNullability: false
+    isRaw: false
+  annotations: []
+  errorTypes: [
+    KaUsualClassType:
+      abbreviation: null
+      annotations: []
+      classId: library1/NotFound
+      qualifiers: [
+        KaResolvedClassTypeQualifier:
+          name: NotFound
+          symbol: KaNamedClassSymbol(library1/NotFound)
+          typeArguments: []
+      ]
+      symbol: KaNamedClassSymbol(library1/NotFound)
+      typeArguments: []
+      isMarkedNullable: false
+      isNullable: false
+      hasFlexibleNullability: false
+      isRaw: false
+  ]
+  primaryType: KaUsualClassType:
+    abbreviation: null
+    annotations: []
+    classId: kotlin/String
+    qualifiers: [
+      KaResolvedClassTypeQualifier:
+        name: String
+        symbol: KaNamedClassSymbol(kotlin/String)
+        typeArguments: []
+    ]
+    symbol: KaNamedClassSymbol(kotlin/String)
+    typeArguments: []
+    isMarkedNullable: false
+    isNullable: false
+    hasFlexibleNullability: false
+    isRaw: false
+  isMarkedNullable: false
+  isNullable: false
+  hasFlexibleNullability: false
+  isRaw: false
+
+Rendered type:
+library1.UnionAlias

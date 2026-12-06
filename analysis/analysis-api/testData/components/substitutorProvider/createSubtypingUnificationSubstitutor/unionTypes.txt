@@ -1,0 +1,12 @@
+ASSIGN_LEFT:
+Substitutor: null
+
+ASSIGN_RIGHT:
+Substitutor: <map substitutor: {A = kotlin/Any}>
+Substituted pairs:
+kotlin/collections/List<union(primary=kotlin/String, errors=NotFound)> <: kotlin/collections/List<union(primary=kotlin/Any, errors=NotFound)> (Original: kotlin/collections/List<union(primary=kotlin/String, errors=NotFound)> <: kotlin/collections/List<union(primary=A, errors=NotFound)>)
+
+ASSIGN_ALL:
+Substitutor: <map substitutor: {A = kotlin/Any}>
+Substituted pairs:
+kotlin/collections/List<union(primary=kotlin/String, errors=NotFound)> <: kotlin/collections/List<union(primary=kotlin/Any, errors=NotFound)> (Original: kotlin/collections/List<union(primary=kotlin/String, errors=NotFound)> <: kotlin/collections/List<union(primary=A, errors=NotFound)>)

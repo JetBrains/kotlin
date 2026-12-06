@@ -28,6 +28,7 @@ internal fun KaRendererBuilder.pushTypeRenderers() {
     push(DefinitelyNotNullTypeRenderer)
     push(FlexibleTypeRenderer)
     push(IntersectionTypeRenderer)
+    push(UnionTypeRenderer)
     push(DynamicTypeRenderer)
     push(ErrorTypeRenderer)
     push(TypeArgumentListRenderer)
@@ -85,6 +86,7 @@ private object TypeRenderer : KaPieceRenderer<KaType>(KaPiece.Type) {
             is KaDefinitelyNotNullType -> context.render(type, KaPiece.DefinitelyNotNullType, output)
             is KaFlexibleType -> context.render(type, KaPiece.FlexibleType, output)
             is KaIntersectionType -> context.render(type, KaPiece.IntersectionType, output)
+            is KaUnionType -> context.render(type, KaPiece.UnionType, output)
             is KaDynamicType -> context.render(type, KaPiece.DynamicType, output)
             else -> output.errorMarker()
         }
@@ -349,10 +351,50 @@ private object IntersectionTypeRenderer : KaPieceRenderer<KaIntersectionType>(Ka
     override fun render(value: KaIntersectionType, next: () -> Unit): Boolean {
         value.conjuncts.forEachIndexed { index, conjunct ->
             if (index > 0) output.space().punctuation("&").space()
+
+            // `&` binds tighter than `|`
+            val parenthesized = conjunct is KaUnionType
+            if (parenthesized) output.punctuation("(")
             render(conjunct, KaPiece.Type)
+            if (parenthesized) output.punctuation(")")
         }
         return true
     }
+}
+
+private object UnionTypeRenderer : KaPieceRenderer<KaUnionType>(KaPiece.UnionType) {
+    context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
+    override fun render(value: KaUnionType, next: () -> Unit): Boolean {
+        // Without parentheses, the annotations would belong to the first component
+        val isAnnotated = value.annotations.isNotEmpty()
+        if (isAnnotated) {
+            renderTypeAnnotations(value)
+            output.punctuation("(")
+        }
+
+        value.renderedComponents.forEachIndexed { index, component ->
+            if (index > 0) output.space().punctuation("|").space()
+
+            // Without parentheses, `() -> A | E` is a function type returning `A | E`
+            val parenthesized = component.isRenderedAsFunctionType && !component.isMarkedNullable
+            if (parenthesized) output.punctuation("(")
+            render(component, KaPiece.Type)
+            if (parenthesized) output.punctuation(")")
+        }
+
+        if (isAnnotated) output.punctuation(")")
+        return true
+    }
+
+    context(_: KaSession)
+    private val KaUnionType.renderedComponents: List<KaType>
+        get() {
+            val primaryType = primaryType
+            val isOmittedPrimaryType = primaryType.classId == KaStandardTypeClassIds.NOTHING &&
+                    !primaryType.isMarkedNullable &&
+                    primaryType.annotations.isEmpty()
+            return if (isOmittedPrimaryType) errorTypes else listOf(primaryType) + errorTypes
+        }
 }
 
 private object DynamicTypeRenderer : KaPieceRenderer<KaDynamicType>(KaPiece.DynamicType) {
@@ -490,13 +532,13 @@ private val KaType.isRenderedAsFunctionType: Boolean
 
 /**
  * Renders a receiver type of extension callable or a function type, wrapping it in parentheses when required by the Kotlin grammar
- * (function types rendered with function type syntax, and definitely non-nullable types).
+ * (function types rendered with function type syntax, definitely non-nullable types, and union types).
  *
  * A nullable type needs no parentheses, e.g. `fun String?.foo()`.
  */
 context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
 internal fun renderReceiverType(type: KaType) {
-    val parenthesized = type.isRenderedAsFunctionType || type is KaDefinitelyNotNullType
+    val parenthesized = type.isRenderedAsFunctionType || type is KaDefinitelyNotNullType || type is KaUnionType
     if (parenthesized) output.punctuation("(")
     render(type, KaPiece.Type)
     if (parenthesized) output.punctuation(")")

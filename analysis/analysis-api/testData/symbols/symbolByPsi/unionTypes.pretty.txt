@@ -1,0 +1,6 @@
+fun find(id: kotlin.Int): kotlin.String | NotFound
+
+val kotlin.String | NotFound.length: kotlin.Int
+  get()
+
+error class NotFound

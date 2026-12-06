@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.analysis.api.fir.types.KaFirType
 import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithSource
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.analysis.checkers.typeParameterSymbols
 import org.jetbrains.kotlin.fir.analysis.diagnostics.toFirDiagnostics
 import org.jetbrains.kotlin.fir.declarations.FirClass
@@ -65,7 +66,7 @@ fun isSubclassOf(
  * @see org.jetbrains.kotlin.analysis.api.types.KaType.abbreviation
  */
 context(analysisSession: KaFirSession)
-internal fun buildAbbreviatedType(coneType: ConeClassLikeType): KaUsualClassType? {
+internal fun buildAbbreviatedType(coneType: ConeSimpleKotlinType): KaUsualClassType? {
     return coneType.abbreviatedType?.let { abbreviatedConeType ->
         // If the resulting type is an error type, the abbreviated type couldn't be resolved. As per the contract of
         // `KaType.abbreviatedType`, we should return `null` in such cases. The user can then fall back to the expanded type.
@@ -127,6 +128,7 @@ internal fun ConeKotlinType.getDirectSupertypes(
             ConeDefinitelyNotNullType.create(it, session.typeContext) ?: it
         }
         is ConeIntersectionType -> intersectedTypes.asSequence().flatMap { it.getDirectSupertypes(session, calculationMode) }
+        is ConeUnionType -> sequenceOf(if (primaryType.canBeNull(session)) StandardTypes.NullableAny else StandardTypes.Any)
         is ConeCapturedType -> constructor.supertypes.orEmpty().asSequence().adjustSupertypes(this, session, calculationMode)
         is ConeErrorType -> emptySequence()
         is ConeLookupTagBasedType -> calculateSupertypes(session, calculationMode)

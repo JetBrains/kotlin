@@ -234,4 +234,16 @@ public class FirIdeNormalAnalysisSourceLikeModuleAnalysisApiGetSuperTypesTestGen
   public void testTypeParameterWithStarProjectedUpperBound() {
     run("typeParameterWithStarProjectedUpperBound.kt");
   }
+
+  @Test
+  @TestMetadata("unionType.kt")
+  public void testUnionType() {
+    run("unionType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeOfErrorTypes.kt")
+  public void testUnionTypeOfErrorTypes() {
+    run("unionTypeOfErrorTypes.kt");
+  }
 }

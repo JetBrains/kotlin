@@ -72,4 +72,10 @@ public class FirIdeNormalAnalysisSourceLikeModuleHasCommonSubtypeTestGenerated e
   public void testSimple() {
     run("simple.kt");
   }
+
+  @Test
+  @TestMetadata("unionTypes.kt")
+  public void testUnionTypes() {
+    run("unionTypes.kt");
+  }
 }

@@ -730,6 +730,12 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     }
 
     @Test
+    @TestMetadata("unionTypes.kt")
+    public void testUnionTypes() {
+      run("unionTypes.kt");
+    }
+
+    @Test
     @TestMetadata("unresolvedTypes.kt")
     public void testUnresolvedTypes() {
       run("unresolvedTypes.kt");

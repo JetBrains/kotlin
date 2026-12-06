@@ -396,4 +396,10 @@ public class FirStandaloneNormalAnalysisSourceModuleOverriddenDeclarationProvide
   public void testSubstitutionOverrideWithoutImplicitTypeInsideAnonymousObject() {
     run("substitutionOverrideWithoutImplicitTypeInsideAnonymousObject.kt");
   }
+
+  @Test
+  @TestMetadata("unionTypes.kt")
+  public void testUnionTypes() {
+    run("unionTypes.kt");
+  }
 }

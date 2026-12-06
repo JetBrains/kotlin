@@ -1,0 +1,5 @@
+ALL:
+  /Repository.find(id: Int | NotFound): String | NotFound | AccessDenied
+DIRECT:
+  /Repository.find(id: Int | NotFound): String | NotFound | AccessDenied
+INTERSECTION:

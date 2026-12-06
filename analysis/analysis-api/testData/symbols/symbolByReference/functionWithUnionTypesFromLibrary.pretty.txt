@@ -1,0 +1,1 @@
+fun find(id: kotlin.Int | NotFound, errors: Errors /* = NotFound | AccessDenied */): kotlin.String? | NotFound | AccessDenied

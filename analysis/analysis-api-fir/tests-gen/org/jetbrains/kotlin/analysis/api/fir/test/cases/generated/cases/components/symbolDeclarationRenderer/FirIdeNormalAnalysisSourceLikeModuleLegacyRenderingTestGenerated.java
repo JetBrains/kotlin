@@ -742,6 +742,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleLegacyRenderingTestGenerated ex
     }
 
     @Test
+    @TestMetadata("unionTypes.kt")
+    public void testUnionTypes() {
+      run("unionTypes.kt");
+    }
+
+    @Test
     @TestMetadata("unresolvedTypes.kt")
     public void testUnresolvedTypes() {
       run("unresolvedTypes.kt");

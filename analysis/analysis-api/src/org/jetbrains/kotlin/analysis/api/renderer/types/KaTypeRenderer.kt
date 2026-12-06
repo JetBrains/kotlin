@@ -26,6 +26,7 @@ public class KaTypeRenderer private constructor(
     public val flexibleTypeRenderer: KaFlexibleTypeRenderer,
     public val functionalTypeRenderer: KaFunctionalTypeRenderer,
     public val intersectionTypeRenderer: KaIntersectionTypeRenderer,
+    public val unionTypeRenderer: KaUnionTypeRenderer,
     public val errorTypeRenderer: KaErrorTypeRenderer,
     public val typeParameterTypeRenderer: KaTypeParameterTypeRenderer,
     public val unresolvedClassErrorTypeRenderer: KaUnresolvedClassErrorTypeRenderer,
@@ -110,6 +111,7 @@ public class KaTypeRenderer private constructor(
             is KaDynamicType -> dynamicTypeRenderer.renderType(session, type, this@KaTypeRenderer, printer)
             is KaFlexibleType -> flexibleTypeRenderer.renderType(session, type, this@KaTypeRenderer, printer)
             is KaIntersectionType -> intersectionTypeRenderer.renderType(session, type, this@KaTypeRenderer, printer)
+            is KaUnionType -> unionTypeRenderer.renderType(session, type, this@KaTypeRenderer, printer)
             is KaTypeParameterType -> typeParameterTypeRenderer.renderType(session, type, this@KaTypeRenderer, printer)
             is KaClassErrorType -> unresolvedClassErrorTypeRenderer.renderType(session, type, this@KaTypeRenderer, printer)
             is KaErrorType -> errorTypeRenderer.renderType(session, type, this@KaTypeRenderer, printer)
@@ -126,6 +128,7 @@ public class KaTypeRenderer private constructor(
             this.flexibleTypeRenderer = renderer.flexibleTypeRenderer
             this.functionalTypeRenderer = renderer.functionalTypeRenderer
             this.intersectionTypeRenderer = renderer.intersectionTypeRenderer
+            this.unionTypeRenderer = renderer.unionTypeRenderer
             this.errorTypeRenderer = renderer.errorTypeRenderer
             this.typeParameterTypeRenderer = renderer.typeParameterTypeRenderer
             this.unresolvedClassErrorTypeRenderer = renderer.unresolvedClassErrorTypeRenderer
@@ -156,6 +159,12 @@ public class KaTypeRenderer private constructor(
         public lateinit var flexibleTypeRenderer: KaFlexibleTypeRenderer
         public lateinit var functionalTypeRenderer: KaFunctionalTypeRenderer
         public lateinit var intersectionTypeRenderer: KaIntersectionTypeRenderer
+
+        /**
+         * The renderer of [union types][KaUnionType]. Default value: [KaUnionTypeRenderer.AS_UNION].
+         */
+        public var unionTypeRenderer: KaUnionTypeRenderer = KaUnionTypeRenderer.AS_UNION
+
         public lateinit var errorTypeRenderer: KaErrorTypeRenderer
         public lateinit var typeParameterTypeRenderer: KaTypeParameterTypeRenderer
         public lateinit var unresolvedClassErrorTypeRenderer: KaUnresolvedClassErrorTypeRenderer
@@ -176,6 +185,7 @@ public class KaTypeRenderer private constructor(
             flexibleTypeRenderer,
             functionalTypeRenderer,
             intersectionTypeRenderer,
+            unionTypeRenderer,
             errorTypeRenderer,
             typeParameterTypeRenderer,
             unresolvedClassErrorTypeRenderer,

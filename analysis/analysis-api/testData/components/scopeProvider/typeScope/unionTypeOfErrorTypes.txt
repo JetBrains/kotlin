@@ -1,0 +1,7 @@
+Expression: o
+KaType: NotFound | AccessDenied
+
+KaTypeScope:
+
+
+Declaration Scope:

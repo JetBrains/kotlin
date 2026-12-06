@@ -489,6 +489,7 @@ internal class KaSymbolByFirBuilder(
             is ConeDynamicType -> KaFirDynamicType(coneType, analysisSession)
             is ConeFlexibleType -> KaFirFlexibleType(coneType, analysisSession)
             is ConeIntersectionType -> KaFirIntersectionType(coneType, analysisSession)
+            is ConeUnionType -> KaFirUnionType(coneType, analysisSession)
             is ConeDefinitelyNotNullType -> KaFirDefinitelyNotNullType(coneType, analysisSession)
             is ConeCapturedType -> KaFirCapturedType(coneType, analysisSession)
             is ConeIntegerLiteralType -> buildKtType(coneType.getApproximatedType())

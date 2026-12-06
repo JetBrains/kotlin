@@ -1,0 +1,94 @@
+KaUnionType:
+  abbreviation: null
+  annotations: []
+  errorTypes: [
+    KaTypeParameterType:
+      abbreviation: null
+      annotations: []
+      name: E
+      symbol: KaTypeParameterSymbol:
+        anchorPsi: KtTypeParameter
+        annotations: []
+        isActual: false
+        isExpect: false
+        isExternal: false
+        isReified: false
+        location: LOCAL
+        modality: FINAL
+        name: E
+        origin: SOURCE
+        psi: KtTypeParameter
+        realPsi: KtTypeParameter
+        upperBounds: [
+          KaUsualClassType:
+            abbreviation: null
+            annotations: []
+            classId: kotlin/RichError
+            qualifiers: [
+              KaResolvedClassTypeQualifier:
+                name: RichError
+                symbol: KaNamedClassSymbol(kotlin/RichError)
+                typeArguments: []
+            ]
+            symbol: KaNamedClassSymbol(kotlin/RichError)
+            typeArguments: []
+            isMarkedNullable: false
+            isNullable: false
+            hasFlexibleNullability: false
+            isRaw: false
+        ]
+        variance: INVARIANT
+        visibility: LOCAL
+      isMarkedNullable: false
+      isNullable: false
+      hasFlexibleNullability: false
+      isRaw: false
+  ]
+  primaryType: KaTypeParameterType:
+    abbreviation: null
+    annotations: []
+    name: T
+    symbol: KaTypeParameterSymbol:
+      anchorPsi: KtTypeParameter
+      annotations: []
+      isActual: false
+      isExpect: false
+      isExternal: false
+      isReified: false
+      location: LOCAL
+      modality: FINAL
+      name: T
+      origin: SOURCE
+      psi: KtTypeParameter
+      realPsi: KtTypeParameter
+      upperBounds: [
+        KaUsualClassType:
+          abbreviation: null
+          annotations: []
+          classId: kotlin/NonError
+          qualifiers: [
+            KaResolvedClassTypeQualifier:
+              name: NonError
+              symbol: KaNamedClassSymbol(kotlin/NonError)
+              typeArguments: []
+          ]
+          symbol: KaNamedClassSymbol(kotlin/NonError)
+          typeArguments: []
+          isMarkedNullable: true
+          isNullable: true
+          hasFlexibleNullability: false
+          isRaw: false
+      ]
+      variance: INVARIANT
+      visibility: LOCAL
+    isMarkedNullable: false
+    isNullable: true
+    hasFlexibleNullability: false
+    isRaw: false
+  isMarkedNullable: false
+  isNullable: true
+  hasFlexibleNullability: false
+  isRaw: false
+
+Rendered type:
+T | E

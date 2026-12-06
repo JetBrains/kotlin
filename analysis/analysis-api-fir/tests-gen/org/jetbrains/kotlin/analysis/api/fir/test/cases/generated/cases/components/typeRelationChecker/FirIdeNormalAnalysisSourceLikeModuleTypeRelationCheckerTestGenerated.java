@@ -158,6 +158,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeRelationCheckerTestGenerate
   }
 
   @Test
+  @TestMetadata("ErrorClass_UnionType.kt")
+  public void testErrorClass_UnionType() {
+    run("ErrorClass_UnionType.kt");
+  }
+
+  @Test
   @TestMetadata("FlexibleList_Iterable.kt")
   public void testFlexibleList_Iterable() {
     run("FlexibleList_Iterable.kt");
@@ -392,6 +398,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeRelationCheckerTestGenerate
   }
 
   @Test
+  @TestMetadata("NullableUnionType_Any.kt")
+  public void testNullableUnionType_Any() {
+    run("NullableUnionType_Any.kt");
+  }
+
+  @Test
   @TestMetadata("StringBuilderTypeAlias.kt")
   public void testStringBuilderTypeAlias() {
     run("StringBuilderTypeAlias.kt");
@@ -476,6 +488,42 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeRelationCheckerTestGenerate
   }
 
   @Test
+  @TestMetadata("UnionTypeOfErrorTypes_RichError.kt")
+  public void testUnionTypeOfErrorTypes_RichError() {
+    run("UnionTypeOfErrorTypes_RichError.kt");
+  }
+
+  @Test
+  @TestMetadata("UnionType_Any.kt")
+  public void testUnionType_Any() {
+    run("UnionType_Any.kt");
+  }
+
+  @Test
+  @TestMetadata("UnionType_ReorderedUnionType.kt")
+  public void testUnionType_ReorderedUnionType() {
+    run("UnionType_ReorderedUnionType.kt");
+  }
+
+  @Test
+  @TestMetadata("UnionType_UnionTypeAlias.kt")
+  public void testUnionType_UnionTypeAlias() {
+    run("UnionType_UnionTypeAlias.kt");
+  }
+
+  @Test
+  @TestMetadata("UnionType_User.kt")
+  public void testUnionType_User() {
+    run("UnionType_User.kt");
+  }
+
+  @Test
+  @TestMetadata("UnionType_WiderUnionType.kt")
+  public void testUnionType_WiderUnionType() {
+    run("UnionType_WiderUnionType.kt");
+  }
+
+  @Test
   @TestMetadata("Unknown_List.kt")
   public void testUnknown_List() {
     run("Unknown_List.kt");
@@ -485,5 +533,17 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeRelationCheckerTestGenerate
   @TestMetadata("Unknown_ListAlias.kt")
   public void testUnknown_ListAlias() {
     run("Unknown_ListAlias.kt");
+  }
+
+  @Test
+  @TestMetadata("User_UnionType.kt")
+  public void testUser_UnionType() {
+    run("User_UnionType.kt");
+  }
+
+  @Test
+  @TestMetadata("WiderUnionType_UnionType.kt")
+  public void testWiderUnionType_UnionType() {
+    run("WiderUnionType_UnionType.kt");
   }
 }

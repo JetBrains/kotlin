@@ -260,6 +260,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeByDeclarationReturnTypeT
   }
 
   @Test
+  @TestMetadata("nullableUnionType.kt")
+  public void testNullableUnionType() {
+    run("nullableUnionType.kt");
+  }
+
+  @Test
   @TestMetadata("referenceToExtensionFunctionOfStarProjectionType.kt")
   public void testReferenceToExtensionFunctionOfStarProjectionType() {
     run("referenceToExtensionFunctionOfStarProjectionType.kt");
@@ -275,6 +281,66 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeByDeclarationReturnTypeT
   @TestMetadata("referenceToMemberFunctionOfStarProjectionType.kt")
   public void testReferenceToMemberFunctionOfStarProjectionType() {
     run("referenceToMemberFunctionOfStarProjectionType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionType.kt")
+  public void testUnionType() {
+    run("unionType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeAsTypeArgument.kt")
+  public void testUnionTypeAsTypeArgument() {
+    run("unionTypeAsTypeArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeOfErrorTypes.kt")
+  public void testUnionTypeOfErrorTypes() {
+    run("unionTypeOfErrorTypes.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeOfInferredErrorTypes.kt")
+  public void testUnionTypeOfInferredErrorTypes() {
+    run("unionTypeOfInferredErrorTypes.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeOfNullableErrorTypes.kt")
+  public void testUnionTypeOfNullableErrorTypes() {
+    run("unionTypeOfNullableErrorTypes.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeWithAnnotatedNothing.kt")
+  public void testUnionTypeWithAnnotatedNothing() {
+    run("unionTypeWithAnnotatedNothing.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeWithAnnotations.kt")
+  public void testUnionTypeWithAnnotations() {
+    run("unionTypeWithAnnotations.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeWithFunctionType.kt")
+  public void testUnionTypeWithFunctionType() {
+    run("unionTypeWithFunctionType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeWithNullablePrimaryType.kt")
+  public void testUnionTypeWithNullablePrimaryType() {
+    run("unionTypeWithNullablePrimaryType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeWithTypeParameters.kt")
+  public void testUnionTypeWithTypeParameters() {
+    run("unionTypeWithTypeParameters.kt");
   }
 
   @Test

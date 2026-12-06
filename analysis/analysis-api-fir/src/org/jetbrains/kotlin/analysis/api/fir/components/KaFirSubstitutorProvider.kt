@@ -273,6 +273,7 @@ internal class KaFirSubstitutorProvider(
         }
 
         is KaIntersectionType -> conjuncts.flatMapTo(mutableSetOf()) { it.collectTypeArgumentsFromTheSignature() }
+        is KaUnionType -> ([primaryType] + errorTypes).flatMapTo(mutableSetOf()) { it.collectTypeArgumentsFromTheSignature() }
         is KaFlexibleType ->
             (lowerBound.collectTypeArgumentsFromTheSignature() + upperBound.collectTypeArgumentsFromTheSignature()).toSet()
 

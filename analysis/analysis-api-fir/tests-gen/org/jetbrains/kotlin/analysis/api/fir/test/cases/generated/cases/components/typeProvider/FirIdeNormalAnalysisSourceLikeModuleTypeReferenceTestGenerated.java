@@ -246,4 +246,28 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeReferenceTestGenerated exte
   public void testUnderscoreTypeArgument_reified() {
     run("underscoreTypeArgument_reified.kt");
   }
+
+  @Test
+  @TestMetadata("unionType.kt")
+  public void testUnionType() {
+    run("unionType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeAlias.kt")
+  public void testUnionTypeAlias() {
+    run("unionTypeAlias.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeErrorComponent.kt")
+  public void testUnionTypeErrorComponent() {
+    run("unionTypeErrorComponent.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeNullable.kt")
+  public void testUnionTypeNullable() {
+    run("unionTypeNullable.kt");
+  }
 }

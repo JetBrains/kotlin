@@ -63,6 +63,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypePointerConsistencyTestGe
   }
 
   @Test
+  @TestMetadata("aliasedUnionType.kt")
+  public void testAliasedUnionType() {
+    run("aliasedUnionType.kt");
+  }
+
+  @Test
   public void testAllFilesPresentInConsistency() {
     KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/types/typePointers/consistency"), Pattern.compile("^(.+)\\.(kt)$"), null, true);
   }
@@ -401,6 +407,18 @@ public class FirStandaloneNormalAnalysisSourceModuleTypePointerConsistencyTestGe
   @TestMetadata("typeParameterType2.kt")
   public void testTypeParameterType2() {
     run("typeParameterType2.kt");
+  }
+
+  @Test
+  @TestMetadata("unionType.kt")
+  public void testUnionType() {
+    run("unionType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeOfErrorTypes.kt")
+  public void testUnionTypeOfErrorTypes() {
+    run("unionTypeOfErrorTypes.kt");
   }
 
   @Test

@@ -79,9 +79,9 @@ public interface KaType : KaLifetimeOwner, KaAnnotated {
      * If this [KaType] is an unexpanded type alias application, [abbreviation] is `null`. Not all type alias applications are currently
      * expanded right away and the Analysis API makes no guarantees about the specific circumstances.
      *
-     * While [abbreviation] is available for all [KaType]s, it can currently only be present in [KaClassType]s. However, abbreviated
-     * types are a general concept and if the type system changes (e.g. with denotable union/intersection types), other kinds of types may
-     * also be expanded from a type alias. This would allow more kinds of types to carry an abbreviated type.
+     * While [abbreviation] is available for all [KaType]s, it can currently only be present in [KaClassType]s and [KaUnionType]s.
+     * However, abbreviated types are a general concept and if the type system changes (e.g. with denotable intersection types), other
+     * kinds of types may also be expanded from a type alias. This would allow more kinds of types to carry an abbreviated type.
      *
      * The [abbreviation] itself is always a [KaUsualClassType], as the application of a type alias is always a class type. It cannot be
      * a [KaClassErrorType] because [abbreviation] would then be `null`.
@@ -455,6 +455,34 @@ public abstract class KaIntersectionType : KaType {
 
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaIntersectionType>
+}
+
+/**
+ * [KaUnionType] represents an
+ * [error union type](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0462-rich-errors.md#error-unions), such as
+ * `String | NotFound`: a value of this type is either a value of the [primaryType] or a value of one of the [errorTypes].
+ */
+@KaExperimentalApi
+@SubclassOptInRequired(KaImplementationDetail::class)
+public abstract class KaUnionType : KaType {
+    /**
+     * The non-error component of the union type, such as `String` in `String | NotFound`.
+     *
+     * It is `Nothing` if the union type consists of error types only, as in `NotFound | AccessDenied`.
+     *
+     * The primary type carries the nullability of the union type: it is `String?` for `(String | NotFound)?`, and `Nothing?` for
+     * `(NotFound | AccessDenied)?`.
+     */
+    public abstract val primaryType: KaType
+
+    /**
+     * The error components of the union type, such as `NotFound` and `AccessDenied`, in this order, for
+     * `String | NotFound | AccessDenied`. The list is never empty.
+     */
+    public abstract val errorTypes: List<KaType>
+
+    @KaExperimentalApi
+    public abstract override fun createPointer(): KaTypePointer<KaUnionType>
 }
 
 /**

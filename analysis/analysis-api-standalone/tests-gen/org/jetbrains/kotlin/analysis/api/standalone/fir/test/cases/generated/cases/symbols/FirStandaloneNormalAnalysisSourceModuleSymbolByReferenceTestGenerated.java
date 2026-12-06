@@ -291,6 +291,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByReferenceTestGenerat
   }
 
   @Test
+  @TestMetadata("functionWithUnionTypesFromLibrary.kt")
+  public void testFunctionWithUnionTypesFromLibrary() {
+    run("functionWithUnionTypesFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("genericFromFunctionInLocalClass.kt")
   public void testGenericFromFunctionInLocalClass() {
     run("genericFromFunctionInLocalClass.kt");

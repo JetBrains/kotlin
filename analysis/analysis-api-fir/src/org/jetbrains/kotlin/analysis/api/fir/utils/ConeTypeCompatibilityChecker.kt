@@ -72,6 +72,13 @@ internal object ConeTypeCompatibilityChecker {
     fun ConeInferenceContext.isCompatible(a: ConeKotlinType, b: ConeKotlinType): Compatibility {
         // Don't report explicit comparison with `Nothing`
         if (a.isNothing || b.isNothing) return Compatibility.COMPATIBLE
+        // A union type is compatible with a type if one of its components is
+        if (a is ConeUnionType) {
+            return a.alternatives.minOf { isCompatible(it, b) }
+        }
+        if (b is ConeUnionType) {
+            return b.alternatives.minOf { isCompatible(a, it) }
+        }
         if (a is ConeIntersectionType) {
             return a.intersectedTypes.minOf { isCompatible(it, b) }
         }
@@ -100,6 +107,10 @@ internal object ConeTypeCompatibilityChecker {
         }
         return ctx.getCompatibility(flatMap { it.collectUpperBounds(ctx) }.toSet(), emptySet(), compatibilityUpperBound)
     }
+
+    // `Nothing` has no values, so a `Nothing` primary type is not an alternative
+    private val ConeUnionType.alternatives: List<ConeKotlinType>
+        get() = if (primaryType.isNothing) richErrorTypes else [primaryType] + richErrorTypes
 
     private fun ConeKotlinType.isConcreteType(): Boolean {
         return when (this) {

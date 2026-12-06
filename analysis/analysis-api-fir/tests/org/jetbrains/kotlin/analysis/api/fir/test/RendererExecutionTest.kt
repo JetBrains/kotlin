@@ -277,6 +277,16 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
     }
 
     @Test
+    fun unionTypeInIntersectionType(mainFile: KtFile) {
+        analyze(mainFile) {
+            val locals = PsiTreeUtil.findChildrenOfType(mainFile, KtProperty::class.java).filter { it.isLocal }
+            val intersectionType = locals.single { it.name == "intersectionResult" }.initializer!!.expressionType!!
+
+            assertEquals("RichError & (String | NotFound)", KaRenderer.default.renderToString(intersectionType))
+        }
+    }
+
+    @Test
     fun customPieceRenderer(mainFile: KtFile) {
         analyze(mainFile) {
             val renderer = KaRenderer.default.copy {

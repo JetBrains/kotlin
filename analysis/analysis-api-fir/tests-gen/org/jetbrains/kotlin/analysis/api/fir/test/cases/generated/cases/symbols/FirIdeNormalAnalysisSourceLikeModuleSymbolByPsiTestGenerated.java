@@ -681,6 +681,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByPsiTestGenerated extend
   }
 
   @Test
+  @TestMetadata("unionTypes.kt")
+  public void testUnionTypes() {
+    run("unionTypes.kt");
+  }
+
+  @Test
   @TestMetadata("valueClassAsContextParameter.kt")
   public void testValueClassAsContextParameter() {
     run("valueClassAsContextParameter.kt");

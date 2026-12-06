@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.renderer.types.KaTypeRenderer
 import org.jetbrains.kotlin.analysis.api.types.KaDefinitelyNotNullType
 import org.jetbrains.kotlin.analysis.api.types.KaFunctionType
+import org.jetbrains.kotlin.analysis.api.types.KaUnionType
 import org.jetbrains.kotlin.analysis.api.types.isMarkedNullable
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
@@ -77,9 +78,10 @@ public interface KaFunctionalTypeRenderer {
                     },
                     {
                         type.receiverType?.let {
-                            if (it is KaFunctionType || it is KaDefinitelyNotNullType) printer.append("(")
+                            val parenthesized = it is KaFunctionType || it is KaDefinitelyNotNullType || it is KaUnionType
+                            if (parenthesized) printer.append("(")
                             typeRenderer.renderType(analysisSession, it, printer)
-                            if (it is KaFunctionType || it is KaDefinitelyNotNullType) printer.append(")")
+                            if (parenthesized) printer.append(")")
                             printer.append('.')
                         }
                         printCollection(type.parameters, prefix = "(", postfix = ")") { valueParameter ->

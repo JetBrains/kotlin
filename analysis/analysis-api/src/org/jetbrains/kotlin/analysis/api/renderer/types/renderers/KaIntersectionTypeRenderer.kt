@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.renderer.types.KaTypeRenderer
 import org.jetbrains.kotlin.analysis.api.types.KaIntersectionType
+import org.jetbrains.kotlin.analysis.api.types.KaUnionType
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
 @KaSpi
@@ -32,7 +33,11 @@ public interface KaIntersectionTypeRenderer {
         ) {
             printer {
                 printCollection(type.conjuncts, separator = " & ") {
+                    // `&` binds tighter than `|`
+                    val parenthesized = it is KaUnionType
+                    if (parenthesized) append("(")
                     typeRenderer.renderType(analysisSession, it, printer)
+                    if (parenthesized) append(")")
                 }
             }
         }
