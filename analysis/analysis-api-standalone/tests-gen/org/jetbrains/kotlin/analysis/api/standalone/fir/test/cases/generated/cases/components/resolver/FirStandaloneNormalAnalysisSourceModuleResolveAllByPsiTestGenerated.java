@@ -309,6 +309,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveAllByPsiTestGenerated
   }
 
   @Test
+  @TestMetadata("richErrors.kt")
+  public void testRichErrors() {
+    run("richErrors.kt");
+  }
+
+  @Test
   @TestMetadata("staticImports.kt")
   public void testStaticImports() {
     run("staticImports.kt");

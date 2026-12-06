@@ -1,0 +1,2 @@
+KtErrorSafeQualifiedExpressionImpl(242,261): 'find(1)|.rename("")'
+  NO_CANDIDATES

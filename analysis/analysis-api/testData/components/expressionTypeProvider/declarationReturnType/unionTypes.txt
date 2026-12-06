@@ -1,0 +1,22 @@
+NotFound@(1,1)
+AccessDenied@(3,1)
+User@(5,1)
+  User@(5,11) : User
+    name@(5,12) : kotlin.String
+Errors@(7,1)
+find@(9,1) : User | NotFound
+  id@(9,10) : kotlin.Int
+implicitUnion@(10,1) : User | NotFound
+  id@(10,19) : kotlin.Int
+implicitErrorSafeCall@(11,1) : kotlin.String | NotFound
+  id@(11,27) : kotlin.Int
+implicitErrors@(12,1) : kotlin.RichError
+  flag@(12,20) : kotlin.Boolean
+aliased@(13,1) : User | NotFound | AccessDenied
+extension@(14,1) : User | NotFound
+property@(15,1) : User? | NotFound
+implicitProperty@(16,1) : User | NotFound
+generic@(17,1) : T | E
+  value@(17,44) : T | E
+lambda@(18,1) : () -> User | NotFound
+  <anonymous>@(18,16) : User | NotFound

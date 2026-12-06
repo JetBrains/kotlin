@@ -1,0 +1,2 @@
+KtCallExpression(282,289): 'greet()'
+  NO_CANDIDATES

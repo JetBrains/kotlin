@@ -1,0 +1,3 @@
+expression: find(1)|.rename("")
+expression PSI: KtErrorSafeQualifiedExpressionImpl
+type: null

@@ -1,0 +1,19 @@
+KtNameReferenceExpression(251,255): 'name'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = find(1)
+        isSafeNavigation = false
+        type = User
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = var name: kotlin.String
+        contextParameters = []
+        callableId = /User.name
+      typeArgumentsMapping = {}

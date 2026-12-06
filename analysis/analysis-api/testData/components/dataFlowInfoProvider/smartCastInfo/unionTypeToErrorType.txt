@@ -1,0 +1,5 @@
+expression: user
+smartCastInfo:
+    originalType: User | NotFound
+    smartCastType: kotlin.RichError & (User | NotFound)
+    isStable: true

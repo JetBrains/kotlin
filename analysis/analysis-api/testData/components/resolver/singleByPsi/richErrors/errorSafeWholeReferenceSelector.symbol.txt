@@ -1,0 +1,5 @@
+KtErrorSafeQualifiedExpressionImpl(242,255): 'find(1)|.name'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      var name: kotlin.String
+    ]

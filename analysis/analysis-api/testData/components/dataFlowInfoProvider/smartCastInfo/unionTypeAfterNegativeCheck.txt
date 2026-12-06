@@ -1,0 +1,5 @@
+expression: user
+smartCastInfo:
+    originalType: User | AccessDenied | NotFound
+    smartCastType: User | AccessDenied
+    isStable: true

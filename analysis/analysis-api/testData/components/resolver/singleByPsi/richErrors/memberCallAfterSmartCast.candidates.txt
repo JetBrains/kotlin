@@ -1,0 +1,38 @@
+KtCallExpression(304,314): 'rename("")'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaSmartCastedReceiverValue:
+        original = KaExplicitReceiverValue:
+          expression = user
+          isSafeNavigation = false
+          type = union(primary=User, errors=NotFound)
+        type = User
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = union(primary=User, errors=AccessDenied)
+        symbol = /User.rename(<dispatch receiver>: User, newName: kotlin.String): union(primary=User, errors=AccessDenied)
+        valueParameters = [
+          KaVariableSignature:
+            name = newName
+            receiverType = null
+            returnType = kotlin.String
+            symbol = newName: kotlin.String
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = /User.rename
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        "" -> (KaVariableSignature:
+          name = newName
+          receiverType = null
+          returnType = kotlin.String
+          symbol = newName: kotlin.String
+          contextParameters = []
+          callableId = null)
+      }
+    isInBestCandidates = true

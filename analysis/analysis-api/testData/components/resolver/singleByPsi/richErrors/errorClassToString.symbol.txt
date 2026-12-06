@@ -1,0 +1,5 @@
+KtCallExpression(263,273): 'toString()'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound.toString(<dispatch receiver>: NotFound): kotlin.String
+    ]

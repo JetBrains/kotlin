@@ -1,0 +1,19 @@
+KtCallExpression(263,273): 'toString()'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = error
+        isSafeNavigation = false
+        type = NotFound
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = kotlin.String
+        symbol = /NotFound.toString(<dispatch receiver>: NotFound): kotlin.String
+        valueParameters = []
+        contextParameters = []
+        callableId = /NotFound.toString
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}

@@ -1,0 +1,611 @@
+KtFile: 'richErrors.kt'
+  null
+
+KtPackageDirective(0,0): ''
+  null
+
+KtImportList(0,0): ''
+  null
+
+KtClass(0,58): '// LANGUAGE: +RichErrors'
+  null
+
+KtDeclarationModifierList(25,30): 'error'
+  null
+
+KtPrimaryConstructor(45,58): '(val id: Int)'
+  null
+
+KtParameterList(45,58): '(val id: Int)'
+  null
+
+KtParameter(46,57): 'val id: Int'
+  null
+
+KtTypeReference(54,57): 'Int'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
+
+KtUserType(54,57): 'Int'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
+
+KtNameReferenceExpression(54,57): 'Int'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
+
+KtObjectDeclaration(59,84): 'error object AccessDenied'
+  null
+
+KtDeclarationModifierList(59,64): 'error'
+  null
+
+KtTypeAlias(86,128): 'typealias Errors = NotFound | AccessDenied'
+  null
+
+KtTypeReference(105,128): 'NotFound | AccessDenied'
+  null
+
+KtUnionTypeImpl(105,128): 'NotFound | AccessDenied'
+  null
+
+KtTypeReference(105,113): 'NotFound'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound
+    ]
+
+KtUserType(105,113): 'NotFound'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound
+    ]
+
+KtNameReferenceExpression(105,113): 'NotFound'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound
+    ]
+
+KtTypeReference(116,128): 'AccessDenied'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /AccessDenied
+    ]
+
+KtUserType(116,128): 'AccessDenied'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /AccessDenied
+    ]
+
+KtNameReferenceExpression(116,128): 'AccessDenied'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /AccessDenied
+    ]
+
+KtClass(130,231): 'class User(var name: String) {'
+  null
+
+KtPrimaryConstructor(140,158): '(var name: String)'
+  null
+
+KtParameterList(140,158): '(var name: String)'
+  null
+
+KtParameter(141,157): 'var name: String'
+  null
+
+KtTypeReference(151,157): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(151,157): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(151,157): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtClassBody(159,231): '{'
+  null
+
+KtNamedFunction(165,229): 'fun rename(newName: String): User | AccessDenied = User(newName)'
+  null
+
+KtParameterList(175,192): '(newName: String)'
+  null
+
+KtParameter(176,191): 'newName: String'
+  null
+
+KtTypeReference(185,191): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(185,191): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(185,191): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtTypeReference(194,213): 'User | AccessDenied'
+  null
+
+KtUnionTypeImpl(194,213): 'User | AccessDenied'
+  null
+
+KtTypeReference(194,198): 'User'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]
+
+KtUserType(194,198): 'User'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]
+
+KtNameReferenceExpression(194,198): 'User'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]
+
+KtTypeReference(201,213): 'AccessDenied'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /AccessDenied
+    ]
+
+KtUserType(201,213): 'AccessDenied'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /AccessDenied
+    ]
+
+KtNameReferenceExpression(201,213): 'AccessDenied'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /AccessDenied
+    ]
+
+KtCallExpression(216,229): 'User(newName)'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(name: kotlin.String): User
+    ]
+
+KtNameReferenceExpression(216,220): 'User'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]
+
+KtValueArgumentList(220,229): '(newName)'
+  null
+
+KtValueArgument(221,228): 'newName'
+  null
+
+KtNameReferenceExpression(221,228): 'newName'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      newName: kotlin.String
+    ]
+
+KtNamedFunction(233,282): 'fun find(id: Int): User | NotFound = NotFound(id)'
+  null
+
+KtParameterList(241,250): '(id: Int)'
+  null
+
+KtParameter(242,249): 'id: Int'
+  null
+
+KtTypeReference(246,249): 'Int'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
+
+KtUserType(246,249): 'Int'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
+
+KtNameReferenceExpression(246,249): 'Int'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
+
+KtTypeReference(252,267): 'User | NotFound'
+  null
+
+KtUnionTypeImpl(252,267): 'User | NotFound'
+  null
+
+KtTypeReference(252,256): 'User'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]
+
+KtUserType(252,256): 'User'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]
+
+KtNameReferenceExpression(252,256): 'User'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]
+
+KtTypeReference(259,267): 'NotFound'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound
+    ]
+
+KtUserType(259,267): 'NotFound'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound
+    ]
+
+KtNameReferenceExpression(259,267): 'NotFound'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound
+    ]
+
+KtCallExpression(270,282): 'NotFound(id)'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(id: kotlin.Int): NotFound
+    ]
+
+KtNameReferenceExpression(270,278): 'NotFound'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound
+    ]
+
+KtValueArgumentList(278,282): '(id)'
+  null
+
+KtValueArgument(279,281): 'id'
+  null
+
+KtNameReferenceExpression(279,281): 'id'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      id: kotlin.Int
+    ]
+
+KtNamedFunction(284,495): 'fun test(id: Int): String | Errors {'
+  null
+
+KtParameterList(292,301): '(id: Int)'
+  null
+
+KtParameter(293,300): 'id: Int'
+  null
+
+KtTypeReference(297,300): 'Int'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
+
+KtUserType(297,300): 'Int'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
+
+KtNameReferenceExpression(297,300): 'Int'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
+
+KtTypeReference(303,318): 'String | Errors'
+  null
+
+KtUnionTypeImpl(303,318): 'String | Errors'
+  null
+
+KtTypeReference(303,309): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(303,309): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(303,309): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtTypeReference(312,318): 'Errors'
+  null
+
+KtUserType(312,318): 'Errors'
+  null
+
+KtNameReferenceExpression(312,318): 'Errors'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  null
+
+KtBlockExpression(319,495): '{'
+  null
+
+KtProperty(325,359): 'val renamed = find(id)|.rename("")'
+  null
+
+KtErrorSafeQualifiedExpressionImpl(339,359): 'find(id)|.rename("")'
+  null
+
+KtCallExpression(339,347): 'find(id)'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /find(id: kotlin.Int): union(primary=User, errors=NotFound)
+    ]
+
+KtNameReferenceExpression(339,343): 'find'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /find(id: kotlin.Int): union(primary=User, errors=NotFound)
+    ]
+
+KtValueArgumentList(343,347): '(id)'
+  null
+
+KtValueArgument(344,346): 'id'
+  null
+
+KtNameReferenceExpression(344,346): 'id'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      id: kotlin.Int
+    ]
+
+KtCallExpression(349,359): 'rename("")'
+  null
+
+KtNameReferenceExpression(349,355): 'rename'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User.rename(<dispatch receiver>: User, newName: kotlin.String): union(primary=User, errors=AccessDenied)
+    ]
+
+KtValueArgumentList(355,359): '("")'
+  null
+
+KtValueArgument(356,358): '""'
+  null
+
+KtStringTemplateExpression(356,358): '""'
+  null
+
+KtReturnExpression(364,493): 'return when (renamed) {'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /test(id: kotlin.Int): union(primary=kotlin.String, errors=NotFound | AccessDenied)
+    ]
+
+KtWhenExpression(371,493): 'when (renamed) {'
+  null
+
+KtNameReferenceExpression(377,384): 'renamed'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val renamed: union(primary=User, errors=AccessDenied | NotFound)
+    ]
+
+KtWhenEntry(396,419): 'is User -> renamed.name'
+  null
+
+KtWhenConditionIsPattern(396,403): 'is User'
+  null
+
+KtTypeReference(399,403): 'User'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]
+
+KtUserType(399,403): 'User'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]
+
+KtNameReferenceExpression(399,403): 'User'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]
+
+KtDotQualifiedExpression(407,419): 'renamed.name'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      var name: kotlin.String
+    ]
+
+KtNameReferenceExpression(407,414): 'renamed'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val renamed: union(primary=User, errors=AccessDenied | NotFound)
+    ]
+
+KtNameReferenceExpression(415,419): 'name'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      var name: kotlin.String
+    ]
+
+KtWhenEntry(428,450): 'is NotFound -> renamed'
+  null
+
+KtWhenConditionIsPattern(428,439): 'is NotFound'
+  null
+
+KtTypeReference(431,439): 'NotFound'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound
+    ]
+
+KtUserType(431,439): 'NotFound'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound
+    ]
+
+KtNameReferenceExpression(431,439): 'NotFound'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NotFound
+    ]
+
+KtNameReferenceExpression(443,450): 'renamed'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val renamed: union(primary=User, errors=AccessDenied | NotFound)
+    ]
+
+KtWhenEntry(459,487): 'AccessDenied -> AccessDenied'
+  null
+
+KtWhenConditionWithExpression(459,471): 'AccessDenied'
+  null
+
+KtNameReferenceExpression(459,471): 'AccessDenied'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /AccessDenied
+    ]
+
+KtNameReferenceExpression(475,487): 'AccessDenied'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /AccessDenied
+    ]

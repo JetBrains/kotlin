@@ -1,0 +1,3 @@
+expression: find(1)|.name
+expression PSI: KtErrorSafeQualifiedExpressionImpl
+type: kotlin.String | NotFound

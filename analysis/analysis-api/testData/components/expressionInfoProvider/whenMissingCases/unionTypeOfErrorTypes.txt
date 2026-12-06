@@ -1,0 +1,3 @@
+TypeCase(kotlin/Nothing)
+TypeCase(/NotFound)
+TypeCase(object /AccessDenied)

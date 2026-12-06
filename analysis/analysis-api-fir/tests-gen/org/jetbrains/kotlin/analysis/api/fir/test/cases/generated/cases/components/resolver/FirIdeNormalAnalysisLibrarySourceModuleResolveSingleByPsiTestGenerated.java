@@ -6081,6 +6081,104 @@ public class FirIdeNormalAnalysisLibrarySourceModuleResolveSingleByPsiTestGenera
   }
 
   @Nested
+  @TestMetadata("analysis/analysis-api/testData/components/resolver/singleByPsi/richErrors")
+  @TestDataPath("$PROJECT_ROOT")
+  public class RichErrors {
+    private void run(String fileName) {
+      runTest("analysis/analysis-api/testData/components/resolver/singleByPsi/richErrors/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInRichErrors() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/resolver/singleByPsi/richErrors"), Pattern.compile("^(.+)\\.(kt)$"), null, true, "withTestCompilerPluginEnabled", "withErrors", "missingDependency", "cloneable", "companionExtensionAndBlock");
+    }
+
+    @Test
+    @TestMetadata("errorClassConstructorCall.kt")
+    public void testErrorClassConstructorCall() {
+      run("errorClassConstructorCall.kt");
+    }
+
+    @Test
+    @TestMetadata("errorClassToString.kt")
+    public void testErrorClassToString() {
+      run("errorClassToString.kt");
+    }
+
+    @Test
+    @TestMetadata("errorObjectReference.kt")
+    public void testErrorObjectReference() {
+      run("errorObjectReference.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeCallChain.kt")
+    public void testErrorSafeCallChain() {
+      run("errorSafeCallChain.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeCallOnErrorTypes.kt")
+    public void testErrorSafeCallOnErrorTypes() {
+      run("errorSafeCallOnErrorTypes.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeCallSelector.kt")
+    public void testErrorSafeCallSelector() {
+      run("errorSafeCallSelector.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeCompoundAssignment.kt")
+    public void testErrorSafeCompoundAssignment() {
+      run("errorSafeCompoundAssignment.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeExtensionCall.kt")
+    public void testErrorSafeExtensionCall() {
+      run("errorSafeExtensionCall.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeReferenceSelector.kt")
+    public void testErrorSafeReferenceSelector() {
+      run("errorSafeReferenceSelector.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeWholeCall.kt")
+    public void testErrorSafeWholeCall() {
+      run("errorSafeWholeCall.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeWholeReferenceSelector.kt")
+    public void testErrorSafeWholeReferenceSelector() {
+      run("errorSafeWholeReferenceSelector.kt");
+    }
+
+    @Test
+    @TestMetadata("memberCallAfterSmartCast.kt")
+    public void testMemberCallAfterSmartCast() {
+      run("memberCallAfterSmartCast.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeErrorComponent.kt")
+    public void testUnionTypeErrorComponent() {
+      run("unionTypeErrorComponent.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypePrimaryComponent.kt")
+    public void testUnionTypePrimaryComponent() {
+      run("unionTypePrimaryComponent.kt");
+    }
+  }
+
+  @Nested
   @TestMetadata("analysis/analysis-api/testData/components/resolver/singleByPsi/typeAlias")
   @TestDataPath("$PROJECT_ROOT")
   public class TypeAlias {

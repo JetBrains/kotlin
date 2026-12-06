@@ -1,0 +1,695 @@
+KtFile: 'richErrors.kt'
+  NO_CANDIDATES
+
+KtPackageDirective(0,0): ''
+  NO_CANDIDATES
+
+KtImportList(0,0): ''
+  NO_CANDIDATES
+
+KtClass(0,58): '// LANGUAGE: +RichErrors'
+  NO_CANDIDATES
+
+KtDeclarationModifierList(25,30): 'error'
+  NO_CANDIDATES
+
+KtPrimaryConstructor(45,58): '(val id: Int)'
+  NO_CANDIDATES
+
+KtParameterList(45,58): '(val id: Int)'
+  NO_CANDIDATES
+
+KtParameter(46,57): 'val id: Int'
+  NO_CANDIDATES
+
+KtTypeReference(54,57): 'Int'
+  NO_CANDIDATES
+
+KtUserType(54,57): 'Int'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(54,57): 'Int'
+  NO_CANDIDATES
+
+KtObjectDeclaration(59,84): 'error object AccessDenied'
+  NO_CANDIDATES
+
+KtDeclarationModifierList(59,64): 'error'
+  NO_CANDIDATES
+
+KtTypeAlias(86,128): 'typealias Errors = NotFound | AccessDenied'
+  NO_CANDIDATES
+
+KtTypeReference(105,128): 'NotFound | AccessDenied'
+  NO_CANDIDATES
+
+KtUnionTypeImpl(105,128): 'NotFound | AccessDenied'
+  NO_CANDIDATES
+
+KtTypeReference(105,113): 'NotFound'
+  NO_CANDIDATES
+
+KtUserType(105,113): 'NotFound'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(105,113): 'NotFound'
+  NO_CANDIDATES
+
+KtTypeReference(116,128): 'AccessDenied'
+  NO_CANDIDATES
+
+KtUserType(116,128): 'AccessDenied'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(116,128): 'AccessDenied'
+  NO_CANDIDATES
+
+KtClass(130,231): 'class User(var name: String) {'
+  NO_CANDIDATES
+
+KtPrimaryConstructor(140,158): '(var name: String)'
+  NO_CANDIDATES
+
+KtParameterList(140,158): '(var name: String)'
+  NO_CANDIDATES
+
+KtParameter(141,157): 'var name: String'
+  NO_CANDIDATES
+
+KtTypeReference(151,157): 'String'
+  NO_CANDIDATES
+
+KtUserType(151,157): 'String'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(151,157): 'String'
+  NO_CANDIDATES
+
+KtClassBody(159,231): '{'
+  NO_CANDIDATES
+
+KtNamedFunction(165,229): 'fun rename(newName: String): User | AccessDenied = User(newName)'
+  NO_CANDIDATES
+
+KtParameterList(175,192): '(newName: String)'
+  NO_CANDIDATES
+
+KtParameter(176,191): 'newName: String'
+  NO_CANDIDATES
+
+KtTypeReference(185,191): 'String'
+  NO_CANDIDATES
+
+KtUserType(185,191): 'String'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(185,191): 'String'
+  NO_CANDIDATES
+
+KtTypeReference(194,213): 'User | AccessDenied'
+  NO_CANDIDATES
+
+KtUnionTypeImpl(194,213): 'User | AccessDenied'
+  NO_CANDIDATES
+
+KtTypeReference(194,198): 'User'
+  NO_CANDIDATES
+
+KtUserType(194,198): 'User'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(194,198): 'User'
+  NO_CANDIDATES
+
+KtTypeReference(201,213): 'AccessDenied'
+  NO_CANDIDATES
+
+KtUserType(201,213): 'AccessDenied'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(201,213): 'AccessDenied'
+  NO_CANDIDATES
+
+KtCallExpression(216,229): 'User(newName)'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = User
+        symbol = <constructor>(name: kotlin.String): User
+        valueParameters = [
+          KaVariableSignature:
+            name = name
+            receiverType = null
+            returnType = kotlin.String
+            symbol = name: kotlin.String
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        newName -> (KaVariableSignature:
+          name = name
+          receiverType = null
+          returnType = kotlin.String
+          symbol = name: kotlin.String
+          contextParameters = []
+          callableId = null)
+      }
+    isInBestCandidates = true
+
+KtNameReferenceExpression(216,220): 'User'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = User
+        symbol = <constructor>(name: kotlin.String): User
+        valueParameters = [
+          KaVariableSignature:
+            name = name
+            receiverType = null
+            returnType = kotlin.String
+            symbol = name: kotlin.String
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        newName -> (KaVariableSignature:
+          name = name
+          receiverType = null
+          returnType = kotlin.String
+          symbol = name: kotlin.String
+          contextParameters = []
+          callableId = null)
+      }
+    isInBestCandidates = true
+
+KtValueArgumentList(220,229): '(newName)'
+  NO_CANDIDATES
+
+KtValueArgument(221,228): 'newName'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(221,228): 'newName'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = newName
+        receiverType = null
+        returnType = kotlin.String
+        symbol = newName: kotlin.String
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
+
+KtNamedFunction(233,282): 'fun find(id: Int): User | NotFound = NotFound(id)'
+  NO_CANDIDATES
+
+KtParameterList(241,250): '(id: Int)'
+  NO_CANDIDATES
+
+KtParameter(242,249): 'id: Int'
+  NO_CANDIDATES
+
+KtTypeReference(246,249): 'Int'
+  NO_CANDIDATES
+
+KtUserType(246,249): 'Int'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(246,249): 'Int'
+  NO_CANDIDATES
+
+KtTypeReference(252,267): 'User | NotFound'
+  NO_CANDIDATES
+
+KtUnionTypeImpl(252,267): 'User | NotFound'
+  NO_CANDIDATES
+
+KtTypeReference(252,256): 'User'
+  NO_CANDIDATES
+
+KtUserType(252,256): 'User'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(252,256): 'User'
+  NO_CANDIDATES
+
+KtTypeReference(259,267): 'NotFound'
+  NO_CANDIDATES
+
+KtUserType(259,267): 'NotFound'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(259,267): 'NotFound'
+  NO_CANDIDATES
+
+KtCallExpression(270,282): 'NotFound(id)'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = NotFound
+        symbol = <constructor>(id: kotlin.Int): NotFound
+        valueParameters = [
+          KaVariableSignature:
+            name = id
+            receiverType = null
+            returnType = kotlin.Int
+            symbol = id: kotlin.Int
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        id -> (KaVariableSignature:
+          name = id
+          receiverType = null
+          returnType = kotlin.Int
+          symbol = id: kotlin.Int
+          contextParameters = []
+          callableId = null)
+      }
+    isInBestCandidates = true
+
+KtNameReferenceExpression(270,278): 'NotFound'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = NotFound
+        symbol = <constructor>(id: kotlin.Int): NotFound
+        valueParameters = [
+          KaVariableSignature:
+            name = id
+            receiverType = null
+            returnType = kotlin.Int
+            symbol = id: kotlin.Int
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        id -> (KaVariableSignature:
+          name = id
+          receiverType = null
+          returnType = kotlin.Int
+          symbol = id: kotlin.Int
+          contextParameters = []
+          callableId = null)
+      }
+    isInBestCandidates = true
+
+KtValueArgumentList(278,282): '(id)'
+  NO_CANDIDATES
+
+KtValueArgument(279,281): 'id'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(279,281): 'id'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = id
+        receiverType = null
+        returnType = kotlin.Int
+        symbol = id: kotlin.Int
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
+
+KtNamedFunction(284,495): 'fun test(id: Int): String | Errors {'
+  NO_CANDIDATES
+
+KtParameterList(292,301): '(id: Int)'
+  NO_CANDIDATES
+
+KtParameter(293,300): 'id: Int'
+  NO_CANDIDATES
+
+KtTypeReference(297,300): 'Int'
+  NO_CANDIDATES
+
+KtUserType(297,300): 'Int'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(297,300): 'Int'
+  NO_CANDIDATES
+
+KtTypeReference(303,318): 'String | Errors'
+  NO_CANDIDATES
+
+KtUnionTypeImpl(303,318): 'String | Errors'
+  NO_CANDIDATES
+
+KtTypeReference(303,309): 'String'
+  NO_CANDIDATES
+
+KtUserType(303,309): 'String'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(303,309): 'String'
+  NO_CANDIDATES
+
+KtTypeReference(312,318): 'Errors'
+  NO_CANDIDATES
+
+KtUserType(312,318): 'Errors'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(312,318): 'Errors'
+  NO_CANDIDATES
+
+KtBlockExpression(319,495): '{'
+  NO_CANDIDATES
+
+KtProperty(325,359): 'val renamed = find(id)|.rename("")'
+  NO_CANDIDATES
+
+KtErrorSafeQualifiedExpressionImpl(339,359): 'find(id)|.rename("")'
+  NO_CANDIDATES
+
+KtCallExpression(339,347): 'find(id)'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = union(primary=User, errors=NotFound)
+        symbol = /find(id: kotlin.Int): union(primary=User, errors=NotFound)
+        valueParameters = [
+          KaVariableSignature:
+            name = id
+            receiverType = null
+            returnType = kotlin.Int
+            symbol = id: kotlin.Int
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = /find
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        id -> (KaVariableSignature:
+          name = id
+          receiverType = null
+          returnType = kotlin.Int
+          symbol = id: kotlin.Int
+          contextParameters = []
+          callableId = null)
+      }
+    isInBestCandidates = true
+
+KtNameReferenceExpression(339,343): 'find'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = union(primary=User, errors=NotFound)
+        symbol = /find(id: kotlin.Int): union(primary=User, errors=NotFound)
+        valueParameters = [
+          KaVariableSignature:
+            name = id
+            receiverType = null
+            returnType = kotlin.Int
+            symbol = id: kotlin.Int
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = /find
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        id -> (KaVariableSignature:
+          name = id
+          receiverType = null
+          returnType = kotlin.Int
+          symbol = id: kotlin.Int
+          contextParameters = []
+          callableId = null)
+      }
+    isInBestCandidates = true
+
+KtValueArgumentList(343,347): '(id)'
+  NO_CANDIDATES
+
+KtValueArgument(344,346): 'id'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(344,346): 'id'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = id
+        receiverType = null
+        returnType = kotlin.Int
+        symbol = id: kotlin.Int
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
+
+KtCallExpression(349,359): 'rename("")'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(349,355): 'rename'
+  NO_CANDIDATES
+
+KtValueArgumentList(355,359): '("")'
+  NO_CANDIDATES
+
+KtValueArgument(356,358): '""'
+  NO_CANDIDATES
+
+KtStringTemplateExpression(356,358): '""'
+  NO_CANDIDATES
+
+KtReturnExpression(364,493): 'return when (renamed) {'
+  NO_CANDIDATES
+
+KtWhenExpression(371,493): 'when (renamed) {'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(377,384): 'renamed'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = renamed
+        receiverType = null
+        returnType = union(primary=User, errors=AccessDenied | NotFound)
+        symbol = val renamed: union(primary=User, errors=AccessDenied | NotFound)
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
+
+KtWhenEntry(396,419): 'is User -> renamed.name'
+  NO_CANDIDATES
+
+KtWhenConditionIsPattern(396,403): 'is User'
+  NO_CANDIDATES
+
+KtTypeReference(399,403): 'User'
+  NO_CANDIDATES
+
+KtUserType(399,403): 'User'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(399,403): 'User'
+  NO_CANDIDATES
+
+KtDotQualifiedExpression(407,419): 'renamed.name'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaSmartCastedReceiverValue:
+        original = KaExplicitReceiverValue:
+          expression = renamed
+          isSafeNavigation = false
+          type = union(primary=User, errors=AccessDenied | NotFound)
+        type = User
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = var name: kotlin.String
+        contextParameters = []
+        callableId = /User.name
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
+
+KtNameReferenceExpression(407,414): 'renamed'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = renamed
+        receiverType = null
+        returnType = union(primary=User, errors=AccessDenied | NotFound)
+        symbol = val renamed: union(primary=User, errors=AccessDenied | NotFound)
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
+
+KtNameReferenceExpression(415,419): 'name'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaSmartCastedReceiverValue:
+        original = KaExplicitReceiverValue:
+          expression = renamed
+          isSafeNavigation = false
+          type = union(primary=User, errors=AccessDenied | NotFound)
+        type = User
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = var name: kotlin.String
+        contextParameters = []
+        callableId = /User.name
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
+
+KtWhenEntry(428,450): 'is NotFound -> renamed'
+  NO_CANDIDATES
+
+KtWhenConditionIsPattern(428,439): 'is NotFound'
+  NO_CANDIDATES
+
+KtTypeReference(431,439): 'NotFound'
+  NO_CANDIDATES
+
+KtUserType(431,439): 'NotFound'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(431,439): 'NotFound'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(443,450): 'renamed'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = renamed
+        receiverType = null
+        returnType = union(primary=User, errors=AccessDenied | NotFound)
+        symbol = val renamed: union(primary=User, errors=AccessDenied | NotFound)
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
+
+KtWhenEntry(459,487): 'AccessDenied -> AccessDenied'
+  NO_CANDIDATES
+
+KtWhenConditionWithExpression(459,471): 'AccessDenied'
+  NO_CANDIDATES
+
+KtNameReferenceExpression(459,471): 'AccessDenied'
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = AccessDenied
+        symbol = <constructor>(): AccessDenied
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable candidate>
+    isInBestCandidates = false
+
+KtNameReferenceExpression(475,487): 'AccessDenied'
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = AccessDenied
+        symbol = <constructor>(): AccessDenied
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable candidate>
+    isInBestCandidates = false

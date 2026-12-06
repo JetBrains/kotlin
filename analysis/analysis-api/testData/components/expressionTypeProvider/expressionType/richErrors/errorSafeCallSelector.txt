@@ -1,0 +1,3 @@
+expression: rename("")
+expression PSI: KtCallExpression
+type: null

@@ -1,0 +1,2 @@
+KtCallExpression(251,261): 'rename("")'
+  null

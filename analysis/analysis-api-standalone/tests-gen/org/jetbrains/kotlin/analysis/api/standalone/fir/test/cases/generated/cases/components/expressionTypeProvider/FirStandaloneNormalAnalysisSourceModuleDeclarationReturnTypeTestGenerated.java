@@ -236,6 +236,12 @@ public class FirStandaloneNormalAnalysisSourceModuleDeclarationReturnTypeTestGen
   }
 
   @Test
+  @TestMetadata("unionTypes.kt")
+  public void testUnionTypes() {
+    run("unionTypes.kt");
+  }
+
+  @Test
   @TestMetadata("unsignedConstantsWithoutStdlib.kt")
   public void testUnsignedConstantsWithoutStdlib() {
     run("unsignedConstantsWithoutStdlib.kt");

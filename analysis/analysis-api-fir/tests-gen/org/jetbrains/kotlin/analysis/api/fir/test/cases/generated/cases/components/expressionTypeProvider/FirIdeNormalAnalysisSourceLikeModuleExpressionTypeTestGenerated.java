@@ -1141,6 +1141,98 @@ public class FirIdeNormalAnalysisSourceLikeModuleExpressionTypeTestGenerated ext
   }
 
   @Nested
+  @TestMetadata("analysis/analysis-api/testData/components/expressionTypeProvider/expressionType/richErrors")
+  @TestDataPath("$PROJECT_ROOT")
+  public class RichErrors {
+    private void run(String fileName) {
+      runTest("analysis/analysis-api/testData/components/expressionTypeProvider/expressionType/richErrors/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInRichErrors() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/expressionTypeProvider/expressionType/richErrors"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("errorClassConstructorCall.kt")
+    public void testErrorClassConstructorCall() {
+      run("errorClassConstructorCall.kt");
+    }
+
+    @Test
+    @TestMetadata("errorObject.kt")
+    public void testErrorObject() {
+      run("errorObject.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeCall.kt")
+    public void testErrorSafeCall() {
+      run("errorSafeCall.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeCallChain.kt")
+    public void testErrorSafeCallChain() {
+      run("errorSafeCallChain.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeCallReceiver.kt")
+    public void testErrorSafeCallReceiver() {
+      run("errorSafeCallReceiver.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeCallSelector.kt")
+    public void testErrorSafeCallSelector() {
+      run("errorSafeCallSelector.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafePropertyAccess.kt")
+    public void testErrorSafePropertyAccess() {
+      run("errorSafePropertyAccess.kt");
+    }
+
+    @Test
+    @TestMetadata("ifWithErrorBranch.kt")
+    public void testIfWithErrorBranch() {
+      run("ifWithErrorBranch.kt");
+    }
+
+    @Test
+    @TestMetadata("smartCastAfterNegativeCheck.kt")
+    public void testSmartCastAfterNegativeCheck() {
+      run("smartCastAfterNegativeCheck.kt");
+    }
+
+    @Test
+    @TestMetadata("smartCastToErrorType.kt")
+    public void testSmartCastToErrorType() {
+      run("smartCastToErrorType.kt");
+    }
+
+    @Test
+    @TestMetadata("smartCastToPrimaryType.kt")
+    public void testSmartCastToPrimaryType() {
+      run("smartCastToPrimaryType.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeCall.kt")
+    public void testUnionTypeCall() {
+      run("unionTypeCall.kt");
+    }
+
+    @Test
+    @TestMetadata("whenOnUnionType.kt")
+    public void testWhenOnUnionType() {
+      run("whenOnUnionType.kt");
+    }
+  }
+
+  @Nested
   @TestMetadata("analysis/analysis-api/testData/components/expressionTypeProvider/expressionType/unaryOperation")
   @TestDataPath("$PROJECT_ROOT")
   public class UnaryOperation {
