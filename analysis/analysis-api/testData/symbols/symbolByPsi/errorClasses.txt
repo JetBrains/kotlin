@@ -96,7 +96,7 @@ KaNamedClassSymbol:
     KaUsualClassType:
       annotations: []
       typeArguments: []
-      type: kotlin/Any
+      type: kotlin/RichError
   ]
   typeParameters: []
   visibility: PUBLIC
@@ -131,7 +131,7 @@ KaNamedClassSymbol:
     KaUsualClassType:
       annotations: []
       typeArguments: []
-      type: kotlin/Any
+      type: kotlin/RichError
   ]
   typeParameters: []
   visibility: PUBLIC

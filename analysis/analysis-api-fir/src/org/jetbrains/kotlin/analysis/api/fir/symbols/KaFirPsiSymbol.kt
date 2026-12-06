@@ -286,6 +286,11 @@ internal fun KaFirKtBasedSymbol<KtClassOrObject, FirClassSymbol<*>>.createSuperT
         return firSymbol.superTypesList()
     }
 
+    // An error class implicitly extends `kotlin.RichError`, which its PSI doesn't show
+    if (backingPsi.hasModifier(KtTokens.ERROR_KEYWORD)) {
+        return firSymbol.superTypesList()
+    }
+
     val specialSuperType = when {
         backingPsi !is KtClass || this !is KaNamedClassSymbol -> null
         backingPsi.isAnnotation() -> builtinTypes.annotationType
