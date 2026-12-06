@@ -1,0 +1,77 @@
+expect class Expect {
+  expect fun function()
+
+  expect val property: Int
+
+  expect var mutableProperty: String
+
+  expect fun String.extensionFunction()
+
+  expect class Nested {
+    expect fun nestedFunction()
+
+    expect class DeeplyNested
+  }
+
+  expect inner class Inner
+
+  expect interface NestedInterface {
+    expect fun interfaceFunction()
+  }
+
+  expect object NestedObject
+
+  expect enum class NestedEnum {
+    expect ENTRY
+  }
+
+  expect companion object {
+    expect fun companionFunction()
+
+    expect val companionProperty: Int
+  }
+}
+
+expect interface ExpectInterface {
+  expect fun function()
+
+  expect val property: Int
+}
+
+expect object ExpectObject {
+  expect fun function()
+}
+
+expect enum class ExpectEnum {
+  expect ENTRY;
+
+  expect fun function()
+}
+
+expect annotation class ExpectAnnotation expect constructor(value: Int) {
+  expect val value: Int
+}
+
+expect class ExpectWithConstructorProperty expect constructor(x: Int, y: String) {
+  expect val x: Int
+}
+
+expect fun topLevelFunction()
+
+expect val topLevelProperty: Int
+
+expect fun String.topLevelExtensionFunction()
+
+actual class Actual {
+  actual fun function()
+
+  actual val property: Int
+
+  actual class Nested {
+    actual fun nestedFunction()
+  }
+
+  actual companion object {
+    actual fun companionFunction()
+  }
+}

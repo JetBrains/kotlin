@@ -1,0 +1,9 @@
+class Any
+
+fun <T> elvisLike(x: T, y: T & Any): T & Any
+
+fun <T> T & Any.receiver()
+
+fun <T> typeArgument(list: List<T & Any>, shadowing: Any)
+
+fun <T> functionType(function: (T & Any) -> T & Any)

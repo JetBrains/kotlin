@@ -1,0 +1,41 @@
+interface Plain
+
+interface Sealed {
+  fun abstractMember()
+
+  fun openMember()
+
+  class NestedClass : Sealed {
+    override fun abstractMember()
+  }
+
+  interface NestedPlain : Sealed
+
+  interface NestedSealed : Sealed
+}
+
+private interface PrivateSealed
+
+interface GenericSealed<out T> : Sealed
+
+interface ExplicitlyAbstract
+
+fun interface Functional {
+  fun run()
+}
+
+sealed class SealedClass : Sealed
+
+abstract class AbstractClass : Sealed
+
+annotation class Annotation
+
+enum class Enum : Sealed {
+  ENTRY;
+
+  override fun abstractMember()
+}
+
+object Object : Sealed {
+  override fun abstractMember()
+}

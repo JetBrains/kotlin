@@ -1,0 +1,15 @@
+open class Base
+
+class Implicit
+
+class Explicit
+
+class ExplicitWithSupertype : Base()
+
+class WithSecondary {
+  constructor(x: Int)
+}
+
+class WithSecondaryAndSupertype : Base() {
+  constructor(x: Int)
+}

@@ -1,0 +1,17 @@
+open class Base
+
+open class BaseWithParameter(x: Int) {
+  val x: Int
+}
+
+interface Interface
+
+class ImplicitPrimary : Base()
+
+class ExplicitPrimary(x: Int) : BaseWithParameter(), Interface
+
+class SecondaryOnly : Base() {
+  constructor()
+}
+
+object Object : Base()

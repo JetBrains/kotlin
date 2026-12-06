@@ -11,8 +11,13 @@ import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotation
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
 import org.jetbrains.kotlin.analysis.api.base.KaConstantValue
 import org.jetbrains.kotlin.analysis.api.rendering.*
+import org.jetbrains.kotlin.analysis.api.scopes.staticDeclaredMemberScope
+import org.jetbrains.kotlin.analysis.api.symbols.KaEnumEntrySymbol
+import org.jetbrains.kotlin.analysis.api.symbols.findClass
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.name.render
 import org.jetbrains.kotlin.utils.renderKotlinCharLiteral
 import org.jetbrains.kotlin.utils.renderKotlinStringLiteral
 
@@ -63,7 +68,7 @@ private object AnnotationValuesRenderer : KaPieceRenderer<KaAnnotation>(KaPiece.
             output.punctuation("(")
             arguments.forEachIndexed { index, argument ->
                 if (index > 0) output.punctuation(",").space()
-                output.append(argument.name.asString(), KaTextAttribute.Identifier)
+                output.append(argument.name.render(), KaTextAttribute.Identifier)
                 output.space().punctuation("=").space()
                 render(argument.expression, KaPiece.AnnotationValue)
             }
@@ -88,7 +93,7 @@ private object AnnotationValueRenderer : KaPieceRenderer<KaAnnotationValue>(KaPi
                         render(classId, KaPiece.ClassName)
                         output.punctuation(".")
                     }
-                    output.append(callableId.callableName.asString(), KaTextAttribute.Identifier)
+                    renderEnumEntryName(callableId)
                 } else {
                     output.errorMarker()
                 }
@@ -134,6 +139,26 @@ private object AnnotationValueRenderer : KaPieceRenderer<KaAnnotationValue>(KaPi
             }
         }
         return true
+    }
+
+    context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
+    private fun renderEnumEntryName(callableId: CallableId) {
+        val name = callableId.callableName
+
+        val symbol = if (context.valueFor(KaRenderingOption.LinkSymbols)) findEnumEntry(callableId) else null
+        if (symbol != null) {
+            output.identifier(name, symbol)
+        } else {
+            output.append(name.render(), KaTextAttribute.Identifier)
+        }
+    }
+
+    context(session: KaSession)
+    private fun findEnumEntry(callableId: CallableId): KaEnumEntrySymbol? {
+        val classSymbol = callableId.classId?.let { findClass(it) } ?: return null
+        return classSymbol.staticDeclaredMemberScope
+            .callables(callableId.callableName)
+            .firstNotNullOfOrNull { it as? KaEnumEntrySymbol }
     }
 }
 

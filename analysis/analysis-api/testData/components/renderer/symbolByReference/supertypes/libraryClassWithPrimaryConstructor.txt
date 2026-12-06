@@ -1,0 +1,3 @@
+class WithPrimary(x: kotlin.Int) : lib.Base(), lib.Interface {
+  constructor()
+}
