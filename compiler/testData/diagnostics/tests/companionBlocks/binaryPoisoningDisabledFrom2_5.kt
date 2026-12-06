@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
-// LATEST_LV_DIFFERENCE
+// RUN_PIPELINE_TILL: CODEGEN
 
 // MODULE: m1
 // LANGUAGE: +CompanionBlocks +CompanionExtensions
