@@ -119,13 +119,7 @@ internal class KTypeSubstitutor(
                 else -> typeProjection
             }
         }
-        return KTypeSubstitutor(assertUniqueKeysAndCombine(map, other.substitution), other.eraseToUpperBoundsAfterSubstitution)
-    }
-
-    private fun <K, V> assertUniqueKeysAndCombine(map1: Map<K, V>, map2: Map<K, V>): Map<K, V> {
-        val intersection = map1.keys.intersect(map2.keys)
-        check(intersection.isEmpty()) { "Substitutors must not have intersecting keys: $intersection" }
-        return map1 + map2
+        return KTypeSubstitutor(other.substitution + map, other.eraseToUpperBoundsAfterSubstitution)
     }
 
     fun disjointSumWith(other: KTypeSubstitutor, memberNameForDebug: String): KTypeSubstitutor {

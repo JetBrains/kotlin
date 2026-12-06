@@ -41,6 +41,9 @@ internal abstract class JavaKFunction(
     open val originalReturnType: AbstractKType?
         get() = null
 
+    open val overriddenBuiltinValueParameterTypes: List<KType>?
+        get() = null
+
     protected open val predefinedEnhancementInfo: PredefinedFunctionEnhancementInfo?
         get() = null
 
@@ -181,16 +184,18 @@ internal fun JavaKFunction.computeParameters(): List<KParameter> = buildList {
     val knownTypeParameters = knownTypeParameters
 
     val isEnumValuesValueOfMethod = member.isEnumValuesValueOfMethod()
-    val unsubstitutedParameterKTypes =
-        if (overriddenStorage.isFakeOverride)
-            overriddenStorage.overridden.first().parameters.filter { it.kind == KParameter.Kind.VALUE }.map { it.type }
-        else
-            genericParameterTypes.map { type ->
-                val nullability = if (isEnumValuesValueOfMethod) TypeNullability.NOT_NULL else TypeNullability.FLEXIBLE
-                type.toKType(knownTypeParameters, nullability)
-            }
+    val parameterKTypes = overriddenBuiltinValueParameterTypes ?: run {
+        val unsubstitutedParameterKTypes =
+            if (overriddenStorage.isFakeOverride)
+                overriddenStorage.overridden.first().parameters.filter { it.kind == KParameter.Kind.VALUE }.map { it.type }
+            else
+                genericParameterTypes.map { type ->
+                    val nullability = if (isEnumValuesValueOfMethod) TypeNullability.NOT_NULL else TypeNullability.FLEXIBLE
+                    type.toKType(knownTypeParameters, nullability)
+                }
 
-    val parameterKTypes = unsubstitutedParameterKTypes.map(function::substituteType)
+        unsubstitutedParameterKTypes.map(function::substituteType)
+    }
 
     if (isInnerClassConstructor) {
         add(InstanceParameter(function, member.declaringClass.declaringClass.kotlin))
