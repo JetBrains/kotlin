@@ -49,6 +49,8 @@ public interface KaExplicitReceiverValue : KaReceiverValue {
      *   s2.length  // The explicit receiver `s2` has `isSafeNavigation = false`
      * }
      * ```
+     *
+     * It is `false` for the receiver of an error-safe call (`|.`).
      */
     public val isSafeNavigation: Boolean
 }
