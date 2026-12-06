@@ -1,4 +1,4 @@
-// LANGUAGE: +ContextParameters
+// LANGUAGE: +ContextParameters -ExplicitContextArguments
 // COMPILATION_ERRORS
 // KT-90174
 context(x: String)
