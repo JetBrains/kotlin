@@ -45,6 +45,8 @@ enum class KotlinVersion(val version: String) {
     KOTLIN_2_6("2.6"),
     /***/
     KOTLIN_2_7("2.7"),
+    /***/
+    KOTLIN_2_8("2.8"),
     ;
 
     /***/

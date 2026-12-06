@@ -800,6 +800,7 @@ enum class LanguageVersion(val major: Int, val minor: Int) : DescriptionAware, L
     KOTLIN_2_5(2, 5),
     KOTLIN_2_6(2, 6),
     KOTLIN_2_7(2, 7),
+    KOTLIN_2_8(2, 8),
     ;
 
     override val isStable: Boolean
@@ -827,7 +828,7 @@ enum class LanguageVersion(val major: Int, val minor: Int) : DescriptionAware, L
             str.split(".", "-").let { if (it.size >= 2) fromVersionString("${it[0]}.${it[1]}") else null }
 
         // Version status
-        //              1.0..2.1       2.2..2.2      2.3..2.6       2.7
+        //              1.0..2.1       2.2..2.2      2.3..2.6       2.7..2.8
         // Language:  UNSUPPORTED --> DEPRECATED ---> STABLE ---> EXPERIMENTAL
         // API:       UNSUPPORTED --> DEPRECATED ---> STABLE ---> EXPERIMENTAL
 
