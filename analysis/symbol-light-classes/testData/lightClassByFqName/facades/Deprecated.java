@@ -1,13 +1,21 @@
 public final class DeprecatedKt /* foo.DeprecatedKt*/ {
+  /* deprecated */ private static boolean deprecatedVariable = false /* initializer type: boolean */;
+
+  /* deprecated */ private static int deprecatedErrorVariable = 1 /* initializer type: int */;
+
   @org.jetbrains.annotations.NotNull()
   private static @org.jetbrains.annotations.NotNull() java.lang.String deprecatedAccessors = "2" /* initializer type: java.lang.String */;
 
   @org.jetbrains.annotations.NotNull()
   private static @org.jetbrains.annotations.NotNull() java.lang.String deprecatedErrorAccessors = "2" /* initializer type: java.lang.String */;
 
-  private static boolean deprecatedVariable = false /* initializer type: boolean */;
+  /* deprecated */ public static final boolean getDeprecatedVariable();//  getDeprecatedVariable()
 
-  private static int deprecatedErrorVariable = 1 /* initializer type: int */;
+  /* deprecated */ public static final int getDeprecatedErrorVariable();//  getDeprecatedErrorVariable()
+
+  /* deprecated */ public static final void setDeprecatedErrorVariable(int);//  setDeprecatedErrorVariable(int)
+
+  /* deprecated */ public static final void setDeprecatedVariable(boolean);//  setDeprecatedVariable(boolean)
 
   @kotlin.Deprecated(message = "deprecated function")
   public static final void deprecatedFunction(int);//  deprecatedFunction(int)
@@ -28,12 +36,4 @@ public final class DeprecatedKt /* foo.DeprecatedKt*/ {
 
   @kotlin.Deprecated(message = "error setter", replaceWith = @kotlin.ReplaceWith(expression = "new setter", imports = {}), level = kotlin.DeprecationLevel.ERROR)
   public static final void setDeprecatedErrorAccessors(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setDeprecatedErrorAccessors(@org.jetbrains.annotations.NotNull() java.lang.String)
-
-  public static final boolean getDeprecatedVariable();//  getDeprecatedVariable()
-
-  public static final int getDeprecatedErrorVariable();//  getDeprecatedErrorVariable()
-
-  public static final void setDeprecatedErrorVariable(int);//  setDeprecatedErrorVariable(int)
-
-  public static final void setDeprecatedVariable(boolean);//  setDeprecatedVariable(boolean)
 }

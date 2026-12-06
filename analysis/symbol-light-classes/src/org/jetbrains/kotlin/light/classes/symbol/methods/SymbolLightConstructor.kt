@@ -193,7 +193,9 @@ internal class SymbolLightConstructor private constructor(
                     !lightClass.isEnum &&
                     valueParameters.indices.all { defaultValueMask[it] && !valueParameters[it].hasIntroducedAtAnnotation() } &&
                     constructors.none { it.isEffectivelyParameterless } &&
-                    primaryConstructor.visibility != KaSymbolVisibility.PRIVATE
+                    primaryConstructor.visibility != KaSymbolVisibility.PRIVATE &&
+                    // The JVM backend copies the annotations of the primary constructor to the overload
+                    !isHiddenOrSynthetic(primaryConstructor)
         }
 
         /**

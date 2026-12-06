@@ -8,20 +8,19 @@ package org.jetbrains.kotlin.light.classes.symbol.methods
 import com.intellij.psi.*
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.isDeprecated
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.asJava.builder.LightMemberOrigin
 import org.jetbrains.kotlin.asJava.classes.METHOD_INDEX_FOR_DEFAULT_CTOR
 import org.jetbrains.kotlin.asJava.classes.lazyPub
 import org.jetbrains.kotlin.asJava.elements.KtLightIdentifier
-import org.jetbrains.kotlin.light.classes.symbol.annotations.EmptyAnnotationsBox
-import org.jetbrains.kotlin.light.classes.symbol.annotations.GranularAnnotationsBox
-import org.jetbrains.kotlin.light.classes.symbol.annotations.JvmExposeBoxedAdditionalAnnotationsProvider
-import org.jetbrains.kotlin.light.classes.symbol.annotations.SymbolAnnotationsProvider
+import org.jetbrains.kotlin.light.classes.symbol.annotations.*
 import org.jetbrains.kotlin.light.classes.symbol.classes.SymbolLightClassBase
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.InitializedModifiersBox
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightMemberModifierList
 import org.jetbrains.kotlin.light.classes.symbol.parameters.SymbolLightParameterList
 import org.jetbrains.kotlin.light.classes.symbol.utils.cachedValue
+import org.jetbrains.kotlin.light.classes.symbol.utils.withSymbol
 
 internal abstract class SymbolLightNoArgConstructorBase<out SType : KaSymbol>(
     lightMemberOrigin: LightMemberOrigin?,
@@ -55,8 +54,6 @@ internal abstract class SymbolLightNoArgConstructorBase<out SType : KaSymbol>(
     override fun getTypeParameters(): Array<PsiTypeParameter> = PsiTypeParameter.EMPTY_ARRAY
 
     override fun getNameIdentifier(): PsiIdentifier = KtLightIdentifier(this, ktDeclaration = null)
-
-    override fun isDeprecated(): Boolean = false
 
     override fun getModifierList(): PsiModifierList = cachedValue {
         SymbolLightMemberModifierList(
@@ -111,7 +108,13 @@ internal class SymbolLightNoArgConstructor(
     methodIndex,
     generationMode,
     constructorSymbolPointer = symbolPointer
-)
+) {
+    private val _isDeprecated: Boolean by lazyPub {
+        symbolPointer.withSymbol(useSiteModule) { it.isDeprecated }
+    }
+
+    override fun isDeprecated(): Boolean = _isDeprecated
+}
 
 internal class SymbolLightDefaultNoArgConstructor(
     lightMemberOrigin: LightMemberOrigin?,
@@ -129,4 +132,6 @@ internal class SymbolLightDefaultNoArgConstructor(
 ) {
     override val symbolPointer: KaSymbolPointer<KaSymbol>
         get() = containingClass.symbolPointer
+
+    override fun isDeprecated(): Boolean = false
 }

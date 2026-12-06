@@ -24,7 +24,6 @@ import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.asJava.classes.lazyPub
 import org.jetbrains.kotlin.asJava.elements.KtLightIdentifier
 import org.jetbrains.kotlin.asJava.getLightClassQualifiedName
-import org.jetbrains.kotlin.light.classes.symbol.annotations.hasDeprecatedAnnotation
 import org.jetbrains.kotlin.light.classes.symbol.parameters.SymbolLightTypeParameterList
 import org.jetbrains.kotlin.light.classes.symbol.utils.*
 import org.jetbrains.kotlin.load.java.structure.LightClassOriginKind
@@ -69,7 +68,7 @@ internal abstract class SymbolLightClassForClassLike<SType : KaClassSymbol> prot
         get() = classOrObjectDeclaration?.isTopLevel() ?: withClassSymbol { it.isTopLevel }
 
     private val _isDeprecated: Boolean by lazyPub {
-        withClassSymbol { it.hasDeprecatedAnnotation() }
+        withClassSymbol { it.isDeprecated }
     }
 
     override fun isDeprecated(): Boolean = _isDeprecated

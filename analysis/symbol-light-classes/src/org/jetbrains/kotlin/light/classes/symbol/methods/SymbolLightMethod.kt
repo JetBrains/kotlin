@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.asJava.builder.LightMemberOrigin
 import org.jetbrains.kotlin.asJava.classes.lazyPub
 import org.jetbrains.kotlin.asJava.elements.KtLightIdentifier
 import org.jetbrains.kotlin.light.classes.symbol.annotations.computeThrowsList
-import org.jetbrains.kotlin.light.classes.symbol.annotations.hasDeprecatedAnnotation
 import org.jetbrains.kotlin.light.classes.symbol.annotations.suppressWildcardMode
 import org.jetbrains.kotlin.light.classes.symbol.classes.SymbolLightClassBase
 import org.jetbrains.kotlin.light.classes.symbol.parameters.SymbolLightParameterList
@@ -102,7 +101,7 @@ internal abstract class SymbolLightMethod<FType : KaFunctionSymbol> private cons
 
     private val _isDeprecated: Boolean by lazyPub {
         isDefaultImplsCompatibilityDelegate || withFunctionSymbol { functionSymbol ->
-            functionSymbol.hasDeprecatedAnnotation()
+            functionSymbol.isDeprecated
         }
     }
 
