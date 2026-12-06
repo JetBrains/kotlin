@@ -1,0 +1,16 @@
+Compiled: true
+Decompiled text loaded by type computation: false
+
+public abstract class AnyBounds<H : kotlin.Any?, A : @lib.TypeAnno kotlin.Any?> public constructor() where H : kotlin.Comparable<H> {
+//                                  ^Any?(use)
+//                                                   ^@TypeAnno Any?(use)
+//                                                    ^TypeAnno(use)
+//                                                                                                             ^Comparable<H>(use)
+//                                                                                                                               ^H(use)
+    public abstract fun <T : kotlin.Any?> nullableAnyBoundBeforeInterface(t: T): kotlin.Unit where T : kotlin.Comparable<T>
+//                           ^Any?(use)
+//                                                                           ^T(decl)
+//                                                                               ^Unit(use)
+//                                                                                                     ^Comparable<T>(use)
+//                                                                                                                       ^T(decl)
+}

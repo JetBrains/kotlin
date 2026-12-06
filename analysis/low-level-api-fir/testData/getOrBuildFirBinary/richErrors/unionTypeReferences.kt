@@ -4,7 +4,6 @@
 // LANGUAGE: +RichErrors
 // DECLARATION_TYPE: org.jetbrains.kotlin.psi.KtClass
 // MAIN_FILE_NAME: TypeReferences
-// RENDER_TYPE_REFERENCES
 package test
 
 error class Foo

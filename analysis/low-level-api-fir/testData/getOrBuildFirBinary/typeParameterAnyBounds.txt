@@ -12,14 +12,3 @@ public abstract [ResolvedTo(BODY_RESOLVE)] class AnyBounds<[ResolvedTo(BODY_RESO
     public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=AnyBounds] constructor<[ResolvedTo(BODY_RESOLVE)] H : R|kotlin/Comparable<H>|, [ResolvedTo(BODY_RESOLVE)] A>(): R|test/AnyBounds<H, A>|
 
 }
-
-TYPE REFERENCES:
-kotlin.Any? -> R|kotlin/Any?|
-@test.TypeAnno kotlin.Any? -> R|@R|test/TypeAnno|()  kotlin/Any?|
-kotlin.Comparable<H> -> R|kotlin/Comparable<H>|
-H -> R|H|
-kotlin.Any? -> R|kotlin/Any?|
-T -> R|T|
-kotlin.Unit -> R|kotlin/Unit|
-kotlin.Comparable<T> -> R|kotlin/Comparable<T>|
-T -> R|T|

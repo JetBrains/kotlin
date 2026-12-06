@@ -74,6 +74,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeReferenceInResolvedDeclarat
   }
 
   @Test
+  @TestMetadata("libraryFlexibleUnionTypes.kt")
+  public void testLibraryFlexibleUnionTypes() {
+    run("libraryFlexibleUnionTypes.kt");
+  }
+
+  @Test
   @TestMetadata("libraryFunction.kt")
   public void testLibraryFunction() {
     run("libraryFunction.kt");
@@ -119,6 +125,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeReferenceInResolvedDeclarat
   @TestMetadata("libraryTypeAliasUsage.kt")
   public void testLibraryTypeAliasUsage() {
     run("libraryTypeAliasUsage.kt");
+  }
+
+  @Test
+  @TestMetadata("libraryTypeParameterAnyBounds.kt")
+  public void testLibraryTypeParameterAnyBounds() {
+    run("libraryTypeParameterAnyBounds.kt");
+  }
+
+  @Test
+  @TestMetadata("libraryUnionTypes.kt")
+  public void testLibraryUnionTypes() {
+    run("libraryUnionTypes.kt");
   }
 
   @Test

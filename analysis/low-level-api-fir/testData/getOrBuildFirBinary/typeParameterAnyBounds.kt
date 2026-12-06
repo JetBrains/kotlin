@@ -1,6 +1,5 @@
 // DECLARATION_TYPE: org.jetbrains.kotlin.psi.KtClass
 // MAIN_FILE_NAME: AnyBounds
-// RENDER_TYPE_REFERENCES
 
 package test
 

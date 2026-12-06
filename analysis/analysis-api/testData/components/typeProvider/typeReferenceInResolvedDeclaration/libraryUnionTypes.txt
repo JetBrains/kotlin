@@ -1,0 +1,47 @@
+Compiled: true
+Decompiled text loaded by type computation: false
+
+public interface TypeReferences {
+    public abstract fun components(p: kotlin.String /* from: lib.S */ | lib.Foo): kotlin.String | lib.Foo | lib.Bar
+//                                    ^S | Foo
+//                                    ^S(use)
+//                                                                      ^Foo(use)
+//                                                                                ^String | Foo | Bar
+//                                                                                ^String(use)
+//                                                                                                ^Foo(use)
+//                                                                                                          ^Bar(use)
+
+    public abstract fun typeArgumentInComponent(p: kotlin.collections.List<kotlin.String /* from: lib.S */> | lib.Foo): kotlin.Unit
+//                                                 ^List<S> | Foo
+//                                                 ^List<S>(use)
+//                                                                         ^S(use)
+//                                                                                                            ^Foo(use)
+//                                                                                                                      ^Unit(use)
+
+    public abstract fun nullableUnion(p: kotlin.String? /* from: lib.S? */ | lib.Foo): kotlin.Unit
+//                                       ^S? | Foo
+//                                       ^S?(use)
+//                                                                           ^Foo(use)
+//                                                                                     ^Unit(use)
+
+    public abstract fun aliasToUnion(p: (kotlin.Nothing | lib.Foo | lib.Bar) /* from: lib.Errs */, q: (kotlin.collections.List<kotlin.String /* from: lib.S */> | lib.Foo) /* from: lib.Res<kotlin.String /* from: lib.S */> */): kotlin.Unit
+//                                      ^Errs
+//                                       ^Nothing(use)
+//                                                        ^Foo(use)
+//                                                                  ^Bar(use)
+//                                                                                                    ^Res<S>
+//                                                                                                     ^List<S>(use)
+//                                                                                                                             ^S(use)
+//                                                                                                                                                                ^Foo(use)
+//                                                                                                                                                                                                                                ^Unit(use)
+
+    public abstract fun <T> typeParameterComponent(p: T | lib.Foo): kotlin.collections.Map<kotlin.String /* from: lib.S */, T | lib.Foo>
+//                                                    ^T | Foo
+//                                                    ^T(decl)
+//                                                        ^Foo(use)
+//                                                                  ^Map<S, T | Foo>(use)
+//                                                                                         ^S(use)
+//                                                                                                                          ^T | Foo
+//                                                                                                                          ^T(decl)
+//                                                                                                                              ^Foo(use)
+}

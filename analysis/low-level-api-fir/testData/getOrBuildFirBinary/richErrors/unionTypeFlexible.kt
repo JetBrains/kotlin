@@ -4,7 +4,6 @@
 // LANGUAGE: +RichErrors
 // DECLARATION_TYPE: org.jetbrains.kotlin.psi.KtClass
 // MAIN_FILE_NAME: Flexible
-// RENDER_TYPE_REFERENCES
 // FILE: Flexible.kt
 error class Foo
 
