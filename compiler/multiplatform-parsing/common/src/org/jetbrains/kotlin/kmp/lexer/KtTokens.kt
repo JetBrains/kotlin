@@ -161,7 +161,7 @@ object KtTokens : SyntaxElementTypesWithIds() {
 
     val ABSTRACT_MODIFIER: SyntaxElementType = registerToken(KotlinSyntaxTokenIds.ABSTRACT_MODIFIER, "abstract", soft = true, modifier = true)
     val ENUM_MODIFIER: SyntaxElementType = registerToken(KotlinSyntaxTokenIds.ENUM_MODIFIER, "enum", soft = true, modifier = true)
-    val CONTRACT_MODIFIER: SyntaxElementType = registerToken(KotlinSyntaxTokenIds.CONTRACT_MODIFIER, "contract", soft = true, modifier = true)
+    val CONTRACT_MODIFIER: SyntaxElementType = registerToken(KotlinSyntaxTokenIds.CONTRACT_KEYWORD, "contract", soft = true, modifier = true)
     val OPEN_MODIFIER: SyntaxElementType = registerToken(KotlinSyntaxTokenIds.OPEN_MODIFIER, "open", soft = true, modifier = true)
     val INNER_MODIFIER: SyntaxElementType = registerToken(KotlinSyntaxTokenIds.INNER_MODIFIER, "inner", soft = true, modifier = true)
     val OVERRIDE_MODIFIER: SyntaxElementType = registerToken(KotlinSyntaxTokenIds.OVERRIDE_MODIFIER, "override", soft = true, modifier = true)
