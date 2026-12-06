@@ -74,5 +74,14 @@ internal class SymbolLightClassForInterface : SymbolLightClassForInterfaceOrAnno
     }
 
     override fun getExtendsList(): PsiReferenceList = _extendsList
+
+    private val _permitsList by lazyPub {
+        withClassSymbol { classSymbol ->
+            createPermitsList(this@SymbolLightClassForInterface, classSymbol)
+        }
+    }
+
+    override fun getPermitsList(): PsiReferenceList? = _permitsList
+
     override fun classKind(): KaClassKind = KaClassKind.INTERFACE
 }

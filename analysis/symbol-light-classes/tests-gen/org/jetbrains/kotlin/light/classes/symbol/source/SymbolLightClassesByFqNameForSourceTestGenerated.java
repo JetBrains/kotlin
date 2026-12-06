@@ -455,6 +455,30 @@ public class SymbolLightClassesByFqNameForSourceTestGenerated extends AbstractSy
   }
 
   @Test
+  @TestMetadata("SealedClass.kt")
+  public void testSealedClass() {
+    run("SealedClass.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedInterface.kt")
+  public void testSealedInterface() {
+    run("SealedInterface.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedInterfaceAbstractClass.kt")
+  public void testSealedInterfaceAbstractClass() {
+    run("SealedInterfaceAbstractClass.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedInterfaceOpenClass.kt")
+  public void testSealedInterfaceOpenClass() {
+    run("SealedInterfaceOpenClass.kt");
+  }
+
+  @Test
   @TestMetadata("SimpleObject.kt")
   public void testSimpleObject() {
     run("SimpleObject.kt");
