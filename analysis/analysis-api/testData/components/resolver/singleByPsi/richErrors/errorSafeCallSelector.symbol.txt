@@ -1,0 +1,5 @@
+KtCallExpression(251,261): 'rename("")'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User.rename(<dispatch receiver>: User, newName: kotlin.String): union(User | AccessDenied)
+    ]

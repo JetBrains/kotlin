@@ -1,0 +1,3 @@
+expression: NotFound()
+expression PSI: KtCallExpression
+type: NotFound

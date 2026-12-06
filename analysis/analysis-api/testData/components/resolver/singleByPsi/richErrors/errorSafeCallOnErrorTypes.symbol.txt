@@ -1,0 +1,5 @@
+KtCallExpression(281,291): 'toString()'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/toString(<extension receiver>: kotlin.Any?): kotlin.String
+    ]

@@ -1,0 +1,3 @@
+expression: find(1)|.rename("")|.name
+expression PSI: KtErrorSafeQualifiedExpressionImpl
+type: kotlin.String | AccessDenied | NotFound

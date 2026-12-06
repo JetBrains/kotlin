@@ -1,0 +1,3 @@
+expression: user
+expression PSI: KtNameReferenceExpression
+type: kotlin.RichError & (User | NotFound)

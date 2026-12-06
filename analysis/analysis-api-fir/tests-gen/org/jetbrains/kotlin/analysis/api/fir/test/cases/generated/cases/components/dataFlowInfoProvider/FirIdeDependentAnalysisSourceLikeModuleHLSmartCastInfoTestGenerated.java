@@ -140,6 +140,24 @@ public class FirIdeDependentAnalysisSourceLikeModuleHLSmartCastInfoTestGenerated
   }
 
   @Test
+  @TestMetadata("unionTypeAfterNegativeCheck.kt")
+  public void testUnionTypeAfterNegativeCheck() {
+    run("unionTypeAfterNegativeCheck.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeToErrorType.kt")
+  public void testUnionTypeToErrorType() {
+    run("unionTypeToErrorType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeToPrimaryType.kt")
+  public void testUnionTypeToPrimaryType() {
+    run("unionTypeToPrimaryType.kt");
+  }
+
+  @Test
   @TestMetadata("unnecessarySmartCastFunction.kt")
   public void testUnnecessarySmartCastFunction() {
     run("unnecessarySmartCastFunction.kt");

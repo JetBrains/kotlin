@@ -1,0 +1,5 @@
+KtTypeReference(241,245): 'User'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User
+    ]

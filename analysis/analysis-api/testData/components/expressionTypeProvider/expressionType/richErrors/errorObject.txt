@@ -1,0 +1,3 @@
+expression: AccessDenied
+expression PSI: KtNameReferenceExpression
+type: AccessDenied

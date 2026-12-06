@@ -293,6 +293,12 @@ public class SourceLikeResolveCandidatesByFileFirTreeConsistencyTestGenerated ex
   }
 
   @Test
+  @TestMetadata("richErrors.kt")
+  public void testRichErrors() {
+    run("richErrors.kt");
+  }
+
+  @Test
   @TestMetadata("scriptLevelDestructuringDeclarations.kts")
   public void testScriptLevelDestructuringDeclarations() {
     run("scriptLevelDestructuringDeclarations.kts");

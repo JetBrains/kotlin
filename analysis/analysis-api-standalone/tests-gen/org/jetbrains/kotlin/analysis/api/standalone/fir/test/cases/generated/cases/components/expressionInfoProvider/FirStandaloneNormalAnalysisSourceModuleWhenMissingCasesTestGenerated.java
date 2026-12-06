@@ -162,4 +162,16 @@ public class FirStandaloneNormalAnalysisSourceModuleWhenMissingCasesTestGenerate
   public void testSealedClass_partial() {
     run("sealedClass_partial.kt");
   }
+
+  @Test
+  @TestMetadata("unionType.kt")
+  public void testUnionType() {
+    run("unionType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeOfErrorTypes.kt")
+  public void testUnionTypeOfErrorTypes() {
+    run("unionTypeOfErrorTypes.kt");
+  }
 }

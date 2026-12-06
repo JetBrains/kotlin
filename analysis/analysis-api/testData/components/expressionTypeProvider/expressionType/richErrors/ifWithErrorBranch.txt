@@ -1,0 +1,3 @@
+expression: if (flag) "" else AccessDenied
+expression PSI: KtIfExpression
+type: kotlin.Any

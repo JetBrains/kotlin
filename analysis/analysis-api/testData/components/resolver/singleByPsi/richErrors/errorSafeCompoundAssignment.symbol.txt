@@ -1,0 +1,6 @@
+KtBinaryExpression(242,261): 'find(1)|.name += ""'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      var name: kotlin.String,
+      kotlin/String.plus(<dispatch receiver>: kotlin.String, other: kotlin.Any?): kotlin.String
+    ]

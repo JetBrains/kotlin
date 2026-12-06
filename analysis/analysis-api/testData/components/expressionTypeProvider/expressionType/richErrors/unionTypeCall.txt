@@ -1,0 +1,3 @@
+expression: find(1)
+expression PSI: KtCallExpression
+type: User | NotFound

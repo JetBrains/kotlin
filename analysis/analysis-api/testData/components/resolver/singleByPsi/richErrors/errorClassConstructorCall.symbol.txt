@@ -1,0 +1,5 @@
+KtCallExpression(238,248): 'NotFound()'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): NotFound
+    ]

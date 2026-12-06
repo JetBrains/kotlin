@@ -1,0 +1,6 @@
+expression: when (val user = find(1)) {
+        is User -> user
+        is NotFound -> AccessDenied
+    }
+expression PSI: KtWhenExpression
+type: kotlin.Any

@@ -1,0 +1,2 @@
+TypeCase(/NotFound)
+TypeCase(object /AccessDenied)
