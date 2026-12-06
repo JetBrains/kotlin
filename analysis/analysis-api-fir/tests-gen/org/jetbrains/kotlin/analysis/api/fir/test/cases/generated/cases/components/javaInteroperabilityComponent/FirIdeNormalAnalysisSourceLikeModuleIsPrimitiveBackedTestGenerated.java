@@ -144,4 +144,10 @@ public class FirIdeNormalAnalysisSourceLikeModuleIsPrimitiveBackedTestGenerated 
   public void testUIntJs() {
     run("uIntJs.kt");
   }
+
+  @Test
+  @TestMetadata("unionType.kt")
+  public void testUnionType() {
+    run("unionType.kt");
+  }
 }

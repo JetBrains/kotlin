@@ -1,0 +1,7 @@
+Type:
+KaTypeParameterType:
+  annotations: []
+  type: T
+
+mapToJvmTypeDescriptor:
+Ljava/lang/Object;

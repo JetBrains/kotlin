@@ -85,8 +85,9 @@ interface TypeSystemCommonBackendContextForTypeMapping : TypeSystemCommonBackend
 // The only current practical use of it is Kapt handling of the missing (AP-generated) classes,
 // that shall be treated as final for compatibility with APs like Dagger
 
+// `AbstractTypeMapper` erases a union type to `Any`, so it is as precise as `Any` here
 fun TypeSystemCommonBackendContext.isMostPreciseContravariantArgument(type: KotlinTypeMarker): Boolean =
-    type.isError() || type.typeConstructor().isAnyConstructor()
+    type.isError() || type.typeConstructor().isAnyConstructor() || type.typeConstructor().isUnion()
 
 fun TypeSystemCommonBackendContext.isMostPreciseCovariantArgument(type: KotlinTypeMarker): Boolean =
     type.isError() || !canHaveSubtypesIgnoringNullability(type)
