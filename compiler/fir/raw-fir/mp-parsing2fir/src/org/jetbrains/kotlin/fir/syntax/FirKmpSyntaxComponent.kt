@@ -239,8 +239,8 @@ object FirKmpSyntaxComponent : FirSyntaxComponent<KmpSourceElement>() {
                 KotlinSyntaxElementTypes.IDENTIFIER -> tree.getText(currentNode)
                 KotlinSyntaxElementTypes.TYPE_PROJECTION -> tree.getText(tree.getChildren(currentNode).last())
                 KotlinSyntaxElementTypes.DOT_QUALIFIED_EXPRESSION,
-                KotlinSyntaxElementTypes.SAFE_ACCESS,
-                KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS
+                KotlinSyntaxElementTypes.SAFE_ACCESS_EXPRESSION,
+                KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS_EXPRESSION
                     -> getRawIdentifierInternal(tree.getChildren(currentNode).last())
                 else -> null
             }
