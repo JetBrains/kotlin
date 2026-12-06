@@ -152,6 +152,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeRelationCheckerTestGener
   }
 
   @Test
+  @TestMetadata("ErrorClass_Any.kt")
+  public void testErrorClass_Any() {
+    run("ErrorClass_Any.kt");
+  }
+
+  @Test
   @TestMetadata("FlexibleList_Iterable.kt")
   public void testFlexibleList_Iterable() {
     run("FlexibleList_Iterable.kt");

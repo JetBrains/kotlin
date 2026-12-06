@@ -248,6 +248,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByFqNameTestGenerated 
   }
 
   @Test
+  @TestMetadata("nonError.kt")
+  public void testNonError() {
+    run("nonError.kt");
+  }
+
+  @Test
   @TestMetadata("nothing.kt")
   public void testNothing() {
     run("nothing.kt");
@@ -317,6 +323,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByFqNameTestGenerated 
   @TestMetadata("propertyWithContextParameterFromLibrary.kt")
   public void testPropertyWithContextParameterFromLibrary() {
     run("propertyWithContextParameterFromLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("richError.kt")
+  public void testRichError() {
+    run("richError.kt");
   }
 
   @Test

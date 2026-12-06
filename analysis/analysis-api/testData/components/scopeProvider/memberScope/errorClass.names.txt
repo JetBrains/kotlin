@@ -1,0 +1,9 @@
+Classifier names:
+
+Callable names:
+  <init>
+  describe
+  equals
+  hashCode
+  id
+  toString

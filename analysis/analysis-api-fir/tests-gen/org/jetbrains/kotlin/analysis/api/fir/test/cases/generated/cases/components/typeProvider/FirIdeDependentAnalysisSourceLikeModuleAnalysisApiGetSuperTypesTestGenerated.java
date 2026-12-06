@@ -128,6 +128,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleAnalysisApiGetSuperTypesTest
   }
 
   @Test
+  @TestMetadata("errorClass.kt")
+  public void testErrorClass() {
+    run("errorClass.kt");
+  }
+
+  @Test
   @TestMetadata("errorType.kt")
   public void testErrorType() {
     run("errorType.kt");

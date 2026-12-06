@@ -1,0 +1,37 @@
+KaNamedClassSymbol:
+  anchorPsi: null
+  annotations: [
+    kotlin/SinceKotlin(version = "2.5")
+      psi: null
+  ]
+  classId: kotlin/RichError
+  classKind: CLASS
+  companionObject: null
+  contextReceivers: []
+  isActual: false
+  isData: false
+  isExpect: false
+  isExternal: false
+  isFun: false
+  isInline: false
+  isInner: false
+  isValue: false
+  location: TOP_LEVEL
+  modality: ABSTRACT
+  name: RichError
+  origin: LIBRARY
+  psi: null
+  realPsi: null
+  superTypes: [
+    KaUsualClassType:
+      annotations: []
+      typeArguments: []
+      type: kotlin/Any
+  ]
+  typeParameters: []
+  visibility: PUBLIC
+  getContainingFileSymbol: null
+  getContainingModule: KaLibraryModule "Library kotlin-stdlib"
+  applicableAnnotationTargets: null
+  deprecation: null
+  importableFqName: kotlin.RichError

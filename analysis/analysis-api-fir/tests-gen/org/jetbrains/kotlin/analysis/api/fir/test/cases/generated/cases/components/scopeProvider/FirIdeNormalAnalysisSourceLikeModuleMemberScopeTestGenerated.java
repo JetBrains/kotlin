@@ -99,6 +99,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleMemberScopeTestGenerated extend
   }
 
   @Test
+  @TestMetadata("errorClass.kt")
+  public void testErrorClass() {
+    run("errorClass.kt");
+  }
+
+  @Test
+  @TestMetadata("errorObject.kt")
+  public void testErrorObject() {
+    run("errorObject.kt");
+  }
+
+  @Test
   @TestMetadata("fullValueClass.kt")
   public void testFullValueClass() {
     run("fullValueClass.kt");

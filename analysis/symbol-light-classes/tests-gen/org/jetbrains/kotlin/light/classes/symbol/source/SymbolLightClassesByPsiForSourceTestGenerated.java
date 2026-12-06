@@ -2714,6 +2714,12 @@ public class SymbolLightClassesByPsiForSourceTestGenerated extends AbstractSymbo
     }
 
     @Test
+    @TestMetadata("errorClasses.kt")
+    public void testErrorClasses() {
+      run("errorClasses.kt");
+    }
+
+    @Test
     @TestMetadata("unionTypes.kt")
     public void testUnionTypes() {
       run("unionTypes.kt");

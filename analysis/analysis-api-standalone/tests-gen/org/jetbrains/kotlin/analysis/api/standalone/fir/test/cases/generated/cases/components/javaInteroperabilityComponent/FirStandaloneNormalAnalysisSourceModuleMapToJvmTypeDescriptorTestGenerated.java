@@ -50,6 +50,12 @@ public class FirStandaloneNormalAnalysisSourceModuleMapToJvmTypeDescriptorTestGe
   }
 
   @Test
+  @TestMetadata("errorClass.kt")
+  public void testErrorClass() {
+    run("errorClass.kt");
+  }
+
+  @Test
   @TestMetadata("explicitInlineValueClass.kt")
   public void testExplicitInlineValueClass() {
     run("explicitInlineValueClass.kt");
