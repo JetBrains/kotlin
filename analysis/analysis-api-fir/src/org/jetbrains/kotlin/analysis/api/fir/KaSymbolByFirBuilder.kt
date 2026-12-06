@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.analysis.api.fir.signatures.KaFirVariableSubstitutor
 import org.jetbrains.kotlin.analysis.api.fir.symbols.*
 import org.jetbrains.kotlin.analysis.api.fir.types.*
 import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
+import org.jetbrains.kotlin.analysis.api.fir.utils.hasFunctionalClassId
 import org.jetbrains.kotlin.analysis.api.fir.utils.toVariance
 import org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackageProvider
 import org.jetbrains.kotlin.analysis.api.signatures.KaCallableSignature
@@ -472,7 +473,7 @@ internal class KaSymbolByFirBuilder(
                         analysisSession = analysisSession,
                     )
                 }
-                hasFunctionalClassId(coneType) -> KaFirFunctionType(coneType, analysisSession)
+                coneType.hasFunctionalClassId(analysisSession) -> KaFirFunctionType(coneType, analysisSession)
                 else -> KaFirUsualClassType(coneType, analysisSession)
             }
 
@@ -502,16 +503,6 @@ internal class KaSymbolByFirBuilder(
             }
 
             else -> throwUnexpectedElementError(coneType)
-        }
-
-        private fun hasFunctionalClassId(coneType: ConeClassLikeTypeImpl): Boolean {
-            // Avoid expansion of `coneType` when checking if it is a function type. Otherwise, a type alias pointing to a function type
-            // will be treated as a function type itself. Then, `TypeBuilder` will build a `KaFirFunctionType` instead of a
-            // `KaFirUsualClassType` to represent the type alias.
-            //
-            // If we have such a type alias pointing to a function type, it is most likely the abbreviation of an expanded function type. An
-            // abbreviation shouldn't be expanded, and so there shouldn't be any implicit expansion here.
-            return coneType.functionTypeKind(analysisSession.resolutionFacade.useSiteFirSession, expandTypeAliases = false) != null
         }
 
         fun buildKtType(coneType: FirTypeRef): KaType = buildKtType(coneType.coneType)
