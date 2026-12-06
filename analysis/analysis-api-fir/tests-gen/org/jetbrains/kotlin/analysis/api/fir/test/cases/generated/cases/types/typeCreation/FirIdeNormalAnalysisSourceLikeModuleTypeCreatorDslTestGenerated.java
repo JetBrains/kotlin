@@ -889,6 +889,152 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeCreatorDslTestGenerated ext
   }
 
   @Nested
+  @TestMetadata("analysis/analysis-api/testData/types/typeCreation/byDsl/unionType")
+  @TestDataPath("$PROJECT_ROOT")
+  public class UnionType {
+    private void run(String fileName) {
+      runTest("analysis/analysis-api/testData/types/typeCreation/byDsl/unionType/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInUnionType() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/types/typeCreation/byDsl/unionType"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("duplicateErrorTypesOnly.kt")
+    public void testDuplicateErrorTypesOnly() {
+      run("duplicateErrorTypesOnly.kt");
+    }
+
+    @Test
+    @TestMetadata("duplicates.kt")
+    public void testDuplicates() {
+      run("duplicates.kt");
+    }
+
+    @Test
+    @TestMetadata("errorTypeAsPrimaryType.kt")
+    public void testErrorTypeAsPrimaryType() {
+      run("errorTypeAsPrimaryType.kt");
+    }
+
+    @Test
+    @TestMetadata("errorTypesOnly.kt")
+    public void testErrorTypesOnly() {
+      run("errorTypesOnly.kt");
+    }
+
+    @Test
+    @TestMetadata("extensionFunctionTypeOnly.kt")
+    public void testExtensionFunctionTypeOnly() {
+      run("extensionFunctionTypeOnly.kt");
+    }
+
+    @Test
+    @TestMetadata("flexibleErrorType.kt")
+    public void testFlexibleErrorType() {
+      run("flexibleErrorType.kt");
+    }
+
+    @Test
+    @TestMetadata("flexibleUnionTypeAsPrimaryType.kt")
+    public void testFlexibleUnionTypeAsPrimaryType() {
+      run("flexibleUnionTypeAsPrimaryType.kt");
+    }
+
+    @Test
+    @TestMetadata("noTypes.kt")
+    public void testNoTypes() {
+      run("noTypes.kt");
+    }
+
+    @Test
+    @TestMetadata("nonErrorTypeAsErrorType.kt")
+    public void testNonErrorTypeAsErrorType() {
+      run("nonErrorTypeAsErrorType.kt");
+    }
+
+    @Test
+    @TestMetadata("nullableErrorType.kt")
+    public void testNullableErrorType() {
+      run("nullableErrorType.kt");
+    }
+
+    @Test
+    @TestMetadata("nullableErrorTypeAsPrimaryType.kt")
+    public void testNullableErrorTypeAsPrimaryType() {
+      run("nullableErrorTypeAsPrimaryType.kt");
+    }
+
+    @Test
+    @TestMetadata("nullablePrimaryType.kt")
+    public void testNullablePrimaryType() {
+      run("nullablePrimaryType.kt");
+    }
+
+    @Test
+    @TestMetadata("primaryTypeAndErrorTypes.kt")
+    public void testPrimaryTypeAndErrorTypes() {
+      run("primaryTypeAndErrorTypes.kt");
+    }
+
+    @Test
+    @TestMetadata("primaryTypeOnly.kt")
+    public void testPrimaryTypeOnly() {
+      run("primaryTypeOnly.kt");
+    }
+
+    @Test
+    @TestMetadata("singleErrorType.kt")
+    public void testSingleErrorType() {
+      run("singleErrorType.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasAsErrorType.kt")
+    public void testTypeAliasAsErrorType() {
+      run("typeAliasAsErrorType.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasAsPrimaryType.kt")
+    public void testTypeAliasAsPrimaryType() {
+      run("typeAliasAsPrimaryType.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasOfErrorTypesAsPrimaryTypeOnly.kt")
+    public void testTypeAliasOfErrorTypesAsPrimaryTypeOnly() {
+      run("typeAliasOfErrorTypesAsPrimaryTypeOnly.kt");
+    }
+
+    @Test
+    @TestMetadata("typeParameters.kt")
+    public void testTypeParameters() {
+      run("typeParameters.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeAsErrorType.kt")
+    public void testUnionTypeAsErrorType() {
+      run("unionTypeAsErrorType.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeAsPrimaryType.kt")
+    public void testUnionTypeAsPrimaryType() {
+      run("unionTypeAsPrimaryType.kt");
+    }
+
+    @Test
+    @TestMetadata("withAnnotation.kt")
+    public void testWithAnnotation() {
+      run("withAnnotation.kt");
+    }
+  }
+
+  @Nested
   @TestMetadata("analysis/analysis-api/testData/types/typeCreation/byDsl/varargArrayType")
   @TestDataPath("$PROJECT_ROOT")
   public class VarargArrayType {

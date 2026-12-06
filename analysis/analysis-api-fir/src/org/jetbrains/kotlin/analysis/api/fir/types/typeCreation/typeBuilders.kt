@@ -167,6 +167,35 @@ internal class KaFirIntersectionTypeBuilder(
     }
 }
 
+internal class KaFirUnionTypeBuilder(
+    primaryType: KaType,
+    typeCreatorDelegate: KaTypeCreator,
+) : KaUnionTypeBuilder,
+    KaFirTypeBuilderWithAnnotations(),
+    KaTypeCreator by typeCreatorDelegate {
+    override var primaryType: KaType = primaryType
+        get() = withValidityAssertion { field }
+        set(value) {
+            withValidityAssertion { field = value }
+        }
+
+    private val backingErrorTypes = mutableListOf<KaType>()
+
+    override val errorTypes: List<KaType> get() = withValidityAssertion { backingErrorTypes }
+
+    override fun errorType(errorType: KaType): Unit = withValidityAssertion {
+        backingErrorTypes += errorType
+    }
+
+    override fun errorType(errorType: () -> KaType) = errorType(errorType())
+
+    override fun errorTypes(errorTypes: Iterable<KaType>): Unit = withValidityAssertion {
+        backingErrorTypes += errorTypes
+    }
+
+    override fun errorTypes(errorTypes: () -> Iterable<KaType>) = errorTypes(errorTypes())
+}
+
 internal class KaFirDynamicTypeBuilder(typeCreatorDelegate: KaTypeCreator) : KaDynamicTypeBuilder,
     KaFirTypeBuilderWithAnnotations(), KaTypeCreator by typeCreatorDelegate
 

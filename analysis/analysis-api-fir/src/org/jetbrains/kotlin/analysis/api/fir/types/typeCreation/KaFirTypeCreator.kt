@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.analysis.api.types.typeCreation.*
 import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
 import org.jetbrains.kotlin.descriptors.isAnnotationClass
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.analysis.checkers.classKind
 import org.jetbrains.kotlin.fir.computeTypeAttributes
 import org.jetbrains.kotlin.fir.diagnostics.ConeFunctionWithTooLargeArity
@@ -31,6 +32,8 @@ import org.jetbrains.kotlin.fir.expressions.impl.FirEmptyAnnotationArgumentMappi
 import org.jetbrains.kotlin.fir.getPrimaryConstructorSymbol
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedSymbolError
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.resolve.isBoundedByRichError
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.withParameterNameAnnotation
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
@@ -266,6 +269,54 @@ internal class KaFirTypeCreator(
         )
 
         coneType.asKaType()
+    }
+
+    override fun unionType(init: KaUnionTypeBuilder.() -> Unit): KaType = entryPointImplementation {
+        val builder = KaFirUnionTypeBuilder(primaryType = builtinTypes.nothing, this).apply(init)
+        if (builder.errorTypes.isEmpty()) return builder.primaryType
+
+        val session = rootModuleSession
+
+        // Like the type resolver, expand type aliases to tell error components from the non-error one.
+        // `ConeTypeUnionizer` ignores additional error components when the primary type is a flexible union type,
+        // so such a primary type is split, and its error components are passed with the builder's ones
+        val [expandedPrimaryType, primaryErrorTypes] = builder.primaryType.coneType.fullyExpandedType(session).splitFlexibleUnionType()
+
+        // An error component cannot be nullable, so a flexible error component is taken by its lower bound
+        val expandedErrorTypes = primaryErrorTypes +
+                builder.errorTypes.map { it.coneType.fullyExpandedType(session).lowerBoundIfFlexible() }
+
+        // A union type that starts with an error component has a `Nothing` primary type
+        val isErrorPrimaryType = expandedPrimaryType.isBoundedByRichError(session)
+        val primaryType = if (isErrorPrimaryType) StandardTypes.Nothing else expandedPrimaryType
+        val errorTypes = (if (isErrorPrimaryType) [expandedPrimaryType] + expandedErrorTypes else expandedErrorTypes).distinct()
+
+        // `ConeTypeUnionizer` would replace the attributes of a single component
+        if (primaryType.isNothing && errorTypes.size == 1 && errorTypes.single().isBoundedByRichError(session)) {
+            return errorTypes.single().asKaType()
+        }
+
+        val attributes = constructAnnotationAttributes(builder.annotations, allowExtensionFunctionType = false)
+        val unionType = ConeTypeUnionizer.unionize(primaryType, errorTypes, attributes, typeContext)
+        val diagnostic = ConeTypeUnionizer.NonErrorComponentWrongPositionInUnionTypeDiagnostic.takeIf {
+            unionType !is ConeErrorType && errorTypes.any { it !is ConeUnionType && !it.isBoundedByRichError(session) }
+        }
+
+        val resultType = diagnostic?.let { ConeErrorType(it, delegatedType = unionType, attributes = attributes) } ?: unionType
+        resultType.asKaType()
+    }
+
+    /**
+     * Returns the flexible primary type and the error components of a flexible type whose bounds are both union types, e.g., `String!`
+     * and `[E]` for `(String | E)!`. Returns the lower bound for a flexible type whose upper bound alone is not a union type, and this
+     * type for any other type, with no error components in both cases.
+     */
+    private fun ConeKotlinType.splitFlexibleUnionType(): Pair<ConeKotlinType, List<ConeKotlinType>> {
+        if (this !is ConeFlexibleType) return this to emptyList()
+        val lowerBound = lowerBound as? ConeUnionType ?: return this to emptyList()
+        val upperBound = upperBound as? ConeUnionType ?: return lowerBound to emptyList()
+        val primaryType = coneFlexibleOrSimpleType(typeContext, lowerBound.primaryType, upperBound.primaryType, isTrivial)
+        return primaryType to lowerBound.richErrorTypes
     }
 
     override fun dynamicType(init: KaDynamicTypeBuilder.() -> Unit): KaDynamicType = entryPointImplementation {

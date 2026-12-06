@@ -1,0 +1,13 @@
+KaType
+KaErrorType:
+  abbreviation: null
+  annotations: []
+  errorMessage: Non-error component must appear first
+  presentableText: null
+  isMarkedNullable: false
+  isNullable: true
+  hasFlexibleNullability: true
+  isRaw: false
+
+Rendered type:
+ERROR

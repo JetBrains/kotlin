@@ -204,6 +204,22 @@ public interface KaTypeCreator : KaLifetimeOwner {
     public fun intersectionType(init: KaIntersectionTypeBuilder.() -> Unit = {}): KaType
 
     /**
+     * Builds a union type of the [primary type][KaUnionTypeBuilder.primaryType] and the [error types][KaUnionTypeBuilder.errorTypes].
+     *
+     * The result is normalized: nested union types are flattened, and duplicated error components are removed. It is not always a
+     * [KaUnionType]:
+     * - Without error components, the primary type is returned as is.
+     * - If the primary type is [Nothing][KaBuiltinTypes.nothing] and a single error component remains, this component is returned.
+     * - If an error component is not a non-nullable error class type or type parameter type bounded by `RichError`, a [KaErrorType] is
+     *   returned. Other restrictions of union types written in code, such as the one on `dynamic`, are not checked.
+     *
+     * The [annotations][KaUnionTypeBuilder.annotations] are those of the union type itself, so they are not applied to a result that
+     * is one of the given types.
+     */
+    @KaExperimentalApi
+    public fun unionType(init: KaUnionTypeBuilder.() -> Unit = {}): KaType
+
+    /**
      * Builds a [KaDynamicType].
      */
     @KaExperimentalApi
@@ -513,6 +529,48 @@ public interface KaIntersectionTypeBuilder : KaTypeBuilder {
      * Adds a list of conjuncts to the [conjuncts] set.
      */
     public fun conjuncts(conjuncts: Iterable<KaType>)
+}
+
+/**
+ * A builder for [KaUnionType].
+ *
+ * @see KaTypeCreator.unionType
+ */
+@KaExperimentalApi
+@SubclassOptInRequired(KaImplementationDetail::class)
+public interface KaUnionTypeBuilder : KaTypeBuilderWithAnnotations {
+    /**
+     * The first component of the union type, normally its non-error component. An error type given here becomes the first error
+     * component.
+     *
+     * Default value: [Nothing][KaBuiltinTypes.nothing], for a union of error types only.
+     */
+    public var primaryType: KaType
+
+    /**
+     * The error components of the union type.
+     */
+    public val errorTypes: List<KaType>
+
+    /**
+     * Adds an [errorType] to the [errorTypes] list.
+     */
+    public fun errorType(errorType: KaType)
+
+    /**
+     * Adds an error type produced by [errorType] to the [errorTypes] list.
+     */
+    public fun errorType(errorType: () -> KaType)
+
+    /**
+     * Adds the given error types to the [errorTypes] list.
+     */
+    public fun errorTypes(errorTypes: Iterable<KaType>)
+
+    /**
+     * Adds the error types produced by [errorTypes] to the [errorTypes] list.
+     */
+    public fun errorTypes(errorTypes: () -> Iterable<KaType>)
 }
 
 /**
