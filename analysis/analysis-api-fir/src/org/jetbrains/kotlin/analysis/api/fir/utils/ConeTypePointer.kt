@@ -162,6 +162,7 @@ internal fun <T : ConeKotlinType> T.createPointer(
             is ConeDynamicType -> ConeDynamicTypePointer
             is ConeDefinitelyNotNullType -> ConeDefinitelyNotNullTypePointer(coneType, analysisSession, guard)
             is ConeIntersectionType -> ConeIntersectionTypePointer(coneType, analysisSession, guard)
+            is ConeUnionType -> ConeUnionTypePointer(coneType, analysisSession, guard)
             is ConeRawType -> ConeRawTypePointer(coneType, analysisSession, guard)
             is ConeFlexibleType -> ConeFlexibleTypePointer(coneType, analysisSession, guard)
             is ConeCapturedType -> ConeCapturedTypePointer(coneType, analysisSession, guard)
@@ -374,6 +375,25 @@ private class ConeIntersectionTypePointer(
 
         @OptIn(DelicateIntersectionConstructor::class)
         return ConeIntersectionType(intersectedTypes, upperBoundForApproximation)
+    }
+}
+
+private class ConeUnionTypePointer(
+    coneType: ConeUnionType,
+    analysisSession: KaFirSession,
+    guard: ConeTypeRecursionGuard,
+) : ConeTypePointer<ConeUnionType> {
+    private val componentPointers = coneType.components.map { it.createPointer(guard, analysisSession = analysisSession) }
+    private val abbreviatedTypePointer = coneType.abbreviatedType?.createPointer(guard, analysisSession = analysisSession)
+
+    context(analysisSession: KaFirSession)
+    override fun restore(guard: ConeTypeRecursionGuard): ConeUnionType? {
+        val components = componentPointers.restore(guard) ?: return null
+        val abbreviatedType = abbreviatedTypePointer?.let { guard.restorePointer(it) ?: return null }
+        val attributes = ConeAttributes.create(listOfNotNull(abbreviatedType?.let(::AbbreviatedTypeAttribute)))
+
+        @OptIn(DelicateUnionConstructor::class)
+        return ConeUnionType(components, attributes)
     }
 }
 

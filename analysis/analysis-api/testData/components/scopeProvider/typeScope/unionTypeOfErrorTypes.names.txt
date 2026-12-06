@@ -1,0 +1,11 @@
+KaTypeScope:
+  Classifier names:
+
+  Callable names:
+    <init>
+
+Declaration Scope:
+  Classifier names:
+
+  Callable names:
+    <init>

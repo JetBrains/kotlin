@@ -72,4 +72,10 @@ public class FirIdeNormalAnalysisSourceLikeModuleIsDenotableTestGenerated extend
   public void testTypeParameter() {
     run("typeParameter.kt");
   }
+
+  @Test
+  @TestMetadata("unionTypes.kt")
+  public void testUnionTypes() {
+    run("unionTypes.kt");
+  }
 }

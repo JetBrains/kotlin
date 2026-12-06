@@ -24,6 +24,7 @@ public object KaTypeRendererForSource {
         flexibleTypeRenderer = KaFlexibleTypeRenderer.AS_SHORT
         functionalTypeRenderer = KaFunctionalTypeRenderer.AS_CLASS_TYPE_FOR_REFLECTION_TYPES_WITH_PARAMETER_NAMES
         intersectionTypeRenderer = KaIntersectionTypeRenderer.AS_INTERSECTION
+        unionTypeRenderer = KaUnionTypeRenderer.AS_UNION
         errorTypeRenderer = KaErrorTypeRenderer.AS_CODE_IF_POSSIBLE
         typeParameterTypeRenderer = KaTypeParameterTypeRenderer.AS_SOURCE
         unresolvedClassErrorTypeRenderer = KaUnresolvedClassErrorTypeRenderer.UNRESOLVED_QUALIFIER

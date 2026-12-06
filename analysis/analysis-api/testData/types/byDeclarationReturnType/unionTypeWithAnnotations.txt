@@ -1,0 +1,53 @@
+KaUnionType:
+  abbreviation: null
+  annotations: [
+    Anno(value = "union")
+      psi: KtAnnotationEntry
+  ]
+  errorTypes: [
+    KaUsualClassType:
+      abbreviation: null
+      annotations: [
+        Anno(value = "error")
+          psi: KtAnnotationEntry
+      ]
+      classId: NotFound
+      qualifiers: [
+        KaResolvedClassTypeQualifier:
+          name: NotFound
+          symbol: KaNamedClassSymbol(NotFound)
+          typeArguments: []
+      ]
+      symbol: KaNamedClassSymbol(NotFound)
+      typeArguments: []
+      isMarkedNullable: false
+      isNullable: false
+      hasFlexibleNullability: false
+      isRaw: false
+  ]
+  primaryType: KaUsualClassType:
+    abbreviation: null
+    annotations: [
+      Anno(value = "primary")
+        psi: KtAnnotationEntry
+    ]
+    classId: kotlin/String
+    qualifiers: [
+      KaResolvedClassTypeQualifier:
+        name: String
+        symbol: KaNamedClassSymbol(kotlin/String)
+        typeArguments: []
+    ]
+    symbol: KaNamedClassSymbol(kotlin/String)
+    typeArguments: []
+    isMarkedNullable: false
+    isNullable: false
+    hasFlexibleNullability: false
+    isRaw: false
+  isMarkedNullable: false
+  isNullable: false
+  hasFlexibleNullability: false
+  isRaw: false
+
+Rendered type:
+@Anno(value = "union") (@Anno(value = "primary") kotlin.String | @Anno(value = "error") NotFound)

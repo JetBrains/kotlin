@@ -1,0 +1,12 @@
+KaTypeScope:
+val name: kotlin.String
+fun equals(other: kotlin.Any?): kotlin.Boolean
+fun hashCode(): kotlin.Int
+fun toString(): kotlin.String
+
+
+Declaration Scope:
+val name: kotlin.String
+fun equals(other: kotlin.Any?): kotlin.Boolean
+fun hashCode(): kotlin.Int
+fun toString(): kotlin.String

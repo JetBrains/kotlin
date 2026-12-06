@@ -1,0 +1,27 @@
+KtDeclaration: KtNamedFunction
+Symbol:
+fun <T : kotlin.NonError?, E : kotlin.RichError> foo(x: T | E, y: kotlin.collections.List<T | E>): T | E | AccessDenied
+
+Signature:
+KaFunctionSignature:
+  receiverType = null
+  returnType = union(kotlin.String | NotFound | AccessDenied)
+  symbol = /foo(x: union(T | E), y: kotlin.collections.List<union(T | E)>): union(T | E | AccessDenied)
+  valueParameters = [
+    KaVariableSignature:
+      name = x
+      receiverType = null
+      returnType = union(kotlin.String | NotFound)
+      symbol = x: union(T | E)
+      contextParameters = []
+      callableId = null,
+    KaVariableSignature:
+      name = y
+      receiverType = null
+      returnType = kotlin.collections.List<union(kotlin.String | NotFound)>
+      symbol = y: kotlin.collections.List<union(T | E)>
+      contextParameters = []
+      callableId = null
+  ]
+  contextParameters = []
+  callableId = /foo

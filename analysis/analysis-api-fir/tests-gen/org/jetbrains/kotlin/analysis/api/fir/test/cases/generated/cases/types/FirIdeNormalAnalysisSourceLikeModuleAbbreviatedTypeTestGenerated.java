@@ -170,6 +170,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleAbbreviatedTypeTestGenerated ex
   }
 
   @Test
+  @TestMetadata("ParameterizedUnionAlias.kt")
+  public void testParameterizedUnionAlias() {
+    run("ParameterizedUnionAlias.kt");
+  }
+
+  @Test
   @TestMetadata("StringAlias.kt")
   public void testStringAlias() {
     run("StringAlias.kt");
@@ -227,6 +233,24 @@ public class FirIdeNormalAnalysisSourceLikeModuleAbbreviatedTypeTestGenerated ex
   @TestMetadata("TransitiveStringAliasNullableFromLibrary.kt")
   public void testTransitiveStringAliasNullableFromLibrary() {
     run("TransitiveStringAliasNullableFromLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("UnionAlias.kt")
+  public void testUnionAlias() {
+    run("UnionAlias.kt");
+  }
+
+  @Test
+  @TestMetadata("UnionAliasFromLibrary.kt")
+  public void testUnionAliasFromLibrary() {
+    run("UnionAliasFromLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("UnionAliasInUnionType.kt")
+  public void testUnionAliasInUnionType() {
+    run("UnionAliasInUnionType.kt");
   }
 
   @Test

@@ -102,4 +102,16 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeScopeTestGenerated exten
   public void testTypeWithSyntheticProperties() {
     run("typeWithSyntheticProperties.kt");
   }
+
+  @Test
+  @TestMetadata("unionType.kt")
+  public void testUnionType() {
+    run("unionType.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeOfErrorTypes.kt")
+  public void testUnionTypeOfErrorTypes() {
+    run("unionTypeOfErrorTypes.kt");
+  }
 }

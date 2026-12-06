@@ -282,4 +282,10 @@ public class FirStandaloneNormalAnalysisSourceModuleCreateSubtypingUnificationSu
   public void testTypealiasesWithVarianceAndStarProjections() {
     run("typealiasesWithVarianceAndStarProjections.kt");
   }
+
+  @Test
+  @TestMetadata("unionTypes.kt")
+  public void testUnionTypes() {
+    run("unionTypes.kt");
+  }
 }

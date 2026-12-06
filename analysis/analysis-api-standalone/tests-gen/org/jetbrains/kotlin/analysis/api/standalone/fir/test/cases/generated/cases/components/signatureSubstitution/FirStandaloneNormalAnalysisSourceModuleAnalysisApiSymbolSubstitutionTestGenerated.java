@@ -60,4 +60,10 @@ public class FirStandaloneNormalAnalysisSourceModuleAnalysisApiSymbolSubstitutio
   public void testProperty() {
     run("property.kt");
   }
+
+  @Test
+  @TestMetadata("unionType.kt")
+  public void testUnionType() {
+    run("unionType.kt");
+  }
 }

@@ -144,6 +144,9 @@ public class KaPiece<T> private constructor() {
         /** An intersection of several types, e.g. `A & B`. */
         public val IntersectionType: KaPiece<KaIntersectionType> = create()
 
+        /** An error union type, e.g. `String | NotFound`. */
+        public val UnionType: KaPiece<KaUnionType> = create()
+
         /** The Kotlin/JS `dynamic` type. */
         public val DynamicType: KaPiece<KaDynamicType> = create()
 
