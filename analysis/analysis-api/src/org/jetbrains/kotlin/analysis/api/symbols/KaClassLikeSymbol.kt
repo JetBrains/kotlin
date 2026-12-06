@@ -280,6 +280,13 @@ public abstract class KaNamedClassSymbol : KaClassSymbol(),
     public abstract val isFun: Boolean
 
     /**
+     * Whether the class or object is declared with the
+     * [`error` modifier](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0462-rich-errors.md#error-types).
+     */
+    @KaExperimentalApi
+    public abstract val isRichError: Boolean
+
+    /**
      * The nested companion object, or `null` if there is no companion object.
      */
     public abstract val companionObject: KaNamedClassSymbol?

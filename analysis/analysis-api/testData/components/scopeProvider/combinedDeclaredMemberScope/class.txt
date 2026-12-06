@@ -336,6 +336,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: CLASS
   modality: FINAL
@@ -371,6 +372,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: CLASS
   modality: FINAL
@@ -406,6 +408,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: CLASS
   modality: FINAL

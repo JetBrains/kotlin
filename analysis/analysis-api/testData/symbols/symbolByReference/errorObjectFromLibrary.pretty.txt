@@ -1,1 +1,1 @@
-object AccessDenied : kotlin.RichError()
+error object AccessDenied

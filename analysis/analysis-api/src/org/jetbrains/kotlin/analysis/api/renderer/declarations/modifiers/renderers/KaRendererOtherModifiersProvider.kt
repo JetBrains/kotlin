@@ -87,6 +87,7 @@ public interface KaRendererOtherModifiersProvider {
                     if (symbol.isValue) add(KtTokens.VALUE_KEYWORD)
                     if (symbol.isData) add(KtTokens.DATA_KEYWORD)
                     if (symbol.isFun) add(KtTokens.FUN_KEYWORD)
+                    if (symbol.isRichError) add(KtTokens.ERROR_KEYWORD)
                     if (symbol.isInner) add(KtTokens.INNER_KEYWORD)
                 }
 

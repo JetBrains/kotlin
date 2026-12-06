@@ -1,1 +1,1 @@
-class NotFound(id: kotlin.Int) : kotlin.RichError()
+error class NotFound(id: kotlin.Int)

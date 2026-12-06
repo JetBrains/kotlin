@@ -1,9 +1,9 @@
-class NotFound(val id: Int) : RichError()
+error class NotFound(val id: Int)
 
-object AccessDenied : RichError()
+error object AccessDenied
 
 class Outer {
-  class Nested : RichError()
+  error class Nested
 
-  private object NestedObject : RichError()
+  private error object NestedObject
 }

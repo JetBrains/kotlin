@@ -110,7 +110,7 @@ private object ClassAnnotationsRenderer : KaPieceRenderer<KaNamedClassSymbol>(Ka
 private object SupertypeListRenderer : KaPieceRenderer<KaClassSymbol>(KaPiece.SupertypeList) {
     context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
     override fun render(value: KaClassSymbol, next: () -> Unit): Boolean {
-        val superTypes = value.superTypes.filter { !it.isImplicitSupertype() }
+        val superTypes = value.superTypes.filter { !it.isImplicitSupertypeOf(value) }
         if (superTypes.isNotEmpty()) {
             output.space().punctuation(":").space()
             superTypes.forEachIndexed { index, superType ->
@@ -123,9 +123,10 @@ private object SupertypeListRenderer : KaPieceRenderer<KaClassSymbol>(KaPiece.Su
     }
 
     context(session: KaSession)
-    private fun KaType.isImplicitSupertype(): Boolean {
+    private fun KaType.isImplicitSupertypeOf(classSymbol: KaClassSymbol): Boolean {
         return when (classId) {
             StandardClassIds.Any, StandardClassIds.Enum, StandardClassIds.Annotation -> true
+            StandardClassIds.RichError -> classSymbol is KaNamedClassSymbol && classSymbol.isRichError
             else -> false
         }
     }

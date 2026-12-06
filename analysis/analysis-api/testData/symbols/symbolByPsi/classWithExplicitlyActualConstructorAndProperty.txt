@@ -85,6 +85,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: TOP_LEVEL
   modality: FINAL
@@ -193,6 +194,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: true
   isInner: false
+  isRichError: false
   isValue: true
   location: TOP_LEVEL
   modality: FINAL
@@ -301,6 +303,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: true
   isInner: false
+  isRichError: false
   isValue: true
   location: TOP_LEVEL
   modality: FINAL

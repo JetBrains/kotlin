@@ -1,5 +1,5 @@
-class NotFound(id: kotlin.Int) : kotlin.RichError() {
+error class NotFound(id: kotlin.Int) {
   val id: kotlin.Int
 }
 
-object AccessDenied : kotlin.RichError()
+error object AccessDenied

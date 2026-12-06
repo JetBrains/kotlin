@@ -107,6 +107,9 @@ internal class KaFirNamedClassSymbol private constructor(
             }
         }
 
+    override val isRichError: Boolean
+        get() = entryPointImplementation { backingPsi?.hasModifier(KtTokens.ERROR_KEYWORD) ?: firSymbol.isRichError }
+
     override val isExternal: Boolean
         get() = entryPointImplementation {
             backingPsi?.isExternalDeclaration ?: firSymbol.isEffectivelyExternal(analysisSession.firSession)

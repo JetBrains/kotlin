@@ -1,5 +1,5 @@
-enum class ErrorEnum
+error enum class ErrorEnum
 
-annotation class ErrorAnnotation
+error annotation class ErrorAnnotation
 
-interface ErrorInterface : kotlin.RichError()
+error interface ErrorInterface

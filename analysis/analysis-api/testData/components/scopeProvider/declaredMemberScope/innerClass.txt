@@ -12,6 +12,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: true
+  isRichError: false
   isValue: false
   location: CLASS
   modality: FINAL

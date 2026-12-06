@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaNamedClassSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.classId
@@ -33,6 +34,10 @@ public fun interface KaSuperTypesFilter {
                 }
 
                 if (symbol.classKind == KaClassKind.ENUM_CLASS && superType.classId == StandardClassIds.Enum) {
+                    return false
+                }
+
+                if (symbol is KaNamedClassSymbol && symbol.isRichError && superType.classId == StandardClassIds.RichError) {
                     return false
                 }
 
