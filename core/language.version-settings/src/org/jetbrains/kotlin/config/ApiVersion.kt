@@ -88,6 +88,9 @@ class ApiVersion private constructor(
         val KOTLIN_2_7 = createByLanguageVersion(LanguageVersion.KOTLIN_2_7)
 
         @JvmField
+        val KOTLIN_2_8 = createByLanguageVersion(LanguageVersion.KOTLIN_2_8)
+
+        @JvmField
         val LATEST: ApiVersion = createByLanguageVersion(LanguageVersion.entries.last())
 
         @JvmField

@@ -34,6 +34,7 @@ private val LANGUAGE_TO_METADATA_VERSION = EnumMap<LanguageVersion, MetadataVers
     this[LanguageVersion.KOTLIN_2_5] = MetadataVersion(2, 5, 0)
     this[LanguageVersion.KOTLIN_2_6] = MetadataVersion.INSTANCE
     this[LanguageVersion.KOTLIN_2_7] = MetadataVersion(2, 7, 0)
+    this[LanguageVersion.KOTLIN_2_8] = MetadataVersion(2, 8, 0)
 
     check(size == LanguageVersion.entries.size) {
         "Please add mappings from the missing LanguageVersion instances to the corresponding MetadataVersion " +

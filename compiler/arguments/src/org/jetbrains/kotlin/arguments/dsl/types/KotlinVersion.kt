@@ -198,6 +198,12 @@ enum class KotlinVersion(
             introducedVersion = KotlinReleaseVersion.v2_5_0,
         )
     ),
+    v2_8(
+        versionName = "2.8",
+        releaseVersionsMetadata = KotlinReleaseVersionLifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_6_0,
+        )
+    ),
     ;
 
     override val stringRepresentation: String
