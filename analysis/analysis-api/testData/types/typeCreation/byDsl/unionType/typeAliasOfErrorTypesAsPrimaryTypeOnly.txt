@@ -1,0 +1,20 @@
+KaType
+KaUsualClassType:
+  abbreviation: null
+  annotations: []
+  classId: Errors
+  qualifiers: [
+    KaResolvedClassTypeQualifier:
+      name: Errors
+      symbol: KaTypeAliasSymbol(Errors)
+      typeArguments: []
+  ]
+  symbol: KaTypeAliasSymbol(Errors)
+  typeArguments: []
+  isMarkedNullable: false
+  isNullable: false
+  hasFlexibleNullability: false
+  isRaw: false
+
+Rendered type:
+Errors

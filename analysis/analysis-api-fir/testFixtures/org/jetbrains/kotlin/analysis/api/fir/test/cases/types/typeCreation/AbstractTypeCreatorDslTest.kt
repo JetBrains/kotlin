@@ -194,6 +194,7 @@ object TypeCreatorDslTestRenderer {
         "flexibleType" to FlexibleTypeProjectionCreatorDslTestCases::class,
         "definitelyNotNullType" to DefinitelyNotNullTypeCreatorDslTestCases::class,
         "intersectionType" to IntersectionTypeCreatorDslTestCases::class,
+        "unionType" to UnionTypeCreatorDslTestCases::class,
         "functionType" to FunctionTypeCreatorDslTestCases::class,
     )
 }

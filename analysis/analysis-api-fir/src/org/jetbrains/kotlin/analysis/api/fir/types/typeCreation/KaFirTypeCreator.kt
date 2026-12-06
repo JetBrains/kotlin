@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.fir.expressions.impl.FirEmptyAnnotationArgumentMappi
 import org.jetbrains.kotlin.fir.getPrimaryConstructorSymbol
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedSymbolError
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.toSymbol
 import org.jetbrains.kotlin.fir.resolve.withParameterNameAnnotation
@@ -328,6 +329,40 @@ internal class KaFirTypeCreator(
 
         coneType.asKaType()
     }
+
+    override fun unionType(init: KaUnionTypeBuilder.() -> Unit): KaType = entryPointImplementation {
+        val builder = KaFirUnionTypeBuilder(primaryType = builtinTypes.nothing, this).apply(init)
+        if (builder.errorTypes.isEmpty()) return builder.primaryType
+
+        val session = rootModuleSession
+
+        // Like the type resolver, take the components in their order with type aliases expanded
+        val primaryType = builder.primaryType.coneType.fullyExpandedType(session).lowerBoundIfOnlyItIsUnionType()
+        val errorTypes = builder.errorTypes.map { it.coneType.fullyExpandedType(session).lowerBoundIfOnlyItIsUnionType() }
+
+        // `E1 | E2` and `(E1 | E2)?` written in code have no `Nothing` component, so neither has a union type whose primary type is
+        // `Nothing` or `Nothing?` without annotations. A `Nothing?` primary type makes the union type nullable instead
+        val isPrimaryTypeOmitted = primaryType.isNothingOrNullableNothing && primaryType.customAnnotations.isEmpty()
+        val components = if (isPrimaryTypeOmitted) errorTypes else [primaryType] + errorTypes
+
+        val unionType = when (components.size) {
+            // `ConeTypeUnionizer` would replace the attributes of a single component
+            1 -> components.single()
+            else -> {
+                val attributes = constructAnnotationAttributes(builder.annotations, allowExtensionFunctionType = false)
+                ConeTypeUnionizer.unionize(components, attributes, typeContext)
+            }
+        }
+
+        unionType.butIf(isPrimaryTypeOmitted && primaryType.isMarkedNullable) { it.withNullability(true, typeContext) }.asKaType()
+    }
+
+    /**
+     * Returns the lower bound of a flexible type whose lower bound alone is a union type, and this type otherwise.
+     * `ConeTypeUnionizer` expects both bounds of a flexible union type to be union types.
+     */
+    private fun ConeKotlinType.lowerBoundIfOnlyItIsUnionType(): ConeKotlinType =
+        if (this is ConeFlexibleType && lowerBound is ConeUnionType && upperBound !is ConeUnionType) lowerBound else this
 
     override fun dynamicType(init: KaDynamicTypeBuilder.() -> Unit): KaDynamicType = entryPointImplementation {
         val builder = KaFirDynamicTypeBuilder(this).apply(init)

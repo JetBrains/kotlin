@@ -1,0 +1,19 @@
+KaType
+KaClassErrorType:
+  abbreviation: null
+  annotations: []
+  candidateSymbols: []
+  errorMessage: Symbol not found for Unresolved
+  presentableText: Unresolved
+  qualifiers: [
+    KaUnresolvedClassTypeQualifier:
+      name: Unresolved
+      typeArguments: []
+  ]
+  isMarkedNullable: false
+  isNullable: true
+  hasFlexibleNullability: true
+  isRaw: false
+
+Rendered type:
+Unresolved
