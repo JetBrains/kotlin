@@ -12,7 +12,7 @@ annotation class ImplicitIntegerCoercion
 import kotlin.internal.ImplicitIntegerCoercion
 
 expect class Signed
-expect value class Unsigned internal constructor(internal val data: Signed)
+expect inline value class Unsigned internal constructor(internal val data: Signed)
 
 class FooUnsigned {
     constructor(@ImplicitIntegerCoercion x: Unsigned) {}

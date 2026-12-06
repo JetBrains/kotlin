@@ -1,8 +1,8 @@
 // IGNORE_ANNOTATIONS
 
-inline class IT(val x: Long)
+inline value class IT(val x: Long)
 
-inline class InlineMutableList(private val mlist: MutableList<IT>) : MutableList<IT> {
+inline value class InlineMutableList(private val mlist: MutableList<IT>) : MutableList<IT> {
     override val size: Int get() = mlist.size
     override fun contains(element: IT): Boolean = mlist.contains(element)
     override fun containsAll(elements: Collection<IT>): Boolean = mlist.containsAll(elements)

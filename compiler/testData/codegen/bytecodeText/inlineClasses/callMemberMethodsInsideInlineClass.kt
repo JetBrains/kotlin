@@ -1,6 +1,6 @@
 
 
-inline class Foo(val x: Int) {
+inline value class Foo(val x: Int) {
     fun empty() {}
     fun withParam(a: String) {}
     fun withInlineClassParam(f: Foo) {}

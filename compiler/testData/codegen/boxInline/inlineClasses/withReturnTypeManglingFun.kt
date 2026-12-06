@@ -2,7 +2,7 @@
 
 package test
 
-inline class S(val string: String)
+inline value class S(val string: String)
 
 inline fun foo() = S("OK")
 

@@ -1,6 +1,6 @@
 
 
-inline class Foo(val a: String) {
+inline value class Foo(val a: String) {
     fun test(): String {
         return notInlineFun() + inlineFun()
     }

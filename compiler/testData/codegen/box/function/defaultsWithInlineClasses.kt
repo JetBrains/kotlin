@@ -2,7 +2,7 @@
 
 import kotlin.test.*
 
-inline class Foo(val value: Int)
+inline value class Foo(val value: Int)
 fun foo(x: Foo = Foo(42)) = x.value
 
 fun box(): String {

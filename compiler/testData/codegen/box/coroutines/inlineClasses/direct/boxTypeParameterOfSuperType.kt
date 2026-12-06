@@ -6,7 +6,7 @@ interface EntityBase<out ID> {
     suspend fun id(): ID
 }
 
-inline class EntityId(val value: String)
+inline value class EntityId(val value: String)
 
 interface Entity : EntityBase<EntityId>
 

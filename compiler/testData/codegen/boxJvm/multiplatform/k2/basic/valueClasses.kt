@@ -6,7 +6,7 @@
 // MODULE: common
 // FILE: expect.kt
 
-expect value class ExpectValue(val x: String)
+expect inline value class ExpectValue(val x: String)
 
 // MODULE: main()()(common)
 // FILE: actual.kt

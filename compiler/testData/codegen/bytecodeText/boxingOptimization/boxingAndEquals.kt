@@ -28,4 +28,4 @@ fun getAndCheckInlinedInt(a: InlinedInt, b: InlinedInt) =
 inline fun <T> getAndCheck(getFirst: () -> T, getSecond: () -> T) =
         getFirst() == getSecond()
 
-inline class InlinedInt(val x: Int)
+inline value class InlinedInt(val x: Int)

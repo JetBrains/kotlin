@@ -1,7 +1,7 @@
 // WITH_STDLIB
 // ISSUE: KT-67520
 // FILE: main.kt
-inline class X(val x: String)
+inline value class X(val x: String)
 
 fun box(): String {
     val res1 = runCatching {

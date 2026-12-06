@@ -5,7 +5,7 @@
 
 package test
 
-inline class S(val string: String)
+inline value class S(val string: String)
 
 @Suppress("INAPPLICABLE_JVM_NAME")
 @JvmName("foo")

@@ -1,6 +1,6 @@
 // LANGUAGE: +InlineClasses
 
-inline class Z(val x: Int)
+inline value class Z(val x: Int)
 
 interface PublicMarker
 interface ProtectedMarker

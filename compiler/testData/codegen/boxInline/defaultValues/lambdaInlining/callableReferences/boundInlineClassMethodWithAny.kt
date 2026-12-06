@@ -2,7 +2,7 @@
 // FILE: 1.kt
 package test
 
-inline class C(val x: Any?) {
+inline value class C(val x: Any?) {
     fun f() = x.toString()
 }
 

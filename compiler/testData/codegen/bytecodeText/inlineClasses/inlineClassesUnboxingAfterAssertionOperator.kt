@@ -2,13 +2,13 @@
 
 // FILE: utils.kt
 
-inline class WithPrimitive(val a: Int)
+inline value class WithPrimitive(val a: Int)
 fun takeWithPrimitive(a: WithPrimitive) {}
 
-inline class WithReference(val a: Any)
+inline value class WithReference(val a: Any)
 fun takeWithReference(a: WithReference) {}
 
-inline class WithNullableReference(val a: Any?)
+inline value class WithNullableReference(val a: Any?)
 fun takeWithNullableReference(a: WithNullableReference) {}
 
 // FILE: test.kt

@@ -1,8 +1,8 @@
 
 // FILE: classes.kt
 
-inline class A(val i: Int)
-inline class B(val a: A)
+inline value class A(val i: Int)
+inline value class B(val a: A)
 
 // FILE: test.kt
 

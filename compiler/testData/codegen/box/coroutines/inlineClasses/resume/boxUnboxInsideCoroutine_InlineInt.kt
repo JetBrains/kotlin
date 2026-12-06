@@ -9,10 +9,10 @@ fun builder(c: suspend () -> Unit) {
 }
 
 @Suppress("UNSUPPORTED_FEATURE")
-inline class I0(val x: Int)
+inline value class I0(val x: Int)
 
 @Suppress("UNSUPPORTED_FEATURE")
-inline class IC(val s: I0)
+inline value class IC(val s: I0)
 
 var c: Continuation<Any>? = null
 

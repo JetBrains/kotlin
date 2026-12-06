@@ -2,7 +2,7 @@
 
 // FILE: utils.kt
 
-inline class Foo(val a: Int)
+inline value class Foo(val a: Int)
 
 // FILE: test.kt
 

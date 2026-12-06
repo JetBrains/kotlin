@@ -1,5 +1,5 @@
 // WITH_STDLIB
-inline class IC(val x: Int)
+inline value class IC(val x: Int)
 
 class C {
     @Suppress("INAPPLICABLE_JVM_NAME")

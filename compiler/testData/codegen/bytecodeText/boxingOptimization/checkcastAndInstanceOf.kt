@@ -28,7 +28,7 @@ fun bar() {
 
 // FILE: Inline.kt
 
-inline class InlinedInt(val x: Int)
+inline value class InlinedInt(val x: Int)
 
 // FILE: TestInlined.kt
 

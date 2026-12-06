@@ -3,7 +3,7 @@ val <T> T.foo get() = 42
 
 class A
 
-inline class Z(val x: Int)
+inline value class Z(val x: Int)
 
 fun box(): String {
     val test1 = A::foo.get(A())

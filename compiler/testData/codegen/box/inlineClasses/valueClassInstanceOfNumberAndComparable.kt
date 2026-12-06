@@ -1,7 +1,7 @@
 // ISSUE: KT-67517
 
-inline class X(val x: String)
-inline class Y(val x: Int)
+inline value class X(val x: String)
+inline value class Y(val x: Int)
 
 fun box(): String = when {
     (X("") as Any) is Comparable<*> -> "1"

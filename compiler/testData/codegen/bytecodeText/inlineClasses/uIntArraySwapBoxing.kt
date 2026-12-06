@@ -2,11 +2,11 @@
 
 // FILE: utils.kt
 
-inline class UInt(private val value: Int) {
+inline value class UInt(private val value: Int) {
     fun asInt() = value
 }
 
-inline class UIntArray(private val intArray: IntArray) {
+inline value class UIntArray(private val intArray: IntArray) {
     operator fun get(index: Int): UInt = UInt(intArray[index])
 
     operator fun set(index: Int, value: UInt) {

@@ -3,7 +3,7 @@ import kotlin.test.*
 
 interface Base { val id: Int }
 
-inline class Child(override val id: Int = 1) : Base
+inline value class Child(override val id: Int = 1) : Base
 
 interface Base2 { val prop: Base }
 class Child2(override val prop: Child) : Base2

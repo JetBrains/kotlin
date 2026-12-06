@@ -9,7 +9,7 @@ fun builder(c: suspend () -> Unit) {
 }
 
 @Suppress("UNSUPPORTED_FEATURE")
-inline class IC(val s: Int)
+inline value class IC(val s: Int)
 
 interface IBar {
     suspend fun bar(): IC

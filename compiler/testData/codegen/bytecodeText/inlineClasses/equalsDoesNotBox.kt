@@ -1,7 +1,7 @@
 // FILE: inlineClasses.kt
-inline class A(val x: Int)
-inline class B(val x: String)
-inline class C(val x: Any?)
+inline value class A(val x: Int)
+inline value class B(val x: String)
+inline value class C(val x: Any?)
 
 // FILE: a.kt
 

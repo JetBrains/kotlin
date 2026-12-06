@@ -1,7 +1,7 @@
 
 import kotlin.reflect.KProperty
 
-inline class I(val x: Int)
+inline value class I(val x: Int)
 
 interface A {
     val i: I

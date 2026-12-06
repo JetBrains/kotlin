@@ -1,6 +1,6 @@
 
 
-inline class Foo(val x: Int) {
+inline value class Foo(val x: Int) {
     inline fun inlineInc(): Foo = Foo(x + 1)
     fun notInlineInc(): Foo = Foo(x + 1)
 

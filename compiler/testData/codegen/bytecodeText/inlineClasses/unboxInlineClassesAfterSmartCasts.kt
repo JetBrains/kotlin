@@ -2,7 +2,7 @@
 
 // FILE: utils.kt
 
-inline class Foo(val x: Int) {
+inline value class Foo(val x: Int) {
     fun member() {}
 }
 

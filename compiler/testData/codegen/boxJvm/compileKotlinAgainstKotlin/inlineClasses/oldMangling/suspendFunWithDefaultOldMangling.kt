@@ -9,7 +9,7 @@ package a
 
 var result = ""
 
-inline class P(val value: String)
+inline value class P(val value: String)
 
 suspend fun foo(p: P = P("OK")) {
     result = p.value

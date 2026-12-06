@@ -4,7 +4,7 @@
 
 // MODULE: common
 // FILE: common.kt
-expect value class Id(val value: String)
+expect inline value class Id(val value: String)
 
 expect fun makeId(value: String): Id
 

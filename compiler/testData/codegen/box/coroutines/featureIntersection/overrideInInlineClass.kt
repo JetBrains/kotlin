@@ -16,7 +16,7 @@ interface Digest {
     suspend fun build(): String
 }
 
-inline class DigestImpl(val delegate: Delegate) : Digest {
+inline value class DigestImpl(val delegate: Delegate) : Digest {
     override suspend fun build(): String = delegate.build()
 }
 

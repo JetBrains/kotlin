@@ -11,7 +11,7 @@ fun builder(c: suspend () -> Unit) {
 interface I
 
 @Suppress("UNSUPPORTED_FEATURE")
-inline class IC(val i: I): I
+inline value class IC(val i: I): I
 
 class Wrapper(val s: String): I
 

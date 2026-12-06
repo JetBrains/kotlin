@@ -3,7 +3,7 @@
 // FILE: A.kt
 package z
 
-inline class Z(val s: String)
+inline value class Z(val s: String)
 
 class X {
     fun Int.foo(z: Z, value: String = "OK") = value

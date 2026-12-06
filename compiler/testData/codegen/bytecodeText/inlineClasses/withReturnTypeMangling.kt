@@ -1,6 +1,6 @@
 
 
-inline class S(val x: String)
+inline value class S(val x: String)
 
 class Test {
     fun getO() = S("O")

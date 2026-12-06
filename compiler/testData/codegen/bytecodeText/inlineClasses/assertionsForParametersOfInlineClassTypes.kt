@@ -1,7 +1,7 @@
 
 
-inline class AsNonNullPrimitive(val i: Int)
-inline class AsNonNullReference(val s: String) // assertion (erased constructor)
+inline value class AsNonNullPrimitive(val i: Int)
+inline value class AsNonNullReference(val s: String) // assertion (erased constructor)
 
 fun nonNullPrimitive(a: AsNonNullPrimitive) {}
 

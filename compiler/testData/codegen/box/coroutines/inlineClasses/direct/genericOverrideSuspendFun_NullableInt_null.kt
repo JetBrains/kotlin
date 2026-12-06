@@ -4,7 +4,7 @@
 import helpers.*
 import kotlin.coroutines.*
 
-inline class IC(val s: Int?)
+inline value class IC(val s: Int?)
 
 fun Int?.toResultString() =
     if (this == null) "OK" else "!! $this"

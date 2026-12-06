@@ -1,6 +1,6 @@
 interface I
 
-inline class ICI(val i: I): I
+inline value class ICI(val i: I): I
 
 class Wrapper(val s: String): I
 

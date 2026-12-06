@@ -28,7 +28,7 @@ annotation class ASetParam
 @Retention(AnnotationRetention.BINARY)
 annotation class AReceiver
 
-inline class Z(@get:AGet val x: Int) : IFoo {
+inline value class Z(@get:AGet val x: Int) : IFoo {
 
     constructor(y: Long) : this(y.toInt())
 

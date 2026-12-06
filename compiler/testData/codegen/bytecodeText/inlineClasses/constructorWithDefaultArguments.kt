@@ -1,6 +1,6 @@
 
 
-inline class A(val s: String)
+inline value class A(val s: String)
 
 class B(x: Long, a: A = A("OK"))
 

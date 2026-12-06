@@ -2,8 +2,8 @@
 
 class Inv<T>
 
-inline class UInt(val value: Int)
-inline class ULong(val value: Long)
+inline value class UInt(val value: Int)
+inline value class ULong(val value: Long)
 
 object Test {
     fun uIntToULong(f: (UInt) -> ULong) {}

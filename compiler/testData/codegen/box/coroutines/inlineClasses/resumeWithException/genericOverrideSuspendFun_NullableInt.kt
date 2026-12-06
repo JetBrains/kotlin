@@ -6,7 +6,7 @@ import kotlin.coroutines.*
 
 var result = "FAIL"
 
-inline class IC(val s: Int?)
+inline value class IC(val s: Int?)
 
 var c: Continuation<Any>? = null
 

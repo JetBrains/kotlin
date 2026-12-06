@@ -9,7 +9,7 @@
 // FILE: serializableLambdaCapturingInlineClassInt.kt
 import java.io.*
 
-inline class IC(val x: Int)
+inline value class IC(val x: Int)
 
 fun box(): String {
     val k = IC('K'.toInt())

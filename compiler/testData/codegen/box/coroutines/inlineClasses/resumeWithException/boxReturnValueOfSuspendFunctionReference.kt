@@ -4,7 +4,7 @@
 import helpers.*
 import kotlin.coroutines.*
 
-inline class R(val x: Any)
+inline value class R(val x: Any)
 
 var result: String = "fail"
 

@@ -1,4 +1,4 @@
-inline class IC(val s: String)
+inline value class IC(val s: String)
 
 interface I {
     suspend fun returnAny(): Any

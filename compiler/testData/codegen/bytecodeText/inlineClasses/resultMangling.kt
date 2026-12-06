@@ -1,7 +1,7 @@
 
 // WITH_STDLIB
 // FILE: test.kt
-inline class A(val s: String) {
+inline value class A(val s: String) {
     fun fromResult(x: Result<String>) =
         x.getOrNull() ?: s
 }

@@ -17,7 +17,7 @@ class C {
     }
 }
 
-inline class IC(val x: Int) {
+inline value class IC(val x: Int) {
     @Strictfp
     fun testInlineClassFun() {}
 }

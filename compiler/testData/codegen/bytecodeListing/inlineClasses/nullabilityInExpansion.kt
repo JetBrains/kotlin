@@ -1,22 +1,22 @@
 // LANGUAGE: +InlineClasses
 
-inline class Z1(val x: Int)
-inline class Z2(val z: Z1)
-inline class ZN(val z: Z1?)
-inline class ZN2(val z: ZN)
+inline value class Z1(val x: Int)
+inline value class Z2(val z: Z1)
+inline value class ZN(val z: Z1?)
+inline value class ZN2(val z: ZN)
 
-inline class S1(val x: String)
-inline class S2(val z: S1)
-inline class SN(val z: S1?)
-inline class SN2(val z: SN)
+inline value class S1(val x: String)
+inline value class S2(val z: S1)
+inline value class SN(val z: S1?)
+inline value class SN2(val z: SN)
 
-inline class Q1(val x: Int?)
-inline class Q2(val z: Q1)
-inline class QN(val z: Q1?)
+inline value class Q1(val x: Int?)
+inline value class Q2(val z: Q1)
+inline value class QN(val z: Q1?)
 
-inline class W1(val x: String?)
-inline class W2(val z: W1)
-inline class WN(val z: W1?)
+inline value class W1(val x: String?)
+inline value class W2(val z: W1)
+inline value class WN(val z: W1?)
 
 fun zwrap1(n: Int): Z1? = if (n < 0) null else Z1(n)
 fun zwrap2(n: Int): Z2? = if (n < 0) null else Z2(Z1(n))

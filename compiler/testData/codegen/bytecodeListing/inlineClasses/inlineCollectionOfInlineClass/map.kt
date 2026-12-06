@@ -1,9 +1,9 @@
 // IGNORE_ANNOTATIONS
 
-inline class IK(val x: Int)
-inline class IV(val x: Double)
+inline value class IK(val x: Int)
+inline value class IV(val x: Double)
 
-inline class InlineMap(private val map: Map<IK, IV>) : Map<IK, IV> {
+inline value class InlineMap(private val map: Map<IK, IV>) : Map<IK, IV> {
     override val entries: Set<Map.Entry<IK, IV>> get() = map.entries
     override val keys: Set<IK> get() = map.keys
     override val size: Int get() = map.size

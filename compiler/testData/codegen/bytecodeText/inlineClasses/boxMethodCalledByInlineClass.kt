@@ -1,7 +1,7 @@
 
 
 // FILE: Z.kt
-inline class Z(val x: Int)
+inline value class Z(val x: Int)
 
 // FILE: Test.kt
 fun test(): Any = Z(42)
