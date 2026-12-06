@@ -213,9 +213,9 @@ internal class SymbolLightClassForClassOrObject : SymbolLightClassForNamedClassL
 
     context(session: KaSession)
     private fun generateMethodsFromAny(classSymbol: KaNamedClassSymbol, result: MutableList<PsiMethod>) {
-        if (!classSymbol.isData && !classSymbol.isValue) return
+        if (!classSymbol.isData && !classSymbol.isValue && !classSymbol.isRichError) return
 
-        // Compiler will generate 'equals/hashCode/toString' for data/value class if they are not final. We want to mimic that.
+        // Compiler will generate 'equals/hashCode/toString' for data/value/error class if they are not final. We want to mimic that.
         // Note: an abstract or sealed value class has no generated members, as they are only generated for a concrete class
         val generatedFunctionsFromAny = classSymbol.memberScope
             .callables(EQUALS, HASH_CODE, TO_STRING)
