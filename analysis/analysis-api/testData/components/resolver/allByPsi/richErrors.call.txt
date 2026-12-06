@@ -399,7 +399,40 @@ KtProperty(325,359): 'val renamed = find(id)|.rename("")'
   null
 
 KtErrorSafeQualifiedExpressionImpl(339,359): 'find(id)|.rename("")'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = find(id)
+        isSafeNavigation = false
+        type = User
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = union(primary=User, errors=AccessDenied)
+        symbol = /User.rename(<dispatch receiver>: User, newName: kotlin.String): union(primary=User, errors=AccessDenied)
+        valueParameters = [
+          KaVariableSignature:
+            name = newName
+            receiverType = null
+            returnType = kotlin.String
+            symbol = newName: kotlin.String
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = /User.rename
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        "" -> (KaVariableSignature:
+          name = newName
+          receiverType = null
+          returnType = kotlin.String
+          symbol = newName: kotlin.String
+          contextParameters = []
+          callableId = null)
+      }
 
 KtCallExpression(339,347): 'find(id)'
   KaSimpleCallResolutionSuccess:
@@ -491,10 +524,76 @@ KtNameReferenceExpression(344,346): 'id'
       typeArgumentsMapping = {}
 
 KtCallExpression(349,359): 'rename("")'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = find(id)
+        isSafeNavigation = false
+        type = User
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = union(primary=User, errors=AccessDenied)
+        symbol = /User.rename(<dispatch receiver>: User, newName: kotlin.String): union(primary=User, errors=AccessDenied)
+        valueParameters = [
+          KaVariableSignature:
+            name = newName
+            receiverType = null
+            returnType = kotlin.String
+            symbol = newName: kotlin.String
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = /User.rename
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        "" -> (KaVariableSignature:
+          name = newName
+          receiverType = null
+          returnType = kotlin.String
+          symbol = newName: kotlin.String
+          contextParameters = []
+          callableId = null)
+      }
 
 KtNameReferenceExpression(349,355): 'rename'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = find(id)
+        isSafeNavigation = false
+        type = User
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = union(primary=User, errors=AccessDenied)
+        symbol = /User.rename(<dispatch receiver>: User, newName: kotlin.String): union(primary=User, errors=AccessDenied)
+        valueParameters = [
+          KaVariableSignature:
+            name = newName
+            receiverType = null
+            returnType = kotlin.String
+            symbol = newName: kotlin.String
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = /User.rename
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        "" -> (KaVariableSignature:
+          name = newName
+          receiverType = null
+          returnType = kotlin.String
+          symbol = newName: kotlin.String
+          contextParameters = []
+          callableId = null)
+      }
 
 KtValueArgumentList(355,359): '("")'
   null

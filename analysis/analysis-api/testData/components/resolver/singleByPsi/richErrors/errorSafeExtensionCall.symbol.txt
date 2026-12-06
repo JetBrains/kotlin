@@ -1,2 +1,5 @@
 KtCallExpression(282,289): 'greet()'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /greet(<extension receiver>: User): kotlin.String
+    ]

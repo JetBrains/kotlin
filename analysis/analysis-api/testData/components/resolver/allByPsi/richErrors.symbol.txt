@@ -428,7 +428,10 @@ KtProperty(325,359): 'val renamed = find(id)|.rename("")'
   null
 
 KtErrorSafeQualifiedExpressionImpl(339,359): 'find(id)|.rename("")'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User.rename(<dispatch receiver>: User, newName: kotlin.String): union(primary=User, errors=AccessDenied)
+    ]
 
 KtCallExpression(339,347): 'find(id)'
   KaSimpleSymbolResolutionSuccess:
@@ -461,7 +464,10 @@ KtNameReferenceExpression(344,346): 'id'
     ]
 
 KtCallExpression(349,359): 'rename("")'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User.rename(<dispatch receiver>: User, newName: kotlin.String): union(primary=User, errors=AccessDenied)
+    ]
 
 KtNameReferenceExpression(349,355): 'rename'
   isImplicitReferenceToCompanion: false

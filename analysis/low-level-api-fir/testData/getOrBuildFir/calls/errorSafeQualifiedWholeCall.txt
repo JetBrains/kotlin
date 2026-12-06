@@ -1,9 +1,9 @@
 KT element: KtErrorSafeQualifiedExpressionImpl
-FIR element: null
-FIR source kind: null
+FIR element: FirSafeCallExpressionImpl
+FIR source kind: KtRealSourceElementKind
 
 FIR element rendered:
-null
+R|<local>/a||.{ $subj$.R|/A.y|(Int(1)) }
 
 FIR FILE:
 FILE: [ResolvedTo(IMPORTS)] errorSafeQualifiedWholeCall.kt

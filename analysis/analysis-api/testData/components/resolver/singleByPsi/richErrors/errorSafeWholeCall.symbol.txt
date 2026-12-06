@@ -1,2 +1,5 @@
 KtErrorSafeQualifiedExpressionImpl(242,261): 'find(1)|.rename("")'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /User.rename(<dispatch receiver>: User, newName: kotlin.String): union(primary=User, errors=AccessDenied)
+    ]

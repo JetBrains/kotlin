@@ -1,2 +1,35 @@
 KtCallExpression(251,261): 'rename("")'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = find(1)
+        isSafeNavigation = false
+        type = User
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = union(primary=User, errors=AccessDenied)
+        symbol = /User.rename(<dispatch receiver>: User, newName: kotlin.String): union(primary=User, errors=AccessDenied)
+        valueParameters = [
+          KaVariableSignature:
+            name = newName
+            receiverType = null
+            returnType = kotlin.String
+            symbol = newName: kotlin.String
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = /User.rename
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        "" -> (KaVariableSignature:
+          name = newName
+          receiverType = null
+          returnType = kotlin.String
+          symbol = newName: kotlin.String
+          contextParameters = []
+          callableId = null)
+      }

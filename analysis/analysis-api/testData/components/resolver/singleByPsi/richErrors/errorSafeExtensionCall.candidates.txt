@@ -1,2 +1,20 @@
 KtCallExpression(282,289): 'greet()'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = KaExplicitReceiverValue:
+        expression = find(1)
+        isSafeNavigation = false
+        type = User
+      signature = KaFunctionSignature:
+        receiverType = User
+        returnType = kotlin.String
+        symbol = /greet(<extension receiver>: User): kotlin.String
+        valueParameters = []
+        contextParameters = []
+        callableId = /greet
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    isInBestCandidates = true
