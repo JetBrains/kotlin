@@ -1,5 +1,5 @@
 
-inline class A(val value: String)
+inline value class A(val value: String)
 
 fun interface B {
     fun f(x: A): A

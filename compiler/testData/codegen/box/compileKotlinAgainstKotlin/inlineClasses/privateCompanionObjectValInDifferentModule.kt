@@ -9,7 +9,7 @@ package a
 
 import kotlin.reflect.jvm.isAccessible
 
-inline class S(val s: String)
+inline value class S(val s: String)
 
 class Host {
     companion object {

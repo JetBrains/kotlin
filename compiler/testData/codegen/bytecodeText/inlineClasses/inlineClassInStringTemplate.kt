@@ -1,7 +1,7 @@
 
 
 // FILE: Z.kt
-inline class Z(val value: Int)
+inline value class Z(val value: Int)
 
 // FILE: test.kt
 fun test1_1(z: Z) = "$z"

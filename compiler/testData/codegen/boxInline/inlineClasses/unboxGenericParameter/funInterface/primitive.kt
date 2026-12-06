@@ -3,7 +3,7 @@
 
 // FILE: inline.kt
 
-inline class IC(val value: Int) {
+inline value class IC(val value: Int) {
     inline fun <T> dispatchInline(): T = value as T
 }
 

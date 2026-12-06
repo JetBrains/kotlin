@@ -4,7 +4,7 @@ interface I {
     fun ok(): String
 }
 
-inline class IC(val i: I): I by i
+inline value class IC(val i: I): I by i
 
 fun box(): String {
     val i = object : I {

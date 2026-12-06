@@ -6,7 +6,7 @@ import kotlin.coroutines.*
 import kotlin.coroutines.intrinsics.*
 
 @Suppress("UNSUPPORTED_FEATURE")
-inline class I(val x: Any?)
+inline value class I(val x: Any?)
 
 class C {
     private suspend fun f(): I {

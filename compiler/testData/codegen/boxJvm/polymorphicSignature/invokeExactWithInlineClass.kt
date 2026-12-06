@@ -6,7 +6,7 @@
 import java.lang.invoke.MethodHandles
 import kotlin.reflect.jvm.javaMethod
 
-inline class Z(val s: String)
+inline value class Z(val s: String)
 
 fun foo(z: Z): String = z.s
 

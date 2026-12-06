@@ -2,7 +2,7 @@
 
 class Inv<T>
 
-inline class UInt(val value: Int)
+inline value class UInt(val value: Int)
 
 object Test {
     fun asNotNullTypeArgument(i: Inv<UInt>) {}

@@ -1,7 +1,7 @@
 // LANGUAGE: +InlineClasses
 
-inline class UInt(val value: Int)
-inline class ULong(val value: Long)
+inline value class UInt(val value: Int)
+inline value class ULong(val value: Long)
 
 fun foo(u: UInt, f: (UInt) -> ULong): ULong = f(u)
 

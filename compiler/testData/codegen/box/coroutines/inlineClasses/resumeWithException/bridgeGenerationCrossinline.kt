@@ -4,7 +4,7 @@
 import kotlin.coroutines.*
 
 @Suppress("UNSUPPORTED_FEATURE")
-inline class Result<T>(val a: Any?) {
+inline value class Result<T>(val a: Any?) {
     fun getOrThrow(): T = a as T
 }
 

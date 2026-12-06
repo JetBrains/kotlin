@@ -10,7 +10,7 @@
 import helpers.*
 import kotlin.coroutines.*
 
-public inline class ValueOrClosed<out T>(val holder: Any?)
+public inline value class ValueOrClosed<out T>(val holder: Any?)
 
 public interface Channel<out E> {
     public suspend fun receiveOrClosed(): ValueOrClosed<E>

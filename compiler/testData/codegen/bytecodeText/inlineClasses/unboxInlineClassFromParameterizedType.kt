@@ -2,7 +2,7 @@
 
 // FILE: utils.kt
 
-inline class Result<T>(val a: Any?) {
+inline value class Result<T>(val a: Any?) {
     fun typed(): T = a as T
 }
 

@@ -3,7 +3,7 @@
 
 package a
 
-inline class Message(val value: String)
+inline value class Message(val value: String)
 
 class Box {
     internal fun result(msg: Message): String = msg.value

@@ -1,6 +1,6 @@
 // ISSUE: KT-67518
 // FILE: main.kt
-inline class X(val x: String)
+inline value class X(val x: String)
 
 fun box(): String = if (check(X("")) || checkInline(X(""))) "Fail" else "OK"
 

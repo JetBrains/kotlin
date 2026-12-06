@@ -1,4 +1,4 @@
-inline class A(val x: Int)
+inline value class A(val x: Int)
 
 class B(val y: A)
 

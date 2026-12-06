@@ -1,7 +1,7 @@
 // LANGUAGE: +InlineClasses
 
 // FILE: Z.kt
-inline class Z(val x: Any)
+inline value class Z(val x: Any)
 
 // FILE: test.kt
 fun testZ(z: Z) = z.toString()

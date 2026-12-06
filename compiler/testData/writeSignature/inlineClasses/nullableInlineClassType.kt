@@ -1,9 +1,9 @@
 // LANGUAGE: +InlineClasses
 
-inline class InlinePrimitive(val x: Int)
-inline class InlineReference(val y: String)
-inline class InlineNullablePrimitive(val x: Int?)
-inline class InlineNullableReference(val y: String?)
+inline value class InlinePrimitive(val x: Int)
+inline value class InlineReference(val y: String)
+inline value class InlineNullablePrimitive(val x: Int?)
+inline value class InlineNullableReference(val y: String?)
 
 object Test {
     fun withPrimitiveAsNullable(a: InlinePrimitive?) {}

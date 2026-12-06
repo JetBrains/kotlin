@@ -1,7 +1,7 @@
 // JVM_TARGET: 11
 class A
 
-inline class IC(val x: String)
+inline value class IC(val x: String)
 
 inline fun test(s: (String) -> Unit) {
     s("456")

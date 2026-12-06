@@ -1,5 +1,5 @@
 package test
 
-inline class IC(val i: Int)
+inline value class IC(val i: Int)
 
 fun foo(i: Int, ic: IC) {}

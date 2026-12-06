@@ -8,7 +8,7 @@ fun builder(c: suspend () -> Unit) {
     })
 }
 
-inline class IC(val a: Any?)
+inline value class IC(val a: Any?)
 
 var c: Continuation<Any>? = null
 
@@ -21,7 +21,7 @@ class GetResult {
     suspend operator fun invoke(): IC = suspendMe()
 }
 
-inline class IC1(val a: String) {
+inline value class IC1(val a: String) {
     suspend operator fun invoke(): IC = suspendMe()
 }
 

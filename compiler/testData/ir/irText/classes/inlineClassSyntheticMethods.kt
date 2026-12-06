@@ -4,7 +4,7 @@ class C<T>(val t: T) {
     override fun hashCode(): Int = t as Int
 }
 
-inline class IC<TT>(val c: C<TT>) {
+inline value class IC<TT>(val c: C<TT>) {
     fun foo(): Int = c.hashCode()
 }
 

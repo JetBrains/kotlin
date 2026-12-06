@@ -1,6 +1,6 @@
 
 
-inline class AsAny(val a: Any?)
+inline value class AsAny(val a: Any?)
 
 fun asNotNullAny(a: AsAny) {}
 fun AsAny.asNotNullAnyExtension(b: AsAny): AsAny = this

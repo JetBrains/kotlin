@@ -1,12 +1,12 @@
 
 
-inline class UInt(private val value: Int)
+inline value class UInt(private val value: Int)
 
-inline class UIntArray(private val intArray: IntArray) {
+inline value class UIntArray(private val intArray: IntArray) {
     operator fun iterator(): UIntIterator = UIntIterator(intArray.iterator()) // create iterator
 }
 
-inline class UIntIterator(private val intIterator: IntIterator) : Iterator<UInt> {
+inline value class UIntIterator(private val intIterator: IntIterator) : Iterator<UInt> {
     override fun next(): UInt {
         return UInt(intIterator.next()) // box inside bridge that returns java/lang/Object
     }

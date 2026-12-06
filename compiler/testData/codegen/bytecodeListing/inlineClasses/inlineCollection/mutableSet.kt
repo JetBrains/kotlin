@@ -1,6 +1,6 @@
 // IGNORE_ANNOTATIONS
 
-inline class InlineMutableSet<T>(private val ms: MutableSet<T>) : MutableSet<T> {
+inline value class InlineMutableSet<T>(private val ms: MutableSet<T>) : MutableSet<T> {
     override val size: Int get() = ms.size
     override fun contains(element: T): Boolean = ms.contains(element)
     override fun containsAll(elements: Collection<T>): Boolean = ms.containsAll(elements)

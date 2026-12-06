@@ -2,7 +2,7 @@
 
 // FILE: utils.kt
 
-inline class UInt(private val data: Int)
+inline value class UInt(private val data: Int)
 
 // FILE: test.kt
 

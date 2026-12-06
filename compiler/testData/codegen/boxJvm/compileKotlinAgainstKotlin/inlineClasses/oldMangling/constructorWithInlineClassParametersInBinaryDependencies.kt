@@ -5,7 +5,7 @@
 // FILE: A.kt
 package lib
 
-inline class S(val string: String)
+inline value class S(val string: String)
 
 class Test(val s: S)
 

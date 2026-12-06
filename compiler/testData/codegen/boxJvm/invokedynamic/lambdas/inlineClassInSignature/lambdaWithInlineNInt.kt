@@ -5,7 +5,7 @@
 // CHECK_BYTECODE_TEXT
 // 1 java/lang/invoke/LambdaMetafactory
 
-inline class Z(val value: Int?)
+inline value class Z(val value: Int?)
 
 fun foo1(fs: (Z) -> Z) = fs(Z(1))
 

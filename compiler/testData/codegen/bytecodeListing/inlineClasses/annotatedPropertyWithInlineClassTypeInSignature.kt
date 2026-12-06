@@ -1,4 +1,4 @@
-inline class Z(val x: Int) {
+inline value class Z(val x: Int) {
     @Anno
     val member: Int get() = x
 }

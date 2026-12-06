@@ -1,10 +1,10 @@
 
 
-inline class Id(val id: String)
+inline value class Id(val id: String)
 
-inline class Name(val name: String)
+inline value class Name(val name: String)
 
-inline class Password(val password: String)
+inline value class Password(val password: String)
 
 fun test(id: Id) {
     if (id.id != "OK") throw AssertionError()

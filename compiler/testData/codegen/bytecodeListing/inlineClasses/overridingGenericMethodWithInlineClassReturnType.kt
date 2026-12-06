@@ -4,6 +4,6 @@ interface A<T> {
     fun foo(): T
 }
 
-inline class Foo(val x: Long) : A<Foo> {
+inline value class Foo(val x: Long) : A<Foo> {
     override fun foo() = this
 }

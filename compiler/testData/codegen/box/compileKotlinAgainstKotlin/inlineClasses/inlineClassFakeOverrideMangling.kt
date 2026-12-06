@@ -3,7 +3,7 @@
 // MODULE: lib
 // FILE: 1.kt
 
-inline class IC(val s: String)
+inline value class IC(val s: String)
 
 abstract class A {
     fun foo(s: String) = IC(s)

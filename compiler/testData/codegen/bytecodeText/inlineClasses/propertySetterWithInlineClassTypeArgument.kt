@@ -1,6 +1,6 @@
 // LANGUAGE: +InlineClasses
 
-inline class Str(val string: String)
+inline value class Str(val string: String)
 
 class C {
     var s = Str("")

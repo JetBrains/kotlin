@@ -6,7 +6,7 @@
 // 0 java/lang/invoke/LambdaMetafactory
 // 1 class GenericFunInterfaceWithInlineStringKt\$box\$t\$1
 
-inline class Z(val value: String)
+inline value class Z(val value: String)
 
 fun interface IFoo<T> {
     fun foo(x: T): T

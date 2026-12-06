@@ -3,7 +3,7 @@
 
 import kotlin.test.*
 
-private inline class Z(val data: Int) {
+private inline value class Z(val data: Int) {
     override fun equals(other: Any?) = other is Z && data % 256 == other.data % 256
 }
 

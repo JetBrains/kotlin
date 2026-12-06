@@ -1,7 +1,7 @@
 @Suppress("RESULT_CLASS_IN_RETURN_TYPE")
 suspend fun signInFlowStepFirst(): Result<Unit> = Result.success(Unit)
 
-inline class OurAny(val a: Any)
+inline value class OurAny(val a: Any)
 
 suspend fun returnsUnboxed(): OurAny = OurAny("OK")
 

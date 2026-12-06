@@ -2,8 +2,8 @@
 
 // FILE: util.kt
 
-inline class AsAny<T>(val x: Any?)
-inline class AsInt(val x: Int)
+inline value class AsAny<T>(val x: Any?)
+inline value class AsInt(val x: Int)
 
 // FILE: Reference.kt
 

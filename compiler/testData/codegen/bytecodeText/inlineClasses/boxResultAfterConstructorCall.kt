@@ -2,8 +2,8 @@
 
 // FILE: utils.kt
 
-inline class AsInt(val value: Int)
-inline class AsAny(val value: Any)
+inline value class AsInt(val value: Int)
+inline value class AsAny(val value: Any)
 
 // FILE: test.kt
 

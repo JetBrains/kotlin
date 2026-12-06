@@ -1,3 +1,3 @@
 
 
-inline class Test(val x: Int)
+inline value class Test(val x: Int)

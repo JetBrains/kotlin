@@ -1,9 +1,9 @@
 // LANGUAGE: +InlineClasses
 
-inline class UInt(val value: Int)
+inline value class UInt(val value: Int)
 
-inline class AsList<T>(val list: List<T>)
-inline class AsCmp<T>(val cmp: Comparable<T>)
+inline value class AsList<T>(val list: List<T>)
+inline value class AsCmp<T>(val cmp: Comparable<T>)
 
 object Test {
     fun withInlineClassArgumentOut(a: AsList<UInt>) {}

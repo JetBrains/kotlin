@@ -4,13 +4,13 @@
 // WITH_STDLIB
 // MODULE: common
 
-expect value class CommonUSize : Comparable<CommonUSize> {
+expect inline value class CommonUSize : Comparable<CommonUSize> {
     override operator fun compareTo(other: CommonUSize): Int
 }
 
 fun compareUSize(a: CommonUSize, b: CommonUSize) = a.compareTo(b)
 
-expect value class CommonSomething
+expect inline value class CommonSomething
 
 // MODULE: platform()()(common)
 

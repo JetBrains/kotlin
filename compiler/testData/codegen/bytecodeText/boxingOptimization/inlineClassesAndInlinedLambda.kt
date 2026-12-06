@@ -3,8 +3,8 @@
 
 // FILE: dependency.kt
 
-inline class InlinedInt(val internal: Int)
-inline class InlinedString(val internal: String)
+inline value class InlinedInt(val internal: Int)
+inline value class InlinedString(val internal: String)
 
 inline fun <T> foo(callback: () -> T): T {
     return callback()

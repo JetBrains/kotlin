@@ -7,7 +7,7 @@ interface Foo
 
 class FooHolder(val value: Any): Foo
 
-inline class IC(val value: FooHolder): Foo {
+inline value class IC(val value: FooHolder): Foo {
     inline fun <T> dispatchInline(): T = (value as FooHolder).value as T
 }
 

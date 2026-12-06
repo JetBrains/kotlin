@@ -2,7 +2,7 @@
 
 // FILE: utils.kt
 
-inline class UInt(val u: Int) {
+inline value class UInt(val u: Int) {
     fun member() {}
 }
 

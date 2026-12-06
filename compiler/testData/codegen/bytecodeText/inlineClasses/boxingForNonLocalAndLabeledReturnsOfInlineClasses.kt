@@ -2,7 +2,7 @@
 
 // FILE: utils.kt
 
-inline class ULong(val l: Long)
+inline value class ULong(val l: Long)
 
 // FILE: test.kt
 

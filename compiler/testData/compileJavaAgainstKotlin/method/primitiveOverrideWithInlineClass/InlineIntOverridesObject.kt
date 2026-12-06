@@ -11,7 +11,7 @@ class JExtendsKFooZ extends KFooZ {
 // FILE: InlineIntOverridesObject.kt
 package test
 
-inline class Z(val value: Int)
+inline value class Z(val value: Int)
 
 interface IFoo<T> {
     fun foo(): T

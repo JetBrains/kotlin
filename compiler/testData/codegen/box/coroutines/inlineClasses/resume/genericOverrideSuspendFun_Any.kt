@@ -4,7 +4,7 @@
 import helpers.*
 import kotlin.coroutines.*
 
-inline class IC(val s: Any)
+inline value class IC(val s: Any)
 
 var c: Continuation<Any>? = null
 

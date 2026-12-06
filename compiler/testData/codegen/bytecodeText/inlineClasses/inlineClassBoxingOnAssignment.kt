@@ -1,9 +1,9 @@
 
 
-inline class InlineNotNullPrimitive(val x: Int)
-inline class InlineNullablePrimitive(val x: Int?)
-inline class InlineNotNullReference(val a: Any)
-inline class InlineNullableReference(val a: Any?)
+inline value class InlineNotNullPrimitive(val x: Int)
+inline value class InlineNullablePrimitive(val x: Int?)
+inline value class InlineNotNullReference(val a: Any)
+inline value class InlineNullableReference(val a: Any?)
 
 fun test1(a: InlineNotNullPrimitive) {
     val a0 = a

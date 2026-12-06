@@ -6,11 +6,11 @@ class Foo {
 }
 
 // FILE: delegates.kt
-inline class DelegateFactory(val default: Int) {
+inline value class DelegateFactory(val default: Int) {
     operator fun provideDelegate(thisRef: Any?, prop: Any?) = Delegate(default)
 }
 
-inline class Delegate(val default: Int) {
+inline value class Delegate(val default: Int) {
 
     operator fun getValue(thisRef: Any?, prop: Any?) =
         (thisRef as? Foo)?.a ?: default
