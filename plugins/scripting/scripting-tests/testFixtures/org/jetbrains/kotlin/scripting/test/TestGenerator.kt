@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.generators.util.TestGeneratorUtil
 import org.jetbrains.kotlin.generators.util.TestGeneratorUtil.canFreezeIDE
 import org.jetbrains.kotlin.scripting.test.definitions.AbstractScriptWithCustomDefBlackBoxCodegenTest
 import org.jetbrains.kotlin.scripting.test.definitions.AbstractScriptWithCustomDefDiagnosticsTestBase
+import org.jetbrains.kotlin.scripting.test.definitions.AbstractScriptWithCustomDefKmpTreeBlackBoxCodegenTest
 import org.jetbrains.kotlin.scripting.test.repl.AbstractReplViaApiDiagnosticsTest
 import org.jetbrains.kotlin.scripting.test.repl.AbstractReplViaApiEvaluationTest
 import org.jetbrains.kotlin.scripting.test.repl.AbstractReplWithTestExtensionsCodegenTest
@@ -50,6 +51,10 @@ fun main(args: Array<String>) {
             }
 
             testClass<AbstractScriptWithCustomDefBlackBoxCodegenTest> {
+                model("testData/codegen/scriptsWithCustomDefinitions", extension = "kts")
+            }
+
+            testClass<AbstractScriptWithCustomDefKmpTreeBlackBoxCodegenTest> {
                 model("testData/codegen/scriptsWithCustomDefinitions", extension = "kts")
             }
 
