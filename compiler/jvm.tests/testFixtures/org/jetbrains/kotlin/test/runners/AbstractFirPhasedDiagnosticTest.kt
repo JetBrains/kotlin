@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.test.runners
 
+import org.jetbrains.kotlin.analysis.test.data.manager.ManagedTest
+import org.jetbrains.kotlin.analysis.test.data.manager.TestVariantChain
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor.SuppressionChecker
 import org.jetbrains.kotlin.test.backend.handlers.NoFirCompilationErrorsHandler
@@ -70,9 +72,16 @@ abstract class AbstractFirPhasedDiagnosticTest(val parser: FirParser) : Abstract
 }
 
 open class AbstractPhasedJvmDiagnosticKmpTreeTest : AbstractFirPhasedDiagnosticTest(FirParser.KmpTree)
-open class AbstractPhasedJvmDiagnosticLightTreeTest : AbstractFirPhasedDiagnosticTest(FirParser.LightTree)
+
+/**
+ * The golden test of the compiler diagnostic test data: low-level API tests of the same test data are its variants.
+ */
+open class AbstractPhasedJvmDiagnosticLightTreeTest : AbstractFirPhasedDiagnosticTest(FirParser.LightTree), ManagedTest
 
 open class AbstractPhasedJvmDiagnosticLightTreeWithContextSensitiveEnabledTest : AbstractPhasedJvmDiagnosticLightTreeTest() {
+    override val variantChain: TestVariantChain
+        get() = DiagnosticsVariantChains.CONTEXT_SENSITIVE
+
     override fun configure(builder: TestConfigurationBuilder) = with(builder) {
         super.configure(builder)
         defaultDirectives {
