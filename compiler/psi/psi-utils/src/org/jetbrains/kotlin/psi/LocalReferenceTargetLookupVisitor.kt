@@ -239,7 +239,7 @@ private class ValueLocalReferenceTargetLookupVisitor(
 
         data.parentOnly {
             when (data.previousElement) {
-                element.delegateExpressionOrInitializer -> {
+                element.delegate, element.initializer -> {
                     // fun f(x: Int) {
                     //      val x = x
                     //              ^ this x cannot refer to the local variable
@@ -551,7 +551,7 @@ object LookupLocallyInternals {
             // because of the above.
             is KtClassLiteralExpression -> VALUE
             is KtProperty -> {
-                VALUE.takeIf { p.delegateExpressionOrInitializer == expression }
+                VALUE.takeIf { p.delegate == expression || p.initializer == expression }
             }
             is KtDestructuringDeclaration -> {
                 VALUE.takeIf { p.initializer == expression }

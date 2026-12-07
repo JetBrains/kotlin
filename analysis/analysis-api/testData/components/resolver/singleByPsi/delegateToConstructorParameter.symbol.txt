@@ -1,0 +1,8 @@
+KtNameReferenceExpression(65,66): 'x'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      x: kotlin.String
+    ]
