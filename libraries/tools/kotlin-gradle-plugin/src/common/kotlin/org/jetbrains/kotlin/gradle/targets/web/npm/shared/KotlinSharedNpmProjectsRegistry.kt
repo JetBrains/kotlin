@@ -101,10 +101,7 @@ internal abstract class KotlinSharedNpmProjectsRegistry : BuildService<BuildServ
         val updated = state.updateAndGet { current ->
             requireNotNull(current) { "KotlinSharedNpmProjectsRegistry state is null." }
             when (current) {
-                is State.Collecting -> {
-                    val snapshot = current.projects.mapValues { (_, platforms) -> platforms.toSet() }
-                    State.Sealed(snapshot)
-                }
+                is State.Collecting -> State.Sealed(current.projects)
                 is State.Sealed -> current
             }
         }

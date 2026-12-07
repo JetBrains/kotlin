@@ -724,7 +724,4 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
             "devDependencies of $file",
         )
     }
-    companion object {
-
-    }
 }

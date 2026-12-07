@@ -1625,7 +1625,6 @@ private fun Throwable.backtrace(): String = StringWriter().use {
     it
 }.toString()
 
-
 fun TestProject.applyKotlinEcosystemSettingsPlugin() {
     addEcosystemPluginToBuildScriptCompilationClasspath()
     settingsBuildScriptInjection {
