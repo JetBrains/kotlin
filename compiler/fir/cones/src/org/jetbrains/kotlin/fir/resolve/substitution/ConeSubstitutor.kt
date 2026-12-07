@@ -40,7 +40,7 @@ abstract class ConeSubstitutor : TypeSubstitutorMarker {
 @Suppress("NOTHING_TO_INLINE")
 inline fun TypeSubstitutorMarker.asCone(): ConeSubstitutor = this as ConeSubstitutor
 
-@Deprecated(message = "This call is redundant, please just drop it", level = DeprecationLevel.ERROR)
+@Deprecated(message = "This call is redundant, please just drop it", level = DeprecationLevel.ERROR, replaceWith = ReplaceWith("this"))
 fun ConeSubstitutor.asCone(): ConeSubstitutor = this
 
 fun ConeSubstitutor.substituteOrNull(type: ConeKotlinType?): ConeKotlinType? {
