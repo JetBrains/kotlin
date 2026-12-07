@@ -10,6 +10,21 @@ import org.jetbrains.kotlin.util.PrivateForInline
 class ScopeSession {
     private val scopes: HashMap<Any, HashMap<ScopeSessionKey<*, *>, Any>> = hashMapOf()
 
+    private var workerScopeSessions: List<ScopeSession> = listOf(this)
+
+    /**
+     * The scope session and the scopes it holds are not thread-safe, so each worker of the parallel frontend has its own scope session.
+     * The sessions of the workers outlive a frontend stage to be reused by the next one.
+     *
+     * Returns [count] scope sessions, the first of which is this one. Has to be called from the thread which owns this scope session.
+     */
+    fun withWorkerScopeSessions(count: Int): List<ScopeSession> {
+        if (workerScopeSessions.size < count) {
+            workerScopeSessions = workerScopeSessions + List(count - workerScopeSessions.size) { ScopeSession() }
+        }
+        return workerScopeSessions.subList(0, count)
+    }
+
     @PrivateForInline
     fun scopes(): HashMap<Any, HashMap<ScopeSessionKey<*, *>, Any>> = scopes
 
