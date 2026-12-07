@@ -6,6 +6,7 @@
 package org.jetbrains.dokka.analysis.kotlin.symbols.utils
 
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
 import org.jetbrains.kotlin.analysis.api.symbols.containingModule
@@ -39,9 +40,15 @@ internal fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbolsByVisibility(
     val visibility = symbol.kdVisibility()
     visibility in visibilities && when (visibility) {
         PUBLIC, PROTECTED, PACKAGE_PROTECTED -> true
-        PRIVATE -> parentSymbol == declaringSymbol && visibility in visibilities
-        INTERNAL -> declaringSymbol?.containingModule == parentSymbol?.containingModule && visibility in visibilities
-        PACKAGE_PRIVATE -> parentSymbol?.packageFqName() == declaringSymbol?.packageFqName() && visibility in visibilities
+        PRIVATE -> parentSymbol == declaringSymbol
+        INTERNAL -> canSeeInternalsOf(parentSymbol?.containingModule, declaringSymbol?.containingModule)
+        PACKAGE_PRIVATE -> parentSymbol?.packageFqName() == declaringSymbol?.packageFqName()
     }
 }
 
+private fun canSeeInternalsOf(useSiteModule: KaModule?, declaringModule: KaModule?): Boolean {
+    if (useSiteModule == declaringModule) return true
+    if (useSiteModule == null || declaringModule == null) return false
+    return declaringModule in useSiteModule.transitiveDependsOnDependencies
+            || declaringModule in useSiteModule.directFriendDependencies
+}
