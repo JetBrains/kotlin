@@ -4,7 +4,6 @@
 
 package filter
 
-import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.DokkaConfigurationImpl
 import org.jetbrains.dokka.DokkaDefaults
 import org.jetbrains.dokka.PackageOptionsImpl
@@ -376,7 +375,7 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
         }
 
         @JvmStatic
-        fun nonPublicPermutations() = listOf("protected", "", "private").flatMap { keyword ->
+        fun nonPublicPermutations() = listOf("", "private").flatMap { keyword ->
             listOf(globalIncludes, globalExcludesPackageIncludes).map { configuration ->
                 ConfigurationWithVisibility(keyword, configuration, expectedClasslikes = 1)
             } + listOf(globalExcludes, globalExcludes).map { configuration ->
@@ -386,8 +385,10 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
 
         @JvmStatic
         fun publicPermutations() =
-            listOf(globalIncludes, globalExcludesPackageIncludes, globalExcludes, globalExcludes).map { configuration ->
-                ConfigurationWithVisibility("public", configuration, expectedClasslikes = 1)
+            listOf("protected", "public").flatMap { keyword ->
+                listOf(globalIncludes, globalExcludesPackageIncludes, globalExcludes, globalExcludes).map { configuration ->
+                    ConfigurationWithVisibility("public", configuration, expectedClasslikes = 1)
+                }
             }
     }
 }
