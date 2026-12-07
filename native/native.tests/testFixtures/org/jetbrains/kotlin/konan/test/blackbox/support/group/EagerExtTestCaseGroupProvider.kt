@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.settings.Settings
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.TestRoots
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.ExternalSourceTransformers
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.ThreadSafeCache
+import org.jetbrains.kotlin.test.utils.ReplacingSourceTransformer
+import org.jetbrains.kotlin.test.utils.TransformersFunctions.replaceOptionalJvmInlineAnnotationWithInlineModifier
 import java.io.File
 
 /**
