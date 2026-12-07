@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecific
 import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.realPsi
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitNullableAnyTypeRef
 import org.jetbrains.kotlin.name.Name
@@ -38,7 +39,12 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
     override fun isMatchingValueParameter(psi: KtParameter, fir: FirValueParameter): Boolean {
         if (fir.realPsi != null) return fir.realPsi === psi
 
-        return psi.hasDeserializedName(fir.name)
+        if (!psi.hasDeserializedName(fir.name)) return false
+
+        // Several unnamed context parameters `_` have the same name, so context parameters are matched by their positions as well.
+        val psiContextParameterList = psi.parent as? KtContextParameterList ?: return true
+        val firContextParameters = (fir.containingDeclarationSymbol as? FirCallableSymbol<*>)?.contextParameterSymbols ?: return false
+        return psiContextParameterList.contextParameters.indexOf(psi) == firContextParameters.indexOf(fir.symbol)
     }
 
     /**
