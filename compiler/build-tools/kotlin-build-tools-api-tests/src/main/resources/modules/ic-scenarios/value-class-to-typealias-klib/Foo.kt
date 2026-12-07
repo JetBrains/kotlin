@@ -1,3 +1,3 @@
 package foo
 
-value class Foo(val value: HashMap<String, String>)
+inline value class Foo(val value: HashMap<String, String>)
