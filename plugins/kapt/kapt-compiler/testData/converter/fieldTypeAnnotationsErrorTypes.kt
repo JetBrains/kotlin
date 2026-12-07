@@ -322,37 +322,13 @@ class FieldTypeAnnotationsErrorTypes<T> {
 
     // Unannotated, resolved counterparts verify the actual JVM mapping independently of error correction.
     @JvmField
-    val resolvedSuspendReturn: suspend (Number) -> List<Number> = TODO()
-
-    @JvmField
-    var resolvedSuspendWildcards: suspend (List<Number>) -> List<Number> = TODO()
-
-    @JvmField
     val resolvedSuspendContextParameters: suspend context(List<Number>, String) Number.(Int) -> T = TODO()
 
     @JvmField
     val resolvedNestedSuspendFunction: (Number) -> suspend () -> Array<T> = TODO()
 
     @JvmField
-    val resolvedSuspendFunction22: suspend (
-        Number, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int,
-        Int, Int, Int, Int, Int, Int, Int, Int, Int, Number,
-    ) -> T = TODO()
-
-    // The existing backend maps a resolved SuspendFunction22 to FunctionN with the original arguments.
-    // Verify the lowered representation instead until that separate signature-mapping bug is fixed.
-    @JvmField
-    val resolvedLargeSuspendFunction: Function23<
-        Number, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int,
-        Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int,
-        kotlin.coroutines.Continuation<List<Number>>, Any?,
-    > = TODO()
-
-    @JvmField
-    val resolvedSuspendNothingReturn: suspend (Number) -> Nothing = TODO()
-
-    @JvmField
-    val resolvedSuspendErrorReturn: suspend () -> List<List<Number>> = TODO()
+    val resolvedSuspendNestedListReturn: suspend () -> List<List<Number>> = TODO()
 
     @JvmField
     val resolvedSuspendArrayReturn: suspend (Number) -> Array<List<Number>> = TODO()

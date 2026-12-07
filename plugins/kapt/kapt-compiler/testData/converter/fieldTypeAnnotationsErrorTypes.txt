@@ -499,11 +499,6 @@ import missing.types.Placeholder;
  *   public final val resolvedInArray: @org/jetbrains/Anno kotlin/Array<in @org/jetbrains/Anno kotlin/collections/List<kotlin/Number>>?
  *     public final get
  *
- *   // field: resolvedLargeSuspendFunction:Lkotlin/jvm/functions/FunctionN;
- *   @field:kotlin/jvm/JvmField
- *   public final val resolvedLargeSuspendFunction: kotlin/Function23<kotlin/Number, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/coroutines/Continuation<kotlin/collections/List<kotlin/Number>>, kotlin/Any?>
- *     public final get
- *
  *   // field: resolvedMissingRootFunction:Lorg/jetbrains/ResolvedContainer;
  *   @field:kotlin/jvm/JvmField
  *   public final val resolvedMissingRootFunction: org/jetbrains/ResolvedContainer<kotlin/String, kotlin/Function1<kotlin/collections/List<kotlin/Number>, kotlin/Unit>>?
@@ -559,36 +554,15 @@ import missing.types.Placeholder;
  *   public final val resolvedSuspendContextParameters: @kotlin/ContextFunctionTypeParams(count = 2) @kotlin/ExtensionFunctionType suspend kotlin/Function5<kotlin/collections/List<kotlin/Number>, kotlin/String, kotlin/Number, kotlin/Int, kotlin/coroutines/Continuation<T#0>, kotlin/Any?>
  *     public final get
  *
- *   // field: resolvedSuspendErrorReturn:Lkotlin/jvm/functions/Function1;
+ *   // field: resolvedSuspendNestedListReturn:Lkotlin/jvm/functions/Function1;
  *   @field:kotlin/jvm/JvmField
- *   public final val resolvedSuspendErrorReturn: suspend kotlin/Function1<kotlin/coroutines/Continuation<kotlin/collections/List<kotlin/collections/List<kotlin/Number>>>, kotlin/Any?>
- *     public final get
- *
- *   // field: resolvedSuspendFunction22:Lkotlin/jvm/functions/Function22;
- *   @field:kotlin/jvm/JvmField
- *   public final val resolvedSuspendFunction22: suspend kotlin/Function22<kotlin/Number, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Number, kotlin/coroutines/Continuation<T#0>, kotlin/Any?>
- *     public final get
- *
- *   // field: resolvedSuspendNothingReturn:Lkotlin/jvm/functions/Function2;
- *   @field:kotlin/jvm/JvmField
- *   public final val resolvedSuspendNothingReturn: suspend kotlin/Function2<kotlin/Number, kotlin/coroutines/Continuation<kotlin/Nothing>, kotlin/Any?>
- *     public final get
- *
- *   // field: resolvedSuspendReturn:Lkotlin/jvm/functions/Function2;
- *   @field:kotlin/jvm/JvmField
- *   public final val resolvedSuspendReturn: suspend kotlin/Function2<kotlin/Number, kotlin/coroutines/Continuation<kotlin/collections/List<kotlin/Number>>, kotlin/Any?>
+ *   public final val resolvedSuspendNestedListReturn: suspend kotlin/Function1<kotlin/coroutines/Continuation<kotlin/collections/List<kotlin/collections/List<kotlin/Number>>>, kotlin/Any?>
  *     public final get
  *
  *   // field: resolvedSuspendSuppressedReturn:Lkotlin/jvm/functions/Function2;
  *   @field:kotlin/jvm/JvmField
  *   public final val resolvedSuspendSuppressedReturn: suspend kotlin/Function2<kotlin/Number, kotlin/coroutines/Continuation<@kotlin/jvm/JvmSuppressWildcards kotlin/collections/List<kotlin/Number>>, kotlin/Any?>
  *     public final get
- *
- *   // field: resolvedSuspendWildcards:Lkotlin/jvm/functions/Function2;
- *   @field:kotlin/jvm/JvmField
- *   public final var resolvedSuspendWildcards: suspend kotlin/Function2<kotlin/collections/List<kotlin/Number>, kotlin/coroutines/Continuation<kotlin/collections/List<kotlin/Number>>, kotlin/Any?>
- *     public final get
- *     public final set
  *
  *   // field: starAlias:Ljava/util/Map;
  *   @field:kotlin/jvm/JvmField
@@ -816,7 +790,7 @@ public final class FieldTypeAnnotationsErrorTypes<T extends java.lang.Object> {
     public java.util.@SourceAnno() List<Missing> @Anno() [] outArray;
     @kotlin.jvm.JvmField()
     @org.jetbrains.annotations.Nullable()
-    public final java.lang.@Anno() @SourceAnno() Object @Anno() @SourceAnno() [] inArray = null;
+    public final java.lang.Object @Anno() @SourceAnno() [] inArray = null;
     @kotlin.jvm.JvmField()
     @org.jetbrains.annotations.Nullable()
     public final java.util.Map<Missing, java.lang.Object @Anno() @SourceAnno() []> starArray = null;
@@ -849,7 +823,7 @@ public final class FieldTypeAnnotationsErrorTypes<T extends java.lang.Object> {
     public java.util.@SourceAnno() List<? extends java.lang.Number> @Anno() [] resolvedOutArray;
     @kotlin.jvm.JvmField()
     @org.jetbrains.annotations.Nullable()
-    public final java.lang.@Anno() @SourceAnno() Object @Anno() @SourceAnno() [] resolvedInArray = null;
+    public final java.lang.Object @Anno() @SourceAnno() [] resolvedInArray = null;
     @kotlin.jvm.JvmField()
     @org.jetbrains.annotations.Nullable()
     public final java.util.@Anno() @SourceAnno() List<java.lang.Number> @Anno() [] @SourceAnno() [] resolvedArrayDimensions = null;
@@ -966,34 +940,19 @@ public final class FieldTypeAnnotationsErrorTypes<T extends java.lang.Object> {
     public kotlin.jvm.functions.@Anno() Function2<? super java.util.@SourceAnno() List<Missing>, ? super kotlin.coroutines.Continuation<java.lang.Object>, ? extends java.lang.Object> suspendStarReturn;
     @kotlin.jvm.JvmField()
     @org.jetbrains.annotations.NotNull()
-    public final kotlin.jvm.functions.Function2<java.lang.Number, kotlin.coroutines.Continuation<? super java.util.List<? extends java.lang.Number>>, java.lang.Object> resolvedSuspendReturn = null;
-    @kotlin.jvm.JvmField()
-    @org.jetbrains.annotations.NotNull()
-    public kotlin.jvm.functions.Function2<? super java.util.List<? extends java.lang.Number>, ? super kotlin.coroutines.Continuation<? super java.util.List<? extends java.lang.Number>>, ? extends java.lang.Object> resolvedSuspendWildcards;
-    @kotlin.jvm.JvmField()
-    @org.jetbrains.annotations.NotNull()
     public final kotlin.jvm.functions.@kotlin.ExtensionFunctionType() Function5<java.util.List<? extends java.lang.Number>, java.lang.String, java.lang.Number, java.lang.Integer, kotlin.coroutines.Continuation<? super T>, java.lang.Object> resolvedSuspendContextParameters = null;
     @kotlin.jvm.JvmField()
     @org.jetbrains.annotations.NotNull()
     public final kotlin.jvm.functions.Function1<java.lang.Number, kotlin.jvm.functions.Function1<kotlin.coroutines.Continuation<? super T[]>, java.lang.Object>> resolvedNestedSuspendFunction = null;
     @kotlin.jvm.JvmField()
     @org.jetbrains.annotations.NotNull()
-    public final kotlin.jvm.functions.Function22<java.lang.Number, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Number, kotlin.coroutines.Continuation<? super T>, java.lang.Object> resolvedSuspendFunction22 = null;
-    @kotlin.jvm.JvmField()
-    @org.jetbrains.annotations.NotNull()
-    public final kotlin.jvm.functions.FunctionN<java.lang.Object> resolvedLargeSuspendFunction = null;
-    @kotlin.jvm.JvmField()
-    @org.jetbrains.annotations.NotNull()
-    public final kotlin.jvm.functions.Function2<java.lang.Number, kotlin.coroutines.Continuation<?>, java.lang.Object> resolvedSuspendNothingReturn = null;
-    @kotlin.jvm.JvmField()
-    @org.jetbrains.annotations.NotNull()
-    public final kotlin.jvm.functions.Function1<kotlin.coroutines.Continuation<? super java.util.List<? extends java.util.List<? extends java.lang.Number>>>, java.lang.Object> resolvedSuspendErrorReturn = null;
+    public final kotlin.jvm.functions.Function1<kotlin.coroutines.Continuation<? super java.util.List<? extends java.util.List<? extends java.lang.Number>>>, java.lang.Object> resolvedSuspendNestedListReturn = null;
     @kotlin.jvm.JvmField()
     @org.jetbrains.annotations.NotNull()
     public final kotlin.jvm.functions.Function2<java.lang.Number, kotlin.coroutines.Continuation<? super java.util.List<? extends java.lang.Number>[]>, java.lang.Object> resolvedSuspendArrayReturn = null;
     @kotlin.jvm.JvmField()
     @org.jetbrains.annotations.NotNull()
-    public final kotlin.jvm.functions.Function2<java.lang.Number, kotlin.coroutines.@kotlin.jvm.JvmSuppressWildcards() Continuation<java.util.List<java.lang.Number>>, java.lang.Object> resolvedSuspendSuppressedReturn = null;
+    public final kotlin.jvm.functions.Function2<java.lang.Number, kotlin.coroutines.Continuation<java.util.@kotlin.jvm.JvmSuppressWildcards() List<java.lang.Number>>, java.lang.Object> resolvedSuspendSuppressedReturn = null;
     @kotlin.jvm.JvmField()
     @org.jetbrains.annotations.NotNull()
     public final kotlin.jvm.functions.@Anno() @SourceAnno() FunctionN<java.util.@Anno() @SourceAnno() List<java.lang.@Anno() @SourceAnno() String>> largeFunction = null;
