@@ -1058,6 +1058,7 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.COMPANION_EXTENSION_RECEIVER_IS_TYPE_PARAMETER to PsiElement::class.java,
     FirErrors.COMPANION_EXTENSION_RECEIVER_ANNOTATED to PsiElement::class.java,
     FirErrors.COMPANION_EXTENSION_NULLABLE_RECEIVER to PsiElement::class.java,
+    FirErrors.COMPANION_EXTENSION_UNION_RECEIVER to PsiElement::class.java,
     FirErrors.UNRESOLVED_REFERENCE_WRONG_COMPANION_RECEIVER to PsiElement::class.java,
     FirErrors.NON_ERROR_CLASS_EXTENDS_RICH_ERROR to PsiElement::class.java,
     FirErrors.ERROR_CLASS_HAS_SUPERTYPE to PsiElement::class.java,

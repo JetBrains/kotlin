@@ -1140,6 +1140,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val COMPANION_EXTENSION_RECEIVER_IS_TYPE_PARAMETER: KtDiagnosticFactory1<FirTypeParameterSymbol> = KtDiagnosticFactory1("COMPANION_EXTENSION_RECEIVER_IS_TYPE_PARAMETER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val COMPANION_EXTENSION_RECEIVER_ANNOTATED: KtDiagnosticFactory0 = KtDiagnosticFactory0("COMPANION_EXTENSION_RECEIVER_ANNOTATED", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val COMPANION_EXTENSION_NULLABLE_RECEIVER: KtDiagnosticFactory0 = KtDiagnosticFactory0("COMPANION_EXTENSION_NULLABLE_RECEIVER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val COMPANION_EXTENSION_UNION_RECEIVER: KtDiagnosticFactory0 = KtDiagnosticFactory0("COMPANION_EXTENSION_UNION_RECEIVER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val UNRESOLVED_REFERENCE_WRONG_COMPANION_RECEIVER: KtDiagnosticFactory2<FirBasedSymbol<*>, ClassId> = KtDiagnosticFactory2("UNRESOLVED_REFERENCE_WRONG_COMPANION_RECEIVER", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
 
     // Rich Errors

@@ -8675,6 +8675,13 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface CompanionExtensionUnionReceiver : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<CompanionExtensionUnionReceiver>
+            get() = CompanionExtensionUnionReceiver::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface UnresolvedReferenceWrongCompanionReceiver : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<UnresolvedReferenceWrongCompanionReceiver>
             get() = UnresolvedReferenceWrongCompanionReceiver::class

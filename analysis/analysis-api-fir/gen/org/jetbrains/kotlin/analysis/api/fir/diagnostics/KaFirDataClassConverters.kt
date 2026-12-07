@@ -8946,6 +8946,12 @@ private fun KaDiagnosticConverterBuilder.addConversions179() {
             token,
         )
     }
+    add(FirErrors.COMPANION_EXTENSION_UNION_RECEIVER) { firDiagnostic ->
+        CompanionExtensionUnionReceiverImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions180() {
