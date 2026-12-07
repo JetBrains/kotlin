@@ -53,3 +53,14 @@ abstract class FirTransformerBasedResolveProcessor(
         file.transform<FirFile, Nothing?>(transformer, null)
     }
 }
+
+/**
+ * A processor of a jumping phase, which knows how to process the files of a module in several threads
+ * despite the dependencies between the files.
+ */
+interface FirFileSetParallelProcessor {
+    /**
+     * @param scopeSessions the scope sessions of the workers: a worker with the slot `i` has to use `scopeSessions[i]`
+     */
+    fun processFilesInParallel(files: List<FirFile>, parallelism: Int, scopeSessions: List<ScopeSession>)
+}

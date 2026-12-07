@@ -1417,7 +1417,7 @@ The default value is 1.""".asReleaseDependent()
     compilerArgument {
         name = "Xparallel-frontend-stages"
         description = """Comma-separated list of the K2 frontend stages that run in parallel when '-Xparallel-frontend-threads' is greater than 1.
-Possible values are 'raw-fir', 'resolve', and 'checkers'.
+Possible values are 'raw-fir', 'resolve', 'hierarchy', and 'checkers'.
 By default, all stages run in parallel.""".asReleaseDependent()
         valueType = StringType.defaultNull
         valueDescription = "<stages>".asReleaseDependent()

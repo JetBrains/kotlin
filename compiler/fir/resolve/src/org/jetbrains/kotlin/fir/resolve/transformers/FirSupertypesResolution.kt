@@ -42,14 +42,177 @@ import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRef
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitBuiltinTypeRef
 import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitor
+import org.jetbrains.kotlin.util.ParallelFrontendExecutor
 import org.jetbrains.kotlin.util.PrivateForInline
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
+import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
 
 class FirSupertypeResolverProcessor(session: FirSession, scopeSession: ScopeSession) : FirTransformerBasedResolveProcessor(
     session, scopeSession, FirResolvePhase.SUPER_TYPES
-) {
+), FirFileSetParallelProcessor {
     override val transformer: FirSupertypeResolverTransformer = FirSupertypeResolverTransformer(session, scopeSession)
+
+    /**
+     * The supertypes of a classifier depend on the supertypes of the other classifiers: a nested class sees the nested classifiers
+     * of all the supertypes of its outer classes, and a supertype might be a type alias. The sequential visitor jumps to the classifiers,
+     * which are not resolved yet.
+     *
+     * The hierarchy is the result of this phase, so the classifiers can't be ordered beforehand. Instead, the order is found on the fly:
+     * a worker resolves the classifiers of its file and never jumps out of it. If a classifier needs a classifier of another file,
+     * which is not resolved yet, it is postponed to the next round. The classifiers, which are postponed with no progress,
+     * depend on each other through the files. They are left to the sequential visitor, which reports the loops.
+     *
+     * The loops are broken, and the supertypes are written to the classes after the supertypes of all the files are resolved.
+     */
+    override fun processFilesInParallel(files: List<FirFile>, parallelism: Int, scopeSessions: List<ScopeSession>) {
+        val hasScripts = files.any { file -> file.declarations.any { it is FirScript || it is FirReplSnippet } }
+        if (hasScripts || session.extensionService.supertypeGenerators.isNotEmpty()) {
+            // The supertypes from the plugins are added to the generated classes, which belong to no file.
+            files.forEach(::processFile)
+            return
+        }
+
+        val computationSession = SupertypeComputationSession(isConcurrent = true)
+        val visitors = scopeSessions.map { FirOptimisticSupertypeResolverVisitor(session, computationSession, it) }
+
+        var pendingFiles = files
+        var isProgressing = true
+        while (pendingFiles.isNotEmpty() && isProgressing) {
+            // No computation is in progress between the rounds, so the count is the number of the resolved classifiers.
+            val resolvedCountBefore = computationSession.startedComputationsCount
+            val postponedCounts = IntArray(pendingFiles.size)
+            val filesOfRound = pendingFiles
+            ParallelFrontendExecutor.forEachParallel(filesOfRound.indices.toList(), parallelism) { workerSlot, index ->
+                val file = filesOfRound[index]
+                withFileAnalysisExceptionWrapping(file) {
+                    postponedCounts[index] = visitors[workerSlot].resolveClassifiersOf(file)
+                }
+            }
+            pendingFiles = filesOfRound.filterIndexed { index, _ -> postponedCounts[index] > 0 }
+            isProgressing = computationSession.startedComputationsCount > resolvedCountBefore
+        }
+
+        val sequentialVisitor = FirSupertypeResolverVisitor(session, computationSession, scopeSession)
+        for (file in pendingFiles) {
+            withFileAnalysisExceptionWrapping(file) {
+                file.accept(sequentialVisitor, null)
+            }
+        }
+
+        // The sequential transformer breaks the loops and resolves the union types again after each file, so the result depends
+        // on which classifiers are resolved by that moment. That can't be reproduced here. Nothing is written to the classes yet,
+        // so the result of the parallel resolution is dropped, and the files are processed sequentially.
+        if (computationSession.hasUnionTypes() || computationSession.breakLoops(session, null, sequentialVisitor, ClassifiersOrder(files))) {
+            files.forEach(::processFile)
+            return
+        }
+
+        val applyTransformers = scopeSessions.map { FirApplySupertypesTransformer(computationSession, session, it) }
+        ParallelFrontendExecutor.forEachParallel(files, parallelism) { workerSlot, file ->
+            file.transform<FirFile, Any?>(applyTransformers[workerSlot], null)
+        }
+    }
+}
+
+/**
+ * The classifiers are resolved by the workers in an arbitrary order, while the report of a loop depends on the classifier
+ * the search of the loop starts with. So the loops are searched in the order of the declarations.
+ */
+private class ClassifiersOrder(files: List<FirFile>) : Comparator<FirClassLikeDeclaration> {
+    private val indices = HashMap<FirClassLikeDeclaration, Int>()
+
+    init {
+        for (file in files) {
+            collect(file.declarations)
+        }
+    }
+
+    private fun collect(declarations: List<FirDeclaration>) {
+        for (declaration in declarations) {
+            if (declaration !is FirClassLikeDeclaration) continue
+            indices[declaration] = indices.size
+            if (declaration is FirRegularClass) collect(declaration.declarations)
+        }
+    }
+
+    // The sort is stable, so the classifiers out of the files keep their order after the classifiers of the files.
+    override fun compare(a: FirClassLikeDeclaration, b: FirClassLikeDeclaration): Int =
+        (indices[a] ?: Int.MAX_VALUE).compareTo(indices[b] ?: Int.MAX_VALUE)
+}
+
+/**
+ * Is thrown by a worker of the parallel frontend when the supertypes of a classifier of another file are required but not resolved yet.
+ */
+private object SupertypesAreNotReadyException : RuntimeException() {
+    private fun readResolve(): Any = SupertypesAreNotReadyException
+
+    override fun fillInStackTrace(): Throwable = this
+}
+
+/**
+ * Resolves the supertypes of the classifiers of a file and postpones the ones, which need the unresolved classifiers of the other files.
+ *
+ * @see FirSupertypeResolverProcessor.processFilesInParallel
+ */
+private class FirOptimisticSupertypeResolverVisitor(
+    private val session: FirSession,
+    supertypeComputationSession: SupertypeComputationSession,
+    scopeSession: ScopeSession,
+) : FirSupertypeResolverVisitor(session, supertypeComputationSession, scopeSession) {
+    private var postponedCount = 0
+
+    /**
+     * @return the number of the postponed classifiers
+     */
+    fun resolveClassifiersOf(file: FirFile): Int {
+        postponedCount = 0
+        file.accept(this, null)
+        return postponedCount
+    }
+
+    @OptIn(PrivateForInline::class)
+    override fun ownerOf(classLikeDeclaration: FirClassLikeDeclaration): SupertypesOwner = when {
+        // The supertypes of the classes out of the sources are resolved already, there is no jump to them.
+        classLikeDeclaration.origin != FirDeclarationOrigin.Source || classLikeDeclaration.moduleData.session !== session ->
+            SupertypesOwner.Nobody
+        session.firProvider.getFirClassifierContainerFileIfAny(classLikeDeclaration.symbol) === useSiteFile ->
+            SupertypesOwner.ThisVisitor
+        else -> SupertypesOwner.OtherVisitor
+    }
+
+    override fun visitRegularClass(regularClass: FirRegularClass, data: Any?) {
+        postponeIfNotReady { super.visitRegularClass(regularClass, data) }
+    }
+
+    override fun visitTypeAlias(typeAlias: FirTypeAlias, data: Any?) {
+        postponeIfNotReady { super.visitTypeAlias(typeAlias, data) }
+    }
+
+    private inline fun postponeIfNotReady(visit: () -> Unit) {
+        // A jump to a classifier of the same file is a part of the computation of another classifier, which is postponed as a whole.
+        if (isComputingSupertypes) return visit()
+        try {
+            visit()
+        } catch (_: SupertypesAreNotReadyException) {
+            postponedCount++
+        }
+    }
+}
+
+/**
+ * Who is responsible for the computation of the supertypes of a classifier.
+ */
+enum class SupertypesOwner {
+    /** The visitor computes the supertypes and reports a loop if it meets the classifier again during the computation. */
+    ThisVisitor,
+
+    /** The visitor has to wait until the supertypes are computed. */
+    OtherVisitor,
+
+    /** The supertypes are resolved already, so any visitor is free to store them. */
+    Nobody,
 }
 
 class FirSupertypeResolverTransformer(
@@ -273,7 +436,18 @@ open class FirSupertypeResolverVisitor(
         classLikeDeclaration: FirClassLikeDeclaration,
         resolveSuperTypeRefs: (FirSpecificTypeResolverTransformer, TypeResolutionConfiguration) -> List<FirResolvedTypeRef>,
     ): List<FirResolvedTypeRef> {
-        when (val status = supertypeComputationSession.getSupertypesComputationStatus(classLikeDeclaration)) {
+        val status = supertypeComputationSession.getSupertypesComputationStatus(classLikeDeclaration)
+        if (status is SupertypeComputationStatus.Computed) return status.supertypeRefs
+        when (ownerOf(classLikeDeclaration)) {
+            SupertypesOwner.ThisVisitor -> {}
+            SupertypesOwner.OtherVisitor -> throw SupertypesAreNotReadyException
+            SupertypesOwner.Nobody -> {
+                val resolvedTypesRefs = useSpecificTypeResolverOn(classLikeDeclaration, expandUnionComponents = false, resolveSuperTypeRefs)
+                return supertypeComputationSession.storeSupertypesIfAbsent(classLikeDeclaration, resolvedTypesRefs)
+            }
+        }
+
+        when (status) {
             is SupertypeComputationStatus.Computed -> return status.supertypeRefs
             is SupertypeComputationStatus.Computing -> return listOf(
                 createErrorTypeRef(
@@ -287,11 +461,26 @@ open class FirSupertypeResolverVisitor(
 
         supertypeComputationSession.startComputingSupertypes(classLikeDeclaration)
 
-        val resolvedTypesRefs = useSpecificTypeResolverOn(classLikeDeclaration, expandUnionComponents = false, resolveSuperTypeRefs)
+        val wasComputingSupertypes = isComputingSupertypes
+        isComputingSupertypes = true
+        val resolvedTypesRefs = try {
+            useSpecificTypeResolverOn(classLikeDeclaration, expandUnionComponents = false, resolveSuperTypeRefs)
+        } catch (e: SupertypesAreNotReadyException) {
+            supertypeComputationSession.cancelComputingSupertypes(classLikeDeclaration)
+            throw e
+        } finally {
+            isComputingSupertypes = wasComputingSupertypes
+        }
 
         supertypeComputationSession.storeSupertypes(classLikeDeclaration, resolvedTypesRefs)
         return resolvedTypesRefs
     }
+
+    /** Whether the visitor is inside the computation of the supertypes of some classifier. */
+    protected var isComputingSupertypes: Boolean = false
+        private set
+
+    protected open fun ownerOf(classLikeDeclaration: FirClassLikeDeclaration): SupertypesOwner = SupertypesOwner.ThisVisitor
 
     @OptIn(PrivateForInline::class)
     internal fun <T> useSpecificTypeResolverOn(
@@ -675,12 +864,19 @@ private fun createErrorTypeRef(sourceElement: KtSourceElement?, message: String,
     diagnostic = ConeSimpleDiagnostic(message, kind)
 }
 
-open class SupertypeComputationSession {
-    private val fileScopesMap = hashMapOf<FirFile, ScopePersistentList>()
-    private val scopesForNestedClassesMap = hashMapOf<FirClass, ScopePersistentList>()
-    private val scopesForStaticNestedClassesMap = hashMapOf<FirClass, ScopePersistentList>()
-    private val scopesForCompanionMap = hashMapOf<FirClass, ScopePersistentList>()
-    private val supertypeStatusMap = linkedMapOf<FirClassLikeDeclaration, SupertypeComputationStatus>()
+/**
+ * @param isConcurrent whether the session is used by the workers of the parallel frontend.
+ * The scopes of a file and of its classes are still used by one thread at a time, as a worker doesn't leave its file.
+ */
+open class SupertypeComputationSession(private val isConcurrent: Boolean = false) {
+    private fun <K : Any, V : Any> createMap(): MutableMap<K, V> = if (isConcurrent) ConcurrentHashMap() else hashMapOf()
+
+    private val fileScopesMap: MutableMap<FirFile, ScopePersistentList> = createMap()
+    private val scopesForNestedClassesMap: MutableMap<FirClass, ScopePersistentList> = createMap()
+    private val scopesForStaticNestedClassesMap: MutableMap<FirClass, ScopePersistentList> = createMap()
+    private val scopesForCompanionMap: MutableMap<FirClass, ScopePersistentList> = createMap()
+    private val supertypeStatusMap: MutableMap<FirClassLikeDeclaration, SupertypeComputationStatus> =
+        if (isConcurrent) ConcurrentHashMap() else linkedMapOf()
 
     val supertypesSupplier: SupertypeSupplier = object : SupertypeSupplier() {
         override fun forClass(firClass: FirClass, useSiteSession: FirSession): List<ConeClassLikeType> {
@@ -732,7 +928,39 @@ open class SupertypeComputationSession {
         newClassifiersForBreakingLoops.add(classLikeDeclaration)
     }
 
-    private val newClassifiersForBreakingLoops = mutableListOf<FirClassLikeDeclaration>()
+    private val newClassifiersForBreakingLoops: MutableList<FirClassLikeDeclaration> =
+        if (isConcurrent) Collections.synchronizedList(mutableListOf()) else mutableListOf()
+
+    /** The number of the classifiers, the computation of the supertypes of which is started or finished. */
+    val startedComputationsCount: Int
+        get() = supertypeStatusMap.size
+
+    /**
+     * Forgets that the computation of the supertypes was started: it is postponed.
+     */
+    fun cancelComputingSupertypes(classLikeDeclaration: FirClassLikeDeclaration) {
+        supertypeStatusMap.remove(classLikeDeclaration)
+    }
+
+    /**
+     * Stores the supertypes, which might be computed by several threads at once.
+     *
+     * @return the supertypes, which are stored for [classLikeDeclaration] now
+     */
+    fun storeSupertypesIfAbsent(
+        classLikeDeclaration: FirClassLikeDeclaration,
+        resolvedTypesRefs: List<FirResolvedTypeRef>,
+    ): List<FirResolvedTypeRef> {
+        val newStatus = SupertypeComputationStatus.Computed(resolvedTypesRefs)
+        return when (val oldStatus = supertypeStatusMap.putIfAbsent(classLikeDeclaration, newStatus)) {
+            null -> {
+                newClassifiersForBreakingLoops.add(classLikeDeclaration)
+                resolvedTypesRefs
+            }
+            is SupertypeComputationStatus.Computed -> oldStatus.supertypeRefs
+            else -> error("Unexpected supertype status for $classLikeDeclaration: $oldStatus")
+        }
+    }
 
     /**
      * @param supertypeRefs a collection where at least one element is [FirErrorTypeRef] for looped references
@@ -943,6 +1171,7 @@ open class SupertypeComputationSession {
             }
 
             if (superTypeNeedsUpdate) {
+                hasUpdatedSupertypes = true
                 updateSuperType(classLikeDeclaration, resultSupertypeRefs)
             }
 
@@ -956,8 +1185,11 @@ open class SupertypeComputationSession {
     fun breakLoops(
         session: FirSession,
         localClassesNavigationInfo: LocalClassesNavigationInfo?,
-        supertypeResolverVisitor: FirSupertypeResolverVisitor
-    ) {
+        supertypeResolverVisitor: FirSupertypeResolverVisitor,
+        classifiersOrder: Comparator<FirClassLikeDeclaration>? = null,
+    ): Boolean {
+        if (classifiersOrder != null) newClassifiersForBreakingLoops.sortWith(classifiersOrder)
+        hasUpdatedSupertypes = false
         val visitedClassLikeDecls = mutableSetOf<FirClassLikeDeclaration>()
         val loopedClassLikeDecls = mutableSetOf<FirClassLikeDeclaration>()
         val pathOrderedSet = LinkedHashSet<FirClassLikeDeclaration>()
@@ -975,6 +1207,14 @@ open class SupertypeComputationSession {
         }
 
         newClassifiersForBreakingLoops.clear()
+        return hasUpdatedSupertypes
+    }
+
+    private var hasUpdatedSupertypes = false
+
+    /** Whether a union type is among the resolved supertypes and expansions: such types are resolved again by [breakLoops]. */
+    fun hasUnionTypes(): Boolean = supertypeStatusMap.values.any { status ->
+        status is Computed && status.supertypeRefs.any { typeRef -> typeRef.coneType.contains { it is ConeUnionType } }
     }
 
     fun getResolvedSupertypeRefs(classLikeDeclaration: FirClassLikeDeclaration): List<FirResolvedTypeRef> {

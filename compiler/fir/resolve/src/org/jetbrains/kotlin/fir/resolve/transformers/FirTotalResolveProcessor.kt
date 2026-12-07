@@ -33,6 +33,8 @@ class FirTotalResolveProcessor(private val session: FirSession) {
 
     private val parallelism: Int = session.languageVersionSettings.parallelFrontendThreadsFor(ParallelFrontendStage.RESOLVE)
 
+    private val hierarchyParallelism: Int = session.languageVersionSettings.parallelFrontendThreadsFor(ParallelFrontendStage.HIERARCHY)
+
     fun process(files: List<FirFile>) {
         for (processor in processors) {
             processor.beforePhase()
@@ -41,6 +43,10 @@ class FirTotalResolveProcessor(private val session: FirSession) {
                     is FirTransformerBasedResolveProcessor -> {
                         if (parallelism > 1 && files.size > 1 && processor.phase in FILE_INDEPENDENT_PHASES) {
                             processFilesInParallel(processor, files)
+                        } else if (hierarchyParallelism > 1 && files.size > 1 && processor is FirFileSetParallelProcessor) {
+                            processor.processFilesInParallel(
+                                files, hierarchyParallelism, scopeSession.withWorkerScopeSessions(hierarchyParallelism)
+                            )
                         } else {
                             for (file in files) {
                                 withFileAnalysisExceptionWrapping(file) {
