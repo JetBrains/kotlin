@@ -66,7 +66,14 @@ abstract class AbstractFirLightTreeDiagnosticsWithLanguageFeatureDisabledTest :
     }
 }
 
-open class AbstractFirLightTreeDiagnosticsWithoutAliasExpansionTest : AbstractFirPhasedDiagnosticTest(FirParser.LightTree) {
+/**
+ * A variant of the compiler diagnostic test data with type aliases without their expansion: `.noAliasExpansion.kt` if it differs from the
+ * test data.
+ */
+open class AbstractFirLightTreeDiagnosticsWithoutAliasExpansionTest : AbstractFirPhasedDiagnosticTest(FirParser.LightTree), ManagedTest {
+    override val variantChain: TestVariantChain
+        get() = DiagnosticsVariantChains.NO_ALIAS_EXPANSION
+
     override fun configure(builder: TestConfigurationBuilder) {
         super.configure(builder)
         with(builder) {
