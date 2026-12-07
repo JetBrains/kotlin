@@ -203,6 +203,7 @@ object CompilerModules {
         ":core:names.jvm",
         ":core:language.model",
         ":core:language.syntax",
+        ":compiler:compiler.version",
     )
 
     val analysisApiSurfaceDependencies = analysisApiSyntaxSurfaceDependencies + listOf(
@@ -214,7 +215,6 @@ object CompilerModules {
         ":core:language.targets.common",
         ":native:kotlin-konan-targets",
         ":core:language.version-settings",
-        ":compiler:compiler.version",
     )
 
     val analysisApiSyntaxSurfaceModules = arrayOf(
