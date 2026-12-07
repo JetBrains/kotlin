@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.buildtools.api.render
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
+import org.jetbrains.kotlin.cli.common.messages.PlainTextMessageRenderer
 
 internal interface MessageRendererWithDiagnosticId : MessageRenderer {
     fun render(
@@ -40,7 +41,7 @@ internal class CompilerMessageRendererAdapter(
     ): String {
         return compilerMessageRenderer.render(
             severity.asCompilerMessageRendererSeverity(),
-            message,
+            message + PlainTextMessageRenderer.renderUseSitePreview(location),
             location?.asCompilerMessageRendererSourceLocation(),
             diagnosticId
         )

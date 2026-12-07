@@ -92,31 +92,6 @@ abstract class PlainTextMessageRenderer @JvmOverloads constructor(private val co
         return result.toString()
     }
 
-    fun renderUseSitePreview(location: CompilerMessageSourceLocation?): String {
-        val result = StringBuilder()
-        val line = location?.line ?: -1
-        val column = location?.column ?: -1
-        val lineEnd = location?.lineEnd ?: -1
-        val columnEnd = location?.columnEnd ?: -1
-        val lineContent = location?.lineContent
-
-        if (lineContent != null && 1 <= column && column <= lineContent.length + 1) {
-            result.append(LINE_SEPARATOR)
-            result.append(lineContent)
-            result.append(LINE_SEPARATOR)
-            result.append(" ".repeat(column - 1))
-            if (lineEnd > line) {
-                result.append("^".repeat(lineContent.length - column + 1))
-            } else if (lineEnd == line && columnEnd > column) {
-                result.append("^".repeat(columnEnd - column))
-            } else {
-                result.append("^")
-            }
-        }
-
-        return result.toString()
-    }
-
     protected abstract fun getPath(location: CompilerMessageSourceLocation): String?
 
     override fun renderUsage(usage: String): String {
@@ -196,6 +171,31 @@ abstract class PlainTextMessageRenderer @JvmOverloads constructor(private val co
                 CompilerMessageSeverity.OUTPUT,
                     -> Ansi.Color.BLUE
             }
+        }
+
+        fun renderUseSitePreview(location: CompilerMessageSourceLocation?): String {
+            val result = StringBuilder()
+            val line = location?.line ?: -1
+            val column = location?.column ?: -1
+            val lineEnd = location?.lineEnd ?: -1
+            val columnEnd = location?.columnEnd ?: -1
+            val lineContent = location?.lineContent
+
+            if (lineContent != null && 1 <= column && column <= lineContent.length + 1) {
+                result.append(LINE_SEPARATOR)
+                result.append(lineContent)
+                result.append(LINE_SEPARATOR)
+                result.append(" ".repeat(column - 1))
+                if (lineEnd > line) {
+                    result.append("^".repeat(lineContent.length - column + 1))
+                } else if (lineEnd == line && columnEnd > column) {
+                    result.append("^".repeat(columnEnd - column))
+                } else {
+                    result.append("^")
+                }
+            }
+
+            return result.toString()
         }
     }
 
