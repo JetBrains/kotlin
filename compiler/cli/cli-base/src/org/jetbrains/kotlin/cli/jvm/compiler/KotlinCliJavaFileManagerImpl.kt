@@ -100,6 +100,12 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
 
     private fun findFileForTopLevelClass(classId: ClassId, searchScope: GlobalSearchScope): BinaryClassFileHandle? {
         val outerMostClassFqName = classId.packageFqName.child(classId.relativeClassName.pathSegments().first())
+        return findFilesForTopLevelClass(outerMostClassFqName)?.firstOrNull { (@OptIn(VirtualFileBasedApi::class) it.virtualFile) in searchScope }
+    }
+
+    // The parallel frontend looks for the classes from several threads, and the cache is not thread-safe.
+    @Synchronized
+    private fun findFilesForTopLevelClass(outerMostClassFqName: FqName): SmartList<BinaryClassFileHandle>? {
         return topLevelClassesCache.getOrPut(outerMostClassFqName) {
             // Search java sources first. For build tools, it makes sense to build new files passing all the
             // class files for the previous build on the class path.
@@ -119,7 +125,7 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
                 ?: SmartList(
                     index.findClassFiles(outerMostClassId, RELEVANT_JAVA_FILE_EXTENSIONS)
                 ).takeIf { it.isNotEmpty() }
-        }?.firstOrNull { (@OptIn(VirtualFileBasedApi::class) it.virtualFile) in searchScope }
+        }
     }
 
     private val binaryCache = BinaryJavaClasses()

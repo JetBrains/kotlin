@@ -339,6 +339,9 @@ abstract class PerformanceManager(val targetPlatform: TargetPlatform, val presen
     }
 
     internal fun <T> measureSideTime(phaseSideType: PhaseSideType, block: () -> T): T {
+        // The manager is not thread-safe, and the wall time of a worker thread of the parallel frontend can't be subtracted
+        // from the time of the phase, which is measured in the main thread. So the side time of the workers is not measured.
+        if (Thread.currentThread() !== thread) return block()
         ensureNotFinalizedAndSameThread()
 
         val startTime = currentTime()
