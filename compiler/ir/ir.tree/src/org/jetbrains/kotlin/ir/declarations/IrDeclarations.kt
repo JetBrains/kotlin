@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.ir.declarations
 
 import org.jetbrains.kotlin.CompilerVersionOfApiDeprecation
 import org.jetbrains.kotlin.DeprecatedForRemovalCompilerApi
-import org.jetbrains.kotlin.descriptors.FullValueClassRepresentation
 import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.ir.IrAttribute
@@ -37,12 +36,23 @@ fun IrElement.copyAttributes(other: IrElement, includeAll: Boolean = false) {
 }
 
 /**
+ * `true` if the class is a value class of any kind: either an inline value class or a full value class.
+ *
+ * Setting it to `true` makes the class an [inline][IrValueClassKind.INLINE] value class.
+ */
+var IrClass.isValue: Boolean
+    get() = valueClassKind != IrValueClassKind.REGULAR
+    set(value) {
+        valueClassKind = if (value) IrValueClassKind.INLINE else IrValueClassKind.REGULAR
+    }
+
+/**
  * `true` if the class is an inline class. A full value class is never an inline class.
  *
  * See [ValueClassRepresentation] documentation for more details about value class types.
  */
 val IrClass.isInlineClass: Boolean
-    get() = valueClassRepresentation is InlineClassRepresentation<*>
+    get() = valueClassKind == IrValueClassKind.INLINE
 
 /**
  * The [InlineClassRepresentation] of the class if it is an inline class, `null` otherwise.
@@ -53,7 +63,7 @@ val IrClass.inlineClassRepresentation: InlineClassRepresentation<IrSimpleType>?
     get() = valueClassRepresentation as? InlineClassRepresentation<IrSimpleType>
 
 val IrClass.isFullValueClass: Boolean
-    get() = valueClassRepresentation is FullValueClassRepresentation<*>
+    get() = valueClassKind == IrValueClassKind.FULL
 
 fun IrClass.addMember(member: IrDeclaration) {
     declarations.add(member)

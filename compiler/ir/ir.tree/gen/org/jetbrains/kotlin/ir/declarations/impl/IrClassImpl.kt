@@ -52,7 +52,7 @@ class IrClassImpl @IrImplementationDetail constructor(
 
     override var isData: Boolean = false
 
-    override var isValue: Boolean = false
+    override var valueClassKind: IrValueClassKind = IrValueClassKind.REGULAR
 
     override var isExpect: Boolean = false
 

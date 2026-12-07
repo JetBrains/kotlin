@@ -57,7 +57,7 @@ open class IrFactory(
         isCompanion: Boolean = false,
         isInner: Boolean = false,
         isData: Boolean = false,
-        isValue: Boolean = false,
+        valueClassKind: IrValueClassKind = IrValueClassKind.REGULAR,
         isExpect: Boolean = false,
         isFun: Boolean = false,
         hasEnumEntries: Boolean = false,
@@ -79,7 +79,7 @@ open class IrFactory(
             this.isInner = isInner
             this.isData = isData
             this.isExternal = isExternal
-            this.isValue = isValue
+            this.valueClassKind = valueClassKind
             this.isExpect = isExpect
             this.isFun = isFun
             this.hasEnumEntries = hasEnumEntries
