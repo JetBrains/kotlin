@@ -15,10 +15,10 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.render
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.quoteIfNeeded
+import org.jetbrains.kotlin.psi.renderer.KtStubPsiRenderer
+import org.jetbrains.kotlin.psi.renderer.KtStubPsiRenderer.TypeReferencePosition
 import org.jetbrains.kotlin.psi.stubs.KotlinFileStubKind
 import org.jetbrains.kotlin.psi.stubs.impl.*
-import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
-import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
 private const val DECOMPILED_CODE_COMMENT = "/* compiled code */"
 private const val FLEXIBLE_TYPE_COMMENT = "/* platform type */"
@@ -39,6 +39,8 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
         appendLine(packageFqName.render())
         appendLine()
     }
+
+    val renderer = KtStubPsiRenderer(decorator = DecompiledTypeDecorator)
 
     // The visitor is declared as local to capture the pretty printer as a context
     val visitor = object : KtVisitorVoid() {
@@ -184,300 +186,7 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
         }
 
         fun printTypeReference(typeReference: KtTypeReference, position: TypeReferencePosition) {
-            val modifierList = typeReference.modifierList
-            val typeElement = typeReference.typeElement
-            val closeParenthesisIsRequired = when (position) {
-                TypeReferencePosition.REGULAR -> {
-                    withSuffix(" ") { process(modifierList) }
-                    false
-                }
-
-                TypeReferencePosition.CONTEXT_PARAMETER_WITHOUT_NAME -> {
-                    val openParenthesisIsAdded = modifierList != null && hasPrinted {
-                        withPrefix("(") {
-                            withSuffix(" ") {
-                                printAnnotations(modifierList)
-                            }
-                        }
-                    }
-
-                    withSuffix(" ") {
-                        modifierList?.let { printModifiers(it) }
-                    }
-
-                    openParenthesisIsAdded
-                }
-
-                TypeReferencePosition.DECLARATION_RECEIVER -> {
-                    val annotationCallAmbiguityIsImpossible = typeElement is KtUserType ||
-                            typeElement is KtNullableType && typeElement.innerType is KtUserType && typeElement.modifierList == null
-
-                    val parenthesisIsAddedWithModifier = hasPrinted {
-                        withSuffix(" ") {
-                            withPrefix(if (annotationCallAmbiguityIsImpossible) "" else "(") {
-                                process(modifierList)
-                            }
-                        }
-                    } && !annotationCallAmbiguityIsImpossible
-
-                    val parenthesisIsRequired = when (typeElement) {
-                        is KtFunctionType, is KtIntersectionType, is KtUnionType -> true
-                        else -> false
-                    }
-
-                    if (!parenthesisIsAddedWithModifier && parenthesisIsRequired) {
-                        append("(")
-                    }
-
-                    parenthesisIsAddedWithModifier || parenthesisIsRequired
-                }
-                TypeReferencePosition.FUNCTION_TYPE_RECEIVER -> {
-                    val hasModifier = hasPrinted {
-                        withSuffix(" ") {
-                            withPrefix("(") {
-                                process(modifierList)
-                            }
-                        }
-                    }
-
-                    val parenthesisIsRequired = when (typeElement) {
-                        is KtFunctionType, is KtIntersectionType, is KtUnionType -> true
-                        else -> false
-                    }
-
-                    if (!hasModifier && parenthesisIsRequired) {
-                        append("(")
-                    }
-
-                    hasModifier || parenthesisIsRequired
-                }
-
-                TypeReferencePosition.UNION_COMPONENT -> {
-                    // A function type would take the rest of the union as its return type
-                    val parenthesisIsRequired = typeElement is KtFunctionType
-                    if (parenthesisIsRequired) {
-                        append("(")
-                    }
-
-                    withSuffix(" ") { process(modifierList) }
-                    parenthesisIsRequired
-                }
-            }
-
-            printTypeElement(typeElement)
-            if (closeParenthesisIsRequired) {
-                append(")")
-            }
-        }
-
-        fun printTypeElement(typeElement: KtTypeElement?, printAbbreviatedType: Boolean = true) {
-            when (typeElement) {
-                null -> {}
-                is KtUserType -> {
-                    withSuffix(".") { printTypeElement(typeElement.qualifier) }
-                    append(typeElement.referencedName?.quoteIfNeeded())
-                    val args = typeElement.typeArguments
-                    appendCollection(args, prefix = "<", postfix = ">", skipIfEmpty = true) {
-                        appendBlocks(
-                            separator = " ",
-                            { it.projectionKind.token?.value?.let(::append) },
-                            { process(it.typeReference) }
-                        )
-                    }
-
-                    val stubImpl = typeElement.stub as? KotlinUserTypeStubImpl
-                    if (stubImpl?.upperBound != null) {
-                        append(' ')
-                        append(FLEXIBLE_TYPE_COMMENT)
-                    }
-                }
-                is KtFunctionType -> {
-                    withSuffix(" ") { process(typeElement.contextParameterList) }
-
-                    withSuffix(".") {
-                        typeElement.receiverTypeReference?.let {
-                            printTypeReference(it, position = TypeReferencePosition.FUNCTION_TYPE_RECEIVER)
-                        }
-                    }
-
-                    appendCollection(typeElement.parameters, prefix = "(", postfix = ")") { param ->
-                        withSuffix(": ") {
-                            param.name?.let(::append)
-                        }
-
-                        process(param.typeReference)
-                    }
-
-                    typeElement.returnTypeReference?.let { returnType ->
-                        append(" -> ")
-                        process(returnType)
-                    }
-                }
-
-                /**
-                 * Intersection type can be represented only as two simple [KtUserType]s yet,
-                 * but this is a future-proof implementation
-                 */
-                is KtIntersectionType -> {
-                    appendBlocks(
-                        separator = " & ",
-                        {
-                            typeElement.getLeftTypeRef()?.let {
-                                printTypeReference(it, position = TypeReferencePosition.FUNCTION_TYPE_RECEIVER)
-                            }
-                        },
-                        {
-                            typeElement.getRightTypeRef()?.let {
-                                printTypeReference(it, position = TypeReferencePosition.FUNCTION_TYPE_RECEIVER)
-                            }
-                        },
-                    )
-                }
-
-                is KtNullableType -> {
-                    val openParenthesisIsAdded = hasPrinted {
-                        withPrefix("(") {
-                            withSuffix(" ") {
-                                process(typeElement.modifierList)
-                            }
-                        }
-                    }
-
-                    val innerType = typeElement.innerType
-                    val openParenthesisIsRequired = innerType !is KtUserType
-                    val closeParenthesisIsRequired = openParenthesisIsAdded || openParenthesisIsRequired
-                    if (!openParenthesisIsAdded && openParenthesisIsRequired) {
-                        append('(')
-                    }
-
-                    printTypeElement(innerType, printAbbreviatedType = false)
-                    if (closeParenthesisIsRequired) {
-                        append(')')
-                    }
-
-                    append('?')
-                    printAbbreviatedType(innerType)
-                }
-                is KtUnionType -> {
-                    // Annotations before the union would belong to its first component, and a comment after it would read as one
-                    // of its last component
-                    val unionTypeStub = typeElement.unionTypeStub
-                    val isFlexible = unionTypeStub?.upperBound != null
-                    val isAnnotated = (typeElement.parent as? KtTypeReference)?.modifierList != null
-                    val parenthesisIsRequired = isAnnotated || isFlexible || unionTypeStub?.abbreviatedType != null
-
-                    appendCollection(
-                        typeElement.types,
-                        separator = " | ",
-                        prefix = if (parenthesisIsRequired) "(" else "",
-                        postfix = if (parenthesisIsRequired) ")" else "",
-                    ) {
-                        printTypeReference(it, position = TypeReferencePosition.UNION_COMPONENT)
-                    }
-
-                    if (isFlexible) {
-                        append(' ')
-                        append(FLEXIBLE_TYPE_COMMENT)
-                    }
-                }
-
-                is KtDynamicType -> append("dynamic")
-                else -> errorWithAttachment("Unsupported type ${typeElement::class.simpleName}") {
-                    withPsiEntry("typeElement", typeElement)
-                }
-            }
-
-            if (printAbbreviatedType) {
-                printAbbreviatedType(typeElement)
-            }
-        }
-
-        fun printAbbreviatedType(typeElement: KtTypeElement?) {
-            val abbreviatedType = when (typeElement) {
-                is KtUserType -> (typeElement.stub as? KotlinUserTypeStubImpl)?.abbreviatedType
-                is KtFunctionType -> (typeElement.stub as? KotlinFunctionTypeStubImpl)?.abbreviatedType
-                is KtUnionType -> typeElement.unionTypeStub?.abbreviatedType
-                else -> null
-            }
-
-            abbreviatedType?.let(::printAbbreviatedType)
-        }
-
-        fun printAbbreviatedType(type: KotlinTypeBean) {
-            append(" /* from: ")
-            printKotlinTypeBean(type)
-            append(" */")
-        }
-
-        fun printFqName(fqName: FqName) {
-            if (fqName.isRoot) return
-
-            withSuffix(".") { printFqName(fqName.parent()) }
-            append(fqName.shortName().asString().quoteIfNeeded())
-        }
-
-        fun printClassId(classId: ClassId) {
-            withSuffix(".") { printFqName(classId.packageFqName) }
-            printFqName(classId.relativeClassName)
-        }
-
-        fun printKotlinTypeBean(bean: KotlinTypeBean) {
-            when (bean) {
-                is KotlinClassTypeBean -> {
-                    printClassId(bean.classId)
-
-                    val arguments = bean.arguments
-                    appendCollection(arguments, prefix = "<", postfix = ">", skipIfEmpty = true) { arg ->
-                        appendBlocks(
-                            separator = " ",
-                            { arg.projectionKind.token?.value?.let(::append) },
-                            { arg.type?.let(::printKotlinTypeBean) },
-                        )
-                    }
-
-                    if (bean.nullable) {
-                        append("?")
-                    }
-
-                    val abbreviatedType = bean.abbreviatedType
-                    if (abbreviatedType != null) {
-                        printAbbreviatedType(abbreviatedType)
-                    }
-                }
-
-                is KotlinTypeParameterTypeBean -> {
-                    append(bean.typeParameterName.quoteIfNeeded())
-                    if (bean.nullable) {
-                        append("?")
-                    }
-
-                    if (bean.definitelyNotNull) {
-                        append(" & Any")
-                    }
-                }
-
-                is KotlinFlexibleTypeBean -> {
-                    printKotlinTypeBean(bean.lowerBound)
-                    append(" .. ")
-                    printKotlinTypeBean(bean.upperBound)
-                }
-
-                is KotlinUnionTypeBean -> {
-                    val abbreviatedType = bean.abbreviatedType
-                    appendCollection(
-                        listOf(bean.primaryType) + bean.errorTypes,
-                        separator = " | ",
-                        prefix = if (abbreviatedType != null) "(" else "",
-                        postfix = if (abbreviatedType != null) ")" else "",
-                    ) {
-                        printKotlinTypeBean(it)
-                    }
-
-                    if (abbreviatedType != null) {
-                        printAbbreviatedType(abbreviatedType)
-                    }
-                }
-            }
+            append(renderer.renderTypeReference(typeReference, position))
         }
 
         override fun visitProperty(property: KtProperty) {
@@ -512,7 +221,7 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
                 if (property.hasDelegate()) {
                     append(COMPILED_DEFAULT_INITIALIZER)
                 } else {
-                    process(property.initializer)
+                    property.initializer?.let { append(renderer.renderExpression(it)) }
                 }
             } else if (!property.hasModifier(KtTokens.ABSTRACT_KEYWORD)) {
                 append(" $DECOMPILED_CODE_COMMENT")
@@ -580,7 +289,7 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
             }
 
             if (parameter.hasDefaultValue()) {
-                withPrefix(" = ") { process(parameter.defaultValue) }
+                withPrefix(" = ") { parameter.defaultValue?.let { append(renderer.renderExpression(it)) } }
             }
         }
 
@@ -600,7 +309,7 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
         override fun visitTypeConstraint(constraint: KtTypeConstraint) {
             // There is no need to print annotations as they are prohibited in type constraints
 
-            constraint.subjectTypeParameterName?.accept(this)
+            constraint.subjectTypeParameterName?.let { append(renderer.renderExpression(it)) }
             append(" : ")
             constraint.boundTypeReference?.accept(this)
         }
@@ -641,14 +350,6 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
             }
         }
 
-        override fun visitReferenceExpression(expression: KtReferenceExpression) {
-            if (expression is KtSimpleNameExpression) {
-                append(expression.getReferencedName().quoteIfNeeded())
-            } else {
-                visitElement(expression)
-            }
-        }
-
         fun printAnnotations(container: KtAnnotationsContainer, separator: String = " ") {
             appendCollection(container.annotationEntries, separator = separator, skipIfEmpty = true) {
                 process(it)
@@ -666,90 +367,7 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
         }
 
         override fun visitAnnotationEntry(annotationEntry: KtAnnotationEntry) {
-            append('@')
-            annotationEntry.useSiteTarget?.getAnnotationUseSiteTarget()?.let {
-                append(it.renderName)
-                append(':')
-            }
-
-            annotationEntry.typeReference?.accept(this)
-            process(annotationEntry.valueArgumentList)
-        }
-
-        override fun visitValueArgumentList(list: KtValueArgumentList) {
-            appendCollection(list.arguments, prefix = "(", postfix = ")") {
-                process(it)
-            }
-        }
-
-        override fun visitArgument(argument: KtValueArgument) {
-            withSuffix(" = ") { process(argument.getArgumentName()?.referenceExpression) }
-            process(argument.getArgumentExpression())
-        }
-
-        override fun visitTypeArgumentList(typeArgumentList: KtTypeArgumentList) {
-            appendCollection(typeArgumentList.arguments, prefix = "<", postfix = ">") {
-                appendBlocks(
-                    separator = " ",
-                    { it.projectionKind.token?.value?.let(::append) },
-                    { process(it.typeReference) },
-                )
-            }
-        }
-
-        override fun visitConstantExpression(expression: KtConstantExpression) {
-            append(expression.text)
-        }
-
-        override fun visitStringTemplateExpression(expression: KtStringTemplateExpression) {
-            append('"')
-            for (entry in expression.entries) {
-                append(entry.text)
-            }
-
-            append('"')
-        }
-
-        override fun visitPrefixExpression(expression: KtPrefixExpression) {
-            append(expression.operationReference.getReferencedName())
-            process(expression.baseExpression)
-        }
-
-        override fun visitBinaryExpression(expression: KtBinaryExpression) {
-            process(expression.left)
-            append(' ')
-            append(expression.operationReference.getReferencedName())
-            append(' ')
-            process(expression.right)
-        }
-
-        override fun visitParenthesizedExpression(expression: KtParenthesizedExpression) {
-            append('(')
-            process(expression.expression)
-            append(')')
-        }
-
-        override fun visitDotQualifiedExpression(expression: KtDotQualifiedExpression) {
-            process(expression.receiverExpression)
-            append('.')
-            process(expression.selectorExpression)
-        }
-
-        override fun visitCallExpression(expression: KtCallExpression) {
-            process(expression.calleeExpression)
-            process(expression.typeArgumentList)
-            process(expression.valueArgumentList)
-        }
-
-        override fun visitClassLiteralExpression(expression: KtClassLiteralExpression) {
-            process(expression.receiverExpression)
-            append("::class")
-        }
-
-        override fun visitCollectionLiteralExpression(expression: KtCollectionLiteralExpression) {
-            appendCollection(expression.getInnerExpressions(), prefix = "[", postfix = "]") {
-                process(it)
-            }
+            append(renderer.renderAnnotationEntry(annotationEntry))
         }
 
         override fun visitElement(element: PsiElement) {
@@ -758,20 +376,7 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
         }
 
         fun printModifiers(list: KtModifierList) {
-            val stub = list.stub as? KotlinModifierListStubImpl ?: return
-            if (!stub.hasAnyModifier()) return
-
-            var hadValue = false
-            for (modifier in KtTokens.MODIFIER_KEYWORDS_ARRAY) {
-                if (!stub.hasModifier(modifier)) continue
-                if (hadValue) {
-                    append(" ")
-                } else {
-                    hadValue = true
-                }
-
-                append(modifier.value)
-            }
+            append(renderer.renderModifiers(list))
         }
     }
 
@@ -783,14 +388,139 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
     }
 }
 
+/**
+ * Adds the platform type and type alias comments from the stubs of compiled types: the PSI of the types doesn't hold them.
+ */
+private object DecompiledTypeDecorator : KtStubPsiRenderer.TypeDecorator {
+    override fun requiresParentheses(unionType: KtUnionType): Boolean {
+        val unionTypeStub = unionType.unionTypeStub ?: return false
+        return unionTypeStub.upperBound != null || unionTypeStub.abbreviatedType != null
+    }
+
+    override fun appendSuffix(builder: StringBuilder, typeElement: KtTypeElement) {
+        val isFlexible = when (typeElement) {
+            is KtUserType -> (typeElement.stub as? KotlinUserTypeStubImpl)?.upperBound != null
+            is KtUnionType -> typeElement.unionTypeStub?.upperBound != null
+            else -> false
+        }
+
+        if (isFlexible) {
+            builder.append(' ')
+            builder.append(FLEXIBLE_TYPE_COMMENT)
+        }
+    }
+
+    override fun appendTrailer(builder: StringBuilder, typeElement: KtTypeElement) {
+        val abbreviatedType = when (typeElement) {
+            is KtUserType -> (typeElement.stub as? KotlinUserTypeStubImpl)?.abbreviatedType
+            is KtFunctionType -> (typeElement.stub as? KotlinFunctionTypeStubImpl)?.abbreviatedType
+            is KtUnionType -> typeElement.unionTypeStub?.abbreviatedType
+            else -> null
+        }
+
+        abbreviatedType?.let { builder.appendAbbreviatedType(it) }
+    }
+
+    private fun StringBuilder.appendAbbreviatedType(type: KotlinTypeBean) {
+        append(" /* from: ")
+        appendKotlinTypeBean(type)
+        append(" */")
+    }
+
+    private fun StringBuilder.appendFqName(fqName: FqName) {
+        if (fqName.isRoot) return
+
+        if (!fqName.parent().isRoot) {
+            appendFqName(fqName.parent())
+            append('.')
+        }
+
+        append(fqName.shortName().asString().quoteIfNeeded())
+    }
+
+    private fun StringBuilder.appendClassId(classId: ClassId) {
+        if (!classId.packageFqName.isRoot) {
+            appendFqName(classId.packageFqName)
+            append('.')
+        }
+
+        appendFqName(classId.relativeClassName)
+    }
+
+    private fun StringBuilder.appendKotlinTypeBean(bean: KotlinTypeBean) {
+        when (bean) {
+            is KotlinClassTypeBean -> {
+                appendClassId(bean.classId)
+
+                val arguments = bean.arguments
+                if (arguments.isNotEmpty()) {
+                    append('<')
+                    for ([index, argument] in arguments.withIndex()) {
+                        if (index > 0) {
+                            append(", ")
+                        }
+
+                        val projection = argument.projectionKind.token?.value
+                        if (projection != null) {
+                            append(projection)
+                        }
+
+                        argument.type?.let {
+                            if (projection != null) {
+                                append(' ')
+                            }
+
+                            appendKotlinTypeBean(it)
+                        }
+                    }
+
+                    append('>')
+                }
+
+                if (bean.nullable) {
+                    append('?')
+                }
+
+                bean.abbreviatedType?.let { appendAbbreviatedType(it) }
+            }
+
+            is KotlinTypeParameterTypeBean -> {
+                append(bean.typeParameterName.quoteIfNeeded())
+                if (bean.nullable) {
+                    append('?')
+                }
+
+                if (bean.definitelyNotNull) {
+                    append(" & Any")
+                }
+            }
+
+            is KotlinFlexibleTypeBean -> {
+                appendKotlinTypeBean(bean.lowerBound)
+                append(" .. ")
+                appendKotlinTypeBean(bean.upperBound)
+            }
+
+            is KotlinUnionTypeBean -> {
+                val abbreviatedType = bean.abbreviatedType
+                if (abbreviatedType != null) {
+                    append('(')
+                }
+
+                appendKotlinTypeBean(bean.primaryType)
+                for (errorType in bean.errorTypes) {
+                    append(" | ")
+                    appendKotlinTypeBean(errorType)
+                }
+
+                if (abbreviatedType != null) {
+                    append(')')
+                    appendAbbreviatedType(abbreviatedType)
+                }
+            }
+        }
+    }
+}
+
 private val KtUnionType.unionTypeStub: KotlinUnionTypeStubImpl?
     get() = (this as StubBasedPsiElement<*>).stub as? KotlinUnionTypeStubImpl
-
-private enum class TypeReferencePosition {
-    REGULAR,
-    DECLARATION_RECEIVER,
-    FUNCTION_TYPE_RECEIVER,
-    CONTEXT_PARAMETER_WITHOUT_NAME,
-    UNION_COMPONENT,
-    ;
-}
