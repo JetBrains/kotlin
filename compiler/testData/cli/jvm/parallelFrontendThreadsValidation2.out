@@ -1,0 +1,2 @@
+error: -Xparallel-frontend-threads value cannot be negative
+COMPILATION_ERROR

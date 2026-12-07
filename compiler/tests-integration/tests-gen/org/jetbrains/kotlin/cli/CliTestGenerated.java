@@ -2099,6 +2099,42 @@ public class CliTestGenerated extends AbstractCliTest {
     }
 
     @Test
+    @TestMetadata("parallelFrontend.args")
+    public void testParallelFrontend() {
+      run("parallelFrontend.args");
+    }
+
+    @Test
+    @TestMetadata("parallelFrontendErrors.args")
+    public void testParallelFrontendErrors() {
+      run("parallelFrontendErrors.args");
+    }
+
+    @Test
+    @TestMetadata("parallelFrontendStages.args")
+    public void testParallelFrontendStages() {
+      run("parallelFrontendStages.args");
+    }
+
+    @Test
+    @TestMetadata("parallelFrontendStagesValidation.args")
+    public void testParallelFrontendStagesValidation() {
+      run("parallelFrontendStagesValidation.args");
+    }
+
+    @Test
+    @TestMetadata("parallelFrontendThreadsValidation1.args")
+    public void testParallelFrontendThreadsValidation1() {
+      run("parallelFrontendThreadsValidation1.args");
+    }
+
+    @Test
+    @TestMetadata("parallelFrontendThreadsValidation2.args")
+    public void testParallelFrontendThreadsValidation2() {
+      run("parallelFrontendThreadsValidation2.args");
+    }
+
+    @Test
     @TestMetadata("progressiveModeOff.args")
     public void testProgressiveModeOff() {
       run("progressiveModeOff.args");

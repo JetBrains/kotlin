@@ -1,0 +1,6 @@
+$TESTDATA_DIR$/parallelFrontendErrors1.kt
+$TESTDATA_DIR$/parallelFrontendErrors2.kt
+$TESTDATA_DIR$/parallelFrontendErrors3.kt
+-d
+$TEMP_DIR$
+-Xparallel-frontend-threads=4
