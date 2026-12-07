@@ -90,13 +90,15 @@ fun select(first: Boolean, a: OverUShort, b: OverUShort): OverUShort {
 
 // Positive control for the checks above: here boxing, unboxing and `equals` calls must happen, so if codegen changes how they look,
 // this function fails instead of the negative checks above silently passing.
+// In the optimized mode, `<Single-unbox>` is inlined, so unboxing is a read of the box field there.
 // CHECK-LABEL: define ptr @"kfun:#boxedControl(Single;Outer;kotlin.UShort;OverUShort;OuterOverUShort){}kotlin.String"
 // CHECK-DAG: <Single-box>
 // CHECK-DAG: <Outer-box>
 // CHECK-DAG: <UShort-box>
 // CHECK-DAG: <OverUShort-box>
 // CHECK-DAG: <OuterOverUShort-box>
-// CHECK-DAG: <Single-unbox>
+// CHECK-DEBUG-DAG: <Single-unbox>
+// CHECK-OPT-DAG: getelementptr inbounds{{.*}} %"kclassbody:Single"
 // CHECK-DAG: #equals(kotlin.Any?){}kotlin.Boolean
 // CHECK-LABEL: epilogue:
 // CHECK_CALLED_IN_SCOPE: scope=boxedControl function=equals
