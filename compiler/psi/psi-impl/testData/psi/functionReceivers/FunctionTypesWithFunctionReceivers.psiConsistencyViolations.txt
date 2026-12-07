@@ -1,0 +1,1 @@
+Type text mismatch: PSI: (T<A, B>.T<x>.() -> S).() -> S, stub-based: (T.T<x>.() -> S).() -> S

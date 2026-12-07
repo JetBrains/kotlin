@@ -7,6 +7,7 @@
 package org.jetbrains.kotlin.analysis.stubs
 
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiInvalidElementAccessException
 import com.intellij.psi.StubBasedPsiElement
 import com.intellij.psi.stubs.*
 import com.intellij.util.io.AbstractStringEnumerator
@@ -14,6 +15,7 @@ import com.intellij.util.io.UnsyncByteArrayOutputStream
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtImplementationDetail
+import org.jetbrains.kotlin.psi.KtTypeReference
 import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinFileStubImpl
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
@@ -140,6 +142,16 @@ private fun <P : PsiElement, S : StubElement<P>> serializeAndDeserializeStub(
 
     @Suppress("UNCHECKED_CAST")
     return deserializedStub as S
+}
+
+/**
+ * Renders [typeReference] with [render]. The type reference has to come from a stub tree without a file PSI, so an access to
+ * the AST, which the stub-based rendering must avoid, fails instead of loading the tree and is rendered as `<AST access>`.
+ */
+internal fun renderStubBasedTypeText(typeReference: KtTypeReference, render: KtTypeReference.() -> String): String = try {
+    typeReference.render()
+} catch (_: PsiInvalidElementAccessException) {
+    "<AST access>"
 }
 
 private class StringEnumerator : AbstractStringEnumerator {

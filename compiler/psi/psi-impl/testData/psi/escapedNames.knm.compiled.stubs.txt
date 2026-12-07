@@ -4,6 +4,43 @@ FILE[kind=File[packageFqName=one two.three four]]
       REFERENCE_EXPRESSION[referencedName=one two]
       REFERENCE_EXPRESSION[referencedName=three four]
   IMPORT_LIST
+  FUNCTION[fqName=one two.three four.function type with named parameters, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=function type with named parameters]
+    MODIFIER_LIST[public]
+    VALUE_PARAMETER_LIST
+      VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=parameter name]
+        TYPE_REFERENCE
+          FUNCTION_TYPE
+            VALUE_PARAMETER_LIST
+              VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
+                functionTypeParameterName: "in"
+                TYPE_REFERENCE
+                  USER_TYPE
+                    USER_TYPE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=one two]
+                      REFERENCE_EXPRESSION[referencedName=three four]
+                    REFERENCE_EXPRESSION[referencedName=Top Level Interface]
+                      isClassRef: true
+              VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
+                functionTypeParameterName: "two words"
+                TYPE_REFERENCE
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                    REFERENCE_EXPRESSION[referencedName=Int]
+                      isClassRef: true
+            TYPE_REFERENCE
+              USER_TYPE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                REFERENCE_EXPRESSION[referencedName=Unit]
+                  isClassRef: true
+    TYPE_REFERENCE
+      USER_TYPE
+        USER_TYPE
+          REFERENCE_EXPRESSION[referencedName=kotlin]
+        REFERENCE_EXPRESSION[referencedName=Unit]
+          isClassRef: true
   TYPEALIAS[classId=one two/three four/Top Level TypeAlias, fqName=one two.three four.Top Level TypeAlias, isTopLevel=true, name=Top Level TypeAlias]
     MODIFIER_LIST[public]
     TYPE_PARAMETER_LIST

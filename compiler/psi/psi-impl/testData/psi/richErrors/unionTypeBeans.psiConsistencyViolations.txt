@@ -1,0 +1,2 @@
+Type text mismatch: PSI: Outer<String>.Inner<Int>, stub-based: Outer.Inner<Int>
+Type text mismatch: PSI: Outer<String>.Inner<Int> | Foo, stub-based: Outer.Inner<Int> | Foo

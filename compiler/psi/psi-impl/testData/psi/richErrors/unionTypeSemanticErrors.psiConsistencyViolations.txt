@@ -1,0 +1,3 @@
+Type text mismatch: PSI: (Int | Foo) & Any, stub-based: Int | Foo & Any
+Type text mismatch: PSI: Int | Foo.() -> Unit, stub-based: Int | (Foo.() -> Unit)
+Type text mismatch: PSI: suspend (Int | Foo), stub-based: Int | Foo

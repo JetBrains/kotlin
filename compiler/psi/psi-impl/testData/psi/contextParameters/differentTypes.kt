@@ -24,6 +24,13 @@ class Foo {
     fun contextParameter4() {}
 
     val returnType: @Anno suspend context(Int) () -> Unit get() = {}
+
+    fun contextFunctionTypes(
+        withReceiver: context(Int) String.() -> Unit,
+        suspendWithReceiver: suspend context(Int) String.() -> Unit,
+        nullable: (context(Int) () -> Unit)?,
+        typeArgument: List<context(String) () -> Unit>,
+    ) {}
 }
 
 // FILE: A.kt

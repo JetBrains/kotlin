@@ -1,0 +1,1 @@
+Type text mismatch: PSI: Outer<String, Double>.Inner<Int>.TA<Boolean>, stub-based: Outer.Inner.TA<Boolean>

@@ -117,3 +117,72 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Inner2]
+      FUNCTION[fqName=test.InnerTypes.projections, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=projections]
+        VALUE_PARAMETER_LIST
+          VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+            TYPE_REFERENCE
+              USER_TYPE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=InnerTypes]
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=STAR]
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          REFERENCE_EXPRESSION[referencedName=String]
+                REFERENCE_EXPRESSION[referencedName=Inner]
+                TYPE_ARGUMENT_LIST
+                  TYPE_PROJECTION[projectionKind=OUT]
+                    MODIFIER_LIST[out]
+                    TYPE_REFERENCE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=String]
+                  TYPE_PROJECTION[projectionKind=NONE]
+                    TYPE_REFERENCE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=Int]
+          VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=y]
+            TYPE_REFERENCE
+              NULLABLE_TYPE
+                USER_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=InnerTypes]
+                    TYPE_ARGUMENT_LIST
+                      TYPE_PROJECTION[projectionKind=IN]
+                        MODIFIER_LIST[in]
+                        TYPE_REFERENCE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=Int]
+                      TYPE_PROJECTION[projectionKind=OUT]
+                        MODIFIER_LIST[out]
+                        TYPE_REFERENCE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=String]
+                  REFERENCE_EXPRESSION[referencedName=Inner]
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=STAR]
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          REFERENCE_EXPRESSION[referencedName=Int]
+          VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=z]
+            TYPE_REFERENCE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=Array]
+                TYPE_ARGUMENT_LIST
+                  TYPE_PROJECTION[projectionKind=OUT]
+                    MODIFIER_LIST[out]
+                    TYPE_REFERENCE
+                      USER_TYPE
+                        USER_TYPE
+                          REFERENCE_EXPRESSION[referencedName=InnerTypes]
+                          TYPE_ARGUMENT_LIST
+                            TYPE_PROJECTION[projectionKind=NONE]
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  REFERENCE_EXPRESSION[referencedName=String]
+                            TYPE_PROJECTION[projectionKind=NONE]
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  REFERENCE_EXPRESSION[referencedName=Int]
+                        REFERENCE_EXPRESSION[referencedName=Inner2]

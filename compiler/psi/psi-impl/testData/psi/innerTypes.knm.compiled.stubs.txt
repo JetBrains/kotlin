@@ -66,6 +66,121 @@ FILE[kind=File[packageFqName=test]]
               REFERENCE_EXPRESSION[referencedName=kotlin]
             REFERENCE_EXPRESSION[referencedName=Unit]
               isClassRef: true
+      FUNCTION[fqName=test.InnerTypes.projections, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=projections]
+        MODIFIER_LIST[public final]
+        VALUE_PARAMETER_LIST
+          VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+            TYPE_REFERENCE
+              USER_TYPE
+                USER_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=test]
+                  REFERENCE_EXPRESSION[referencedName=InnerTypes]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=STAR]
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=kotlin]
+                          REFERENCE_EXPRESSION[referencedName=String]
+                            isClassRef: true
+                REFERENCE_EXPRESSION[referencedName=Inner]
+                  isClassRef: true
+                TYPE_ARGUMENT_LIST
+                  TYPE_PROJECTION[projectionKind=OUT]
+                    MODIFIER_LIST[out]
+                    TYPE_REFERENCE
+                      USER_TYPE
+                        USER_TYPE
+                          REFERENCE_EXPRESSION[referencedName=kotlin]
+                        REFERENCE_EXPRESSION[referencedName=String]
+                          isClassRef: true
+                  TYPE_PROJECTION[projectionKind=NONE]
+                    TYPE_REFERENCE
+                      USER_TYPE
+                        USER_TYPE
+                          REFERENCE_EXPRESSION[referencedName=kotlin]
+                        REFERENCE_EXPRESSION[referencedName=Int]
+                          isClassRef: true
+          VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=y]
+            TYPE_REFERENCE
+              NULLABLE_TYPE
+                USER_TYPE
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=test]
+                    REFERENCE_EXPRESSION[referencedName=InnerTypes]
+                      isClassRef: true
+                    TYPE_ARGUMENT_LIST
+                      TYPE_PROJECTION[projectionKind=IN]
+                        MODIFIER_LIST[in]
+                        TYPE_REFERENCE
+                          USER_TYPE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION[referencedName=kotlin]
+                            REFERENCE_EXPRESSION[referencedName=Int]
+                              isClassRef: true
+                      TYPE_PROJECTION[projectionKind=OUT]
+                        MODIFIER_LIST[out]
+                        TYPE_REFERENCE
+                          USER_TYPE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION[referencedName=kotlin]
+                            REFERENCE_EXPRESSION[referencedName=String]
+                              isClassRef: true
+                  REFERENCE_EXPRESSION[referencedName=Inner]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=STAR]
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=kotlin]
+                          REFERENCE_EXPRESSION[referencedName=Int]
+                            isClassRef: true
+          VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=z]
+            TYPE_REFERENCE
+              USER_TYPE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                REFERENCE_EXPRESSION[referencedName=Array]
+                  isClassRef: true
+                TYPE_ARGUMENT_LIST
+                  TYPE_PROJECTION[projectionKind=OUT]
+                    MODIFIER_LIST[out]
+                    TYPE_REFERENCE
+                      USER_TYPE
+                        USER_TYPE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=test]
+                          REFERENCE_EXPRESSION[referencedName=InnerTypes]
+                            isClassRef: true
+                          TYPE_ARGUMENT_LIST
+                            TYPE_PROJECTION[projectionKind=NONE]
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  USER_TYPE
+                                    REFERENCE_EXPRESSION[referencedName=kotlin]
+                                  REFERENCE_EXPRESSION[referencedName=String]
+                                    isClassRef: true
+                            TYPE_PROJECTION[projectionKind=NONE]
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  USER_TYPE
+                                    REFERENCE_EXPRESSION[referencedName=kotlin]
+                                  REFERENCE_EXPRESSION[referencedName=Int]
+                                    isClassRef: true
+                        REFERENCE_EXPRESSION[referencedName=Inner2]
+                          isClassRef: true
+        TYPE_REFERENCE
+          USER_TYPE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=kotlin]
+            REFERENCE_EXPRESSION[referencedName=Unit]
+              isClassRef: true
       CLASS[classId=test/InnerTypes.Inner, fqName=test.InnerTypes.Inner, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Inner, superNames=[]]
         MODIFIER_LIST[public final inner]
         TYPE_PARAMETER_LIST

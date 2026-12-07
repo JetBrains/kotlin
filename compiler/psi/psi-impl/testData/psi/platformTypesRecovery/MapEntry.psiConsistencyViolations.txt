@@ -1,0 +1,2 @@
+Type text mismatch: PSI: (Mutable)Map.(Mutable)Entry<Foo, Bar!>!, stub-based: Map.Entry<Foo, Bar>
+Type text mismatch: PSI: kotlin.(Mutable)Map.(Mutable)Entry<Foo, Bar!>!, stub-based: kotlin.Map.Entry<Foo, Bar>

@@ -17,6 +17,10 @@ fun functionTypePrecedence(
     a: Int | Foo.() -> Unit,
 )
 
+fun modifiers(
+    a: suspend (Int | Foo),
+)
+
 fun nullable(
    b: Int | Foo?,
    b: Foo? | Bar?,
