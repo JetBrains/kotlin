@@ -583,7 +583,7 @@ private fun checkKlibAbiCompatibilityLevel(cinteropArguments: CInteropArguments)
             KlibAbiCompatibilityLevel.ABI_LEVEL_2_4 -> {
                 warn("-$KLIB_ABI_COMPATIBILITY_LEVEL $klibAbiCompatibilityLevel will trigger generating KLIB compatible with KLIB ABI version $klibAbiCompatibilityLevel. This is an experimental feature.")
             }
-            KlibAbiCompatibilityLevel.ABI_LEVEL_2_5 -> {
+            KlibAbiCompatibilityLevel.ABI_LEVEL_2_5, KlibAbiCompatibilityLevel.ABI_LEVEL_2_6 -> {
                 // No specific restrictions for now.
             }
         }

@@ -568,7 +568,7 @@
                     "name": "2.6",
                     "releaseVersionsMetadata": {
                         "introducedVersion": "2.4.20",
-                        "stabilizedVersion": null,
+                        "stabilizedVersion": "2.6.0",
                         "deprecatedVersion": null,
                         "removedVersion": null
                     }

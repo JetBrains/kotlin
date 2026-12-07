@@ -88,7 +88,7 @@ data class KotlinAbiVersion(val major: Int, val minor: Int, val patch: Int) {
          *
          * Since the release of 2.2.0, the ABI version is aligned with the Kotlin version.
          */
-        val CURRENT = KotlinAbiVersion(2, 5, 0)
+        val CURRENT = KotlinAbiVersion(2, 6, 0)
 
         /**
          * The oldest ABI version supported by  the compiler.
