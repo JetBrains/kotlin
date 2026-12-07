@@ -9,19 +9,7 @@ import org.jetbrains.kotlin.gradle.testbase.GRADLE_VERSION_FILTER_PROPERTY
 import org.jetbrains.kotlin.gradle.testbase.TestVersions
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.testFederation.Domain
-import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
-import org.jetbrains.kotlin.testFederation.Domain.BuildInfrastructure
-import org.jetbrains.kotlin.testFederation.Domain.BuildToolsApi
-import org.jetbrains.kotlin.testFederation.Domain.CommonBackend
-import org.jetbrains.kotlin.testFederation.Domain.CompilerInfrastructure
-import org.jetbrains.kotlin.testFederation.Domain.CompilerPlugins
-import org.jetbrains.kotlin.testFederation.Domain.CoreLibs
-import org.jetbrains.kotlin.testFederation.Domain.Frontend
-import org.jetbrains.kotlin.testFederation.Domain.Js
-import org.jetbrains.kotlin.testFederation.Domain.Jvm
-import org.jetbrains.kotlin.testFederation.Domain.Native
-import org.jetbrains.kotlin.testFederation.Domain.SwiftExport
-import org.jetbrains.kotlin.testFederation.Domain.Wasm
+import org.jetbrains.kotlin.testFederation.Domain.*
 import org.jetbrains.kotlin.testFederation.testFederation
 import java.nio.file.Paths
 
@@ -711,26 +699,14 @@ fun Test.applyIntegrationTestConfiguration() {
     dependsOn(":examples:annotation-processor-example:install")
     dependsOn(":kotlin-dom-api-compat:install")
     dependsOn(cleanUserHomeKonanDir)
-    configurationToBeConsumedInTests.values.forEach {
-        dependsOn(it)
-    }
 
     systemProperty("kotlinVersion", kotlinBuildProperties.kotlinVersion.get())
     systemProperty("runnerGradleVersion", gradle.gradleVersion)
     systemProperty("composeVersion", composeRuntimeSnapshot.versions.runtime.version.get())
     systemProperty("composeSnapshotId", composeRuntimeSnapshot.versions.snapshot.id.get())
 
-    val classpathVariables = configurationToBeConsumedInTests
-        .mapKeys { (configurationName, _) -> "${configurationName}Classpath" }
-        .mapValues { (_, configuration) -> provider { configuration.files.joinToString(":") } }
-
-    doFirst {
-        for ((variableName, classpath) in classpathVariables) {
-            systemProperty(
-                variableName,
-                classpath.get(),
-            )
-        }
+    configurationToBeConsumedInTests.forEach { (configurationName, configuration) ->
+        addClasspathProperty(configuration, "${configurationName}Classpath")
     }
 
     // Add kotlin.gradle.autoDebugIT=false to local.properties to opt out of implicit withDebug when debugging the tests in IDE
@@ -764,15 +740,8 @@ fun Test.applyIntegrationTestConfiguration() {
     val mavenLocalRepo = project.providers.systemProperty("maven.repo.local").orNull
 
     // This is a classpath that the injections will see
-    val buildScriptInjectionsClasspath = files(
-        kgpTestingUtilities,
-        buildScriptInjectionsJar,
-    )
-    inputs.files(buildScriptInjectionsClasspath)
-        .withPropertyName("buildScriptInjectionsClasspath")
-        .withNormalizer(ClasspathNormalizer::class.java)
-    doFirst {
-        systemProperty("buildScriptInjectionsClasspath", buildScriptInjectionsClasspath.joinToString(":"))
+    addClasspathProperty("buildScriptInjectionsClasspath") {
+        from(kgpTestingUtilities, buildScriptInjectionsJar)
     }
 
     val testKitBuildCacheDirectory = layout.buildDirectory.dir("testKitCache/caches/build-cache-1")

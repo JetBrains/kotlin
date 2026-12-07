@@ -397,7 +397,7 @@ class ApplePrivacyManifestIT : KGPBaseTest() {
         afterMutatingPrivacyManifest: (File) -> (Unit),
     ) {
         val project = project("empty", gradleVersion, buildOptions) {
-            val applePrivacyManifestClasspath = System.getProperty("applePrivacyManifestPluginClasspath").split(":").map {
+            val applePrivacyManifestClasspath = System.getProperty("applePrivacyManifestPluginClasspath").split(File.pathSeparator).map {
                 File(it)
             }
             addKgpToBuildScriptCompilationClasspath()
