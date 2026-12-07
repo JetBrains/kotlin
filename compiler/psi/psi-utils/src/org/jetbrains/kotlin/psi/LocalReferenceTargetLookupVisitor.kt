@@ -523,13 +523,32 @@ private class TypeLocalReferenceTargetLookupVisitor(
 
 private val IMPLICIT_LAMBDA_PARAMETER: Name = Name.identifier("it")
 
+/**
+ * Internals of [lookupLocally]. Do not use.
+ */
 @KtImplementationDetail
 object LookupLocallyInternals {
+    /**
+     * The context kind in which we are performing the lookup.
+     *
+     * Different declarations are visible depending on the context kind.
+     */
     @KtImplementationDetail
     enum class ContextKind {
-        VALUE, TYPE
+        /**
+         * A lookup in a value context.
+         */
+        VALUE,
+
+        /**
+         * A lookup in a type context.
+         */
+        TYPE,
     }
 
+    /**
+     * Returns the context kind in which the given name is used, or null if it is a context which we cannot use to resolve from.
+     */
     @KtImplementationDetail
     fun getContextKind(expression: KtNameReferenceExpression): ContextKind? =
         when (val p = expression.nonContainerParent) {
@@ -606,10 +625,18 @@ object LookupLocallyInternals {
             else -> null
         }
 
+    /**
+     * Whether we can perform a local lookup from the given expression.
+     */
     @KtImplementationDetail
     @TestOnly
     fun canPerformLocalLookup(expression: KtNameReferenceExpression): Boolean = getContextKind(expression) != null
 
+    /**
+     * Performs the local lookup.
+     *
+     * @see lookupLocally
+     */
     @KtImplementationDetail
     fun doLookup(expression: KtNameReferenceExpression): LookupResult {
         val containingFile = expression.containingFile
@@ -625,17 +652,37 @@ object LookupLocallyInternals {
         }
     }
 
+    /**
+     * The result of a local lookup.
+     */
     @KtImplementationDetail
     sealed interface LookupResult {
+        /**
+         * The local lookup found the [declaration].
+         */
         @KtImplementationDetail
         data class Found(val declaration: KtNamedDeclaration) : LookupResult
 
+        /**
+         * The local lookup stopped because it found a case in which the full body resolve is needed to determine the result.
+         *
+         * Examples:
+         *
+         * - Implicit lambda parameters (`it`) in a lambda expression, in a value context.
+         * - Classes and objects in a value context.
+         */
         @KtImplementationDetail
         data object Stopped : LookupResult
 
+        /**
+         * The local lookup failed to find a declaration.
+         */
         @KtImplementationDetail
         data object NotFound : LookupResult
 
+        /**
+         * The local lookup failed because it was impossible to perform the lookup.
+         */
         @KtImplementationDetail
         data object ImpossibleToPerform : LookupResult
     }
