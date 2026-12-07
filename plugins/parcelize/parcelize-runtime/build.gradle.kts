@@ -191,6 +191,24 @@ configurations.configureEach {
 
 configureDefaultPublishing()
 
+// TODO(KT-85034): Remove once the bootstrap KGP includes the KT-85034 fix.
+// The bootstrap KGP does not apply the metadata target's mavenPublication actions
+// to the root `kotlinMultiplatform` publication. Once it does, this block duplicates them.
+publishing {
+    publications.configureEach {
+        if (this is MavenPublication && name == "kotlinMultiplatform") {
+            artifactId = publishedArtifactId
+            artifact(emptyJavadocJar)
+            project.configureSbomForTarget(kotlin.targets["metadata"], this)
+            configureKotlinPomAttributes(
+                project = project,
+                explicitDescription = provider { project.description },
+                explicitName = provider { "Parcelize Runtime" },
+            )
+        }
+    }
+}
+
 /**
  * Declares the `android` target. This JVM target compiles the `androidMain` source set into a plain JAR for Android consumers.
  *
