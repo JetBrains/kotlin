@@ -357,6 +357,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
   }
 
   @Test
+  @TestMetadata("conflictAnnotationGeneric.kt")
+  public void testConflictAnnotationGeneric() {
+    run("conflictAnnotationGeneric.kt");
+  }
+
+  @Test
   @TestMetadata("consecutiveImplicitInvoke1.kt")
   public void testConsecutiveImplicitInvoke1() {
     run("consecutiveImplicitInvoke1.kt");

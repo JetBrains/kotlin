@@ -7,6 +7,7 @@
 
 package org.jetbrains.kotlin.psi
 
+import com.intellij.psi.util.parentOfType
 import com.intellij.psi.util.siblings
 import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.name.Name
@@ -535,6 +536,8 @@ object LookupLocallyInternals {
                 VALUE.takeIf { p.receiverExpression == expression }
             }
             is KtUserType -> {
+                if (p.parentOfType<KtAnnotationEntry>()?.calleeExpression?.typeReference?.typeElement == p)
+                    return null
                 TYPE.takeIf { p.qualifier == null && (p.referenceExpression == expression) }
             }
             // We can use types in a class literal expression as well, but between a non-local variable and a local class of the same name,
