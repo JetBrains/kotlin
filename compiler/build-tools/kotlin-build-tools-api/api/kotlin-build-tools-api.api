@@ -1668,6 +1668,7 @@ public abstract interface class org/jetbrains/kotlin/buildtools/api/js/JsPlatfor
 	public static fun from (Lorg/jetbrains/kotlin/buildtools/api/KotlinToolchains;)Lorg/jetbrains/kotlin/buildtools/api/js/JsPlatformToolchain;
 	public abstract fun jsDtsGenerationOperationBuilder (Ljava/util/List;Ljava/nio/file/Path;)Lorg/jetbrains/kotlin/buildtools/api/js/operations/JsDtsGenerationOperation$Builder;
 	public abstract fun jsKlibCompilationOperationBuilder (Ljava/util/List;Ljava/nio/file/Path;)Lorg/jetbrains/kotlin/buildtools/api/js/operations/JsKlibCompilationOperation$Builder;
+	public abstract fun jsKlibSnapshottingOperationBuilder (Ljava/nio/file/Path;)Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Builder;
 	public abstract fun jsLinkingOperationBuilder (Ljava/nio/file/Path;Ljava/nio/file/Path;)Lorg/jetbrains/kotlin/buildtools/api/js/operations/JsLinkingOperation$Builder;
 }
 
@@ -1680,6 +1681,8 @@ public final class org/jetbrains/kotlin/buildtools/api/js/JsPlatformToolchainKt 
 	public static synthetic fun jsDtsGenerationOperation$default (Lorg/jetbrains/kotlin/buildtools/api/js/JsPlatformToolchain;Ljava/util/List;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/buildtools/api/js/operations/JsDtsGenerationOperation;
 	public static final fun jsKlibCompilationOperation (Lorg/jetbrains/kotlin/buildtools/api/js/JsPlatformToolchain;Ljava/util/List;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/buildtools/api/js/operations/JsKlibCompilationOperation;
 	public static synthetic fun jsKlibCompilationOperation$default (Lorg/jetbrains/kotlin/buildtools/api/js/JsPlatformToolchain;Ljava/util/List;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/buildtools/api/js/operations/JsKlibCompilationOperation;
+	public static final fun jsKlibSnapshottingOperation (Lorg/jetbrains/kotlin/buildtools/api/js/JsPlatformToolchain;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation;
+	public static synthetic fun jsKlibSnapshottingOperation$default (Lorg/jetbrains/kotlin/buildtools/api/js/JsPlatformToolchain;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation;
 	public static final fun jsLinkingOperation (Lorg/jetbrains/kotlin/buildtools/api/js/JsPlatformToolchain;Ljava/nio/file/Path;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/buildtools/api/js/operations/JsLinkingOperation;
 	public static synthetic fun jsLinkingOperation$default (Lorg/jetbrains/kotlin/buildtools/api/js/JsPlatformToolchain;Ljava/nio/file/Path;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/buildtools/api/js/operations/JsLinkingOperation;
 }
@@ -2134,6 +2137,36 @@ public abstract interface class org/jetbrains/kotlin/buildtools/api/klib/KlibFil
 public abstract interface class org/jetbrains/kotlin/buildtools/api/klib/KlibSnapshot {
 	public abstract fun getKlibFileSnapshots ()Ljava/util/List;
 	public abstract fun saveSnapshot (Ljava/nio/file/Path;)V
+}
+
+public final class org/jetbrains/kotlin/buildtools/api/klib/KlibSnapshotGranularity : java/lang/Enum {
+	public static final field FILE_LEVEL Lorg/jetbrains/kotlin/buildtools/api/klib/KlibSnapshotGranularity;
+	public static final field FILE_MEMBER_LEVEL Lorg/jetbrains/kotlin/buildtools/api/klib/KlibSnapshotGranularity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/buildtools/api/klib/KlibSnapshotGranularity;
+	public static fun values ()[Lorg/jetbrains/kotlin/buildtools/api/klib/KlibSnapshotGranularity;
+}
+
+public abstract interface class org/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation : org/jetbrains/kotlin/buildtools/api/BuildOperation {
+	public static final field Companion Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Companion;
+	public static final field GRANULARITY Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Option;
+	public abstract fun get (Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Option;)Ljava/lang/Object;
+	public abstract fun getKlib ()Ljava/nio/file/Path;
+	public abstract fun toBuilder ()Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Builder;
+}
+
+public abstract interface class org/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Builder : org/jetbrains/kotlin/buildtools/api/BuildOperation$Builder {
+	public abstract fun build ()Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation;
+	public abstract fun get (Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Option;)Ljava/lang/Object;
+	public abstract fun getKlib ()Ljava/nio/file/Path;
+	public abstract fun set (Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Option;Ljava/lang/Object;)V
+}
+
+public final class org/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Companion {
+}
+
+public final class org/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Option : org/jetbrains/kotlin/buildtools/api/internal/BaseOption {
+	public final fun getAvailableSinceVersion ()Lorg/jetbrains/kotlin/buildtools/api/KotlinReleaseVersion;
 }
 
 public abstract interface class org/jetbrains/kotlin/buildtools/api/konan/NativePlatformToolchain : org/jetbrains/kotlin/buildtools/api/KotlinToolchains$Toolchain {
