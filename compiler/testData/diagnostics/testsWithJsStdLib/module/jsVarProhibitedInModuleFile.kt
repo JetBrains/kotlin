@@ -1,4 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// LANGUAGE: -ProhibitVarInJsModuleFile
+// LATEST_LV_DIFFERENCE
 // ISSUE: KT-88343
 
 // FILE: moduleFile.kt

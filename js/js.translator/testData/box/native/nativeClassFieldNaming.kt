@@ -18,7 +18,7 @@ external open class A(a_1: Int) {
     val b: Int
 }
 
-class B(val minimizedField: Int) : A(minimizedField / 2) {
+class B(val minimizedField: Int) : A(minimizedField shr 1) {
     fun minimizedMethod() = 42
 }
 class X(val x: Int)

@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// LANGUAGE: -ExplicitInlineValueClassesSyntaxRequiredOnAllPlatforms
 // RENDER_DIAGNOSTICS_FULL_TEXT
 
 <!INLINE_VALUE_CLASS_WITHOUT_EXPLICIT_INLINE_WARNING!>value<!> class IC(val x: Int)

@@ -25,7 +25,7 @@ import kotlin.test.*
 // CHECK_BREAKS_COUNT: function=sumEven count=0
 // CHECK_LABELS_COUNT: function=sumEven name=$l$block count=0
 internal fun sumEven(a: Array<Int>): Int {
-    return filteredReduce(a, { x -> x % 2 == 0}, { x, y -> x + y})
+    return filteredReduce(a, { x -> (x and 1) == 0}, { x, y -> x + y})
 }
 
 fun box(): String {

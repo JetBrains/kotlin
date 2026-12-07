@@ -1,4 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// LANGUAGE: -ProhibitJsQualifierOnMembersAndNonExternals
+// LATEST_LV_DIFFERENCE
 // RENDER_DIAGNOSTICS_FULL_TEXT
 
 // FILE: topLevelExternal.kt
