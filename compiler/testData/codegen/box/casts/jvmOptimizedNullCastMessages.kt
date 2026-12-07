@@ -1,6 +1,7 @@
 // LANGUAGE: +JvmOptimizedNullCastMessages +JvmOptimizedNullCastMessagesInInlineFunctions
 // TARGET_BACKEND: JVM
 // WITH_STDLIB
+// FILE: test.kt
 package test
 
 import kotlin.test.assertEquals
@@ -34,7 +35,7 @@ fun box(): String {
 
     assertEquals("test.C", test { nil as C })
     assertEquals("test.C.Nested", test { nil as C.Nested })
-    assertEquals("test.JvmOptimizedNullCastMessagesKt\$box\$Local", test { nil as Local })
+    assertEquals("test.TestKt\$box\$Local", test { nil as Local })
     assertEquals("kotlin.String", test { nil as String })
     assertEquals("kotlin.Int", test { nil as Int })
     assertEquals("kotlin.IntArray", test { nil as IntArray })
