@@ -35,6 +35,12 @@ object ProgressIndicatorAndCompilationCanceledStatus {
         canceledStatus.set(newCanceledStatus)
     }
 
+    /**
+     * The status is bound to the thread. A compilation, which uses several threads, has to pass the status to each of them.
+     */
+    @JvmStatic
+    fun getCompilationCanceledStatus(): CompilationCanceledStatus? = canceledStatus.get()
+
     @JvmStatic
     fun checkCanceled() {
         ProgressIndicatorProvider.checkCanceled()
