@@ -6127,6 +6127,12 @@ internal class CompanionExtensionUnionReceiverImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.CompanionExtensionUnionReceiver
 
+internal class CompanionExtensionIllegalReceiverImpl(
+    override val type: KaType,
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.CompanionExtensionIllegalReceiver
+
 internal class UnresolvedReferenceWrongCompanionReceiverImpl(
     override val candidate: KaSymbol,
     override val actualClass: ClassId,

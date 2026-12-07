@@ -9033,6 +9033,13 @@ private fun KaDiagnosticConverterBuilder.addConversions182() {
             token,
         )
     }
+    add(FirErrors.COMPANION_EXTENSION_ILLEGAL_RECEIVER) { firDiagnostic ->
+        CompanionExtensionIllegalReceiverImpl(
+            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
     add(FirWebCommonErrors.COMPANION_OBJECT_IN_EXTERNAL_INTERFACE) { firDiagnostic ->
         CompanionObjectInExternalInterfaceImpl(
             firDiagnostic as KtDiagnosticWithSource,

@@ -2591,6 +2591,9 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         val COMPANION_EXTENSION_RECEIVER_ANNOTATED by error<PsiElement>()
         val COMPANION_EXTENSION_NULLABLE_RECEIVER by error<PsiElement>()
         val COMPANION_EXTENSION_UNION_RECEIVER by error<PsiElement>()
+        val COMPANION_EXTENSION_ILLEGAL_RECEIVER by error<PsiElement> {
+            parameter<ConeKotlinType>("type")
+        }
         val UNRESOLVED_REFERENCE_WRONG_COMPANION_RECEIVER by error<PsiElement>(PositioningStrategyKind.REFERENCE_BY_QUALIFIED) {
             parameter<Symbol>("candidate")
             parameter<ClassId>("actualClass")
