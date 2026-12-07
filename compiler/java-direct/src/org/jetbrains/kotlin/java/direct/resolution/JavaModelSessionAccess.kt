@@ -52,7 +52,23 @@ internal val FirSession.nullableFirProvider: FirProvider? by FirSession.nullable
  * cycle anyway — [cycleSafeClassLikeSymbol] short-circuits at the missing [FirSymbolProvider].
  */
 internal class JavaModelInFlightResolutions : FirSessionComponent {
-    val classIds: MutableSet<ClassId> = ConcurrentHashMap.newKeySet()
+    val classIds: ThreadBoundClassIds = ThreadBoundClassIds()
+}
+
+/**
+ * The set of [ClassId]s which are being processed by the current thread.
+ *
+ * A cycle is a re-entrance of the same thread. A probe of another thread for the same [ClassId] is not a cycle
+ * and must not be cut: that thread would get an incomplete result while it is able to compute the complete one.
+ */
+internal class ThreadBoundClassIds {
+    private val classIds: MutableSet<Pair<Thread, ClassId>> = ConcurrentHashMap.newKeySet()
+
+    fun add(classId: ClassId): Boolean = classIds.add(Thread.currentThread() to classId)
+
+    fun remove(classId: ClassId) {
+        classIds.remove(Thread.currentThread() to classId)
+    }
 }
 
 private val FirSession.javaModelInFlightResolutions: JavaModelInFlightResolutions?
@@ -95,7 +111,7 @@ internal fun FirSession.cycleSafeClassLikeSymbol(classId: ClassId): FirClassLike
  * Sessions without it run the walk unguarded.
  */
 internal class JavaModelSupertypeWalkGuard : FirSessionComponent {
-    val classIds: MutableSet<ClassId> = ConcurrentHashMap.newKeySet()
+    val classIds: ThreadBoundClassIds = ThreadBoundClassIds()
 }
 
 private val FirSession.javaModelSupertypeWalkGuard: JavaModelSupertypeWalkGuard?
