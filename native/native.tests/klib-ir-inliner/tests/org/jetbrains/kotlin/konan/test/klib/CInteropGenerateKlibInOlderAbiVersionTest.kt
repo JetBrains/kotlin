@@ -60,7 +60,8 @@ class CInteropGenerateKlibInOlderAbiVersionTest : AbstractNativeSimpleTest() {
             Bad("2.3"),
             Good("2.4"),
             Good("2.5"),
-            Bad("2.6"),
+            Good("2.6"),
+            Bad("2.7"),
         ).forEach { testData ->
             val cinteropArgs = listOf(
                 "-Xklib-abi-compatibility-level", testData.abiCompatibilityLevel,
@@ -106,6 +107,9 @@ class CInteropGenerateKlibInOlderAbiVersionTest : AbstractNativeSimpleTest() {
             Good("2.5", "INDIRECT"),
             Good("2.5", "DIRECT"),
             Good("2.5", "BOTH"),
+            Good("2.6", "INDIRECT"),
+            Good("2.6", "DIRECT"),
+            Good("2.6", "BOTH"),
         ).forEach { testData ->
             val cinteropArgs = listOf(
                 "-Xklib-abi-compatibility-level", testData.abiCompatibilityLevel,

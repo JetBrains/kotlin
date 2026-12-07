@@ -189,6 +189,7 @@ enum class KotlinVersion(
         versionName = "2.6",
         releaseVersionsMetadata = KotlinReleaseVersionLifecycle(
             introducedVersion = KotlinReleaseVersion.v2_4_20,
+            stabilizedVersion = KotlinReleaseVersion.v2_6_0,
         )
     ),
     v2_7(
