@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.SuperBuilder
+import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.types.Variance
 
@@ -168,10 +169,14 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
 
             if (!superTypeSymbol.isClass) return@firstNotNullOfOrNull null
 
-            val builderNames = getBuilderNames(superTypeSymbol)
-
-            // `@SingleBuilder` is only applicable to classes. It means it can be <= 1 builder in a super type.
-            val builderName = builderNames.firstOrNull() ?: return@firstNotNullOfOrNull null
+            // The builder name derived from '@SuperBuilder' cannot be configured via the annotation and is always based on configuration.
+            // Compilation also does not always have access to a super type's source-retained '@SuperBuilder' annotation,
+            // in particular when the super type is from a dependency.
+            // Therefore, compute the builder name directly instead of using 'getBuilderClassShortName()'.
+            // If a symbol for that name does not exist in the super type, then a builder cannot be generated.
+            val builderName = session.lombokService.config.builderClassName
+                .replace("*", superTypeSymbol.name.asString())
+                .let { Name.identifier(it) }
 
             if (processedSymbolsForClassesWithBuilders.getValueIfComputed(classSymbol) != null) {
                 return@firstNotNullOfOrNull buildErrorTypeRef {

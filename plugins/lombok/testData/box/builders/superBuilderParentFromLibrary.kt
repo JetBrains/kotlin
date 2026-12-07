@@ -1,5 +1,4 @@
 // ISSUE: KT-91523
-// RUN_PIPELINE_TILL: FRONTEND
 // MODULE: lib
 // FILE: Parent.java
 
@@ -22,9 +21,13 @@ public class Child extends Parent {
 
 // FILE: test.kt
 
-fun test() {
-    // The code should be green after fix of KT-91523
-    Child.builder().b(1).<!UNRESOLVED_REFERENCE!>a<!>("1").build()
-}
+import kotlin.test.assertEquals
 
-/* GENERATED_FIR_TAGS: capturedType, functionDeclaration, integerLiteral, javaFunction, starProjection, stringLiteral */
+fun box(): String {
+    val parent = Parent.builder().a("1").build()
+    assertEquals("1", parent.a)
+    val child = Child.builder().b(1).a("1").build()
+    assertEquals("1", child.a)
+    assertEquals(1, child.b)
+    return "OK"
+}
