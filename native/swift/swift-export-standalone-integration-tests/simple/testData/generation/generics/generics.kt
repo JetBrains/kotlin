@@ -161,3 +161,11 @@ class ConcreteSelfReferencing() : SelfReferencing<ConcreteSelfReferencing>()
 fun <T : MyComparable<T>> testFun(a: T): T = a
 
 class BaseClass<T : MyComparable<T>>(var v: T)
+
+// KT-87523
+abstract class Msg<M : Msg<M, B>, B : Msg.Builder<M, B>> {
+    abstract class Builder<M : Msg<M, B>, B : Builder<M, B>>
+}
+
+fun describe(m: Msg<*, *>): String = m.toString()
+fun describeBuilder(b: Msg.Builder<*, *>): String = b.toString()

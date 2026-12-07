@@ -19,4 +19,8 @@ void * __root___ConcreteSelfReferencing_init_allocate();
 
 _Bool __root___ConcreteSelfReferencing_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * __kt);
 
+NSString * __root___describe__TypesOfArguments__f_bounded_type_Msg__(void * m);
+
+NSString * __root___describeBuilder__TypesOfArguments__f_bounded_type_Msg_Builder__(void * b);
+
 NS_ASSUME_NONNULL_END

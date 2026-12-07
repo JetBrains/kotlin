@@ -168,7 +168,10 @@ internal object StandaloneSirTypeNamer : SirTypeNamer {
     }
 
     context(session: KaSession)
-    private fun KaClassLikeSymbol.parametrisedTypeName(typeArguments: List<KaType?>? = null): String? {
+    private fun KaClassLikeSymbol.parametrisedTypeName(
+        typeArguments: List<KaType?>? = null,
+        visitedTypes: Set<Pair<String, List<KaType?>>> = emptySet(),
+    ): String? {
         require(typeArguments == null || typeParameters.size == typeArguments.size) {
             "type argument count must match type parameter count"
         }
@@ -178,6 +181,12 @@ internal object StandaloneSirTypeNamer : SirTypeNamer {
             return fqname
 
         val typeArguments = typeArguments ?: typeParameters.map { null }
+        val state = fqname to typeArguments
+        if (state in visitedTypes) {
+            return "*"
+        }
+        val nestedVisitedTypes = visitedTypes + state
+
         val typesRendered = typeParameters.zip(typeArguments) { param, arg ->
             var type = arg?.resolveUpperBound()
             var isUpperBound = type != arg
@@ -191,7 +200,10 @@ internal object StandaloneSirTypeNamer : SirTypeNamer {
             when {
                 type !is KaClassType -> null
                 isUpperBound && type.symbol.classId?.asFqNameString() == fqname -> "*"
-                else -> type.symbol.parametrisedTypeName(type.typeArguments.map { it.type })?.let {
+                else -> type.symbol.parametrisedTypeName(
+                    type.typeArguments.map { it.type },
+                    nestedVisitedTypes,
+                )?.let {
                     when {
                         it.contains("*") -> "*"
                         type.isMarkedNullable -> "$it?"

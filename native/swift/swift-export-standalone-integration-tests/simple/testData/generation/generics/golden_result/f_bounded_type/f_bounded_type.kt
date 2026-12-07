@@ -1,6 +1,8 @@
 @file:kotlin.Suppress("DEPRECATION_ERROR")
 @file:kotlin.native.internal.objc.BindClassToObjCName(BaseClass::class, "14f_bounded_type9BaseClassC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(ConcreteSelfReferencing::class, "14f_bounded_type23ConcreteSelfReferencingC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(Msg::class, "14f_bounded_type3MsgC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(Msg.Builder::class, "14f_bounded_type3MsgC7BuilderC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(SelfReferencing::class, "14f_bounded_type15SelfReferencingC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(MyComparable::class, "_f_bounded_type_MyComparable")
 
@@ -73,4 +75,18 @@ public fun __root___ConcreteSelfReferencing_init_initialize__TypesOfArguments__S
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, ConcreteSelfReferencing())
     return true
+}
+
+@ExportedBridge("__root___describe__TypesOfArguments__f_bounded_type_Msg__")
+public fun __root___describe__TypesOfArguments__f_bounded_type_Msg__(m: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __m = kotlin.native.internal.ref.dereferenceExternalRCRef(m) as Msg<*, *>
+    val _result = describe(__m)
+    return _result.objcPtr()
+}
+
+@ExportedBridge("__root___describeBuilder__TypesOfArguments__f_bounded_type_Msg_Builder__")
+public fun __root___describeBuilder__TypesOfArguments__f_bounded_type_Msg_Builder__(b: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __b = kotlin.native.internal.ref.dereferenceExternalRCRef(b) as Msg.Builder<*, *>
+    val _result = describeBuilder(__b)
+    return _result.objcPtr()
 }
