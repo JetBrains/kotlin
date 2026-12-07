@@ -525,6 +525,11 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
     // By default use the new C++ passes.
     val runLLVMPassesInCompiler = configuration.get(BinaryOptions.runLLVMPassesInCompiler) ?: false
 
+    internal val compilationScheme: CompilationScheme = configuration.compilationScheme ?: CompilationScheme.DEFAULT
+    internal val isUsingSplitCompilationScheme: Boolean
+        get() = compilationScheme == CompilationScheme.SPLIT_HOST
+    internal val splitCompilationForceLinkCachePackages: Set<String> by lazy { configuration.splitForceLinkCachePackages.toSet() }
+
     private fun StringBuilder.appendCommonCacheFlavor() {
         append(target.toString())
         if (debug) append("-g")
@@ -553,6 +558,8 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
             append("-latin1_strings${if (latin1Strings) "ENABLE" else "DISABLE"}")
         if (assertsEnabled != defaultAsserts)
             append("-asserts${if (assertsEnabled) "ENABLE" else "DISABLE"}")
+        if (compilationScheme != CompilationScheme.DEFAULT)
+            append("-compilation_scheme${compilationScheme.name}")
     }
 
     private val systemCacheFlavorString = buildString {

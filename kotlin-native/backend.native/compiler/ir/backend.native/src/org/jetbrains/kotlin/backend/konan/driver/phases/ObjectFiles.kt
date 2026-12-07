@@ -8,15 +8,17 @@ package org.jetbrains.kotlin.backend.konan.driver.phases
 import org.jetbrains.kotlin.backend.common.phaser.createSimpleNamedCompilerPhase
 import org.jetbrains.kotlin.backend.konan.BitcodeCompiler
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
-import java.io.File
+import java.nio.file.Path
 
 internal data class ObjectFilesPhaseInput(
-        val bitcodeFile: File,
-        val objectFile: File,
+        val bitcodeFile: Path,
+        val objectFile: Path,
 )
 
-internal val ObjectFilesPhase = createSimpleNamedCompilerPhase<NativeBackendPhaseContext, ObjectFilesPhaseInput>(
-        name = "ObjectFiles",
+internal fun createObjectFilesPhase(name: String) = createSimpleNamedCompilerPhase<NativeBackendPhaseContext, ObjectFilesPhaseInput>(
+        name = name,
 ) { context, input ->
     BitcodeCompiler(context).makeObjectFile(input.bitcodeFile, input.objectFile)
 }
+
+internal val ObjectFilesPhase = createObjectFilesPhase("ObjectFiles")
