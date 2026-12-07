@@ -16,8 +16,6 @@ import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import kotlin.io.path.appendText
 import kotlin.io.path.deleteRecursively
-import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.name
 import kotlin.test.assertEquals
 
 @MustRunOnChangesInGradle
@@ -213,62 +211,6 @@ class ProjectIsolationIT : KGPBaseTest() {
                     KotlinToolingDiagnostics.SharedNpmProjectEcosystemPluginMissing,
                     expectedSeverity = KotlinToolingDiagnosticsSeverity.ERROR,
                 )
-            }
-        }
-    }
-
-    // TODO KT-91654 Probably doesn't test what its name says: the settings plugin puts KGP on the settings classpath, and Gradle loads classes parent-first, so both subprojects likely share one copy of KGP's classes. Check class identity; then rework it so KGP really loads in different classloaders (covering `registryOrNull` returning null), or drop it.
-    @DisplayName("Shared npm projects collect projects that load KGP in different classloaders")
-    @JsGradlePluginTests
-    @GradleTest
-    fun testProjectIsolationSharedNpmProjectWithDifferentClassloaders(gradleVersion: GradleVersion) {
-        project("emptyKts", gradleVersion) {
-            enableWebIsolatedProjectsSupportPreview()
-            applyKotlinEcosystemSettingsPlugin()
-
-            // Each subproject puts KGP on its own build script classpath, and :lib-b also applies allopen.
-            // The classpaths differ, so Gradle gives each subproject a build script classloader of its own.
-            transferPluginRepositoriesIntoBuildScript()
-            val kotlinVersion = buildOptions.kotlinVersion
-            listOf(
-                "lib-a" to listOf("multiplatform" to "kotlin-gradle-plugin"),
-                "lib-b" to listOf("multiplatform" to "kotlin-gradle-plugin", "plugin.allopen" to "kotlin-allopen"),
-            ).forEach { (name, plugins) ->
-                includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = name) {
-                    buildScriptBuildscriptBlockInjection {
-                        plugins.forEach { (_, artifact) ->
-                            buildscript.configurations.getByName("classpath").dependencies.add(
-                                buildscript.dependencies.create("org.jetbrains.kotlin:$artifact:$kotlinVersion")
-                            )
-                        }
-                    }
-                    buildScriptInjection {
-                        plugins.forEach { (pluginId, _) ->
-                            project.plugins.apply("org.jetbrains.kotlin.$pluginId")
-                        }
-                        kotlinMultiplatform.js { nodejs() }
-                        kotlinMultiplatform.sourceSets.getByName("commonMain").dependencies {
-                            npm("is-even", "1.0.0")
-                        }
-                    }
-                }
-            }
-
-            build("kotlinJsSetupSharedNpmProject") {
-                val jsModuleDirs = projectPath.resolve("build/js/shared-npm-project/packages").listDirectoryEntries().sorted()
-
-                assertEquals(
-                    listOf("emptyKts-lib-a", "emptyKts-lib-a-test", "emptyKts-lib-b", "emptyKts-lib-b-test"),
-                    jsModuleDirs.map { it.name },
-                )
-
-                jsModuleDirs.forEach { packageDir ->
-                    val packageJson = packageDir.resolve("package.json")
-                    assertEquals(
-                        "1.0.0",
-                        fromSrcPackageJson(packageJson.toFile())?.dependencies?.get("is-even"), "is-even in $packageJson"
-                    )
-                }
             }
         }
     }
