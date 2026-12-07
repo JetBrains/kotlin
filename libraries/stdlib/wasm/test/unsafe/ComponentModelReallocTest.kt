@@ -5,6 +5,8 @@ import kotlin.wasm.ExperimentalWasmInterop
 import kotlin.wasm.internal.wasm_memory_size
 import kotlin.wasm.unsafe.*
 
+// TODO(KT-89312): Remove @Ignore: this is only temporary while we do run these tests as components with the WASI preview 1 adapter, but we haven't removed freeAllComponentModelReallocAllocatedMemory yet. This means these tests will fail because we cannot interact well with the adapter while freeAllComponentModelReallocAllocatedMemory still exists. The fix for KT-89312 which is already under review will remove this @Ignore again.
+@Ignore
 @OptIn(UnsafeWasmMemoryApi::class, ComponentModelInternalApi::class, ExperimentalKotlinTestApi::class, ExperimentalWasmInterop::class)
 class ReallocTest {
     val pageSize = 65_536
