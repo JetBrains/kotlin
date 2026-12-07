@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.buildtools.api.js.operations.JsLinkingOperation
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.jvm.KaptConfiguration
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation
+import org.jetbrains.kotlin.buildtools.api.klib.operations.KlibSnapshottingOperation
 import org.jetbrains.kotlin.buildtools.api.metadata.KotlinMetadataKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.metadata.KotlinMetadataPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain
@@ -110,6 +111,10 @@ internal class KotlinWrapperPre2_5_20(
 
         override fun jsDtsGenerationOperationBuilder(klibs: List<Path>, outputDirectory: Path): JsDtsGenerationOperation.Builder =
             JsDtsGenerationOperationBuilderWrapper(base.jsDtsGenerationOperationBuilder(klibs, outputDirectory))
+
+        override fun jsKlibSnapshottingOperationBuilder(klib: Path): KlibSnapshottingOperation.Builder {
+            throw UnsupportedOperationException("KlibSnapshottingOperation is available from Kotlin compiler version 2.5.20")
+        }
     }
 
     private class JsKlibCompilationOperationBuilderWrapper(private val base: JsKlibCompilationOperation.Builder) :
