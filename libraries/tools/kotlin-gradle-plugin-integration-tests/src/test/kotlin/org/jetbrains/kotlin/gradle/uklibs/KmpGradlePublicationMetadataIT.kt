@@ -31,8 +31,6 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
 
     override val defaultBuildOptions: BuildOptions = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
-    // FIXME: Test standard publication with Android - KT-76700
-
     @GradleTest
     fun `standard kmp publication`(version: GradleVersion) {
         val producer = kmpProducer(
@@ -45,120 +43,6 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
             ).prettyPrinted,
             producer.rootComponent.gradleMetadata.inputStream().use {
                 json.decodeFromStream<GradleMetadata>(it).prettyPrinted
-            }
-        )
-    }
-
-    @GradleTest
-    fun `kmp publication with uklibs - with jvm target`(version: GradleVersion) {
-        val producer = kmpProducer(
-            version,
-            withJvm = true,
-        ) {
-            project.setUklibPublicationStrategy()
-        }.publish()
-        assertEquals(
-            GradleMetadata(
-                variants = rootVariantsSharedByAllPublications + uklibCompatibilityMetadataVariants + uklibVariants + uklibJvmVariants,
-            ).prettyPrinted,
-            producer.rootComponent.gradleMetadata.inputStream().use { input ->
-                json.decodeFromStream<GradleMetadata>(input).prettyPrinted
-            }
-        )
-    }
-
-    @GradleTest
-    fun `kmp publication with uklibs - with stub jvm target`(version: GradleVersion) {
-        val producer = kmpProducer(
-            version,
-            withJvm = false,
-        ) {
-            project.setUklibPublicationStrategy()
-        }.publish()
-        assertEquals(
-            GradleMetadata(
-                variants = rootVariantsSharedByAllPublications + uklibCompatibilityMetadataVariants + uklibVariants + uklibJvmStubVariants,
-            ).prettyPrinted,
-            producer.rootComponent.gradleMetadata.inputStream().use { input ->
-                json.decodeFromStream<GradleMetadata>(input).prettyPrinted
-            }
-        )
-    }
-
-    @GradleAndroidTest
-    @AndroidTestVersions(
-        minVersion = TestVersions.AGP.AGP_88,
-        maxVersion = TestVersions.AGP.AGP_813,
-    )
-    fun `kmp publication with uklibs - with stub jvm target - with KMP android library target`(
-        version: GradleVersion,
-        androidVersion: String,
-    ) {
-        val producer = kmpProducer(
-            version,
-            withJvm = false,
-            androidVersion = androidVersion,
-            enableLegacyAgpDsl = false,
-        ) {
-            project.setUklibPublicationStrategy()
-            project.plugins.apply("com.android.kotlin.multiplatform.library")
-            project.applyMultiplatform {
-                val target = targets.getByName("android")
-                val klass = target::class.java.classLoader.loadClass("com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension")
-                val compileSdk = klass.getMethod("setCompileSdk", Int::class.javaObjectType)
-                compileSdk.invoke(target, 31)
-                val namespace = klass.getMethod("setNamespace", String::class.java)
-                namespace.invoke(target, "foo")
-            }
-        }.publish()
-        assertEquals(
-            GradleMetadata(
-                variants = rootVariantsSharedByAllPublications
-                        + uklibCompatibilityMetadataVariants
-                        + uklibVariants
-                        + uklibJvmStubVariants
-                        + kmpAndroidLibraryVariants,
-            ).prettyPrinted,
-            producer.rootComponent.gradleMetadata.inputStream().use { input ->
-                json.decodeFromStream<GradleMetadata>(input).prettyPrinted
-            }
-        )
-    }
-
-    @GradleAndroidTest
-    fun `kmp publication with uklibs - with stub jvm target - with legacy android library target`(
-        version: GradleVersion,
-        androidVersion: String,
-    ) {
-        val producer = kmpProducer(
-            version,
-            withJvm = false,
-            androidVersion = androidVersion,
-        ) {
-            project.setUklibPublicationStrategy()
-            project.plugins.apply("com.android.library")
-            (project.extensions.getByName("android") as LibraryExtension).apply {
-                compileSdk = 31
-                namespace = "foo"
-            }
-            project.applyMultiplatform {
-                @Suppress("DEPRECATION")
-                androidTarget {
-                    publishLibraryVariants("debug", "release")
-                }
-            }
-        }.publish()
-        assertEquals(
-            GradleMetadata(
-                variants = rootVariantsSharedByAllPublications
-                        + uklibCompatibilityMetadataVariants
-                        + uklibVariants
-                        + uklibJvmStubVariants
-                        + androidLibraryDebugVariants
-                        + androidLibraryReleaseVariants,
-            ).prettyPrinted,
-            producer.rootComponent.gradleMetadata.inputStream().use { input ->
-                json.decodeFromStream<GradleMetadata>(input).prettyPrinted
             }
         )
     }
@@ -177,6 +61,7 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
             enableLegacyAgpDsl = enableLegacyAgpDsl,
         ),
     ).apply {
+        // Just add multiplatform android target here and relevant fixtures
         if (androidVersion != null) {
             addAgpToBuildScriptCompilationClasspath(androidVersion)
         }

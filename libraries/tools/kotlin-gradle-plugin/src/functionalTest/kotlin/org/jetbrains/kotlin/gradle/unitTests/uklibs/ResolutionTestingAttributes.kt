@@ -9,36 +9,6 @@ package org.jetbrains.kotlin.gradle.unitTests.uklibs
  * FIXME: It is desirable that these attributes remain manually editable, but they must also be up-to-date with actually published attributes.
  * add a functional or integration test to make sure these attributes don't become stale.
  */
-val uklibTransformationIosArm64Attributes = mapOf(
-    "artifactType" to "uklib",
-    "org.jetbrains.kotlin.uklibView" to "ios_arm64",
-    "org.jetbrains.kotlin.uklibState" to "decompressed",
-)
-val uklibTransformationJvmAttributes = mapOf(
-    "artifactType" to "uklib",
-    "org.jetbrains.kotlin.uklibView" to "jvm",
-    "org.jetbrains.kotlin.uklibState" to "decompressed",
-)
-val uklibTransformationMetadataAttributes = mapOf(
-    "artifactType" to "uklib",
-    "org.jetbrains.kotlin.uklibView" to "whole_uklib",
-    "org.jetbrains.kotlin.uklibState" to "decompressed",
-)
-val uklibTransformationJsAttributes = mapOf(
-    "artifactType" to "uklib",
-    "org.jetbrains.kotlin.uklibView" to "js_ir",
-    "org.jetbrains.kotlin.uklibState" to "decompressed",
-)
-val uklibTransformationWasmJsAttributes = mapOf(
-    "artifactType" to "uklib",
-    "org.jetbrains.kotlin.uklibView" to "wasm_js",
-    "org.jetbrains.kotlin.uklibState" to "decompressed",
-)
-val uklibTransformationWasmWasiAttributes = mapOf(
-    "artifactType" to "uklib",
-    "org.jetbrains.kotlin.uklibView" to "wasm_wasi",
-    "org.jetbrains.kotlin.uklibState" to "decompressed",
-)
 
 val preHmppKmpAttributes = mapOf(
     "org.gradle.category" to "library",

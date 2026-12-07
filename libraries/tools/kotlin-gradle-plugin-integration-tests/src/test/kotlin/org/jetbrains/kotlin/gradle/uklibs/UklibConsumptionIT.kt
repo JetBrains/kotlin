@@ -1156,6 +1156,7 @@ class UklibConsumptionIT : KGPBaseTest() {
         )
     }
 
+    // Check if we have MR jar tests anywhere - maybe this is still relevant for KAR? Everyhing else can be removed
     @GradleTest
     fun `uklib consumption - MR jar`(version: GradleVersion) {
         val producer = project(
