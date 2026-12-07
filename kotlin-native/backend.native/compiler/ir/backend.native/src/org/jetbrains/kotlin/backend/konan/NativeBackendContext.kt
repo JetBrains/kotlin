@@ -105,6 +105,7 @@ internal class NativeBackendContext(
      * For getters declared in a cached dependency, the IR body may be empty, so we instead consult
      * the cache built when that dependency was first compiled (see `CacheInfoBuilder` and `TrivialGetterSerializer`).
      */
+    // TODO(KT-92423): consider saving this to an `irFlag` before all the lowerings.
     fun isTrivialGetter(function: IrSimpleFunction): Boolean {
         val deserializer = moduleDeserializerProvider.getDeserializerOrNull(function)
                 ?: return function.isTrivialGetter // Function from current module.
