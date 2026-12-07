@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.model.*
 import org.jetbrains.kotlin.buildtools.tests.compilation.util.unwrap
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
+import org.jetbrains.kotlin.tooling.core.toKotlinVersion
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -66,7 +67,7 @@ class NonIncrementalCompilationSmokeTest : BaseCompilationTest() {
     fun removedArgument(strategyConfig: CompilerExecutionStrategyConfiguration) {
         jvmProject(strategyConfig) {
             val module1 = module("basic-multimodule-project/module-1") {
-                it.compilerArguments[JvmCompilerArguments.X_USE_K2_KAPT] = true
+                it.compilerArguments[JvmCompilerArguments.X_IR_DO_NOT_CLEAR_BINDING_CONTEXT] = true
             }
             val compilerVersion = kotlinToolchain.getCompilerVersion()
             fun assertFailsWith(message: String, transformActualMessage: (String?) -> String? = { it }) {
@@ -82,16 +83,13 @@ class NonIncrementalCompilationSmokeTest : BaseCompilationTest() {
                     assertOutputs("FooKt.class", "Bar.class", "BazKt.class")
                 }
             }
+            val kotlinVersion = KotlinToolingVersion(compilerVersion).toKotlinVersion()
             when {
-                compilerVersion.startsWith("2.0") -> assertFailsWith("X_USE_K2_KAPT is available only since 2.1.0")
-                compilerVersion.startsWith("2.1") -> assertSucceeds()
-                compilerVersion.startsWith("2.2") -> assertSucceeds()
-                compilerVersion.startsWith("2.3") -> assertFailsWith("Compiler parameter not recognized: X_USE_K2_KAPT. Current compiler version is: ${kotlinToolchain.getCompilerVersion()}, but the argument was introduced in 2.1.0 and removed in 2.3.0") {
-                    it?.replace("}", "") // there was an extra "}" in 2.3.0 by mistake
-                }
-                else -> assertFailsWith("Compiler parameter not recognized: X_USE_K2_KAPT. Current compiler version is: ${kotlinToolchain.getCompilerVersion()}, but the argument was removed in 2.3.0") {
+                kotlinVersion < KotlinVersion(1, 4, 30) -> assertFailsWith("X_IR_DO_NOT_CLEAR_BINDING_CONTEXT is available only since 1.4.30")
+                kotlinVersion < KotlinVersion(2, 5, 0) -> assertSucceeds()
+                else -> assertFailsWith("Compiler parameter not recognized: X_IR_DO_NOT_CLEAR_BINDING_CONTEXT. Current compiler version is: $compilerVersion, but the argument was removed in 2.5.0") {
                     // the part about introduction may be omitted if it was introduced long enough time ago
-                    it?.replace("introduced in 2.1.0 and ", "")
+                    it?.replace("introduced in 1.4.30 and ", "")
                 }
             }
         }

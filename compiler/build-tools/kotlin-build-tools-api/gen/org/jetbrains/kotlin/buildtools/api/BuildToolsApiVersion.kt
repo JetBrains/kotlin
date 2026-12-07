@@ -11,5 +11,5 @@ import kotlin.jvm.JvmStatic
  */
 internal object BuildToolsApiVersion {
   @JvmStatic
-  internal fun `get`(): String = "2.5.20"
+  internal fun `get`(): String = "2.6.0"
 }

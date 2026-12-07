@@ -119,7 +119,7 @@ internal class MetadataArgumentsImpl() : CommonCompilerArgumentsImpl(), Metadata
 
   @UseFromImplModuleRestricted
   override operator fun <V> `set`(key: MetadataArguments.MetadataArgument<V>, `value`: V) {
-    if (key.availableSinceVersion > KotlinReleaseVersion(2, 5, 20)) {
+    if (key.availableSinceVersion > KotlinReleaseVersion(2, 6, 0)) {
       throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
     }
     when (key.id) {
@@ -192,7 +192,7 @@ internal class MetadataArgumentsImpl() : CommonCompilerArgumentsImpl(), Metadata
 
   @Deprecated(
     message = "This method is deprecated. Use applyCommandLineArguments instead.",
-    level = DeprecationLevel.WARNING,
+    level = DeprecationLevel.ERROR,
   )
   override fun applyArgumentStrings(arguments: List<String>) {
     val compilerArgs: K2MetadataCompilerArguments = parseCommandLineArguments(arguments)
@@ -224,7 +224,7 @@ internal class MetadataArgumentsImpl() : CommonCompilerArgumentsImpl(), Metadata
     val args = compilerArgs as K2MetadataCompilerArguments
     val castedDefaults = defaultArgs as K2MetadataCompilerArguments
     if (args.destination != castedDefaults.destination) _restrictedArgViolations.add(RestrictedArgViolation.Error("Argument '-d' is not supported in the Build Tools API. The destination is configured via the destination parameter of metadataKlibCompilationOperationBuilder."))
-    if (args.legacyMetadataJar != castedDefaults.legacyMetadataJar) _restrictedArgViolations.add(RestrictedArgViolation.Warning("Argument '-Xlegacy-metadata-jar-k2' is not supported in the Build Tools API. This warning will become an error starting from Kotlin 2.6.0."))
+    if (args.legacyMetadataJar != castedDefaults.legacyMetadataJar) _restrictedArgViolations.add(RestrictedArgViolation.Error("Argument '-Xlegacy-metadata-jar-k2' is not supported in the Build Tools API."))
   }
 
   /**

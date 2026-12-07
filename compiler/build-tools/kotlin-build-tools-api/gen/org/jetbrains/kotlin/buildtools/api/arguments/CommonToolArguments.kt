@@ -31,19 +31,6 @@ public interface CommonToolArguments {
   public operator fun <V> `get`(key: CommonToolArgument<V>): V
 
   /**
-   * Check if an option specified by [key] has a value set.
-   *
-   * Note: trying to read an option (by using [get]) that has not been set will result in an exception.
-   *
-   * @return true if the option has a value set, false otherwise
-   */
-  @Deprecated(
-    message = "This method is no longer useful when compiling with Kotlin compiler 2.3.20 and above, as the arguments instance now contains default values for all arguments.",
-    level = DeprecationLevel.ERROR,
-  )
-  public operator fun contains(key: CommonToolArgument<*>): Boolean
-
-  /**
    * An option for configuring [CommonToolArguments].
    *
    * @see get
@@ -74,19 +61,6 @@ public interface CommonToolArguments {
     public operator fun <V> `set`(key: CommonToolArgument<V>, `value`: V)
 
     /**
-     * Check if an option specified by [key] has a value set.
-     *
-     * Note: trying to read an option (by using [get]) that has not been set will result in an exception.
-     *
-     * @return true if the option has a value set, false otherwise
-     */
-    @Deprecated(
-      message = "This method is no longer useful when compiling with Kotlin compiler 2.3.20 and above, as the arguments instance now contains default values for all arguments.",
-      level = DeprecationLevel.ERROR,
-    )
-    public operator fun contains(key: CommonToolArgument<*>): Boolean
-
-    /**
      * Constructs a new immutable [CommonToolArguments] instance with the options set in this builder.
      *
      * @since 2.4.20
@@ -107,7 +81,7 @@ public interface CommonToolArguments {
      */
     @Deprecated(
       message = "This method is deprecated. Use applyCommandLineArguments instead. This will become an error in Kotlin 2.6.0, and will be removed in 2.7.0.",
-      level = DeprecationLevel.WARNING,
+      level = DeprecationLevel.ERROR,
       replaceWith = ReplaceWith("applyCommandLineArguments(arguments)"),
     )
     public fun applyArgumentStrings(arguments: List<String>)

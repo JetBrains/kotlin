@@ -5,8 +5,6 @@ package org.jetbrains.kotlin.buildtools.api.arguments
 
 import java.nio.`file`.Path
 import kotlin.Boolean
-import kotlin.Deprecated
-import kotlin.DeprecationLevel
 import kotlin.Int
 import kotlin.String
 import kotlin.collections.List
@@ -39,19 +37,6 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
   public operator fun <V> `get`(key: JvmCompilerArgument<V>): V
 
   /**
-   * Check if an option specified by [key] has a value set.
-   *
-   * Note: trying to read an option (by using [get]) that has not been set will result in an exception.
-   *
-   * @return true if the option has a value set, false otherwise
-   */
-  @Deprecated(
-    message = "This method is no longer useful when compiling with Kotlin compiler 2.3.20 and above, as the arguments instance now contains default values for all arguments.",
-    level = DeprecationLevel.ERROR,
-  )
-  public operator fun contains(key: JvmCompilerArgument<*>): Boolean
-
-  /**
    * An option for configuring [JvmCompilerArguments].
    *
    * @see get
@@ -80,19 +65,6 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
      * Set the [value] for option specified by [key], overriding any previous value for that option.
      */
     public operator fun <V> `set`(key: JvmCompilerArgument<V>, `value`: V)
-
-    /**
-     * Check if an option specified by [key] has a value set.
-     *
-     * Note: trying to read an option (by using [get]) that has not been set will result in an exception.
-     *
-     * @return true if the option has a value set, false otherwise
-     */
-    @Deprecated(
-      message = "This method is no longer useful when compiling with Kotlin compiler 2.3.20 and above, as the arguments instance now contains default values for all arguments.",
-      level = DeprecationLevel.ERROR,
-    )
-    public operator fun contains(key: JvmCompilerArgument<*>): Boolean
 
     /**
      * Constructs a new immutable [JvmCompilerArguments] instance with the options set in this builder.
@@ -331,19 +303,6 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
     @RemovedCompilerArgument
     public val X_IR_DO_NOT_CLEAR_BINDING_CONTEXT: JvmCompilerArgument<Boolean> =
         JvmCompilerArgument("X_IR_DO_NOT_CLEAR_BINDING_CONTEXT", KotlinReleaseVersion(1, 4, 30))
-
-    /**
-     * Inline functions using the IR inliner instead of the bytecode inliner.
-     *
-     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
-     *
-     * Removed in Kotlin version 2.3.0.
-     */
-    @JvmField
-    @ExperimentalCompilerArgument
-    @RemovedCompilerArgument
-    public val X_IR_INLINER: JvmCompilerArgument<Boolean> =
-        JvmCompilerArgument("X_IR_INLINER", KotlinReleaseVersion(1, 9, 0))
 
     /**
      * Build the Java model of Java sources directly from their syntax tree.
@@ -743,19 +702,6 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
     @ExperimentalCompilerArgument
     public val X_USE_INLINE_SCOPES_NUMBERS: JvmCompilerArgument<Boolean> =
         JvmCompilerArgument("X_USE_INLINE_SCOPES_NUMBERS", KotlinReleaseVersion(2, 0, 0))
-
-    /**
-     * Enable the experimental support for K2 KAPT.
-     *
-     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
-     *
-     * Removed in Kotlin version 2.3.0.
-     */
-    @JvmField
-    @ExperimentalCompilerArgument
-    @RemovedCompilerArgument
-    public val X_USE_K2_KAPT: JvmCompilerArgument<Boolean?> =
-        JvmCompilerArgument("X_USE_K2_KAPT", KotlinReleaseVersion(2, 1, 0))
 
     /**
      * Use NIO-based entries for classpath roots in java-direct class lookups.
