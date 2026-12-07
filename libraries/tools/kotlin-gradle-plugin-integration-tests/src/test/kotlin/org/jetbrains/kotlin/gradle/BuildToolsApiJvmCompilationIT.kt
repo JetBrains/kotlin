@@ -175,7 +175,37 @@ class BuildToolsApiJvmCompilationIT : KGPBaseTest() {
             buildAndFail("compileKotlin") {
                 assertUnresolvedReferenceError()
                 assertUnsupportedFlagWarning(UNKNOWN_FLAG)
-                assertUnsupportedFlagVersionHint(UNKNOWN_FLAG, compilerVersion)
+                assertUnsupportedFlagVersionHint(compilerVersion, UNKNOWN_FLAG)
+            }
+        }
+    }
+
+    @GradleWithCompilerVersionTest
+    @CompilerVersions(versions = [COMPILER_BEFORE_2_5_0])
+    @DisplayName("Unknown flag with pinned pre-2.5.0 compiler, successful build with warning, no hint")
+    fun unknownFlagWithPinnedCompilerSuccessfulBuildHasWarningWithoutVersionHint(gradleVersion: GradleVersion, compilerVersion: String) {
+        project("simpleProject", gradleVersion, compilerVersion = compilerVersion) {
+            addFreeCompilerArg(UNKNOWN_FLAG)
+            build("compileKotlin") {
+                assertUnsupportedFlagWarning(UNKNOWN_FLAG)
+                assertNoDiagnostic(KotlinToolingDiagnostics.KotlinCompilerArgumentsIgnored)
+            }
+        }
+    }
+
+    @GradleWithCompilerVersionTest
+    @CompilerVersions(versions = [THROWING_COMPILER])
+    @DisplayName("Several unknown flags with pinned older compiler: version hint names all")
+    fun severalUnknownFlagsWithPinnedCompilerHaveVersionHintNamingAll(gradleVersion: GradleVersion, compilerVersion: String) {
+        project("simpleProject", gradleVersion, compilerVersion = compilerVersion) {
+            addFreeCompilerArg(UNKNOWN_FLAG)
+            addFreeCompilerArg(OTHER_UNKNOWN_FLAG)
+            writeUnresolvedReference()
+            buildAndFail("compileKotlin") {
+                assertUnresolvedReferenceError()
+                assertUnsupportedFlagWarning(UNKNOWN_FLAG)
+                assertUnsupportedFlagWarning(OTHER_UNKNOWN_FLAG)
+                assertUnsupportedFlagVersionHint(compilerVersion, UNKNOWN_FLAG, OTHER_UNKNOWN_FLAG)
             }
         }
     }
@@ -190,7 +220,7 @@ class BuildToolsApiJvmCompilationIT : KGPBaseTest() {
             buildAndFail("compileKotlin") {
                 assertOutputContains("Local type aliases are unsupported")
                 assertUnsupportedFlagWarning(LOCAL_TYPE_ALIASES_FLAG)
-                assertUnsupportedFlagVersionHint(LOCAL_TYPE_ALIASES_FLAG, compilerVersion)
+                assertUnsupportedFlagVersionHint(compilerVersion, LOCAL_TYPE_ALIASES_FLAG)
             }
         }
     }
@@ -278,9 +308,9 @@ class BuildToolsApiJvmCompilationIT : KGPBaseTest() {
         assertOutputContains("$UNSUPPORTED_FLAG_WARNING: '$flag'.")
     }
 
-    private fun BuildResult.assertUnsupportedFlagVersionHint(flag: String, compilerVersion: String) {
+    private fun BuildResult.assertUnsupportedFlagVersionHint(compilerVersion: String, vararg flags: String) {
         assertHasDiagnostic(KotlinToolingDiagnostics.KotlinCompilerArgumentsIgnored)
-        assertOutputContains("Kotlin compiler ignored unsupported arguments: '$flag'.")
+        assertOutputContains("Kotlin compiler ignored unsupported arguments: ${flags.joinToString { "'$it'" }}.")
         assertOutputContains("This build uses Kotlin compiler $compilerVersion with Kotlin Gradle Plugin ${defaultBuildOptions.kotlinVersion}.")
     }
 
@@ -314,6 +344,8 @@ private const val THROWING_COMPILER = "2.2.21"
 private const val COMPILER_BEFORE_2_5_0 = "2.4.20"
 
 private const val UNKNOWN_FLAG = "-Xnot-a-real-flag"
+
+private const val OTHER_UNKNOWN_FLAG = "-Xanother-not-a-real-flag"
 
 private const val LOCAL_TYPE_ALIASES_FLAG = "-Xlocal-type-aliases"
 
