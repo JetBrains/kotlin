@@ -36,6 +36,9 @@ class BinaryJavaClassCache(private val index: BinaryClassFileIndex) {
 
     private var cachedClasspathVersion: Int = index.classpathVersion
 
+    // The lookups are synchronized: the parallel frontend looks for the classes from several threads, and the maps are not thread-safe.
+
+    @Synchronized
     fun findTopLevelClassFiles(packageFqName: FqName, topLevelName: Name): Collection<BinaryClassFileHandle> {
         dropLookupsOfPreviousClasspath()
         return topLevelClassFiles.getOrPut(packageFqName) { Object2ObjectOpenHashMap() }.getOrPut(topLevelName) {
@@ -43,6 +46,7 @@ class BinaryJavaClassCache(private val index: BinaryClassFileIndex) {
         }
     }
 
+    @Synchronized
     fun findTopLevelClassFiles(
         packageFqName: FqName,
         topLevelName: Name,
@@ -55,6 +59,7 @@ class BinaryJavaClassCache(private val index: BinaryClassFileIndex) {
         }
     }
 
+    @Synchronized
     fun classFileNamesInPackage(packageFqName: FqName): Set<String> {
         dropLookupsOfPreviousClasspath()
         return classFileNamesInPackage.getOrPut(packageFqName) { index.classFileNamesInPackage(packageFqName) }

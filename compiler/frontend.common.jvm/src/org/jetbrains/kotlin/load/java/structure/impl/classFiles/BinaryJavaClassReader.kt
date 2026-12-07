@@ -68,6 +68,8 @@ class BinaryJavaClasses {
     private val classesByFile: MutableMap<BinaryClassFileHandle, MutableMap<ClassId, JavaClass?>> = Object2ObjectOpenHashMap()
 
     // A `null` is not remembered, so a class which was not found is looked for again on the next request.
+    // The parallel frontend reads the classes from several threads, and the maps are not thread-safe.
+    @Synchronized
     internal fun getOrPut(classFile: BinaryClassFileHandle, classId: ClassId, read: () -> JavaClass?): JavaClass? =
         classesByFile.getOrPut(classFile) { Object2ObjectOpenHashMap(2) }.getOrPut(classId, read)
 }

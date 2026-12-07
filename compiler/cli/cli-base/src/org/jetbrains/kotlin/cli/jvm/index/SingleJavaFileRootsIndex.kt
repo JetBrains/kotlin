@@ -36,6 +36,9 @@ import org.jetbrains.kotlin.utils.SmartList
 import java.nio.file.Files
 import java.nio.file.Path
 
+/**
+ * The index is filled lazily, and the parallel frontend reads it from several threads, so the access to it is synchronized.
+ */
 class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>, private val rootRegistry: JavaRootRegistry) {
     init {
         for (root in roots) {
@@ -54,6 +57,7 @@ class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>, private val ro
     @VirtualFileBasedApi
     fun findJavaSourceClass(classId: ClassId): VirtualFile? = findJavaSourceClassFile(classId)?.virtualFile
 
+    @Synchronized
     fun findJavaSourceClassFile(classId: ClassId): BinaryClassFileHandle? {
         if (classId.isNestedClass) return null
         classes[classId]?.let { return it }
@@ -64,6 +68,7 @@ class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>, private val ro
         return null
     }
 
+    @Synchronized
     fun hasPackage(packageFqName: FqName): Boolean {
         if (packageFqName.isRoot) return false
         if (packageFqName in allPackages) return true
@@ -74,6 +79,7 @@ class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>, private val ro
         return false
     }
 
+    @Synchronized
     fun findJavaSourceClasses(packageFqName: FqName): List<ClassId> {
         while (nextRootIndex < roots.size) {
             indexNextRoot()
