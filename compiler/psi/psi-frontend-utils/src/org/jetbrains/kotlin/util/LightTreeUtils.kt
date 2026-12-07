@@ -9,6 +9,7 @@ import com.intellij.lang.LighterASTNode
 import com.intellij.openapi.util.Ref
 import com.intellij.util.diff.FlyweightCapableTreeStructure
 
+/** Returns the children of the node in the [tree], or an empty list if there are none. */
 fun LighterASTNode.getChildren(tree: FlyweightCapableTreeStructure<LighterASTNode>): List<LighterASTNode> {
     val children = Ref<Array<LighterASTNode?>>()
     val count = tree.getChildren(this, children)
@@ -16,12 +17,10 @@ fun LighterASTNode.getChildren(tree: FlyweightCapableTreeStructure<LighterASTNod
     return if (count > 0) children.get().take(count) as List<LighterASTNode> else emptyList()
 }
 
-fun LighterASTNode.getSingleChildOrNull(tree: FlyweightCapableTreeStructure<LighterASTNode>): LighterASTNode? {
-    val children = Ref<Array<LighterASTNode?>>(arrayOf(null))
-    val count = tree.getChildren(this, children)
-    return if (count == 1) children.get()[0] else null
-}
-
+/**
+ * Returns the sibling that precedes the node in the [tree],
+ * or `null` if the node is the first child of its parent or the root.
+ */
 fun LighterASTNode.getPreviousSibling(tree: FlyweightCapableTreeStructure<LighterASTNode>): LighterASTNode? {
     val parent = tree.getParent(this) ?: return null
     val children = parent.getChildren(tree)
