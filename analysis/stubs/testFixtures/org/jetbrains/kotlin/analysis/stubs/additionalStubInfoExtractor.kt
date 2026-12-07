@@ -197,6 +197,10 @@ private fun IndentedTextBuilder.appendTypeInfo(typeBean: KotlinTypeBean) {
         }
 
         is KotlinFlexibleTypeBean -> {
+            if (typeBean.isRaw) {
+                append("raw ")
+            }
+
             appendTypeInfo(typeBean.lowerBound)
             append(" .. ")
             appendTypeInfo(typeBean.upperBound)
