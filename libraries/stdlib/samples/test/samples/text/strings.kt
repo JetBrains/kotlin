@@ -1259,72 +1259,110 @@ class Strings {
 
     @Sample
     fun maxWith() {
-        // 'a' < 'b' < 'c'  =>  'c'
-        assertEquals("abc".maxWith(compareBy { it }), 'c')
-
-        // 'a' < 'b' < 'c' < 'd'  =>  'd'
-        assertEquals("abdc".maxWith(compareBy { it }), 'd')
-
-        // 'c' < 'b' < 'a'  =>  'a'
-        assertEquals("abc".maxWith(compareByDescending { it }), 'a')
-
-        // 'd' < 'c' < 'b' < 'a'  =>  'a'
-        assertEquals("abdc".maxWith(compareByDescending { it }), 'a')
-
+        // Returns true if max character in string is '9' or less 
+        // and min character in string is '0' or greater
+        fun String.isNumeric(): Boolean {
+            return this.maxWith(compareBy { it }) <= '9'
+                && this.minWith(compareBy { it }) >= '0'
+        }
+    
+        // Returns true if max character in string is less than or equal to upperBound
+        // and min character in string is greater than or equal to lowerBound
+        fun String.isBetweenLetters(lowerBound: Char, upperBound: Char): Boolean {
+            return this.maxWith(compareBy { it }) <= upperBound
+                && this.minWith(compareBy { it }) >= lowerBound
+        }
+    
+        assertEquals("12345".isNumeric(), true)
+        assertEquals("12a3b".isNumeric(), false)
+        
+        assertEquals("xyzyzx".isBetweenLetters('x', 'z'), true)
+        assertEquals("abcdefg".isBetweenLetters('a', 'f'), false)
+        
         // throw NoSuchElementException if the char sequence is empty
         assertFailsWith<NoSuchElementException> { "".maxWith(compareBy { it }) }
     }
 
     @Sample
     fun maxWithOrNull() {
-        // 'a' < 'b' < 'c'  =>  'c'
-        assertEquals("abc".maxWithOrNull(compareBy { it }), 'c')
-
-        // 'a' < 'b' < 'c' < 'd'  =>  'd'
-        assertEquals("abdc".maxWithOrNull(compareBy { it }), 'd')
-
-        // 'c' < 'b' < 'a'  =>  'a'
-        assertEquals("abc".maxWithOrNull(compareByDescending { it }), 'a')
-
-        // 'd' < 'c' < 'b' < 'a'  =>  'a'
-        assertEquals("abdc".maxWithOrNull(compareByDescending { it }), 'a')
-
+        // Returns true if max character in string is '9' or less 
+        // and min character in string is '0' or greater
+        fun String.isNumeric(): Boolean {
+            // Only null when string is empty
+            return this.maxWithOrNull(compareBy { it }) ?: ' ' <= '9'
+                && this.minWithOrNull(compareBy { it }) ?: ' ' >= '0'
+        }
+    
+        // Returns true if max character in string is less than or equal to upperBound
+        // and min character in string is greater than or equal to lowerBound
+        fun String.isBetweenLetters(lowerBound: Char, upperBound: Char): Boolean {
+            return this.maxWithOrNull(compareBy { it }) ?: ' ' <= upperBound
+                && this.minWithOrNull(compareBy { it }) ?: ' '>= lowerBound
+        }
+    
+        assertEquals("12345".isNumeric(), true)
+        assertEquals("12a3b".isNumeric(), false)
+        assertEquals("".isNumeric(), false)
+        
+        assertEquals("xyzyzx".isBetweenLetters('x', 'z'), true)
+        assertEquals("abcdefg".isBetweenLetters('a', 'f'), false)
+        assertEquals("".isBetweenLetters('a', 'f'), false)
+    
         // return null if the char sequence is empty
         assertEquals("".maxWithOrNull(compareBy { it }), null)
     }
 
     @Sample
     fun minWith() {
-        // 'a' < 'b' < 'c'  =>  'a'
-        assertEquals("abc".minWith(compareBy { it }), 'a')
-
-        // 'a' < 'b' < 'c' < 'd'  =>  'a'
-        assertEquals("abdc".minWith(compareBy { it }), 'a')
-
-        // 'c' < 'b' < 'a'  =>  'c'
-        assertEquals("abc".minWith(compareByDescending { it }), 'c')
-
-        // 'd' < 'c' < 'b' < 'a'  =>  'd'
-        assertEquals("abdc".minWith(compareByDescending { it }), 'd')
-
+        // Returns true if max character in string is '9' or less 
+        // and min character in string is '0' or greater
+        fun String.isNumeric(): Boolean {
+            return this.maxWith(compareBy { it }) <= '9'
+                && this.minWith(compareBy { it }) >= '0';
+        }
+    
+        // Returns true if max character in string is less than or equal to upperBound
+        // and min character in string is greater than or equal to lowerBound
+        fun String.isBetweenLetters(lowerBound: Char, upperBound: Char): Boolean {
+            return this.maxWith(compareBy { it }) <= upperBound
+                && this.minWith(compareBy { it }) >= lowerBound
+        }
+    
+        assertEquals("12345".isNumeric(), true)
+        assertEquals("12a3b".isNumeric(), false)
+        
+        assertEquals("xyzyzx".isBetweenLetters('x', 'z'), true)
+        assertEquals("abcdefg".isBetweenLetters('a', 'f'), false)
+        
         // throw NoSuchElementException if the char sequence is empty
         assertFailsWith<NoSuchElementException> { "".minWith(compareBy { it }) }
     }
 
     @Sample
     fun minWithOrNull() {
-        // 'a' < 'b' < 'c'  =>  'a'
-        assertEquals("abc".minWithOrNull(compareBy { it }), 'a')
-
-        // 'a' < 'b' < 'c' < 'd'  =>  'a'
-        assertEquals("abdc".minWithOrNull(compareBy { it }), 'a')
-
-        // 'c' < 'b' < 'a'  =>  'c'
-        assertEquals("abc".minWithOrNull(compareByDescending { it }), 'c')
-
-        // 'd' < 'c' < 'b' < 'a'  =>  'd'
-        assertEquals("abdc".minWithOrNull(compareByDescending { it }), 'd')
-
+        // Returns true if max character in string is '9' or less 
+        // and min character in string is '0' or greater
+        fun String.isNumeric(): Boolean {
+            // Only null when string is empty
+            return this.maxWithOrNull(compareBy { it }) ?: ' ' <= '9'
+                && this.minWithOrNull(compareBy { it }) ?: ' ' >= '0'
+        }
+    
+        // Returns true if max character in string is less than or equal to upperBound
+        // and min character in string is greater than or equal to lowerBound
+        fun String.isBetweenLetters(lowerBound: Char, upperBound: Char): Boolean {
+            return this.maxWithOrNull(compareBy { it }) ?: ' ' <= upperBound
+                && this.minWithOrNull(compareBy { it }) ?: ' '>= lowerBound
+        }
+    
+        assertEquals("12345".isNumeric(), true)
+        assertEquals("12a3b".isNumeric(), false)
+        assertEquals("".isNumeric(), false)
+        
+        assertEquals("xyzyzx".isBetweenLetters('x', 'z'), true)
+        assertEquals("abcdefg".isBetweenLetters('a', 'f'), false)
+        assertEquals("".isBetweenLetters('a', 'f'), false)
+    
         // return null if the char sequence is empty
         assertEquals("".minWithOrNull(compareBy { it }), null)
     }
