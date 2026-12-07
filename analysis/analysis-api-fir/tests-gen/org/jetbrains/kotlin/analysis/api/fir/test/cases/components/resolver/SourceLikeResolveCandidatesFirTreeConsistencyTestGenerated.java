@@ -8122,6 +8122,12 @@ public class SourceLikeResolveCandidatesFirTreeConsistencyTestGenerated extends 
     }
 
     @Test
+    @TestMetadata("lookupLocallyObjectSuperCallParameter.kt")
+    public void testLookupLocallyObjectSuperCallParameter() {
+      run("lookupLocallyObjectSuperCallParameter.kt");
+    }
+
+    @Test
     @TestMetadata("MissingTypeArgumentBeforeDot.kt")
     public void testMissingTypeArgumentBeforeDot() {
       run("MissingTypeArgumentBeforeDot.kt");
