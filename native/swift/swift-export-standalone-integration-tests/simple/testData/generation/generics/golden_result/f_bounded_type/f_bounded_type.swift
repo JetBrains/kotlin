@@ -38,6 +38,22 @@ public final class ConcreteSelfReferencing: f_bounded_type.SelfReferencing {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
 }
+open class Msg: KotlinRuntime.KotlinBase {
+    open class Builder: KotlinRuntime.KotlinBase {
+        package override init(
+            __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+            options: KotlinRuntime.KotlinBaseConstructionOptions
+        ) {
+            super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+        }
+    }
+    package override init(
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+        options: KotlinRuntime.KotlinBaseConstructionOptions
+    ) {
+        super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+    }
+}
 open class SelfReferencing: KotlinRuntime.KotlinBase {
     package override init(
         __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
@@ -54,6 +70,16 @@ open class SelfReferencing: KotlinRuntime.KotlinBase {
             return SelfReferencing_compareTo__TypesOfArguments__f_bounded_type_SelfReferencing___direct(self.__externalRCRef(), other.__externalRCRef())
         }
     }
+}
+public func describe(
+    m: f_bounded_type.Msg
+) -> Swift.String {
+    return __root___describe__TypesOfArguments__f_bounded_type_Msg__(m.__externalRCRef())
+}
+public func describeBuilder(
+    b: f_bounded_type.Msg.Builder
+) -> Swift.String {
+    return __root___describeBuilder__TypesOfArguments__f_bounded_type_Msg_Builder__(b.__externalRCRef())
 }
 @_documentation(visibility: internal)
 extension f_bounded_type.MyComparable where Self : f_bounded_type.__MyComparable {
