@@ -282,7 +282,7 @@ internal fun prepareJKlibSessions(
     metadataCompilationMode: Boolean,
     librariesClasspath: JvmClasspath,
 ): List<SessionWithSources> {
-    val predefinedJavaComponents = FirSharableJavaComponents(firCachesFactoryForCliMode)
+    val predefinedJavaComponents = FirSharableJavaComponents(firCachesFactoryForCliMode(configuration.languageVersionSettings))
     val packagePartProviderForLibraries = projectEnvironment.getPackagePartProvider(librariesClasspath)
     val javaInterop = projectEnvironment.javaInterop(configuration)
 
