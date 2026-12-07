@@ -110,7 +110,6 @@ class ProjectIsolationIT : KGPBaseTest() {
         }
     }
 
-    // TODO KT-91654 Weak: the build runs the unqualified `kotlinJsSetupSharedNpmProject`, so it would still pass if the settings plugin applied the shared npm project plugin to every project. Assert `:lib-a` has no setup task. Also add a case with `Off` plus the settings plugin and no manual apply: the root has no setup task.
     @DisplayName("Shared JS and WasmJs npm projects should be compatible with project isolation")
     @JsGradlePluginTests
     @GradleTest
@@ -149,6 +148,16 @@ class ProjectIsolationIT : KGPBaseTest() {
             }
 
             build("kotlinJsSetupSharedNpmProject", "kotlinWasmJsSetupSharedNpmProject") {
+
+                assertEquals(
+                    listOf(":kotlinJsSetupSharedNpmProject", ":kotlinWasmJsSetupSharedNpmProject"),
+                    tasks
+                        .map { it.path }
+                        .filter { it.matches(Regex(".*:kotlin(Js|WasmJs)SetupSharedNpmProject")) }
+                        .sorted(),
+                    "KotlinSetupSharedNpmProjectTask tasks should only be registered in the root project",
+                )
+
                 assertTasksExecuted(
                     ":lib-a:jsNpmDependenciesReport",
                     ":lib-a:jsTestNpmDependenciesReport",
@@ -159,7 +168,7 @@ class ProjectIsolationIT : KGPBaseTest() {
                     ":lib-b:wasmJsNpmDependenciesReport",
                     ":lib-b:wasmJsTestNpmDependenciesReport",
                 )
-                for (platform in listOf("js", "wasmJs")) {
+                listOf("js", "wasmJs").forEach { platform ->
                     val libB = projectPath.resolve("build/$platform/shared-npm-project/packages/emptyKts-lib-b/package.json").toFile()
                     assertEquals("1.0.0", fromSrcPackageJson(libB)?.dependencies?.get("is-even"), "is-even from :lib-a in $libB")
                 }

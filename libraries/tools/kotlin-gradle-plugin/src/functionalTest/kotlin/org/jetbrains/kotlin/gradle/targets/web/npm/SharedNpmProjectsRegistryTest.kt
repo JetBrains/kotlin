@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollector
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSharedNpmProjectsRegistry
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.npmSharedDependenciesConfigurationName
 import org.jetbrains.kotlin.gradle.util.*
@@ -162,6 +163,25 @@ class SharedNpmProjectsRegistryTest {
             listOf(KotlinSharedNpmProjectsRegistry.FALLBACK_SERVICE_NAME),
             rootProject.gradle.sharedServices.registrations.names.filter { it.startsWith("KotlinSharedNpmProjectsRegistry") },
             "Without the settings plugin, KGP registers the fallback registry",
+        )
+    }
+
+    @Test
+    fun `with Preview and without the settings plugin only the root project gets the shared npm project`() {
+        val rootProject = buildProject(projectBuilder = { withName("root-preview") }) {
+            enableWebIsolatedProjectsSupportPreview()
+        }
+        subproject("js-browser", parent = rootProject, webIsolatedProjectsSupportPreview = true) { js { browser() } }
+        subproject("wasm-js-browser", parent = rootProject, webIsolatedProjectsSupportPreview = true) { wasmJs { browser() } }
+        subproject("jvm", parent = rootProject, webIsolatedProjectsSupportPreview = true) { jvm() }
+
+        assertEquals(
+            listOf(":kotlinJsSetupSharedNpmProject", ":kotlinWasmJsSetupSharedNpmProject"),
+            rootProject.allprojects.flatMap { it.tasks }
+                .filterIsInstance<KotlinSetupSharedNpmProjectTask>()
+                .map { it.path }
+                .sorted(),
+            "Without the settings plugin, KGP applies the shared npm project only to the root project",
         )
     }
 
