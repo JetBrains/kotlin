@@ -652,7 +652,7 @@ class FunctionBodySkippingTransformTests : FunctionBodySkippingTransformTestsBas
     fun testInlineClassDefaultParameter(): Unit = comparisonPropagation(
         unchecked = "",
         """
-            inline class Color(val value: Int) {
+            inline value class Color(val value: Int) {
                 companion object {
                     val Unset = Color(0)
                 }
@@ -686,7 +686,7 @@ class FunctionBodySkippingTransformTests : FunctionBodySkippingTransformTestsBas
             interface Modifier {
               companion object : Modifier { }
             }
-            inline class Dp(val value: Int)
+            inline value class Dp(val value: Int)
             @Stable
             fun stableFun(x: Int): Int = x * x
             @Stable

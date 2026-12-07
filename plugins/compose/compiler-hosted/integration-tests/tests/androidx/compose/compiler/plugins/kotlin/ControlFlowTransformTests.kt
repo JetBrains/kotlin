@@ -1836,7 +1836,7 @@ class ControlFlowTransformTests : AbstractControlFlowTransformTests() {
         extra = """
             package androidx.compose.runtime.tests
 
-            inline class LocalInlineClass(val value: Int)
+            inline value class LocalInlineClass(val value: Int)
             fun used(x: Any?) {}
         """,
         truncateTracingInfoMode = TruncateTracingInfoMode.KEEP_INFO_STRING
