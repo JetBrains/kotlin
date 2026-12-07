@@ -42,5 +42,13 @@ public fun generateDocumentationBundle(
 }
 
 public class KdAnalyzerFilters(
-    public val visibilities: Set<KdVisibility> = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
-)
+    public val visibilities: Set<KdVisibility> = defaultVisibilities,
+) {
+    public companion object {
+        internal val defaultVisibilities = setOf(
+            KdVisibility.PUBLIC,
+            KdVisibility.PROTECTED,
+            KdVisibility.PACKAGE_PROTECTED,
+        )
+    }
+}

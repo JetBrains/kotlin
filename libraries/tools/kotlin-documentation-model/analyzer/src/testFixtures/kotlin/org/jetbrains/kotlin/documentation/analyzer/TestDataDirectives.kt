@@ -104,7 +104,7 @@ internal fun parseTestData(testDataFile: File): TestData {
                 KdVisibility.valueOf(it.uppercase())
             }.toSet()
         }
-        else -> setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
+        else -> setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED, KdVisibility.PACKAGE_PROTECTED)
     }
     return TestData(
         testDataModules = structure.modules.map { module ->
