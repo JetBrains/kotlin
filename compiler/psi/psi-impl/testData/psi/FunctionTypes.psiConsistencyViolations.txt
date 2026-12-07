@@ -1,0 +1,5 @@
+Type text mismatch: PSI: T<A, B>.T<x>.() -> Unit, stub-based: T.T<x>.() -> Unit
+Type text mismatch: PSI: context(T<A, B>, T<A, B>.T<x>) T<A, B>.T<x>.() -> Unit, stub-based: context(T<A, B>, T.T<x>)T.T<x>.() -> Unit
+Type text mismatch: PSI: T<A, B>.T<x>, stub-based: T.T<x>
+Type text mismatch: PSI: T<A, B>.T<x>, stub-based: T.T<x>
+Type text mismatch: PSI: (a, ) -> b, stub-based: (a) -> b

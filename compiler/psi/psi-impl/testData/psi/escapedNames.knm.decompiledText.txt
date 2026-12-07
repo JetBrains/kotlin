@@ -3,6 +3,8 @@
 
 package `one two`.`three four`
 
+public fun `function type with named parameters`(`parameter name`: (`one two`.`three four`.`Top Level Interface`, kotlin.Int) -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
+
 public typealias `Top Level TypeAlias`<`Type Parameter`> = `one two`.`three four`.`Top Level Class`<`Type Parameter`>
 
 @kotlin.annotation.Target(allowedTargets = [kotlin.annotation.AnnotationTarget.ANNOTATION_CLASS, kotlin.annotation.AnnotationTarget.TYPEALIAS, kotlin.annotation.AnnotationTarget.CLASS, kotlin.annotation.AnnotationTarget.PROPERTY])

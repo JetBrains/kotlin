@@ -47,6 +47,8 @@ EscapedNamesKt.class:
 
   package `one two`.`three four`
 
+  public fun `function type with named parameters`(`parameter name`: (`one two`.`three four`.`Top Level Interface`, kotlin.Int) -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
+
   public typealias `Top Level TypeAlias`<`Type Parameter`> = `one two`.`three four`.`Top Level Class`<`Type Parameter`>
 
 Top Level Class.class:

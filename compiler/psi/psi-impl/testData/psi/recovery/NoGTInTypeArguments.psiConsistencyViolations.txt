@@ -1,0 +1,7 @@
+Type text mismatch: PSI: List<A<, s, stub-based: List<A<, s>>
+Type text mismatch: PSI: List<A< s, stub-based: List<A<s>>
+Type text mismatch: PSI: List<A<,, stub-based: List<A<, >>
+Type text mismatch: PSI: List<A<, stub-based: List<A<>>
+Type text mismatch: PSI: List<A<,, stub-based: List<A<, >>
+Type text mismatch: PSI: List<A<, stub-based: List<A<>>
+Type text mismatch: PSI: List<A<,, stub-based: List<A<, >>

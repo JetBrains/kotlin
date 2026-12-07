@@ -102,6 +102,27 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DanglingContextInFunctionTyp
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=String]
+      PROPERTY[fqName=Properties.namedAndUnnamedEntries, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=namedAndUnnamedEntries]
+        TYPE_REFERENCE
+          CONTEXT_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=Int]
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=String]
+      PROPERTY[fqName=Properties.nullableWithType, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nullableWithType]
+        TYPE_REFERENCE
+          NULLABLE_TYPE
+            CONTEXT_PARAMETER_LIST
+              VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
+                TYPE_REFERENCE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=Int]
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=String]
       PROPERTY[fqName=Properties.annotated, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=annotated]
         TYPE_REFERENCE
           CONTEXT_PARAMETER_LIST

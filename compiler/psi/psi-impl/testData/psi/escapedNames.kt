@@ -37,3 +37,5 @@ annotation class `Annotation Class With Arguments`(val `parameter name`: `Enum C
 
 @`Annotation Class With Arguments`(`Enum Class`.`Enum Entry`)
 class `Annotated Class`
+
+fun `function type with named parameters`(`parameter name`: (`in`: `Top Level Interface`, `two words`: Int) -> Unit) {}

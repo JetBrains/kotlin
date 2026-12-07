@@ -1,0 +1,4 @@
+Type text mismatch: PSI: (Mutable)List<Foo>!, stub-based: List<Foo>
+Type text mismatch: PSI: (Mutable)Iterable<Foo>!, stub-based: Iterable<Foo>
+Type text mismatch: PSI: Foo<(Mutable)List<Foo!>!>, stub-based: Foo<List<Foo>>
+Type text mismatch: PSI: (Mutable)Set<(Mutable)List<Foo!>!>, stub-based: Set<List<Foo>>

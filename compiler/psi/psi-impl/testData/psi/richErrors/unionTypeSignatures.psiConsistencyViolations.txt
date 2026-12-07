@@ -1,0 +1,1 @@
+Type text mismatch: PSI: Outer<X>.Inner<Y>? | Foo, stub-based: Outer.Inner<Y>? | Foo

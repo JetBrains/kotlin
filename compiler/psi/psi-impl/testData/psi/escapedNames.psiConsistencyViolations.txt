@@ -1,0 +1,17 @@
+Type text mismatch: PSI: `Annotation Class`, stub-based: Annotation Class
+Type text mismatch: PSI: `Top Level Object`.`Member Level Interface`, stub-based: Top Level Object.Member Level Interface
+Type text mismatch: PSI: `Member Level TypeAlias`<`Type Parameter`>, stub-based: Member Level TypeAlias<Type Parameter>
+Type text mismatch: PSI: `Top Level Object`.`Member Level Interface`, stub-based: Top Level Object.Member Level Interface
+Type text mismatch: PSI: `Top Level Class`<`Type Parameter`>, stub-based: Top Level Class<Type Parameter>
+Type text mismatch: PSI: `Member Level TypeAlias`<`Type Parameter`>, stub-based: Member Level TypeAlias<Type Parameter>
+Type text mismatch: PSI: `Top Level Class`<`Type Parameter`>?, stub-based: Top Level Class<Type Parameter>?
+Type text mismatch: PSI: `Annotation Class`, stub-based: Annotation Class
+Type text mismatch: PSI: `Top Level Class`<T>, stub-based: Top Level Class<T>
+Type text mismatch: PSI: `Top Level Object`, stub-based: Top Level Object
+Type text mismatch: PSI: `Top Level Class`<`Type Parameter`>, stub-based: Top Level Class<Type Parameter>
+Type text mismatch: PSI: `Top Level Interface`, stub-based: Top Level Interface
+Type text mismatch: PSI: `Annotation Class`, stub-based: Annotation Class
+Type text mismatch: PSI: `Annotation Class`, stub-based: Annotation Class
+Type text mismatch: PSI: `Enum Class`, stub-based: Enum Class
+Type text mismatch: PSI: `Annotation Class With Arguments`, stub-based: Annotation Class With Arguments
+Type text mismatch: PSI: (`in`: `Top Level Interface`, `two words`: Int) -> Unit, stub-based: (in: Top Level Interface, two words: Int) -> Unit
