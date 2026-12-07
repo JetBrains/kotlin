@@ -6,11 +6,14 @@
 package org.jetbrains.kotlin.maven;
 
 import org.apache.maven.AbstractMavenLifecycleParticipant;
+import org.apache.maven.MavenExecutionException;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.model.PluginExecution;
+import org.apache.maven.plugin.PluginParameterExpressionEvaluator;
 import org.apache.maven.project.MavenProject;
+import org.codehaus.plexus.component.configurator.expression.ExpressionEvaluationException;
 import org.codehaus.plexus.logging.LogEnabled;
 import org.codehaus.plexus.logging.Logger;
 import org.codehaus.plexus.util.xml.Xpp3Dom;
@@ -18,9 +21,14 @@ import org.codehaus.plexus.util.xml.Xpp3Dom;
 import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipant implements LogEnabled {
@@ -45,7 +53,7 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
     }
 
     @Override
-    public void afterProjectsRead(MavenSession session) {
+    public void afterProjectsRead(MavenSession session) throws MavenExecutionException {
         for (MavenProject project : session.getProjects()) {
             Plugin kotlinMavenPlugin = getKotlinMavenPlugin(project);
             if (kotlinMavenPlugin == null || !isExtensionsEnabled(kotlinMavenPlugin)) {
@@ -54,25 +62,147 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
             if (isSmartDefaultsEnabled(project)) {
                 configureSmartDefaults(project, kotlinMavenPlugin);
             }
-            declareBuiltinCompilerPluginDependencies(project, kotlinMavenPlugin);
+            configureCompilerPlugins(session, project, kotlinMavenPlugin);
         }
+    }
+
+    private static void configureCompilerPlugins(MavenSession session, MavenProject project, Plugin plugin)
+            throws MavenExecutionException {
+        if (!(plugin.getConfiguration() instanceof Xpp3Dom)) return;
+
+        Xpp3Dom configuration = (Xpp3Dom) plugin.getConfiguration();
+        MavenSession projectSession = session.clone();
+        projectSession.setCurrentProject(project);
+        PluginParameterExpressionEvaluator evaluator = new PluginParameterExpressionEvaluator(projectSession);
+
+        try {
+            declareBuiltinCompilerPluginDependencies(project, plugin, configuration, evaluator);
+            addLegacyCompilerPluginConfigurationForIde(configuration, evaluator);
+        } catch (ExpressionEvaluationException e) {
+            throw new MavenExecutionException("Could not translate Kotlin compiler plugin configuration in " + project.getId(), e);
+        }
+    }
+
+    // IntelliJ's Maven compiler plugin import handlers read these options from the top-level configuration.
+    private static void addLegacyCompilerPluginConfigurationForIde(Xpp3Dom configuration, PluginParameterExpressionEvaluator evaluator)
+            throws ExpressionEvaluationException {
+        Set<String> plugins = new LinkedHashSet<>();
+        Set<String> options = new LinkedHashSet<>();
+        for (KotlinCompilerPlugin plugin : KotlinCompilerPlugin.values()) {
+            Xpp3Dom dslConfig = configuration.getChild(plugin.dslTagName);
+            if (dslConfig == null) continue;
+
+            switch (plugin) {
+                case ALL_OPEN:
+                case NO_ARG:
+                case SAM_WITH_RECEIVER:
+                    for (String annotation : readStringList(dslConfig.getChild("annotations"), evaluator)) {
+                        options.add(plugin.pluginName + ":annotation=" + annotation);
+                    }
+                    if (plugin == KotlinCompilerPlugin.NO_ARG) {
+                        Object invokeInitializers = evaluateValue(dslConfig.getChild("invokeInitializers"), Boolean.class, evaluator);
+                        if (invokeInitializers != null) {
+                            options.add("no-arg:invokeInitializers=" + Boolean.parseBoolean(invokeInitializers.toString()));
+                        }
+                    }
+                    break;
+                case LOMBOK:
+                    Object config = evaluateValue(dslConfig.getChild("config"), String.class, evaluator);
+                    if (config != null) options.add("lombok:config=" + config);
+                    break;
+                case SPRING:
+                case JPA:
+                case SERIALIZATION:
+                case DATAFRAME:
+                    break;
+                default:
+                    continue;
+            }
+            plugins.add(plugin.pluginName);
+        }
+        appendLegacyEntries(configuration, "compilerPlugins", "plugin", plugins, evaluator);
+        appendLegacyEntries(configuration, "pluginOptions", "option", options, evaluator);
+    }
+
+    private static Object evaluateValue(Xpp3Dom element, Class<?> type, PluginParameterExpressionEvaluator evaluator)
+            throws ExpressionEvaluationException {
+        if (element == null) return null;
+
+        String expression = element.getValue();
+        Object value = expression == null || expression.isEmpty() ? null : evaluator.evaluate(expression, type);
+        if (value == null && element.getChildCount() == 0) {
+            String defaultValue = element.getAttribute("default-value");
+            if (defaultValue != null && !defaultValue.isEmpty()) return evaluator.evaluate(defaultValue, type);
+        }
+        return value;
+    }
+
+    private static List<String> readStringList(Xpp3Dom list, PluginParameterExpressionEvaluator evaluator)
+            throws ExpressionEvaluationException {
+        if (list == null) return Collections.emptyList();
+
+        Object value = evaluateValue(list, List.class, evaluator);
+        if (value instanceof String) {
+            String text = (String) value;
+            return text.isEmpty() ? Collections.emptyList() : Arrays.asList(text.split(",", -1));
+        }
+        if (value instanceof List<?> || value instanceof Object[]) {
+            List<?> entries = value instanceof List<?> ? (List<?>) value : Arrays.asList((Object[]) value);
+            return entries.stream().map(String.class::cast).collect(Collectors.toList());
+        }
+
+        List<String> entries = new ArrayList<>();
+        for (Xpp3Dom child : list.getChildren()) {
+            String entry = (String) evaluateValue(child, String.class, evaluator);
+            if (entry != null) entries.add(entry);
+        }
+        return entries;
+    }
+
+    private static void appendLegacyEntries(
+            Xpp3Dom configuration, String listName, String itemName, Set<String> inferred, PluginParameterExpressionEvaluator evaluator
+    ) throws ExpressionEvaluationException {
+        if (inferred.isEmpty()) return;
+
+        Xpp3Dom list = configuration.getChild(listName);
+        if (list == null) {
+            list = new Xpp3Dom(listName);
+            configuration.addChild(list);
+        } else if (list.getValue() != null) {
+            // Maven also accepts a comma-separated value for a list parameter.
+            List<String> entries = readStringList(list, evaluator);
+            list.setValue(null);
+            while (list.getChildCount() > 0) {
+                list.removeChild(0);
+            }
+            for (String value : entries) {
+                addConfigurationEntry(list, itemName, value);
+            }
+        }
+        for (Xpp3Dom entry : list.getChildren()) {
+            inferred.remove(entry.getValue());
+        }
+        for (String value : inferred) {
+            addConfigurationEntry(list, itemName, value);
+        }
+    }
+
+    private static void addConfigurationEntry(Xpp3Dom list, String itemName, String value) {
+        Xpp3Dom entry = new Xpp3Dom(itemName);
+        entry.setValue(value);
+        list.addChild(entry);
     }
 
     /**
      * Makes globally (in plugin-level <configuration>) configured compiler plugins visible to dependency:go-offline and dependency:resolve-plugins.
      */
-    private static void declareBuiltinCompilerPluginDependencies(MavenProject project, Plugin kotlinMavenPlugin) {
-        Object configuration = kotlinMavenPlugin.getConfiguration();
+    private static void declareBuiltinCompilerPluginDependencies(
+            MavenProject project, Plugin kotlinMavenPlugin, Xpp3Dom configuration, PluginParameterExpressionEvaluator evaluator
+    ) throws ExpressionEvaluationException {
         Stream<String> compilerPlugins = Stream.concat(
-                compilerPluginNames(configuration),
-                KotlinCompilerPlugin.dslConfiguredPluginNames(configuration)
-        );
+                readStringList(configuration.getChild("compilerPlugins"), evaluator).stream(),
+                KotlinCompilerPlugin.dslConfiguredPluginNames(configuration));
         KotlinCompilerPlugin.injectBuiltinCompilerPluginDependencies(project, kotlinMavenPlugin.getDependencies(), compilerPlugins, kotlinMavenPlugin.getVersion());
-    }
-
-    private static Stream<String> compilerPluginNames(Object configuration) {
-        Xpp3Dom compilerPlugins = configuration instanceof Xpp3Dom ? ((Xpp3Dom) configuration).getChild("compilerPlugins") : null;
-        return compilerPlugins == null ? Stream.empty() : Arrays.stream(compilerPlugins.getChildren()).map(Xpp3Dom::getValue);
     }
 
     private boolean isSmartDefaultsEnabled(MavenProject project) {
