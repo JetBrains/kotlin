@@ -35,7 +35,7 @@ abstract class AbstractControlFlowTransformTests : AbstractIrTransformTest() {
         """
             import androidx.compose.runtime.Composable
 
-            inline class InlineClass(val value: Int)
+            inline value class InlineClass(val value: Int)
             fun used(x: Any?) {}
 
             @Composable fun A() {}

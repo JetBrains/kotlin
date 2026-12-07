@@ -7,7 +7,7 @@ import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.ReadOnlyComposable
 
 
-inline class Color(val value: Int) {
+inline value class Color(val value: Int) {
     companion object {
         val Unset = Color(0)
     }
@@ -54,7 +54,7 @@ class Color(val value: Int) {
   }
 }
 @Composable
-@FunctionKeyMeta(key = 7490458, startOffset = 263, endOffset = 298)
+@FunctionKeyMeta(key = 7490458, startOffset = 269, endOffset = 304)
 fun A(text: String, %composer: Composer?, %changed: Int) {
   %composer = %composer.startRestartGroup(<>)
   sourceInformation(%composer, "C(A)N(text)<B(text...>:Test.kt")
@@ -78,7 +78,7 @@ fun A(text: String, %composer: Composer?, %changed: Int) {
   }
 }
 @Composable
-@FunctionKeyMeta(key = -1547393116, startOffset = 312, endOffset = 394)
+@FunctionKeyMeta(key = -1547393116, startOffset = 318, endOffset = 400)
 fun B(text: String, color: Color, %composer: Composer?, %changed: Int, %default: Int) {
   %composer = %composer.startRestartGroup(<>)
   sourceInformation(%composer, "C(B)N(text,color:Color):Test.kt")

@@ -283,7 +283,7 @@ class ComposerParamSignatureTests : AbstractCodegenSignatureTest() {
     @Test
     fun testInlineClassChangedCalls() = validateBytecode(
         """
-        inline class Bar(val value: Int)
+        inline value class Bar(val value: Int)
         @Composable fun Foo(a: Bar) {
             used(a)
         }
@@ -299,7 +299,7 @@ class ComposerParamSignatureTests : AbstractCodegenSignatureTest() {
     @Test
     fun testNullableInlineClassChangedCalls() = validateBytecode(
         """
-        inline class Bar(val value: Int)
+        inline value class Bar(val value: Int)
         @Composable fun Foo(a: Bar?) {
             used(a)
         }
@@ -326,7 +326,7 @@ class ComposerParamSignatureTests : AbstractCodegenSignatureTest() {
     @Test
     fun testNoNullCheckForPassedParameters() = validateBytecode(
         """
-        inline class Bar(val value: Int)
+        inline value class Bar(val value: Int)
         fun nonNull(bar: Bar) {}
         @NonRestartableComposable @Composable fun Foo(bar: Bar = Bar(123)) {
             nonNull(bar)
@@ -818,7 +818,7 @@ class ComposerParamSignatureTests : AbstractCodegenSignatureTest() {
     @Test
     fun testFunInterfaceWithInlineReturnType() = checkApi(
         """
-            inline class Color(val value: Int)
+            inline value class Color(val value: Int)
             fun interface A {
                 fun compute(value: Int): Color
             }
@@ -831,7 +831,7 @@ class ComposerParamSignatureTests : AbstractCodegenSignatureTest() {
     @Test
     fun testComposableFunInterfaceWithInlineReturnType() = checkApi(
         """
-            inline class Color(val value: Int)
+            inline value class Color(val value: Int)
             fun interface A {
                 @Composable fun compute(value: Int): Color
             }

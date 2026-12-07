@@ -2,7 +2,7 @@
 // Source
 // ------------------------------------------
 
-inline class Color(val value: Int)
+inline value class Color(val value: Int)
 fun interface A {
     @Composable fun compute(value: Int): Color
 }

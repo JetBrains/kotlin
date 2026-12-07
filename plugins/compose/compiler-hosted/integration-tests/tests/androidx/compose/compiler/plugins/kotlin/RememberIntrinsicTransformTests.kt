@@ -376,7 +376,7 @@ class RememberIntrinsicTransformTests : AbstractIrTransformTest() {
     fun testRememberWithInlineClassInput(): Unit = comparisonPropagation(
         """
             class Foo
-            inline class InlineInt(val value: Int)
+            inline value class InlineInt(val value: Int)
         """,
         """
             @Composable

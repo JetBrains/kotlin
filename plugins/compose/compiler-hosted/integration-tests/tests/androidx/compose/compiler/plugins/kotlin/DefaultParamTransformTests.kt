@@ -64,7 +64,7 @@ class DefaultParamTransformTests : AbstractIrTransformTest() {
     @Test
     fun testInlineClassDefaultParameter(): Unit = defaultParams(
         """
-            inline class Foo(val value: Int)
+            inline value class Foo(val value: Int)
         """,
         """
             @Composable

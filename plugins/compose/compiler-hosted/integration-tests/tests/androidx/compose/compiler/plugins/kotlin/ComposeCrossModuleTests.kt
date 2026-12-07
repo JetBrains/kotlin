@@ -147,7 +147,7 @@ class ComposeCrossModuleTests : AbstractCodegenTest() {
                 "library module" to mapOf(
                     "x/I.kt" to """
                       package x
-                      inline class I(val i: Int) {
+                      inline value class I(val i: Int) {
                         val prop
                           get() = i + 1
                       }
@@ -157,7 +157,7 @@ class ComposeCrossModuleTests : AbstractCodegenTest() {
                     "y/User.kt" to """
                       package y
                       import x.I
-                      inline class J(val j: Int)
+                      inline value class J(val j: Int)
                       fun foo(): Int = I(42).i + J(23).j + I(1).prop
                     """.trimIndent()
                 )
@@ -268,8 +268,8 @@ class ComposeCrossModuleTests : AbstractCodegenTest() {
 
                         import androidx.compose.runtime.Composable
 
-                        inline class I(val i: Int)
-                        inline class J(val j: Int)
+                        inline value class I(val i: Int)
+                        inline value class J(val j: Int)
 
                         @Composable fun foo(i: I) { }
                         @Composable fun foo(j: J) { }
@@ -315,7 +315,7 @@ class ComposeCrossModuleTests : AbstractCodegenTest() {
                     "x/A.kt" to """
                         package x
 
-                        inline class A(val value: Int)
+                        inline value class A(val value: Int)
                         fun interface B {
                           fun method(a: A)
                         }
@@ -906,7 +906,7 @@ class ComposeCrossModuleTests : AbstractCodegenTest() {
 
                     import androidx.compose.runtime.Composable
 
-                    inline class InlineClass(val value: Float)
+                    inline value class InlineClass(val value: Float)
 
                     interface Foo {
                         @Composable

@@ -401,7 +401,7 @@ fun <T> B(foo: T, bar: String) { }
     fun testInlineClassesAsComposableParameters() {
         codegen(
             """
-                inline class WrappedInt(val int: Int)
+                inline value class WrappedInt(val int: Int)
 
                 @Composable fun Pass(wrappedInt: WrappedInt) {
                   wrappedInt.int
