@@ -1,4 +1,10 @@
 <idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
+  <!--
+    Attached separately of 'analysis-api-fir.xml' to allow IntelliJ IDEA add the Kotlin plugin
+    along other plugins that only use 'analysis-api-syntax'.
+  -->
+  <xi:include href="/META-INF/analysis-api/analysis-api-syntax-implementation.xml"/>
+
   <xi:include href="/META-INF/analysis-api/analysis-api-fir.xml"/>
 
   <!-- The fallback is for clients that embed Standalone without scripting because they don't need it (such as Swift Export). -->
