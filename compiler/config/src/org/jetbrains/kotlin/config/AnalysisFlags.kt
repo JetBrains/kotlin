@@ -105,7 +105,24 @@ object AnalysisFlags {
     val headerModeKeepPropertyBodies by AnalysisFlag.Delegates.Boolean
 
     val firAggressivePruning by AnalysisFlag.Delegates.Boolean
+
+    /**
+     * The number of threads, which the K2 frontend uses to process different files of a module at the same time.
+     * `1` means that the frontend is sequential.
+     */
+    val parallelFrontendThreads by AnalysisFlag.Delegates.IntOneByDefault
+
+    /** The stages of the K2 frontend, which run in parallel if [parallelFrontendThreads] is greater than one. */
+    val parallelFrontendStages by AnalysisFlag.Delegates.AllParallelFrontendStagesByDefault
 }
 
 val LanguageVersionSettings.hmppProvidersEnabled: Boolean
     get() = getFlag(AnalysisFlags.hierarchicalMultiplatformCompilation) || getFlag(AnalysisFlags.kmpJvmIncrementalCompilationEnabled)
+
+fun LanguageVersionSettings.parallelFrontendThreadsFor(stage: ParallelFrontendStage): Int {
+    val threads = getFlag(AnalysisFlags.parallelFrontendThreads)
+    return if (threads > 1 && stage in getFlag(AnalysisFlags.parallelFrontendStages)) threads else 1
+}
+
+val LanguageVersionSettings.isParallelFrontendEnabled: Boolean
+    get() = getFlag(AnalysisFlags.parallelFrontendThreads) > 1 && getFlag(AnalysisFlags.parallelFrontendStages).isNotEmpty()

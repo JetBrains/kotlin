@@ -8,6 +8,7 @@ import kotlin.Array
 import kotlin.Boolean
 import kotlin.Deprecated
 import kotlin.DeprecationLevel
+import kotlin.Int
 import kotlin.String
 import kotlin.collections.List
 import kotlin.jvm.JvmField
@@ -673,6 +674,30 @@ public interface CommonCompilerArguments : CommonToolArguments {
     @DeprecatedCompilerArgument
     public val X_NON_LOCAL_BREAK_CONTINUE: CommonCompilerArgument<Boolean> =
         CommonCompilerArgument("X_NON_LOCAL_BREAK_CONTINUE", KotlinReleaseVersion(2, 1, 0))
+
+    /**
+     * Comma-separated list of the K2 frontend stages that run in parallel when '-Xparallel-frontend-threads' is greater than 1.
+     * Possible values are 'raw-fir', 'resolve', and 'checkers'.
+     * By default, all stages run in parallel.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_PARALLEL_FRONTEND_STAGES: CommonCompilerArgument<String?> =
+        CommonCompilerArgument("X_PARALLEL_FRONTEND_STAGES", KotlinReleaseVersion(2, 5, 20))
+
+    /**
+     * Run file-independent stages of the K2 frontend in N parallel threads.
+     * 0 means use one thread per processor core.
+     * The default value is 1.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_PARALLEL_FRONTEND_THREADS: CommonCompilerArgument<Int> =
+        CommonCompilerArgument("X_PARALLEL_FRONTEND_THREADS", KotlinReleaseVersion(2, 5, 20))
 
     /**
      * Dump the backend's state both before and after these phases.

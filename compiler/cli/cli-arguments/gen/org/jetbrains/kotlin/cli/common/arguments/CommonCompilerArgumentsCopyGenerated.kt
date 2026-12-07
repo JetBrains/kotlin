@@ -79,6 +79,8 @@ fun copyCommonCompilerArguments(from: CommonCompilerArguments, to: CommonCompile
     @Suppress("DEPRECATION")
     to.nonLocalBreakContinue = from.nonLocalBreakContinue
     to.optIn = from.optIn.copyOf()
+    to.parallelFrontendStages = from.parallelFrontendStages
+    to.parallelFrontendThreads = from.parallelFrontendThreads
     to.phasesToDump = from.phasesToDump.copyOf()
     to.phasesToDumpAfter = from.phasesToDumpAfter.copyOf()
     to.phasesToDumpBefore = from.phasesToDumpBefore.copyOf()

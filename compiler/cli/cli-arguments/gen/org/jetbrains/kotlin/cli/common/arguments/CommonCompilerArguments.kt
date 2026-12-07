@@ -787,6 +787,32 @@ with bodies.""",
         }
 
     @Argument(
+        value = "-Xparallel-frontend-stages",
+        valueDescription = "<stages>",
+        description = """Comma-separated list of the K2 frontend stages that run in parallel when '-Xparallel-frontend-threads' is greater than 1.
+Possible values are 'raw-fir', 'resolve', and 'checkers'.
+By default, all stages run in parallel.""",
+    )
+    var parallelFrontendStages: String? = null
+        set(value) {
+            checkFrozen()
+            field = if (value.isNullOrEmpty()) null else value
+        }
+
+    @Argument(
+        value = "-Xparallel-frontend-threads",
+        valueDescription = "<N>",
+        description = """Run file-independent stages of the K2 frontend in N parallel threads.
+0 means use one thread per processor core.
+The default value is 1.""",
+    )
+    var parallelFrontendThreads: String = "1"
+        set(value) {
+            checkFrozen()
+            field = value
+        }
+
+    @Argument(
         value = "-Xphases-to-dump",
         description = "Dump the backend's state both before and after these phases.",
     )
