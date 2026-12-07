@@ -7698,6 +7698,26 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface UnusedTypealiasParameterError : KaFirDiagnostic<KtTypeParameter> {
+        override val diagnosticClass: KClass<UnusedTypealiasParameterError>
+            get() = UnusedTypealiasParameterError::class
+
+        public val typeParameter: KaTypeParameterSymbol
+        public val expandedType: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface UnusedTypealiasParameterWarning : KaFirDiagnostic<KtTypeParameter> {
+        override val diagnosticClass: KClass<UnusedTypealiasParameterWarning>
+            get() = UnusedTypealiasParameterWarning::class
+
+        public val typeParameter: KaTypeParameterSymbol
+        public val expandedType: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface RedundantVisibilityModifier : KaFirDiagnostic<KtModifierListOwner> {
         override val diagnosticClass: KClass<RedundantVisibilityModifier>
             get() = RedundantVisibilityModifier::class

@@ -2265,6 +2265,10 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
             parameter<FirRegularClassSymbol>("annotation")
         }
         val EXPECTED_TYPEALIAS by error<KtElement>()
+        val UNUSED_TYPEALIAS_PARAMETER by deprecationError<KtTypeParameter>(LanguageFeature.ProhibitUnusedTypeAliasParameters) {
+            parameter<FirTypeParameterSymbol>("typeParameter")
+            parameter<ConeKotlinType>("expandedType")
+        }
     }
 
     val EXTRA_CHECKERS by object : DiagnosticGroup("Extra checkers") {

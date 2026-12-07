@@ -41,6 +41,7 @@ import org.jetbrains.kotlin.config.LanguageFeature.ProhibitNullableTypeThroughTy
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitScriptTopLevelInnerClasses
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitSingleNamedFunctionAsExpression
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitTypealiasAsCallableQualifierInImport
+import org.jetbrains.kotlin.config.LanguageFeature.ProhibitUnusedTypeAliasParameters
 import org.jetbrains.kotlin.config.LanguageFeature.TurnTypeCheckWarningsIntoErrors
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.config.MavenComparableVersion
@@ -1007,6 +1008,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val TYPEALIAS_EXPANSION_CAPTURES_OUTER_TYPE_PARAMETERS: KtDiagnosticFactory1<Set<FirTypeParameterSymbol>> = KtDiagnosticFactory1("TYPEALIAS_EXPANSION_CAPTURES_OUTER_TYPE_PARAMETERS", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val TYPEALIAS_EXPANDS_TO_COMPILER_REQUIRED_ANNOTATION: KtDiagnosticFactoryForDeprecation1<FirRegularClassSymbol> = KtDiagnosticFactoryForDeprecation1("TYPEALIAS_EXPANDS_TO_COMPILER_REQUIRED_ANNOTATION", ForbidTypeAliasToCompilerRequiredAnnotation, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val EXPECTED_TYPEALIAS: KtDiagnosticFactory0 = KtDiagnosticFactory0("EXPECTED_TYPEALIAS", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val UNUSED_TYPEALIAS_PARAMETER: KtDiagnosticFactoryForDeprecation2<FirTypeParameterSymbol, ConeKotlinType> = KtDiagnosticFactoryForDeprecation2("UNUSED_TYPEALIAS_PARAMETER", ProhibitUnusedTypeAliasParameters, PositioningStrategyKinds.DEFAULT, getRendererFactory())
 
     // Extra checkers
     val REDUNDANT_VISIBILITY_MODIFIER: KtDiagnosticFactory0 = KtDiagnosticFactory0("REDUNDANT_VISIBILITY_MODIFIER", WARNING, PositioningStrategyKinds.VISIBILITY_MODIFIER, getRendererFactory())

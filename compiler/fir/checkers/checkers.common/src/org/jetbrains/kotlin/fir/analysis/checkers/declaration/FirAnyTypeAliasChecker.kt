@@ -48,6 +48,9 @@ object FirAnyTypeAliasChecker : FirTypeAliasChecker(MppCheckerKind.Common) {
         declaration.checkTypeAliasExpansionCapturesOuterTypeParameters(fullyExpandedType, expandedTypeRef)
 
         checkForbiddenExpansion(fullyExpandedType, expandedTypeRef.source, expandedTypeRef.coneType.toSymbol() is FirTypeAliasSymbol)
+        if (!fullyExpandedType.hasError()) {
+            declaration.checkUnusedTypeParameters(fullyExpandedType)
+        }
         checkTypeRefForUnderscore(expandedTypeRef)
 
         val allowNullableNothing = LanguageFeature.NullableNothingInReifiedPosition.isEnabled()
@@ -80,6 +83,20 @@ object FirAnyTypeAliasChecker : FirTypeAliasChecker(MppCheckerKind.Common) {
         // Skip reporting if RHS is a type alias to keep the amount of error minimal
         if (!expandsToTypeAlias && expandedClassSymbol == null || fullyExpandedType is ConeDynamicType) {
             reporter.reportOn(source, FirErrors.TYPEALIAS_SHOULD_EXPAND_TO_CLASS, fullyExpandedType)
+        }
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun FirTypeAlias.checkUnusedTypeParameters(fullyExpandedType: ConeKotlinType) {
+        val usedTypeParameters = mutableSetOf<FirTypeParameterSymbol>()
+        fullyExpandedType.forEachType(prepareType = { it.fullyExpandedType() }) {
+            it.toTypeParameterSymbol()?.let(usedTypeParameters::add)
+        }
+
+        for (typeParameter in typeParameters) {
+            if (typeParameter.symbol !in usedTypeParameters) {
+                reporter.reportOn(typeParameter.source, FirErrors.UNUSED_TYPEALIAS_PARAMETER, typeParameter.symbol, fullyExpandedType)
+            }
         }
     }
 
