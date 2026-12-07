@@ -5,7 +5,6 @@
 package org.jetbrains.dokka.analysis.java.util
 
 import com.intellij.psi.*
-import com.intellij.psi.impl.compiled.ClsFileImpl
 import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.analysis.kotlin.symbols.translators.getDRIFromSymbol
@@ -14,7 +13,6 @@ import org.jetbrains.dokka.model.DocumentableSource
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.javaInterop.callableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.*
-import org.jetbrains.kotlin.analysis.api.scopes.*
 import org.jetbrains.kotlin.analysis.api.javaInterop.namedClassSymbol
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.session.canBeAnalysed
@@ -22,7 +20,6 @@ import org.jetbrains.kotlin.asJava.classes.KtLightClassForFacade
 import org.jetbrains.kotlin.asJava.elements.KtLightElement
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtDeclaration
 
 
@@ -83,28 +80,12 @@ private fun PsiElement.toKaSymbol(): KaSymbol? {
  * Classes from compiled class files (e.g. the JDK or other libraries) have no PSI-based symbol,
  * so they are resolved by [ClassId] instead.
  */
-context(_: KaSession)
+context(session: KaSession)
 private fun PsiClass.classSymbol(): KaNamedClassSymbol? {
-    if (containingFile is ClsFileImpl) {
-        // TODO KT-92120: decompiled classes are outside every module's analysis scope, so
-        //  `namedClassSymbol` throws for them; they are resolved by `ClassId` instead.
-        return classIdOrNull()?.let { findClass(it) }
-    }
     // `namedClassSymbol` throws for PSI outside the current use-site module's analysis scope
     // (e.g. a source member of another source set referenced from Javadoc).
     // `canBeAnalysed()` checks this upfront, so such members yield no symbol instead of failing.
     return if(canBeAnalysed()) namedClassSymbol else null
-}
-
-context(_: KaSession)
-private fun PsiClass.classIdOrNull(): ClassId? {
-    val name = name ?: return null
-    val outerClassId = containingClass?.classIdOrNull()
-    if (outerClassId != null) {
-        return outerClassId.createNestedClassId(Name.identifier(name))
-    }
-    val qualifiedName = qualifiedName ?: return null
-    return ClassId(FqName(qualifiedName.substringBeforeLast('.', "")), FqName(name), false)
 }
 
 /**
@@ -123,24 +104,6 @@ private fun PsiClass.classIdOrNull(): ClassId? {
  */
 context(_: KaSession)
 private fun PsiMember.memberSymbol(): KaCallableSymbol? {
-    val ownerClass = containingClass ?: return null
-
-    // TODO KT-92120: once the Analysis API supports creating symbols from decompiled Java PSI,
-    //  drop this branch and use `callableSymbol` for Cls PSI as well.
-    if (containingFile is ClsFileImpl) {
-        val owner = ownerClass.classSymbol() ?: return null
-        if (this is PsiMethod && isConstructor) {
-            val constructors = owner.combinedDeclaredMemberScope.constructors.toList()
-            return constructors.firstOrNull { it.psi == this }
-                ?: constructors.firstOrNull { it.valueParameters.size == parameterList.parametersCount }
-        }
-
-        val memberName = name?.let(Name::identifier) ?: return null
-        val callables = owner.staticDeclaredMemberScope.callables(memberName).toList() +
-                owner.declaredMemberScope.callables(memberName).toList()
-        return callables.firstOrNull { it.psi == this } ?: callables.firstOrNull()
-    }
-
     // `callableSymbol` throws for PSI outside the current use-site module's analysis scope
     // (e.g. a source member of another source set referenced from Javadoc).
     // `canBeAnalysed()` checks this upfront, so such members yield no symbol instead of failing.
