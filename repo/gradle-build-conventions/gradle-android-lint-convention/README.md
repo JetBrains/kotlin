@@ -26,3 +26,21 @@ gradleAndroidLint {
 - `androidLint` — runs lint, fails on errors that are not in the baseline. Wired into `check`.
   Reports: `build/reports/android-lint/check/lint-results.{html,xml}`.
 - `updateAndroidLintBaseline` — re-generates `lint-baseline.xml` from the current state of the sources.
+
+## Custom lint rules
+
+Rules defined in this repository can be added to the `androidLintChecks` dependency scope of the module that is linted.
+They can be a project, a published artifact, or plain jars:
+
+```kotlin
+dependencies {
+    androidLintChecks(project(":my-lint-rules"))
+}
+```
+
+The rules module has to be a regular lint check library:
+
+- Add `compileOnly(libs.android.lint.api)` dependency.
+- Add `Lint-Registry-v2` entry in the jar manifest pointing to the `IssueRegistry` implementation:
+  `tasks.jar { manifest.attributes("Lint-Registry-v2" to "org.example.MyRegistry") }`.
+- Ensure that module is compiled using JDK 17 - The lint requires JVM 17+.

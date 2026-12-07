@@ -192,6 +192,7 @@ android-gradle-plugin-gradle-api = { module = "com.android.tools.build:gradle-ap
 android-gradle-plugin-gradle = { module = "com.android.tools.build:gradle", version.ref = "android-gradle-plugin" }
 android-gradle-plugin-gradle-api-latest = { module = "com.android.tools.build:gradle-api", version.ref = "android-gradle-plugin-latest" }
 android-gradle-plugin-gradle-latest = { module = "com.android.tools.build:gradle", version.ref = "android-gradle-plugin-latest" }
+android-lint-api = { module = "com.android.tools.lint:lint-api", version.ref = "android-lint" }
 android-lint-gradle = { module = "com.android.tools.lint:lint-gradle", version.ref = "android-lint" }
 androidx-lint-gradle = { module = "androidx.lint:lint-gradle", version.ref = "androidx-lint" }
 android-gradle-plugin-builder = { module = "com.android.tools.build:builder", version.ref = "android-gradle-plugin" }
