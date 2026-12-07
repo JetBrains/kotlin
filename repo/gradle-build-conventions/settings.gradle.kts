@@ -62,6 +62,7 @@ dependencyResolutionManagement {
 
 include(":buildsrc-compat")
 include(":analysis-api-artifact")
+include(":gradle-android-lint-convention")
 include(":generators")
 include(":project-tests-convention")
 include(":android-sdk-provisioner")

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Default lint configuration for Kotlin Gradle plugin modules.
+
+  There is no Android project here, so Android-specific checks are not applicable. Checks coming from androidx.lint:lint-gradle
+  are the main reason to run lint on these modules.
+-->
+<lint>
+    <!-- Reports usages of @InternalKotlinGradlePluginApi, which is intended for third-party plugins. The Kotlin Gradle plugin owns this API. -->
+    <issue id="InternalKgpApiUsage" severity="ignore"/>
+
+    <!-- Dependencies in this repository are declared in the build scripts of the modules, not only in the version catalog. -->
+    <issue id="UseTomlInstead" severity="ignore"/>
+</lint>
