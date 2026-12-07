@@ -168,7 +168,7 @@ private class ValueLocalReferenceTargetLookupVisitor(
                 || element.isScriptTopLevelElement
 
     override fun visitKtElement(element: KtElement, data: VisitorContext?) {
-        if (data?.previousElement is KtClass) {
+        if (data?.previousElement is KtClassOrObject) {
             constructorParameterState = ConstructorParameterState.None
         }
     }
