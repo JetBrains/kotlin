@@ -314,8 +314,34 @@ private class ValueLocalReferenceTargetLookupVisitor(
 
     override fun visitObjectDeclaration(declaration: KtObjectDeclaration, data: VisitorContext) {
         super.visitObjectDeclaration(declaration, data)
+//         fun f(Config: Int) {
+//             object Config {
+//                 class Inner {
+//                     fun g() = Config
+//                               ^^^^^^ resolves to object Config rather than the parameter
+//                 }
+//             }
+//             val x = Config
+//                     ^^^^^^ resolves to object Config rather than the parameter
+//         }
 
-        foundIfNameMatches(declaration)
+
+        // fun f() {
+        //     val Config = 1
+        //     object Config {
+        //         class Inner {
+        //             fun g() = Config
+        //                       ^^^^^^ resolves to val Config rather than object Config
+        //         }
+        //     }
+        //     val x = Config
+        //             ^^^^^^ resolves to val Config rather than object Config
+        // }
+
+        // due to the edge cases above, we do not attempt to resolve cases where the name of the object conflicts with some other name in scope
+        if (name == declaration.nameAsSafeName) {
+            stopResolution()
+        }
     }
 
     override fun visitNamedFunction(element: KtNamedFunction, data: VisitorContext) {

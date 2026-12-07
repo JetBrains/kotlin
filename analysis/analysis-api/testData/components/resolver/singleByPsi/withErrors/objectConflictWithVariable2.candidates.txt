@@ -1,0 +1,17 @@
+KtNameReferenceExpression(60,66): 'Config'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = Config
+        receiverType = null
+        returnType = kotlin.Int
+        symbol = val Config: kotlin.Int
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
