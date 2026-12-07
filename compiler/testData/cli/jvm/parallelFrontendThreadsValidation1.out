@@ -1,0 +1,2 @@
+error: cannot parse -Xparallel-frontend-threads value: "abcd". Please use an integer number
+COMPILATION_ERROR

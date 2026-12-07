@@ -13,6 +13,10 @@ object ConfigurationDirectives : SimpleDirectivesContainer() {
 
     val WITH_KOTLIN_JVM_ANNOTATIONS by directive("Add kotlin-annotations-jvm.jar to classpath")
 
+    val PARALLEL_FRONTEND by directive(
+        description = "Run the file-independent stages of the frontend in several threads (-Xparallel-frontend-threads)"
+    )
+
     val DISABLE_TYPEALIAS_EXPANSION by directive("Disables automatic expansion of aliased types in type resolution")
 
     val SEPARATE_KMP_COMPILATION by directive("Enables separate compilation for KMP modules")

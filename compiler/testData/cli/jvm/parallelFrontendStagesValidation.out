@@ -1,0 +1,2 @@
+error: unknown value for parameter -Xparallel-frontend-stages: 'parsing'. Value should be a comma-separated list of {raw-fir, resolve, checkers}
+COMPILATION_ERROR

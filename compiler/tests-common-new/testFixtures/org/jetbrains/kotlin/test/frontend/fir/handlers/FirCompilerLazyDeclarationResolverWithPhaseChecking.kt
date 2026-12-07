@@ -22,7 +22,8 @@ class FirCompilerLazyDeclarationResolverWithPhaseChecking : FirLazyDeclarationRe
     private var currentTransformerPhase: FirResolvePhase? = null
     private var lastPhaseFinished: Boolean = false
 
-    private val exceptions = mutableListOf<FirLazyResolveContractViolationException>()
+    // The parallel frontend reports the violations from several threads.
+    private val exceptions = java.util.Collections.synchronizedList(mutableListOf<FirLazyResolveContractViolationException>())
 
     fun getContractViolationExceptions(): List<FirLazyResolveContractViolationException> =
         exceptions

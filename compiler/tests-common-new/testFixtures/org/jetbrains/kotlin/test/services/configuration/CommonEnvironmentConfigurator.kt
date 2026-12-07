@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.DISABLE_TYPEALIAS_EXPANSION
+import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.PARALLEL_FRONTEND
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.SEPARATE_KMP_COMPILATION
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.WITH_STDLIB
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
@@ -49,6 +50,9 @@ class CommonEnvironmentConfigurator(testServices: TestServices) : EnvironmentCon
             put(AnalysisFlags.hierarchicalMultiplatformCompilation, SEPARATE_KMP_COMPILATION in directives)
             if (DISABLE_TYPEALIAS_EXPANSION in directives) {
                 put(AnalysisFlags.expandTypeAliasesInTypeResolution, false)
+            }
+            if (PARALLEL_FRONTEND in directives) {
+                put(AnalysisFlags.parallelFrontendThreads, PARALLEL_FRONTEND_THREADS_IN_TESTS)
             }
         }
     }
@@ -176,3 +180,9 @@ val RegisteredDirectives.inferenceLogsFormats: List<InferenceLogsFormat>
 
 val TestModule.kotlinFiles: List<TestFile>
     get() = files.filter { it.isKtFile || it.isKtsFile }
+
+/**
+ * The tests have a few files, so the number of the threads is small. It doesn't depend on the number of the processors
+ * to keep the tests reproducible.
+ */
+private const val PARALLEL_FRONTEND_THREADS_IN_TESTS = 4

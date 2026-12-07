@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.test.builders.irHandlersStep
 import org.jetbrains.kotlin.test.configuration.*
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.DISABLE_TYPEALIAS_EXPANSION
+import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.PARALLEL_FRONTEND
 import org.jetbrains.kotlin.test.directives.configureFirParser
 import org.jetbrains.kotlin.test.frontend.fir.DeprecatedTestFacade
 import org.jetbrains.kotlin.test.frontend.fir.Fir2IrJvmResultsConverter
@@ -44,6 +45,18 @@ abstract class AbstractFirLightTreeDiagnosticsWithLanguageFeatureDisabledTest : 
     override fun configure(builder: TestConfigurationBuilder) {
         super.configure(builder)
         builder.configurationForTestWithLanguageFeatureDisabled()
+    }
+}
+
+/**
+ * Runs the light-tree diagnostic tests with `-Xparallel-frontend-threads`.
+ */
+open class AbstractFirLightTreeDiagnosticsWithParallelFrontendTest : AbstractFirPhasedDiagnosticTest(FirParser.LightTree) {
+    override fun configure(builder: TestConfigurationBuilder) {
+        super.configure(builder)
+        builder.defaultDirectives {
+            +PARALLEL_FRONTEND
+        }
     }
 }
 

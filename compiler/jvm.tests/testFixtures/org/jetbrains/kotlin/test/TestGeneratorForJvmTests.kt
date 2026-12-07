@@ -47,6 +47,10 @@ fun main(args: Array<String>) {
                 testClass<AbstractFirLightTreeDiagnosticsWithoutAliasExpansionTest>(
                     init = init
                 )
+
+                testClass<AbstractFirLightTreeDiagnosticsWithParallelFrontendTest>(
+                    init = init
+                )
             }
 
             testClass<AbstractFirLightTreeForeignAnnotationsSourceJavaTest>(
@@ -147,6 +151,11 @@ fun main(args: Array<String>) {
             }
 
             testClass<AbstractFirLightTreeBlackBoxCodegenWithNioIndexTest> {
+                model("box")
+                model("boxJvm")
+            }
+
+            testClass<AbstractFirLightTreeBlackBoxCodegenWithParallelFrontendTest> {
                 model("box")
                 model("boxJvm")
             }
