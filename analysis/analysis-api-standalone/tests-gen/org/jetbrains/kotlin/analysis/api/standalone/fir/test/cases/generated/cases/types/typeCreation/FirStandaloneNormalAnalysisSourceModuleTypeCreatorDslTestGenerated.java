@@ -254,6 +254,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     }
 
     @Test
+    @TestMetadata("expectClassSymbolFromPlatformModule.kt")
+    public void testExpectClassSymbolFromPlatformModule() {
+      run("expectClassSymbolFromPlatformModule.kt");
+    }
+
+    @Test
     @TestMetadata("functionClassWithAttributeAnnotations.kt")
     public void testFunctionClassWithAttributeAnnotations() {
       run("functionClassWithAttributeAnnotations.kt");
