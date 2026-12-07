@@ -515,6 +515,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("typeParameterNameClashWithTopLevelClass.kt")
+  public void testTypeParameterNameClashWithTopLevelClass() {
+    run("typeParameterNameClashWithTopLevelClass.kt");
+  }
+
+  @Test
   @TestMetadata("typealiasUnsignedConst.kt")
   public void testTypealiasUnsignedConst() {
     run("typealiasUnsignedConst.kt");

@@ -515,6 +515,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("typeParameterNameClashWithTopLevelClass.kt")
+  public void testTypeParameterNameClashWithTopLevelClass() {
+    run("typeParameterNameClashWithTopLevelClass.kt");
+  }
+
+  @Test
   @TestMetadata("typealiasUnsignedConst.kt")
   public void testTypealiasUnsignedConst() {
     run("typealiasUnsignedConst.kt");

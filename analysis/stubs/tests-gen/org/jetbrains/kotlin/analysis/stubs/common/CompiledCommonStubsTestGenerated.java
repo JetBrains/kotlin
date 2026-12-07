@@ -1385,6 +1385,12 @@ public class CompiledCommonStubsTestGenerated extends AbstractCompiledCommonStub
   }
 
   @Test
+  @TestMetadata("typeParameterNameClashWithTopLevelClass.kt")
+  public void testTypeParameterNameClashWithTopLevelClass() {
+    run("typeParameterNameClashWithTopLevelClass.kt");
+  }
+
+  @Test
   @TestMetadata("TypeParametersBeforeName.kt")
   public void testTypeParametersBeforeName() {
     run("TypeParametersBeforeName.kt");
