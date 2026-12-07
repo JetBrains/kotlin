@@ -13,11 +13,11 @@ FIR element: FirRegularClassImpl
 
 FIR element rendered:
 public abstract [ResolvedTo(BODY_RESOLVE)] class KotlinClass : R|kotlin/Any| {
-    public final [ResolvedTo(BODY_RESOLVE)] fun rawList(): R|ft<kotlin/collections/MutableList<kotlin/Any?>, kotlin/collections/List<*>?>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun rawList(): R|ft<Raw type kotlin/collections/MutableList<kotlin/Any?>, kotlin/collections/List<*>?>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun rawListAsTypeArgument(): R|ft<kotlin/collections/MutableList<ft<kotlin/collections/MutableList<kotlin/Any?>, kotlin/collections/List<*>?>>, kotlin/collections/List<ft<kotlin/collections/MutableList<kotlin/Any?>, kotlin/collections/List<*>?>>?>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun rawListAsTypeArgument(): R|ft<kotlin/collections/MutableList<ft<Raw type kotlin/collections/MutableList<kotlin/Any?>, kotlin/collections/List<*>?>>, kotlin/collections/List<ft<Raw type kotlin/collections/MutableList<kotlin/Any?>, kotlin/collections/List<*>?>>?>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun rawMapEntry(): R|ft<kotlin/collections/MutableMap.MutableEntry<kotlin/Any?, kotlin/Any?>, kotlin/collections/Map.Entry<*, *>?>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun rawMapEntry(): R|ft<Raw type kotlin/collections/MutableMap.MutableEntry<kotlin/Any?, kotlin/Any?>, kotlin/collections/Map.Entry<*, *>?>|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val javaClass: R|JavaClass|
         public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=KotlinClass] get(): R|JavaClass|

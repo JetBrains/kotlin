@@ -52,7 +52,7 @@ KaFlexibleType:
     isMarkedNullable: false
     isNullable: false
     hasFlexibleNullability: false
-    isRaw: false
+    isRaw: true
   upperBound: KaUsualClassType:
     abbreviation: null
     annotations: []
@@ -76,4 +76,4 @@ KaFlexibleType:
   isMarkedNullable: false
   isNullable: true
   hasFlexibleNullability: true
-  isRaw: false
+  isRaw: true

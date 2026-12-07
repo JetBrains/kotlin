@@ -176,7 +176,7 @@ internal class StubBasedFirTypeDeserializer(
                 val lowerBoundAnnotations = (type.lowerBound as? KotlinRigidTypeBean)?.typeAnnotations.orEmpty()
                 val boundAttributes = attributes.withAnnotations(lowerBoundAnnotations, source)
                 val upperBound = type(type.upperBound, source, boundAttributes).asRigidType
-                return ConeFlexibleType(lowerBound, upperBound, isTrivial = false)
+                return createFlexibleType(lowerBound, upperBound, type.isRaw)
             }
             is KotlinUnionTypeBean -> {
                 // As a union shares its metadata type with its primary type, the abbreviation of the union gets the attributes of the
@@ -302,10 +302,21 @@ internal class StubBasedFirTypeDeserializer(
 
             // If an upper bound is specified, `typeReference` represents a flexible type. The cone type deserialized from `typeReference`
             // is defined as the lower bound of this flexible type.
-            ConeFlexibleType(coneType, upperBoundType as ConeSimpleKotlinType, isTrivial = false)
+            createFlexibleType(coneType, upperBoundType as ConeSimpleKotlinType, userTypeStub.isRaw)
         } else {
             coneType
         }
+    }
+
+    /**
+     * Creates a flexible type, which is a raw type if [isRaw].
+     *
+     * The bounds of a raw type have to be class types. A lower bound is not one if it is a union, or a class from the root package
+     * which [typeSymbol] takes for a type parameter of the same name, so such a type stays a regular flexible type.
+     */
+    private fun createFlexibleType(lowerBound: ConeRigidType, upperBound: ConeRigidType, isRaw: Boolean): ConeFlexibleType = when {
+        isRaw && lowerBound is ConeClassLikeType && upperBound is ConeClassLikeType -> ConeRawType.create(lowerBound, upperBound)
+        else -> ConeFlexibleType(lowerBound, upperBound, isTrivial = false)
     }
 
     /**
