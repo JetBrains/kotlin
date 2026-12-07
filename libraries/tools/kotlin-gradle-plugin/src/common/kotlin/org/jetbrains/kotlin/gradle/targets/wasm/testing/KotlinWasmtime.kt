@@ -44,7 +44,7 @@ internal class KotlinWasmtime(
     override fun createTestExecutionSpec(
         task: KotlinJsTest,
         launchOpts: ProcessLaunchOptions,
-        nodeJsArgs: MutableList<String>,
+        toolArgs: MutableList<String>,
         debug: Boolean,
     ): TCServiceMessagesTestExecutionSpec {
         val compiledFile = task.inputFileProperty.getFile()
@@ -63,6 +63,7 @@ internal class KotlinWasmtime(
         )
 
         val args = mutableListOf<String>().apply {
+            addAll(toolArgs)
             addAll(wasmtimeInvokeArgs(WASM_WASI_START_UNIT_TESTS_EXPORT))
             add(compiledFile.absolutePath)
             addAll(cliArgs.toList())
