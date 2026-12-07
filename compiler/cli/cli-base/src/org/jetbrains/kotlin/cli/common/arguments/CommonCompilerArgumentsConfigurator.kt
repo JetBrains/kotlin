@@ -47,6 +47,35 @@ open class CommonCompilerArgumentsConfigurator {
         companion object
     }
 
+    private fun parseParallelFrontendThreads(stringValue: String, reporter: Reporter): Int {
+        val value = stringValue.toIntOrNull()
+        return when {
+            value == null -> {
+                reporter.reportError("Cannot parse -Xparallel-frontend-threads value: \"$stringValue\". Please use an integer number")
+                1
+            }
+            value < 0 -> {
+                reporter.reportError("-Xparallel-frontend-threads value cannot be negative")
+                1
+            }
+            value == 0 -> Runtime.getRuntime().availableProcessors()
+            else -> value
+        }
+    }
+
+    private fun parseParallelFrontendStages(stringValue: String?, reporter: Reporter): Set<ParallelFrontendStage> {
+        if (stringValue == null) return ParallelFrontendStage.entries.toSet()
+        return stringValue.split(',').mapNotNullTo(mutableSetOf()) { stage ->
+            ParallelFrontendStage.fromString(stage.trim()) ?: run {
+                reporter.reportError(
+                    "Unknown value for parameter -Xparallel-frontend-stages: '$stage'. " +
+                            "Value should be a comma-separated list of ${ParallelFrontendStage.availableValues()}"
+                )
+                null
+            }
+        }
+    }
+
     open fun configureAnalysisFlags(
         arguments: CommonCompilerArguments,
         reporter: Reporter,
@@ -79,6 +108,8 @@ open class CommonCompilerArgumentsConfigurator {
                     "Unknown value for parameter -Xheader-mode-type: '$headerModeType'. Value should be one of ${HeaderMode.availableValues()}"
                 )
             putAnalysisFlag(AnalysisFlags.firAggressivePruning, firAggressivePruning ?: headerMode)
+            putAnalysisFlag(AnalysisFlags.parallelFrontendThreads, parseParallelFrontendThreads(parallelFrontendThreads, reporter))
+            putAnalysisFlag(AnalysisFlags.parallelFrontendStages, parseParallelFrontendStages(parallelFrontendStages, reporter))
             putAnalysisFlag(AnalysisFlags.hierarchicalMultiplatformCompilation, separateKmpCompilationScheme && multiPlatform)
             fillWarningLevelMap(arguments, reporter)
             returnValueCheckerMode(

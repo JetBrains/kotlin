@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.arguments.dsl.base.KotlinReleaseVersion
 import org.jetbrains.kotlin.arguments.dsl.defaultEmpty
 import org.jetbrains.kotlin.arguments.dsl.defaultFalse
 import org.jetbrains.kotlin.arguments.dsl.defaultNull
+import org.jetbrains.kotlin.arguments.dsl.defaultOne
 import org.jetbrains.kotlin.arguments.dsl.defaultTrue
 import org.jetbrains.kotlin.arguments.dsl.previous
 import org.jetbrains.kotlin.arguments.dsl.types.*
@@ -1393,6 +1394,34 @@ Warning: this flag is not intended for production use. If you want to configure 
         additionalAnnotations(
             Enables(RichErrors),
         )
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20
+        )
+    }
+
+    compilerArgument {
+        name = "Xparallel-frontend-threads"
+        description = """Run file-independent stages of the K2 frontend in N parallel threads.
+0 means use one thread per processor core.
+The default value is 1.""".asReleaseDependent()
+        valueType = IntType.defaultOne
+        valueDescription = "<N>".asReleaseDependent()
+        affectsCompilationOutcome = false
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20
+        )
+    }
+
+    compilerArgument {
+        name = "Xparallel-frontend-stages"
+        description = """Comma-separated list of the K2 frontend stages that run in parallel when '-Xparallel-frontend-threads' is greater than 1.
+Possible values are 'raw-fir', 'resolve', and 'checkers'.
+By default, all stages run in parallel.""".asReleaseDependent()
+        valueType = StringType.defaultNull
+        valueDescription = "<stages>".asReleaseDependent()
+        affectsCompilationOutcome = false
 
         lifecycle(
             introducedVersion = KotlinReleaseVersion.v2_5_20

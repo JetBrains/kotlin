@@ -43,6 +43,15 @@ class AnalysisFlag<out T> internal constructor(
             operator fun provideDelegate(instance: Any?, property: KProperty<*>) = Delegate(property.name, HeaderMode.ANY)
         }
 
+        object IntOneByDefault {
+            operator fun provideDelegate(instance: Any?, property: KProperty<*>) = Delegate(property.name, 1)
+        }
+
+        object AllParallelFrontendStagesByDefault {
+            operator fun provideDelegate(instance: Any?, property: KProperty<*>): Delegate<Set<ParallelFrontendStage>> =
+                Delegate(property.name, ParallelFrontendStage.entries.toSet())
+        }
+
         object ListOfStrings {
             operator fun provideDelegate(instance: Any?, property: KProperty<*>) = Delegate(property.name, emptyList<kotlin.String>())
         }
