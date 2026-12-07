@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.ir.validation.*
 import org.jetbrains.kotlin.ir.validation.checkers.IrNestedOffsetRangeChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrAnnotationUsageChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrClassSuperTypesChecker
+import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrClassValueClassRepresentationChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrExpressionBodyInFunctionChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrFieldVisibilityChecker
 import org.jetbrains.kotlin.ir.validation.checkers.expression.InlineFunctionUseSiteChecker
@@ -95,6 +96,7 @@ class IrValidationAfterInliningAllFunctionsKlibSecondStagePhase<Context : Loweri
                 IrExpressionBodyInFunctionChecker,
                 IrTypeOperatorRedundancyChecker,
                 IrClassSuperTypesChecker,
+                IrClassValueClassRepresentationChecker,
                 IrAnnotationUsageChecker,
             )
             .withVarargChecks()
@@ -125,6 +127,7 @@ class IrValidationBeforeLoweringsKlibSecondStagePhase<Context : LoweringContext>
                 IrFieldVisibilityChecker,
                 IrExpressionBodyInFunctionChecker,
                 IrClassSuperTypesChecker,
+                IrClassValueClassRepresentationChecker,
                 IrAnnotationUsageChecker,
             )
             .withVarargChecks()
