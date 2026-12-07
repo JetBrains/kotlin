@@ -1,0 +1,32 @@
+FILE[kind=File[packageFqName=<root>]]
+  PACKAGE_DIRECTIVE
+  IMPORT_LIST
+  CLASS[classId=/RawTypes, fqName=RawTypes, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=RawTypes, superNames=[]]
+    MODIFIER_LIST[abstract]
+    CLASS_BODY
+      PROPERTY[fqName=RawTypes.javaClass, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=javaClass]
+        MODIFIER_LIST[abstract]
+        TYPE_REFERENCE
+          USER_TYPE
+            REFERENCE_EXPRESSION[referencedName=JavaClass]
+      FUNCTION[fqName=RawTypes.rawList, hasBody=true, hasNoExpressionBody=false, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=rawList]
+        VALUE_PARAMETER_LIST
+        DOT_QUALIFIED_EXPRESSION
+          REFERENCE_EXPRESSION[referencedName=javaClass]
+          CALL_EXPRESSION
+            REFERENCE_EXPRESSION[referencedName=rawList]
+            VALUE_ARGUMENT_LIST
+      FUNCTION[fqName=RawTypes.rawListAsTypeArgument, hasBody=true, hasNoExpressionBody=false, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=rawListAsTypeArgument]
+        VALUE_PARAMETER_LIST
+        DOT_QUALIFIED_EXPRESSION
+          REFERENCE_EXPRESSION[referencedName=javaClass]
+          CALL_EXPRESSION
+            REFERENCE_EXPRESSION[referencedName=rawListAsTypeArgument]
+            VALUE_ARGUMENT_LIST
+      FUNCTION[fqName=RawTypes.rawMapEntry, hasBody=true, hasNoExpressionBody=false, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=rawMapEntry]
+        VALUE_PARAMETER_LIST
+        DOT_QUALIFIED_EXPRESSION
+          REFERENCE_EXPRESSION[referencedName=javaClass]
+          CALL_EXPRESSION
+            REFERENCE_EXPRESSION[referencedName=rawMapEntry]
+            VALUE_ARGUMENT_LIST

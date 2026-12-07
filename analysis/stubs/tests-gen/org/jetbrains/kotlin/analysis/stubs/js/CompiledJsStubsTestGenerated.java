@@ -1133,6 +1133,12 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
   }
 
   @Test
+  @TestMetadata("rawTypes.kt")
+  public void testRawTypes() {
+    run("rawTypes.kt");
+  }
+
+  @Test
   @TestMetadata("repeatableAnnotation.kt")
   public void testRepeatableAnnotation() {
     run("repeatableAnnotation.kt");
