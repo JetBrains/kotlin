@@ -2347,6 +2347,7 @@ public abstract interface class org/jetbrains/kotlin/buildtools/api/wasm/WasmPla
 	public static final field Companion Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchain$Companion;
 	public static fun from (Lorg/jetbrains/kotlin/buildtools/api/KotlinToolchains;)Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchain;
 	public abstract fun wasmKlibCompilationOperationBuilder (Ljava/util/List;Ljava/nio/file/Path;)Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation$Builder;
+	public abstract fun wasmKlibSnapshottingOperationBuilder (Ljava/nio/file/Path;)Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation$Builder;
 	public abstract fun wasmLinkingOperationBuilder (Ljava/nio/file/Path;Ljava/nio/file/Path;)Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmLinkingOperation$Builder;
 }
 
@@ -2357,6 +2358,8 @@ public final class org/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchai
 public final class org/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchainKt {
 	public static final fun wasmKlibCompilationOperation (Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchain;Ljava/util/List;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation;
 	public static synthetic fun wasmKlibCompilationOperation$default (Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchain;Ljava/util/List;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation;
+	public static final fun wasmKlibSnapshottingOperation (Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchain;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation;
+	public static synthetic fun wasmKlibSnapshottingOperation$default (Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchain;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnapshottingOperation;
 	public static final fun wasmLinkingOperation (Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchain;Ljava/nio/file/Path;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmLinkingOperation;
 	public static synthetic fun wasmLinkingOperation$default (Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchain;Ljava/nio/file/Path;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmLinkingOperation;
 }

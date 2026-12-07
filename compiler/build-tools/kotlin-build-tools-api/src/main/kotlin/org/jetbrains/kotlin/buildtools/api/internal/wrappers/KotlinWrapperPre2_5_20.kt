@@ -159,6 +159,10 @@ internal class KotlinWrapperPre2_5_20(
 
         override fun wasmLinkingOperationBuilder(klib: Path, destination: Path): WasmLinkingOperation.Builder =
             WasmLinkingOperationBuilderWrapper(base.wasmLinkingOperationBuilder(klib, destination))
+
+        override fun wasmKlibSnapshottingOperationBuilder(klib: Path): KlibSnapshottingOperation.Builder {
+            throw UnsupportedOperationException("KlibSnapshottingOperation is available from Kotlin compiler version 2.5.20")
+        }
     }
 
     private class WasmKlibCompilationOperationBuilderWrapper(private val base: WasmKlibCompilationOperation.Builder) :
