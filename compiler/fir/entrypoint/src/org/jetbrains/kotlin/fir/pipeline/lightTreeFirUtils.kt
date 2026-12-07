@@ -13,11 +13,17 @@
 package org.jetbrains.kotlin.fir.pipeline
 
 import org.jetbrains.kotlin.KtSourceFile
+import org.jetbrains.kotlin.KtSourceFileLinesMapping
+import org.jetbrains.kotlin.config.ParallelFrontendStage
+import org.jetbrains.kotlin.config.parallelFrontendThreadsFor
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
+import org.jetbrains.kotlin.diagnostics.impl.BufferingDiagnosticReporter
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionConfiguration
 import org.jetbrains.kotlin.fir.builder.MultiplatformParsing2Fir
 import org.jetbrains.kotlin.fir.declarations.FirFile
+import org.jetbrains.kotlin.fir.languageVersionSettings
+import org.jetbrains.kotlin.fir.lightTree.AbstractTree2Fir
 import org.jetbrains.kotlin.fir.lightTree.LightTree2Fir
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.providers.impl.FirProviderImpl
@@ -32,6 +38,7 @@ import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
 import org.jetbrains.kotlin.syntax.NonPsiSourcesToPathsMapper
 import org.jetbrains.kotlin.syntax.ParseTreeKind
 import org.jetbrains.kotlin.syntax.PsiParseTreeKind
+import org.jetbrains.kotlin.util.ParallelFrontendExecutor
 
 /**
  * Registers the [org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent] matching the raw FIR builder selected by [parseTreeKind].
@@ -62,24 +69,55 @@ fun FirSession.buildFirViaLightTree(
 ): List<FirFile> {
     val firProvider = (firProvider as FirProviderImpl)
     val sourcesToPathsMapper = sourcesToPathsMapper
-    val builder = if (useMultiplatformParsing) {
-        MultiplatformParsing2Fir(this, firProvider.kotlinScopeProvider, diagnosticsReporter)
-    } else {
-        LightTree2Fir(this, firProvider.kotlinScopeProvider, diagnosticsReporter)
-    }
     val shouldCountLines = (reportFilesAndLines != null)
     var linesCount = 0
-    val firFiles = files.map { file ->
-        val [code, linesMapping] = file.getContentsAsStream().reader(Charsets.UTF_8).use {
-            it.readSourceFileWithMapping()
-        }
+
+    fun createBuilder(reporter: DiagnosticReporter?): AbstractTree2Fir = if (useMultiplatformParsing) {
+        MultiplatformParsing2Fir(this, firProvider.kotlinScopeProvider, reporter)
+    } else {
+        LightTree2Fir(this, firProvider.kotlinScopeProvider, reporter)
+    }
+
+    fun registerFile(file: KtSourceFile, firFile: FirFile, linesMapping: KtSourceFileLinesMapping) {
         if (shouldCountLines) {
             linesCount += linesMapping.linesCount
         }
-        builder.buildFirFile(code, file, linesMapping).also { firFile ->
-            firProvider.recordFile(firFile)
-            require(sourcesToPathsMapper is NonPsiSourcesToPathsMapper<*>)
-            sourcesToPathsMapper.registerFileSource(firFile.source!!, file.path ?: file.name, linesMapping)
+        firProvider.recordFile(firFile)
+        require(sourcesToPathsMapper is NonPsiSourcesToPathsMapper<*>)
+        sourcesToPathsMapper.registerFileSource(firFile.source!!, file.path ?: file.name, linesMapping)
+    }
+
+    val parallelism = languageVersionSettings.parallelFrontendThreadsFor(ParallelFrontendStage.RAW_FIR)
+    val firFiles = if (parallelism > 1 && files.size > 1) {
+        // The files are read, parsed and converted to FIR in parallel. The provider, the mapper and the reporter are not thread-safe,
+        // so the results are registered afterward in the order of the files.
+        class BuiltFile(val firFile: FirFile, val linesMapping: KtSourceFileLinesMapping, val reporter: BufferingDiagnosticReporter?)
+
+        val sourceFiles = files.toList()
+        val builtFiles = arrayOfNulls<BuiltFile>(sourceFiles.size)
+        ParallelFrontendExecutor.forEachParallel(sourceFiles.indices.toList(), parallelism) { _, index ->
+            val file = sourceFiles[index]
+            val reporter = diagnosticsReporter?.let(::BufferingDiagnosticReporter)
+            val [code, linesMapping] = file.getContentsAsStream().reader(Charsets.UTF_8).use {
+                it.readSourceFileWithMapping()
+            }
+            builtFiles[index] = BuiltFile(createBuilder(reporter).buildFirFile(code, file, linesMapping), linesMapping, reporter)
+        }
+        sourceFiles.mapIndexed { index, file ->
+            val builtFile = builtFiles[index]!!
+            builtFile.reporter?.flush()
+            registerFile(file, builtFile.firFile, builtFile.linesMapping)
+            builtFile.firFile
+        }
+    } else {
+        val builder = createBuilder(diagnosticsReporter)
+        files.map { file ->
+            val [code, linesMapping] = file.getContentsAsStream().reader(Charsets.UTF_8).use {
+                it.readSourceFileWithMapping()
+            }
+            builder.buildFirFile(code, file, linesMapping).also { firFile ->
+                registerFile(file, firFile, linesMapping)
+            }
         }
     }
     reportFilesAndLines?.invoke(files.count(), linesCount)
