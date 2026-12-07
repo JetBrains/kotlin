@@ -5,7 +5,7 @@ public final class Generic {
     private final field t: java.lang.Object
     private synthetic method <init>(p0: java.lang.Object): void
     public synthetic final static method box-impl(p0: java.lang.Object): Generic
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(p0: java.lang.Object): java.lang.Object
+    public static method constructor-impl(p0: java.lang.Object): java.lang.Object
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.Object, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.Object, p1: java.lang.Object): boolean
@@ -21,29 +21,29 @@ public final class Generic {
 public final class Holder {
     // source: 'kt70881.kt'
     private @org.jetbrains.annotations.NotNull field notNullString: java.lang.String
-    private @org.jetbrains.annotations.NotNull field nullableString: java.lang.String
+    private @org.jetbrains.annotations.Nullable field nullableString: java.lang.String
     private method <init>(p0: java.lang.String, p1: java.lang.String): void
     public synthetic method <init>(p0: java.lang.String, p1: java.lang.String, p2: kotlin.jvm.internal.DefaultConstructorMarker): void
     public final @org.jetbrains.annotations.NotNull method getNotNullString-XtVFZ5Q(): java.lang.String
-    public final @org.jetbrains.annotations.NotNull method getNullableString-fqohJng(): java.lang.String
+    public final @org.jetbrains.annotations.Nullable method getNullableString-fqohJng(): java.lang.String
     public final method setNotNullString--LHa2cg(@org.jetbrains.annotations.NotNull p0: java.lang.String): void
-    public final method setNullableString-JqEFyYo(@org.jetbrains.annotations.NotNull p0: java.lang.String): void
+    public final method setNullableString-JqEFyYo(@org.jetbrains.annotations.Nullable p0: java.lang.String): void
 }
 
 @kotlin.Metadata
 public final class Kt70881Kt {
     // source: 'kt70881.kt'
     public final static @kotlin.jvm.JvmExposeBoxed @org.jetbrains.annotations.NotNull method exposed(@org.jetbrains.annotations.NotNull p0: NullableString): NullableString
-    public final static @org.jetbrains.annotations.NotNull method exposed-JqEFyYo(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
+    public final static @org.jetbrains.annotations.Nullable method exposed-JqEFyYo(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
     public final static @org.jetbrains.annotations.NotNull method genericNotNull-lQSAhC0(@org.jetbrains.annotations.NotNull p0: java.lang.Object): java.lang.Object
-    public final static @org.jetbrains.annotations.NotNull method genericNullable-lQSAhC0(@org.jetbrains.annotations.NotNull p0: java.lang.Object): java.lang.Object
-    public final static @org.jetbrains.annotations.NotNull method genericTypeParameter-lQSAhC0(@org.jetbrains.annotations.NotNull p0: java.lang.Object): java.lang.Object
-    public final static @org.jetbrains.annotations.NotNull method nested-ytjEo48(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
+    public final static @org.jetbrains.annotations.Nullable method genericNullable-lQSAhC0(@org.jetbrains.annotations.Nullable p0: java.lang.Object): java.lang.Object
+    public final static method genericTypeParameter-lQSAhC0(p0: java.lang.Object): java.lang.Object
+    public final static @org.jetbrains.annotations.Nullable method nested-ytjEo48(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
     public final static @org.jetbrains.annotations.NotNull method notNullString--LHa2cg(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
     public final static @org.jetbrains.annotations.Nullable method notNullStringOrNull-vU0R-nQ(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
-    public final static @org.jetbrains.annotations.NotNull method nullableInt-NlocZkw(@org.jetbrains.annotations.NotNull p0: java.lang.Integer): java.lang.Integer
+    public final static @org.jetbrains.annotations.Nullable method nullableInt-NlocZkw(@org.jetbrains.annotations.Nullable p0: java.lang.Integer): java.lang.Integer
     public final static @org.jetbrains.annotations.Nullable method nullableIntOrNull-2FEdfWY(@org.jetbrains.annotations.Nullable p0: NullableInt): NullableInt
-    public final static @org.jetbrains.annotations.NotNull method nullableString-JqEFyYo(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
+    public final static @org.jetbrains.annotations.Nullable method nullableString-JqEFyYo(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
     public final static @org.jetbrains.annotations.Nullable method nullableStringOrNull-XNlqhak(@org.jetbrains.annotations.Nullable p0: NullableString): NullableString
 }
 
@@ -51,14 +51,14 @@ public final class Kt70881Kt {
 @kotlin.Metadata
 public final class Nested {
     // source: 'kt70881.kt'
-    private final @org.jetbrains.annotations.NotNull field n: java.lang.String
+    private final @org.jetbrains.annotations.Nullable field n: java.lang.String
     private synthetic method <init>(p0: java.lang.String): void
     public synthetic final static method box-impl(p0: java.lang.String): Nested
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.String, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.String, p1: java.lang.String): boolean
-    public final @org.jetbrains.annotations.NotNull method getN-fqohJng(): java.lang.String
+    public final @org.jetbrains.annotations.Nullable method getN-fqohJng(): java.lang.String
     public method hashCode(): int
     public static method hashCode-impl(p0: java.lang.String): int
     public method toString(): java.lang.String
@@ -92,7 +92,7 @@ public final class NullableInt {
     private final @org.jetbrains.annotations.Nullable field i: java.lang.Integer
     private synthetic method <init>(p0: java.lang.Integer): void
     public synthetic final static method box-impl(p0: java.lang.Integer): NullableInt
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.Integer): java.lang.Integer
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.Integer): java.lang.Integer
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.Integer, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.Integer, p1: java.lang.Integer): boolean
@@ -111,7 +111,7 @@ public final class NullableString {
     private final @org.jetbrains.annotations.Nullable field s: java.lang.String
     private synthetic method <init>(p0: java.lang.String): void
     public synthetic final static method box-impl(p0: java.lang.String): NullableString
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.String, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.String, p1: java.lang.String): boolean
@@ -126,12 +126,12 @@ public final class NullableString {
 @kotlin.Metadata
 public final class NullableStringSupplier {
     // source: 'kt70881.kt'
-    private final @org.jetbrains.annotations.NotNull field value: java.lang.String
+    private final @org.jetbrains.annotations.Nullable field value: java.lang.String
     private method <init>(p0: java.lang.String): void
     public synthetic method <init>(p0: java.lang.String, p1: kotlin.jvm.internal.DefaultConstructorMarker): void
     public synthetic bridge method get(): java.lang.Object
-    public @org.jetbrains.annotations.NotNull method get-fqohJng(): java.lang.String
-    public final @org.jetbrains.annotations.NotNull method getValue-fqohJng(): java.lang.String
+    public @org.jetbrains.annotations.Nullable method get-fqohJng(): java.lang.String
+    public final @org.jetbrains.annotations.Nullable method getValue-fqohJng(): java.lang.String
 }
 
 @kotlin.Metadata

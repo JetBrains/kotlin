@@ -86,7 +86,7 @@ internal fun IrFunction.originalReturnTypeOfSuspendFunctionReturningUnboxedInlin
     if (this !is IrSimpleFunction || !isSuspend) return null
     // Unlike `suspendFunctionOriginal()`, this also maps `$default` stubs to the original function.
     val original = attributeOwnerId as IrSimpleFunction
-    val unboxedReturnType = InlineClassAbi.unboxType(original.returnType) ?: return null
+    val unboxedReturnType = InlineClassAbi.unboxType(original.returnType, substituteTypeArguments = false) ?: return null
     // 1. Can't unbox into a primitive, since suspend functions have to return a reference type.
     // 2. Force boxing if the function overrides function with different type modulo nullability ignoring type parameters
     if (unboxedReturnType.isPrimitiveType() || original.overridesReturningDifferentType(original.returnType)) return null

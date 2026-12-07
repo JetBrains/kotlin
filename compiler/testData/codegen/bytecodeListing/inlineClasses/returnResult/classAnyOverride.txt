@@ -3,7 +3,7 @@ public final class C {
     // source: 'classAnyOverride.kt'
     public method <init>(): void
     public synthetic bridge method foo(): java.lang.Object
-    public @org.jetbrains.annotations.NotNull method foo-d1pmJ48(): java.lang.Object
+    public @org.jetbrains.annotations.Nullable method foo-d1pmJ48(): java.lang.Object
 }
 
 @kotlin.Metadata

@@ -8,7 +8,7 @@ public final class NullabilityInExpansionKt {
     public final static @org.jetbrains.annotations.Nullable method swrap2(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
     public final static @org.jetbrains.annotations.Nullable method swrapN(@org.jetbrains.annotations.NotNull p0: java.lang.String): SN
     public final static @org.jetbrains.annotations.Nullable method swrapN2(@org.jetbrains.annotations.NotNull p0: java.lang.String): SN2
-    public final static @org.jetbrains.annotations.NotNull method swrapNbox(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
+    public final static @org.jetbrains.annotations.Nullable method swrapNbox(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
     public final static @org.jetbrains.annotations.Nullable method wwrap1(@org.jetbrains.annotations.NotNull p0: java.lang.String): W1
     public final static @org.jetbrains.annotations.Nullable method wwrap2(@org.jetbrains.annotations.NotNull p0: java.lang.String): W2
     public final static @org.jetbrains.annotations.Nullable method wwrapN(@org.jetbrains.annotations.NotNull p0: java.lang.String): WN
@@ -16,7 +16,7 @@ public final class NullabilityInExpansionKt {
     public final static @org.jetbrains.annotations.Nullable method zwrap2(p0: int): Z2
     public final static @org.jetbrains.annotations.Nullable method zwrapN(p0: int): ZN
     public final static @org.jetbrains.annotations.Nullable method zwrapN2(p0: int): ZN2
-    public final static @org.jetbrains.annotations.NotNull method zwrapNbox(p0: int): Z1
+    public final static @org.jetbrains.annotations.Nullable method zwrapNbox(p0: int): Z1
 }
 
 @kotlin.jvm.JvmInline
@@ -26,7 +26,7 @@ public final class Q1 {
     private final @org.jetbrains.annotations.Nullable field x: java.lang.Integer
     private synthetic method <init>(p0: java.lang.Integer): void
     public synthetic final static method box-impl(p0: java.lang.Integer): Q1
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.Integer): java.lang.Integer
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.Integer): java.lang.Integer
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.Integer, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.Integer, p1: java.lang.Integer): boolean
@@ -42,14 +42,14 @@ public final class Q1 {
 @kotlin.Metadata
 public final class Q2 {
     // source: 'nullabilityInExpansion.kt'
-    private final @org.jetbrains.annotations.NotNull field z: java.lang.Integer
+    private final @org.jetbrains.annotations.Nullable field z: java.lang.Integer
     private synthetic method <init>(p0: java.lang.Integer): void
     public synthetic final static method box-impl(p0: java.lang.Integer): Q2
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.NotNull p0: java.lang.Integer): java.lang.Integer
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.Integer): java.lang.Integer
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.Integer, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.Integer, p1: java.lang.Integer): boolean
-    public final @org.jetbrains.annotations.NotNull method getZ-uJ4aT08(): java.lang.Integer
+    public final @org.jetbrains.annotations.Nullable method getZ-uJ4aT08(): java.lang.Integer
     public method hashCode(): int
     public static method hashCode-impl(p0: java.lang.Integer): int
     public method toString(): java.lang.String
@@ -64,7 +64,7 @@ public final class QN {
     private final @org.jetbrains.annotations.Nullable field z: Q1
     private synthetic method <init>(p0: Q1): void
     public synthetic final static method box-impl(p0: Q1): QN
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.Nullable p0: Q1): Q1
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: Q1): Q1
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: Q1, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: Q1, p1: Q1): boolean
@@ -121,7 +121,7 @@ public final class SN {
     private final @org.jetbrains.annotations.Nullable field z: java.lang.String
     private synthetic method <init>(p0: java.lang.String): void
     public synthetic final static method box-impl(p0: java.lang.String): SN
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.String, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.String, p1: java.lang.String): boolean
@@ -137,14 +137,14 @@ public final class SN {
 @kotlin.Metadata
 public final class SN2 {
     // source: 'nullabilityInExpansion.kt'
-    private final @org.jetbrains.annotations.NotNull field z: java.lang.String
+    private final @org.jetbrains.annotations.Nullable field z: java.lang.String
     private synthetic method <init>(p0: java.lang.String): void
     public synthetic final static method box-impl(p0: java.lang.String): SN2
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.String, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.String, p1: java.lang.String): boolean
-    public final @org.jetbrains.annotations.NotNull method getZ-Pxht5ho(): java.lang.String
+    public final @org.jetbrains.annotations.Nullable method getZ-Pxht5ho(): java.lang.String
     public method hashCode(): int
     public static method hashCode-impl(p0: java.lang.String): int
     public method toString(): java.lang.String
@@ -159,7 +159,7 @@ public final class W1 {
     private final @org.jetbrains.annotations.Nullable field x: java.lang.String
     private synthetic method <init>(p0: java.lang.String): void
     public synthetic final static method box-impl(p0: java.lang.String): W1
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.String, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.String, p1: java.lang.String): boolean
@@ -175,14 +175,14 @@ public final class W1 {
 @kotlin.Metadata
 public final class W2 {
     // source: 'nullabilityInExpansion.kt'
-    private final @org.jetbrains.annotations.NotNull field z: java.lang.String
+    private final @org.jetbrains.annotations.Nullable field z: java.lang.String
     private synthetic method <init>(p0: java.lang.String): void
     public synthetic final static method box-impl(p0: java.lang.String): W2
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.String): java.lang.String
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.String, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.String, p1: java.lang.String): boolean
-    public final @org.jetbrains.annotations.NotNull method getZ--xsS6hc(): java.lang.String
+    public final @org.jetbrains.annotations.Nullable method getZ--xsS6hc(): java.lang.String
     public method hashCode(): int
     public static method hashCode-impl(p0: java.lang.String): int
     public method toString(): java.lang.String
@@ -197,7 +197,7 @@ public final class WN {
     private final @org.jetbrains.annotations.Nullable field z: W1
     private synthetic method <init>(p0: W1): void
     public synthetic final static method box-impl(p0: W1): WN
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.Nullable p0: W1): W1
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: W1): W1
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: W1, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: W1, p1: W1): boolean
@@ -254,7 +254,7 @@ public final class ZN {
     private final @org.jetbrains.annotations.Nullable field z: Z1
     private synthetic method <init>(p0: Z1): void
     public synthetic final static method box-impl(p0: Z1): ZN
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.Nullable p0: Z1): Z1
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: Z1): Z1
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: Z1, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: Z1, p1: Z1): boolean
@@ -270,14 +270,14 @@ public final class ZN {
 @kotlin.Metadata
 public final class ZN2 {
     // source: 'nullabilityInExpansion.kt'
-    private final @org.jetbrains.annotations.NotNull field z: Z1
+    private final @org.jetbrains.annotations.Nullable field z: Z1
     private synthetic method <init>(p0: Z1): void
     public synthetic final static method box-impl(p0: Z1): ZN2
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.NotNull p0: Z1): Z1
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: Z1): Z1
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: Z1, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: Z1, p1: Z1): boolean
-    public final @org.jetbrains.annotations.NotNull method getZ-2cpqqSA(): Z1
+    public final @org.jetbrains.annotations.Nullable method getZ-2cpqqSA(): Z1
     public method hashCode(): int
     public static method hashCode-impl(p0: Z1): int
     public method toString(): java.lang.String

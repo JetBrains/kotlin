@@ -104,7 +104,7 @@ public final class<<T::Ljava/lang/Comparable<-Ljava/lang/String;>;:Ljava/lang/Ch
 public final class<<T:Ljava/lang/Object;U::TT;V::TU;>Ljava/lang/Object;>  Z5 {
     // source: 'substitutedTypeParameterUpperBound.kt'
     public final <()TV;> method getValue(): java.lang.Object
-    public static @org.jetbrains.annotations.NotNull <<T:Ljava/lang/Object;U::TT;V::TU;>(TV;)Ljava/lang/Object;> method constructor-impl(p0: java.lang.Object): java.lang.Object
+    public static <<T:Ljava/lang/Object;U::TT;V::TU;>(TV;)Ljava/lang/Object;> method constructor-impl(p0: java.lang.Object): java.lang.Object
     private synthetic <null> method <init>(p0: java.lang.Object): void
     public synthetic final static <null> method box-impl(p0: java.lang.Object): Z5
     public <null> method equals(p0: java.lang.Object): boolean
