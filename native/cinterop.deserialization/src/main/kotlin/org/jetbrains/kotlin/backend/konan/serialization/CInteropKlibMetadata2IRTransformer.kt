@@ -85,6 +85,7 @@ class CInteropKlibMetadata2IRTransformer(
     private fun deserializeClass(kmClass: KmClass, parent: IrDeclarationParent): IrClass {
         require(kmClass.typeParameters.isEmpty()) { "Classes inside C-interop Klibs are not expected to have type parameters." }
         require(!kmClass.name.isLocalClassName()) { "Local/anonymous classes are not supported: ${kmClass.name}." }
+        require(!kmClass.isValue) { "Classes inside C-interop Klibs are not expected to be value classes: ${kmClass.name}." }
 
         val classId = ClassId.fromString(kmClass.name)
         val signature = classId.toCInteropSignature(isCInterop = true)
@@ -103,7 +104,7 @@ class CInteropKlibMetadata2IRTransformer(
                 isInner = kmClass.isInner,
                 isExpect = kmClass.isExpect,
                 isExternal = kmClass.isExternal,
-                isValue = kmClass.isValue,
+                valueClassKind = IrValueClassKind.NON_VALUE,
                 isData = kmClass.isData,
                 isFun = kmClass.isFunInterface,
                 hasEnumEntries = kmClass.hasEnumEntries,

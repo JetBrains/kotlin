@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
@@ -178,6 +179,16 @@ fun Fir2IrConversionScope.createTemporaryVariableForSafeCallConstruction(
     receiverExpression: IrExpression
 ): Pair<IrVariable, IrValueSymbol> =
     createTemporaryVariable(receiverExpression, "safe_receiver")
+
+internal val FirRegularClass.irValueClassKind: IrValueClassKind
+    get() {
+        val status = symbol.resolvedStatus
+        return when {
+            !status.isValue -> IrValueClassKind.NON_VALUE
+            status.isInline -> IrValueClassKind.INLINE
+            else -> IrValueClassKind.FULL
+        }
+    }
 
 fun Fir2IrComponents.computeValueClassRepresentation(klass: FirRegularClass): ValueClassRepresentation<IrSimpleType>? {
     val valueClassRepresentation = klass.valueClassRepresentation

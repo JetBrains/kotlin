@@ -36,7 +36,14 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
 
     abstract var isData: Boolean
 
-    abstract var isValue: Boolean
+    /**
+     * Tells whether this class is a regular class, an inline value class, or a full value class.
+     *
+     * A value class must have the matching [valueClassRepresentation]; only an `expect` value class may have none.
+     *
+     * In a class created by [IrFactory], setting the kind to [IrValueClassKind.NON_VALUE] also removes the representation.
+     */
+    abstract var valueClassKind: IrValueClassKind
 
     abstract var isExpect: Boolean
 
@@ -58,6 +65,11 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
 
     abstract var thisReceiver: IrValueParameter?
 
+    /**
+     * The underlying properties of this class if it is a value class, see [ValueClassRepresentation].
+     *
+     * In a class created by [IrFactory], setting a non-null representation also sets the matching [valueClassKind].
+     */
     abstract var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
 
     /**
@@ -68,6 +80,12 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
      * See [KT-54028](https://youtrack.jetbrains.com/issue/KT-54028).
      */
     abstract var sealedSubclasses: List<IrClassSymbol>
+
+    var isValue: Boolean
+        get() = valueClassKind != IrValueClassKind.NON_VALUE
+        set(value) {
+            valueClassKind = valueClassKind.withIsValue(value)
+        }
 
     override fun <R, D> accept(visitor: IrVisitor<R, D>, data: D): R =
         visitor.visitClass(this, data)

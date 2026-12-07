@@ -294,7 +294,15 @@ object IrTree : AbstractTreeBuilder() {
         +field("isCompanion", boolean)
         +field("isInner", boolean)
         +field("isData", boolean)
-        +field("isValue", boolean)
+        +field("valueClassKind", type(Packages.declarations, "IrValueClassKind")) {
+            kDoc = """
+            Tells whether this class is a regular class, an inline value class, or a full value class.
+
+            A value class must have the matching [valueClassRepresentation]; only an `expect` value class may have none.
+
+            In a class created by [IrFactory], setting the kind to [IrValueClassKind.NON_VALUE] also removes the representation.
+            """.trimIndent()
+        }
         +field("isExpect", boolean)
         +field("isFun", boolean)
         +field("isError", boolean)
@@ -313,7 +321,13 @@ object IrTree : AbstractTreeBuilder() {
             "valueClassRepresentation",
             type<ValueClassRepresentation<*>>().withArgs(type(Packages.types, "IrSimpleType")),
             nullable = true,
-        )
+        ) {
+            kDoc = """
+            The underlying properties of this class if it is a value class, see [ValueClassRepresentation].
+
+            In a class created by [IrFactory], setting a non-null representation also sets the matching [valueClassKind].
+            """.trimIndent()
+        }
         +referencedSymbolList("sealedSubclasses", classSymbol) {
             kDoc = """
             If this is a sealed class or interface, this list contains symbols of all its immediate subclasses.
@@ -322,6 +336,20 @@ object IrTree : AbstractTreeBuilder() {
             NOTE: If this [${render()}] was deserialized from a klib, this list will always be empty!
             See [KT-54028](https://youtrack.jetbrains.com/issue/KT-54028).
             """.trimIndent()
+        }
+
+        generationCallback = {
+            // Not an extension, to keep source and binary compatibility with the compiler plugins that use the former `isValue` field.
+            printlnMultiLine(
+                """
+
+                var isValue: Boolean
+                    get() = valueClassKind != IrValueClassKind.NON_VALUE
+                    set(value) {
+                        valueClassKind = valueClassKind.withIsValue(value)
+                    }
+                """
+            )
         }
     }
     val mutableAnnotationContainer: Element by element(Declaration) {

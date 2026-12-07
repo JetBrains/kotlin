@@ -52,7 +52,13 @@ class IrClassImpl @IrImplementationDetail constructor(
 
     override var isData: Boolean = false
 
-    override var isValue: Boolean = false
+    override var valueClassKind: IrValueClassKind = IrValueClassKind.NON_VALUE
+        set(value) {
+            field = value
+            if (value == IrValueClassKind.NON_VALUE) {
+                valueClassRepresentation = null
+            }
+        }
 
     override var isExpect: Boolean = false
 
@@ -71,6 +77,14 @@ class IrClassImpl @IrImplementationDetail constructor(
         }
 
     override var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>? = null
+        set(value) {
+            field = value
+            when (value) {
+                is InlineClassRepresentation -> valueClassKind = IrValueClassKind.INLINE
+                is FullValueClassRepresentation -> valueClassKind = IrValueClassKind.FULL
+                null -> {}
+            }
+        }
 
     override var sealedSubclasses: List<IrClassSymbol> = emptyList()
 

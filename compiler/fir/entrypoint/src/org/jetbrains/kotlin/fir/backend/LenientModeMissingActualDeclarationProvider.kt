@@ -114,7 +114,7 @@ class LenientModeMissingActualDeclarationProvider(
             isCompanion = owner.isCompanion,
             isInner = owner.isInner,
             isData = owner.isData,
-            isValue = owner.isValue,
+            valueClassKind = owner.valueClassKind,
             isFun = owner.isFun,
             isExpect = false,
         )
