@@ -19,6 +19,12 @@ internal val LANGUAGE_VERSION_K2: String = when (val versionMacro = System.getPr
     else -> versionMacro
 }
 
+/** The value of `-Xparallel-frontend-threads` for the compiled modules. */
+internal val PARALLEL_FRONTEND_THREADS: String? = System.getProperty("fir.bench.parallel.frontend.threads")
+
+/** The value of `-Xparallel-frontend-stages` for the compiled modules. */
+internal val PARALLEL_FRONTEND_STAGES: String? = System.getProperty("fir.bench.parallel.frontend.stages")
+
 class FullPipelineModularizedTestPure(config: ModularizedTestConfig) : AbstractFullPipelineModularizedTest(config) {
 
     override fun configureArguments(args: K2JVMCompilerArguments, moduleData: ModuleData) {
@@ -38,6 +44,9 @@ class FullPipelineModularizedTestPure(config: ModularizedTestConfig) : AbstractF
         }
 
         configureCompatibleApiVersion(args)
+
+        PARALLEL_FRONTEND_THREADS?.let { args.parallelFrontendThreads = it }
+        PARALLEL_FRONTEND_STAGES?.let { args.parallelFrontendStages = it }
     }
 
     override fun testTotalKotlin() {
