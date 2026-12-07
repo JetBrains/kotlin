@@ -1,1 +1,1 @@
-Type text mismatch: PSI: (categoryName: ) , stub-based: (categoryName: ) -> null
+Type text mismatch: PSI: (categoryName: ) , stub-based: (categoryName: ) ->

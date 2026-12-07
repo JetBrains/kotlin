@@ -28,6 +28,14 @@ private val IGNORED_NULL_VALUES: Map<Class<out StubElement<*>>, Set<String>> = b
     put(KotlinPropertyAccessorStub::class.java, setOf(KotlinPropertyAccessorStub::kdocText.name))
 }
 
+/**
+ * Interface members that [KotlinStubBaseImpl.toString] doesn't render, as the implementation renders them in another form.
+ */
+private val IGNORED_PROPERTIES: Map<Class<out StubElement<*>>, Set<String>> = buildMap {
+    // 'KotlinModifierListStubImpl.toString()' renders the modifiers themselves, e.g., 'MODIFIER_LIST[enum]'
+    put(KotlinModifierListStub::class.java, setOf(KotlinModifierListStub::hasAnyModifier.name))
+}
+
 @KtImplementationDetail
 abstract class KotlinStubBaseImpl<T : KtElement>(parent: StubElement<*>?, elementType: IElementType) :
     StubBase<T>(parent, elementType), KotlinStubElement<T> {
@@ -47,7 +55,9 @@ abstract class KotlinStubBaseImpl<T : KtElement>(parent: StubElement<*>?, elemen
     }
 
     private fun renderPropertyValues(stubInterface: Class<out Any?>): List<String> {
+        val ignoredProperties = IGNORED_PROPERTIES[stubInterface].orEmpty()
         return collectProperties(stubInterface)
+            .filter { it.name !in ignoredProperties }
             .mapNotNull { property -> renderProperty(stubInterface, property) }
             .sorted()
     }

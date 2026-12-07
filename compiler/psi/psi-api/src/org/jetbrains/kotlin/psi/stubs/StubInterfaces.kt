@@ -210,6 +210,12 @@ interface KotlinModifierListStub : KotlinStubElement<KtDeclarationModifierList> 
     fun hasModifier(modifierToken: KtModifierKeywordToken): Boolean
 
     /**
+     * Whether the modifier list has any modifier keyword, that is, whether [hasModifier] is `true` for any of them.
+     */
+    @KtImplementationDetail
+    fun hasAnyModifier(): Boolean
+
+    /**
      * Whether the modifier list has a [SpecialFlag].
      */
     @KtImplementationDetail

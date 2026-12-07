@@ -17,10 +17,29 @@ import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
  * Only the stub-aware accessors of the elements are used, so stub-based elements are rendered without loading their AST.
  * Whitespace, comments and redundant parentheses are not preserved: the result is a normalized text.
  *
+ * @param nameStyle how the names of user types are rendered.
+ * @param renderTypeAnnotations whether the annotations of types are rendered.
  * @param decorator adds text that the PSI elements don't hold to the rendered types, or `null` if there is no such text.
  */
 @KtImplementationDetail
-class KtStubPsiRenderer(private val decorator: TypeDecorator?) {
+class KtStubPsiRenderer(
+    private val nameStyle: NameStyle,
+    private val renderTypeAnnotations: Boolean,
+    private val decorator: TypeDecorator?,
+) {
+    /**
+     * How the names of user types are rendered.
+     */
+    @KtImplementationDetail
+    enum class NameStyle {
+        /** With the qualifiers the type has, and their type arguments, as in `a.Outer<X>.Inner<Y>`. */
+        QUALIFIED,
+
+        /** Only the last name and its type arguments, as in `Inner<Y>` for `a.Outer<X>.Inner<Y>`. */
+        SHORT,
+        ;
+    }
+
     /**
      * Adds text to the rendered types.
      */
@@ -90,12 +109,23 @@ class KtStubPsiRenderer(private val decorator: TypeDecorator?) {
     fun renderExpression(expression: KtExpression): String =
         buildString { appendExpression(expression) }
 
+    @OptIn(KtExperimentalApi::class)
     private fun StringBuilder.appendTypeReference(typeReference: KtTypeReference, position: TypeReferencePosition) {
         val modifierList = typeReference.modifierList
         val typeElement = typeReference.typeElement
+        val danglingContextParameterList = typeReference.danglingContextParameterList
+        val danglingFunctionTypeReceiver = typeReference.danglingFunctionTypeReceiver
+
+        // An incomplete type may have nothing after its modifiers
+        val modifierSeparator = if (typeElement != null || danglingContextParameterList != null || danglingFunctionTypeReceiver != null) {
+            " "
+        } else {
+            ""
+        }
+
         val closeParenthesisIsRequired = when (position) {
             TypeReferencePosition.REGULAR -> {
-                withSuffix(" ") { modifierList?.let { appendModifierList(it) } }
+                withSuffix(modifierSeparator) { modifierList?.let { appendModifierList(it) } }
                 false
             }
 
@@ -153,17 +183,22 @@ class KtStubPsiRenderer(private val decorator: TypeDecorator?) {
             }
 
             TypeReferencePosition.UNION_COMPONENT -> {
-                // A function type would take the rest of the union as its return type
-                val parenthesisIsRequired = typeElement is KtFunctionType
+                // A function type would take the rest of the union as its return type, and a union would merge into this one
+                val parenthesisIsRequired = typeElement is KtFunctionType || typeElement is KtUnionType
                 if (parenthesisIsRequired) {
                     append('(')
                 }
 
-                withSuffix(" ") { modifierList?.let { appendModifierList(it) } }
+                withSuffix(modifierSeparator) { modifierList?.let { appendModifierList(it) } }
                 parenthesisIsRequired
             }
         }
 
+        withSuffix(if (typeElement != null || danglingFunctionTypeReceiver != null) " " else "") {
+            danglingContextParameterList?.let { appendContextParameterList(it) }
+        }
+
+        danglingFunctionTypeReceiver?.let { appendDanglingReceiver(it) }
         appendTypeElement(typeElement, appendTrailer = true)
         if (closeParenthesisIsRequired) {
             append(')')
@@ -179,7 +214,10 @@ class KtStubPsiRenderer(private val decorator: TypeDecorator?) {
         when (typeElement) {
             null -> {}
             is KtUserType -> {
-                withSuffix(".") { appendTypeElement(typeElement.qualifier, appendTrailer = true) }
+                if (nameStyle == NameStyle.QUALIFIED) {
+                    withSuffix(".") { appendTypeElement(typeElement.qualifier, appendTrailer = true) }
+                }
+
                 typeElement.referencedName?.let { append(it.quoteIfNeeded()) }
                 appendCollection(typeElement.typeArguments, prefix = "<", postfix = ">", skipIfEmpty = true) {
                     appendTypeProjection(it)
@@ -199,7 +237,7 @@ class KtStubPsiRenderer(private val decorator: TypeDecorator?) {
 
                 appendCollection(typeElement.parameters, prefix = "(", postfix = ")") { parameter ->
                     withSuffix(": ") {
-                        parameter.name?.let { append(it) }
+                        parameter.name?.let { append(it.quoteIfNeeded()) }
                     }
 
                     parameter.typeReference?.let { appendTypeReference(it, TypeReferencePosition.REGULAR) }
@@ -237,12 +275,21 @@ class KtStubPsiRenderer(private val decorator: TypeDecorator?) {
                 }
 
                 val innerType = typeElement.innerType
-                val openParenthesisIsRequired = innerType !is KtUserType
+                // `?` after a function, intersection or union type would belong to its last part, and a dangling context list or
+                // receiver would belong to the type reference
+                val openParenthesisIsRequired = innerType == null ||
+                        innerType is KtFunctionType || innerType is KtIntersectionType || innerType is KtUnionType ||
+                        typeElement.danglingContextParameterList != null || typeElement.danglingFunctionTypeReceiver != null
                 val closeParenthesisIsRequired = openParenthesisIsAdded || openParenthesisIsRequired
                 if (!openParenthesisIsAdded && openParenthesisIsRequired) {
                     append('(')
                 }
 
+                withSuffix(if (innerType != null || typeElement.danglingFunctionTypeReceiver != null) " " else "") {
+                    typeElement.danglingContextParameterList?.let { appendContextParameterList(it) }
+                }
+
+                typeElement.danglingFunctionTypeReceiver?.let { appendDanglingReceiver(it) }
                 appendTypeElement(innerType, appendTrailer = false)
                 if (closeParenthesisIsRequired) {
                     append(')')
@@ -255,10 +302,11 @@ class KtStubPsiRenderer(private val decorator: TypeDecorator?) {
             }
 
             is KtUnionType -> {
-                // Annotations before the union would belong to its first component, and a text after it would read as a part
-                // of its last component
-                val isAnnotated = (typeElement.parent as? KtTypeReference)?.modifierList != null
-                val parenthesisIsRequired = isAnnotated || decorator?.requiresParentheses(typeElement) == true
+                // Annotations and modifiers before the union would belong to its first component, and a text after it would read
+                // as a part of its last component
+                val modifierList = (typeElement.parent as? KtTypeReference)?.modifierList
+                val hasPrefix = modifierList != null && (renderTypeAnnotations || modifierList.hasAnyModifierKeyword())
+                val parenthesisIsRequired = hasPrefix || decorator?.requiresParentheses(typeElement) == true
                 appendCollection(
                     typeElement.types,
                     separator = " | ",
@@ -283,7 +331,7 @@ class KtStubPsiRenderer(private val decorator: TypeDecorator?) {
     }
 
     /**
-     * Appends the context parameter list of a function type.
+     * Appends the context parameter list of a function type, or of an incomplete one, which has no function type to belong to.
      */
     private fun StringBuilder.appendContextParameterList(list: KtContextParameterList) {
         appendCollection(list.contextParameters, prefix = "context(", postfix = ")") { parameter ->
@@ -296,6 +344,16 @@ class KtStubPsiRenderer(private val decorator: TypeDecorator?) {
                 parameter.typeReference?.let { appendTypeReference(it, TypeReferencePosition.CONTEXT_PARAMETER_WITHOUT_NAME) }
             }
         }
+    }
+
+    /**
+     * Appends the receiver of an incomplete function type, which has no parameter list after the dot.
+     */
+    private fun StringBuilder.appendDanglingReceiver(receiver: KtFunctionTypeReceiver) {
+        // Without parentheses, the receiver would read as the qualifier of a user type
+        append('(')
+        appendTypeReference(receiver.typeReference, TypeReferencePosition.REGULAR)
+        append(").")
     }
 
     private fun StringBuilder.appendTypeProjection(projection: KtTypeProjection) {
@@ -315,12 +373,21 @@ class KtStubPsiRenderer(private val decorator: TypeDecorator?) {
     }
 
     private fun StringBuilder.appendAnnotations(modifierList: KtModifierList) {
+        if (!renderTypeAnnotations) return
+
         appendCollection(modifierList.annotationEntries, separator = " ", skipIfEmpty = true) {
             appendAnnotationEntry(it)
         }
     }
 
+    private fun KtModifierList.hasAnyModifierKeyword(): Boolean {
+        val stub = stub
+        return if (stub != null) stub.hasAnyModifier() else getModifier(KtTokens.MODIFIER_KEYWORDS) != null
+    }
+
     private fun StringBuilder.appendModifiers(modifierList: KtModifierList) {
+        if (!modifierList.hasAnyModifierKeyword()) return
+
         var hadValue = false
         for (modifier in KtTokens.MODIFIER_KEYWORDS_ARRAY) {
             if (!modifierList.hasModifier(modifier)) continue

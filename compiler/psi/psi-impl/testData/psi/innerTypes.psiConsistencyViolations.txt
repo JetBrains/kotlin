@@ -1,6 +1,0 @@
-Type text mismatch: PSI: InnerTypes<String, F>.Inner<G, Int>, stub-based: InnerTypes.Inner<G, Int>
-Type text mismatch: PSI: InnerTypes<String, F>.Inner<G, Int>.Inner3<Double>, stub-based: InnerTypes.Inner.Inner3<Double>
-Type text mismatch: PSI: InnerTypes<String, Double>.Inner2, stub-based: InnerTypes.Inner2
-Type text mismatch: PSI: InnerTypes<*, String>.Inner<out String, Int>, stub-based: InnerTypes.Inner<out String, Int>
-Type text mismatch: PSI: InnerTypes<in Int, out String>.Inner<*, Int>?, stub-based: InnerTypes.Inner<*, Int>?
-Type text mismatch: PSI: Array<out InnerTypes<String, Int>.Inner2>, stub-based: Array<out InnerTypes.Inner2>
