@@ -8,6 +8,11 @@
 // NATIVE error caused by `foo()` clash: kotlin.AssertionError: Test failed with: 42K. Expected <OK>, actual <42K>.
 // DONT_TARGET_EXACT_BACKEND: NATIVE
 
+// SKIP_IR_DESERIALIZATION_CHECKS
+// ISSUE: KT-91417
+// ^^^ Due to the changes in IR linking, function `foo` from `lib1` remains in the deserialized IR, and the one from `lib2`
+//     becomes shadowed. Thus, difference in IR dumps before serialization and after deserialization.
+
 // MODULE: lib1
 // FILE: lib1.kt
 package pkg

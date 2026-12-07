@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.builtins.StandardNames.DEFAULT_VALUE_PARAMETER
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.declarations.*
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin.Companion.IR_EXTERNAL_DECLARATION_STUB
 import org.jetbrains.kotlin.ir.expressions.IrDeclarationReference
 import org.jetbrains.kotlin.ir.expressions.IrMemberAccessExpression
 import org.jetbrains.kotlin.ir.util.DumpIrTreeOptions
@@ -27,8 +26,10 @@ import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.defaultsProvider
 import org.jetbrains.kotlin.test.services.moduleStructure
 import org.jetbrains.kotlin.test.services.temporaryDirectoryManager
+import org.jetbrains.kotlin.test.services.transitiveDependsOnDependencies
 import org.jetbrains.kotlin.test.utils.MultiModuleInfoDumper
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
+import org.jetbrains.kotlin.utils.mapToSetOrEmpty
 import java.io.File
 
 /**
@@ -251,7 +252,22 @@ open class SerializedIrDumpHandler(
 
         val builder = dumper.builderForModule(module.name)
 
-        val irFiles = info.irModuleFragment.files.sortedBy { it.fileEntry.name }
+        // Additional source providers (such as the one enabled by the `WITH_COROUTINES` test directive) contribute
+        // the same files with helper declarations (functions & classes) to each compiled test module. Now, due to
+        // the changes in IR linking, in multi-module tests only the declarations from the first dependency module
+        // remain in the deserialized IR, and all others become "shadowed". Thus, there is the difference in IR dumps
+        // before serialization and after deserialization/IR-linkage.
+        // TODO(KT-91417): Rewrite additional source providers for KLIB-based tests to contribute an auxiliary dependency library
+        //  with the helper declarations instead of injecting source files with helpers to test modules. And drop this workaround.
+        val fileNamesToExcludeFromDump: Set<String> = module.transitiveDependsOnDependencies(includeSelf = true)
+            .flatMap { it.files }
+            .filter { it.isAdditional }
+            .mapToSetOrEmpty { it.name }
+
+        val irFiles = info.irModuleFragment.files
+            .filter { it.name !in fileNamesToExcludeFromDump }
+            .sortedBy { it.path }
+
         for (irFile in irFiles) {
             val actualDump = irFile.dumpTreesFromLineNumber(lineNumber = 0, dumpOptions)
             builder.append(actualDump)
