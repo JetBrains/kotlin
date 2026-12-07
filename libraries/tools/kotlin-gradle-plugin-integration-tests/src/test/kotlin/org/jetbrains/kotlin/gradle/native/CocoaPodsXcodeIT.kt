@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.util.assertProcessRunResult
 import org.jetbrains.kotlin.gradle.util.runProcess
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import java.nio.file.Path
@@ -38,6 +39,7 @@ class CocoaPodsXcodeIT : KGPBaseTest() {
     }
 
     @DisplayName("Checks xcodebuild for ios-app with a single framework")
+    @Disabled("Xcode 26 rejects the inferred CFBundleIdentifier with underscores; see KT-81906")
     @GradleTest
     fun testXcodeUseFrameworksSingle(gradleVersion: GradleVersion) = doTestXcode(
         cocoapodsSingleKtPod,
@@ -48,6 +50,7 @@ class CocoaPodsXcodeIT : KGPBaseTest() {
     )
 
     @DisplayName("Checks xcodebuild for ios-app with a single framework with manual pod install")
+    @Disabled("Xcode 26 rejects the inferred CFBundleIdentifier with underscores; see KT-81906")
     @GradleTest
     fun testXcodeUseFrameworksSingleWithManualPodInstall(gradleVersion: GradleVersion) {
         nativeProject(cocoapodsSingleKtPod, gradleVersion, environmentVariables = environmentVariables) {
@@ -71,6 +74,7 @@ class CocoaPodsXcodeIT : KGPBaseTest() {
     )
 
     @DisplayName("Checks xcodebuild for ios-app using modular headers with a single framework")
+    @Disabled("Xcode 26 rejects the inferred CFBundleIdentifier with underscores; see KT-81906")
     @GradleTest
     fun testXcodeUseModularHeadersSingle(gradleVersion: GradleVersion) = doTestXcode(
         cocoapodsSingleKtPod,
@@ -106,6 +110,7 @@ class CocoaPodsXcodeIT : KGPBaseTest() {
     }
 
     @DisplayName("Checks xcodebuild for ios-app with kotlin library from root project")
+    @Disabled("Xcode 26 rejects the inferred CFBundleIdentifier with underscores; see KT-81906")
     @GradleTest
     fun testXcodeBuildsWithKotlinLibraryFromRootProject(gradleVersion: GradleVersion) {
 
