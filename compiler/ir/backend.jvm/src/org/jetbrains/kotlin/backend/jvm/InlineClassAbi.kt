@@ -21,52 +21,7 @@ import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.name.FqNameUnsafe
 import org.jetbrains.kotlin.name.Name
 
-/**
- * Replace inline classes by their underlying types.
- */
-fun IrType.unboxInlineClass() = InlineClassAbi.unboxType(this, substituteTypeArguments = false) ?: this
-
 object InlineClassAbi {
-    /**
-     * Unwraps inline class types to their underlying representation.
-     * Returns null if the type cannot be unboxed.
-     *
-     * With [substituteTypeArguments], an underlying type parameter of a non-null inline class type gets the nullability
-     * of the type argument substituted for it, e.g. `T?` for `Generic<String?>` and `T & Any` for `Generic<String>`.
-     * The JVM representation of the result does not depend on it.
-     */
-    fun unboxType(type: IrType, substituteTypeArguments: Boolean): IrType? {
-        val klass = type.classOrNull?.owner ?: return null
-        val representation = klass.inlineClassRepresentation ?: return null
-
-        // TODO: Apply type substitutions
-        var underlyingType = representation.underlyingType.unboxInlineClass()
-        if (!underlyingType.isNullable() && underlyingType.isTypeParameter()) {
-            underlyingType = underlyingType.erasedUpperBound.defaultType
-        }
-        if (!type.isNullable()) {
-            return if (substituteTypeArguments) underlyingType.withNullabilityOfSubstitutedUnderlyingType(type, klass)
-            else underlyingType
-        }
-        if (underlyingType.isNullable() || underlyingType.isPrimitiveType())
-            return null
-        return underlyingType.makeNullable()
-    }
-
-    private fun IrType.withNullabilityOfSubstitutedUnderlyingType(type: IrType, klass: IrClass): IrType {
-        if (!isTypeParameter() || type !is IrSimpleType) return this
-        val typeArguments = type.arguments.mapIndexed { index, argument ->
-            argument.typeOrNull ?: klass.typeParameters[index].defaultType
-        }
-        val substitutedType = klass.inlineClassRepresentation!!.underlyingType.substitute(klass.typeParameters, typeArguments)
-        val unboxedSubstitutedType = unboxType(substitutedType, substituteTypeArguments = true) ?: substitutedType
-        return when {
-            !unboxedSubstitutedType.isNullable() -> makeNotNull()
-            unboxedSubstitutedType.isTypeParameter() && !unboxedSubstitutedType.isMarkedNullable() -> this
-            else -> makeNullable()
-        }
-    }
-
     /**
      * Returns a mangled name for a function taking inline class arguments
      * to avoid clashes between overloaded methods.

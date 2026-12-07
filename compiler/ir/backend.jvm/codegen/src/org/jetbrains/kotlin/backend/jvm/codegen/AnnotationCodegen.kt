@@ -19,7 +19,6 @@ package org.jetbrains.kotlin.backend.jvm.codegen
 import org.jetbrains.annotations.NotNull
 import org.jetbrains.annotations.Nullable
 import org.jetbrains.kotlin.backend.common.getCompilerMessageLocation
-import org.jetbrains.kotlin.backend.jvm.InlineClassAbi
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmBackendErrors
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
@@ -29,6 +28,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.isOptionalAnnotationClass
 import org.jetbrains.kotlin.backend.jvm.ir.isWithFlexibleNullability
 import org.jetbrains.kotlin.backend.jvm.mapping.MethodSignatureMapper
 import org.jetbrains.kotlin.backend.jvm.mapping.mapClass
+import org.jetbrains.kotlin.codegen.state.unboxInlineClassOrNull
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.SourceElement
 import org.jetbrains.kotlin.descriptors.annotations.KotlinTarget
@@ -158,7 +158,7 @@ abstract class AnnotationCodegen(private val classCodegen: ClassCodegen) {
     }
 
     private fun IrType.unboxedTypeIfRepresentedBy(asmType: Type): IrType {
-        val unboxedType = InlineClassAbi.unboxType(this, substituteTypeArguments = true) ?: return this
+        val unboxedType = unboxInlineClassOrNull(substituteTypeArguments = true) ?: return this
         return if (typeMapper.mapType(unboxedType) == asmType) unboxedType else this
     }
 
