@@ -5,6 +5,7 @@
 package org.jetbrains.kotlin.cli.jvm.compiler.jarfs
 
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.nio.ByteOrder
 import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
@@ -29,8 +30,21 @@ class JarArchive(
 
     private val cachedManifest: ByteArray?
 
+    /** Whether the archive could be opened and its central directory parsed; an archive which cannot is read as one without entries. */
+    val isReadable: Boolean
+
     init {
-        FileChannel.open(path, StandardOpenOption.READ).use { channel ->
+        val openedChannel = try {
+            FileChannel.open(path, StandardOpenOption.READ)
+        } catch (e: IOException) {
+            onInvalidArchive(path, e)
+            null
+        }
+        if (openedChannel == null) {
+            isReadable = false
+            entries = emptyList()
+            cachedManifest = null
+        } else openedChannel.use { channel ->
             val largeBuffer =
                 LargeDynamicMappedBuffer(
                     channel.size(),
@@ -39,12 +53,14 @@ class JarArchive(
                     defaultByteOrder = ByteOrder.LITTLE_ENDIAN,
                 )
             try {
-                entries = try {
+                val parsedEntries = try {
                     largeBuffer.parseCentralDirectory()
                 } catch (e: Exception) {
                     onInvalidArchive(path, e)
-                    emptyList()
+                    null
                 }
+                isReadable = parsedEntries != null
+                entries = parsedEntries.orEmpty()
                 cachedManifest =
                     entries.singleOrNull { MANIFEST_PATH.contentEquals(it.relativePath) }
                         ?.let(largeBuffer::contentsToByteArray)
