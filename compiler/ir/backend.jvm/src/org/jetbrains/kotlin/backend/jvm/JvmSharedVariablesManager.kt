@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.backend.jvm
 
 import org.jetbrains.kotlin.backend.common.ir.SharedVariablesManager
+import org.jetbrains.kotlin.codegen.state.unboxInlineClassOrNull
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.builders.declarations.*
@@ -82,7 +83,7 @@ class JvmSharedVariablesManager(
 
     override fun declareSharedVariable(originalDeclaration: IrVariable): IrVariable {
         val valueType = originalDeclaration.type
-        val provider = getProvider(InlineClassAbi.unboxType(valueType, substituteTypeArguments = false) ?: valueType)
+        val provider = getProvider(valueType.unboxInlineClassOrNull(substituteTypeArguments = false) ?: valueType)
         val typeArguments = provider.refClass.typeParameters.map { valueType }
         val refType = provider.refClass.typeWith(typeArguments)
         val refConstructorCall = IrConstructorCallImpl.fromSymbolOwner(
@@ -132,7 +133,7 @@ class JvmSharedVariablesManager(
 
     override fun getSharedValue(sharedVariableSymbol: IrValueSymbol, originalGet: IrGetValue): IrExpression =
         with(originalGet) {
-            val unboxedType = InlineClassAbi.unboxType(symbol.owner.type, substituteTypeArguments = false)
+            val unboxedType = symbol.owner.type.unboxInlineClassOrNull(substituteTypeArguments = false)
             val provider = getProvider(unboxedType ?: symbol.owner.type)
             val receiver = IrGetValueImpl(startOffset, endOffset, sharedVariableSymbol)
             val unboxedRead = IrGetFieldImpl(startOffset, endOffset, provider.elementField.symbol, unboxedType ?: type, receiver, origin)
@@ -141,7 +142,7 @@ class JvmSharedVariablesManager(
 
     override fun setSharedValue(sharedVariableSymbol: IrValueSymbol, originalSet: IrSetValue): IrExpression =
         with(originalSet) {
-            val unboxedType = InlineClassAbi.unboxType(symbol.owner.type, substituteTypeArguments = false)
+            val unboxedType = symbol.owner.type.unboxInlineClassOrNull(substituteTypeArguments = false)
             val unboxedValue = unboxedType?.let { unsafeCoerce(value, symbol.owner.type, it) } ?: value
             val provider = getProvider(unboxedType ?: symbol.owner.type)
             val receiver = IrGetValueImpl(startOffset, endOffset, sharedVariableSymbol)
@@ -150,7 +151,7 @@ class JvmSharedVariablesManager(
 
     @Suppress("MemberVisibilityCanBePrivate") // Used by FragmentSharedVariablesLowering
     fun getIrType(originalType: IrType): IrType {
-        val provider = getProvider(InlineClassAbi.unboxType(originalType, substituteTypeArguments = false) ?: originalType)
+        val provider = getProvider(originalType.unboxInlineClassOrNull(substituteTypeArguments = false) ?: originalType)
         val typeArguments = provider.refClass.typeParameters.map { originalType }
         return provider.refClass.typeWith(typeArguments)
     }

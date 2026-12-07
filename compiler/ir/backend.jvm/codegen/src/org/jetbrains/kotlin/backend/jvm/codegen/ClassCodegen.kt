@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.codegen.inline.*
 import org.jetbrains.kotlin.codegen.signature.JvmSignatureWriter
 import org.jetbrains.kotlin.codegen.state.GenerationState
 import org.jetbrains.kotlin.codegen.state.JvmBackendConfig
+import org.jetbrains.kotlin.codegen.state.unboxInlineClassOrNull
 import org.jetbrains.kotlin.codegen.writeKotlinMetadata
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
@@ -244,7 +245,7 @@ class ClassCodegen private constructor(
     private fun IrType.classNamedBy(descriptor: String): IrClass? {
         val erasure = (this as? IrSimpleType)?.erasedUpperBound ?: return null
         if (descriptor == typeMapper.mapClass(erasure).descriptor) return erasure
-        return InlineClassAbi.unboxType(eraseIfTypeParameter(), substituteTypeArguments = false)?.classNamedBy(descriptor)
+        return eraseIfTypeParameter().unboxInlineClassOrNull(substituteTypeArguments = false)?.classNamedBy(descriptor)
     }
 
     private fun collectLoadableMethodDescriptors(method: IrFunction, methodDescriptor: String) {

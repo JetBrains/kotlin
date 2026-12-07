@@ -10,11 +10,11 @@ import org.jetbrains.kotlin.backend.common.IrElementTransformerVoidWithContext
 import org.jetbrains.kotlin.backend.common.lower.FlattenStringConcatenationLowering
 import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
-import org.jetbrains.kotlin.backend.jvm.InlineClassAbi
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.JvmIrBuilder
 import org.jetbrains.kotlin.backend.jvm.ir.createJvmIrBuilder
 import org.jetbrains.kotlin.backend.jvm.ir.representativeUpperBound
+import org.jetbrains.kotlin.codegen.state.unboxInlineClassOrNull
 import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
@@ -87,7 +87,7 @@ private fun JvmIrBuilder.normalizeArgument(expression: IrExpression): IrExpressi
 
 
 private fun JvmIrBuilder.lowerInlineClassArgument(expression: IrExpression): IrExpression? {
-    if (InlineClassAbi.unboxType(expression.type, substituteTypeArguments = false) == null)
+    if (expression.type.unboxInlineClassOrNull(substituteTypeArguments = false) == null)
         return null
     val toStringFunction = expression.type.classOrNull?.owner?.toStringFunction
         ?.let { it.attributeOwnerId as? IrFunction ?: it }

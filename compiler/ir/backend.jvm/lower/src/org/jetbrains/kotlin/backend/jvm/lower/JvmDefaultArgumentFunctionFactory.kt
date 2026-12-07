@@ -7,9 +7,9 @@ package org.jetbrains.kotlin.backend.jvm.lower
 
 import org.jetbrains.kotlin.backend.common.CommonBackendContext
 import org.jetbrains.kotlin.backend.common.lower.*
-import org.jetbrains.kotlin.backend.jvm.InlineClassAbi
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
 import org.jetbrains.kotlin.backend.jvm.withoutJvmExposeBoxedAnnotation
+import org.jetbrains.kotlin.codegen.state.unboxInlineClassOrNull
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.types.IrType
@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.ir.util.isStatic
 
 internal class JvmDefaultArgumentFunctionFactory(context: CommonBackendContext) : MaskedDefaultArgumentFunctionFactory(context) {
     override fun IrType.hasNullAsUndefinedValue() =
-        (InlineClassAbi.unboxType(this, substituteTypeArguments = false) ?: this) !in context.irBuiltIns.primitiveIrTypes
+        (unboxInlineClassOrNull(substituteTypeArguments = false) ?: this) !in context.irBuiltIns.primitiveIrTypes
 
     // Never expose default stubs.
     //
