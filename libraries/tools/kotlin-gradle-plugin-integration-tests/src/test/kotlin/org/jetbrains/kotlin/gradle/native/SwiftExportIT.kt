@@ -475,6 +475,7 @@ class SwiftExportIT : KGPBaseTest() {
 
     @DisplayName("Test exporting transitive dependencies")
     @GradleTest
+    @MustRunOnChangesInSwiftExport
     fun testExportingTransitiveDependencies(
         gradleVersion: GradleVersion,
         @TempDir testBuildDir: Path,
@@ -613,7 +614,7 @@ class SwiftExportIT : KGPBaseTest() {
                             pathComponents = listOf("org.foo")
                         )
                     ),
-                    // KotlinError exports the struct and its declared members.
+                    // KotlinError, SealedType and the collection support types with their declared members.
                     "KotlinRuntimeSupport" to setOf(
                         SwiftSymbol(
                             demangledId = "KotlinRuntimeSupport.KotlinError",
@@ -642,6 +643,90 @@ class SwiftExportIT : KGPBaseTest() {
                         SwiftSymbol(
                             demangledId = "KotlinRuntimeSupport.SealedType.value : A.T",
                             pathComponents = listOf("SealedType", "value")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.CollectionIterator",
+                            pathComponents = listOf("CollectionIterator")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.CollectionIterator.hasNext() -> Swift.Bool",
+                            pathComponents = listOf("CollectionIterator", "hasNext()")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "(extension in KotlinRuntimeSupport):KotlinRuntimeSupport.CollectionIterator.next() -> A.Element?",
+                            pathComponents = listOf("CollectionIterator", "next()")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.CollectionIteratorImpl",
+                            pathComponents = listOf("CollectionIteratorImpl")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.CollectionIteratorImpl.hasNext() -> Swift.Bool",
+                            pathComponents = listOf("CollectionIteratorImpl", "hasNext()")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.Collection",
+                            pathComponents = listOf("Collection")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.List",
+                            pathComponents = listOf("List")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.List.size : Swift.Int32",
+                            pathComponents = listOf("List", "size")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "(extension in KotlinRuntimeSupport):KotlinRuntimeSupport.List.startIndex : Swift.Int32",
+                            pathComponents = listOf("List", "startIndex")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "(extension in KotlinRuntimeSupport):KotlinRuntimeSupport.List.endIndex : Swift.Int32",
+                            pathComponents = listOf("List", "endIndex")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "(extension in KotlinRuntimeSupport):KotlinRuntimeSupport.List.subscript(Swift.Int32) -> A.Element",
+                            pathComponents = listOf("List", "subscript(_:)")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.MutableList",
+                            pathComponents = listOf("MutableList")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "(extension in KotlinRuntimeSupport):KotlinRuntimeSupport.MutableList.subscript(Swift.Int32) -> A.Element",
+                            pathComponents = listOf("MutableList", "subscript(_:)")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.TypedCollection",
+                            pathComponents = listOf("TypedCollection")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "(extension in KotlinRuntimeSupport):KotlinRuntimeSupport.TypedCollection.makeIterator() -> KotlinRuntimeSupport.CollectionIteratorImpl<A.Element>",
+                            pathComponents = listOf("TypedCollection", "makeIterator()")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.TypedList",
+                            pathComponents = listOf("TypedList")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.TypedList.Iterator",
+                            pathComponents = listOf("TypedList", "Iterator")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "(extension in KotlinRuntimeSupport):KotlinRuntimeSupport.TypedList.size : Swift.Int32",
+                            pathComponents = listOf("TypedList", "size")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.TypedListImpl",
+                            pathComponents = listOf("TypedListImpl")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.TypedMutableList",
+                            pathComponents = listOf("TypedMutableList")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.TypedMutableListImpl",
+                            pathComponents = listOf("TypedMutableListImpl")
                         )
                     )
                 )
