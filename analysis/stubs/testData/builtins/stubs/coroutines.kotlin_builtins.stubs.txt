@@ -2,7 +2,9 @@ FILE[kind=File[packageFqName=kotlin.coroutines]]
   PACKAGE_DIRECTIVE
     DOT_QUALIFIED_EXPRESSION
       REFERENCE_EXPRESSION[referencedName=kotlin]
+        kind: PACKAGE
       REFERENCE_EXPRESSION[referencedName=coroutines]
+        kind: PACKAGE
   IMPORT_LIST
   FUNCTION[fqName=kotlin.coroutines.hackToForceKotlinBuiltinsForKotlinCoroutinesPackage, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=hackToForceKotlinBuiltinsForKotlinCoroutinesPackage]
     origin: Facade(className=kotlin/coroutines/CoroutinesKt, jvmClassName=null, classFileMajorVersion=null)
@@ -12,5 +14,6 @@ FILE[kind=File[packageFqName=kotlin.coroutines]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS

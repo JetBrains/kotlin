@@ -2,7 +2,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
   PACKAGE_DIRECTIVE
     DOT_QUALIFIED_EXPRESSION
       REFERENCE_EXPRESSION[referencedName=kotlin]
+        kind: PACKAGE
       REFERENCE_EXPRESSION[referencedName=ranges]
+        kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=kotlin/ranges/CharProgression, fqName=kotlin.ranges.CharProgression, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=CharProgression, superNames=[Iterable]]
     MODIFIER_LIST[public open]
@@ -14,22 +16,25 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Char]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=endInclusive]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Char]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=step]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -37,17 +42,20 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Iterable]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Char]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       OBJECT_DECLARATION[classId=kotlin/ranges/CharProgression.Companion, fqName=kotlin.ranges.CharProgression.Companion, isObjectLiteral=false, isTopLevel=false, name=Companion, superNames=[]]
         MODIFIER_LIST[public companion]
@@ -60,54 +68,62 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Char]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=rangeEnd]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Char]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=step]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=ranges]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=CharProgression]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=kotlin.ranges.CharProgression.first, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=first]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Char]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.CharProgression.last, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=last]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Char]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.CharProgression.step, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=step]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharProgression.iterator, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=iterator]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -116,9 +132,11 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=CharIterator]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharProgression.isEmpty, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=isEmpty]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -126,8 +144,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharProgression.equals, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=equals]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -137,14 +156,16 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Any]
-                    isClassRef: true
+                    kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharProgression.hashCode, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hashCode]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -152,8 +173,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharProgression.toString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=toString]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -161,8 +183,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS
   CLASS[classId=kotlin/ranges/CharProgressionIterator, fqName=kotlin.ranges.CharProgressionIterator, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=CharProgressionIterator, superNames=[CharIterator]]
     MODIFIER_LIST[internal final]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=CharProgressionIterator]
@@ -173,22 +196,25 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Char]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=last]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Char]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=step]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -196,9 +222,11 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=CharIterator]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY
       PROPERTY[fqName=kotlin.ranges.CharProgressionIterator.step, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=step]
         MODIFIER_LIST[public final MustUseReturnValue]
@@ -206,32 +234,36 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.CharProgressionIterator.finalElement, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=finalElement]
         MODIFIER_LIST[private final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.CharProgressionIterator.hasNext, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=hasNext]
         MODIFIER_LIST[private final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.CharProgressionIterator.next, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=next]
         MODIFIER_LIST[private final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharProgressionIterator.hasNext, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hasNext]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -239,8 +271,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharProgressionIterator.nextChar, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=nextChar]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -248,8 +281,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Char]
-              isClassRef: true
+              kind: CLASS
   CLASS[classId=kotlin/ranges/CharRange, fqName=kotlin.ranges.CharRange, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=CharRange, superNames=[CharProgression, ClosedRange, OpenEndRange]]
     MODIFIER_LIST[public final]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=CharRange]
@@ -260,15 +294,17 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Char]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=endInclusive]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Char]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -276,43 +312,51 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ranges]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=CharProgression]
-              isClassRef: true
+              kind: CLASS
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ranges]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=ClosedRange]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Char]
-                      isClassRef: true
+                      kind: CLASS
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ranges]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=OpenEndRange]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Char]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       OBJECT_DECLARATION[classId=kotlin/ranges/CharRange.Companion, fqName=kotlin.ranges.CharRange.Companion, isObjectLiteral=false, isTopLevel=false, name=Companion, superNames=[]]
         MODIFIER_LIST[public companion]
@@ -324,17 +368,20 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=ranges]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=CharRange]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=kotlin.ranges.CharRange.start, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=start]
         MODIFIER_LIST[public open MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Char]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public open]
           VALUE_PARAMETER_LIST
@@ -344,8 +391,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Char]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public open]
           VALUE_PARAMETER_LIST
@@ -358,8 +406,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Deprecated]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -373,8 +422,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=SinceKotlin]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -388,8 +438,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=WasExperimental]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -403,8 +454,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Char]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public open]
           VALUE_PARAMETER_LIST
@@ -416,14 +468,16 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Char]
-                  isClassRef: true
+                  kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharRange.isEmpty, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=isEmpty]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -431,8 +485,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharRange.equals, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=equals]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -442,14 +497,16 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Any]
-                    isClassRef: true
+                    kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharRange.hashCode, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hashCode]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -457,8 +514,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.CharRange.toString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=toString]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -466,8 +524,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS
   CLASS[classId=kotlin/ranges/ClosedRange, fqName=kotlin.ranges.ClosedRange, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=ClosedRange, superNames=[]]
     MODIFIER_LIST[public]
     TYPE_PARAMETER_LIST
@@ -476,27 +535,28 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Comparable]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      kind: TYPE_PARAMETER
     CLASS_BODY
       PROPERTY[fqName=kotlin.ranges.ClosedRange.start, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=start]
         MODIFIER_LIST[public abstract MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              kind: TYPE_PARAMETER
       PROPERTY[fqName=kotlin.ranges.ClosedRange.endInclusive, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=endInclusive]
         MODIFIER_LIST[public abstract MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              kind: TYPE_PARAMETER
       FUNCTION[fqName=kotlin.ranges.ClosedRange.contains, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=contains]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -504,13 +564,14 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.ClosedRange.isEmpty, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=isEmpty]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -518,8 +579,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
   CLASS[classId=kotlin/ranges/IntProgression, fqName=kotlin.ranges.IntProgression, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=IntProgression, superNames=[Iterable]]
     MODIFIER_LIST[public open]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=IntProgression]
@@ -530,22 +592,25 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=endInclusive]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=step]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -553,17 +618,20 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Iterable]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       OBJECT_DECLARATION[classId=kotlin/ranges/IntProgression.Companion, fqName=kotlin.ranges.IntProgression.Companion, isObjectLiteral=false, isTopLevel=false, name=Companion, superNames=[]]
         MODIFIER_LIST[public companion]
@@ -576,54 +644,62 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=rangeEnd]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=step]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=ranges]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=IntProgression]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=kotlin.ranges.IntProgression.first, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=first]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.IntProgression.last, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=last]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.IntProgression.step, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=step]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntProgression.iterator, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=iterator]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -632,9 +708,11 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=IntIterator]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntProgression.isEmpty, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=isEmpty]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -642,8 +720,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntProgression.equals, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=equals]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -653,14 +732,16 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Any]
-                    isClassRef: true
+                    kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntProgression.hashCode, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hashCode]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -668,8 +749,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntProgression.toString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=toString]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -677,8 +759,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS
   CLASS[classId=kotlin/ranges/IntProgressionIterator, fqName=kotlin.ranges.IntProgressionIterator, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=IntProgressionIterator, superNames=[IntIterator]]
     MODIFIER_LIST[internal final]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=IntProgressionIterator]
@@ -689,22 +772,25 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=last]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=step]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -712,9 +798,11 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=IntIterator]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY
       PROPERTY[fqName=kotlin.ranges.IntProgressionIterator.step, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=step]
         MODIFIER_LIST[public final MustUseReturnValue]
@@ -722,32 +810,36 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.IntProgressionIterator.finalElement, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=finalElement]
         MODIFIER_LIST[private final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.IntProgressionIterator.hasNext, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=hasNext]
         MODIFIER_LIST[private final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.IntProgressionIterator.next, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=next]
         MODIFIER_LIST[private final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntProgressionIterator.hasNext, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hasNext]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -755,8 +847,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntProgressionIterator.nextInt, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=nextInt]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -764,8 +857,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
   CLASS[classId=kotlin/ranges/IntRange, fqName=kotlin.ranges.IntRange, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=IntRange, superNames=[IntProgression, ClosedRange, OpenEndRange]]
     MODIFIER_LIST[public final]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=IntRange]
@@ -776,15 +870,17 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=endInclusive]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -792,43 +888,51 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ranges]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=IntProgression]
-              isClassRef: true
+              kind: CLASS
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ranges]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=ClosedRange]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ranges]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=OpenEndRange]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       OBJECT_DECLARATION[classId=kotlin/ranges/IntRange.Companion, fqName=kotlin.ranges.IntRange.Companion, isObjectLiteral=false, isTopLevel=false, name=Companion, superNames=[]]
         MODIFIER_LIST[public companion]
@@ -840,17 +944,20 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=ranges]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=IntRange]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=kotlin.ranges.IntRange.start, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=start]
         MODIFIER_LIST[public open MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public open]
           VALUE_PARAMETER_LIST
@@ -860,8 +967,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public open]
           VALUE_PARAMETER_LIST
@@ -874,8 +982,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Deprecated]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -889,8 +998,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=SinceKotlin]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -904,8 +1014,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=WasExperimental]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -919,8 +1030,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public open]
           VALUE_PARAMETER_LIST
@@ -932,14 +1044,16 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntRange.isEmpty, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=isEmpty]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -947,8 +1061,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntRange.equals, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=equals]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -958,14 +1073,16 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Any]
-                    isClassRef: true
+                    kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntRange.hashCode, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hashCode]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -973,8 +1090,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.IntRange.toString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=toString]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -982,8 +1100,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS
   CLASS[classId=kotlin/ranges/LongProgression, fqName=kotlin.ranges.LongProgression, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=LongProgression, superNames=[Iterable]]
     MODIFIER_LIST[public open]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=LongProgression]
@@ -994,22 +1113,25 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Long]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=endInclusive]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Long]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=step]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Long]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -1017,17 +1139,20 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Iterable]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Long]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       OBJECT_DECLARATION[classId=kotlin/ranges/LongProgression.Companion, fqName=kotlin.ranges.LongProgression.Companion, isObjectLiteral=false, isTopLevel=false, name=Companion, superNames=[]]
         MODIFIER_LIST[public companion]
@@ -1040,54 +1165,62 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Long]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=rangeEnd]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Long]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=step]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Long]
-                      isClassRef: true
+                      kind: CLASS
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=ranges]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=LongProgression]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=kotlin.ranges.LongProgression.first, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=first]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Long]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.LongProgression.last, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=last]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Long]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.LongProgression.step, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=step]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Long]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongProgression.iterator, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=iterator]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1096,9 +1229,11 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=LongIterator]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongProgression.isEmpty, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=isEmpty]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1106,8 +1241,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongProgression.equals, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=equals]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1117,14 +1253,16 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Any]
-                    isClassRef: true
+                    kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongProgression.hashCode, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hashCode]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1132,8 +1270,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongProgression.toString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=toString]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1141,8 +1280,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS
   CLASS[classId=kotlin/ranges/LongProgressionIterator, fqName=kotlin.ranges.LongProgressionIterator, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=LongProgressionIterator, superNames=[LongIterator]]
     MODIFIER_LIST[internal final]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=LongProgressionIterator]
@@ -1153,22 +1293,25 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Long]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=last]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Long]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=step]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Long]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -1176,9 +1319,11 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=LongIterator]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY
       PROPERTY[fqName=kotlin.ranges.LongProgressionIterator.step, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=step]
         MODIFIER_LIST[public final MustUseReturnValue]
@@ -1186,32 +1331,36 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Long]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.LongProgressionIterator.finalElement, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=finalElement]
         MODIFIER_LIST[private final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Long]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.LongProgressionIterator.hasNext, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=hasNext]
         MODIFIER_LIST[private final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=kotlin.ranges.LongProgressionIterator.next, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=next]
         MODIFIER_LIST[private final MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Long]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongProgressionIterator.hasNext, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hasNext]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1219,8 +1368,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongProgressionIterator.nextLong, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=nextLong]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1228,8 +1378,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Long]
-              isClassRef: true
+              kind: CLASS
   CLASS[classId=kotlin/ranges/LongRange, fqName=kotlin.ranges.LongRange, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=LongRange, superNames=[LongProgression, ClosedRange, OpenEndRange]]
     MODIFIER_LIST[public final]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=LongRange]
@@ -1240,15 +1391,17 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Long]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=endInclusive]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Long]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -1256,43 +1409,51 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ranges]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=LongProgression]
-              isClassRef: true
+              kind: CLASS
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ranges]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=ClosedRange]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Long]
-                      isClassRef: true
+                      kind: CLASS
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ranges]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=OpenEndRange]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Long]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       OBJECT_DECLARATION[classId=kotlin/ranges/LongRange.Companion, fqName=kotlin.ranges.LongRange.Companion, isObjectLiteral=false, isTopLevel=false, name=Companion, superNames=[]]
         MODIFIER_LIST[public companion]
@@ -1304,17 +1465,20 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=ranges]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=LongRange]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=kotlin.ranges.LongRange.start, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=start]
         MODIFIER_LIST[public open MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Long]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public open]
           VALUE_PARAMETER_LIST
@@ -1324,8 +1488,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Long]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public open]
           VALUE_PARAMETER_LIST
@@ -1338,8 +1503,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Deprecated]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -1353,8 +1519,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=SinceKotlin]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -1368,8 +1535,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=WasExperimental]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -1383,8 +1551,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Long]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public open]
           VALUE_PARAMETER_LIST
@@ -1396,14 +1565,16 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Long]
-                  isClassRef: true
+                  kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongRange.isEmpty, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=isEmpty]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1411,8 +1582,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongRange.equals, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=equals]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1422,14 +1594,16 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Any]
-                    isClassRef: true
+                    kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongRange.hashCode, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hashCode]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1437,8 +1611,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.LongRange.toString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=toString]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1446,8 +1621,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS
   CLASS[classId=kotlin/ranges/OpenEndRange, fqName=kotlin.ranges.OpenEndRange, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=OpenEndRange, superNames=[]]
     MODIFIER_LIST[public]
       ANNOTATION_ENTRY[hasValueArguments=true, shortName=SinceKotlin]
@@ -1457,8 +1633,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=SinceKotlin]
-                isClassRef: true
+                kind: CLASS
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
             VALUE_ARGUMENT_NAME
@@ -1472,8 +1649,9 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=WasExperimental]
-                isClassRef: true
+                kind: CLASS
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
             VALUE_ARGUMENT_NAME
@@ -1489,27 +1667,28 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Comparable]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      kind: TYPE_PARAMETER
     CLASS_BODY
       PROPERTY[fqName=kotlin.ranges.OpenEndRange.start, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=start]
         MODIFIER_LIST[public abstract MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              kind: TYPE_PARAMETER
       PROPERTY[fqName=kotlin.ranges.OpenEndRange.endExclusive, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=endExclusive]
         MODIFIER_LIST[public abstract MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              kind: TYPE_PARAMETER
       FUNCTION[fqName=kotlin.ranges.OpenEndRange.contains, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=contains]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1517,13 +1696,14 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=kotlin.ranges.OpenEndRange.isEmpty, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=isEmpty]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1531,5 +1711,6 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS

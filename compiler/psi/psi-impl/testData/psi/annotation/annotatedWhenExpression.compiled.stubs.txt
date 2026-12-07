@@ -13,9 +13,11 @@ Ann.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Retention]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -35,9 +37,11 @@ Ann.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Target]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -59,8 +63,9 @@ Ann.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -78,5 +83,6 @@ AnnotatedWhenExpressionKt.class:
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS

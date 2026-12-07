@@ -16,14 +16,16 @@
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=String]
-                    isClassRef: true
+                    kind: CLASS
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=MyBuilder.nonContract, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=nonContract]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -32,14 +34,16 @@
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=String]
-                    isClassRef: true
+                    kind: CLASS
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
 
 
 1_.knm:
@@ -53,8 +57,9 @@
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS
     FUNCTION[fqName=test_2, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=test_2]
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
@@ -62,5 +67,6 @@
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS

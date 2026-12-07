@@ -13,8 +13,9 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
     CLASS_BODY
       PROPERTY[fqName=PublicValue.value, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=value]
         MODIFIER_LIST[public final]
@@ -22,22 +23,25 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=PublicValue.value, hasBackingField=false, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=true, isTopLevel=false, isVar=false, name=value]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -49,14 +53,16 @@ FILE[kind=File[packageFqName=<root>]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Boolean]
-                    isClassRef: true
+                    kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -69,14 +75,16 @@ FILE[kind=File[packageFqName=<root>]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Any]
-                    isClassRef: true
+                    kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=PublicValue.hashCode, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hashCode]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -84,8 +92,9 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=PublicValue.toString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=toString]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -93,5 +102,6 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS

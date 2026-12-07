@@ -17,13 +17,13 @@ FILE[kind=File[packageFqName=<root>]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=A]
-                      isClassRef: true
+                      kind: CLASS
           FUNCTION_TYPE
             VALUE_PARAMETER_LIST
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=C]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=AnnotationsOnParenthesizedTypes.lambdaParameter, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=lambdaParameter]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -38,14 +38,14 @@ FILE[kind=File[packageFqName=<root>]]
                         TYPE_REFERENCE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=A]
-                              isClassRef: true
+                              kind: CLASS
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=C]
-                      isClassRef: true
+                      kind: CLASS
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=C]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=AnnotationsOnParenthesizedTypes.lambdaReturnValue, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=lambdaReturnValue]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -59,10 +59,10 @@ FILE[kind=File[packageFqName=<root>]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=A]
-                          isClassRef: true
+                          kind: CLASS
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=C]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=AnnotationsOnParenthesizedTypes.lambdaReceiver, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=lambdaReceiver]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -76,15 +76,15 @@ FILE[kind=File[packageFqName=<root>]]
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=A]
-                            isClassRef: true
+                            kind: CLASS
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=C]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_PARAMETER_LIST
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=C]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=AnnotationsOnParenthesizedTypes.lambdaTypeWithNullableReceiver, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=lambdaTypeWithNullableReceiver]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -98,22 +98,22 @@ FILE[kind=File[packageFqName=<root>]]
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=A]
-                            isClassRef: true
+                            kind: CLASS
                 NULLABLE_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=C]
-                      isClassRef: true
+                      kind: CLASS
             VALUE_PARAMETER_LIST
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=C]
-                  isClassRef: true
+                  kind: CLASS
       FUNCTION[fqName=AnnotationsOnParenthesizedTypes.receiverArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=false, mayHaveContract=false, name=receiverArgument]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=B]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -124,17 +124,18 @@ FILE[kind=File[packageFqName=<root>]]
                         TYPE_REFERENCE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=A]
-                              isClassRef: true
+                              kind: CLASS
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=C]
-                      isClassRef: true
+                      kind: CLASS
         VALUE_PARAMETER_LIST
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Unit]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=AnnotationsOnParenthesizedTypes.parameter, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=parameter]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -147,16 +148,17 @@ FILE[kind=File[packageFqName=<root>]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=A]
-                          isClassRef: true
+                          kind: CLASS
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=C]
-                  isClassRef: true
+                  kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Unit]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=AnnotationsOnParenthesizedTypes.parameterArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=parameterArgument]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -164,7 +166,7 @@ FILE[kind=File[packageFqName=<root>]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=B]
-                  isClassRef: true
+                  kind: CLASS
                 TYPE_ARGUMENT_LIST
                   TYPE_PROJECTION[projectionKind=NONE]
                     TYPE_REFERENCE
@@ -175,16 +177,17 @@ FILE[kind=File[packageFqName=<root>]]
                             TYPE_REFERENCE
                               USER_TYPE
                                 REFERENCE_EXPRESSION[referencedName=A]
-                                  isClassRef: true
+                                  kind: CLASS
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=C]
-                          isClassRef: true
+                          kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Unit]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=AnnotationsOnParenthesizedTypes.returnValue, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=returnValue]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -196,10 +199,10 @@ FILE[kind=File[packageFqName=<root>]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=A]
-                      isClassRef: true
+                      kind: CLASS
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=C]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=AnnotationsOnParenthesizedTypes.returnTypeParameterValue, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=false, mayHaveContract=false, name=returnTypeParameterValue]
         MODIFIER_LIST[public final]
         TYPE_PARAMETER_LIST
@@ -213,17 +216,17 @@ FILE[kind=File[packageFqName=<root>]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=A]
-                      isClassRef: true
+                      kind: CLASS
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              kind: TYPE_PARAMETER
       FUNCTION[fqName=AnnotationsOnParenthesizedTypes.returnArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=returnArgument]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=B]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -234,10 +237,10 @@ FILE[kind=File[packageFqName=<root>]]
                         TYPE_REFERENCE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=A]
-                              isClassRef: true
+                              kind: CLASS
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=C]
-                      isClassRef: true
+                      kind: CLASS
   CLASS[classId=/A, fqName=A, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=A, superNames=[Annotation]]
     MODIFIER_LIST[public final annotation]
       ANNOTATION_ENTRY[hasValueArguments=true, shortName=Target]
@@ -248,9 +251,11 @@ FILE[kind=File[packageFqName=<root>]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=annotation]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Target]
-                isClassRef: true
+                kind: CLASS
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
             VALUE_ARGUMENT_NAME
@@ -279,8 +284,9 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY
   CLASS[classId=/B, fqName=B, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=B, superNames=[]]
     MODIFIER_LIST[public]

@@ -2,7 +2,9 @@ FILE[kind=File[packageFqName=test.a]]
   PACKAGE_DIRECTIVE
     DOT_QUALIFIED_EXPRESSION
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
       REFERENCE_EXPRESSION[referencedName=a]
+        kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=test/a/AnnotationClass, fqName=test.a.AnnotationClass, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AnnotationClass, superNames=[Annotation]]
     MODIFIER_LIST[public final annotation]
@@ -15,8 +17,9 @@ FILE[kind=File[packageFqName=test.a]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         VALUE_PARAMETER[fqName=test.a.AnnotationClass.j, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=j]
           constantInitializer: "a"
           MODIFIER_LIST[public final]
@@ -24,8 +27,9 @@ FILE[kind=File[packageFqName=test.a]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
           STRING_TEMPLATE
             LITERAL_STRING_TEMPLATE_ENTRY[text=a]
     SUPER_TYPE_LIST
@@ -34,6 +38,7 @@ FILE[kind=File[packageFqName=test.a]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY

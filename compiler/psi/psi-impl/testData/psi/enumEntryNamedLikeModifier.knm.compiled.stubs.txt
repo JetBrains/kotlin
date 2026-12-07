@@ -12,14 +12,15 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Enum]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=E1]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       ENUM_ENTRY[classId=null, fqName=E1.error, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=error, superNames=[]]
       ENUM_ENTRY[classId=null, fqName=E1.value, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=value, superNames=[]]
@@ -34,22 +35,24 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Enum]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=E2]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       ENUM_ENTRY[classId=null, fqName=E2.error, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=error, superNames=[]]
       ENUM_ENTRY[classId=null, fqName=E2.value, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=value, superNames=[]]
@@ -65,14 +68,15 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Enum]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=E3]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       ENUM_ENTRY[classId=null, fqName=E3.error, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=error, superNames=[]]
       ENUM_ENTRY[classId=null, fqName=E3.value, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=value, superNames=[]]
@@ -87,22 +91,24 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Enum]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=E4]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       ENUM_ENTRY[classId=null, fqName=E4.error, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=error, superNames=[]]
       ENUM_ENTRY[classId=null, fqName=E4.value, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=value, superNames=[]]

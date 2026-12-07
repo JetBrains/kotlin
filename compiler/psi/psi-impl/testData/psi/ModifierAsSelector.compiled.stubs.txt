@@ -12,9 +12,11 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ModifierAsSelectorKt]]
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=java]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=io]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=PrintStream]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=foo, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=foo]
     origin: Facade(className=ModifierAsSelectorKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -23,5 +25,6 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ModifierAsSelectorKt]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS

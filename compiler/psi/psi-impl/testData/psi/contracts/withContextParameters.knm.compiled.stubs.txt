@@ -11,12 +11,14 @@ FILE[kind=File[packageFqName=<root>]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Boolean]
-                  isClassRef: true
+                  kind: CLASS
     VALUE_PARAMETER_LIST
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS

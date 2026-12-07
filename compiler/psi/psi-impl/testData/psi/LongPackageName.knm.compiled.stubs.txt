@@ -4,7 +4,11 @@ FILE[kind=File[packageFqName=foo.bar.baz.buzz]]
       DOT_QUALIFIED_EXPRESSION
         DOT_QUALIFIED_EXPRESSION
           REFERENCE_EXPRESSION[referencedName=foo]
+            kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=bar]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=baz]
+          kind: PACKAGE
       REFERENCE_EXPRESSION[referencedName=buzz]
+        kind: PACKAGE
   IMPORT_LIST

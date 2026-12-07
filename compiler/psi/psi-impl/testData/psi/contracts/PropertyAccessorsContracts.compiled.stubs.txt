@@ -13,8 +13,9 @@ AnotherClass.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
       CLASS_BODY
         PROPERTY[fqName=AnotherClass.multiplier, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=multiplier]
           MODIFIER_LIST[public final]
@@ -22,16 +23,18 @@ AnotherClass.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         PROPERTY[fqName=AnotherClass.anotherInt, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=anotherInt]
           MODIFIER_LIST[public final]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
           PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
             MODIFIER_LIST[public final]
             VALUE_PARAMETER_LIST
@@ -43,8 +46,9 @@ AnotherClass.class:
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
 
 
 MyClass.class:
@@ -64,8 +68,9 @@ MyClass.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
           PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
             MODIFIER_LIST[public final]
             VALUE_PARAMETER_LIST
@@ -77,8 +82,9 @@ MyClass.class:
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
 
 
 SomeClass.class:
@@ -97,8 +103,9 @@ SomeClass.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
       CLASS_BODY
         PROPERTY[fqName=SomeClass.someInt, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=someInt]
           MODIFIER_LIST[public final]
@@ -106,8 +113,9 @@ SomeClass.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
           PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
             MODIFIER_LIST[public final]
             VALUE_PARAMETER_LIST
@@ -119,5 +127,6 @@ SomeClass.class:
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS

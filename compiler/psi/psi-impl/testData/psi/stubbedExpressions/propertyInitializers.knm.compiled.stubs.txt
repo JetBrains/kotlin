@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   PROPERTY[fqName=test.boolean, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=boolean]
     constantInitializer: true
@@ -9,8 +10,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Boolean]
-          isClassRef: true
+          kind: CLASS
     BOOLEAN_CONSTANT[kind=BOOLEAN_CONSTANT, value=true]
   PROPERTY[fqName=test.byte, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=byte]
     constantInitializer: 1.toByte()
@@ -19,8 +21,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Byte]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
   PROPERTY[fqName=test.short, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=short]
     constantInitializer: 2.toShort()
@@ -29,8 +32,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Short]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=2]
   PROPERTY[fqName=test.int, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=int]
     constantInitializer: 3
@@ -39,8 +43,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=3]
   PROPERTY[fqName=test.long, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=long]
     constantInitializer: 4.toLong()
@@ -49,8 +54,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Long]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4L]
   PROPERTY[fqName=test.float, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=float]
     constantInitializer: 5.0.toFloat()
@@ -59,8 +65,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Float]
-          isClassRef: true
+          kind: CLASS
     FLOAT_CONSTANT[kind=FLOAT_CONSTANT, value=5.0F]
   PROPERTY[fqName=test.double, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=double]
     constantInitializer: 6.6.toDouble()
@@ -69,8 +76,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Double]
-          isClassRef: true
+          kind: CLASS
     FLOAT_CONSTANT[kind=FLOAT_CONSTANT, value=6.6]
   PROPERTY[fqName=test.char, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=char]
     constantInitializer: \u0063 ('c')
@@ -79,8 +87,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Char]
-          isClassRef: true
+          kind: CLASS
     CHARACTER_CONSTANT[kind=CHARACTER_CONSTANT, value='c']
   PROPERTY[fqName=test.string, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=string]
     constantInitializer: "s"
@@ -89,8 +98,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=String]
-          isClassRef: true
+          kind: CLASS
     STRING_TEMPLATE
       LITERAL_STRING_TEMPLATE_ENTRY[text=s]
   PROPERTY[fqName=test.uByte, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=uByte]
@@ -100,8 +110,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=UByte]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
   PROPERTY[fqName=test.uShort, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=uShort]
     constantInitializer: -1.toUShort()
@@ -110,8 +121,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=UShort]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
   PROPERTY[fqName=test.uInt, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=uInt]
     constantInitializer: -1.toUInt()
@@ -120,8 +132,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=UInt]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
   PROPERTY[fqName=test.uLong, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=uLong]
     constantInitializer: -1.toULong()
@@ -130,8 +143,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=ULong]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
   PROPERTY[fqName=test.aliasedUInt, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=aliasedUInt]
     constantInitializer: -1.toUInt()
@@ -141,8 +155,9 @@ FILE[kind=File[packageFqName=test]]
         abbreviatedType: test.UIntAlias
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=UInt]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
   PROPERTY[fqName=test.negative, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=negative]
     constantInitializer: -7
@@ -151,8 +166,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
     PREFIX_EXPRESSION
       OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
       INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=7]
@@ -163,8 +179,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=3]
   PROPERTY[fqName=test.parenthesized, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=parenthesized]
     constantInitializer: 8
@@ -173,8 +190,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=8]
   PROPERTY[fqName=test.concatenation, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=concatenation]
     constantInitializer: "ab"
@@ -183,8 +201,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=String]
-          isClassRef: true
+          kind: CLASS
     STRING_TEMPLATE
       LITERAL_STRING_TEMPLATE_ENTRY[text=ab]
   PROPERTY[fqName=test.reference, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=reference]
@@ -194,8 +213,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=3]
   PROPERTY[fqName=test.qualified, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=qualified]
     constantInitializer: 3
@@ -204,8 +224,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=3]
   PROPERTY[fqName=test.infinity, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=infinity]
     constantInitializer: Infinity.toDouble()
@@ -214,8 +235,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Double]
-          isClassRef: true
+          kind: CLASS
     DOT_QUALIFIED_EXPRESSION
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -228,8 +250,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Float]
-          isClassRef: true
+          kind: CLASS
     DOT_QUALIFIED_EXPRESSION
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -242,8 +265,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=String]
-          isClassRef: true
+          kind: CLASS
     STRING_TEMPLATE
       LITERAL_STRING_TEMPLATE_ENTRY[text=12]
   PROPERTY[fqName=test.intrinsicProperty, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=intrinsicProperty]
@@ -253,8 +277,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=3]
   PROPERTY[fqName=test.nonConst, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=nonConst]
     MODIFIER_LIST[public]
@@ -262,24 +287,27 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   PROPERTY[fqName=test.mutable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=true, name=mutable]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=String]
-          isClassRef: true
+          kind: CLASS
   TYPEALIAS[classId=test/UIntAlias, fqName=test.UIntAlias, isTopLevel=true, name=UIntAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=UInt]
-          isClassRef: true
+          kind: CLASS
   OBJECT_DECLARATION[classId=test/Holder, fqName=test.Holder, isObjectLiteral=false, isTopLevel=true, name=Holder, superNames=[]]
     MODIFIER_LIST[public]
     CLASS_BODY
@@ -290,8 +318,9 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
         INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=10]
       PROPERTY[fqName=test.Holder.inferred, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=inferred]
         MODIFIER_LIST[public final]
@@ -299,8 +328,9 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=test.Holder.infinityInObject, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=infinityInObject]
         constantInitializer: Infinity.toDouble()
         MODIFIER_LIST[public const]
@@ -308,8 +338,9 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Double]
-              isClassRef: true
+              kind: CLASS
         DOT_QUALIFIED_EXPRESSION
           DOT_QUALIFIED_EXPRESSION
             REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -327,5 +358,6 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Char]
-              isClassRef: true
+              kind: CLASS

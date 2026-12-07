@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   PROPERTY[fqName=test.explicitInt, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=explicitInt]
     MODIFIER_LIST[public]
@@ -13,8 +14,9 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
     PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
       MODIFIER_LIST[public final]
       VALUE_PARAMETER_LIST
@@ -30,8 +32,9 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Any]
-                isClassRef: true
+                kind: CLASS
     PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
       MODIFIER_LIST[public final]
       VALUE_PARAMETER_LIST
@@ -47,8 +50,9 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Any]
-                isClassRef: true
+                kind: CLASS
     PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
       MODIFIER_LIST[public final]
       VALUE_PARAMETER_LIST
@@ -60,9 +64,11 @@ FILE[kind=File[packageFqName=test]]
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=coroutines]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=SuspendFunction1]
-          isClassRef: true
+          kind: CLASS
         TYPE_ARGUMENT_LIST
           TYPE_PROJECTION[projectionKind=STAR]
           TYPE_PROJECTION[projectionKind=NONE]
@@ -70,8 +76,9 @@ FILE[kind=File[packageFqName=test]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Unit]
-                  isClassRef: true
+                  kind: CLASS
     PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
       MODIFIER_LIST[public final]
       VALUE_PARAMETER_LIST
@@ -86,7 +93,7 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              kind: TYPE_PARAMETER
   TYPEALIAS[classId=test/MySuspendConsumer, fqName=test.MySuspendConsumer, isTopLevel=true, name=MySuspendConsumer]
     MODIFIER_LIST[public]
     TYPE_PARAMETER_LIST
@@ -99,10 +106,11 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Unit]
-              isClassRef: true
+              kind: CLASS

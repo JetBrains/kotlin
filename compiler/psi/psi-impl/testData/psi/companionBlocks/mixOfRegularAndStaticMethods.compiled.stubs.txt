@@ -17,16 +17,18 @@ FILE[kind=File[packageFqName=<root>]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=C.regular2, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=regular2]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS
       COMPANION_BLOCK
         MODIFIER_LIST[companion]
         CLASS_BODY
@@ -36,8 +38,9 @@ FILE[kind=File[packageFqName=<root>]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Long]
-                  isClassRef: true
+                  kind: CLASS
       FUNCTION[fqName=C.regular1, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=regular1]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -45,8 +48,9 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Unit]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=C.regular3, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=regular3]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -54,8 +58,9 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Unit]
-              isClassRef: true
+              kind: CLASS
       COMPANION_BLOCK
         MODIFIER_LIST[companion]
         CLASS_BODY
@@ -66,8 +71,9 @@ FILE[kind=File[packageFqName=<root>]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Unit]
-                  isClassRef: true
+                  kind: CLASS
       FUNCTION[fqName=C.regular4, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=regular4]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -75,5 +81,6 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Unit]
-              isClassRef: true
+              kind: CLASS

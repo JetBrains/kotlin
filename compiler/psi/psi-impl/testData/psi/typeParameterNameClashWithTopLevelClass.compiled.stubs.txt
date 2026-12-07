@@ -30,7 +30,7 @@ Owner.class:
           TYPE_REFERENCE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=Box]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=Owner.typeParameterType, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=typeParameterType]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -38,11 +38,11 @@ Owner.class:
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=Box]
-                    isClassRef: true
+                    kind: TYPE_PARAMETER
           TYPE_REFERENCE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=Box]
-                isClassRef: true
+                kind: TYPE_PARAMETER
 
 
 TypeParameterNameClashWithTopLevelClassKt.class:
@@ -58,4 +58,4 @@ TypeParameterNameClashWithTopLevelClassKt.class:
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=Box]
-            isClassRef: true
+            kind: CLASS

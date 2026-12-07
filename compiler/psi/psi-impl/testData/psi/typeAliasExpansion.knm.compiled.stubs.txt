@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   TYPEALIAS[classId=test/StringAlias, fqName=test.StringAlias, isTopLevel=true, name=StringAlias]
     MODIFIER_LIST[public]
@@ -8,8 +9,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=String]
-          isClassRef: true
+          kind: CLASS
   TYPEALIAS[classId=test/EntryAlias, fqName=test.EntryAlias, isTopLevel=true, name=EntryAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
@@ -18,26 +20,30 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=collections]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Map]
-            isClassRef: true
+            kind: CLASS
         REFERENCE_EXPRESSION[referencedName=Entry]
-          isClassRef: true
+          kind: CLASS
         TYPE_ARGUMENT_LIST
           TYPE_PROJECTION[projectionKind=NONE]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=String]
-                  isClassRef: true
+                  kind: CLASS
           TYPE_PROJECTION[projectionKind=NONE]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
   TYPEALIAS[classId=test/FunctionAlias, fqName=test.FunctionAlias, isTopLevel=true, name=FunctionAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
@@ -48,30 +54,34 @@ FILE[kind=File[packageFqName=test]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=String]
-                  isClassRef: true
+                  kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
   TYPEALIAS[classId=test/NestedStringAlias, fqName=test.NestedStringAlias, isTopLevel=true, name=NestedStringAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=test]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=StringAlias]
-          isClassRef: true
+          kind: CLASS
   TYPEALIAS[classId=test/NestedFunctionAlias, fqName=test.NestedFunctionAlias, isTopLevel=true, name=NestedFunctionAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=test]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=FunctionAlias]
-          isClassRef: true
+          kind: CLASS
   TYPEALIAS[classId=test/ParameterizedListAlias, fqName=test.ParameterizedListAlias, isTopLevel=true, name=ParameterizedListAlias]
     MODIFIER_LIST[public]
     TYPE_PARAMETER_LIST
@@ -81,63 +91,71 @@ FILE[kind=File[packageFqName=test]]
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=collections]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=List]
-          isClassRef: true
+          kind: CLASS
         TYPE_ARGUMENT_LIST
           TYPE_PROJECTION[projectionKind=NONE]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=A]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
   TYPEALIAS[classId=test/NestedListAliasWithTypeArgument, fqName=test.NestedListAliasWithTypeArgument, isTopLevel=true, name=NestedListAliasWithTypeArgument]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=test]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=ParameterizedListAlias]
-          isClassRef: true
+          kind: CLASS
         TYPE_ARGUMENT_LIST
           TYPE_PROJECTION[projectionKind=NONE]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=String]
-                  isClassRef: true
+                  kind: CLASS
   TYPEALIAS[classId=test/NestedListAliasWithAliasTypeArgument, fqName=test.NestedListAliasWithAliasTypeArgument, isTopLevel=true, name=NestedListAliasWithAliasTypeArgument]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=test]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=ParameterizedListAlias]
-          isClassRef: true
+          kind: CLASS
         TYPE_ARGUMENT_LIST
           TYPE_PROJECTION[projectionKind=NONE]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=test]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=StringAlias]
-                  isClassRef: true
+                  kind: CLASS
   TYPEALIAS[classId=test/NestedListAliasWithNestedAliasTypeArgument, fqName=test.NestedListAliasWithNestedAliasTypeArgument, isTopLevel=true, name=NestedListAliasWithNestedAliasTypeArgument]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=test]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=ParameterizedListAlias]
-          isClassRef: true
+          kind: CLASS
         TYPE_ARGUMENT_LIST
           TYPE_PROJECTION[projectionKind=NONE]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=test]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=NestedStringAlias]
-                  isClassRef: true
+                  kind: CLASS
   TYPEALIAS[classId=test/NestedParameterizedListAlias, fqName=test.NestedParameterizedListAlias, isTopLevel=true, name=NestedParameterizedListAlias]
     MODIFIER_LIST[public]
     TYPE_PARAMETER_LIST
@@ -146,22 +164,24 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=test]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=ParameterizedListAlias]
-          isClassRef: true
+          kind: CLASS
         TYPE_ARGUMENT_LIST
           TYPE_PROJECTION[projectionKind=NONE]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=test]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=ParameterizedListAlias]
-                  isClassRef: true
+                  kind: CLASS
                 TYPE_ARGUMENT_LIST
                   TYPE_PROJECTION[projectionKind=NONE]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=A]
-                          isClassRef: true
+                          kind: TYPE_PARAMETER
   TYPEALIAS[classId=test/NullableStringAlias, fqName=test.NullableStringAlias, isTopLevel=true, name=NullableStringAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
@@ -169,16 +189,18 @@ FILE[kind=File[packageFqName=test]]
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=String]
-            isClassRef: true
+            kind: CLASS
   TYPEALIAS[classId=test/NestedNullableStringAlias, fqName=test.NestedNullableStringAlias, isTopLevel=true, name=NestedNullableStringAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=test]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=NullableStringAlias]
-          isClassRef: true
+          kind: CLASS
   TYPEALIAS[classId=test/NullableNestedStringAlias, fqName=test.NullableNestedStringAlias, isTopLevel=true, name=NullableNestedStringAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
@@ -186,8 +208,9 @@ FILE[kind=File[packageFqName=test]]
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=test]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=StringAlias]
-            isClassRef: true
+            kind: CLASS
   TYPEALIAS[classId=test/NullableFunctionAlias, fqName=test.NullableFunctionAlias, isTopLevel=true, name=NullableFunctionAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
@@ -199,22 +222,25 @@ FILE[kind=File[packageFqName=test]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=String]
-                    isClassRef: true
+                    kind: CLASS
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
   TYPEALIAS[classId=test/NestedNullableFunctionAlias, fqName=test.NestedNullableFunctionAlias, isTopLevel=true, name=NestedNullableFunctionAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=test]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=NullableFunctionAlias]
-          isClassRef: true
+          kind: CLASS
   TYPEALIAS[classId=test/NullableNestedFunctionAlias, fqName=test.NullableNestedFunctionAlias, isTopLevel=true, name=NullableNestedFunctionAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
@@ -222,8 +248,9 @@ FILE[kind=File[packageFqName=test]]
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=test]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=FunctionAlias]
-            isClassRef: true
+            kind: CLASS
   CLASS[classId=test/TypeAliasExpansion, fqName=test.TypeAliasExpansion, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=TypeAliasExpansion, superNames=[]]
     MODIFIER_LIST[public final]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=TypeAliasExpansion]
@@ -241,14 +268,16 @@ FILE[kind=File[packageFqName=test]]
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=String]
-                      isClassRef: true
+                      kind: CLASS
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedStringAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedStringAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -256,8 +285,9 @@ FILE[kind=File[packageFqName=test]]
             abbreviatedType: test.NestedStringAlias
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedFunctionAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedFunctionAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -269,14 +299,16 @@ FILE[kind=File[packageFqName=test]]
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=String]
-                      isClassRef: true
+                      kind: CLASS
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.parameterizedListAliasWithString, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=parameterizedListAliasWithString]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -285,17 +317,20 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=List]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=String]
-                      isClassRef: true
+                      kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.parameterizedListAliasWithStringAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=parameterizedListAliasWithStringAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -304,9 +339,11 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=List]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -314,8 +351,9 @@ FILE[kind=File[packageFqName=test]]
                     abbreviatedType: test.StringAlias
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=String]
-                      isClassRef: true
+                      kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.parameterizedListAliasWithNestedStringAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=parameterizedListAliasWithNestedStringAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -324,9 +362,11 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=List]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -334,8 +374,9 @@ FILE[kind=File[packageFqName=test]]
                     abbreviatedType: test.NestedStringAlias
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=String]
-                      isClassRef: true
+                      kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.parameterizedListAliasWithParameterizedListAliasWithStringAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=parameterizedListAliasWithParameterizedListAliasWithStringAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -344,9 +385,11 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=List]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -355,9 +398,11 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=collections]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=List]
-                      isClassRef: true
+                      kind: CLASS
                     TYPE_ARGUMENT_LIST
                       TYPE_PROJECTION[projectionKind=NONE]
                         TYPE_REFERENCE
@@ -365,8 +410,9 @@ FILE[kind=File[packageFqName=test]]
                             abbreviatedType: test.StringAlias
                             USER_TYPE
                               REFERENCE_EXPRESSION[referencedName=kotlin]
+                                kind: PACKAGE
                             REFERENCE_EXPRESSION[referencedName=String]
-                              isClassRef: true
+                              kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedListAliasWithTypeArgument, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedListAliasWithTypeArgument]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -375,17 +421,20 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=List]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=String]
-                      isClassRef: true
+                      kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedListAliasWithAliasTypeArgument, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedListAliasWithAliasTypeArgument]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -394,9 +443,11 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=List]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -404,8 +455,9 @@ FILE[kind=File[packageFqName=test]]
                     abbreviatedType: test.StringAlias
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=String]
-                      isClassRef: true
+                      kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedListAliasWithNestedAliasTypeArgument, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedListAliasWithNestedAliasTypeArgument]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -414,9 +466,11 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=List]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -424,8 +478,9 @@ FILE[kind=File[packageFqName=test]]
                     abbreviatedType: test.NestedStringAlias
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=String]
-                      isClassRef: true
+                      kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedParameterizedListAliasWithString, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedParameterizedListAliasWithString]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -434,9 +489,11 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=List]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -445,17 +502,20 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=collections]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=List]
-                      isClassRef: true
+                      kind: CLASS
                     TYPE_ARGUMENT_LIST
                       TYPE_PROJECTION[projectionKind=NONE]
                         TYPE_REFERENCE
                           USER_TYPE
                             USER_TYPE
                               REFERENCE_EXPRESSION[referencedName=kotlin]
+                                kind: PACKAGE
                             REFERENCE_EXPRESSION[referencedName=String]
-                              isClassRef: true
+                              kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedParameterizedListAliasWithStringAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedParameterizedListAliasWithStringAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -464,9 +524,11 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=List]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -475,9 +537,11 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=collections]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=List]
-                      isClassRef: true
+                      kind: CLASS
                     TYPE_ARGUMENT_LIST
                       TYPE_PROJECTION[projectionKind=NONE]
                         TYPE_REFERENCE
@@ -485,8 +549,9 @@ FILE[kind=File[packageFqName=test]]
                             abbreviatedType: test.StringAlias
                             USER_TYPE
                               REFERENCE_EXPRESSION[referencedName=kotlin]
+                                kind: PACKAGE
                             REFERENCE_EXPRESSION[referencedName=String]
-                              isClassRef: true
+                              kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedParameterizedListAliasWithNestedStringAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedParameterizedListAliasWithNestedStringAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -495,9 +560,11 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=List]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -506,9 +573,11 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=collections]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=List]
-                      isClassRef: true
+                      kind: CLASS
                     TYPE_ARGUMENT_LIST
                       TYPE_PROJECTION[projectionKind=NONE]
                         TYPE_REFERENCE
@@ -516,8 +585,9 @@ FILE[kind=File[packageFqName=test]]
                             abbreviatedType: test.NestedStringAlias
                             USER_TYPE
                               REFERENCE_EXPRESSION[referencedName=kotlin]
+                                kind: PACKAGE
                             REFERENCE_EXPRESSION[referencedName=String]
-                              isClassRef: true
+                              kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.stringAliasNullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=stringAliasNullable]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -526,8 +596,9 @@ FILE[kind=File[packageFqName=test]]
               abbreviatedType: test.StringAlias?
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedStringAliasNullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedStringAliasNullable]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -536,8 +607,9 @@ FILE[kind=File[packageFqName=test]]
               abbreviatedType: test.NestedStringAlias?
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nullableStringAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nullableStringAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -546,8 +618,9 @@ FILE[kind=File[packageFqName=test]]
               abbreviatedType: test.NullableStringAlias
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nullableStringAliasNullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nullableStringAliasNullable]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -556,8 +629,9 @@ FILE[kind=File[packageFqName=test]]
               abbreviatedType: test.NullableStringAlias?
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedNullableStringAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedNullableStringAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -566,8 +640,9 @@ FILE[kind=File[packageFqName=test]]
               abbreviatedType: test.NestedNullableStringAlias
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedNullableStringAliasNullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedNullableStringAliasNullable]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -576,8 +651,9 @@ FILE[kind=File[packageFqName=test]]
               abbreviatedType: test.NestedNullableStringAlias?
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nullableNestedStringAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nullableNestedStringAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -586,8 +662,9 @@ FILE[kind=File[packageFqName=test]]
               abbreviatedType: test.NullableNestedStringAlias
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nullableNestedStringAliasNullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nullableNestedStringAliasNullable]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -596,8 +673,9 @@ FILE[kind=File[packageFqName=test]]
               abbreviatedType: test.NullableNestedStringAlias?
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.functionAliasNullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=functionAliasNullable]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -610,14 +688,16 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedFunctionAliasNullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedFunctionAliasNullable]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -630,14 +710,16 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nullableFunctionAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nullableFunctionAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -650,14 +732,16 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nullableFunctionAliasNullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nullableFunctionAliasNullable]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -670,14 +754,16 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedNullableFunctionAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedNullableFunctionAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -690,14 +776,16 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nestedNullableFunctionAliasNullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nestedNullableFunctionAliasNullable]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -710,14 +798,16 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nullableNestedFunctionAlias, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nullableNestedFunctionAlias]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -730,14 +820,16 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
       PROPERTY[fqName=test.TypeAliasExpansion.nullableNestedFunctionAliasNullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=nullableNestedFunctionAliasNullable]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -750,14 +842,16 @@ FILE[kind=File[packageFqName=test]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
       FUNCTION[fqName=test.TypeAliasExpansion.entryToString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=entryToString]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -769,30 +863,35 @@ FILE[kind=File[packageFqName=test]]
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=collections]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Map]
-                    isClassRef: true
+                    kind: CLASS
                 REFERENCE_EXPRESSION[referencedName=Entry]
-                  isClassRef: true
+                  kind: CLASS
                 TYPE_ARGUMENT_LIST
                   TYPE_PROJECTION[projectionKind=NONE]
                     TYPE_REFERENCE
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=kotlin]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=String]
-                          isClassRef: true
+                          kind: CLASS
                   TYPE_PROJECTION[projectionKind=NONE]
                     TYPE_REFERENCE
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=kotlin]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=Int]
-                          isClassRef: true
+                          kind: CLASS
         TYPE_REFERENCE
           USER_TYPE
             abbreviatedType: test.StringAlias
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=String]
-              isClassRef: true
+              kind: CLASS

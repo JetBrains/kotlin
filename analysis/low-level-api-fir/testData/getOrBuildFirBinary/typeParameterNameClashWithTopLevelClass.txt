@@ -13,11 +13,11 @@ FIR element: FirRegularClassImpl
 
 FIR element rendered:
 public final [ResolvedTo(BODY_RESOLVE)] class Owner<[ResolvedTo(BODY_RESOLVE)] Box> : R|kotlin/Any| {
-    public final [ResolvedTo(BODY_RESOLVE)] fun classType(): R|Box|
+    public final [ResolvedTo(BODY_RESOLVE)] fun classType(): R|Box<kotlin/String>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun classTypeArgument(): R|kotlin/collections/List<Box>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun classTypeArgument(): R|kotlin/collections/List<Box<kotlin/String>>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] Box> functionTypeParameterClash(): R|Box|
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] Box> functionTypeParameterClash(): R|Box<kotlin/String>|
 
     public final [ResolvedTo(BODY_RESOLVE)] fun typeParameterType([ResolvedTo(BODY_RESOLVE)] value: R|Box|): R|Box|
 

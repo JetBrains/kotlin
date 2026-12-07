@@ -5,7 +5,9 @@ OtherKt.class:
     PACKAGE_DIRECTIVE
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=some]
+          kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=other]
+          kind: PACKAGE
     IMPORT_LIST
     FUNCTION[fqName=some.other.foo, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=foo]
       origin: MultiFileFacade(className=some/other/jvm/OtherKt__TopJvmPackageNameMultifileKt, facadeClassName=some/other/jvm/OtherKt, classFileMajorVersion=<current_major_version>)
@@ -17,8 +19,9 @@ OtherKt.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=SinceKotlin]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -30,8 +33,9 @@ OtherKt.class:
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS
 
 
 OtherKt__TopJvmPackageNameMultifileKt.class:
@@ -41,7 +45,9 @@ OtherKt__TopJvmPackageNameMultifileKt.class:
     PACKAGE_DIRECTIVE
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=some]
+          kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=other]
+          kind: PACKAGE
     IMPORT_LIST
     FUNCTION[fqName=some.other.foo, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=foo]
       origin: Facade(className=some/other/OtherKt__TopJvmPackageNameMultifileKt, jvmClassName=some/other/jvm/OtherKt__TopJvmPackageNameMultifileKt, classFileMajorVersion=<current_major_version>)
@@ -53,8 +59,9 @@ OtherKt__TopJvmPackageNameMultifileKt.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=SinceKotlin]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -66,5 +73,6 @@ OtherKt__TopJvmPackageNameMultifileKt.class:
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS

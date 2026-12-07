@@ -4,7 +4,9 @@ FILE[kind=Facade[packageFqName=p1.p2, facadeFqName=p1.p2.DocCommentOnPackageDire
   PACKAGE_DIRECTIVE
     DOT_QUALIFIED_EXPRESSION
       REFERENCE_EXPRESSION[referencedName=p1]
+        kind: PACKAGE
       REFERENCE_EXPRESSION[referencedName=p2]
+        kind: PACKAGE
   IMPORT_LIST
   FUNCTION[fqName=p1.p2.foo, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=foo]
     origin: Facade(className=p1/p2/DocCommentOnPackageDirectiveLineKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -14,5 +16,6 @@ FILE[kind=Facade[packageFqName=p1.p2, facadeFqName=p1.p2.DocCommentOnPackageDire
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS

@@ -6,10 +6,15 @@ Ann.class:
           DOT_QUALIFIED_EXPRESSION
             DOT_QUALIFIED_EXPRESSION
               REFERENCE_EXPRESSION[referencedName=a]
+                kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=b]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=c]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=test]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=enum]
+          kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=a/b/c/test/enum/Ann, fqName=a.b.c.test.enum.Ann, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Ann, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -23,8 +28,9 @@ Ann.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -36,10 +42,15 @@ Enum.class:
           DOT_QUALIFIED_EXPRESSION
             DOT_QUALIFIED_EXPRESSION
               REFERENCE_EXPRESSION[referencedName=a]
+                kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=b]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=c]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=test]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=enum]
+          kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=a/b/c/test/enum/Enum, fqName=a.b.c.test.enum.Enum, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Enum, superNames=[Enum]]
       classFileMajorVersion: <current_major_version>
@@ -53,8 +64,9 @@ Enum.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Enum]
-                isClassRef: true
+                kind: CLASS
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
@@ -65,12 +77,17 @@ Enum.class:
                             USER_TYPE
                               USER_TYPE
                                 REFERENCE_EXPRESSION[referencedName=a]
+                                  kind: PACKAGE
                               REFERENCE_EXPRESSION[referencedName=b]
+                                kind: PACKAGE
                             REFERENCE_EXPRESSION[referencedName=c]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=enum]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Enum]
-                        isClassRef: true
+                        kind: CLASS
       CLASS_BODY
         ENUM_ENTRY[classId=null, fqName=a.b.c.test.enum.Enum.A, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=A, superNames=[]]
         ENUM_ENTRY[classId=null, fqName=a.b.c.test.enum.Enum.B, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=B, superNames=[]]
@@ -95,18 +112,24 @@ Enum.class:
                               USER_TYPE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=a]
+                                    kind: PACKAGE
                                 REFERENCE_EXPRESSION[referencedName=b]
+                                  kind: PACKAGE
                               REFERENCE_EXPRESSION[referencedName=c]
+                                kind: PACKAGE
                             REFERENCE_EXPRESSION[referencedName=test]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=enum]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=Ann]
-                          isClassRef: true
+                          kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
         FUNCTION[fqName=a.b.c.test.enum.Enum.f, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f]
           MODIFIER_LIST[public open]
           VALUE_PARAMETER_LIST
@@ -114,5 +137,6 @@ Enum.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
