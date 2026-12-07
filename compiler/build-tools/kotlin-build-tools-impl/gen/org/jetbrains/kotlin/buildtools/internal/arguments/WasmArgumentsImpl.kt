@@ -182,7 +182,7 @@ internal class WasmArgumentsImpl() : CommonJsAndWasmArgumentsImpl(), WasmCompile
 
   @UseFromImplModuleRestricted
   override operator fun <V> `set`(key: WasmCompilerArguments.WasmCompilerArgument<V>, `value`: V) {
-    if (key.availableSinceVersion > KotlinReleaseVersion(2, 5, 20)) {
+    if (key.availableSinceVersion > KotlinReleaseVersion(2, 6, 0)) {
       throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
     }
     when (key.id) {
@@ -250,7 +250,7 @@ internal class WasmArgumentsImpl() : CommonJsAndWasmArgumentsImpl(), WasmCompile
 
   @UseFromImplModuleRestricted
   override operator fun <V> `set`(key: WasmCompilerKlibArguments.WasmCompilerKlibArgument<V>, `value`: V) {
-    if (key.availableSinceVersion > KotlinReleaseVersion(2, 5, 20)) {
+    if (key.availableSinceVersion > KotlinReleaseVersion(2, 6, 0)) {
       throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
     }
     when (key.id) {
@@ -318,7 +318,7 @@ internal class WasmArgumentsImpl() : CommonJsAndWasmArgumentsImpl(), WasmCompile
 
   @UseFromImplModuleRestricted
   override operator fun <V> `set`(key: WasmCompilerLinkingArguments.WasmCompilerLinkingArgument<V>, `value`: V) {
-    if (key.availableSinceVersion > KotlinReleaseVersion(2, 5, 20)) {
+    if (key.availableSinceVersion > KotlinReleaseVersion(2, 6, 0)) {
       throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
     }
     when (key.id) {
@@ -451,7 +451,7 @@ internal class WasmArgumentsImpl() : CommonJsAndWasmArgumentsImpl(), WasmCompile
 
   @Deprecated(
     message = "This method is deprecated. Use applyCommandLineArguments instead.",
-    level = DeprecationLevel.WARNING,
+    level = DeprecationLevel.ERROR,
   )
   override fun applyArgumentStrings(arguments: List<String>) {
     val compilerArgs: KotlinWasmCompilerArguments = parseCommandLineArguments(arguments)

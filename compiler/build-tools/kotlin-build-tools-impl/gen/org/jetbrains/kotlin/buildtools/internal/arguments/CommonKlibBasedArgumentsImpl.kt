@@ -123,7 +123,7 @@ internal abstract class CommonKlibBasedArgumentsImpl() : CommonCompilerArguments
 
   @UseFromImplModuleRestricted
   override operator fun <V> `set`(key: CommonKlibBasedArguments.CommonKlibBasedArgument<V>, `value`: V) {
-    if (key.availableSinceVersion > KotlinReleaseVersion(2, 5, 20)) {
+    if (key.availableSinceVersion > KotlinReleaseVersion(2, 6, 0)) {
       throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
     }
     when (key.id) {
@@ -163,7 +163,7 @@ internal abstract class CommonKlibBasedArgumentsImpl() : CommonCompilerArguments
 
   @UseFromImplModuleRestricted
   override operator fun <V> `set`(key: CommonKlibBasedArgumentsKlibArguments.CommonKlibBasedArgumentsKlibArgument<V>, `value`: V) {
-    if (key.availableSinceVersion > KotlinReleaseVersion(2, 5, 20)) {
+    if (key.availableSinceVersion > KotlinReleaseVersion(2, 6, 0)) {
       throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
     }
     when (key.id) {
@@ -203,7 +203,7 @@ internal abstract class CommonKlibBasedArgumentsImpl() : CommonCompilerArguments
 
   @UseFromImplModuleRestricted
   override operator fun <V> `set`(key: CommonKlibBasedArgumentsLinkingArguments.CommonKlibBasedArgumentsLinkingArgument<V>, `value`: V) {
-    if (key.availableSinceVersion > KotlinReleaseVersion(2, 5, 20)) {
+    if (key.availableSinceVersion > KotlinReleaseVersion(2, 6, 0)) {
       throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
     }
     when (key.id) {

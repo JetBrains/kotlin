@@ -6,8 +6,6 @@ package org.jetbrains.kotlin.buildtools.api.arguments
 import java.nio.`file`.Path
 import kotlin.Array
 import kotlin.Boolean
-import kotlin.Deprecated
-import kotlin.DeprecationLevel
 import kotlin.String
 import kotlin.collections.List
 import kotlin.jvm.JvmField
@@ -33,19 +31,6 @@ public interface CommonCompilerArguments : CommonToolArguments {
    * @throws IllegalStateException if the option was not set and has no default value
    */
   public operator fun <V> `get`(key: CommonCompilerArgument<V>): V
-
-  /**
-   * Check if an option specified by [key] has a value set.
-   *
-   * Note: trying to read an option (by using [get]) that has not been set will result in an exception.
-   *
-   * @return true if the option has a value set, false otherwise
-   */
-  @Deprecated(
-    message = "This method is no longer useful when compiling with Kotlin compiler 2.3.20 and above, as the arguments instance now contains default values for all arguments.",
-    level = DeprecationLevel.ERROR,
-  )
-  public operator fun contains(key: CommonCompilerArgument<*>): Boolean
 
   /**
    * An option for configuring [CommonCompilerArguments].
@@ -76,19 +61,6 @@ public interface CommonCompilerArguments : CommonToolArguments {
      * Set the [value] for option specified by [key], overriding any previous value for that option.
      */
     public operator fun <V> `set`(key: CommonCompilerArgument<V>, `value`: V)
-
-    /**
-     * Check if an option specified by [key] has a value set.
-     *
-     * Note: trying to read an option (by using [get]) that has not been set will result in an exception.
-     *
-     * @return true if the option has a value set, false otherwise
-     */
-    @Deprecated(
-      message = "This method is no longer useful when compiling with Kotlin compiler 2.3.20 and above, as the arguments instance now contains default values for all arguments.",
-      level = DeprecationLevel.ERROR,
-    )
-    public operator fun contains(key: CommonCompilerArgument<*>): Boolean
 
     /**
      * Constructs a new immutable [CommonCompilerArguments] instance with the options set in this builder.
