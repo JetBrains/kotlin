@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: CODEGEN
+// LANGUAGE: -ForbidNonTopLevelEagerInitialization
 // ISSUE: KT-89476
 @file:OptIn(kotlin.ExperimentalStdlibApi::class)
 
