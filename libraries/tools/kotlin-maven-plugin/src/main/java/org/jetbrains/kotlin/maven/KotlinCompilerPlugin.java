@@ -18,15 +18,24 @@ import java.util.stream.Stream;
 import static org.jetbrains.kotlin.maven.Util.getBooleanProperty;
 
 enum KotlinCompilerPlugin {
-    ALL_OPEN("all-open", "allOpen", "org.jetbrains.kotlin.allopen", mojo -> mojo.allOpen, "kotlin-allopen-compiler-plugin-embeddable"),
-    SPRING("spring", "spring", "org.jetbrains.kotlin.allopen", mojo -> mojo.spring, "kotlin-allopen-compiler-plugin-embeddable"),
-    NO_ARG("no-arg", "noArg", "org.jetbrains.kotlin.noarg", mojo -> mojo.noArg, "kotlin-noarg-compiler-plugin-embeddable"),
-    JPA("jpa", "jpa", "org.jetbrains.kotlin.noarg", mojo -> mojo.jpa, "kotlin-noarg-compiler-plugin-embeddable", "kotlin-allopen-compiler-plugin-embeddable"),
-    DATAFRAME("kotlin-dataframe", "dataframe", "org.jetbrains.kotlin.dataframe", mojo -> mojo.dataframe, "kotlin-dataframe-compiler-plugin-embeddable"),
-    LOMBOK("lombok", "lombok", "org.jetbrains.kotlin.lombok", mojo -> mojo.lombok, "kotlin-lombok-compiler-plugin-embeddable"),
-    POWER_ASSERT("power-assert", "powerAssert", "org.jetbrains.kotlin.powerassert", mojo -> mojo.powerAssert, "kotlin-power-assert-compiler-plugin-embeddable"),
-    SAM_WITH_RECEIVER("sam-with-receiver", "samWithReceiver", "org.jetbrains.kotlin.samWithReceiver", mojo -> mojo.samWithReceiver, "kotlin-sam-with-receiver-compiler-plugin-embeddable"),
-    SERIALIZATION("kotlinx-serialization", "serialization", "org.jetbrains.kotlinx.serialization", mojo -> mojo.serialization, "kotlin-serialization-compiler-plugin-embeddable");
+    ALL_OPEN("all-open", "allOpen", "org.jetbrains.kotlin.allopen", mojo -> mojo.allOpen,
+             "kotlin-allopen-compiler-plugin-embeddable"),
+    SPRING("spring", "spring", "org.jetbrains.kotlin.allopen", mojo -> mojo.spring,
+           "kotlin-allopen-compiler-plugin-embeddable"),
+    NO_ARG("no-arg", "noArg", "org.jetbrains.kotlin.noarg", mojo -> mojo.noArg,
+           "kotlin-noarg-compiler-plugin-embeddable"),
+    JPA("jpa", "jpa", "org.jetbrains.kotlin.noarg", mojo -> mojo.jpa,
+        "kotlin-noarg-compiler-plugin-embeddable", "kotlin-allopen-compiler-plugin-embeddable"),
+    DATAFRAME("kotlin-dataframe", "dataframe", "org.jetbrains.kotlin.dataframe", mojo -> mojo.dataframe,
+              "kotlin-dataframe-compiler-plugin-embeddable"),
+    LOMBOK("lombok", "lombok", "org.jetbrains.kotlin.lombok", mojo -> mojo.lombok,
+           "kotlin-lombok-compiler-plugin-embeddable"),
+    POWER_ASSERT("power-assert", "powerAssert", "org.jetbrains.kotlin.powerassert", mojo -> mojo.powerAssert,
+                 "kotlin-power-assert-compiler-plugin-embeddable"),
+    SAM_WITH_RECEIVER("sam-with-receiver", "samWithReceiver", "org.jetbrains.kotlin.samWithReceiver", mojo -> mojo.samWithReceiver,
+                      "kotlin-sam-with-receiver-compiler-plugin-embeddable"),
+    SERIALIZATION("kotlinx-serialization", "serialization", "org.jetbrains.kotlinx.serialization", mojo -> mojo.serialization,
+                  "kotlin-serialization-compiler-plugin-embeddable");
 
     private static final String KOTLIN_GROUP_ID = "org.jetbrains.kotlin";
 

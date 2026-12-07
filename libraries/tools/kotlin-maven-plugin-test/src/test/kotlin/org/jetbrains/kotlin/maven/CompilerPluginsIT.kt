@@ -8,8 +8,12 @@ package org.jetbrains.kotlin.maven
 import org.apache.maven.shared.verifier.Verifier
 import org.jetbrains.kotlin.maven.test.*
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
+import org.w3c.dom.Element
 import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.io.path.writeText
 
 @DisplayName("Compiler plugins")
@@ -99,6 +103,74 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
                 assertBuildLogContains("plugin:org.jetbrains.kotlin.dataframe:schemasPath=")
                 assertTestsPassed(1)
             }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("The plugin-level settings DSL exposes IDE options and declares offline dependencies")
+    fun testDslExpandsLegacyConfiguration(mavenVersion: TestVersions.Maven) {
+        testProject("test-allopen-simple", mavenVersion) {
+            modifyPomXml {
+                val plugin = findKotlinPlugin()
+                plugin.getOrCreateChild("extensions").textContent = "true"
+                plugin.getOrCreateChild("configuration").appendXmlFragment(
+                    """
+                    <spring/>
+                    <noArg><invokeInitializers>${'$'}{bridge.invokeInitializers}</invokeInitializers></noArg>
+                    <samWithReceiver><annotations>test.Receiver,${'$'}{bridge.receiver}</annotations></samWithReceiver>
+                    <powerAssert><functions><function>kotlin.assert</function></functions></powerAssert>
+                    <compilerPlugins>all-open</compilerPlugins>
+                    <pluginOptions>all-open:annotation=test.LegacyAnnotation</pluginOptions>
+                    """.trimIndent()
+                )
+                plugin.getOrCreateChild("executions").appendXmlFragment(
+                    """
+                    <execution>
+                        <id>dsl-execution</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <allOpen combine.self="override">
+                                <annotations><annotation>test.ExecutionAnnotation</annotation></annotations>
+                            </allOpen>
+                            <lombok><config>execution-lombok.config</config></lombok>
+                        </configuration>
+                    </execution>
+                    """.trimIndent()
+                )
+            }
+            build(
+                "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom",
+                "-Doutput=target/effective-pom.xml",
+                "-Dbridge.invokeInitializers=FALSE",
+                "-Dbridge.receiver=test.AnotherReceiver",
+            )
+
+            fun Element.texts(tagName: String): List<String> = getElementsByTagName(tagName).let { nodes ->
+                List(nodes.length) { nodes.item(it).textContent }
+            }
+
+            val pom = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(workDir.resolve("target/effective-pom.xml").toFile())
+            val plugin = pom.findKotlinPlugin()
+            val configuration = plugin.getOrCreateChild("configuration")
+            assertEquals(listOf("all-open", "spring", "no-arg", "sam-with-receiver"), configuration.texts("plugin"))
+            assertEquals(
+                listOf(
+                    "all-open:annotation=test.LegacyAnnotation",
+                    "all-open:annotation=test.AllOpen",
+                    "no-arg:invokeInitializers=false",
+                    "sam-with-receiver:annotation=test.Receiver",
+                    "sam-with-receiver:annotation=test.AnotherReceiver",
+                ),
+                configuration.texts("option"),
+            )
+
+            val executionConfiguration = plugin.findExecution("dsl-execution").getOrCreateChild("configuration")
+            assertEquals(emptyList<String>(), executionConfiguration.texts("plugin"))
+            assertEquals(emptyList<String>(), executionConfiguration.texts("option"))
+
+            val dependencies = plugin.getOrCreateChild("dependencies").texts("artifactId")
+            assertTrue("kotlin-power-assert-compiler-plugin-embeddable" in dependencies)
+            assertFalse("kotlin-lombok-compiler-plugin-embeddable" in dependencies)
         }
     }
 
