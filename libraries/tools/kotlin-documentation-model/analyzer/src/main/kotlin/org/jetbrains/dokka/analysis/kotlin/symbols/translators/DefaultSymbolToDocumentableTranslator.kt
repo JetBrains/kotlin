@@ -28,6 +28,10 @@ import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getKDocDocumentationFrom
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.hasGeneratedKDocDocumentation
 import org.jetbrains.dokka.analysis.kotlin.symbols.translators.AnnotationTranslator.Companion.getPresentableName
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterOutAny
+import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterSymbols
+import org.jetbrains.dokka.analysis.kotlin.symbols.utils.isJavaSource
+import org.jetbrains.dokka.analysis.kotlin.symbols.utils.isNotFiltered
+import org.jetbrains.dokka.analysis.kotlin.symbols.utils.kdVisibility
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.typeConstructorsBeingExceptions
 import org.jetbrains.dokka.links.*
 import org.jetbrains.dokka.model.*
@@ -47,7 +51,6 @@ import org.jetbrains.kotlin.analysis.api.javaInterop.javaMethodName
 import org.jetbrains.kotlin.analysis.api.scopes.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.*
-import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
 import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.name.FqName
@@ -123,42 +126,6 @@ internal class DokkaSymbolVisitor(
         }
     }
 
-    context(_: KaSession)
-    private fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbolsByVisibility(
-        parentSymbol: KaDeclarationSymbol?,
-        isJavaContext: Boolean?,
-    ): Sequence<T> = filter { symbol ->
-        val declaringSymbol = symbol.containingDeclaration
-        val visibility = symbol.kdVisibility(isJavaContext ?: symbol.isJavaSource())
-        when (visibility) {
-            PUBLIC -> visibility in filters.visibilities
-            PROTECTED -> visibility in filters.visibilities
-            PRIVATE -> parentSymbol == declaringSymbol && visibility in filters.visibilities
-            INTERNAL -> declaringSymbol?.containingModule == parentSymbol?.containingModule && visibility in filters.visibilities
-            PACKAGE_PROTECTED -> visibility in filters.visibilities
-            PACKAGE_PRIVATE -> parentSymbol?.packageFqName() == declaringSymbol?.packageFqName() && visibility in filters.visibilities
-        }
-    }
-
-    private fun KaDeclarationSymbol?.packageFqName(): FqName? = when (this) {
-        is KaClassLikeSymbol -> classId?.packageFqName
-        is KaCallableSymbol -> callableId?.packageName
-        else -> null
-    }
-
-    context(_: KaSession)
-    private fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbols(
-        parentSymbol: KaDeclarationSymbol? = null,
-        isJavaContext: Boolean? = null,
-    ): Sequence<T> =
-        filterSymbolsByVisibility(parentSymbol, isJavaContext)
-
-    context(_: KaSession)
-    private fun <T : KaDeclarationSymbol> T.isNotFiltered(
-        parentSymbol: KaDeclarationSymbol? = null,
-        isJavaContext: Boolean? = null
-    ): Boolean = sequenceOf(this).filterSymbols(parentSymbol, isJavaContext).count() > 0
-
     fun visitModule(): DModule {
         val sourceModule = analysisContext.getModule(sourceSet)
         val sourceFiles = analysisContext.modulesWithFiles[sourceModule]
@@ -209,11 +176,11 @@ internal class DokkaSymbolVisitor(
         val scope = packageSymbol.packageScope
         val callables = scope.callables
             .filterSymbolsInSourceSet(moduleKtFiles, moduleJavaFiles)
-            .filterSymbols()
+            .filterSymbols(filters)
             .toList()
         val classifiers = scope.classifiers
             .filterSymbolsInSourceSet(moduleKtFiles + ancestorKtFiles, moduleJavaFiles)
-            .filterSymbols()
+            .filterSymbols(filters)
             .toList()
 
         val functions =
@@ -299,7 +266,7 @@ internal class DokkaSymbolVisitor(
         )
 
         val companionObject = namedClassSymbol.companionObject
-            ?.takeIf { it.isNotFiltered(namedClassSymbol, isJavaContext) }
+            ?.takeIf { it.isNotFiltered(filters, namedClassSymbol, isJavaContext) }
             ?.let { visitClassSymbol(it, dri) } as? DObject
         val classlikes = if (companionObject == null) classlikesWithoutCompanion else classlikesWithoutCompanion + companionObject
 
@@ -524,16 +491,16 @@ internal class DokkaSymbolVisitor(
         // e.g. getStaticMemberScope contains `valueOf`, `values` and `entries` members for Enum
         val scope = if (includeStaticScope) namedClassOrObjectSymbol.combinedMemberScope else namedClassOrObjectSymbol.memberScope
         val constructors = scope.constructors
-            .filterSymbols(namedClassOrObjectSymbol, isJavaContext)
+            .filterSymbols(filters, namedClassOrObjectSymbol, isJavaContext)
             .map { visitConstructorSymbol(it, isJavaContext) }
             .toList()
-        val callables = scope.callables.filterSymbols(namedClassOrObjectSymbol, isJavaContext).toList()
+        val callables = scope.callables.filterSymbols(filters, namedClassOrObjectSymbol, isJavaContext).toList()
 
         // Dokka K1 does not show inherited nested and inner classes,
         // so it should show only classifiers (classes and objects) explicitly declared
         val classifiers = when {
             includeStaticScope -> namedClassOrObjectSymbol.staticMemberScope.classifiers
-                .filterSymbols(namedClassOrObjectSymbol, isJavaContext)
+                .filterSymbols(filters, namedClassOrObjectSymbol, isJavaContext)
                 .toList()
             else -> emptyList()
         }
@@ -542,7 +509,7 @@ internal class DokkaSymbolVisitor(
             namedClassOrObjectSymbol.defaultType.syntheticJavaPropertiesScope?.getCallableSignatures()
                 ?.map { it.symbol }
                 ?.filterIsInstance<KaSyntheticJavaPropertySymbol>()
-                ?.filterSymbols(namedClassOrObjectSymbol, isJavaContext)
+                ?.filterSymbols(filters, namedClassOrObjectSymbol, isJavaContext)
                 ?.toList()
                 .orEmpty()
 
@@ -647,11 +614,11 @@ internal class DokkaSymbolVisitor(
                 sources = getSource(propertySymbol),
                 getter = propertySymbol.getter
                     ?.takeIf { !isJvmField }
-                    ?.takeIf { it.isNotFiltered(propertySymbol, isJavaContext) }
+                    ?.takeIf { it.isNotFiltered(filters, propertySymbol, isJavaContext) }
                     ?.let { visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext) },
                 setter = propertySymbol.setter
                     ?.takeIf { !isJvmField }
-                    ?.takeIf { it.isNotFiltered(propertySymbol, isJavaContext) }
+                    ?.takeIf { it.isNotFiltered(filters, propertySymbol, isJavaContext) }
                     ?.let { visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext) },
                 visibility = propertySymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
                 documentation = getDocumentation(propertySymbol)?.toSourceSetDependent() ?: emptyMap(), // TODO
@@ -1161,8 +1128,6 @@ internal class DokkaSymbolVisitor(
         else -> this
     }
 
-    private fun KaSymbol.isJavaSource() = origin == KaSymbolOrigin.JAVA_SOURCE || origin == KaSymbolOrigin.JAVA_LIBRARY
-
     context(_: KaSession)
     private fun isObvious(functionSymbol: KaFunctionSymbol, inheritedFrom: DRI?): Boolean {
         return functionSymbol.origin == KaSymbolOrigin.SOURCE_MEMBER_GENERATED && !hasGeneratedKDocDocumentation(functionSymbol) ||
@@ -1319,22 +1284,4 @@ internal class DokkaSymbolVisitor(
         ExtraModifiers.KotlinOnlyModifiers.Data.takeIf { isData },
         ExtraModifiers.KotlinOnlyModifiers.Fun.takeIf { isFun },
     ).toSet().takeUnless { it.isEmpty() }
-
-    /**
-     * Determines visibility for a symbol based on the documented class context.
-     * [isJavaContext] should reflect whether the **documented class** is a Java source,
-     * not the declaring class. This ensures Java members inherited into Kotlin classes
-     * use Kotlin visibility (matching how Kotlin developers see them).
-     */
-    private fun KaDeclarationSymbol.kdVisibility(isJavaContext: Boolean = false): KdVisibility = visibility.toKdVisibility(isJavaContext)
-
-    private fun KaSymbolVisibility.toKdVisibility(isJavaContext: Boolean = false): KdVisibility = when (this) {
-        KaSymbolVisibility.PUBLIC -> KdVisibility.PUBLIC
-        KaSymbolVisibility.PROTECTED -> if (isJavaContext) KdVisibility.PACKAGE_PROTECTED else KdVisibility.PROTECTED
-        KaSymbolVisibility.INTERNAL -> KdVisibility.INTERNAL
-        KaSymbolVisibility.PRIVATE -> KdVisibility.PRIVATE
-        KaSymbolVisibility.PACKAGE_PROTECTED -> if (isJavaContext) KdVisibility.PACKAGE_PROTECTED else KdVisibility.PROTECTED
-        KaSymbolVisibility.PACKAGE_PRIVATE -> KdVisibility.PACKAGE_PRIVATE
-        KaSymbolVisibility.UNKNOWN, KaSymbolVisibility.LOCAL -> KdVisibility.PUBLIC
-    }
 }
