@@ -1,16 +1,2 @@
-Type text mismatch: PSI: context(Int), stub-based: <AST access>
-Type text mismatch: PSI: context(Int) (), stub-based: <AST access>
-Type text mismatch: PSI: context(Int) () -, stub-based: <AST access>
-Type text mismatch: PSI: context(Int) Int, stub-based: Int
-Type text mismatch: PSI: context(Int) String?, stub-based: String?
-Type text mismatch: PSI: context(Int) Int., stub-based: Int.null
-Type text mismatch: PSI: context(Int) (String)., stub-based: <AST access>
-Type text mismatch: PSI: context(a: Int), stub-based: <AST access>
-Type text mismatch: PSI: context(Int, String), stub-based: <AST access>
-Type text mismatch: PSI: context(a: Int, String), stub-based: <AST access>
-Type text mismatch: PSI: (context(Int) String)?, stub-based: String?
-Type text mismatch: PSI: suspend context(Int), stub-based: <AST access>
-Type text mismatch: PSI: List<context(Int)>, stub-based: List<>
-Type text mismatch: PSI: context(Int), stub-based: <AST access>
-Type text mismatch: PSI: context(Int) String., stub-based: String.null
-Type text mismatch: PSI: context(Int) T & Any, stub-based: T & Any
+Type text mismatch: PSI: context(Int) (), stub-based: context(Int)
+Type text mismatch: PSI: context(Int) () -, stub-based: context(Int)

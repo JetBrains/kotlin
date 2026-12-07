@@ -1,1 +1,0 @@
-Type text mismatch: PSI: foo.bar.goo.doo<f>.foo<bar, goo>.foo, stub-based: foo.bar.goo.doo.foo.foo

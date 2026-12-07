@@ -40,7 +40,11 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
         appendLine()
     }
 
-    val renderer = KtStubPsiRenderer(decorator = DecompiledTypeDecorator)
+    val renderer = KtStubPsiRenderer(
+        nameStyle = KtStubPsiRenderer.NameStyle.QUALIFIED,
+        renderTypeAnnotations = true,
+        decorator = DecompiledTypeDecorator,
+    )
 
     // The visitor is declared as local to capture the pretty printer as a context
     val visitor = object : KtVisitorVoid() {

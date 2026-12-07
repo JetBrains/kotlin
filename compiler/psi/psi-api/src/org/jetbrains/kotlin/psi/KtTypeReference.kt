@@ -9,6 +9,8 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.renderer.KtStubPsiRenderer
+import org.jetbrains.kotlin.psi.renderer.KtStubPsiRenderer.TypeReferencePosition
 import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
 import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
 import org.jetbrains.kotlin.resolution.KtResolvable
@@ -117,92 +119,42 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
     fun nameForReceiverLabel(): String? = (typeElement as? KtUserType)?.referencedName
 
     /**
-     * Returns fully qualified presentable text for the underlying type based on stubs when provided.
-     * No decompilation happens if [KtTypeReference] represents compiled code.
+     * Returns the text of the type.
+     *
+     * For a stub-based type reference, whose AST is not loaded, the text is computed without loading the AST and is normalized: it has
+     * no annotations, comments, redundant parentheses or extra whitespace. The names are fully qualified for compiled code; source code
+     * keeps them as written. Otherwise, the result is the [text] of the type reference.
      */
     @Suppress("unused") // Used in IntelliJ IDEA
     fun getTypeText(): String {
-        return stub?.let { getTypeText(typeElement, ::getQualifiedName) } ?: text
+        return if (stub != null) qualifiedTypeRenderer.renderTypeReference(this, TypeReferencePosition.REGULAR) else text
     }
 
     /**
-     * Returns short names presentable text, for `() -> kotlin.Boolean` result would be `() -> Boolean`
-     * No decompilation happens if [KtTypeReference] represents compiled code.
+     * Returns the text of the type with the short names of user types: for `() -> kotlin.Boolean`, the result is `() -> Boolean`.
+     *
+     * For a stub-based type reference, whose AST is not loaded, the text is computed without loading the AST and is normalized as in
+     * [getTypeText]. Otherwise, the result is the [text] of the type reference, with the names as written.
      */
     fun getShortTypeText(): String {
-        return stub?.let { getTypeText(typeElement) { it.referencedName } } ?: text
-    }
-
-    private fun getQualifiedName(userType: KtUserType): String? {
-        val qualifier = userType.qualifier ?: return userType.referencedName
-        return getQualifiedName(qualifier) + "." + userType.referencedName
-    }
-
-    @OptIn(KtExperimentalApi::class)
-    private fun getTypeText(typeElement: KtTypeElement?, nameFunction: (KtUserType) -> String?): String? {
-        return when (typeElement) {
-            is KtUserType -> buildString {
-                append(nameFunction(typeElement))
-                val args = typeElement.typeArguments
-                if (args.isNotEmpty()) {
-                    append(args.joinToString(", ", "<", ">") {
-                        val projection = when (it.projectionKind) {
-                            KtProjectionKind.IN -> "in "
-                            KtProjectionKind.OUT -> "out "
-                            KtProjectionKind.STAR -> "*"
-                            KtProjectionKind.NONE -> ""
-                        }
-                        projection + (getTypeText(it.typeReference?.typeElement, nameFunction) ?: "")
-                    })
-                }
-            }
-            is KtFunctionType -> buildString {
-                // `suspend` belongs to the type reference or the nullable type of this function type
-                if ((typeElement.parent as? KtModifierListOwner)?.hasModifier(KtTokens.SUSPEND_KEYWORD) == true) {
-                    append("suspend ")
-                }
-                val contextParameters = typeElement.contextParameterList?.contextParameters.orEmpty()
-                if (contextParameters.isNotEmpty()) {
-                    append(contextParameters.joinToString(", ", "context(", ")") { param ->
-                        getTypeText(param.typeReference?.typeElement, nameFunction).orEmpty()
-                    })
-                }
-                typeElement.receiverTypeReference?.let {
-                    // Unlike a union component, a receiver needs parentheses around a definitely non-null type too
-                    val receiver = it.typeElement
-                    val receiverText = getParenthesizedTypeText(receiver, nameFunction)
-                    append(if (receiver is KtIntersectionType) "($receiverText)" else receiverText)
-                    append(".")
-                }
-                append(typeElement.parameters.joinToString(", ", "(", ")") { param ->
-                    param.name?.let { "$it: " }.orEmpty() + getTypeText(param.typeReference?.typeElement, nameFunction).orEmpty()
-                })
-                typeElement.returnTypeReference?.let { returnType ->
-                    append(" -> ")
-                    append(getTypeText(returnType.typeElement, nameFunction))
-                }
-            }
-            is KtIntersectionType -> getTypeText(
-                typeElement.getLeftTypeRef()?.typeElement,
-                nameFunction
-            ) + " & " + getTypeText(typeElement.getRightTypeRef()?.typeElement, nameFunction)
-            is KtUnionType -> typeElement.types.joinToString(" | ") { getParenthesizedTypeText(it.typeElement, nameFunction) }
-            is KtNullableType -> getParenthesizedTypeText(typeElement.innerType, nameFunction) + "?"
-            is KtDynamicType -> "dynamic"
-            null -> null
-            else -> error("Unsupported type $typeElement")
-        }
-    }
-
-    @OptIn(KtExperimentalApi::class)
-    private fun getParenthesizedTypeText(typeElement: KtTypeElement?, nameFunction: (KtUserType) -> String?): String {
-        val text = getTypeText(typeElement, nameFunction).orEmpty()
-        return if (typeElement is KtFunctionType || typeElement is KtUnionType) "($text)" else text
+        return if (stub != null) shortTypeRenderer.renderTypeReference(this, TypeReferencePosition.REGULAR) else text
     }
 
     companion object {
         /** A shared empty array, which can be reused to avoid unnecessary allocations. */
         @JvmField
         val EMPTY_ARRAY: Array<KtTypeReference> = emptyArray()
+
+        private val qualifiedTypeRenderer = KtStubPsiRenderer(
+            nameStyle = KtStubPsiRenderer.NameStyle.QUALIFIED,
+            renderTypeAnnotations = false,
+            decorator = null,
+        )
+
+        private val shortTypeRenderer = KtStubPsiRenderer(
+            nameStyle = KtStubPsiRenderer.NameStyle.SHORT,
+            renderTypeAnnotations = false,
+            decorator = null,
+        )
     }
 }
