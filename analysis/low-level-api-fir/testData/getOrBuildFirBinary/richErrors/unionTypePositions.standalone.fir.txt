@@ -90,3 +90,96 @@ public abstract [ResolvedTo(BODY_RESOLVE)] class Positions<[ResolvedTo(BODY_RESO
     public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Positions] constructor<[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=kotlin/CharSequence, errors=test/Foo)|>([ResolvedTo(BODY_RESOLVE)] constructorProperty: R|union(primary=kotlin/String, errors=test/Foo)|, [ResolvedTo(BODY_RESOLVE)] constructorParameter: R|union(primary=kotlin/Int, errors=test/Foo)|): R|test/Positions<T>|
 
 }
+
+TYPE REFERENCES:
+kotlin.CharSequence | test.Foo -> null
+kotlin.CharSequence -> null
+test.Foo -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Int | test.Foo -> null
+kotlin.Int -> null
+test.Foo -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Int | test.Foo -> null
+kotlin.Int -> null
+test.Foo -> null
+(kotlin.String | test.Foo) -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Int -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Int -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Unit -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Unit -> null
+(kotlin.String | test.Foo) -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Unit -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Unit -> null
+kotlin.CharSequence | test.Foo -> null
+kotlin.CharSequence -> null
+test.Foo -> null
+kotlin.Unit -> null
+kotlin.Any? | test.Foo -> null
+kotlin.Any? -> null
+test.Foo -> null
+kotlin.Unit -> null
+kotlin.CharSequence | test.Foo -> null
+kotlin.CharSequence -> null
+test.Foo -> null
+kotlin.Unit -> null
+kotlin.collections.List<kotlin.String | test.Foo> -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.collections.Map<in kotlin.String | test.Foo, out kotlin.Int | test.Bar> -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Int | test.Bar -> null
+kotlin.Int -> null
+test.Bar -> null
+(kotlin.String | test.Foo) -> kotlin.Unit -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Unit -> null
+kotlin.Unit -> null
+(kotlin.String | test.Foo) -> kotlin.Unit -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Unit -> null
+kotlin.Unit -> null
+() -> kotlin.String | test.Foo -> null
+kotlin.String | test.Foo -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Unit -> null
+(kotlin.String | test.Foo).() -> kotlin.Unit -> null
+(kotlin.String | test.Foo) -> null
+kotlin.String -> null
+test.Foo -> null
+kotlin.Unit -> null
+kotlin.Unit -> null
