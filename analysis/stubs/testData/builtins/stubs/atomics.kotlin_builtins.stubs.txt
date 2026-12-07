@@ -54,7 +54,7 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T]
-                          isClassRef: true
+                          isTypeParameterRef: true
       PROPERTY[fqName=kotlin.concurrent.atomics.AtomicArray.size, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=size]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
@@ -76,7 +76,7 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       FUNCTION[fqName=kotlin.concurrent.atomics.AtomicArray.storeAt, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=storeAt]
         MODIFIER_LIST[public final MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -91,7 +91,7 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -112,11 +112,11 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       FUNCTION[fqName=kotlin.concurrent.atomics.AtomicArray.compareAndSetAt, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=compareAndSetAt]
         MODIFIER_LIST[public final MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -131,12 +131,12 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=newValue]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -157,16 +157,16 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=newValue]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       FUNCTION[fqName=kotlin.concurrent.atomics.AtomicArray.toString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=toString]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1162,7 +1162,7 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
           TYPE_REFERENCE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=T]
-                isClassRef: true
+                isTypeParameterRef: true
     CLASS_BODY
       FUNCTION[fqName=kotlin.concurrent.atomics.AtomicReference.load, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=load]
         MODIFIER_LIST[public final MustUseReturnValue]
@@ -1170,7 +1170,7 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       FUNCTION[fqName=kotlin.concurrent.atomics.AtomicReference.store, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=store]
         MODIFIER_LIST[public final MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1178,7 +1178,7 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -1192,11 +1192,11 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       FUNCTION[fqName=kotlin.concurrent.atomics.AtomicReference.compareAndSet, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=compareAndSet]
         MODIFIER_LIST[public final MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1204,12 +1204,12 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=newValue]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -1223,16 +1223,16 @@ FILE[kind=File[packageFqName=kotlin.concurrent.atomics]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=newValue]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       FUNCTION[fqName=kotlin.concurrent.atomics.AtomicReference.toString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=toString]
         MODIFIER_LIST[public open MustUseReturnValue]
         VALUE_PARAMETER_LIST

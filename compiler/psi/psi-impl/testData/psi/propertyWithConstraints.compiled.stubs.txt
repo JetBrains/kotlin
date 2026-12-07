@@ -16,7 +16,7 @@ FooKt.class:
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=T]
-            isClassRef: true
+            isTypeParameterRef: true
       TYPE_REFERENCE
         NULLABLE_TYPE
           USER_TYPE
@@ -27,6 +27,7 @@ FooKt.class:
       TYPE_CONSTRAINT_LIST
         TYPE_CONSTRAINT
           REFERENCE_EXPRESSION[referencedName=T]
+            isTypeParameterRef: true
           TYPE_REFERENCE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=I2]

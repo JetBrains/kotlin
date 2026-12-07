@@ -164,7 +164,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=R]
-                      isClassRef: true
+                      isTypeParameterRef: true
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
@@ -177,7 +177,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=R]
-                      isClassRef: true
+                      isTypeParameterRef: true
     CLASS_BODY
   CLASS[classId=kotlin/reflect/KMutableProperty, fqName=kotlin.reflect.KMutableProperty, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=KMutableProperty, superNames=[KProperty]]
     MODIFIER_LIST[public expect]
@@ -198,7 +198,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
     CLASS_BODY
   CLASS[classId=kotlin/reflect/KMutableProperty0, fqName=kotlin.reflect.KMutableProperty0, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=KMutableProperty0, superNames=[KProperty0, KMutableProperty]]
     MODIFIER_LIST[public expect]
@@ -219,7 +219,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
@@ -234,7 +234,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
     CLASS_BODY
       FUNCTION[fqName=kotlin.reflect.KMutableProperty0.set, hasBody=false, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=set]
         MODIFIER_LIST[public expect abstract MustUseReturnValue]
@@ -243,7 +243,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=V]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -270,12 +270,12 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
@@ -290,7 +290,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
     CLASS_BODY
       FUNCTION[fqName=kotlin.reflect.KMutableProperty1.set, hasBody=false, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=set]
         MODIFIER_LIST[public expect abstract MustUseReturnValue]
@@ -299,12 +299,12 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=value]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=V]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -332,17 +332,17 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=D]
-                      isClassRef: true
+                      isTypeParameterRef: true
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=E]
-                      isClassRef: true
+                      isTypeParameterRef: true
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
@@ -357,7 +357,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
     CLASS_BODY
       FUNCTION[fqName=kotlin.reflect.KMutableProperty2.set, hasBody=false, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=set]
         MODIFIER_LIST[public expect abstract MustUseReturnValue]
@@ -366,17 +366,17 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=D]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=receiver2]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=E]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=value]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=V]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -403,7 +403,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
     CLASS_BODY
   CLASS[classId=kotlin/reflect/KProperty0, fqName=kotlin.reflect.KProperty0, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=KProperty0, superNames=[KProperty]]
     MODIFIER_LIST[public expect]
@@ -425,7 +425,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -433,7 +433,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=V]
-                  isClassRef: true
+                  isTypeParameterRef: true
     CLASS_BODY
       FUNCTION[fqName=kotlin.reflect.KProperty0.get, hasBody=false, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=get]
         MODIFIER_LIST[public expect abstract MustUseReturnValue]
@@ -441,7 +441,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=V]
-              isClassRef: true
+              isTypeParameterRef: true
   CLASS[classId=kotlin/reflect/KProperty1, fqName=kotlin.reflect.KProperty1, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=KProperty1, superNames=[KProperty]]
     MODIFIER_LIST[public expect]
     TYPE_PARAMETER_LIST
@@ -463,7 +463,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -472,11 +472,11 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=V]
-                  isClassRef: true
+                  isTypeParameterRef: true
     CLASS_BODY
       FUNCTION[fqName=kotlin.reflect.KProperty1.get, hasBody=false, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=get]
         MODIFIER_LIST[public expect abstract MustUseReturnValue]
@@ -485,11 +485,11 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=V]
-              isClassRef: true
+              isTypeParameterRef: true
   CLASS[classId=kotlin/reflect/KProperty2, fqName=kotlin.reflect.KProperty2, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=KProperty2, superNames=[KProperty]]
     MODIFIER_LIST[public expect]
     TYPE_PARAMETER_LIST
@@ -512,7 +512,7 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=V]
-                      isClassRef: true
+                      isTypeParameterRef: true
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -521,16 +521,16 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=D]
-                      isClassRef: true
+                      isTypeParameterRef: true
               VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=E]
-                      isClassRef: true
+                      isTypeParameterRef: true
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=V]
-                  isClassRef: true
+                  isTypeParameterRef: true
     CLASS_BODY
       FUNCTION[fqName=kotlin.reflect.KProperty2.get, hasBody=false, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=get]
         MODIFIER_LIST[public expect abstract MustUseReturnValue]
@@ -539,16 +539,16 @@ FILE[kind=File[packageFqName=kotlin.reflect]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=D]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=receiver2]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=E]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=V]
-              isClassRef: true
+              isTypeParameterRef: true
   CLASS[classId=kotlin/reflect/KType, fqName=kotlin.reflect.KType, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=KType, superNames=[]]
     MODIFIER_LIST[public expect]
     CLASS_BODY

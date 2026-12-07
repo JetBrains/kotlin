@@ -22,7 +22,7 @@ AnonymousReturnWithGenericType.class:
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=T]
-                        isClassRef: true
+                        isTypeParameterRef: true
         PROPERTY[fqName=AnonymousReturnWithGenericType.v2, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=v2]
           MODIFIER_LIST[private final]
           TYPE_REFERENCE
@@ -43,7 +43,7 @@ AnonymousReturnWithGenericType.class:
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=T]
-                        isClassRef: true
+                        isTypeParameterRef: true
         FUNCTION[fqName=AnonymousReturnWithGenericType.f2, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f2]
           MODIFIER_LIST[private final]
           VALUE_PARAMETER_LIST

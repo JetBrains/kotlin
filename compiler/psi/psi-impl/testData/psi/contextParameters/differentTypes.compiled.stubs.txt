@@ -125,7 +125,7 @@ Foo.class:
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=A]
-                          isClassRef: true
+                          isTypeParameterRef: true
                     TYPE_REFERENCE
                       USER_TYPE
                         USER_TYPE
@@ -138,7 +138,7 @@ Foo.class:
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=B]
-                          isClassRef: true
+                          isTypeParameterRef: true
                     TYPE_REFERENCE
                       USER_TYPE
                         USER_TYPE
@@ -154,7 +154,7 @@ Foo.class:
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=C]
-                    isClassRef: true
+                    isTypeParameterRef: true
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
@@ -328,7 +328,7 @@ Foo.class:
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=A]
-                          isClassRef: true
+                          isTypeParameterRef: true
                     TYPE_REFERENCE
                       USER_TYPE
                         USER_TYPE
@@ -341,7 +341,7 @@ Foo.class:
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=B]
-                          isClassRef: true
+                          isTypeParameterRef: true
                     TYPE_REFERENCE
                       USER_TYPE
                         USER_TYPE
@@ -357,7 +357,7 @@ Foo.class:
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=C]
-                    isClassRef: true
+                    isTypeParameterRef: true
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE

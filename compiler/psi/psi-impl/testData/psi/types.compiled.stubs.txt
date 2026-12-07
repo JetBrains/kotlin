@@ -443,21 +443,21 @@ FILE[kind=File[packageFqName=test]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=P1]
-                      isClassRef: true
+                      isTypeParameterRef: true
               VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=P2]
-                      isClassRef: true
+                      isTypeParameterRef: true
               VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=P3]
-                      isClassRef: true
+                      isTypeParameterRef: true
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  isTypeParameterRef: true
         VALUE_PARAMETER_LIST
         TYPE_REFERENCE
           USER_TYPE

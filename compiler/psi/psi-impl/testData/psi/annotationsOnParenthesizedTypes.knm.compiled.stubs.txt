@@ -216,7 +216,7 @@ FILE[kind=File[packageFqName=<root>]]
                       isClassRef: true
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       FUNCTION[fqName=AnnotationsOnParenthesizedTypes.returnArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=returnArgument]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST

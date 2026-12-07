@@ -45,18 +45,19 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T5]
-              isClassRef: true
+              isTypeParameterRef: true
       TYPE_PARAMETER[fqName=null, name=T7]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T6]
-              isClassRef: true
+              isTypeParameterRef: true
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=TypeParams]
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
     TYPE_CONSTRAINT_LIST
       TYPE_CONSTRAINT
         REFERENCE_EXPRESSION[referencedName=T1]
+          isTypeParameterRef: true
         TYPE_REFERENCE
           NULLABLE_TYPE
             USER_TYPE
@@ -66,6 +67,7 @@ FILE[kind=File[packageFqName=test]]
                 isClassRef: true
       TYPE_CONSTRAINT
         REFERENCE_EXPRESSION[referencedName=T1]
+          isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -82,11 +84,11 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=G1]
-              isClassRef: true
+              isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=G1]
-              isClassRef: true
+              isTypeParameterRef: true
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -104,11 +106,11 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=G1]
-              isClassRef: true
+              isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=G1]
-              isClassRef: true
+              isTypeParameterRef: true
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -119,15 +121,15 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T4]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=G1]
-              isClassRef: true
+              isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=G1]
-              isClassRef: true
+              isTypeParameterRef: true
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -136,7 +138,7 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T2]
-              isClassRef: true
+              isTypeParameterRef: true
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -147,7 +149,7 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T1]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p2]
             TYPE_REFERENCE
               FUNCTION_TYPE
@@ -156,7 +158,7 @@ FILE[kind=File[packageFqName=test]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T2]
-                          isClassRef: true
+                          isTypeParameterRef: true
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
@@ -167,17 +169,17 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T3]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p4]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T4]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=P5]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T5]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -191,27 +193,27 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T3]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p2]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T3]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p3]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T1]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p4]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T5]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=P5]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T1]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -235,7 +237,7 @@ FILE[kind=File[packageFqName=test]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T1]
-                          isClassRef: true
+                          isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p2]
             TYPE_REFERENCE
               USER_TYPE
@@ -251,13 +253,13 @@ FILE[kind=File[packageFqName=test]]
                       NULLABLE_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=T4]
-                            isClassRef: true
+                            isTypeParameterRef: true
                   TYPE_PROJECTION[projectionKind=NONE]
                     TYPE_REFERENCE
                       NULLABLE_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=T5]
-                            isClassRef: true
+                            isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p3]
             TYPE_REFERENCE
               FUNCTION_TYPE
@@ -265,22 +267,22 @@ FILE[kind=File[packageFqName=test]]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=T4]
-                        isClassRef: true
+                        isTypeParameterRef: true
                 VALUE_PARAMETER_LIST
                   VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T2]
-                          isClassRef: true
+                          isTypeParameterRef: true
                   VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T3]
-                          isClassRef: true
+                          isTypeParameterRef: true
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T1]
-                      isClassRef: true
+                      isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -298,22 +300,22 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=G1]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p2]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=G2]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p3]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=G3]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p4]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T1]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p5]
             TYPE_REFERENCE
               FUNCTION_TYPE
@@ -322,7 +324,7 @@ FILE[kind=File[packageFqName=test]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T2]
-                          isClassRef: true
+                          isTypeParameterRef: true
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
@@ -343,7 +345,7 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=G1]
-                  isClassRef: true
+                  isTypeParameterRef: true
           TYPE_PARAMETER[fqName=null, name=G3]
             TYPE_REFERENCE
               USER_TYPE
@@ -355,28 +357,28 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=G1]
-                  isClassRef: true
+                  isTypeParameterRef: true
         VALUE_PARAMETER_LIST
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p1]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=G1]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p2]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=G2]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p3]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=G3]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p4]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T1]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p5]
             TYPE_REFERENCE
               FUNCTION_TYPE
@@ -385,7 +387,7 @@ FILE[kind=File[packageFqName=test]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T2]
-                          isClassRef: true
+                          isTypeParameterRef: true
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
@@ -401,6 +403,7 @@ FILE[kind=File[packageFqName=test]]
         TYPE_CONSTRAINT_LIST
           TYPE_CONSTRAINT
             REFERENCE_EXPRESSION[referencedName=G3]
+              isTypeParameterRef: true
             TYPE_REFERENCE
               NULLABLE_TYPE
                 USER_TYPE
@@ -421,27 +424,27 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T1]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p2]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T2]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p3]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T3]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p4]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T4]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p5]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T5]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -455,13 +458,13 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T1]
-              isClassRef: true
+              isTypeParameterRef: true
         VALUE_PARAMETER_LIST
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T1]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -480,7 +483,7 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=G]
-                  isClassRef: true
+                  isTypeParameterRef: true
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=body]
             TYPE_REFERENCE
               FUNCTION_TYPE
@@ -489,12 +492,12 @@ FILE[kind=File[packageFqName=test]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=G]
-                          isClassRef: true
+                          isTypeParameterRef: true
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true

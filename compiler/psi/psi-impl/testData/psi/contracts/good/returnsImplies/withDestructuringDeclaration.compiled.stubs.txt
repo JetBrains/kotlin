@@ -24,7 +24,7 @@ PairList.class:
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T]
-                          isClassRef: true
+                          isTypeParameterRef: true
       CLASS_BODY
         PROPERTY[fqName=PairList.items, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=items]
           MODIFIER_LIST[public final]
@@ -41,7 +41,7 @@ PairList.class:
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=T]
-                        isClassRef: true
+                        isTypeParameterRef: true
 
 
 WithDestructuringDeclarationKt.class:
@@ -66,9 +66,9 @@ WithDestructuringDeclarationKt.class:
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
       VALUE_PARAMETER_LIST
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=T]
-            isClassRef: true
+            isTypeParameterRef: true

@@ -161,7 +161,7 @@ fun createStubForPackageName(packageDirectiveStub: KotlinPlaceHolderStubImpl<KtP
                 KotlinNameReferenceExpressionStubImpl(
                     parent = current,
                     referencedNameRef = iterator.previous().ref(),
-                    isClassRef = false,
+                    kind = KotlinNameReferenceKind.PACKAGE,
                 )
 
                 return
@@ -176,7 +176,7 @@ fun createStubForPackageName(packageDirectiveStub: KotlinPlaceHolderStubImpl<KtP
                 KotlinNameReferenceExpressionStubImpl(
                     parent = receiver,
                     referencedNameRef = lastSegment.ref(),
-                    isClassRef = false,
+                    kind = KotlinNameReferenceKind.PACKAGE,
                 )
             }
         }
@@ -232,7 +232,7 @@ fun createStubForTypeName(
         KotlinNameReferenceExpressionStubImpl(
             parent = userTypeStub,
             referencedNameRef = lastSegment.ref(),
-            isClassRef = level < classesNestedLevel,
+            kind = if (level < classesNestedLevel) KotlinNameReferenceKind.CLASS else KotlinNameReferenceKind.PACKAGE,
         )
 
         if (!substituteWithAny) {

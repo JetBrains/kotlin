@@ -582,7 +582,7 @@ Flexible.class:
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=T]
-                        isClassRef: true
+                        isTypeParameterRef: true
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=Foo]
@@ -593,7 +593,7 @@ Flexible.class:
                 NULLABLE_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=Foo]
@@ -957,4 +957,4 @@ UnionTypeBeansKt.class:
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                    isTypeParameterRef: true

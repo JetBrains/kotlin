@@ -483,20 +483,20 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
     CLASS_BODY
       PROPERTY[fqName=kotlin.ranges.ClosedRange.start, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=start]
         MODIFIER_LIST[public abstract MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       PROPERTY[fqName=kotlin.ranges.ClosedRange.endInclusive, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=endInclusive]
         MODIFIER_LIST[public abstract MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       FUNCTION[fqName=kotlin.ranges.ClosedRange.contains, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=contains]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -504,7 +504,7 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -1496,20 +1496,20 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
     CLASS_BODY
       PROPERTY[fqName=kotlin.ranges.OpenEndRange.start, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=start]
         MODIFIER_LIST[public abstract MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       PROPERTY[fqName=kotlin.ranges.OpenEndRange.endExclusive, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=endExclusive]
         MODIFIER_LIST[public abstract MustUseReturnValue]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       FUNCTION[fqName=kotlin.ranges.OpenEndRange.contains, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=contains]
         MODIFIER_LIST[public open operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -1517,7 +1517,7 @@ FILE[kind=File[packageFqName=kotlin.ranges]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE

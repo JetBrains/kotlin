@@ -24,7 +24,7 @@ MainKt.class:
             NULLABLE_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=E]
-                  isClassRef: true
+                  isTypeParameterRef: true
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
           TYPE_REFERENCE
             FUNCTION_TYPE
@@ -32,7 +32,7 @@ MainKt.class:
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                    isTypeParameterRef: true
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
@@ -59,13 +59,13 @@ MainKt.class:
             NULLABLE_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=D]
-                  isClassRef: true
+                  isTypeParameterRef: true
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=arg]
           TYPE_REFERENCE
             NULLABLE_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
           TYPE_REFERENCE
             FUNCTION_TYPE

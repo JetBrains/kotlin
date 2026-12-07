@@ -24,12 +24,12 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  isTypeParameterRef: true
     TYPE_REFERENCE
       NULLABLE_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=R]
-            isClassRef: true
+            isTypeParameterRef: true
   FUNCTION[fqName=runIfNot, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=runIfNot]
     contract: [ effect:!bparam(0) HoldsIn(param(1)) ]
     origin: Facade(className=HoldsInBaseCasesKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -51,12 +51,12 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  isTypeParameterRef: true
     TYPE_REFERENCE
       NULLABLE_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=R]
-            isClassRef: true
+            isTypeParameterRef: true
   FUNCTION[fqName=runIfElse, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=runIfElse]
     contract: [
       effect:bparam(0) HoldsIn(param(1))
@@ -84,7 +84,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  isTypeParameterRef: true
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=ifFalse]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -92,7 +92,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  isTypeParameterRef: true
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=unrelated]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -107,4 +107,4 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
       NULLABLE_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=R]
-            isClassRef: true
+            isTypeParameterRef: true

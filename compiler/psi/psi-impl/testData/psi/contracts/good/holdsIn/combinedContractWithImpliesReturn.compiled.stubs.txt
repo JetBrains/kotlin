@@ -35,7 +35,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CombinedContractWithImpliesR
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  isTypeParameterRef: true
     TYPE_REFERENCE
       NULLABLE_TYPE
         USER_TYPE

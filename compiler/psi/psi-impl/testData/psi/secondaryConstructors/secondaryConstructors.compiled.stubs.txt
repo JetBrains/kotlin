@@ -67,6 +67,7 @@ SecondaryConstructors.class:
           TYPE_CONSTRAINT_LIST
             TYPE_CONSTRAINT
               REFERENCE_EXPRESSION[referencedName=G]
+                isTypeParameterRef: true
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
@@ -83,12 +84,12 @@ SecondaryConstructors.class:
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=T]
-                        isClassRef: true
+                        isTypeParameterRef: true
                 VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=g]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=G]
-                        isClassRef: true
+                        isTypeParameterRef: true
         CLASS[classId=test/SecondaryConstructors.Nested, fqName=test.SecondaryConstructors.Nested, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Nested, superNames=[]]
           classFileMajorVersion: <current_major_version>
           MODIFIER_LIST[public final]

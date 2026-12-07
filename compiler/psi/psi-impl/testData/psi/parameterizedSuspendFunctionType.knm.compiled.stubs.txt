@@ -86,7 +86,7 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
   TYPEALIAS[classId=test/MySuspendConsumer, fqName=test.MySuspendConsumer, isTopLevel=true, name=MySuspendConsumer]
     MODIFIER_LIST[public]
     TYPE_PARAMETER_LIST
@@ -99,7 +99,7 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE

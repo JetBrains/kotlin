@@ -488,7 +488,7 @@ FILE[kind=File[packageFqName=test]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=X]
-                          isClassRef: true
+                          isTypeParameterRef: true
               REFERENCE_EXPRESSION[referencedName=Inner]
                 isClassRef: true
               TYPE_ARGUMENT_LIST
@@ -496,7 +496,7 @@ FILE[kind=File[packageFqName=test]]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=Y]
-                        isClassRef: true
+                        isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -512,13 +512,13 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
     TYPE_REFERENCE
       UNION_TYPE
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -536,7 +536,7 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
@@ -550,7 +550,7 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
@@ -674,7 +674,7 @@ FILE[kind=File[packageFqName=test]]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=T]
-                        isClassRef: true
+                        isTypeParameterRef: true
                   TYPE_REFERENCE
                     USER_TYPE
                       USER_TYPE
@@ -796,7 +796,7 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=E]
-              isClassRef: true
+              isTypeParameterRef: true
     TYPE_REFERENCE
       UNION_TYPE
         TYPE_REFERENCE
@@ -808,7 +808,7 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=E]
-              isClassRef: true
+              isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -830,7 +830,7 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=E]
-              isClassRef: true
+              isTypeParameterRef: true
     TYPE_REFERENCE
       UNION_TYPE
         TYPE_REFERENCE
@@ -842,7 +842,7 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=E]
-              isClassRef: true
+              isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -1029,7 +1029,7 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
@@ -1063,7 +1063,7 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE

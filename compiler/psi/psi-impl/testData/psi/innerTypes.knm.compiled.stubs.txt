@@ -52,12 +52,12 @@ FILE[kind=File[packageFqName=test]]
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=E]
-                            isClassRef: true
+                            isTypeParameterRef: true
                     TYPE_PROJECTION[projectionKind=NONE]
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=F]
-                            isClassRef: true
+                            isTypeParameterRef: true
                 REFERENCE_EXPRESSION[referencedName=Inner2]
                   isClassRef: true
         TYPE_REFERENCE
@@ -221,7 +221,7 @@ FILE[kind=File[packageFqName=test]]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=F]
-                                    isClassRef: true
+                                    isTypeParameterRef: true
                         REFERENCE_EXPRESSION[referencedName=Inner]
                           isClassRef: true
                         TYPE_ARGUMENT_LIST
@@ -229,7 +229,7 @@ FILE[kind=File[packageFqName=test]]
                             TYPE_REFERENCE
                               USER_TYPE
                                 REFERENCE_EXPRESSION[referencedName=G]
-                                  isClassRef: true
+                                  isTypeParameterRef: true
                           TYPE_PROJECTION[projectionKind=NONE]
                             TYPE_REFERENCE
                               USER_TYPE
@@ -250,12 +250,12 @@ FILE[kind=File[packageFqName=test]]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=E]
-                                    isClassRef: true
+                                    isTypeParameterRef: true
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=F]
-                                    isClassRef: true
+                                    isTypeParameterRef: true
                         REFERENCE_EXPRESSION[referencedName=Inner]
                           isClassRef: true
                         TYPE_ARGUMENT_LIST
@@ -263,7 +263,7 @@ FILE[kind=File[packageFqName=test]]
                             TYPE_REFERENCE
                               USER_TYPE
                                 REFERENCE_EXPRESSION[referencedName=E]
-                                  isClassRef: true
+                                  isTypeParameterRef: true
                           TYPE_PROJECTION[projectionKind=NONE]
                             TYPE_REFERENCE
                               USER_TYPE
@@ -292,7 +292,7 @@ FILE[kind=File[packageFqName=test]]
                                 TYPE_REFERENCE
                                   USER_TYPE
                                     REFERENCE_EXPRESSION[referencedName=F]
-                                      isClassRef: true
+                                      isTypeParameterRef: true
                           REFERENCE_EXPRESSION[referencedName=Inner]
                             isClassRef: true
                           TYPE_ARGUMENT_LIST
@@ -300,7 +300,7 @@ FILE[kind=File[packageFqName=test]]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=G]
-                                    isClassRef: true
+                                    isTypeParameterRef: true
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
@@ -332,12 +332,12 @@ FILE[kind=File[packageFqName=test]]
                                 TYPE_REFERENCE
                                   USER_TYPE
                                     REFERENCE_EXPRESSION[referencedName=E]
-                                      isClassRef: true
+                                      isTypeParameterRef: true
                               TYPE_PROJECTION[projectionKind=NONE]
                                 TYPE_REFERENCE
                                   USER_TYPE
                                     REFERENCE_EXPRESSION[referencedName=F]
-                                      isClassRef: true
+                                      isTypeParameterRef: true
                           REFERENCE_EXPRESSION[referencedName=Inner]
                             isClassRef: true
                           TYPE_ARGUMENT_LIST
@@ -345,12 +345,12 @@ FILE[kind=File[packageFqName=test]]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=G]
-                                    isClassRef: true
+                                    isTypeParameterRef: true
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=H]
-                                    isClassRef: true
+                                    isTypeParameterRef: true
                         REFERENCE_EXPRESSION[referencedName=Inner3]
                           isClassRef: true
                         TYPE_ARGUMENT_LIST

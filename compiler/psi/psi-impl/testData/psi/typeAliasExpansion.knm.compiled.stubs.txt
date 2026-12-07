@@ -89,7 +89,7 @@ FILE[kind=File[packageFqName=test]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=A]
-                  isClassRef: true
+                  isTypeParameterRef: true
   TYPEALIAS[classId=test/NestedListAliasWithTypeArgument, fqName=test.NestedListAliasWithTypeArgument, isTopLevel=true, name=NestedListAliasWithTypeArgument]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
@@ -161,7 +161,7 @@ FILE[kind=File[packageFqName=test]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=A]
-                          isClassRef: true
+                          isTypeParameterRef: true
   TYPEALIAS[classId=test/NullableStringAlias, fqName=test.NullableStringAlias, isTopLevel=true, name=NullableStringAlias]
     MODIFIER_LIST[public]
     TYPE_REFERENCE

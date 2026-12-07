@@ -225,7 +225,7 @@ FILE[kind=File[packageFqName=<root>]]
           NULLABLE_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=T]
-                isClassRef: true
+                isTypeParameterRef: true
       FUNCTION[fqName=AnnotationsOnNullableTypes.returnArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=returnArgument]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
