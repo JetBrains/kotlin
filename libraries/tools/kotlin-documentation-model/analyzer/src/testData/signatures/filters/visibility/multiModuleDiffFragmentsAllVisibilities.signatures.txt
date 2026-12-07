@@ -1,0 +1,23 @@
+lib:
+  open class A (declared)
+    constructor() (declared)
+    open fun funToOverride(): Int (declared)
+    fun internalFun(): Int (declared)
+    fun protectedFun(): Int (declared)
+    fun publicFun(): Int (declared)
+    val internalProperty: Int (declared)
+    open val propertyToOverride: Int (declared)
+    val protectedProperty: Int (declared)
+    val publicProperty: Int (declared)
+
+main:
+  class C : B (declared)
+    constructor() (declared)
+    open fun funToOverride(): Int (inherited)
+    val internalPropertyInTheSameModule: Int (inherited)
+    open val propertyToOverride: Int (inherited)
+  open class B : A (declared)
+    constructor() (declared)
+    open fun funToOverride(): Int (declared)
+    val internalPropertyInTheSameModule: Int (declared)
+    open val propertyToOverride: Int (declared)
