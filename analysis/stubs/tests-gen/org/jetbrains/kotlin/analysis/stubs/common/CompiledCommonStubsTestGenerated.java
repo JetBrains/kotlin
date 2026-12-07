@@ -2410,6 +2410,12 @@ public class CompiledCommonStubsTestGenerated extends AbstractCompiledCommonStub
     }
 
     @Test
+    @TestMetadata("contextFunctions.kt")
+    public void testContextFunctions() {
+      run("contextFunctions.kt");
+    }
+
+    @Test
     @TestMetadata("contextParametersOnCallableMembers.kt")
     public void testContextParametersOnCallableMembers() {
       run("contextParametersOnCallableMembers.kt");
