@@ -1,0 +1,9 @@
+Type text mismatch: decompiled: test.InnerTypes<kotlin.String, kotlin.Double>.Inner2, stub-based: test.InnerTypes.Inner2
+Type text mismatch: decompiled: test.InnerTypes<E, F>.Inner2, stub-based: test.InnerTypes.Inner2
+Type text mismatch: decompiled: test.InnerTypes<*, kotlin.String>.Inner<out kotlin.String, kotlin.Int>, stub-based: test.InnerTypes.Inner<out kotlin.String, kotlin.Int>
+Type text mismatch: decompiled: test.InnerTypes<in kotlin.Int, out kotlin.String>.Inner<*, kotlin.Int>?, stub-based: test.InnerTypes.Inner<*, kotlin.Int>?
+Type text mismatch: decompiled: kotlin.Array<out test.InnerTypes<kotlin.String, kotlin.Int>.Inner2>, stub-based: kotlin.Array<out test.InnerTypes.Inner2>
+Type text mismatch: decompiled: test.InnerTypes<kotlin.String, F>.Inner<G, kotlin.Int>, stub-based: test.InnerTypes.Inner<G, kotlin.Int>
+Type text mismatch: decompiled: test.InnerTypes<E, F>.Inner<E, kotlin.Double>, stub-based: test.InnerTypes.Inner<E, kotlin.Double>
+Type text mismatch: decompiled: test.InnerTypes<kotlin.String, F>.Inner<G, kotlin.Int>.Inner3<kotlin.Double>, stub-based: test.InnerTypes.Inner.Inner3<kotlin.Double>
+Type text mismatch: decompiled: test.InnerTypes<E, F>.Inner<G, H>.Inner3<*>, stub-based: test.InnerTypes.Inner.Inner3<*>

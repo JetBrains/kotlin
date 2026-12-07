@@ -1,0 +1,1 @@
+Type text mismatch: decompiled: test.NestedClasses<TOuter>.Inner<TI>.II<test.NestedClasses<TOuter>>, stub-based: test.NestedClasses.Inner.II<test.NestedClasses<TOuter>>

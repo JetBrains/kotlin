@@ -1,0 +1,12 @@
+Type text mismatch: decompiled: suspend context(kotlin.String) () -> kotlin.Boolean, stub-based: suspend context(kotlin.String)() -> kotlin.Boolean
+Short type text mismatch: decompiled: suspend context(String) () -> Boolean, stub-based: suspend context(String)() -> Boolean
+Type text mismatch: decompiled: suspend context(kotlin.String) () -> kotlin.Boolean, stub-based: suspend context(kotlin.String)() -> kotlin.Boolean
+Short type text mismatch: decompiled: suspend context(String) () -> Boolean, stub-based: suspend context(String)() -> Boolean
+Type text mismatch: decompiled: context(kotlin.Int) kotlin.String.() -> kotlin.Unit, stub-based: context(kotlin.Int)kotlin.String.() -> kotlin.Unit
+Short type text mismatch: decompiled: context(Int) String.() -> Unit, stub-based: context(Int)String.() -> Unit
+Type text mismatch: decompiled: suspend context(kotlin.Int) kotlin.String.() -> kotlin.Unit, stub-based: suspend context(kotlin.Int)kotlin.String.() -> kotlin.Unit
+Short type text mismatch: decompiled: suspend context(Int) String.() -> Unit, stub-based: suspend context(Int)String.() -> Unit
+Type text mismatch: decompiled: (context(kotlin.Int) () -> kotlin.Unit)?, stub-based: (context(kotlin.Int)() -> kotlin.Unit)?
+Short type text mismatch: decompiled: (context(Int) () -> Unit)?, stub-based: (context(Int)() -> Unit)?
+Type text mismatch: decompiled: kotlin.collections.List<context(kotlin.String) () -> kotlin.Unit>, stub-based: kotlin.collections.List<context(kotlin.String)() -> kotlin.Unit>
+Short type text mismatch: decompiled: List<context(String) () -> Unit>, stub-based: List<context(String)() -> Unit>
