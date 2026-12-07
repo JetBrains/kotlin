@@ -244,7 +244,7 @@ class ClassCodegen private constructor(
     private fun IrType.classNamedBy(descriptor: String): IrClass? {
         val erasure = (this as? IrSimpleType)?.erasedUpperBound ?: return null
         if (descriptor == typeMapper.mapClass(erasure).descriptor) return erasure
-        return InlineClassAbi.unboxType(eraseIfTypeParameter())?.classNamedBy(descriptor)
+        return InlineClassAbi.unboxType(eraseIfTypeParameter(), substituteTypeArguments = false)?.classNamedBy(descriptor)
     }
 
     private fun collectLoadableMethodDescriptors(method: IrFunction, methodDescriptor: String) {
@@ -445,7 +445,7 @@ class ClassCodegen private constructor(
                 flags and (Opcodes.ACC_SYNTHETIC or Opcodes.ACC_ENUM) == 0 &&
                 (field.origin != IrDeclarationOrigin.FIELD_FOR_OBJECT_INSTANCE || !irClass.isSyntheticSingleton)
             ) {
-                annotationCodegen.generateNullabilityAnnotation(field)
+                annotationCodegen.generateNullabilityAnnotation(field, fieldType)
             }
             annotationCodegen.generateTypeAnnotations(field.type, TypeAnnotationPosition.FieldType(field))
         }

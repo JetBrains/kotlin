@@ -36,8 +36,10 @@ abstract class PromisedValue(val codegen: ExpressionCodegen, val type: Type, val
         val erasedTargetType = irTarget.eraseIfTypeParameter()
 
         // Coerce inline classes
-        val isFromTypeUnboxed = InlineClassAbi.unboxType(erasedSourceType)?.let(typeMapper::mapType) == type
-        val isToTypeUnboxed = InlineClassAbi.unboxType(erasedTargetType)?.let(typeMapper::mapType) == target
+        val isFromTypeUnboxed =
+            InlineClassAbi.unboxType(erasedSourceType, substituteTypeArguments = false)?.let(typeMapper::mapType) == type
+        val isToTypeUnboxed =
+            InlineClassAbi.unboxType(erasedTargetType, substituteTypeArguments = false)?.let(typeMapper::mapType) == target
         if (isFromTypeUnboxed && !isToTypeUnboxed) {
             val boxed = typeMapper.mapType(erasedSourceType, TypeMappingMode.CLASS_DECLARATION)
             StackValue.boxInlineClass(type, boxed, erasedSourceType.isNullable(), mv)

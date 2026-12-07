@@ -1,11 +1,11 @@
 public class OpenClass /* OpenClass*/ {
   public  OpenClass();//  .ctor()
 
-  public void resultInParameter(@org.jetbrains.annotations.NotNull() java.lang.Object);//  resultInParameter(java.lang.Object)
+  public void resultInParameter(@org.jetbrains.annotations.Nullable() java.lang.Object);//  resultInParameter(java.lang.Object)
 }
 
 public final class Regular /* Regular*/ {
-  @org.jetbrains.annotations.NotNull()
+  @org.jetbrains.annotations.Nullable()
   private java.lang.Object resultProp;
 
   @kotlin.jvm.JvmExposeBoxed(jvmName = "")
@@ -31,37 +31,37 @@ public final class Regular /* Regular*/ {
   @kotlin.jvm.JvmExposeBoxed(jvmName = "")
   public final void setResultProp(@org.jetbrains.annotations.NotNull() kotlin.Result<? extends java.lang.Integer>);//  setResultProp(kotlin.Result<? extends java.lang.Integer>)
 
-  @org.jetbrains.annotations.NotNull()
+  @org.jetbrains.annotations.Nullable()
   public final java.lang.Object getResultProp-d1pmJ48();//  getResultProp-d1pmJ48()
 
-  @org.jetbrains.annotations.NotNull()
+  @org.jetbrains.annotations.Nullable()
   public final java.lang.Object resultInReturn-d1pmJ48();//  resultInReturn-d1pmJ48()
 
   @org.jetbrains.annotations.Nullable()
-  public final java.lang.Object suspendResultInParameter(@org.jetbrains.annotations.NotNull() java.lang.Object, @org.jetbrains.annotations.NotNull() kotlin.coroutines.Continuation<? super kotlin.Unit>);//  suspendResultInParameter(java.lang.Object, kotlin.coroutines.Continuation<? super kotlin.Unit>)
+  public final java.lang.Object suspendResultInParameter(@org.jetbrains.annotations.Nullable() java.lang.Object, @org.jetbrains.annotations.NotNull() kotlin.coroutines.Continuation<? super kotlin.Unit>);//  suspendResultInParameter(java.lang.Object, kotlin.coroutines.Continuation<? super kotlin.Unit>)
 
   public  Regular();//  .ctor()
 
-  public final void resultAndValueClassInParameter-NpkG7VQ(@org.jetbrains.annotations.NotNull() java.lang.Object, @org.jetbrains.annotations.NotNull() java.lang.String);//  resultAndValueClassInParameter-NpkG7VQ(java.lang.Object, java.lang.String)
+  public final void resultAndValueClassInParameter-NpkG7VQ(@org.jetbrains.annotations.Nullable() java.lang.Object, @org.jetbrains.annotations.NotNull() java.lang.String);//  resultAndValueClassInParameter-NpkG7VQ(java.lang.Object, java.lang.String)
 
-  public final void resultInContext(@org.jetbrains.annotations.NotNull() java.lang.Object);//  resultInContext(java.lang.Object)
+  public final void resultInContext(@org.jetbrains.annotations.Nullable() java.lang.Object);//  resultInContext(java.lang.Object)
 
-  public final void resultInExtension(@org.jetbrains.annotations.NotNull() java.lang.Object);//  resultInExtension(java.lang.Object)
+  public final void resultInExtension(@org.jetbrains.annotations.Nullable() java.lang.Object);//  resultInExtension(java.lang.Object)
 
-  public final void resultInParameter(@org.jetbrains.annotations.NotNull() java.lang.Object);//  resultInParameter(java.lang.Object)
+  public final void resultInParameter(@org.jetbrains.annotations.Nullable() java.lang.Object);//  resultInParameter(java.lang.Object)
 
-  public final void setResultProp(@org.jetbrains.annotations.NotNull() java.lang.Object);//  setResultProp(java.lang.Object)
+  public final void setResultProp(@org.jetbrains.annotations.Nullable() java.lang.Object);//  setResultProp(java.lang.Object)
 }
 
 public abstract interface RegularInterface /* RegularInterface*/ {
-  public abstract void resultInParameter(@org.jetbrains.annotations.NotNull() java.lang.Object);//  resultInParameter(java.lang.Object)
+  public abstract void resultInParameter(@org.jetbrains.annotations.Nullable() java.lang.Object);//  resultInParameter(java.lang.Object)
 }
 
 public final class ResultKt /* ResultKt*/ {
   @kotlin.jvm.JvmExposeBoxed(jvmName = "")
   public static final void topLevelResultInParameter(@org.jetbrains.annotations.NotNull() kotlin.Result<? extends java.lang.Integer>);//  topLevelResultInParameter(kotlin.Result<? extends java.lang.Integer>)
 
-  public static final void topLevelResultInParameter(@org.jetbrains.annotations.NotNull() java.lang.Object);//  topLevelResultInParameter(java.lang.Object)
+  public static final void topLevelResultInParameter(@org.jetbrains.annotations.Nullable() java.lang.Object);//  topLevelResultInParameter(java.lang.Object)
 }
 
 @kotlin.jvm.JvmInline()

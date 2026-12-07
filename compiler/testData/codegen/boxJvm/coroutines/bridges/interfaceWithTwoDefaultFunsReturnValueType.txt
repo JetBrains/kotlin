@@ -57,7 +57,7 @@ final class Repository$local$1 {
     synthetic final field this$0: Repository
     inner (anonymous) class Repository$local$1
     method <init>(p0: Repository, p1: kotlin.coroutines.Continuation): void
-    public final @org.jetbrains.annotations.Nullable method invokeSuspend(@org.jetbrains.annotations.NotNull p0: java.lang.Object): java.lang.Object
+    public final @org.jetbrains.annotations.Nullable method invokeSuspend(@org.jetbrains.annotations.Nullable p0: java.lang.Object): java.lang.Object
 }
 
 @kotlin.coroutines.jvm.internal.DebugMetadata
@@ -71,7 +71,7 @@ final class Repository$remote$1 {
     synthetic final field this$0: Repository
     inner (anonymous) class Repository$remote$1
     method <init>(p0: Repository, p1: kotlin.coroutines.Continuation): void
-    public final @org.jetbrains.annotations.Nullable method invokeSuspend(@org.jetbrains.annotations.NotNull p0: java.lang.Object): java.lang.Object
+    public final @org.jetbrains.annotations.Nullable method invokeSuspend(@org.jetbrains.annotations.Nullable p0: java.lang.Object): java.lang.Object
 }
 
 @kotlin.Metadata

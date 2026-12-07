@@ -145,11 +145,11 @@ public final class NullableUnderlyingValueClass /* one.NullableUnderlyingValueCl
   @kotlin.jvm.JvmExposeBoxed(jvmName = "")
   public  NullableUnderlyingValueClass(@org.jetbrains.annotations.Nullable() java.lang.String);//  .ctor(java.lang.String)
 
-  @org.jetbrains.annotations.NotNull()
-  public static java.lang.String constructor-impl(@org.jetbrains.annotations.Nullable() java.lang.String);//  constructor-impl(java.lang.String)
-
   @org.jetbrains.annotations.Nullable()
   public final java.lang.String getStr();//  getStr()
+
+  @org.jetbrains.annotations.Nullable()
+  public static java.lang.String constructor-impl(@org.jetbrains.annotations.Nullable() java.lang.String);//  constructor-impl(java.lang.String)
 
   public boolean equals(java.lang.Object);//  equals(java.lang.Object)
 
