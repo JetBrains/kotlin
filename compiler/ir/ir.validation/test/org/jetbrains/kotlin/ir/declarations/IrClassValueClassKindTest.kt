@@ -1,0 +1,202 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.ir.declarations
+
+import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.descriptors.FullValueClassRepresentation
+import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
+import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
+import org.jetbrains.kotlin.ir.TestIrBuiltins
+import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
+import org.jetbrains.kotlin.ir.builders.declarations.IrClassBuilder
+import org.jetbrains.kotlin.ir.builders.declarations.buildClass
+import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
+import org.jetbrains.kotlin.ir.symbols.impl.IrClassSymbolImpl
+import org.jetbrains.kotlin.ir.types.IrSimpleType
+import org.jetbrains.kotlin.ir.util.deepCopyWithSymbols
+import org.jetbrains.kotlin.name.Name
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Test
+
+class IrClassValueClassKindTest {
+    private val inlineRepresentation: ValueClassRepresentation<IrSimpleType> =
+        InlineClassRepresentation(Name.identifier("value"), TestIrBuiltins.intType as IrSimpleType)
+
+    private val fullRepresentation: ValueClassRepresentation<IrSimpleType> =
+        FullValueClassRepresentation(listOf(Name.identifier("value") to TestIrBuiltins.intType as IrSimpleType))
+
+    private fun buildClass(kind: IrValueClassKind = IrValueClassKind.REGULAR): IrClass =
+        IrFactoryImpl.buildClass {
+            name = Name.identifier("Test")
+            valueClassKind = kind
+        }
+
+    private fun createClass(isValue: Boolean): IrClass =
+        IrFactoryImpl.createClass(
+            startOffset = UNDEFINED_OFFSET,
+            endOffset = UNDEFINED_OFFSET,
+            origin = IrDeclarationOrigin.DEFINED,
+            name = Name.identifier("Test"),
+            visibility = DescriptorVisibilities.PUBLIC,
+            symbol = IrClassSymbolImpl(),
+            kind = ClassKind.CLASS,
+            modality = Modality.FINAL,
+            isValue = isValue,
+        )
+
+    @Test
+    fun `class is regular by default`() {
+        val klass = buildClass()
+        assertEquals(IrValueClassKind.REGULAR, klass.valueClassKind)
+        assertNull(klass.valueClassRepresentation)
+        assertEquals(false, klass.isValue)
+    }
+
+    @Test
+    fun `setting non-null representation sets matching kind`() {
+        for (kind in IrValueClassKind.entries) {
+            val inlineClass = buildClass(kind).apply { valueClassRepresentation = inlineRepresentation }
+            assertEquals(IrValueClassKind.INLINE, inlineClass.valueClassKind, "kind=$kind")
+            assertSame(inlineRepresentation, inlineClass.valueClassRepresentation)
+
+            val fullValueClass = buildClass(kind).apply { valueClassRepresentation = fullRepresentation }
+            assertEquals(IrValueClassKind.FULL, fullValueClass.valueClassKind, "kind=$kind")
+            assertSame(fullRepresentation, fullValueClass.valueClassRepresentation)
+        }
+    }
+
+    @Test
+    fun `setting representation to null keeps kind`() {
+        for (kind in IrValueClassKind.entries) {
+            val klass = buildClass(kind).apply { valueClassRepresentation = null }
+            assertEquals(kind, klass.valueClassKind)
+            assertNull(klass.valueClassRepresentation)
+        }
+        val klass = buildClass().apply { valueClassRepresentation = fullRepresentation }
+        klass.valueClassRepresentation = null
+        assertEquals(IrValueClassKind.FULL, klass.valueClassKind)
+    }
+
+    @Test
+    fun `setting kind of value class keeps representation`() {
+        val klass = buildClass().apply { valueClassRepresentation = inlineRepresentation }
+        for (kind in listOf(IrValueClassKind.FULL, IrValueClassKind.INLINE)) {
+            klass.valueClassKind = kind
+            assertEquals(kind, klass.valueClassKind)
+            assertSame(inlineRepresentation, klass.valueClassRepresentation)
+        }
+    }
+
+    @Test
+    fun `setting regular kind removes representation`() {
+        for (representation in listOf(inlineRepresentation, fullRepresentation)) {
+            val klass = buildClass().apply { valueClassRepresentation = representation }
+            klass.valueClassKind = IrValueClassKind.REGULAR
+            assertEquals(IrValueClassKind.REGULAR, klass.valueClassKind)
+            assertNull(klass.valueClassRepresentation)
+        }
+    }
+
+    @Test
+    fun `isValue getter is true for value class of any kind`() {
+        assertEquals(false, buildClass(IrValueClassKind.REGULAR).isValue)
+        assertEquals(true, buildClass(IrValueClassKind.INLINE).isValue)
+        assertEquals(true, buildClass(IrValueClassKind.FULL).isValue)
+    }
+
+    @Test
+    fun `setting isValue to true makes regular class inline and keeps kind of value class`() {
+        assertEquals(IrValueClassKind.INLINE, buildClass(IrValueClassKind.REGULAR).apply { isValue = true }.valueClassKind)
+        assertEquals(IrValueClassKind.INLINE, buildClass(IrValueClassKind.INLINE).apply { isValue = true }.valueClassKind)
+        assertEquals(IrValueClassKind.FULL, buildClass(IrValueClassKind.FULL).apply { isValue = true }.valueClassKind)
+
+        val klass = buildClass().apply { valueClassRepresentation = fullRepresentation }
+        klass.isValue = true
+        assertEquals(IrValueClassKind.FULL, klass.valueClassKind)
+        assertSame(fullRepresentation, klass.valueClassRepresentation)
+    }
+
+    @Test
+    fun `representation set after isValue defines kind`() {
+        val kindsOfRepresentations = listOf(inlineRepresentation to IrValueClassKind.INLINE, fullRepresentation to IrValueClassKind.FULL)
+        for ([representation, kind] in kindsOfRepresentations) {
+            val klass = buildClass().apply { isValue = true }
+            klass.valueClassRepresentation = representation
+            assertEquals(kind, klass.valueClassKind)
+
+            val builtWithIsValue = IrFactoryImpl.buildClass {
+                name = Name.identifier("Test")
+                isValue = true
+            }
+            builtWithIsValue.valueClassRepresentation = representation
+            assertEquals(kind, builtWithIsValue.valueClassKind)
+
+            val createdWithIsValue = createClass(isValue = true)
+            createdWithIsValue.valueClassRepresentation = representation
+            assertEquals(kind, createdWithIsValue.valueClassKind)
+        }
+    }
+
+    @Test
+    fun `setting isValue to false makes class regular and removes representation`() {
+        for (representation in listOf(inlineRepresentation, fullRepresentation)) {
+            val klass = buildClass().apply { valueClassRepresentation = representation }
+            klass.isValue = false
+            assertEquals(IrValueClassKind.REGULAR, klass.valueClassKind)
+            assertNull(klass.valueClassRepresentation)
+        }
+        assertEquals(IrValueClassKind.REGULAR, buildClass(IrValueClassKind.REGULAR).apply { isValue = false }.valueClassKind)
+    }
+
+    @Test
+    fun `isValue of class builder`() {
+        fun builder(kind: IrValueClassKind) = IrClassBuilder().apply { valueClassKind = kind }
+
+        assertEquals(false, IrClassBuilder().isValue)
+        assertEquals(true, builder(IrValueClassKind.INLINE).isValue)
+        assertEquals(true, builder(IrValueClassKind.FULL).isValue)
+
+        assertEquals(IrValueClassKind.INLINE, builder(IrValueClassKind.REGULAR).apply { isValue = true }.valueClassKind)
+        assertEquals(IrValueClassKind.INLINE, builder(IrValueClassKind.INLINE).apply { isValue = true }.valueClassKind)
+        assertEquals(IrValueClassKind.FULL, builder(IrValueClassKind.FULL).apply { isValue = true }.valueClassKind)
+        for (kind in IrValueClassKind.entries) {
+            assertEquals(IrValueClassKind.REGULAR, builder(kind).apply { isValue = false }.valueClassKind)
+        }
+    }
+
+    @Test
+    fun `createClass with isValue`() {
+        assertEquals(IrValueClassKind.INLINE, createClass(isValue = true).valueClassKind)
+        assertEquals(IrValueClassKind.REGULAR, createClass(isValue = false).valueClassKind)
+    }
+
+    @Test
+    fun `isInlineClass and isFullValueClass follow kind of class without representation`() {
+        for (kind in IrValueClassKind.entries) {
+            val klass = buildClass(kind)
+            assertEquals(kind == IrValueClassKind.INLINE, klass.isInlineClass, "kind=$kind")
+            assertEquals(kind == IrValueClassKind.FULL, klass.isFullValueClass, "kind=$kind")
+        }
+    }
+
+    @Test
+    fun `deep copy keeps kind of expect value class without representation`() {
+        for (kind in IrValueClassKind.entries) {
+            val klass = IrFactoryImpl.buildClass {
+                name = Name.identifier("Test")
+                valueClassKind = kind
+                isExpect = true
+            }
+            val copy = klass.deepCopyWithSymbols()
+            assertEquals(kind, copy.valueClassKind)
+            assertNull(copy.valueClassRepresentation)
+        }
+    }
+}
