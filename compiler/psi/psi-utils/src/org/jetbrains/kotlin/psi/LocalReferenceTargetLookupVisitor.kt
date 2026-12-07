@@ -463,6 +463,16 @@ private class TypeLocalReferenceTargetLookupVisitor(
     override fun visitClass(klass: KtClass, data: VisitorContext) {
         super.visitClass(klass, data)
 
+        if (klass is KtEnumEntry) {
+            // class A
+            //
+            // enum class E(val list: List<Any>) {
+            //     A(emptyList<A>())
+            //                 ^ not a reference to the enum entry
+            // }
+            return
+        }
+
         data.parentOnly {
             klass.typeParameters.processMany(::processTypeParameter)
         }
