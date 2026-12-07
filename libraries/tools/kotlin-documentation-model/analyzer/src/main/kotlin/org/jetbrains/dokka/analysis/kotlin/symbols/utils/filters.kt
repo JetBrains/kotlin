@@ -22,30 +22,25 @@ context(_: KaSession)
 internal fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbols(
     filters: KdAnalyzerFilters,
     parentSymbol: KaDeclarationSymbol? = null,
-    isJavaContext: Boolean? = null,
-): Sequence<T> = filterSymbolsByVisibility(filters.visibilities, parentSymbol, isJavaContext)
+): Sequence<T> = filterSymbolsByVisibility(filters.visibilities, parentSymbol)
 
 context(_: KaSession)
 internal fun <T : KaDeclarationSymbol> T.isNotFiltered(
     filters: KdAnalyzerFilters,
     parentSymbol: KaDeclarationSymbol? = null,
-    isJavaContext: Boolean? = null
-): Boolean = sequenceOf(this).filterSymbols(filters, parentSymbol, isJavaContext).count() > 0
+): Boolean = sequenceOf(this).filterSymbols(filters, parentSymbol).count() > 0
 
 context(_: KaSession)
 internal fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbolsByVisibility(
     visibilities: Set<KdVisibility>,
     parentSymbol: KaDeclarationSymbol?,
-    isJavaContext: Boolean?,
 ): Sequence<T> = filter { symbol ->
     val declaringSymbol = symbol.containingDeclaration
-    val visibility = symbol.kdVisibility(isJavaContext ?: symbol.isJavaSource())
-    when (visibility) {
-        PUBLIC -> visibility in visibilities
-        PROTECTED -> visibility in visibilities
+    val visibility = symbol.kdVisibility()
+    visibility in visibilities && when (visibility) {
+        PUBLIC, PROTECTED, PACKAGE_PROTECTED -> true
         PRIVATE -> parentSymbol == declaringSymbol && visibility in visibilities
         INTERNAL -> declaringSymbol?.containingModule == parentSymbol?.containingModule && visibility in visibilities
-        PACKAGE_PROTECTED -> visibility in visibilities
         PACKAGE_PRIVATE -> parentSymbol?.packageFqName() == declaringSymbol?.packageFqName() && visibility in visibilities
     }
 }

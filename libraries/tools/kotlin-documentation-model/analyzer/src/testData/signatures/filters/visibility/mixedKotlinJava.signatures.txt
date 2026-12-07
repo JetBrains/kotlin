@@ -22,6 +22,8 @@ main:
   open class AJava (declared)
     constructor() (declared)
     open fun methodToOverride(): Int (declared)
+    open fun protectedMethod(): Int (declared)
     open fun publicMethod(): Int (declared)
     var fieldToOverride: Int (declared)
+    var protectedField: Int (declared)
     var publicField: Int (declared)

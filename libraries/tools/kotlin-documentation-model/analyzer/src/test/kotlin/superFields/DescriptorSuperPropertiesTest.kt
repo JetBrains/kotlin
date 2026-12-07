@@ -243,7 +243,7 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                 }
             }
             filters {
-                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED, KdVisibility.PACKAGE_PROTECTED)
             }
         }
 
@@ -273,13 +273,13 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                 assertNotNull(property.setter)
 
                 val propertyVisibility = property.visibility.values.single()
-                assertEquals(KdVisibility.PROTECTED, propertyVisibility)
+                assertEquals(KdVisibility.PACKAGE_PROTECTED, propertyVisibility)
 
                 val getterVisibility = property.getter.visibility.values.single()
-                assertEquals(KdVisibility.PROTECTED, getterVisibility)
+                assertEquals(KdVisibility.PACKAGE_PROTECTED, getterVisibility)
 
                 val setterVisibility = property.setter.visibility.values.single()
-                assertEquals(KdVisibility.PROTECTED, setterVisibility)
+                assertEquals(KdVisibility.PACKAGE_PROTECTED, setterVisibility)
 
                 val inheritedFrom = property.extra[InheritedMember]?.inheritedFrom?.values?.single()
                 assertEquals(DRI(packageName = "test", classNames = "A"), inheritedFrom)
@@ -300,7 +300,7 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                 }
             }
             filters {
-                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED, KdVisibility.PACKAGE_PROTECTED)
             }
         }
 
@@ -328,7 +328,7 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                 assertNull(property.setter)
 
                 val propertyVisibility = property.visibility.values.single()
-                assertEquals(KdVisibility.PROTECTED, propertyVisibility)
+                assertEquals(KdVisibility.PACKAGE_PROTECTED, propertyVisibility)
 
                 val inheritedFrom = property.extra[InheritedMember]?.inheritedFrom?.values?.single()
                 assertEquals(DRI(packageName = "test", classNames = "A"), inheritedFrom)
