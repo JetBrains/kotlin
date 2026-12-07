@@ -7,14 +7,17 @@
 
 package org.jetbrains.kotlin.daemon.common.serialization
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.buildtools.api.trackers.CompilerLookupTracker
+import org.jetbrains.kotlin.utils.createStringInterner
 import kotlin.collections.getOrPut
 
 class DeduplicatingMessageReportingLookupTracker(val lookupTracker: CompilerLookupTracker) : CompilerLookupTracker {
-    // Map: FileName -> (ScopeKind -> (ScopeFqName -> Set<Name[String] | LookupInfo>))
     private val lookups =
-        mutableMapOf<String, MutableMap<CompilerLookupTracker.ScopeKind, MutableMap<String, MutableSet<String>>>>()
+        Object2ObjectOpenHashMap<String, MutableMap<CompilerLookupTracker.ScopeKind, MutableMap<String, MutableSet<String>>>>()
+    private val interner = createStringInterner()
 
     override fun recordLookup(
         filePath: String,
@@ -22,10 +25,12 @@ class DeduplicatingMessageReportingLookupTracker(val lookupTracker: CompilerLook
         scopeKind: CompilerLookupTracker.ScopeKind,
         name: String,
     ) {
-        lookups.getOrPut(filePath, ::mutableMapOf)
-            .getOrPut(scopeKind, ::mutableMapOf)
-            .getOrPut(scopeFqName, ::mutableSetOf)
-            .add(name)
+        val internedSymbolFqName = interner.intern(scopeFqName)
+        val internedName = interner.intern(name)
+        lookups.getOrPut(filePath, ::Object2ObjectOpenHashMap)
+            .getOrPut(scopeKind, ::Object2ObjectOpenHashMap)
+            .getOrPut(internedSymbolFqName, ::ObjectOpenHashSet)
+            .add(internedName)
     }
 
     override fun clear() {
