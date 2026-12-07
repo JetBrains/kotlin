@@ -1,0 +1,22 @@
+Box.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final class Box public constructor() {
+  }
+
+Owner.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final class Owner<Box> public constructor() {
+      public final fun classType(): Box { /* compiled code */ }
+
+      public final fun typeParameterType(value: Box): Box { /* compiled code */ }
+  }
+
+TypeParameterNameClashWithTopLevelClassKt.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public fun box(): Box { /* compiled code */ }
