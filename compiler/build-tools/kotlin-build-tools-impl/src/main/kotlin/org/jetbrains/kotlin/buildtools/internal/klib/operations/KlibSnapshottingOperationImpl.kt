@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.buildtools.internal.*
 import org.jetbrains.kotlin.buildtools.internal.klib.KlibSnapshotImpl
 import org.jetbrains.kotlin.buildtools.internal.trackers.getMetricsReporter
 import org.jetbrains.kotlin.incremental.classpathDiff.ClasspathEntrySnapshotter
-import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibEntrySnapshotter
+import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibSnapshotter
 import java.nio.file.Path
 
 internal class KlibSnapshottingOperationImpl : BuildOperationImpl<KlibSnapshot>, KlibSnapshottingOperation,
@@ -65,7 +65,7 @@ internal class KlibSnapshottingOperationImpl : BuildOperationImpl<KlibSnapshot>,
             KlibSnapshotGranularity.FILE_LEVEL -> ClassSnapshotGranularity.CLASS_LEVEL
             KlibSnapshotGranularity.FILE_MEMBER_LEVEL -> ClassSnapshotGranularity.CLASS_MEMBER_LEVEL
         }
-        val origin = KlibEntrySnapshotter.snapshot(
+        val origin = KlibSnapshotter.snapshot(
             klib.toFile(),
             // TODO(KT-92164): pass klib-specific settings; the JVM-only ones are ignored for klibs
             ClasspathEntrySnapshotter.Settings(granularity, parseInlinedLocalClasses = false, expandTypeAliases = false),

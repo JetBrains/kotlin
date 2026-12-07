@@ -11,14 +11,14 @@ import org.jetbrains.kotlin.library.components.metadata
 import org.jetbrains.kotlin.library.loader.KlibLoader
 import java.io.File
 
-/** Computes a [KlibEntrySnapshot] of a klib, with one snapshot per package fragment. */
-object KlibEntrySnapshotter {
+/** Computes a [KlibSnapshot] of a klib, with one snapshot per package fragment. */
+object KlibSnapshotter {
     fun snapshot(
         klib: File,
         //TODO(KT-92164): Add settings for klib only
         settings: ClasspathEntrySnapshotter.Settings,
         metrics: BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric> = DoNothingBuildMetricsReporter,
-    ): KlibEntrySnapshot {
+    ): KlibSnapshot {
         val result = KlibLoader { libraryPaths(klib.path) }.load()
         val library = result.librariesStdlibFirst.singleOrNull()
             ?: error("Failed to load klib $klib: ${result.problematicLibraries.joinToString { it.problemCase.toString() }}")
@@ -27,6 +27,6 @@ object KlibEntrySnapshotter {
         val fragmentSnapshots = metrics.measure(SNAPSHOT_CLASSES) {
             KlibFileSnapshotter.snapshot(library.metadata, settings)
         }
-        return KlibEntrySnapshot(klibFileSnapshots = fragmentSnapshots)
+        return KlibSnapshot(klibFileSnapshots = fragmentSnapshots)
     }
 }

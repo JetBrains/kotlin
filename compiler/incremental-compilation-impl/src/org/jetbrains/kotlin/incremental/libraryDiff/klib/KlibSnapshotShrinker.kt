@@ -97,7 +97,7 @@ internal fun shrinkAndSaveKlibSnapshot(
 
     val snapshotFiles = classpathChanges.classpathSnapshotFiles
     reporter.measure(SAVE_SHRUNK_CURRENT_CLASSPATH_SNAPSHOT) {
-        ListExternalizer(KlibSnapshotExternalizer).saveToFile(snapshotFiles.shrunkPreviousClasspathSnapshotFile, shrunkCurrentSnapshot)
+        ListExternalizer(KlibFileSnapshotExternalizer).saveToFile(snapshotFiles.shrunkPreviousClasspathSnapshotFile, shrunkCurrentSnapshot)
     }
 
     reporter.debug {
