@@ -2,6 +2,7 @@
   FILE[kind=File[packageFqName=dependency]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=dependency]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=dependency/D, fqName=dependency.D, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=D, superNames=[]]
       MODIFIER_LIST[public final]
@@ -48,6 +49,7 @@
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/DependencyOnNestedClasses, fqName=test.DependencyOnNestedClasses, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=DependencyOnNestedClasses, superNames=[Nested]]
       MODIFIER_LIST[public final]
@@ -61,10 +63,11 @@
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=dependency]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=D]
-                  isClassRef: true
+                  kind: CLASS
               REFERENCE_EXPRESSION[referencedName=Nested]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
         FUNCTION[fqName=test.DependencyOnNestedClasses.f, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f]
           MODIFIER_LIST[public final]
@@ -76,22 +79,24 @@
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=dependency]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=D]
-                        isClassRef: true
+                        kind: CLASS
                     REFERENCE_EXPRESSION[referencedName=Companion]
-                      isClassRef: true
+                      kind: CLASS
                   REFERENCE_EXPRESSION[referencedName=NestedInClassObject]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=i]
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=dependency]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=D]
-                      isClassRef: true
+                      kind: CLASS
                   REFERENCE_EXPRESSION[referencedName=Inner]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=ii]
               TYPE_REFERENCE
                 USER_TYPE
@@ -99,12 +104,13 @@
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=dependency]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=D]
-                        isClassRef: true
+                        kind: CLASS
                     REFERENCE_EXPRESSION[referencedName=Inner]
-                      isClassRef: true
+                      kind: CLASS
                   REFERENCE_EXPRESSION[referencedName=Inner]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=nn]
               TYPE_REFERENCE
                 USER_TYPE
@@ -112,18 +118,20 @@
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=dependency]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=D]
-                        isClassRef: true
+                        kind: CLASS
                     REFERENCE_EXPRESSION[referencedName=Nested]
-                      isClassRef: true
+                      kind: CLASS
                   REFERENCE_EXPRESSION[referencedName=Nested]
-                    isClassRef: true
+                    kind: CLASS
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=dependency]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=D]
-                  isClassRef: true
+                  kind: CLASS
               REFERENCE_EXPRESSION[referencedName=Nested]
-                isClassRef: true
+                kind: CLASS

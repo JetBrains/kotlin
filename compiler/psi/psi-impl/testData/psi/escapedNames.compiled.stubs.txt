@@ -3,7 +3,9 @@ Annotated Class.class:
     PACKAGE_DIRECTIVE
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=one two]
+          kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=three four]
+          kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=one two/three four/Annotated Class, fqName=one two.three four.Annotated Class, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Annotated Class, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -16,9 +18,11 @@ Annotated Class.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=one two]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=three four]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Annotation Class With Arguments]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -41,7 +45,9 @@ Annotation Class With Arguments.class:
     PACKAGE_DIRECTIVE
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=one two]
+          kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=three four]
+          kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=one two/three four/Annotation Class With Arguments, fqName=one two.three four.Annotation Class With Arguments, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Annotation Class With Arguments, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -56,17 +62,20 @@ Annotation Class With Arguments.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=one two]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=three four]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Enum Class]
-                  isClassRef: true
+                  kind: CLASS
       SUPER_TYPE_LIST
         SUPER_TYPE_ENTRY
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -75,7 +84,9 @@ Annotation Class.class:
     PACKAGE_DIRECTIVE
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=one two]
+          kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=three four]
+          kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=one two/three four/Annotation Class, fqName=one two.three four.Annotation Class, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Annotation Class, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -88,9 +99,11 @@ Annotation Class.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Target]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -133,8 +146,9 @@ Annotation Class.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -143,7 +157,9 @@ Enum Class.class:
     PACKAGE_DIRECTIVE
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=one two]
+          kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=three four]
+          kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=one two/three four/Enum Class, fqName=one two.three four.Enum Class, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Enum Class, superNames=[Enum]]
       classFileMajorVersion: <current_major_version>
@@ -156,9 +172,11 @@ Enum Class.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=one two]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=three four]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Annotation Class]
-                  isClassRef: true
+                  kind: CLASS
       PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Enum Class]
         MODIFIER_LIST[private]
         VALUE_PARAMETER_LIST
@@ -168,8 +186,9 @@ Enum Class.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Enum]
-                isClassRef: true
+                kind: CLASS
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
@@ -177,9 +196,11 @@ Enum Class.class:
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=one two]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=three four]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Enum Class]
-                        isClassRef: true
+                        kind: CLASS
       CLASS_BODY
         ENUM_ENTRY[classId=null, fqName=one two.three four.Enum Class.Enum Entry, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Enum Entry, superNames=[]]
           MODIFIER_LIST[]
@@ -191,9 +212,11 @@ Enum Class.class:
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=one two]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=three four]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Annotation Class]
-                      isClassRef: true
+                      kind: CLASS
 
 
 EscapedNamesKt.class:
@@ -203,7 +226,9 @@ EscapedNamesKt.class:
     PACKAGE_DIRECTIVE
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=one two]
+          kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=three four]
+          kind: PACKAGE
     IMPORT_LIST
     FUNCTION[fqName=one two.three four.function type with named parameters, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=function type with named parameters]
       origin: Facade(className=one two/three four/EscapedNamesKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -220,29 +245,34 @@ EscapedNamesKt.class:
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=one two]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=three four]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Top Level Interface]
-                        isClassRef: true
+                        kind: CLASS
                 VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                   functionTypeParameterName: "two words"
                   TYPE_REFERENCE
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Int]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Unit]
-                    isClassRef: true
+                    kind: CLASS
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS
     TYPEALIAS[classId=one two/three four/Top Level TypeAlias, fqName=one two.three four.Top Level TypeAlias, isTopLevel=true, name=Top Level TypeAlias]
       MODIFIER_LIST[public]
       TYPE_PARAMETER_LIST
@@ -252,15 +282,17 @@ EscapedNamesKt.class:
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=one two]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=three four]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Top Level Class]
-            isClassRef: true
+            kind: CLASS
           TYPE_ARGUMENT_LIST
             TYPE_PROJECTION[projectionKind=NONE]
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                    isClassRef: true
+                    kind: TYPE_PARAMETER
 
 
 Top Level Class.class:
@@ -268,7 +300,9 @@ Top Level Class.class:
     PACKAGE_DIRECTIVE
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=one two]
+          kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=three four]
+          kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=one two/three four/Top Level Class, fqName=one two.three four.Top Level Class, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Top Level Class, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -281,9 +315,11 @@ Top Level Class.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=one two]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=three four]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Annotation Class]
-                  isClassRef: true
+                  kind: CLASS
       TYPE_PARAMETER_LIST
         TYPE_PARAMETER[fqName=null, name=Type Parameter]
           TYPE_REFERENCE
@@ -292,11 +328,13 @@ Top Level Class.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=one two]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=three four]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Top Level Object]
-                  isClassRef: true
+                  kind: CLASS
               REFERENCE_EXPRESSION[referencedName=Member Level Interface]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
         SECONDARY_CONSTRUCTOR[fqName=null, hasBody=true, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Top Level Class]
           MODIFIER_LIST[public]
@@ -307,9 +345,11 @@ Top Level Class.class:
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=one two]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=three four]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Top Level Object]
-                    isClassRef: true
+                    kind: CLASS
         PROPERTY[fqName=one two.three four.Top Level Class.member property, hasBackingField=false, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=true, isTopLevel=false, isVar=true, name=member property]
           MODIFIER_LIST[public final]
           TYPE_REFERENCE
@@ -318,30 +358,34 @@ Top Level Class.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=one two]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=three four]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Top Level Class]
-                isClassRef: true
+                kind: CLASS
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                        isClassRef: true
+                        kind: TYPE_PARAMETER
           TYPE_REFERENCE
             NULLABLE_TYPE
               USER_TYPE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=one two]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=three four]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Top Level Class]
-                  isClassRef: true
+                  kind: CLASS
                 TYPE_ARGUMENT_LIST
                   TYPE_PROJECTION[projectionKind=NONE]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                          isClassRef: true
+                          kind: TYPE_PARAMETER
           PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
             MODIFIER_LIST[public final]
             VALUE_PARAMETER_LIST
@@ -355,15 +399,17 @@ Top Level Class.class:
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=one two]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=three four]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Top Level Class]
-                        isClassRef: true
+                        kind: CLASS
                       TYPE_ARGUMENT_LIST
                         TYPE_PROJECTION[projectionKind=NONE]
                           TYPE_REFERENCE
                             USER_TYPE
                               REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                                isClassRef: true
+                                kind: TYPE_PARAMETER
         FUNCTION[fqName=one two.three four.Top Level Class.member function, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=false, mayHaveContract=false, name=member function]
           MODIFIER_LIST[public final]
             CONTEXT_PARAMETER_LIST
@@ -374,26 +420,30 @@ Top Level Class.class:
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=one two]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=three four]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Top Level Class]
-                      isClassRef: true
+                      kind: CLASS
                     TYPE_ARGUMENT_LIST
                       TYPE_PROJECTION[projectionKind=NONE]
                         TYPE_REFERENCE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                              isClassRef: true
+                              kind: TYPE_PARAMETER
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=one two]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=three four]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Top Level Object]
-                  isClassRef: true
+                  kind: CLASS
               REFERENCE_EXPRESSION[referencedName=Member Level Interface]
-                isClassRef: true
+                kind: CLASS
           VALUE_PARAMETER_LIST
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=parameter name]
               TYPE_REFERENCE
@@ -401,21 +451,24 @@ Top Level Class.class:
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=one two]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=three four]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Top Level Class]
-                    isClassRef: true
+                    kind: CLASS
                   TYPE_ARGUMENT_LIST
                     TYPE_PROJECTION[projectionKind=NONE]
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                            isClassRef: true
+                            kind: TYPE_PARAMETER
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         TYPEALIAS[classId=one two/three four/Top Level Class.Member Level TypeAlias, fqName=one two.three four.Top Level Class.Member Level TypeAlias, isTopLevel=false, name=Member Level TypeAlias]
           versionRequirements: [ LANGUAGE_VERSION since 2.3 ERROR ]
           MODIFIER_LIST[public]
@@ -427,9 +480,11 @@ Top Level Class.class:
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=one two]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=three four]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Annotation Class]
-                      isClassRef: true
+                      kind: CLASS
           TYPE_PARAMETER_LIST
             TYPE_PARAMETER[fqName=null, name=T]
           TYPE_REFERENCE
@@ -437,15 +492,17 @@ Top Level Class.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=one two]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=three four]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Top Level Class]
-                isClassRef: true
+                kind: CLASS
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=T]
-                        isClassRef: true
+                        kind: TYPE_PARAMETER
 
 
 Top Level Interface.class:
@@ -453,7 +510,9 @@ Top Level Interface.class:
     PACKAGE_DIRECTIVE
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=one two]
+          kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=three four]
+          kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=one two/three four/Top Level Interface, fqName=one two.three four.Top Level Interface, isClsStubCompiledToJvmDefaultImplementation=true, isInterface=true, isTopLevel=true, name=Top Level Interface, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -466,7 +525,9 @@ Top Level Object.class:
     PACKAGE_DIRECTIVE
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=one two]
+          kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=three four]
+          kind: PACKAGE
     IMPORT_LIST
     OBJECT_DECLARATION[classId=one two/three four/Top Level Object, fqName=one two.three four.Top Level Object, isObjectLiteral=false, isTopLevel=true, name=Top Level Object, superNames=[Top Level Interface]]
       classFileMajorVersion: <current_major_version>
@@ -478,9 +539,11 @@ Top Level Object.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=one two]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=three four]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Top Level Interface]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
         CLASS[classId=one two/three four/Top Level Object.Member Level Interface, fqName=one two.three four.Top Level Object.Member Level Interface, isClsStubCompiledToJvmDefaultImplementation=true, isInterface=true, isTopLevel=false, name=Member Level Interface, superNames=[]]
           classFileMajorVersion: <current_major_version>

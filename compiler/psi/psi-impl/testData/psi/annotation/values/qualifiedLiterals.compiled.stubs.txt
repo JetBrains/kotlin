@@ -12,8 +12,9 @@ Negative.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=test]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Simple]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -41,8 +42,9 @@ Negative2.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=test]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Simple]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -70,8 +72,9 @@ Positive.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=test]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Simple]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -97,8 +100,9 @@ Qualified.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=test]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Simple]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -114,6 +118,7 @@ Simple.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/Simple, fqName=test.Simple, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Simple, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -127,16 +132,18 @@ Simple.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
       SUPER_TYPE_LIST
         SUPER_TYPE_ENTRY
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
         OBJECT_DECLARATION[classId=test/Simple.Companion, fqName=test.Simple.Companion, isObjectLiteral=false, isTopLevel=false, name=Companion, superNames=[]]
           classFileMajorVersion: <current_major_version>
@@ -149,8 +156,9 @@ Simple.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
               INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
             PROPERTY[fqName=test.Simple.Companion.CONST2, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=CONST2]
               constantInitializer: 2
@@ -159,8 +167,9 @@ Simple.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
               INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=2]
 
 
@@ -178,8 +187,9 @@ Sum.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=test]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Simple]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME

@@ -23,13 +23,14 @@ MixOfRegularAndStaticCompanionMethodsKt.class:
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=Foo]
-            isClassRef: true
+            kind: CLASS
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Int]
-            isClassRef: true
+            kind: CLASS
       PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -39,13 +40,14 @@ MixOfRegularAndStaticCompanionMethodsKt.class:
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=Foo]
-            isClassRef: true
+            kind: CLASS
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=String]
-            isClassRef: true
+            kind: CLASS
       PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -55,13 +57,14 @@ MixOfRegularAndStaticCompanionMethodsKt.class:
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=Foo]
-            isClassRef: true
+            kind: CLASS
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Long]
-            isClassRef: true
+            kind: CLASS
       PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -71,39 +74,42 @@ MixOfRegularAndStaticCompanionMethodsKt.class:
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=Foo]
-            isClassRef: true
+            kind: CLASS
       VALUE_PARAMETER_LIST
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS
     FUNCTION[fqName=regular3, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=true, mayHaveContract=false, name=regular3]
       origin: Facade(className=MixOfRegularAndStaticCompanionMethodsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
       MODIFIER_LIST[public]
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=Foo]
-            isClassRef: true
+            kind: CLASS
       VALUE_PARAMETER_LIST
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS
     FUNCTION[fqName=static3, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=true, mayHaveContract=false, name=static3]
       origin: Facade(className=MixOfRegularAndStaticCompanionMethodsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
       MODIFIER_LIST[public companion]
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=Foo]
-            isClassRef: true
+            kind: CLASS
       VALUE_PARAMETER_LIST
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS

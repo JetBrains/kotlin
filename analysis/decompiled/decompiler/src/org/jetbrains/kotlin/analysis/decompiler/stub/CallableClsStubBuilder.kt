@@ -444,7 +444,7 @@ private class PropertyClsStubBuilder(
             KotlinNameReferenceExpressionStubImpl(
                 parent = propertyStub,
                 referencedNameRef = StringRef.fromString(COMPILED_DEFAULT_INITIALIZER),
-                isClassRef = false,
+                kind = KotlinNameReferenceKind.UNKNOWN,
             )
         }
     }

@@ -22,8 +22,9 @@ Objects.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=Objects.f, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -31,8 +32,9 @@ Objects.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=Objects.g, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=g]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -40,8 +42,9 @@ Objects.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         OBJECT_DECLARATION[classId=/Objects.InnerObject, fqName=Objects.InnerObject, isObjectLiteral=false, isTopLevel=false, name=InnerObject, superNames=[A]]
           classFileMajorVersion: <current_major_version>
           MODIFIER_LIST[private]
@@ -50,7 +53,7 @@ Objects.class:
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=A]
-                    isClassRef: true
+                    kind: CLASS
           CLASS_BODY
             PROPERTY[fqName=Objects.InnerObject.c, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=c]
               MODIFIER_LIST[public final]
@@ -58,8 +61,9 @@ Objects.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
             FUNCTION[fqName=Objects.InnerObject.f, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f]
               MODIFIER_LIST[public final]
               VALUE_PARAMETER_LIST
@@ -67,8 +71,9 @@ Objects.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Unit]
-                    isClassRef: true
+                    kind: CLASS
         OBJECT_DECLARATION[classId=/Objects.OtherObject, fqName=Objects.OtherObject, isObjectLiteral=false, isTopLevel=false, name=OtherObject, superNames=[NestedClass]]
           classFileMajorVersion: <current_major_version>
           MODIFIER_LIST[public]
@@ -78,9 +83,9 @@ Objects.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=Objects]
-                      isClassRef: true
+                      kind: CLASS
                   REFERENCE_EXPRESSION[referencedName=NestedClass]
-                    isClassRef: true
+                    kind: CLASS
           CLASS_BODY
             PROPERTY[fqName=Objects.OtherObject.c, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=c]
               MODIFIER_LIST[public final]
@@ -88,8 +93,9 @@ Objects.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
             FUNCTION[fqName=Objects.OtherObject.f, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f]
               MODIFIER_LIST[public final]
               VALUE_PARAMETER_LIST
@@ -97,8 +103,9 @@ Objects.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Unit]
-                    isClassRef: true
+                    kind: CLASS
         CLASS[classId=/Objects.NestedClass, fqName=Objects.NestedClass, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=NestedClass, superNames=[]]
           classFileMajorVersion: <current_major_version>
           MODIFIER_LIST[public open]

@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=test/Documented, fqName=test.Documented, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Documented, superNames=[Annotation]]
     classFileMajorVersion: <current_major_version>
@@ -15,8 +16,9 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
           INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
@@ -24,6 +26,7 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY

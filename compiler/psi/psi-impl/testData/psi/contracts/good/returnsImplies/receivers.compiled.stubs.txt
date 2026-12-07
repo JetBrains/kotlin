@@ -20,14 +20,15 @@ ReceiversKt.class:
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=A]
-            isClassRef: true
+            kind: CLASS
       VALUE_PARAMETER_LIST
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS
     FUNCTION[fqName=myRequireNotNull, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=true, mayHaveContract=true, name=myRequireNotNull]
       contract: [ effect:Returns(WILDCARD) -> param(-1) != null ]
       origin: Facade(className=ReceiversKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -37,12 +38,14 @@ ReceiversKt.class:
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Any]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER_LIST
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS

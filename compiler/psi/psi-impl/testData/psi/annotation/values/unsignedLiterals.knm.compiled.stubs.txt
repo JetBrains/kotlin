@@ -17,7 +17,7 @@
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=Unsigned]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -49,7 +49,7 @@
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=Unsigned]
-                        isClassRef: true
+                        kind: CLASS
                 VALUE_ARGUMENT_LIST
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
@@ -71,8 +71,9 @@
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
       CLASS_BODY
         PROPERTY[fqName=Declarations.constructorProperty, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=constructorProperty]
           MODIFIER_LIST[public final]
@@ -87,7 +88,7 @@
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=Unsigned]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -109,8 +110,9 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         PROPERTY[fqName=Declarations.property, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=property]
           MODIFIER_LIST[public final]
             ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
@@ -124,7 +126,7 @@
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=Unsigned]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -146,8 +148,9 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         PROPERTY[fqName=Declarations.field, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=field]
           MODIFIER_LIST[public final]
             ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
@@ -162,7 +165,7 @@
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=Unsigned]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -184,8 +187,9 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
         PROPERTY[fqName=Declarations.delegated, hasBackingField=null, hasDelegate=true, hasDelegateExpression=true, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=delegated]
           MODIFIER_LIST[public final]
             ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
@@ -200,7 +204,7 @@
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=Unsigned]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -222,8 +226,9 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
           PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
             MODIFIER_LIST[public final]
             VALUE_PARAMETER_LIST
@@ -233,8 +238,9 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
           PROPERTY_ACCESSOR[hasBody=false, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
             MODIFIER_LIST[public final]
               ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
@@ -248,7 +254,7 @@
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=Unsigned]
-                        isClassRef: true
+                        kind: CLASS
                 VALUE_ARGUMENT_LIST
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
@@ -279,7 +285,7 @@
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=Unsigned]
-                        isClassRef: true
+                        kind: CLASS
                 VALUE_ARGUMENT_LIST
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
@@ -310,7 +316,7 @@
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=Unsigned]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -342,7 +348,7 @@
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=Unsigned]
-                          isClassRef: true
+                          kind: CLASS
                   VALUE_ARGUMENT_LIST
                     VALUE_ARGUMENT[isSpread=false]
                       VALUE_ARGUMENT_NAME
@@ -364,14 +370,16 @@
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=Declarations.extension, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=false, mayHaveContract=false, name=extension]
           MODIFIER_LIST[public final]
           TYPE_REFERENCE
@@ -388,7 +396,7 @@
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=Unsigned]
-                        isClassRef: true
+                        kind: CLASS
                 VALUE_ARGUMENT_LIST
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
@@ -409,15 +417,17 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
           VALUE_PARAMETER_LIST
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=Declarations.withContextParameter, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=withContextParameter]
           MODIFIER_LIST[public final]
             CONTEXT_PARAMETER_LIST
@@ -434,7 +444,7 @@
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=Unsigned]
-                            isClassRef: true
+                            kind: CLASS
                     VALUE_ARGUMENT_LIST
                       VALUE_ARGUMENT[isSpread=false]
                         VALUE_ARGUMENT_NAME
@@ -456,15 +466,17 @@
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=String]
-                      isClassRef: true
+                      kind: CLASS
           VALUE_PARAMETER_LIST
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
 
 
 1_.knm:
@@ -482,14 +494,15 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Enum]
-                isClassRef: true
+                kind: CLASS
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=EnumEntries]
-                        isClassRef: true
+                        kind: CLASS
       CLASS_BODY
         ENUM_ENTRY[classId=null, fqName=EnumEntries.ENTRY, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=ENTRY, superNames=[]]
           MODIFIER_LIST[]
@@ -504,7 +517,7 @@
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=Unsigned]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -539,40 +552,45 @@
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=UByte]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_PARAMETER[fqName=Unsigned.us, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=us]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=UShort]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_PARAMETER[fqName=Unsigned.ui, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=ui]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=UInt]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_PARAMETER[fqName=Unsigned.ul, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=ul]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=ULong]
-                  isClassRef: true
+                  kind: CLASS
       SUPER_TYPE_LIST
         SUPER_TYPE_ENTRY
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -593,7 +611,7 @@
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Unsigned]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -634,7 +652,7 @@
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Unsigned]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME

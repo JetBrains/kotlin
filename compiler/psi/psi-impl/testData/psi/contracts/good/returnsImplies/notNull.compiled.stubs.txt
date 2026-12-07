@@ -14,14 +14,16 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=NotNullKt]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Boolean]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test2, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=test2]
     contract: [ effect:Returns(TRUE) -> param(0) != null ]
     origin: Facade(className=NotNullKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -33,14 +35,16 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=NotNullKt]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Boolean]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test3, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=test3]
     contract: [ effect:Returns(TRUE) -> param(0) != null ]
     origin: Facade(className=NotNullKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -52,15 +56,17 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=NotNullKt]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
     TYPE_REFERENCE
       NULLABLE_TYPE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Any]
-            isClassRef: true
+            kind: CLASS
   FUNCTION[fqName=test4, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=test4]
     contract: [ effect:Returns(TRUE) -> param(0) != null ]
     origin: Facade(className=NotNullKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -72,15 +78,17 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=NotNullKt]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
     TYPE_REFERENCE
       NULLABLE_TYPE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Any]
-            isClassRef: true
+            kind: CLASS
   FUNCTION[fqName=test5, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=test5]
     contract: [ effect:Returns(TRUE) -> param(0) != null ]
     origin: Facade(className=NotNullKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -92,12 +100,14 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=NotNullKt]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
     TYPE_REFERENCE
       NULLABLE_TYPE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Any]
-            isClassRef: true
+            kind: CLASS

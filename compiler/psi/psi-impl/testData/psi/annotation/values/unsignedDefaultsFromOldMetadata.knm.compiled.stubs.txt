@@ -12,8 +12,9 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=UByte]
-                isClassRef: true
+                kind: CLASS
           REFERENCE_EXPRESSION[referencedName=COMPILED_CODE]
         VALUE_PARAMETER[fqName=Defaults.us, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=us]
           MODIFIER_LIST[public final]
@@ -21,8 +22,9 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=UShort]
-                isClassRef: true
+                kind: CLASS
           REFERENCE_EXPRESSION[referencedName=COMPILED_CODE]
         VALUE_PARAMETER[fqName=Defaults.ui, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=ui]
           MODIFIER_LIST[public final]
@@ -30,8 +32,9 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=UInt]
-                isClassRef: true
+                kind: CLASS
           REFERENCE_EXPRESSION[referencedName=COMPILED_CODE]
         VALUE_PARAMETER[fqName=Defaults.ul, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=ul]
           MODIFIER_LIST[public final]
@@ -39,8 +42,9 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ULong]
-                isClassRef: true
+                kind: CLASS
           REFERENCE_EXPRESSION[referencedName=COMPILED_CODE]
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
@@ -48,6 +52,7 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY

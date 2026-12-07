@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=test/AnnoA, fqName=test.AnnoA, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AnnoA, superNames=[Annotation]]
     MODIFIER_LIST[public final annotation]
@@ -13,8 +14,9 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY
   CLASS[classId=test/AnnoB, fqName=test.AnnoB, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AnnoB, superNames=[Annotation]]
     MODIFIER_LIST[public final annotation]
@@ -27,8 +29,9 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY
   CLASS[classId=test/AnnotatedParameterInInnerClassConstructor, fqName=test.AnnotatedParameterInInnerClassConstructor, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AnnotatedParameterInInnerClassConstructor, superNames=[]]
     MODIFIER_LIST[public final]
@@ -50,14 +53,16 @@ FILE[kind=File[packageFqName=test]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=AnnoA]
-                          isClassRef: true
+                          kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=String]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b]
               MODIFIER_LIST[]
                 ANNOTATION_ENTRY[hasValueArguments=false, shortName=AnnoB]
@@ -67,14 +72,16 @@ FILE[kind=File[packageFqName=test]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=AnnoB]
-                          isClassRef: true
+                          kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=String]
-                    isClassRef: true
+                    kind: CLASS
         CLASS_BODY
       CLASS[classId=test/AnnotatedParameterInInnerClassConstructor.InnerGeneric, fqName=test.AnnotatedParameterInInnerClassConstructor.InnerGeneric, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=InnerGeneric, superNames=[]]
         MODIFIER_LIST[public final inner]
@@ -92,12 +99,13 @@ FILE[kind=File[packageFqName=test]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=AnnoA]
-                          isClassRef: true
+                          kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                    kind: TYPE_PARAMETER
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b]
               MODIFIER_LIST[]
                 ANNOTATION_ENTRY[hasValueArguments=false, shortName=AnnoB]
@@ -107,12 +115,14 @@ FILE[kind=File[packageFqName=test]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=AnnoB]
-                          isClassRef: true
+                          kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=String]
-                    isClassRef: true
+                    kind: CLASS
         CLASS_BODY

@@ -11,5 +11,6 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CommentsBindingInStatementBl
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS

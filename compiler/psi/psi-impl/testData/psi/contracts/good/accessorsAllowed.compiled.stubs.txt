@@ -12,15 +12,17 @@ AccessorsAllowedKt.class:
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       TYPE_REFERENCE
         NULLABLE_TYPE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=true]
         contract: [ effect:Returns(WILDCARD) -> param(-1) != null ]
         MODIFIER_LIST[public final]
@@ -38,21 +40,23 @@ AccessorsAllowedKt.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
     PROPERTY[fqName=isError, hasBackingField=false, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=true, isTopLevel=true, isVar=false, name=isError]
       origin: Facade(className=AccessorsAllowedKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
       MODIFIER_LIST[public]
       TYPE_REFERENCE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=Status]
-            isClassRef: true
+            kind: CLASS
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Boolean]
-            isClassRef: true
+            kind: CLASS
       PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=true]
         contract: [ effect:Returns(TRUE) -> param(-1) is KotlinClassTypeBean(classId=/Status.Error, arguments=[], nullable=false, abbreviatedType=null) ]
         MODIFIER_LIST[public final]
@@ -65,13 +69,14 @@ AccessorsAllowedKt.class:
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Status]
-                  isClassRef: true
+                  kind: CLASS
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Boolean]
-            isClassRef: true
+            kind: CLASS
       PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=true]
         contract: [ effect:Returns(TRUE) -> param(0) is KotlinClassTypeBean(classId=/Status.Error, arguments=[], nullable=false, abbreviatedType=null) ]
         MODIFIER_LIST[public final]
@@ -100,7 +105,7 @@ Status.class:
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=Status]
-                    isClassRef: true
+                    kind: CLASS
           CLASS_BODY
         CLASS[classId=/Status.Error, fqName=Status.Error, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Error, superNames=[Status]]
           classFileMajorVersion: <current_major_version>
@@ -113,14 +118,15 @@ Status.class:
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=String]
-                      isClassRef: true
+                      kind: CLASS
           SUPER_TYPE_LIST
             SUPER_TYPE_ENTRY
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=Status]
-                    isClassRef: true
+                    kind: CLASS
           CLASS_BODY
             PROPERTY[fqName=Status.Error.message, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=message]
               MODIFIER_LIST[public final]
@@ -128,5 +134,6 @@ Status.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=String]
-                    isClassRef: true
+                    kind: CLASS
