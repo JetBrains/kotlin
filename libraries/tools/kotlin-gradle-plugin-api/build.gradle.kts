@@ -7,6 +7,7 @@ plugins {
     id("generated-sources")
     id("kgp-jacoco-on-the-fly")
     id("kgp-jacoco-instrumenter")
+    id("gradle-android-lint")
 }
 
 pluginApiReference {

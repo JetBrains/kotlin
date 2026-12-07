@@ -34,6 +34,15 @@ Version constants generated from [`native-cache-kotlin-versions.txt`](native-cac
 ./gradlew :kotlin-gradle-plugin-api:generateKotlinVersionConstant
 ```
 
+## Android Lint
+
+Android Lint with `androidx.lint:lint-gradle` checks runs as part of `check`; new violations fail the build,
+known ones are in `lint-baseline.xml`. See [android-lint.md](../../../docs/build-tools/gradle/conventions/android-lint.md).
+
+```bash
+./gradlew :kotlin-gradle-plugin-api:androidLint
+```
+
 ## Related Modules
 
 - [`kotlin-gradle-plugin`](../kotlin-gradle-plugin) - Main plugin implementation
