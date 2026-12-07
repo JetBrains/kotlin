@@ -2989,7 +2989,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    // TODO KT-91654 The RFC asks the remedy to name the exact settings change, e.g. a `plugins { id("org.jetbrains.kotlin.ecosystem") }` snippet. Say "settings script", not settings.gradle.kts, to include Groovy users. The message names the class 'KotlinSharedNpmProjectPlugin', which users never see; consider a user-facing term.
     internal object SharedNpmProjectEcosystemPluginMissing : ToolingDiagnosticFactory(
         WARNING,
         DiagnosticGroup.Kgp.Misconfiguration,
@@ -3002,12 +3001,12 @@ internal object KotlinToolingDiagnostics {
                                 "Without it, projects with JS or WasmJS targets cannot be added to the shared npm project."
                     } else {
                         "The shared npm project requires the '$KOTLIN_ECOSYSTEM_PLUGIN_ID' settings plugin. " +
-                                "Without it, the Kotlin Gradle plugin applies 'KotlinSharedNpmProjectPlugin' to the root project " +
+                                "Without it, the Kotlin Gradle plugin sets up the shared npm project in the root project " +
                                 "from other projects, which is incompatible with Isolated Projects."
                     }
                 }
                 .solution {
-                    "Apply the '$KOTLIN_ECOSYSTEM_PLUGIN_ID' plugin in settings.gradle.kts."
+                    "Apply the '$KOTLIN_ECOSYSTEM_PLUGIN_ID' plugin in the settings script: plugins { id(\"$KOTLIN_ECOSYSTEM_PLUGIN_ID\") }"
                 }
         }
     }
