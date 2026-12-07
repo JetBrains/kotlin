@@ -1,0 +1,4 @@
+Type text mismatch: decompiled: context(T) () -> R, stub-based: context(T)() -> R
+Short type text mismatch: decompiled: context(T) () -> R, stub-based: context(T)() -> R
+Type text mismatch: decompiled: context(A, B) () -> R, stub-based: context(A, B)() -> R
+Short type text mismatch: decompiled: context(A, B) () -> R, stub-based: context(A, B)() -> R

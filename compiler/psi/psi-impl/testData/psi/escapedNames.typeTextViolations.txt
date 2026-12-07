@@ -1,0 +1,38 @@
+Type text mismatch: decompiled: `one two`.`three four`.`Annotation Class With Arguments`, stub-based: one two.three four.Annotation Class With Arguments
+Short type text mismatch: decompiled: `Annotation Class With Arguments`, stub-based: Annotation Class With Arguments
+Type text mismatch: decompiled: `one two`.`three four`.`Enum Class`, stub-based: one two.three four.Enum Class
+Short type text mismatch: decompiled: `Enum Class`, stub-based: Enum Class
+Type text mismatch: decompiled: `one two`.`three four`.`Annotation Class`, stub-based: one two.three four.Annotation Class
+Short type text mismatch: decompiled: `Annotation Class`, stub-based: Annotation Class
+Type text mismatch: decompiled: kotlin.Enum<`one two`.`three four`.`Enum Class`>, stub-based: kotlin.Enum<one two.three four.Enum Class>
+Short type text mismatch: decompiled: Enum<`Enum Class`>, stub-based: Enum<Enum Class>
+Type text mismatch: decompiled: `one two`.`three four`.`Annotation Class`, stub-based: one two.three four.Annotation Class
+Short type text mismatch: decompiled: `Annotation Class`, stub-based: Annotation Class
+Type text mismatch: decompiled: (`one two`.`three four`.`Top Level Interface`, kotlin.Int) -> kotlin.Unit, stub-based: (one two.three four.Top Level Interface, kotlin.Int) -> kotlin.Unit
+Short type text mismatch: decompiled: (`Top Level Interface`, Int) -> Unit, stub-based: (Top Level Interface, Int) -> Unit
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Class`<`Type Parameter`>, stub-based: one two.three four.Top Level Class<Type Parameter>
+Short type text mismatch: decompiled: `Top Level Class`<`Type Parameter`>, stub-based: Top Level Class<Type Parameter>
+Type text mismatch: decompiled: `one two`.`three four`.`Annotation Class`, stub-based: one two.three four.Annotation Class
+Short type text mismatch: decompiled: `Annotation Class`, stub-based: Annotation Class
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Object`.`Member Level Interface`, stub-based: one two.three four.Top Level Object.Member Level Interface
+Short type text mismatch: decompiled: `Member Level Interface`, stub-based: Member Level Interface
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Object`, stub-based: one two.three four.Top Level Object
+Short type text mismatch: decompiled: `Top Level Object`, stub-based: Top Level Object
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Class`<`Type Parameter`>, stub-based: one two.three four.Top Level Class<Type Parameter>
+Short type text mismatch: decompiled: `Top Level Class`<`Type Parameter`>, stub-based: Top Level Class<Type Parameter>
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Class`<`Type Parameter`>?, stub-based: one two.three four.Top Level Class<Type Parameter>?
+Short type text mismatch: decompiled: `Top Level Class`<`Type Parameter`>?, stub-based: Top Level Class<Type Parameter>?
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Class`<`Type Parameter`>?, stub-based: one two.three four.Top Level Class<Type Parameter>?
+Short type text mismatch: decompiled: `Top Level Class`<`Type Parameter`>?, stub-based: Top Level Class<Type Parameter>?
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Class`<`Type Parameter`>, stub-based: one two.three four.Top Level Class<Type Parameter>
+Short type text mismatch: decompiled: `Top Level Class`<`Type Parameter`>, stub-based: Top Level Class<Type Parameter>
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Object`.`Member Level Interface`, stub-based: one two.three four.Top Level Object.Member Level Interface
+Short type text mismatch: decompiled: `Member Level Interface`, stub-based: Member Level Interface
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Class`<`Type Parameter`>, stub-based: one two.three four.Top Level Class<Type Parameter>
+Short type text mismatch: decompiled: `Top Level Class`<`Type Parameter`>, stub-based: Top Level Class<Type Parameter>
+Type text mismatch: decompiled: `one two`.`three four`.`Annotation Class`, stub-based: one two.three four.Annotation Class
+Short type text mismatch: decompiled: `Annotation Class`, stub-based: Annotation Class
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Class`<T>, stub-based: one two.three four.Top Level Class<T>
+Short type text mismatch: decompiled: `Top Level Class`<T>, stub-based: Top Level Class<T>
+Type text mismatch: decompiled: `one two`.`three four`.`Top Level Interface`, stub-based: one two.three four.Top Level Interface
+Short type text mismatch: decompiled: `Top Level Interface`, stub-based: Top Level Interface
