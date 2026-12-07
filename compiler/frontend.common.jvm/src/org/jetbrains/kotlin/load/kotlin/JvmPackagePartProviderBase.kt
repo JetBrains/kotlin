@@ -50,7 +50,9 @@ abstract class JvmPackagePartProviderBase<MappingsKey> : PackageAndMetadataPartP
         val result = mutableMapOf<MappingsKey, PackageParts>()
         for ((val root = key, val mapping) in loadedModules) {
             val newParts = mapping.findPackageParts(packageFqName) ?: continue
-            result[root]?.let { parts -> parts += newParts } ?: result.put(root, newParts)
+            // The parts of a mapping are shared by all the requests, which might come from several threads at once.
+            // So the parts of the modules of a root are merged into a new object, and not into the parts of the first module.
+            result.getOrPut(root) { PackageParts(packageFqName) } += newParts
         }
         return result.values
     }
