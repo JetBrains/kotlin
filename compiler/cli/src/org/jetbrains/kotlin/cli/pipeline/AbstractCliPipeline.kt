@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.util.CompilerType
 import org.jetbrains.kotlin.util.PerformanceManager
 import org.jetbrains.kotlin.util.forEachStringMeasurement
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
+import org.jetbrains.kotlin.util.ParallelFrontendExecutor
 
 abstract class AbstractCliPipeline<A : CommonCompilerArguments> {
     fun execute(
@@ -53,6 +54,7 @@ abstract class AbstractCliPipeline<A : CommonCompilerArguments> {
     ): PipelineArtifactWithExitCode {
         val canceledStatus = services[CompilationCanceledStatus::class.java]
         ProgressIndicatorAndCompilationCanceledStatus.setCompilationCanceledStatus(canceledStatus)
+        ParallelFrontendExecutor.registerThreadContextPropagator(CompilationCanceledStatusPropagator)
         val rootDisposable = providedDisposable ?: Disposer.newDisposable("Disposable for ${CLICompiler::class.simpleName}.execImpl")
         setIdeaIoUseFallback() // TODO (KT-73573): probably could be removed
         val performanceManager = createPerformanceManager(arguments, services).apply { compilerType = CompilerType.K2 }
@@ -187,4 +189,20 @@ abstract class AbstractCliPipeline<A : CommonCompilerArguments> {
      * In Native CLI there is a one-stage compilation mode, which is used when producing a binary from sources directly.
      */
     protected open val isNativeOneStage = false
+}
+
+/**
+ * The cancellation status of a compilation is bound to the thread which runs the pipeline.
+ * The workers of the parallel frontend take the status of the compilation they work for and drop it afterward,
+ * as the same worker serves the different compilations of the process.
+ */
+private object CompilationCanceledStatusPropagator : ParallelFrontendExecutor.ThreadContextPropagator {
+    override fun capture(): () -> (() -> Unit) {
+        val status = ProgressIndicatorAndCompilationCanceledStatus.getCompilationCanceledStatus()
+        return {
+            ProgressIndicatorAndCompilationCanceledStatus.setCompilationCanceledStatus(status)
+            val restore = { ProgressIndicatorAndCompilationCanceledStatus.setCompilationCanceledStatus(null) }
+            restore
+        }
+    }
 }
