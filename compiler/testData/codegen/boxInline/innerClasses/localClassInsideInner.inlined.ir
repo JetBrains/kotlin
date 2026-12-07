@@ -164,10 +164,10 @@ FILE fqName:<root> fileName:/1.kt lineStartOffsets: [0, 15, 39, 53, 80, 117, 162
                     GET_VAR[-1, -1] 'val tmp_1: kotlin.Any? declared in <root>.Outer.Inner.testInner' type=kotlin.Any? origin=null
                   RETURN[504, 504] type=kotlin.Nothing from='{IrReturnableBlockImpl}'
                     TYPE_OP[153, 504] type=kotlin.Any origin=IMPLICIT_CAST typeOperand=kotlin.Any
-                      BLOCK[153, 504] type=<root>.Outer.Inner.testInner.<no name provided><kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer> origin=OBJECT_LITERAL
+                      BLOCK[153, 504] type=<root>.Outer.Inner.testInner.<no name provided><I of <root>.Outer.Inner, O of <root>.Outer> origin=OBJECT_LITERAL
                         CLASS[153, 504] CLASS name:<no name provided> modality:FINAL visibility:local superTypes:[kotlin.Any]
-                          thisReceiver: VALUE_PARAMETER[153, 504] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Outer.Inner.testInner.<no name provided><kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>
-                          CONSTRUCTOR[153, 504] visibility:public returnType:<root>.Outer.Inner.testInner.<no name provided><kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer> [primary]
+                          thisReceiver: VALUE_PARAMETER[153, 504] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Outer.Inner.testInner.<no name provided><I of <root>.Outer.Inner, O of <root>.Outer>
+                          CONSTRUCTOR[153, 504] visibility:public returnType:<root>.Outer.Inner.testInner.<no name provided><I of <root>.Outer.Inner, O of <root>.Outer> [primary]
                             BLOCK_BODY[153, 504]
                               DELEGATING_CONSTRUCTOR_CALL[153, 504] 'public constructor <init> () declared in kotlin.Any'
                               INSTANCE_INITIALIZER_CALL[153, 504] classDescriptor='CLASS CLASS name:<no name provided> modality:FINAL visibility:local superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -185,13 +185,13 @@ FILE fqName:<root> fileName:/1.kt lineStartOffsets: [0, 15, 39, 53, 80, 117, 162
                             overridden:
                               public open fun toString (): kotlin.String declared in kotlin.Any
                           FUN[174, 494] name:run visibility:public modality:FINAL returnType:kotlin.Any?
-                            VALUE_PARAMETER[174, 494] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.Inner.testInner.<no name provided><kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>
+                            VALUE_PARAMETER[174, 494] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.Inner.testInner.<no name provided><I of <root>.Outer.Inner, O of <root>.Outer>
                             BLOCK_BODY[187, 494]
                               CLASS[205, 360] CLASS name:LocalClass modality:FINAL visibility:local superTypes:[kotlin.Any]
-                                thisReceiver: VALUE_PARAMETER[205, 360] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<A of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, B of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>
+                                thisReceiver: VALUE_PARAMETER[205, 360] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<A of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, B of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, I of <root>.Outer.Inner, O of <root>.Outer>
                                 TYPE_PARAMETER[222, 223] name:A index:0 variance: superTypes:[kotlin.Any?] reified:false
                                 TYPE_PARAMETER[225, 226] name:B index:1 variance: superTypes:[kotlin.Any?] reified:false
-                                CONSTRUCTOR[227, 229] visibility:public returnType:<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<A of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, B of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer> [primary]
+                                CONSTRUCTOR[227, 229] visibility:public returnType:<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<A of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, B of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, I of <root>.Outer.Inner, O of <root>.Outer> [primary]
                                   BLOCK_BODY[227, 229]
                                     DELEGATING_CONSTRUCTOR_CALL[205, 360] 'public constructor <init> () declared in kotlin.Any'
                                     INSTANCE_INITIALIZER_CALL[205, 360] classDescriptor='CLASS CLASS name:LocalClass modality:FINAL visibility:local superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -209,13 +209,13 @@ FILE fqName:<root> fileName:/1.kt lineStartOffsets: [0, 15, 39, 53, 80, 117, 162
                                   overridden:
                                     public open fun toString (): kotlin.String declared in kotlin.Any
                                 FUN[289, 305] name:bar visibility:public modality:FINAL returnType:I of <root>.Outer.Inner
-                                  VALUE_PARAMETER[289, 305] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<A of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, B of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>
+                                  VALUE_PARAMETER[289, 305] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<A of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, B of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, I of <root>.Outer.Inner, O of <root>.Outer>
                                   BLOCK_BODY[304, 305]
                                     RETURN[305, 305] type=kotlin.Nothing from='public final fun bar (): I of <root>.Outer.Inner declared in <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass'
                                       CALL[304, 305] 'public final fun <get-y> (): I of <root>.Outer.Inner declared in <root>.Outer.Inner' type=I of <root>.Outer.Inner origin=GET_PROPERTY
                                         ARG <this>: GET_VAR[304, 305] 'val this: <root>.Outer.Inner<I of <root>.Outer.Inner, O of <root>.Outer> declared in <root>.Outer.Inner.testInner' type=<root>.Outer.Inner<I of <root>.Outer.Inner, O of <root>.Outer> origin=IMPLICIT_ARGUMENT
                                 FUN[326, 342] name:baz visibility:public modality:FINAL returnType:O of <root>.Outer
-                                  VALUE_PARAMETER[326, 342] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<A of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, B of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>
+                                  VALUE_PARAMETER[326, 342] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<A of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, B of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, I of <root>.Outer.Inner, O of <root>.Outer>
                                   BLOCK_BODY[341, 342]
                                     RETURN[342, 342] type=kotlin.Nothing from='public final fun baz (): O of <root>.Outer declared in <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass'
                                       CALL[341, 342] 'public final fun <get-x> (): O of <root>.Outer declared in <root>.Outer' type=O of <root>.Outer origin=GET_PROPERTY
@@ -224,25 +224,25 @@ FILE fqName:<root> fileName:/1.kt lineStartOffsets: [0, 15, 39, 53, 80, 117, 162
                                           TYPE_ARG O: O of <root>.Outer
                                           ARG $this: GET_VAR[341, 342] 'val this: <root>.Outer.Inner<I of <root>.Outer.Inner, O of <root>.Outer> declared in <root>.Outer.Inner.testInner' type=<root>.Outer.Inner<I of <root>.Outer.Inner, O of <root>.Outer> origin=null
                                 FUN[252, 268] name:foo visibility:public modality:FINAL returnType:kotlin.Any?
-                                  VALUE_PARAMETER[252, 268] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<A of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, B of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>
+                                  VALUE_PARAMETER[252, 268] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<A of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, B of <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass, I of <root>.Outer.Inner, O of <root>.Outer>
                                   BLOCK_BODY[267, 268]
                                     RETURN[268, 268] type=kotlin.Nothing from='public final fun foo (): kotlin.Any? declared in <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass'
                                       GET_VAR[267, 268] 'val r: kotlin.Any? declared in <root>.Outer.Inner.testInner' type=kotlin.Any? origin=null
-                              VAR[378, 426] name:list type:kotlin.collections.List<<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>> [val]
-                                RETURNABLE_BLOCK[418, 426] type=kotlin.collections.List<<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>> origin=null
-                                  INLINED_BLOCK[418, 426]->[4037, 4076] type=kotlin.collections.List<<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>> origin=null
+                              VAR[378, 426] name:list type:kotlin.collections.List<<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, I of <root>.Outer.Inner, O of <root>.Outer>> [val]
+                                RETURNABLE_BLOCK[418, 426] type=kotlin.collections.List<<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, I of <root>.Outer.Inner, O of <root>.Outer>> origin=null
+                                  INLINED_BLOCK[418, 426]->[4037, 4076] type=kotlin.collections.List<<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, I of <root>.Outer.Inner, O of <root>.Outer>> origin=null
                                     inlinedFunctionSymbol: public final fun listOf <T> (): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections
                                     inlinedFunctionFileEntry: FILE_ENTRY path:src/kotlin/collections/Collections.kt
                                     RETURN[4076, 4076] type=kotlin.Nothing from='{IrReturnableBlockImpl}'
-                                      TYPE_OP[4065, 4076] type=kotlin.collections.List<<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>> origin=IMPLICIT_CAST typeOperand=kotlin.collections.List<<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer>>
+                                      TYPE_OP[4065, 4076] type=kotlin.collections.List<<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, I of <root>.Outer.Inner, O of <root>.Outer>> origin=IMPLICIT_CAST typeOperand=kotlin.collections.List<<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, I of <root>.Outer.Inner, O of <root>.Outer>>
                                         CALL[4065, 4076] 'UNBOUND IrSimpleFunctionSymbolImpl' type=kotlin.collections.List<kotlin.Any?> origin=null
                                           TYPE_ARG 1: kotlin.Any?
                               RETURN[444, 480] type=kotlin.Nothing from='public final fun run (): kotlin.Any? declared in <root>.Outer.Inner.testInner.<no name provided>'
                                 CALL[475, 480] 'public final fun foo (): kotlin.Any? declared in <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass' type=kotlin.Any? origin=null
-                                  ARG <this>: CONSTRUCTOR_CALL[451, 474] 'public constructor <init> () declared in <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass' type=<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer> origin=null
+                                  ARG <this>: CONSTRUCTOR_CALL[451, 474] 'public constructor <init> () declared in <root>.Outer.Inner.testInner.<no name provided>.run.LocalClass' type=<root>.Outer.Inner.testInner.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, I of <root>.Outer.Inner, O of <root>.Outer> origin=null
                                     TYPE_ARG (of class) A: O of <root>.Outer
                                     TYPE_ARG (of class) B: kotlin.String
-                        CONSTRUCTOR_CALL[153, 504] 'public constructor <init> () declared in <root>.Outer.Inner.testInner.<no name provided>' type=<root>.Outer.Inner.testInner.<no name provided><kotlin.Any?, I of <root>.Outer.Inner, O of <root>.Outer> origin=OBJECT_LITERAL
+                        CONSTRUCTOR_CALL[153, 504] 'public constructor <init> () declared in <root>.Outer.Inner.testInner.<no name provided>' type=<root>.Outer.Inner.testInner.<no name provided><I of <root>.Outer.Inner, O of <root>.Outer> origin=OBJECT_LITERAL
     CONSTRUCTOR[67, 77] visibility:public returnType:<root>.Outer<O of <root>.Outer> [primary]
       VALUE_PARAMETER[68, 76] kind:Regular name:x index:0 type:O of <root>.Outer
       BLOCK_BODY[67, 77]
@@ -285,10 +285,10 @@ FILE fqName:<root> fileName:/1.kt lineStartOffsets: [0, 15, 39, 53, 80, 117, 162
                   GET_VAR[-1, -1] 'val tmp_3: kotlin.Any? declared in <root>.Outer.testOuter' type=kotlin.Any? origin=null
                 RETURN[504, 504] type=kotlin.Nothing from='{IrReturnableBlockImpl}'
                   TYPE_OP[153, 504] type=kotlin.Any origin=IMPLICIT_CAST typeOperand=kotlin.Any
-                    BLOCK[153, 504] type=<root>.Outer.testOuter.<no name provided><kotlin.Any?, kotlin.Any?, O of <root>.Outer> origin=OBJECT_LITERAL
+                    BLOCK[153, 504] type=<root>.Outer.testOuter.<no name provided><O of <root>.Outer> origin=OBJECT_LITERAL
                       CLASS[153, 504] CLASS name:<no name provided> modality:FINAL visibility:local superTypes:[kotlin.Any]
-                        thisReceiver: VALUE_PARAMETER[153, 504] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Outer.testOuter.<no name provided><kotlin.Any?, kotlin.Any?, O of <root>.Outer>
-                        CONSTRUCTOR[153, 504] visibility:public returnType:<root>.Outer.testOuter.<no name provided><kotlin.Any?, kotlin.Any?, O of <root>.Outer> [primary]
+                        thisReceiver: VALUE_PARAMETER[153, 504] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Outer.testOuter.<no name provided><O of <root>.Outer>
+                        CONSTRUCTOR[153, 504] visibility:public returnType:<root>.Outer.testOuter.<no name provided><O of <root>.Outer> [primary]
                           BLOCK_BODY[153, 504]
                             DELEGATING_CONSTRUCTOR_CALL[153, 504] 'public constructor <init> () declared in kotlin.Any'
                             INSTANCE_INITIALIZER_CALL[153, 504] classDescriptor='CLASS CLASS name:<no name provided> modality:FINAL visibility:local superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -306,13 +306,13 @@ FILE fqName:<root> fileName:/1.kt lineStartOffsets: [0, 15, 39, 53, 80, 117, 162
                           overridden:
                             public open fun toString (): kotlin.String declared in kotlin.Any
                         FUN[174, 494] name:run visibility:public modality:FINAL returnType:kotlin.Any?
-                          VALUE_PARAMETER[174, 494] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.testOuter.<no name provided><kotlin.Any?, kotlin.Any?, O of <root>.Outer>
+                          VALUE_PARAMETER[174, 494] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.testOuter.<no name provided><O of <root>.Outer>
                           BLOCK_BODY[187, 494]
                             CLASS[205, 360] CLASS name:LocalClass modality:FINAL visibility:local superTypes:[kotlin.Any]
-                              thisReceiver: VALUE_PARAMETER[205, 360] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Outer.testOuter.<no name provided>.run.LocalClass<A of <root>.Outer.testOuter.<no name provided>.run.LocalClass, B of <root>.Outer.testOuter.<no name provided>.run.LocalClass, kotlin.Any?, kotlin.Any?, O of <root>.Outer>
+                              thisReceiver: VALUE_PARAMETER[205, 360] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Outer.testOuter.<no name provided>.run.LocalClass<A of <root>.Outer.testOuter.<no name provided>.run.LocalClass, B of <root>.Outer.testOuter.<no name provided>.run.LocalClass, O of <root>.Outer>
                               TYPE_PARAMETER[222, 223] name:A index:0 variance: superTypes:[kotlin.Any?] reified:false
                               TYPE_PARAMETER[225, 226] name:B index:1 variance: superTypes:[kotlin.Any?] reified:false
-                              CONSTRUCTOR[227, 229] visibility:public returnType:<root>.Outer.testOuter.<no name provided>.run.LocalClass<A of <root>.Outer.testOuter.<no name provided>.run.LocalClass, B of <root>.Outer.testOuter.<no name provided>.run.LocalClass, kotlin.Any?, kotlin.Any?, O of <root>.Outer> [primary]
+                              CONSTRUCTOR[227, 229] visibility:public returnType:<root>.Outer.testOuter.<no name provided>.run.LocalClass<A of <root>.Outer.testOuter.<no name provided>.run.LocalClass, B of <root>.Outer.testOuter.<no name provided>.run.LocalClass, O of <root>.Outer> [primary]
                                 BLOCK_BODY[227, 229]
                                   DELEGATING_CONSTRUCTOR_CALL[205, 360] 'public constructor <init> () declared in kotlin.Any'
                                   INSTANCE_INITIALIZER_CALL[205, 360] classDescriptor='CLASS CLASS name:LocalClass modality:FINAL visibility:local superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -330,13 +330,13 @@ FILE fqName:<root> fileName:/1.kt lineStartOffsets: [0, 15, 39, 53, 80, 117, 162
                                 overridden:
                                   public open fun toString (): kotlin.String declared in kotlin.Any
                               FUN[289, 305] name:bar visibility:public modality:FINAL returnType:kotlin.Any?
-                                VALUE_PARAMETER[289, 305] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.testOuter.<no name provided>.run.LocalClass<A of <root>.Outer.testOuter.<no name provided>.run.LocalClass, B of <root>.Outer.testOuter.<no name provided>.run.LocalClass, kotlin.Any?, kotlin.Any?, O of <root>.Outer>
+                                VALUE_PARAMETER[289, 305] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.testOuter.<no name provided>.run.LocalClass<A of <root>.Outer.testOuter.<no name provided>.run.LocalClass, B of <root>.Outer.testOuter.<no name provided>.run.LocalClass, O of <root>.Outer>
                                 BLOCK_BODY[304, 305]
                                   RETURN[305, 305] type=kotlin.Nothing from='public final fun bar (): kotlin.Any? declared in <root>.Outer.testOuter.<no name provided>.run.LocalClass'
                                     CALL[304, 305] 'public final fun <get-y> (): I of <root>.Outer.Inner declared in <root>.Outer.Inner' type=kotlin.Any? origin=GET_PROPERTY
                                       ARG <this>: GET_VAR[304, 305] 'val this: <root>.Outer.Inner<kotlin.Any?, O of <root>.Outer> declared in <root>.Outer.testOuter' type=<root>.Outer.Inner<kotlin.Any?, O of <root>.Outer> origin=IMPLICIT_ARGUMENT
                               FUN[326, 342] name:baz visibility:public modality:FINAL returnType:O of <root>.Outer
-                                VALUE_PARAMETER[326, 342] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.testOuter.<no name provided>.run.LocalClass<A of <root>.Outer.testOuter.<no name provided>.run.LocalClass, B of <root>.Outer.testOuter.<no name provided>.run.LocalClass, kotlin.Any?, kotlin.Any?, O of <root>.Outer>
+                                VALUE_PARAMETER[326, 342] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.testOuter.<no name provided>.run.LocalClass<A of <root>.Outer.testOuter.<no name provided>.run.LocalClass, B of <root>.Outer.testOuter.<no name provided>.run.LocalClass, O of <root>.Outer>
                                 BLOCK_BODY[341, 342]
                                   RETURN[342, 342] type=kotlin.Nothing from='public final fun baz (): O of <root>.Outer declared in <root>.Outer.testOuter.<no name provided>.run.LocalClass'
                                     CALL[341, 342] 'public final fun <get-x> (): O of <root>.Outer declared in <root>.Outer' type=O of <root>.Outer origin=GET_PROPERTY
@@ -345,25 +345,25 @@ FILE fqName:<root> fileName:/1.kt lineStartOffsets: [0, 15, 39, 53, 80, 117, 162
                                         TYPE_ARG O: O of <root>.Outer
                                         ARG $this: GET_VAR[341, 342] 'val this: <root>.Outer.Inner<kotlin.Any?, O of <root>.Outer> declared in <root>.Outer.testOuter' type=<root>.Outer.Inner<kotlin.Any?, O of <root>.Outer> origin=null
                               FUN[252, 268] name:foo visibility:public modality:FINAL returnType:kotlin.Any?
-                                VALUE_PARAMETER[252, 268] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.testOuter.<no name provided>.run.LocalClass<A of <root>.Outer.testOuter.<no name provided>.run.LocalClass, B of <root>.Outer.testOuter.<no name provided>.run.LocalClass, kotlin.Any?, kotlin.Any?, O of <root>.Outer>
+                                VALUE_PARAMETER[252, 268] kind:DispatchReceiver name:<this> index:0 type:<root>.Outer.testOuter.<no name provided>.run.LocalClass<A of <root>.Outer.testOuter.<no name provided>.run.LocalClass, B of <root>.Outer.testOuter.<no name provided>.run.LocalClass, O of <root>.Outer>
                                 BLOCK_BODY[267, 268]
                                   RETURN[268, 268] type=kotlin.Nothing from='public final fun foo (): kotlin.Any? declared in <root>.Outer.testOuter.<no name provided>.run.LocalClass'
                                     GET_VAR[267, 268] 'val r: kotlin.Any? declared in <root>.Outer.testOuter' type=kotlin.Any? origin=null
-                            VAR[378, 426] name:list type:kotlin.collections.List<<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, kotlin.Any?, O of <root>.Outer>> [val]
-                              RETURNABLE_BLOCK[418, 426] type=kotlin.collections.List<<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, kotlin.Any?, O of <root>.Outer>> origin=null
-                                INLINED_BLOCK[418, 426]->[4037, 4076] type=kotlin.collections.List<<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, kotlin.Any?, O of <root>.Outer>> origin=null
+                            VAR[378, 426] name:list type:kotlin.collections.List<<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, O of <root>.Outer>> [val]
+                              RETURNABLE_BLOCK[418, 426] type=kotlin.collections.List<<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, O of <root>.Outer>> origin=null
+                                INLINED_BLOCK[418, 426]->[4037, 4076] type=kotlin.collections.List<<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, O of <root>.Outer>> origin=null
                                   inlinedFunctionSymbol: public final fun listOf <T> (): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections
                                   inlinedFunctionFileEntry: FILE_ENTRY path:src/kotlin/collections/Collections.kt
                                   RETURN[4076, 4076] type=kotlin.Nothing from='{IrReturnableBlockImpl}'
-                                    TYPE_OP[4065, 4076] type=kotlin.collections.List<<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, kotlin.Any?, O of <root>.Outer>> origin=IMPLICIT_CAST typeOperand=kotlin.collections.List<<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, kotlin.Any?, O of <root>.Outer>>
+                                    TYPE_OP[4065, 4076] type=kotlin.collections.List<<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, O of <root>.Outer>> origin=IMPLICIT_CAST typeOperand=kotlin.collections.List<<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, O of <root>.Outer>>
                                       CALL[4065, 4076] 'UNBOUND IrSimpleFunctionSymbolImpl' type=kotlin.collections.List<kotlin.Any?> origin=null
                                         TYPE_ARG 1: kotlin.Any?
                             RETURN[444, 480] type=kotlin.Nothing from='public final fun run (): kotlin.Any? declared in <root>.Outer.testOuter.<no name provided>'
                               CALL[475, 480] 'public final fun foo (): kotlin.Any? declared in <root>.Outer.testOuter.<no name provided>.run.LocalClass' type=kotlin.Any? origin=null
-                                ARG <this>: CONSTRUCTOR_CALL[451, 474] 'public constructor <init> () declared in <root>.Outer.testOuter.<no name provided>.run.LocalClass' type=<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, kotlin.Any?, kotlin.Any?, O of <root>.Outer> origin=null
+                                ARG <this>: CONSTRUCTOR_CALL[451, 474] 'public constructor <init> () declared in <root>.Outer.testOuter.<no name provided>.run.LocalClass' type=<root>.Outer.testOuter.<no name provided>.run.LocalClass<O of <root>.Outer, kotlin.String, O of <root>.Outer> origin=null
                                   TYPE_ARG (of class) A: O of <root>.Outer
                                   TYPE_ARG (of class) B: kotlin.String
-                      CONSTRUCTOR_CALL[153, 504] 'public constructor <init> () declared in <root>.Outer.testOuter.<no name provided>' type=<root>.Outer.testOuter.<no name provided><kotlin.Any?, kotlin.Any?, O of <root>.Outer> origin=OBJECT_LITERAL
+                      CONSTRUCTOR_CALL[153, 504] 'public constructor <init> () declared in <root>.Outer.testOuter.<no name provided>' type=<root>.Outer.testOuter.<no name provided><O of <root>.Outer> origin=OBJECT_LITERAL
 FILE fqName:<root> fileName:/2.kt lineStartOffsets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 43, 44, 64, 100, 116, 118]
   FUN[44, 117] name:box visibility:public modality:FINAL returnType:kotlin.String
     BLOCK_BODY[62, 117]
@@ -390,10 +390,10 @@ FILE fqName:<root> fileName:/2.kt lineStartOffsets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 
                 GET_VAR[-1, -1] 'val tmp_1: kotlin.Any? declared in <root>.box' type=kotlin.Any? origin=null
               RETURN[504, 504] type=kotlin.Nothing from='{IrReturnableBlockImpl}'
                 TYPE_OP[153, 504] type=kotlin.Any origin=IMPLICIT_CAST typeOperand=kotlin.Any
-                  BLOCK[153, 504] type=<root>.box.<no name provided><kotlin.Any?, kotlin.Any?, kotlin.Any?> origin=OBJECT_LITERAL
+                  BLOCK[153, 504] type=<root>.box.<no name provided> origin=OBJECT_LITERAL
                     CLASS[153, 504] CLASS name:<no name provided> modality:FINAL visibility:local superTypes:[kotlin.Any]
-                      thisReceiver: VALUE_PARAMETER[153, 504] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.box.<no name provided><kotlin.Any?, kotlin.Any?, kotlin.Any?>
-                      CONSTRUCTOR[153, 504] visibility:public returnType:<root>.box.<no name provided><kotlin.Any?, kotlin.Any?, kotlin.Any?> [primary]
+                      thisReceiver: VALUE_PARAMETER[153, 504] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.box.<no name provided>
+                      CONSTRUCTOR[153, 504] visibility:public returnType:<root>.box.<no name provided> [primary]
                         BLOCK_BODY[153, 504]
                           DELEGATING_CONSTRUCTOR_CALL[153, 504] 'public constructor <init> () declared in kotlin.Any'
                           INSTANCE_INITIALIZER_CALL[153, 504] classDescriptor='CLASS CLASS name:<no name provided> modality:FINAL visibility:local superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -411,13 +411,13 @@ FILE fqName:<root> fileName:/2.kt lineStartOffsets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 
                         overridden:
                           public open fun toString (): kotlin.String declared in kotlin.Any
                       FUN[174, 494] name:run visibility:public modality:FINAL returnType:kotlin.Any?
-                        VALUE_PARAMETER[174, 494] kind:DispatchReceiver name:<this> index:0 type:<root>.box.<no name provided><kotlin.Any?, kotlin.Any?, kotlin.Any?>
+                        VALUE_PARAMETER[174, 494] kind:DispatchReceiver name:<this> index:0 type:<root>.box.<no name provided>
                         BLOCK_BODY[187, 494]
                           CLASS[205, 360] CLASS name:LocalClass modality:FINAL visibility:local superTypes:[kotlin.Any]
-                            thisReceiver: VALUE_PARAMETER[205, 360] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.box.<no name provided>.run.LocalClass<A of <root>.box.<no name provided>.run.LocalClass, B of <root>.box.<no name provided>.run.LocalClass, kotlin.Any?, kotlin.Any?, kotlin.Any?>
+                            thisReceiver: VALUE_PARAMETER[205, 360] INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.box.<no name provided>.run.LocalClass<A of <root>.box.<no name provided>.run.LocalClass, B of <root>.box.<no name provided>.run.LocalClass>
                             TYPE_PARAMETER[222, 223] name:A index:0 variance: superTypes:[kotlin.Any?] reified:false
                             TYPE_PARAMETER[225, 226] name:B index:1 variance: superTypes:[kotlin.Any?] reified:false
-                            CONSTRUCTOR[227, 229] visibility:public returnType:<root>.box.<no name provided>.run.LocalClass<A of <root>.box.<no name provided>.run.LocalClass, B of <root>.box.<no name provided>.run.LocalClass, kotlin.Any?, kotlin.Any?, kotlin.Any?> [primary]
+                            CONSTRUCTOR[227, 229] visibility:public returnType:<root>.box.<no name provided>.run.LocalClass<A of <root>.box.<no name provided>.run.LocalClass, B of <root>.box.<no name provided>.run.LocalClass> [primary]
                               BLOCK_BODY[227, 229]
                                 DELEGATING_CONSTRUCTOR_CALL[205, 360] 'public constructor <init> () declared in kotlin.Any'
                                 INSTANCE_INITIALIZER_CALL[205, 360] classDescriptor='CLASS CLASS name:LocalClass modality:FINAL visibility:local superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -435,13 +435,13 @@ FILE fqName:<root> fileName:/2.kt lineStartOffsets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 
                               overridden:
                                 public open fun toString (): kotlin.String declared in kotlin.Any
                             FUN[289, 305] name:bar visibility:public modality:FINAL returnType:kotlin.Any?
-                              VALUE_PARAMETER[289, 305] kind:DispatchReceiver name:<this> index:0 type:<root>.box.<no name provided>.run.LocalClass<A of <root>.box.<no name provided>.run.LocalClass, B of <root>.box.<no name provided>.run.LocalClass, kotlin.Any?, kotlin.Any?, kotlin.Any?>
+                              VALUE_PARAMETER[289, 305] kind:DispatchReceiver name:<this> index:0 type:<root>.box.<no name provided>.run.LocalClass<A of <root>.box.<no name provided>.run.LocalClass, B of <root>.box.<no name provided>.run.LocalClass>
                               BLOCK_BODY[304, 305]
                                 RETURN[305, 305] type=kotlin.Nothing from='public final fun bar (): kotlin.Any? declared in <root>.box.<no name provided>.run.LocalClass'
                                   CALL[304, 305] 'public final fun <get-y> (): I of <root>.Outer.Inner declared in <root>.Outer.Inner' type=kotlin.Any? origin=GET_PROPERTY
                                     ARG <this>: GET_VAR[304, 305] 'val this: <root>.Outer.Inner<kotlin.Any?, kotlin.Any?> declared in <root>.box' type=<root>.Outer.Inner<kotlin.Any?, kotlin.Any?> origin=IMPLICIT_ARGUMENT
                             FUN[326, 342] name:baz visibility:public modality:FINAL returnType:kotlin.Any?
-                              VALUE_PARAMETER[326, 342] kind:DispatchReceiver name:<this> index:0 type:<root>.box.<no name provided>.run.LocalClass<A of <root>.box.<no name provided>.run.LocalClass, B of <root>.box.<no name provided>.run.LocalClass, kotlin.Any?, kotlin.Any?, kotlin.Any?>
+                              VALUE_PARAMETER[326, 342] kind:DispatchReceiver name:<this> index:0 type:<root>.box.<no name provided>.run.LocalClass<A of <root>.box.<no name provided>.run.LocalClass, B of <root>.box.<no name provided>.run.LocalClass>
                               BLOCK_BODY[341, 342]
                                 RETURN[342, 342] type=kotlin.Nothing from='public final fun baz (): kotlin.Any? declared in <root>.box.<no name provided>.run.LocalClass'
                                   CALL[341, 342] 'public final fun <get-x> (): O of <root>.Outer declared in <root>.Outer' type=kotlin.Any? origin=GET_PROPERTY
@@ -450,24 +450,24 @@ FILE fqName:<root> fileName:/2.kt lineStartOffsets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 
                                       TYPE_ARG O: kotlin.Any?
                                       ARG $this: GET_VAR[341, 342] 'val this: <root>.Outer.Inner<kotlin.Any?, kotlin.Any?> declared in <root>.box' type=<root>.Outer.Inner<kotlin.Any?, kotlin.Any?> origin=null
                             FUN[252, 268] name:foo visibility:public modality:FINAL returnType:kotlin.Any?
-                              VALUE_PARAMETER[252, 268] kind:DispatchReceiver name:<this> index:0 type:<root>.box.<no name provided>.run.LocalClass<A of <root>.box.<no name provided>.run.LocalClass, B of <root>.box.<no name provided>.run.LocalClass, kotlin.Any?, kotlin.Any?, kotlin.Any?>
+                              VALUE_PARAMETER[252, 268] kind:DispatchReceiver name:<this> index:0 type:<root>.box.<no name provided>.run.LocalClass<A of <root>.box.<no name provided>.run.LocalClass, B of <root>.box.<no name provided>.run.LocalClass>
                               BLOCK_BODY[267, 268]
                                 RETURN[268, 268] type=kotlin.Nothing from='public final fun foo (): kotlin.Any? declared in <root>.box.<no name provided>.run.LocalClass'
                                   GET_VAR[267, 268] 'val r: kotlin.Any? declared in <root>.box' type=kotlin.Any? origin=null
-                          VAR[378, 426] name:list type:kotlin.collections.List<<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String, kotlin.Any?, kotlin.Any?, kotlin.Any?>> [val]
-                            RETURNABLE_BLOCK[418, 426] type=kotlin.collections.List<<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String, kotlin.Any?, kotlin.Any?, kotlin.Any?>> origin=null
-                              INLINED_BLOCK[418, 426]->[4037, 4076] type=kotlin.collections.List<<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String, kotlin.Any?, kotlin.Any?, kotlin.Any?>> origin=null
+                          VAR[378, 426] name:list type:kotlin.collections.List<<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String>> [val]
+                            RETURNABLE_BLOCK[418, 426] type=kotlin.collections.List<<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String>> origin=null
+                              INLINED_BLOCK[418, 426]->[4037, 4076] type=kotlin.collections.List<<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String>> origin=null
                                 inlinedFunctionSymbol: public final fun listOf <T> (): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections
                                 inlinedFunctionFileEntry: FILE_ENTRY path:src/kotlin/collections/Collections.kt
                                 RETURN[4076, 4076] type=kotlin.Nothing from='{IrReturnableBlockImpl}'
-                                  TYPE_OP[4065, 4076] type=kotlin.collections.List<<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String, kotlin.Any?, kotlin.Any?, kotlin.Any?>> origin=IMPLICIT_CAST typeOperand=kotlin.collections.List<<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String, kotlin.Any?, kotlin.Any?, kotlin.Any?>>
+                                  TYPE_OP[4065, 4076] type=kotlin.collections.List<<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String>> origin=IMPLICIT_CAST typeOperand=kotlin.collections.List<<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String>>
                                     CALL[4065, 4076] 'UNBOUND IrSimpleFunctionSymbolImpl' type=kotlin.collections.List<kotlin.Any?> origin=null
                                       TYPE_ARG 1: kotlin.Any?
                           RETURN[444, 480] type=kotlin.Nothing from='public final fun run (): kotlin.Any? declared in <root>.box.<no name provided>'
                             CALL[475, 480] 'public final fun foo (): kotlin.Any? declared in <root>.box.<no name provided>.run.LocalClass' type=kotlin.Any? origin=null
-                              ARG <this>: CONSTRUCTOR_CALL[451, 474] 'public constructor <init> () declared in <root>.box.<no name provided>.run.LocalClass' type=<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String, kotlin.Any?, kotlin.Any?, kotlin.Any?> origin=null
+                              ARG <this>: CONSTRUCTOR_CALL[451, 474] 'public constructor <init> () declared in <root>.box.<no name provided>.run.LocalClass' type=<root>.box.<no name provided>.run.LocalClass<kotlin.Any?, kotlin.String> origin=null
                                 TYPE_ARG (of class) A: kotlin.Any?
                                 TYPE_ARG (of class) B: kotlin.String
-                    CONSTRUCTOR_CALL[153, 504] 'public constructor <init> () declared in <root>.box.<no name provided>' type=<root>.box.<no name provided><kotlin.Any?, kotlin.Any?, kotlin.Any?> origin=OBJECT_LITERAL
+                    CONSTRUCTOR_CALL[153, 504] 'public constructor <init> () declared in <root>.box.<no name provided>' type=<root>.box.<no name provided> origin=OBJECT_LITERAL
       RETURN[104, 115] type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
         CONST[111, 115] String type=kotlin.String value="OK"
