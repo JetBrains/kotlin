@@ -1,0 +1,104 @@
+KT element: KtClass
+KT element text:
+public final class Flexible public constructor() {
+    public final fun flexibleUnion(x: kotlin.String | Foo): (kotlin.String | Foo) /* platform type */ { /* compiled code */ }
+
+    public final fun flexibleUnionArgument(x: kotlin.String | Foo): kotlin.collections.MutableList<(kotlin.String | Foo) /* platform type */> /* platform type */ { /* compiled code */ }
+
+    public final fun <T> flexibleTypeParameterUnion(x: T | Foo): T? | Foo { /* compiled code */ }
+
+    public final fun annotatedFlexible(x: @Ann kotlin.String): @Ann kotlin.String /* platform type */ { /* compiled code */ }
+
+    public final fun annotatedFlexibleArgument(x: @Ann kotlin.String): kotlin.collections.MutableList<@Ann kotlin.String /* platform type */> /* platform type */ { /* compiled code */ }
+
+    public final fun annotatedFlexibleUnion(x: @Ann kotlin.String | Foo): (@Ann kotlin.String | Foo) /* platform type */ { /* compiled code */ }
+
+    public final fun extensionFunctionFlexibleUnion(x: (kotlin.String.() -> kotlin.Unit) | Foo): ((kotlin.String.() -> kotlin.Unit) | Foo) /* platform type */ { /* compiled code */ }
+
+    public final fun innerFlexible(x: Outer<kotlin.String>.Inner<kotlin.Int>): Outer<kotlin.String>.Inner<kotlin.Int> /* platform type */ { /* compiled code */ }
+
+    public final fun innerFlexibleUnion(x: Outer<kotlin.String>.Inner<kotlin.Int> | Foo): (Outer<kotlin.String>.Inner<kotlin.Int> | Foo) /* platform type */ { /* compiled code */ }
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] class Flexible : R|kotlin/Any| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String, errors=Foo)|): R|ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>|
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnionArgument([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String, errors=Foo)|): R|ft<kotlin/collections/MutableList<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>, kotlin/collections/List<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>?>|
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> flexibleTypeParameterUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=T, errors=Foo)|): R|union(primary=T?, errors=Foo)|
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun annotatedFlexible([ResolvedTo(BODY_RESOLVE)] x: R|@R|Ann|()  kotlin/String|): R|@R|Ann|()  kotlin/String!|
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun annotatedFlexibleArgument([ResolvedTo(BODY_RESOLVE)] x: R|@R|Ann|()  kotlin/String|): R|ft<kotlin/collections/MutableList<@R|Ann|()  kotlin/String!>, kotlin/collections/List<@R|Ann|()  kotlin/String!>?>|
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun annotatedFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=@R|Ann|()  kotlin/String, errors=Foo)|): R|ft<union(primary=@R|Ann|()  kotlin/String, errors=Foo), union(primary=@R|Ann|()  kotlin/String?, errors=Foo)>|
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun extensionFunctionFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String.() -> kotlin/Unit, errors=Foo)|): R|ft<union(primary=kotlin/String.() -> kotlin/Unit, errors=Foo), union(primary=(kotlin/String.() -> kotlin/Unit)?, errors=Foo)>|
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun innerFlexible([ResolvedTo(BODY_RESOLVE)] x: R|Outer.Inner<kotlin/Int, kotlin/String>|): R|ft<Outer.Inner<kotlin/Int, kotlin/String>, Outer.Inner<kotlin/Int, kotlin/String>?>|
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun innerFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=Outer.Inner<kotlin/Int, kotlin/String>, errors=Foo)|): R|ft<union(primary=Outer.Inner<kotlin/Int, kotlin/String>, errors=Foo), union(primary=Outer.Inner<kotlin/Int, kotlin/String>?, errors=Foo)>|
+
+    public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Flexible] constructor(): R|Flexible|
+
+}
+
+TYPE REFERENCES:
+kotlin.String | Foo -> null
+kotlin.String -> null
+Foo -> null
+(kotlin.String | Foo) -> null
+kotlin.String -> null
+Foo -> null
+kotlin.String | Foo -> null
+kotlin.String -> null
+Foo -> null
+kotlin.collections.MutableList<(kotlin.String | Foo) /* platform type */> -> null
+(kotlin.String | Foo) -> null
+kotlin.String -> null
+Foo -> null
+T | Foo -> null
+T -> null
+Foo -> null
+T? | Foo -> null
+T? -> null
+Foo -> null
+@Ann kotlin.String -> null
+@Ann kotlin.String -> null
+@Ann kotlin.String -> null
+kotlin.collections.MutableList<@Ann kotlin.String /* platform type */> -> null
+@Ann kotlin.String -> null
+@Ann kotlin.String | Foo -> null
+@Ann kotlin.String -> null
+Foo -> null
+(@Ann kotlin.String | Foo) -> null
+@Ann kotlin.String -> null
+Foo -> null
+(kotlin.String.() -> kotlin.Unit) | Foo -> null
+(kotlin.String.() -> kotlin.Unit) -> null
+kotlin.String -> null
+kotlin.Unit -> null
+Foo -> null
+((kotlin.String.() -> kotlin.Unit) | Foo) -> null
+(kotlin.String.() -> kotlin.Unit) -> null
+kotlin.String -> null
+kotlin.Unit -> null
+Foo -> null
+Outer<kotlin.String>.Inner<kotlin.Int> -> null
+kotlin.String -> null
+kotlin.Int -> null
+Outer<kotlin.String>.Inner<kotlin.Int> -> null
+kotlin.String -> null
+kotlin.Int -> null
+Outer<kotlin.String>.Inner<kotlin.Int> | Foo -> null
+Outer<kotlin.String>.Inner<kotlin.Int> -> null
+kotlin.String -> null
+kotlin.Int -> null
+Foo -> null
+(Outer<kotlin.String>.Inner<kotlin.Int> | Foo) -> null
+Outer<kotlin.String>.Inner<kotlin.Int> -> null
+kotlin.String -> null
+kotlin.Int -> null
+Foo -> null

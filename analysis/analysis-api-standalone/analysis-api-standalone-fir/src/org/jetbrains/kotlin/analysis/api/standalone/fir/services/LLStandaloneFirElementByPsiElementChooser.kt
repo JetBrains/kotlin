@@ -170,6 +170,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
     // that the same types have the same renderings: classes are rendered with their fully qualified names (which decompiled
     // declarations use) and type annotations are omitted.
 
+    @OptIn(KtExperimentalApi::class)
     private fun KtTypeReference.renderTypeAsKotlinType(): String {
         // Nested nullable types are flattened, and the `suspend` modifier of a function type can be on the nullable type, as in
         // `(suspend () -> Unit)?`.
@@ -185,6 +186,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             is KtUserType -> renderUserType(typeElement)
             is KtFunctionType -> renderFunctionType(typeElement, isSuspend)
             is KtIntersectionType -> renderIntersectionType(typeElement)
+            is KtUnionType -> renderUnionType(typeElement.types.map { it.renderTypeAsKotlinType() })
             is KtDynamicType -> DYNAMIC_TYPE
             else -> errorWithAttachment("Unsupported type element: ${typeElement?.let { it::class.simpleName }}") {
                 withPsiEntry("typeReference", this@renderTypeAsKotlinType)
@@ -274,6 +276,9 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             // is rendered with its own nullability, so it's returned as is.
             is ConeFlexibleType -> return lowerBound.renderTypeAsKotlinType()
 
+            // A union type is nullable if its primary type is, which is rendered with its own nullability, so the union is returned as is
+            is ConeUnionType -> return renderUnionType((listOf(primaryType) + richErrorTypes).map { it.renderTypeAsKotlinType() })
+
             else -> errorWithFirSpecificEntries("Type should not be present in Kotlin declaration", coneType = this)
         }
         return rendered.withNullability(isMarkedNullable)
@@ -295,6 +300,13 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
 
     private fun renderIntersectionType(renderedLeftType: String, renderedRightType: String): String =
         "$renderedLeftType & $renderedRightType"
+
+    /**
+     * Renders a union type from its [renderedComponentTypes]: its primary type followed by its error types, in their order in decompiled
+     * declarations, which is also the one of deserialized union types.
+     */
+    private fun renderUnionType(renderedComponentTypes: List<String>): String =
+        renderedComponentTypes.joinToString(separator = " | ")
 
     private fun String.withNullability(isNullable: Boolean): String = if (isNullable) "$this?" else this
 
