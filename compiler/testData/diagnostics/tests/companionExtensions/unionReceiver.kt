@@ -8,18 +8,18 @@ object O
 
 typealias R = Int | Err
 
-companion fun (Int | Err).f1() {}
-companion fun (Int | Err | E2).f2() {}
-companion fun (Err | E2).f3() {}
-companion fun R.f4() {}
-companion fun (R | E2).f5() {}
-companion fun (List<Int> | Err).f6() {}
-companion fun (O | Err).f7() {}
-companion fun <T> (T | Err).f8() {}
-companion fun <!COMPANION_EXTENSION_NULLABLE_RECEIVER!>(Int? | Err)<!>.f9() {}
-companion fun <!COMPANION_EXTENSION_NULLABLE_RECEIVER!>(Int | Err)?<!>.f10() {}
-companion val (Int | Err).p1: Int get() = 1
-companion operator fun (Int | Err).invoke() {}
+companion fun <!COMPANION_EXTENSION_UNION_RECEIVER!>(Int | Err)<!>.f1() {}
+companion fun <!COMPANION_EXTENSION_UNION_RECEIVER!>(Int | Err | E2)<!>.f2() {}
+companion fun <!COMPANION_EXTENSION_UNION_RECEIVER!>(Err | E2)<!>.f3() {}
+companion fun <!COMPANION_EXTENSION_UNION_RECEIVER!>R<!>.f4() {}
+companion fun <!COMPANION_EXTENSION_UNION_RECEIVER!>(R | E2)<!>.f5() {}
+companion fun <!COMPANION_EXTENSION_UNION_RECEIVER!>(List<Int> | Err)<!>.f6() {}
+companion fun <!COMPANION_EXTENSION_UNION_RECEIVER!>(O | Err)<!>.f7() {}
+companion fun <T> <!COMPANION_EXTENSION_UNION_RECEIVER!>(T | Err)<!>.f8() {}
+companion fun <!COMPANION_EXTENSION_UNION_RECEIVER!>(Int? | Err)<!>.f9() {}
+companion fun <!COMPANION_EXTENSION_UNION_RECEIVER!>(Int | Err)?<!>.f10() {}
+companion val <!COMPANION_EXTENSION_UNION_RECEIVER!>(Int | Err)<!>.p1: Int get() = 1
+companion operator fun <!COMPANION_EXTENSION_UNION_RECEIVER!>(Int | Err)<!>.invoke() {}
 
 companion fun Err.ok1() {}
 companion fun Int.ok2(x: Int | Err): Int | Err = x

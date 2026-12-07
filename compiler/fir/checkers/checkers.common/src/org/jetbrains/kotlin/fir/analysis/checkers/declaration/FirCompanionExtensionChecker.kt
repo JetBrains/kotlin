@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.toSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
+import org.jetbrains.kotlin.fir.types.ConeUnionType
 import org.jetbrains.kotlin.fir.types.abbreviatedTypeOrSelf
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.isMarkedNullable
@@ -57,6 +58,11 @@ object FirCompanionExtensionChecker : FirCallableDeclarationChecker(MppCheckerKi
         val typeRef = receiverParameter.typeRef
 
         typeRef.annotations.forEach { reporter.reportOn(it.source, FirErrors.COMPANION_EXTENSION_RECEIVER_ANNOTATED) }
+
+        if (typeRef.coneType.fullyExpandedType() is ConeUnionType) {
+            reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_UNION_RECEIVER)
+            return
+        }
 
         val receiverType = typeRef.coneType.abbreviatedTypeOrSelf
 
