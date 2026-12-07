@@ -26,20 +26,14 @@ internal fun KaDeclarationSymbol?.packageFqName(): FqName? = when (this) {
     else -> null
 }
 
-/**
- * Determines visibility for a symbol based on the documented class context.
- * [isJavaContext] should reflect whether the **documented class** is a Java source,
- * not the declaring class. This ensures Java members inherited into Kotlin classes
- * use Kotlin visibility (matching how Kotlin developers see them).
- */
-internal fun KaDeclarationSymbol.kdVisibility(isJavaContext: Boolean = false): KdVisibility = visibility.toKdVisibility(isJavaContext)
+internal fun KaDeclarationSymbol.kdVisibility(): KdVisibility = visibility.toKdVisibility()
 
-internal fun KaSymbolVisibility.toKdVisibility(isJavaContext: Boolean = false): KdVisibility = when (this) {
+internal fun KaSymbolVisibility.toKdVisibility(): KdVisibility = when (this) {
     KaSymbolVisibility.PUBLIC -> PUBLIC
-    KaSymbolVisibility.PROTECTED -> if (isJavaContext) PACKAGE_PROTECTED else PROTECTED
+    KaSymbolVisibility.PROTECTED -> PROTECTED
     KaSymbolVisibility.INTERNAL -> INTERNAL
     KaSymbolVisibility.PRIVATE -> PRIVATE
-    KaSymbolVisibility.PACKAGE_PROTECTED -> if (isJavaContext) PACKAGE_PROTECTED else PROTECTED
+    KaSymbolVisibility.PACKAGE_PROTECTED -> PACKAGE_PROTECTED
     KaSymbolVisibility.PACKAGE_PRIVATE -> PACKAGE_PRIVATE
     KaSymbolVisibility.UNKNOWN, KaSymbolVisibility.LOCAL -> PUBLIC
 }

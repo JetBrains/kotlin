@@ -184,7 +184,7 @@ internal class DokkaSymbolVisitor(
             .toList()
 
         val functions =
-            callables.filterIsInstance<KaNamedFunctionSymbol>().map { visitFunctionSymbol(it, dri, isJavaContext = it.isJavaSource()) }
+            callables.filterIsInstance<KaNamedFunctionSymbol>().map { visitFunctionSymbol(it, dri) }
         val properties =
             callables.filterIsInstance<KaPropertySymbol>().map { visitPropertySymbol(it, dri, isJavaContext = it.isJavaSource()) }
         val classlikes =
@@ -236,7 +236,7 @@ internal class DokkaSymbolVisitor(
                 projections = generics.map { it.variantTypeParameter }), // this property can be removed in DTypeAlias
             expectPresentInSet = null,
             underlyingType = toBoundFrom(typeAliasSymbol.expandedType, typeAliasSymbol).toSourceSetDependent(),
-            visibility = typeAliasSymbol.kdVisibility(typeAliasSymbol.isJavaSource()).toSourceSetDependent(),
+            visibility = typeAliasSymbol.kdVisibility().toSourceSetDependent(),
             documentation = getDocumentation(typeAliasSymbol)?.toSourceSetDependent() ?: emptyMap(),
             sourceSets = setOf(sourceSet),
             generics = generics,
@@ -266,7 +266,7 @@ internal class DokkaSymbolVisitor(
         )
 
         val companionObject = namedClassSymbol.companionObject
-            ?.takeIf { it.isNotFiltered(filters, namedClassSymbol, isJavaContext) }
+            ?.takeIf { it.isNotFiltered(filters, namedClassSymbol) }
             ?.let { visitClassSymbol(it, dri) } as? DObject
         val classlikes = if (companionObject == null) classlikesWithoutCompanion else classlikesWithoutCompanion + companionObject
 
@@ -297,7 +297,7 @@ internal class DokkaSymbolVisitor(
                     typealiases = typeAliases,
                     sources = getSource(namedClassSymbol),
                     expectPresentInSet = sourceSet.takeIf { isExpect },
-                    visibility = namedClassSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
+                    visibility = namedClassSymbol.kdVisibility().toSourceSetDependent(),
                     supertypes = supertypes,
                     documentation = documentation,
                     sourceSets = setOf(sourceSet),
@@ -321,7 +321,7 @@ internal class DokkaSymbolVisitor(
                 typealiases = typeAliases,
                 sources = getSource(namedClassSymbol),
                 expectPresentInSet = sourceSet.takeIf { isExpect },
-                visibility = namedClassSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
+                visibility = namedClassSymbol.kdVisibility().toSourceSetDependent(),
                 supertypes = supertypes,
                 generics = generics,
                 documentation = documentation,
@@ -346,7 +346,7 @@ internal class DokkaSymbolVisitor(
                 typealiases = typeAliases,
                 sources = getSource(namedClassSymbol),
                 expectPresentInSet = sourceSet.takeIf { isExpect },
-                visibility = namedClassSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
+                visibility = namedClassSymbol.kdVisibility().toSourceSetDependent(),
                 supertypes = supertypes,
                 generics = generics,
                 documentation = documentation,
@@ -373,7 +373,7 @@ internal class DokkaSymbolVisitor(
                 sourceSets = setOf(sourceSet),
                 isExpectActual = (isExpect || isActual),
                 companion = companionObject,
-                visibility = namedClassSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
+                visibility = namedClassSymbol.kdVisibility().toSourceSetDependent(),
                 generics = generics,
                 constructors = constructors,
                 sources = getSource(namedClassSymbol),
@@ -438,7 +438,7 @@ internal class DokkaSymbolVisitor(
                     typealiases = typeAliases,
                     sources = getSource(namedClassSymbol),
                     expectPresentInSet = sourceSet.takeIf { isExpect },
-                    visibility = namedClassSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
+                    visibility = namedClassSymbol.kdVisibility().toSourceSetDependent(),
                     supertypes = supertypes,
                     documentation = documentation,
                     companion = namedClassSymbol.companionObject?.let {
@@ -491,16 +491,16 @@ internal class DokkaSymbolVisitor(
         // e.g. getStaticMemberScope contains `valueOf`, `values` and `entries` members for Enum
         val scope = if (includeStaticScope) namedClassOrObjectSymbol.combinedMemberScope else namedClassOrObjectSymbol.memberScope
         val constructors = scope.constructors
-            .filterSymbols(filters, namedClassOrObjectSymbol, isJavaContext)
-            .map { visitConstructorSymbol(it, isJavaContext) }
+            .filterSymbols(filters, namedClassOrObjectSymbol)
+            .map { visitConstructorSymbol(it) }
             .toList()
-        val callables = scope.callables.filterSymbols(filters, namedClassOrObjectSymbol, isJavaContext).toList()
+        val callables = scope.callables.filterSymbols(filters, namedClassOrObjectSymbol).toList()
 
         // Dokka K1 does not show inherited nested and inner classes,
         // so it should show only classifiers (classes and objects) explicitly declared
         val classifiers = when {
             includeStaticScope -> namedClassOrObjectSymbol.staticMemberScope.classifiers
-                .filterSymbols(filters, namedClassOrObjectSymbol, isJavaContext)
+                .filterSymbols(filters, namedClassOrObjectSymbol)
                 .toList()
             else -> emptyList()
         }
@@ -509,7 +509,7 @@ internal class DokkaSymbolVisitor(
             namedClassOrObjectSymbol.defaultType.syntheticJavaPropertiesScope?.getCallableSignatures()
                 ?.map { it.symbol }
                 ?.filterIsInstance<KaSyntheticJavaPropertySymbol>()
-                ?.filterSymbols(filters, namedClassOrObjectSymbol, isJavaContext)
+                ?.filterSymbols(filters, namedClassOrObjectSymbol)
                 ?.toList()
                 .orEmpty()
 
@@ -527,12 +527,12 @@ internal class DokkaSymbolVisitor(
         }
 
         val functions = callables.filterIsInstance<KaNamedFunctionSymbol>()
-            .filterOutSyntheticJavaPropAccessors().map { visitFunctionSymbol(it, dri, isJavaContext) }
+            .filterOutSyntheticJavaPropAccessors().map { visitFunctionSymbol(it, dri) }
 
 
         val properties = callables.filterIsInstance<KaPropertySymbol>().map { visitPropertySymbol(it, dri, isJavaContext) } +
                 syntheticJavaProperties.map { visitPropertySymbol(it, dri, isJavaContext) } +
-                javaFields.map { visitJavaFieldSymbol(it, dri, isJavaContext) }
+                javaFields.map { visitJavaFieldSymbol(it, dri) }
 
         val typealiases = classifiers.filterIsInstance<KaTypeAliasSymbol>()
             .map { visitTypeAliasSymbol(it, dri) }
@@ -609,18 +609,18 @@ internal class DokkaSymbolVisitor(
                         dri
                     )
                 },
-                contextParameters = @OptIn(KaExperimentalApi::class) propertySymbol.contextParameters
+                contextParameters = propertySymbol.contextParameters
                     .mapIndexed { index, symbol -> visitContextParameter(index, symbol, dri) },
                 sources = getSource(propertySymbol),
                 getter = propertySymbol.getter
                     ?.takeIf { !isJvmField }
-                    ?.takeIf { it.isNotFiltered(filters, propertySymbol, isJavaContext) }
-                    ?.let { visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext) },
+                    ?.takeIf { it.isNotFiltered(filters, propertySymbol) }
+                    ?.let { visitPropertyAccessor(it, propertySymbol, dri, parent) },
                 setter = propertySymbol.setter
                     ?.takeIf { !isJvmField }
-                    ?.takeIf { it.isNotFiltered(filters, propertySymbol, isJavaContext) }
-                    ?.let { visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext) },
-                visibility = propertySymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
+                    ?.takeIf { it.isNotFiltered(filters, propertySymbol) }
+                    ?.let { visitPropertyAccessor(it, propertySymbol, dri, parent) },
+                visibility = propertySymbol.kdVisibility().toSourceSetDependent(),
                 documentation = getDocumentation(propertySymbol)?.toSourceSetDependent() ?: emptyMap(), // TODO
                 modifier = propertySymbol.getDokkaModality().toSourceSetDependent(),
                 type = toBoundFrom(propertySymbol.returnType, propertySymbol),
@@ -646,11 +646,7 @@ internal class DokkaSymbolVisitor(
         }
 
     context(_: KaSession)
-    private fun visitJavaFieldSymbol(
-        javaFieldSymbol: KaJavaFieldSymbol,
-        parent: DRI,
-        isJavaContext: Boolean,
-    ): DProperty =
+    private fun visitJavaFieldSymbol(javaFieldSymbol: KaJavaFieldSymbol, parent: DRI): DProperty =
         withExceptionCatcher(javaFieldSymbol) {
             val dri = createDRIWithOverridden(javaFieldSymbol).origin
             val inheritedFrom = dri.getInheritedFromDRI(parent)
@@ -669,7 +665,7 @@ internal class DokkaSymbolVisitor(
                 sources = getSource(javaFieldSymbol),
                 getter = null,
                 setter = null,
-                visibility = javaFieldSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
+                visibility = javaFieldSymbol.kdVisibility().toSourceSetDependent(),
                 documentation = getDocumentation(javaFieldSymbol)?.toSourceSetDependent() ?: emptyMap(), // TODO
                 modifier = javaFieldSymbol.getDokkaModality().toSourceSetDependent(),
                 type = toBoundFrom(javaFieldSymbol.returnType, javaFieldSymbol),
@@ -695,7 +691,6 @@ internal class DokkaSymbolVisitor(
         propertySymbol: KaPropertySymbol,
         propertyDRI: DRI,
         propertyParentDRI: DRI,
-        isJavaContext: Boolean,
     ): DFunction = withExceptionCatcher(propertyAccessorSymbol) {
         val isGetter = propertyAccessorSymbol is KaPropertyGetterSymbol
         // it also covers @JvmName annotation
@@ -723,7 +718,6 @@ internal class DokkaSymbolVisitor(
                 propertyParentDRI
             )
 
-        @OptIn(KaExperimentalApi::class) // due to typeParameters
         val generics = propertyAccessorSymbol.typeParameters.mapIndexed { index, symbol ->
             visitVariantTypeParameter(
                 index,
@@ -747,7 +741,7 @@ internal class DokkaSymbolVisitor(
             },
             expectPresentInSet = null,
             sources = getSource(propertyAccessorSymbol),
-            visibility = propertyAccessorSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
+            visibility = propertyAccessorSymbol.kdVisibility().toSourceSetDependent(),
             generics = generics,
             documentation = getAccessorSymbolDocumentation(propertyAccessorSymbol)?.toSourceSetDependent() ?: emptyMap(),
             modifier = propertyAccessorSymbol.getDokkaModality().toSourceSetDependent(),
@@ -763,10 +757,7 @@ internal class DokkaSymbolVisitor(
     }
 
     context(_: KaSession)
-    private fun visitConstructorSymbol(
-        constructorSymbol: KaConstructorSymbol,
-        isJavaContext: Boolean,
-    ): DFunction = withExceptionCatcher(constructorSymbol) {
+    private fun visitConstructorSymbol(constructorSymbol: KaConstructorSymbol): DFunction = withExceptionCatcher(constructorSymbol) {
         val name = constructorSymbol.containingClassId?.shortClassName?.asString()
             ?: throw IllegalStateException("Unknown containing class of constructor")
         val dri = createDRIWithOverridden(constructorSymbol).origin
@@ -805,7 +796,7 @@ internal class DokkaSymbolVisitor(
                 .mapIndexed { index, symbol -> visitValueParameter(index, symbol, dri) },
             expectPresentInSet = sourceSet.takeIf { isExpect },
             sources = getSource(constructorSymbol),
-            visibility = constructorSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
+            visibility = constructorSymbol.kdVisibility().toSourceSetDependent(),
             generics = generics,
             documentation = documentation ?: emptyMap(),
             modifier = KotlinModifier.Empty.toSourceSetDependent(),
@@ -821,7 +812,7 @@ internal class DokkaSymbolVisitor(
     }
 
     context(_: KaSession)
-    private fun visitFunctionSymbol(functionSymbol: KaNamedFunctionSymbol, parent: DRI, isJavaContext: Boolean): DFunction =
+    private fun visitFunctionSymbol(functionSymbol: KaNamedFunctionSymbol, parent: DRI): DFunction =
         withExceptionCatcher(functionSymbol) {
             val dri = createDRIWithOverridden(functionSymbol).origin
             val inheritedFrom = dri.getInheritedFromDRI(parent)
@@ -848,11 +839,11 @@ internal class DokkaSymbolVisitor(
                 },
                 parameters = functionSymbol.valueParameters
                     .mapIndexed { index, symbol -> visitValueParameter(index, symbol, dri) },
-                contextParameters = @OptIn(KaExperimentalApi::class) functionSymbol.contextParameters
+                contextParameters = functionSymbol.contextParameters
                     .mapIndexed { index, symbol -> visitContextParameter(index, symbol, dri) },
                 expectPresentInSet = sourceSet.takeIf { isExpect },
                 sources = getSource(functionSymbol),
-                visibility = functionSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
+                visibility = functionSymbol.kdVisibility().toSourceSetDependent(),
                 generics = generics,
                 documentation = getDocumentation(functionSymbol)?.toSourceSetDependent() ?: emptyMap(),
                 modifier = functionSymbol.getDokkaModality().toSourceSetDependent(),
@@ -900,7 +891,6 @@ internal class DokkaSymbolVisitor(
         )
     )
 
-    @OptIn(KaExperimentalApi::class)
     context(_: KaSession)
     private fun visitContextParameter(
         index: Int, contextParameterSymbol: KaContextParameterSymbol, dri: DRI,
@@ -1014,7 +1004,6 @@ internal class DokkaSymbolVisitor(
         return with(annotationTranslator) { getAllAnnotationsFrom(annotated) }.takeUnless { it.isEmpty() }
     }
 
-    @OptIn(KaExperimentalApi::class)
     context(_: KaSession)
     private fun toBoundFrom(type: KaType, containingSymbol: KaSymbol): Bound {
         return with(typeTranslator) { toBoundFrom(type, Location(containingSymbol)) }
