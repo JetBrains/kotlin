@@ -322,9 +322,9 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
-     >: G & Any
-     = G & Any (inferred during fixation)
-    FIXED TO: G & Any
+     >: G
+     = G (inferred during fixation)
+    FIXED TO: G
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -342,10 +342,10 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
-     >: G & Any
+     >: G
      >: kotlin/Nothing
-     = G & Any (inferred during fixation)
-    FIXED TO: G & Any
+     = G (inferred during fixation)
+    FIXED TO: G
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -360,14 +360,12 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
     	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
+    	 true HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
-     >: G & Any
      >: kotlin/Nothing
-     <: G
-     = G & Any (inferred during fixation)
-    FIXED TO: G & Any
+     = G
+    FIXED TO: G
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -385,10 +383,10 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
-     >: G & Any
+     >: G
      >: E2
-     = union(primary=G & Any, errors=E2) (inferred during fixation)
-    FIXED TO: union(primary=G & Any, errors=E2)
+     = union(primary=G, errors=E2) (inferred during fixation)
+    FIXED TO: union(primary=G, errors=E2)
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED

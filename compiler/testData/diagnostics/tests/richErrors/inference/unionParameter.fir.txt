@@ -35,10 +35,10 @@ FILE: unionParameter.kt
         lval h: R|kotlin/Any| = R|/foo|<R|kotlin/Any|>(R|<local>/any|)
     }
     public final fun <G> testFooWithTypeParameter(g: R|G|, ge: R|union(primary=G, errors=E1)|, ge2: R|union(primary=G, errors=E2)|): R|kotlin/Unit| {
-        lval a: R|G & Any| = R|/foo|<R|G & Any|>(R|<local>/g|)
-        lval b: R|G & Any| = R|/foo|<R|G & Any|>(R|<local>/ge|)
-        lval b1: R|G| = R|/foo|<R|G & Any|>(R|<local>/ge|)
-        lval c: R|union(primary=G & Any, errors=E2)| = R|/foo|<R|union(primary=G & Any, errors=E2)|>(R|<local>/ge2|)
+        lval a: R|G| = R|/foo|<R|G|>(R|<local>/g|)
+        lval b: R|G| = R|/foo|<R|G|>(R|<local>/ge|)
+        lval b1: R|G| = R|/foo|<R|G|>(R|<local>/ge|)
+        lval c: R|union(primary=G, errors=E2)| = R|/foo|<R|union(primary=G, errors=E2)|>(R|<local>/ge2|)
     }
     public final fun testBar(s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|, i: R|union(primary=kotlin/Int, errors=E1)|): R|kotlin/Unit| {
         lval a: R|kotlin/Nothing| = R|/bar|<R|kotlin/Nothing|>(R|<local>/s|)

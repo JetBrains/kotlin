@@ -70,7 +70,7 @@ FILE: svNullability.kt
         lval d1: R|kotlin/String| = R|/nullableUnion|<R|kotlin/String|>(R|<local>/n|)
         lval f: R|union(primary=kotlin/String, errors=E2)| = R|/nullableUnion|<R|union(primary=kotlin/String, errors=E2)|>(R|<local>/n12|)
         lval f1: R|union(primary=kotlin/String, errors=E2)| = R|/nullableUnion|<R|union(primary=kotlin/String, errors=E2)|>(R|<local>/n12|)
-        lval g: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/nullableUnion<CS errors: /nullableUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/e1|)
+        lval g: R|kotlin/Nothing| = R|/nullableUnion|<R|kotlin/Nothing|>(R|<local>/e1|)
         lval h: R|E2| = R|/nullableUnion|<R|E2|>(R|<local>/e2|)
         lval i: R|kotlin/Nothing| = R|/nullableUnion|<R|kotlin/Nothing|>(Null(null))
     }
@@ -80,7 +80,7 @@ FILE: svNullability.kt
         lval c: R|kotlin/String| = R|/dnnUnion|<R|kotlin/String|>(R|<local>/u1|)
         lval d: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/dnnUnion<Inapplicable(INAPPLICABLE): /dnnUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/n|)
         lval f: R|union(primary=kotlin/String, errors=E2)| = R|/dnnUnion|<R|union(primary=kotlin/String, errors=E2)|>(R|<local>/u12|)
-        lval g: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/dnnUnion<CS errors: /dnnUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/e1|)
+        lval g: R|kotlin/Nothing| = R|/dnnUnion|<R|kotlin/Nothing|>(R|<local>/e1|)
         lval h: R|E2| = R|/dnnUnion|<R|E2|>(R|<local>/e2|)
     }
     public final fun testReturnTypes(u1: R|union(primary=kotlin/String, errors=E1)|, n: R|union(primary=kotlin/String?, errors=E1)|, e1: R|E1|): R|kotlin/Unit| {

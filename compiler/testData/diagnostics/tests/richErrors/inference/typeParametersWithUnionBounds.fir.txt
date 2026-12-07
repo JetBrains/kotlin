@@ -54,8 +54,8 @@ FILE: typeParametersWithUnionBounds.kt
     }
     public final fun <H : R|union(primary=kotlin/String, errors=E1)|, I : R|union(primary=kotlin/String, errors=E3)|, J, K : R|kotlin/RichError|, L : R|kotlin/CharSequence|> mixedBounds(h: R|H|, i: R|I|, j: R|J|, k: R|K|, l: R|L|): R|kotlin/Unit| {
         R|/primary|<R|kotlin/String|>(R|<local>/h|)
-        R|/primary|<R|I|>(R|<local>/i|)
-        R|/primary|<R|J & Any|>(R|<local>/j|)
+        R|/primary|<R|union(primary=kotlin/String, errors=E3)|>(R|<local>/i|)
+        R|/primary|<R|J|>(R|<local>/j|)
         R|/primary|<R|K|>(R|<local>/k|)
         R|/primary|<R|L|>(R|<local>/l|)
         R|/split|<R|it(H & kotlin/NonError)|, R|it(H & kotlin/RichError)|>(R|<local>/h|)
@@ -64,7 +64,7 @@ FILE: typeParametersWithUnionBounds.kt
         R|/split|<R|kotlin/Nothing|, R|K|>(R|<local>/k|)
         R|/split|<R|L|, R|kotlin/Nothing|>(R|<local>/l|)
         R|/stringOr|<R|kotlin/Nothing|>(R|<local>/h|)
-        R|/stringOr|<R|it(I & kotlin/RichError)|>(R|<local>/i|)
+        R|/stringOr|<R|E3|>(R|<local>/i|)
         R|/stringOr<Inapplicable(INAPPLICABLE): /stringOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/j|)
         R|/stringOr|<R|K|>(R|<local>/k|)
         R|/stringOr<Inapplicable(INAPPLICABLE): /stringOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/l|)
@@ -78,7 +78,7 @@ FILE: typeParametersWithUnionBounds.kt
     }
     public final fun <F : R|union(errors=E1 | E2)|, H : R|union(primary=kotlin/String, errors=E1)|> nullable(f: R|F?|, h: R|H?|): R|kotlin/Unit| {
         R|/foo<Inapplicable(UNSAFE_CALL): /foo>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
-        R|/primary|<R|F|>(R|<local>/f|)
-        R|/primary|<R|H|>(R|<local>/h|)
+        R|/primary|<R|kotlin/Nothing?|>(R|<local>/f|)
+        R|/primary|<R|kotlin/String?|>(R|<local>/h|)
         R|/split|<R|it(H? & kotlin/NonError?)|, R|it(H & kotlin/RichError)|>(R|<local>/h|)
     }

@@ -47,7 +47,7 @@ fun testUnionWithNullablePrimary(s: String, ns: String?, e1: E1, e2: E2, u1: Str
     val d1: String = nullableUnion(n)
     val f = nullableUnion(n12)
     val f1: String | E2 = nullableUnion(n12)
-    val g = <!CANNOT_INFER_PARAMETER_TYPE!>nullableUnion<!>(e1)
+    val g = nullableUnion(e1)
     val h = nullableUnion(e2)
     val i = nullableUnion(null)
 }
@@ -58,7 +58,7 @@ fun testUnionWithDnnPrimary(s: String, ns: String?, e1: E1, e2: E2, u1: String |
     val c = dnnUnion(u1)
     val d = <!CANNOT_INFER_PARAMETER_TYPE!>dnnUnion<!>(<!ARGUMENT_TYPE_MISMATCH!>n<!>)
     val f = dnnUnion(u12)
-    val g = <!CANNOT_INFER_PARAMETER_TYPE!>dnnUnion<!>(e1)
+    val g = dnnUnion(e1)
     val h = dnnUnion(e2)
 }
 

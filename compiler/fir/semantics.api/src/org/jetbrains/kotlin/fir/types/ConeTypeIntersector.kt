@@ -128,6 +128,47 @@ object ConeTypeIntersector {
         return upperBounds.all { it.mayContainRichError(context, richError, visited) }
     }
 
+    /**
+     * TODO: review
+     * Simplifies intersections with `NonError` or `RichError` themselves, which are used for obtaining a part of a type:
+     *
+     * - `String & RichError = Nothing`, `E1 & NonError? = Nothing`: the type has nothing in the requested dimension
+     * - `String & NonError? = String`, `E1 & RichError = E1`: the whole type belongs to the requested dimension
+     *
+     * @return `null` if there's no such component or some of the other types might belong to both dimensions (e.g., `T & NonError?`)
+     */
+    private fun intersectWithRichErrorDimensionType(
+        context: ConeTypeContext,
+        inputTypes: List<ConeKotlinType>,
+        upperBoundForApproximation: ConeKotlinType?,
+    ): ConeKotlinType? {
+        val dimensionType = inputTypes.firstOrNull {
+            it is ConeClassLikeType && (it.classId == StandardClassIds.NonError || it.classId == StandardClassIds.RichError)
+        } ?: return null
+        val requestedDimension = dimensionType.richErrorDimension(c = context)
+        val otherTypes = inputTypes.filter { it !== dimensionType }
+
+        var isWholeInRequestedDimension = true
+        for (type in otherTypes) {
+            // TODO: review
+            // What a type variable holds is unknown until it's fixed
+            val rigidType = type.lowerBoundIfFlexible()
+            if (((rigidType as? ConeDefinitelyNotNullType)?.original ?: rigidType) is ConeTypeVariableType) return null
+            when (type.richErrorDimension(c = context)) {
+                requestedDimension -> {}
+                MIXED -> isWholeInRequestedDimension = false
+                else -> {
+                    val canBeNull = inputTypes.all { it.canBeNull(context.session) }
+                    return if (canBeNull) StandardTypes.NullableNothing else StandardTypes.Nothing
+                }
+            }
+        }
+        if (!isWholeInRequestedDimension) return null
+
+        val result = intersectTypes(context, otherTypes, upperBoundForApproximation)
+        return if (dimensionType.isMarkedNullable) result else result.makeConeTypeDefinitelyNotNullOrNotNull(context)
+    }
+
     fun intersectTypes(
         context: ConeTypeContext,
         types: Collection<ConeKotlinType>,
@@ -161,6 +202,7 @@ object ConeTypeIntersector {
         if (inputTypes.any { it is ConeUnionType }) {
             return intersectTypesWithUnions(context, inputTypes, upperBoundForApproximation)
         }
+        intersectWithRichErrorDimensionType(context, inputTypes, upperBoundForApproximation)?.let { return it }
 
         val isResultNotNullable = inputTypes.any { !it.canBeNull(context.session) }
         val inputTypesMadeNotNullIfNeeded = inputTypes.mapTo(LinkedHashSet()) {
