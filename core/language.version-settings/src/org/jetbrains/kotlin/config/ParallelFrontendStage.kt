@@ -17,6 +17,9 @@ enum class ParallelFrontendStage(val argumentValue: String) {
     /** Resolution phases, which don't jump between the files. */
     RESOLVE("resolve"),
 
+    /** The `IMPLICIT_TYPES_BODY_RESOLVE` phase, where a declaration with an implicit type is resolved once by the thread which claims it. */
+    IMPLICIT_TYPES("implicit-types"),
+
     /** Checkers. */
     CHECKERS("checkers");
 

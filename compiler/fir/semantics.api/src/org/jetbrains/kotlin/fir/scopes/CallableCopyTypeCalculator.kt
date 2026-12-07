@@ -48,9 +48,21 @@ abstract class CallableCopyTypeCalculator {
      * If necessary, runs the computation saved in [FirDeclarationAttributes.deferredCallableCopyReturnType] and returns a [FirResolvedTypeRef].
      */
     abstract class DeferredCallableCopyTypeCalculator : CallableCopyTypeCalculator() {
+        /**
+         * Whether the deferred computation runs under the monitor, so it runs once.
+         * Otherwise, it might run in several threads, and only the store of the result is guarded.
+         */
+        protected open val computesUnderLock: Boolean
+            get() = true
+
         override fun computeReturnType(declaration: FirCallableDeclaration): FirResolvedTypeRef? {
             val callableCopyDeferredTypeCalculation = declaration.attributes.deferredCallableCopyReturnType
                 ?: return declaration.getResolvedTypeRef()
+
+            val precomputedReturnType = when {
+                computesUnderLock -> null
+                else -> callableCopyDeferredTypeCalculation.computeReturnType(this) ?: return null
+            }
 
             // TODO: drop synchronized in KT-60385
             synchronized(callableCopyDeferredTypeCalculation) {
@@ -58,7 +70,7 @@ abstract class CallableCopyTypeCalculator {
                     return declaration.returnTypeRef as FirResolvedTypeRef
                 }
 
-                val returnType = callableCopyDeferredTypeCalculation.computeReturnType(this) ?: return null
+                val returnType = precomputedReturnType ?: callableCopyDeferredTypeCalculation.computeReturnType(this) ?: return null
                 val returnTypeRef = declaration.returnTypeRef.resolvedTypeFromPrototype(
                     returnType, declaration.source?.fakeElement(KtFakeSourceElementKind.ImplicitTypeRef)
                 )

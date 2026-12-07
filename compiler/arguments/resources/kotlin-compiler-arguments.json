@@ -5878,7 +5878,7 @@
                         "shortName": null,
                         "deprecatedName": null,
                         "description": {
-                            "current": "Comma-separated list of the K2 frontend stages that run in parallel when '-Xparallel-frontend-threads' is greater than 1.\nPossible values are 'raw-fir', 'resolve', and 'checkers'.\nBy default, all stages run in parallel.",
+                            "current": "Comma-separated list of the K2 frontend stages that run in parallel when '-Xparallel-frontend-threads' is greater than 1.\nPossible values are 'raw-fir', 'resolve', 'implicit-types', and 'checkers'.\nBy default, all stages run in parallel.",
                             "valueInVersions": []
                         },
                         "delimiter": null,

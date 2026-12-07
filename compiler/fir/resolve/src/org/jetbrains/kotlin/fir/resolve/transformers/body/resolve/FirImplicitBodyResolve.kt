@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.fir.resolve.transformers.body.resolve
 
+import org.jetbrains.kotlin.config.parallelFrontendThreadsFor
+import org.jetbrains.kotlin.config.ParallelFrontendStage
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.declarations.*
@@ -43,19 +45,40 @@ import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.util.PrivateForInline
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
 
 @OptIn(AdapterForResolveProcessor::class)
-class FirImplicitTypeBodyResolveProcessor(
+class FirImplicitTypeBodyResolveProcessor private constructor(
     session: FirSession,
-    scopeSession: ScopeSession
+    scopeSession: ScopeSession,
+    private val implicitBodyResolveComputationSession: ImplicitBodyResolveComputationSession,
 ) : FirTransformerBasedResolveProcessor(session, scopeSession, FirResolvePhase.IMPLICIT_TYPES_BODY_RESOLVE) {
+    constructor(session: FirSession, scopeSession: ScopeSession) : this(
+        session,
+        scopeSession,
+        ImplicitBodyResolveComputationSession(
+            isConcurrent = session.languageVersionSettings.parallelFrontendThreadsFor(ParallelFrontendStage.IMPLICIT_TYPES) > 1
+        ),
+    )
+
     override val transformer: FirImplicitTypeBodyResolveTransformerAdapter =
-        FirImplicitTypeBodyResolveTransformerAdapter(session, scopeSession)
+        FirImplicitTypeBodyResolveTransformerAdapter(session, scopeSession, implicitBodyResolveComputationSession)
+
+    /**
+     * The workers of the parallel frontend share the computation session: a declaration with an implicit type is resolved once,
+     * by the worker which has come to it first, whether it is a declaration of the file of the worker or a target of a jump.
+     */
+    override fun createProcessorForWorker(scopeSession: ScopeSession): FirTransformerBasedResolveProcessor =
+        FirImplicitTypeBodyResolveProcessor(session, scopeSession, implicitBodyResolveComputationSession)
 }
 
 @AdapterForResolveProcessor
-class FirImplicitTypeBodyResolveTransformerAdapter(session: FirSession, scopeSession: ScopeSession) : FirTransformer<Any?>() {
-    private val implicitBodyResolveComputationSession = ImplicitBodyResolveComputationSession()
+class FirImplicitTypeBodyResolveTransformerAdapter(
+    session: FirSession,
+    scopeSession: ScopeSession,
+    private val implicitBodyResolveComputationSession: ImplicitBodyResolveComputationSession = ImplicitBodyResolveComputationSession(),
+) : FirTransformer<Any?>() {
     private val returnTypeCalculator = ReturnTypeCalculatorWithJump(scopeSession, implicitBodyResolveComputationSession)
 
     private val transformer = FirImplicitAwareBodyResolveTransformer(
@@ -182,8 +205,10 @@ open class FirImplicitAwareBodyResolveTransformer(
             return status.transformedDeclaration as D
         }
 
-        // If somebody has started resolution recursively (from ReturnTypeCalculator), one has to track it's not being computed already
-        require(status is ImplicitBodyResolveComputationStatus.NotComputed) {
+        // If somebody has started resolution recursively (from ReturnTypeCalculator), one has to track it's not being computed already.
+        // In the concurrent session, the member might be claimed for a jump by this thread or be computed by another thread:
+        // `compute` handles both cases.
+        require(status is ImplicitBodyResolveComputationStatus.NotComputed || implicitBodyResolveComputationSession.isConcurrent) {
             "Unexpected status in transformCallableMember ($status) for ${member.render()}"
         }
 
@@ -290,7 +315,7 @@ open class ReturnTypeCalculatorWithJump(
             else -> declaration.symbol
         }
 
-        val computedReturnType = when (val status = implicitBodyResolveComputationSession.getStatus(symbolForStatus)) {
+        val computedReturnType = when (val status = implicitBodyResolveComputationSession.getStatusToJump(symbolForStatus)) {
             is ImplicitBodyResolveComputationStatus.Computed -> status.resolvedTypeRef
             is ImplicitBodyResolveComputationStatus.Computing -> recursionInImplicitTypeRef(declaration)
             // REPL properties cannot be resolved directly, the eval function must be resolved first.
@@ -306,7 +331,11 @@ open class ReturnTypeCalculatorWithJump(
                     "$symbol with origin ${declaration.origin} and return type ${declaration.returnTypeRef}"
         }
 
-        val resolvedTypeRef = resolveDeclaration(symbolForStatus.fir)
+        val resolvedTypeRef = implicitBodyResolveComputationSession.withClaimForJump(symbolForStatus) { isClaimed ->
+            // The symbol might be claimed by another thread after its status was requested: then the type is requested once more.
+            if (!isClaimed) return computeReturnTypeRef(declaration)
+            resolveDeclaration(symbolForStatus.fir)
+        }
 
         // The resolved type is not always written into the declaration, e.g., in the case of a resolution cycle in LL FIR
         return declaration.returnTypeRef as? FirResolvedTypeRef ?: resolvedTypeRef
@@ -374,6 +403,11 @@ open class ReturnTypeCalculatorWithJump(
     }
 
     private inner class CallableCopyTypeCalculatorWithJump : CallableCopyTypeCalculator.DeferredCallableCopyTypeCalculator() {
+        // The computation might wait for another thread, which is not allowed while a monitor is held:
+        // the other thread might need the type of the same callable copy.
+        override val computesUnderLock: Boolean
+            get() = !implicitBodyResolveComputationSession.isConcurrent
+
         override fun FirCallableDeclaration.getResolvedTypeRef(): FirResolvedTypeRef {
             return this@ReturnTypeCalculatorWithJump.computeReturnTypeRef(this)
         }
@@ -411,14 +445,36 @@ open class FirDesignatedBodyResolveTransformerForReturnTypeCalculator(
     }
 }
 
-open class ImplicitBodyResolveComputationSession {
-    private val implicitBodyResolveStatusMap = hashMapOf<FirCallableSymbol<*>, ImplicitBodyResolveComputationStatus>()
-    private val computingSymbolsStack: MutableList<FirCallableSymbol<*>> = mutableListOf()
+/**
+ * @param isConcurrent whether the session is shared by the workers of the parallel frontend. In such a session, a declaration
+ * is still computed once: a thread claims the declaration, and the other threads, which need its type, wait for the owner.
+ * If the owner waits for the waiting thread itself, directly or through the other threads, it is a recursion, as in one thread.
+ */
+open class ImplicitBodyResolveComputationSession(val isConcurrent: Boolean = false) {
+    private val implicitBodyResolveStatusMap: MutableMap<FirCallableSymbol<*>, ImplicitBodyResolveComputationStatus> =
+        if (isConcurrent) ConcurrentHashMap() else hashMapOf()
+
+    private val sequentialComputingSymbolsStack: MutableList<FirCallableSymbol<*>> = mutableListOf()
+    private val computingSymbolsStacksOfThreads = ConcurrentHashMap<Thread, MutableList<FirCallableSymbol<*>>>()
+
+    /** The symbols, which are being computed by the current thread. */
+    private val computingSymbolsStack: MutableList<FirCallableSymbol<*>>
+        get() = when {
+            isConcurrent -> computingSymbolsStacksOfThreads.computeIfAbsent(Thread.currentThread()) { mutableListOf() }
+            else -> sequentialComputingSymbolsStack
+        }
+
+    /**
+     * A thread is mapped to the computation it waits for. The computation, and not its owner, is stored on purpose:
+     * a waiting thread removes its entry some time after the computation is finished, and the owner is already busy
+     * with another declaration by that moment. Such an entry must not be taken for a wait for the owner.
+     */
+    private val computationsAwaitedByThreads = ConcurrentHashMap<Thread, ImplicitBodyResolveComputationStatus.Computing>()
 
     /**
      * Stores all symbols that belong to a loop of length > 1
      */
-    private val nonTrivialLoops: MutableSet<FirCallableSymbol<*>> = mutableSetOf()
+    private val nonTrivialLoops: MutableSet<FirCallableSymbol<*>> = if (isConcurrent) ConcurrentHashMap.newKeySet() else mutableSetOf()
 
     internal fun getStatus(symbol: FirCallableSymbol<*>): ImplicitBodyResolveComputationStatus {
         if (symbol is FirSyntheticPropertySymbol) {
@@ -430,15 +486,115 @@ open class ImplicitBodyResolveComputationSession {
         return implicitBodyResolveStatusMap[symbol] ?: ImplicitBodyResolveComputationStatus.NotComputed
     }
 
+    /**
+     * The status for a thread, which is going to jump to the declaration of [symbol] if it is not computed.
+     *
+     * If the declaration is being computed by another thread, waits for the result. [ImplicitBodyResolveComputationStatus.Computing]
+     * is returned only for a recursion: the declaration is being computed by the current thread, or by a thread which waits for it.
+     */
+    internal fun getStatusToJump(symbol: FirCallableSymbol<*>): ImplicitBodyResolveComputationStatus {
+        while (true) {
+            val status = getStatus(symbol)
+            if (status !is ImplicitBodyResolveComputationStatus.Computing || status.isOwnedByCurrentThread) return status
+            if (!awaitUnlessOwnerWaitsForCurrentThread(status)) return status
+        }
+    }
+
+    /**
+     * Claims the declaration of [symbol] for the current thread before the jump to it, so that no other thread starts to compute it.
+     * The claim is turned into the computation by [compute], which is called at the end of the jump.
+     *
+     * [jump] gets `false` if the declaration is claimed or computed by another thread already.
+     */
+    internal inline fun <R> withClaimForJump(symbol: FirCallableSymbol<*>, jump: (isClaimed: Boolean) -> R): R {
+        if (!isConcurrent) return jump(true)
+        val claim = ImplicitBodyResolveComputationStatus.Computing(Thread.currentThread(), isClaimForJump = true)
+        if (implicitBodyResolveStatusMap.putIfAbsent(symbol, claim) != null) return jump(false)
+        try {
+            return jump(true)
+        } finally {
+            // The jump might end before the declaration is reached or fail with an exception.
+            implicitBodyResolveStatusMap.remove(symbol, claim)
+            claim.finish()
+        }
+    }
+
+    /**
+     * @return `false` if the wait would be a deadlock: the owner of [status] waits for the current thread
+     */
+    private fun awaitUnlessOwnerWaitsForCurrentThread(status: ImplicitBodyResolveComputationStatus.Computing): Boolean {
+        val currentThread = Thread.currentThread()
+        // The entry is published before the check, so the thread, which closes a cycle, always sees the whole cycle.
+        computationsAwaitedByThreads[currentThread] = status
+        try {
+            var awaited: ImplicitBodyResolveComputationStatus.Computing? = status
+            while (awaited != null && !awaited.isFinished) {
+                val owner = awaited.owner!!
+                if (owner === currentThread) return false
+                awaited = computationsAwaitedByThreads[owner]
+            }
+            status.await()
+            return true
+        } finally {
+            computationsAwaitedByThreads.remove(currentThread)
+        }
+    }
+
     protected open fun <D : FirCallableDeclaration> executeTransformation(symbol: FirCallableSymbol<*>, transformation: () -> D): D {
         return transformation()
     }
 
     internal fun <D : FirCallableDeclaration> compute(symbol: FirCallableSymbol<*>, transformation: () -> D): D {
-        startComputing(symbol)
-        val result = executeTransformation(symbol, transformation)
-        storeResult(symbol, result)
-        return result
+        if (!isConcurrent) {
+            startComputing(symbol)
+            val result = executeTransformation(symbol, transformation)
+            storeResult(symbol, result)
+            return result
+        }
+
+        val ownStatus = ImplicitBodyResolveComputationStatus.Computing(Thread.currentThread(), isClaimForJump = false)
+        var status: ImplicitBodyResolveComputationStatus.Computing
+        while (true) {
+            when (val existingStatus = implicitBodyResolveStatusMap.putIfAbsent(symbol, ownStatus)) {
+                null -> {
+                    status = ownStatus
+                    break
+                }
+                is ImplicitBodyResolveComputationStatus.Computed -> {
+                    @Suppress("UNCHECKED_CAST")
+                    return existingStatus.transformedDeclaration as D
+                }
+                is ImplicitBodyResolveComputationStatus.Computing -> {
+                    if (existingStatus.isOwnedByCurrentThread) {
+                        check(existingStatus.isClaimForJump) { "Unexpected status in compute for $symbol: $existingStatus" }
+                        existingStatus.isClaimForJump = false
+                        status = existingStatus
+                        break
+                    }
+                    // A thread comes here either from the traversal of its file, when it computes nothing, or from a jump
+                    // to a declaration it has claimed. So no thread is able to wait for it.
+                    check(awaitUnlessOwnerWaitsForCurrentThread(existingStatus)) { "Unexpected cycle between the threads for $symbol" }
+                }
+                ImplicitBodyResolveComputationStatus.NotComputed -> error("Unexpected status in compute for $symbol")
+            }
+        }
+
+        computingSymbolsStack.add(symbol)
+        try {
+            val result = executeTransformation(symbol, transformation)
+            val returnTypeRef = result.returnTypeRef
+            require(returnTypeRef is FirResolvedTypeRef) {
+                "Not FirResolvedTypeRef (${result.returnTypeRef.render()}) in storeResult for: ${symbol.fir.render()}"
+            }
+            implicitBodyResolveStatusMap[symbol] = ImplicitBodyResolveComputationStatus.Computed(returnTypeRef, result)
+            return result
+        } catch (e: Throwable) {
+            implicitBodyResolveStatusMap.remove(symbol, status)
+            throw e
+        } finally {
+            computingSymbolsStack.removeLast()
+            status.finish()
+        }
     }
 
     private fun startComputing(symbol: FirCallableSymbol<*>) {
@@ -446,7 +602,7 @@ open class ImplicitBodyResolveComputationSession {
             "Unexpected static in startComputing for $symbol: ${implicitBodyResolveStatusMap[symbol]}"
         }
 
-        implicitBodyResolveStatusMap[symbol] = ImplicitBodyResolveComputationStatus.Computing
+        implicitBodyResolveStatusMap[symbol] = ImplicitBodyResolveComputationStatus.Computing.Sequential
         computingSymbolsStack.add(symbol)
     }
 
@@ -454,7 +610,7 @@ open class ImplicitBodyResolveComputationSession {
         symbol: FirCallableSymbol<*>,
         transformedDeclaration: FirCallableDeclaration
     ) {
-        require(implicitBodyResolveStatusMap[symbol] == ImplicitBodyResolveComputationStatus.Computing) {
+        require(implicitBodyResolveStatusMap[symbol] is ImplicitBodyResolveComputationStatus.Computing) {
             "Unexpected static in storeResult for $symbol: ${implicitBodyResolveStatusMap[symbol]}"
         }
 
@@ -489,7 +645,33 @@ open class ImplicitBodyResolveComputationSession {
 
 internal sealed class ImplicitBodyResolveComputationStatus {
     object NotComputed : ImplicitBodyResolveComputationStatus()
-    object Computing : ImplicitBodyResolveComputationStatus()
+
+    /**
+     * @param owner the thread which computes the declaration; `null` in a session which is not concurrent
+     * @param isClaimForJump whether the owner has only claimed the declaration and is on its way to it
+     */
+    class Computing(val owner: Thread?, var isClaimForJump: Boolean) : ImplicitBodyResolveComputationStatus() {
+        private val finished: CountDownLatch? = owner?.let { CountDownLatch(1) }
+
+        val isOwnedByCurrentThread: Boolean
+            get() = owner == null || owner === Thread.currentThread()
+
+        /** Is called by the owner when the declaration is computed or the computation is given up. */
+        fun finish() {
+            finished?.countDown()
+        }
+
+        fun await() {
+            finished?.await()
+        }
+
+        val isFinished: Boolean
+            get() = finished?.count == 0L
+
+        companion object {
+            val Sequential: Computing = Computing(owner = null, isClaimForJump = false)
+        }
+    }
 
     class Computed(
         val resolvedTypeRef: FirResolvedTypeRef,
