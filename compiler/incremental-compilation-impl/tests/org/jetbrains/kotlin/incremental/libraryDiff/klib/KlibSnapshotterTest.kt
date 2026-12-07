@@ -16,9 +16,9 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
-class KlibEntrySnapshotterTest : KlibSnapshotTestCommon() {
+class KlibSnapshotterTest : KlibSnapshotTestCommon() {
 
-    private val testDataDir = File(klibTestDataDir, "KlibEntrySnapshotterTest")
+    private val testDataDir = File(klibTestDataDir, "KlibSnapshotterTest")
     private val classesAndPackageMembersDir = File(testDataDir, "testClassesAndPackageMembers/src")
 
     @Test

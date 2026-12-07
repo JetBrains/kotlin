@@ -25,7 +25,7 @@ import kotlin.test.assertSame
 class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
 
     private val firstKlib by lazy { snapshotKlib(File(klibTestDataDir, "KlibSnapshotShrinkerTest/src")) }
-    private val secondKlib by lazy { snapshotKlib(File(klibTestDataDir, "KlibEntrySnapshotterTest/testContentHash/src/current")) }
+    private val secondKlib by lazy { snapshotKlib(File(klibTestDataDir, "KlibSnapshotterTest/testContentHash/src/current")) }
 
     @Test
     fun testCurrentSnapshotOfAllKlibs() {
@@ -60,9 +60,9 @@ class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
 
     @Test
     fun testSnapshotsAreLoadedOnce() {
-        val currentSnapshotFile = File(tmpDir, "current.bin").also { KlibEntrySnapshotExternalizer.saveToFile(it, firstKlib) }
+        val currentSnapshotFile = File(tmpDir, "current.bin").also { KlibSnapshotExternalizer.saveToFile(it, firstKlib) }
         val shrunkPreviousSnapshotFile =
-            File(tmpDir, "shrunk.bin").also { ListExternalizer(KlibSnapshotExternalizer).saveToFile(it, emptyList()) }
+            File(tmpDir, "shrunk.bin").also { ListExternalizer(KlibFileSnapshotExternalizer).saveToFile(it, emptyList()) }
         val lazyKlibSnapshot = LazyKlibSnapshot(listOf(currentSnapshotFile), shrunkPreviousSnapshotFile, reporter)
 
         val current = lazyKlibSnapshot.getCurrentKlibSnapshot(OnClasspathDiffComputation)
@@ -76,7 +76,7 @@ class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
 
     @Test
     fun testShrinkAndSaveKlibSnapshot() {
-        val currentSnapshotFile = File(tmpDir, "current.bin").also { KlibEntrySnapshotExternalizer.saveToFile(it, firstKlib) }
+        val currentSnapshotFile = File(tmpDir, "current.bin").also { KlibSnapshotExternalizer.saveToFile(it, firstKlib) }
         val classpathChanges = ToBeComputedByIncrementalCompiler(ClasspathSnapshotFiles(listOf(currentSnapshotFile), tmpDir))
         val shrunkSnapshotFile = classpathChanges.classpathSnapshotFiles.shrunkPreviousClasspathSnapshotFile
 
@@ -103,14 +103,14 @@ class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
     private val reporter = ClasspathSnapshotBuildReporter(DoNothingBuildReporter)
 
     private fun lazyKlibSnapshot(
-        currentEntrySnapshots: List<KlibEntrySnapshot> = emptyList(),
+        currentEntrySnapshots: List<KlibSnapshot> = emptyList(),
         shrunkPreviousSnapshot: List<KlibFileSnapshot> = emptyList(),
     ): LazyKlibSnapshot {
         val currentSnapshotFiles = currentEntrySnapshots.mapIndexed { index, entrySnapshot ->
-            File(tmpDir, "current-$index.bin").also { KlibEntrySnapshotExternalizer.saveToFile(it, entrySnapshot) }
+            File(tmpDir, "current-$index.bin").also { KlibSnapshotExternalizer.saveToFile(it, entrySnapshot) }
         }
         val shrunkPreviousSnapshotFile =
-            File(tmpDir, "shrunk-previous.bin").also { ListExternalizer(KlibSnapshotExternalizer).saveToFile(it, shrunkPreviousSnapshot) }
+            File(tmpDir, "shrunk-previous.bin").also { ListExternalizer(KlibFileSnapshotExternalizer).saveToFile(it, shrunkPreviousSnapshot) }
 
         return LazyKlibSnapshot(currentSnapshotFiles, shrunkPreviousSnapshotFile, reporter)
     }

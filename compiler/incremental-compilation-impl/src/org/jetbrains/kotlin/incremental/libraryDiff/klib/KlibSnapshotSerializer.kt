@@ -19,20 +19,20 @@ import org.jetbrains.kotlin.incremental.storage.StringExternalizer
 import java.io.DataInput
 import java.io.DataOutput
 
-object KlibEntrySnapshotExternalizer : DataExternalizer<KlibEntrySnapshot> {
+object KlibSnapshotExternalizer : DataExternalizer<KlibSnapshot> {
 
-    override fun save(output: DataOutput, snapshot: KlibEntrySnapshot) {
-        ListExternalizer(KlibSnapshotExternalizer).save(output, snapshot.klibFileSnapshots)
+    override fun save(output: DataOutput, snapshot: KlibSnapshot) {
+        ListExternalizer(KlibFileSnapshotExternalizer).save(output, snapshot.klibFileSnapshots)
     }
 
-    override fun read(input: DataInput): KlibEntrySnapshot {
-        return KlibEntrySnapshot(
-            klibFileSnapshots = ListExternalizer(KlibSnapshotExternalizer).read(input),
+    override fun read(input: DataInput): KlibSnapshot {
+        return KlibSnapshot(
+            klibFileSnapshots = ListExternalizer(KlibFileSnapshotExternalizer).read(input),
         )
     }
 }
 
-internal object KlibSnapshotExternalizer : DataExternalizer<KlibFileSnapshot> {
+internal object KlibFileSnapshotExternalizer : DataExternalizer<KlibFileSnapshot> {
 
     override fun save(output: DataOutput, snapshot: KlibFileSnapshot) {
         LongExternalizer.save(output, snapshot.contentHash)

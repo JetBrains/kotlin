@@ -36,7 +36,7 @@ abstract class KlibSnapshotTestCommon {
     val klibTestDataDir: File
         get() = ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/org/jetbrains/kotlin/incremental/libraryDiff/klib")
 
-    fun snapshotKlib(srcDir: File, granularity: ClassSnapshotGranularity = CLASS_MEMBER_LEVEL): KlibEntrySnapshot =
+    fun snapshotKlib(srcDir: File, granularity: ClassSnapshotGranularity = CLASS_MEMBER_LEVEL): KlibSnapshot =
         snapshotKlib(srcDir, tmpDir, granularity)
 
     /** Compiles the Kotlin sources in [srcDir] to a klib and snapshots it. */
@@ -44,13 +44,13 @@ abstract class KlibSnapshotTestCommon {
         srcDir: File,
         tmpDir: File,
         granularity: ClassSnapshotGranularity = CLASS_MEMBER_LEVEL,
-    ): KlibEntrySnapshot {
+    ): KlibSnapshot {
         val klib = compileToKlib(srcDir, Files.createTempDirectory(tmpDir.toPath(), "klib").toFile())
         // The content hash does not depend on the granularity, so the class-member-level snapshot gives the paths for both
-        KlibEntrySnapshotter.snapshot(klib, settings(CLASS_MEMBER_LEVEL)).klibFileSnapshots.forEach {
+        KlibSnapshotter.snapshot(klib, settings(CLASS_MEMBER_LEVEL)).klibFileSnapshots.forEach {
             sourceFilePaths[it.contentHash] = it.computeSourceFilePath()
         }
-        return KlibEntrySnapshotter.snapshot(klib, settings(granularity))
+        return KlibSnapshotter.snapshot(klib, settings(granularity))
     }
 
     private fun settings(granularity: ClassSnapshotGranularity) =

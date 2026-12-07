@@ -14,8 +14,8 @@ import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.incremental.ClasspathChanges.ClasspathSnapshotEnabled.IncrementalRun.ToBeComputedByIncrementalCompiler
 import org.jetbrains.kotlin.incremental.classpathDiff.ClasspathEntrySnapshotter
-import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibEntrySnapshotExternalizer
-import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibEntrySnapshotter
+import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibSnapshotExternalizer
+import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibSnapshotter
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistoryJs
 import org.jetbrains.kotlin.incremental.storage.saveToFile
 import java.io.File
@@ -78,7 +78,7 @@ abstract class AbstractIncrementalJsKlibMultiModuleWithKlibSnapshotsCompilerRunn
 
         private fun snapshotKlib(klib: File, snapshotFile: File, granularity: ClassSnapshotGranularity) {
             val settings = ClasspathEntrySnapshotter.Settings(granularity, parseInlinedLocalClasses = false, expandTypeAliases = false)
-            KlibEntrySnapshotExternalizer.saveToFile(snapshotFile, KlibEntrySnapshotter.snapshot(klib, settings))
+            KlibSnapshotExternalizer.saveToFile(snapshotFile, KlibSnapshotter.snapshot(klib, settings))
         }
     }
 }
