@@ -20,6 +20,7 @@ FILE[kind=File[packageFqName=<root>]]
         TYPE_REFERENCE
           USER_TYPE
             upperBound: kotlin.collections.List<STAR>?
+            isRaw: true
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -40,7 +41,7 @@ FILE[kind=File[packageFqName=<root>]]
         VALUE_PARAMETER_LIST
         TYPE_REFERENCE
           USER_TYPE
-            upperBound: kotlin.collections.List<kotlin.collections.MutableList<kotlin.Any?> .. kotlin.collections.List<STAR>?>?
+            upperBound: kotlin.collections.List<raw kotlin.collections.MutableList<kotlin.Any?> .. kotlin.collections.List<STAR>?>?
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -52,6 +53,7 @@ FILE[kind=File[packageFqName=<root>]]
                 TYPE_REFERENCE
                   USER_TYPE
                     upperBound: kotlin.collections.List<STAR>?
+                    isRaw: true
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -73,6 +75,7 @@ FILE[kind=File[packageFqName=<root>]]
         TYPE_REFERENCE
           USER_TYPE
             upperBound: kotlin.collections.Map.Entry<STAR, STAR>?
+            isRaw: true
             USER_TYPE
               USER_TYPE
                 USER_TYPE

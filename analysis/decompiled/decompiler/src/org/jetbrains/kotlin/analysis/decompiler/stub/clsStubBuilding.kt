@@ -194,12 +194,15 @@ internal fun createStubForPackageName(packageDirectiveStub: KotlinPlaceHolderStu
  *
  *  Furthermore, an outer type in an already expanded type (e.g. `Map` in `Map.Entry`) cannot have originated from a type alias, because
  *  nested types cannot be accessed from type aliases. (Although this would change with KT-34281.)
+ *
+ * @param isRaw Whether [typeClassId] is the lower bound of a raw type. Like [abbreviatedType], it applies to the innermost type.
  */
 internal fun createStubForTypeName(
     typeClassId: ClassId,
     parent: StubElement<out PsiElement>,
     abbreviatedType: KotlinClassTypeBean? = null,
     upperBoundFun: ((Int) -> KotlinTypeBean?)? = null,
+    isRaw: Boolean = false,
     bindTypeArguments: (KotlinUserTypeStub, Int) -> Unit = { _, _ -> },
 ): KotlinUserTypeStub {
     @OptIn(ClassIdBasedLocality::class)
@@ -220,6 +223,7 @@ internal fun createStubForTypeName(
         val userTypeStub = KotlinUserTypeStubImpl(
             parent = current,
             upperBound = upperBoundFun?.invoke(level),
+            isRaw = isRaw && level == 0,
             abbreviatedType = abbreviatedType.takeIf { level == 0 },
         )
 
