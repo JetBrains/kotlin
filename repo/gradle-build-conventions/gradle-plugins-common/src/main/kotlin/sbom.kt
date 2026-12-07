@@ -102,6 +102,7 @@ fun Project.configureSbomForTarget(
     target: KotlinTarget,
     publication: MavenPublication,
 ) {
+    apply<SpdxSbomPlugin>()
     val targetName = target.targetName.capitalize()
 
     // Much of the following code is duplicated from 'configureSbom()' above.

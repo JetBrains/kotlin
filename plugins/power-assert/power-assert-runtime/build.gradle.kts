@@ -34,25 +34,26 @@ kotlin {
         )
     }
 
+    configureTargetPublications { publication ->
+        project.configureSbomForTarget(this, publication)
+        // Maven Central requires a Javadoc classified artifact for every non-'pom` publication.
+        publication.artifact(emptyJavadocJar)
+        publication.configureKotlinPomAttributes(
+            project = project,
+            explicitDescription = provider { project.description },
+            explicitName = provider { project.description },
+            // SBOMs are added without a classifier. This means Gradle tries to set packaging to "pom" because there are 2 published
+            // artifacts without classifiers. So we need to be explicit about what packaging is used on each platform.
+            packaging = when (platformType) {
+                KotlinPlatformType.common, KotlinPlatformType.jvm -> "jar"
+                KotlinPlatformType.js, KotlinPlatformType.native, KotlinPlatformType.wasm -> "klib"
+                // An Android JVM target is redundant and not expected.
+                KotlinPlatformType.androidJvm -> error("unexpected platform type; was a JVM android target added accidentally?")
+            },
+        )
+    }
+
     targets.all {
-        configureSbomForTarget()
-        mavenPublication {
-            // Maven Central requires a Javadoc classified artifact for every non-'pom` publication.
-            artifact(emptyJavadocJar)
-            configureKotlinPomAttributes(
-                project = project,
-                explicitDescription = provider { project.description },
-                explicitName = provider { project.description },
-                // SBOMs are added without a classifier. This means Gradle tries to set packaging to "pom" because there are 2 published
-                // artifacts without classifiers. So we need to be explicit about what packaging is used on each platform.
-                packaging = when (platformType) {
-                    KotlinPlatformType.common, KotlinPlatformType.jvm -> "jar"
-                    KotlinPlatformType.js, KotlinPlatformType.native, KotlinPlatformType.wasm -> "klib"
-                    // An Android JVM target is redundant and not expected.
-                    KotlinPlatformType.androidJvm -> error("unexpected platform type; was a JVM android target added accidentally?")
-                },
-            )
-        }
         if (this !is KotlinJvmTarget && this is HasConfigurableKotlinCompilerOptions<*>) {
             compilerOptions {
                 // TODO(KT-50876) Required for reproducible builds.

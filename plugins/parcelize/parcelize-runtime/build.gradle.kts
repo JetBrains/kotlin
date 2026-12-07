@@ -59,22 +59,23 @@ kotlin {
         }
     }
 
+    configureTargetPublications { publication ->
+        project.configureSbomForTarget(this, publication)
+        publication.artifactId = publication.artifactId.replace(project.name, publishedArtifactId)
+        publication.artifact(emptyJavadocJar)
+        publication.configureKotlinPomAttributes(
+            project = project,
+            explicitDescription = provider { project.description },
+            explicitName = provider { "Parcelize Runtime" },
+            packaging = when (platformType) {
+                KotlinPlatformType.common, KotlinPlatformType.jvm -> "jar"
+                KotlinPlatformType.js, KotlinPlatformType.native, KotlinPlatformType.wasm -> "klib"
+                KotlinPlatformType.androidJvm -> error("unexpected Android JVM target")
+            },
+        )
+    }
+
     targets.configureEach {
-        configureSbomForTarget()
-        mavenPublication {
-            artifactId = artifactId.replace(project.name, publishedArtifactId)
-            artifact(emptyJavadocJar)
-            configureKotlinPomAttributes(
-                project = project,
-                explicitDescription = provider { project.description },
-                explicitName = provider { "Parcelize Runtime" },
-                packaging = when (platformType) {
-                    KotlinPlatformType.common, KotlinPlatformType.jvm -> "jar"
-                    KotlinPlatformType.js, KotlinPlatformType.native, KotlinPlatformType.wasm -> "klib"
-                    KotlinPlatformType.androidJvm -> error("unexpected Android JVM target")
-                },
-            )
-        }
         if (this !is KotlinJvmTarget && this is HasConfigurableKotlinCompilerOptions<*>) {
             compilerOptions {
                 // TODO(KT-50876) Required for reproducible builds.
