@@ -437,6 +437,7 @@ include(
     ":kotlin-annotation-processing-base",
     ":kotlin-annotation-processing-runtime",
     ":kotlin-annotation-processing-embeddable",
+    ":kotlin-daemon-client-embeddable",
     ":kotlin-daemon-embeddable",
     ":kotlin-annotations-jvm",
     ":kotlin-scripting-common",
@@ -972,6 +973,7 @@ project(":kotlin-gradle-subplugin-example").projectDir = File("$rootDir/librarie
 project(":examples").projectDir = File("$rootDir/libraries/examples")
 project(":examples:annotation-processor-example").projectDir = File("$rootDir/libraries/examples/annotation-processor-example")
 project(":kotlin-daemon-embeddable").projectDir = File("$rootDir/prepare/kotlin-daemon-embeddable")
+project(":kotlin-daemon-client-embeddable").projectDir = File("$rootDir/prepare/kotlin-daemon-client-embeddable")
 project(":kotlin-annotation-processing-embeddable").projectDir = File("$rootDir/plugins/kapt/kotlin-annotation-processing-embeddable")
 project(":kotlin-annotation-processing-cli").projectDir = File("$rootDir/plugins/kapt/kapt-cli")
 project(":kotlin-annotation-processing-base").projectDir = File("$rootDir/plugins/kapt/kapt-base")

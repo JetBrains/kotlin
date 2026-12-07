@@ -34,7 +34,8 @@ dependencies {
     compileOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
     implementation(project(":kotlin-tooling-core"))
 
-    runtimeOnly(project(":kotlin-compiler-runner"))
+    runtimeOnly(project(":kotlin-compiler-runner")) { isTransitive = false }
+    runtimeOnly(project(":kotlin-daemon-client-embeddable"))
 
     compileOnly(project(":js:typescript-export-standalone"))
     runtimeOnly(project(":js:typescript-export-standalone-embeddable"))
