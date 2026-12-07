@@ -1,0 +1,16 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.documentation.analyzer
+
+import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
+
+abstract class AbstractSignatureGoldenTest : AbstractKdmGoldenTest() {
+    fun runTest(testDataFilePath: String) {
+        val file = ForTestCompileRuntime.transformTestDataPath(testDataFilePath)
+        val bundle = generateDocumentationBundleFromTestData(file)
+        assertMatchesGoldenTextFile(bundle.declarationSignaturesByFragment(), file, ".signatures.txt")
+    }
+}
