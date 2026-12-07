@@ -1121,6 +1121,12 @@ public class CompiledCommonStubsTestGenerated extends AbstractCompiledCommonStub
   }
 
   @Test
+  @TestMetadata("rawTypes.kt")
+  public void testRawTypes() {
+    run("rawTypes.kt");
+  }
+
+  @Test
   @TestMetadata("repeatableAnnotation.kt")
   public void testRepeatableAnnotation() {
     run("repeatableAnnotation.kt");

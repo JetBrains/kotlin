@@ -1,0 +1,14 @@
+KT element: KtClass
+KT element text:
+public final class KotlinClass<Box> public constructor() {
+    public final fun rawBox(): Box<kotlin.Any /* platform type */> /* platform type */ { /* compiled code */ }
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] class KotlinClass<[ResolvedTo(BODY_RESOLVE)] Box> : R|kotlin/Any| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun rawBox(): R|ft<Raw type Box<kotlin/Any!>, Box<*>?>|
+
+    public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=KotlinClass] constructor<[ResolvedTo(BODY_RESOLVE)] Box>(): R|KotlinClass<Box>|
+
+}

@@ -389,6 +389,18 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("rawTypeWithTypeParameterNameClash.kt")
+  public void testRawTypeWithTypeParameterNameClash() {
+    run("rawTypeWithTypeParameterNameClash.kt");
+  }
+
+  @Test
+  @TestMetadata("rawTypes.kt")
+  public void testRawTypes() {
+    run("rawTypes.kt");
+  }
+
+  @Test
   @TestMetadata("secondUnnamedContextParameter.kt")
   public void testSecondUnnamedContextParameter() {
     run("secondUnnamedContextParameter.kt");
