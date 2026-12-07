@@ -5,9 +5,11 @@
 
 package org.jetbrains.kotlin.buildtools.internal.wasm
 
+import org.jetbrains.kotlin.buildtools.api.klib.operations.KlibSnapshottingOperation
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmLinkingOperation
+import org.jetbrains.kotlin.buildtools.internal.klib.operations.KlibSnapshottingOperationImpl
 import org.jetbrains.kotlin.buildtools.internal.wasm.operations.WasmKlibCompilationOperationImpl
 import org.jetbrains.kotlin.buildtools.internal.wasm.operations.WasmLinkingOperationImpl
 import java.nio.file.Path
@@ -22,4 +24,7 @@ internal class WasmPlatformToolchainImpl(private val compilerVersion: String) : 
             destination,
             compilerVersion = compilerVersion
         )
+
+    override fun wasmKlibSnapshottingOperationBuilder(klib: Path): KlibSnapshottingOperation.Builder =
+        KlibSnapshottingOperationImpl(klib)
 }
