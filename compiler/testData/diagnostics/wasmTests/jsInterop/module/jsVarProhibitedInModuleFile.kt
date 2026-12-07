@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// LANGUAGE: -ProhibitVarInJsModuleFile
 // OPT_IN: kotlin.js.ExperimentalWasmJsInterop
 // ISSUE: KT-88343
 
