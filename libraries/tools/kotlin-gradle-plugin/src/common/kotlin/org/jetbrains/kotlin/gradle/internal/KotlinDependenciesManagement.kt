@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.gradle.dsl.multiplatformExtensionOrNull
 import org.jetbrains.kotlin.gradle.plugin.KotlinProjectSetupAction
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinMetadataTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaCompilation
 import org.jetbrains.kotlin.gradle.plugin.mpp.legacyApiConfigurationName
@@ -114,3 +115,14 @@ internal fun DependencyHandler.kotlinDependency(moduleName: String, versionOrNul
 
 internal fun Configuration.allNonProjectDependencies() = allDependencies.matching { it !is ProjectDependency }
 internal fun DependencySet.allNonProjectDependencies() = matching { it !is ProjectDependency }
+
+internal fun Configuration.alignCompilerPluginClasspathVersionsIfEnabled(project: Project, version: Provider<String>) {
+    if (!project.kotlinPropertiesProvider.alignCompilerPluginClasspathVersions.get()) return
+    val configurationName = name
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == KOTLIN_MODULE_GROUP) {
+            details.useVersion(version.get())
+            details.because("Kotlin artifacts in '$configurationName' are aligned to the Kotlin compiler version")
+        }
+    }
+}

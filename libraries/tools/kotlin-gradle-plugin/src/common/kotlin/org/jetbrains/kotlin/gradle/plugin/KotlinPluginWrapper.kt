@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.gradle.fus.BuildUidService
 import org.jetbrains.kotlin.gradle.internal.KOTLIN_BUILD_TOOLS_API_COMPAT
 import org.jetbrains.kotlin.gradle.internal.KOTLIN_BUILD_TOOLS_API_IMPL
 import org.jetbrains.kotlin.gradle.internal.KOTLIN_MODULE_GROUP
+import org.jetbrains.kotlin.gradle.internal.alignCompilerPluginClasspathVersionsIfEnabled
 import org.jetbrains.kotlin.gradle.internal.attributes.setupAttributesMatchingStrategy
 import org.jetbrains.kotlin.gradle.internal.diagnostics.AgpCompatibilityCheck.runAgpCompatibilityCheckIfAgpIsApplied
 import org.jetbrains.kotlin.gradle.internal.diagnostics.AgpWithBuiltInKotlinAppliedCheck.runAgpWithBuiltInKotlinIfAppliedCheck
@@ -116,6 +117,10 @@ abstract class DefaultKotlinBasePlugin : KotlinBasePlugin {
         project.configurations.maybeCreateResolvable(PLUGIN_CLASSPATH_CONFIGURATION_NAME).apply {
             setInvisibleIfSupported()
             addGradlePluginMetadataAttributes(project)
+            alignCompilerPluginClasspathVersionsIfEnabled(
+                project,
+                project.provider { project.kotlinExtensionOrNull?.compilerVersion?.orNull ?: pluginVersion },
+            )
         }
 
         KotlinGradleBuildServices.registerIfAbsentAndStart(project)
@@ -271,6 +276,7 @@ abstract class KotlinBasePluginWrapper : DefaultKotlinBasePlugin() {
             setInvisibleIfSupported()
             isTransitive = false
             addGradlePluginMetadataAttributes(project)
+            alignCompilerPluginClasspathVersionsIfEnabled(project, project.provider { pluginVersion })
         }
         project.maybeCreateCommonizerClasspathConfiguration()
         project.addPgpSignatureHelpers()
