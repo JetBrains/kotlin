@@ -30,6 +30,8 @@ class FastJarFileSystem private constructor(unmapBuffer: MappedByteBuffer.() -> 
 
     override fun findFileByPath(path: String): VirtualFile? {
         val pair = splitPath(path)
+        // Like the core jar file system, which finds no file in an archive it cannot open.
+        if (!archives[pair.first].isReadable) return null
         return handler(pair.first).findFileByPath(pair.second)
     }
 
