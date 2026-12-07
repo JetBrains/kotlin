@@ -329,7 +329,7 @@ fun sumWide(n: Int): Long = if (n == 0) 0L else n + sumWide(n - 1)
 
 // A value class member moves to a static `count-impl`, but its returns still target the
 // original member, so no site matches the function being lowered
-value class Step(val v: Int) {
+inline value class Step(val v: Int) {
     fun count(n: Int): Int = if (n == 0) 0 else v + count(n - 1)
 }
 

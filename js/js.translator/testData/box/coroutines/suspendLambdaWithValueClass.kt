@@ -42,7 +42,7 @@ fun testUlong(): String {
     return "OK"
 }
 
-value class UserValueClass(val raw: String)
+inline value class UserValueClass(val raw: String)
 
 fun testUseValueClass(): String {
     var result = "NOT OK"

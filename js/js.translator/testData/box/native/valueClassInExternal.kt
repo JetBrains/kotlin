@@ -9,14 +9,14 @@ package foo
 
 var numberOfConstructorCalls = 0
 
-value class NotExported(val value: Int) {
+inline value class NotExported(val value: Int) {
    init {
        numberOfConstructorCalls++
    }
 }
 
 @JsExport
-value class Exported(val value: Int) {
+inline value class Exported(val value: Int) {
     init {
         numberOfConstructorCalls++
     }

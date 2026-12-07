@@ -102,7 +102,7 @@ interface InterfaceWithNestedClass {
 
     class ConstructorWithDefaultsAndVarargs(val prefix: String = "", vararg val parts: String)
 
-    value class NestedValue(val value: Int)
+    inline value class NestedValue(val value: Int)
 }
 
 @JsExport

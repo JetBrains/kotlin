@@ -50,7 +50,7 @@ sealed class SealedClass {
     }
 }
 
-value class ValueClass(val content: Int)
+inline value class ValueClass(val content: Int)
 
 fun produceValueClass() = ValueClass(5)
 

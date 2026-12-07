@@ -18,12 +18,12 @@ external fun describeValueOfProperty(o: dynamic, name: String): String
 external fun nullifyTestProperties(o: dynamic): Unit
 
 /* Value classes under test */
-value class IntWrapper(val value: Int)
-value class IntNWrapper(val value: Int?)
-value class FooWrapper(val foo: Foo)
-value class FooNWrapper(val fooN: Foo?)
-value class NativeFooWrapper(val nativeFoo: NativeFoo)
-value class NativeFooNWrapper(val nativeFooN: NativeFoo?)
+inline value class IntWrapper(val value: Int)
+inline value class IntNWrapper(val value: Int?)
+inline value class FooWrapper(val foo: Foo)
+inline value class FooNWrapper(val fooN: Foo?)
+inline value class NativeFooWrapper(val nativeFoo: NativeFoo)
+inline value class NativeFooNWrapper(val nativeFooN: NativeFoo?)
 
 external fun describeIntWrapper(x: IntWrapper): String
 external fun describeIntWrapperN(x: IntWrapper?): String

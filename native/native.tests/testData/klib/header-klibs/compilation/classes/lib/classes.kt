@@ -34,4 +34,4 @@ class B : A() {
     }
 }
 
-value class C(private val b: String)
+inline value class C(private val b: String)

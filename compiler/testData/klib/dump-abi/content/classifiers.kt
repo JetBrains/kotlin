@@ -10,7 +10,7 @@ annotation class AnnotationClass(val property: String) {
     //fun function(): String = ""
 }
 
-value class ValueClass(val property: String) {
+inline value class ValueClass(val property: String) {
     fun function(): String = ""
 }
 

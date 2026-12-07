@@ -1,3 +1,3 @@
 package test
 
-value class Foo(val x: Int)
+inline value class Foo(val x: Int)

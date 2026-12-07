@@ -1,9 +1,9 @@
 // TARGET_BACKEND: NATIVE
 // FILECHECK_STAGE: CStubs
 
-value class A(val i: Int)
-value class B(val a: A)
-value class C(val s: String)
+inline value class A(val i: Int)
+inline value class B(val a: A)
+inline value class C(val s: String)
 
 fun defaultInt(a: Int = 1, aa: Int = 1) = a
 fun defaultA(a: A = A(1), aa: A = A(1)) = a.i

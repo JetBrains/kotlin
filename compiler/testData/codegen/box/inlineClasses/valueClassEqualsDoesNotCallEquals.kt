@@ -5,7 +5,7 @@
 // Native has the same optimization, but this detection technique (patching `equals` on the boxed prototype) is JS-only.
 // See also compiler/testData/codegen/box/inlineClasses/valueClassEqualsDoesNotAllocate.kt
 
-value class Id(val value: Int)
+inline value class Id(val value: Int)
 
 class Holder(val id: Id)
 

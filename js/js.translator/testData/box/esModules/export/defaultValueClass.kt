@@ -4,7 +4,7 @@
 // MODULE: lib
 // FILE: lib.kt
 @JsExport.Default
-value class DefaultValue(val value: String)
+inline value class DefaultValue(val value: String)
 
 // FILE: entry.mjs
 // ENTRY_ES_MODULE

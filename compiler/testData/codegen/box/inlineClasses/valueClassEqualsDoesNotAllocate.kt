@@ -11,7 +11,7 @@
 
 import kotlin.native.runtime.GC
 
-value class Id(val value: Int)
+inline value class Id(val value: Int)
 
 class Holder(val id: Id)
 

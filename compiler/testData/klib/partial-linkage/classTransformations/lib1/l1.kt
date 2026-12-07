@@ -128,7 +128,7 @@ annotation class AnnotationClassWithRenamedParameters(val i: Int, val s: String)
 annotation class AnnotationClassWithReorderedParameters(val i: Int, val s: String)
 annotation class AnnotationClassWithNewParameter(val i: Int)
 
-value class ValueToClass(val x: Int)
+inline value class ValueToClass(val x: Int)
 class ClassToValue(val x: Int)
 
 data class DataToClass(val x: Int, val y: Int)

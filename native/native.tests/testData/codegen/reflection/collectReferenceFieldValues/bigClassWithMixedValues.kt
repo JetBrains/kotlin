@@ -6,11 +6,11 @@
 import kotlin.native.internal.*
 import kotlin.test.*
 
-value class BoxInt(val x: Int)
-value class BoxBoxInt(val x: BoxInt)
+inline value class BoxInt(val x: Int)
+inline value class BoxBoxInt(val x: BoxInt)
 data class A(val x: Int)
-value class BoxA(val x: A)
-value class BoxBoxA(val x: BoxA)
+inline value class BoxA(val x: A)
+inline value class BoxBoxA(val x: BoxA)
 
 
 class X(

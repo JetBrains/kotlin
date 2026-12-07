@@ -4,7 +4,7 @@
 // FILE: Test.kt
 import androidx.compose.runtime.Composable
 
-value class Test private constructor(val i: Int) {
+inline value class Test private constructor(val i: Int) {
     companion object {
         fun default() = Test(0)
     }

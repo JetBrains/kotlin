@@ -46,15 +46,15 @@
 // A value class over a non-primitive type keeps `null` as the "not passed" value, so its default is still boxed.
 // WASM_CHECK_INSTRUCTION_IN_FUNCTION: instruction=struct.new inFunction=valueClassOverString$default
 
-value class InlineClass1(val value: Int)
+inline value class InlineClass1(val value: Int)
 
-value class InlineClass2(val value: InlineClass1)
+inline value class InlineClass2(val value: InlineClass1)
 
-value class InlineClass3<T : Int>(val value: T)
+inline value class InlineClass3<T : Int>(val value: T)
 
-value class InlineClass4<T : Int?>(val value: T)
+inline value class InlineClass4<T : Int?>(val value: T)
 
-value class StringClass(val value: String)
+inline value class StringClass(val value: String)
 
 fun check1(value1: InlineClass1 = InlineClass1(42)): Boolean {
     val value2 = InlineClass1(42)

@@ -6,8 +6,8 @@
 import kotlin.native.internal.*
 import kotlin.test.*
 
-value class BoxInt(val x: Int)
-value class BoxBoxInt(val x: BoxInt)
+inline value class BoxInt(val x: Int)
+inline value class BoxBoxInt(val x: BoxInt)
 
 fun box(): String {
     assertEquals(BoxInt(1).collectReferenceFieldValues(), emptyList<Any>())
