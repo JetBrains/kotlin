@@ -11,7 +11,8 @@ import com.intellij.psi.util.parentOfType
 import com.intellij.psi.util.siblings
 import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.psi.LookupLocallyInternals.ContextKind.*
+import org.jetbrains.kotlin.psi.LookupLocallyInternals.ContextKind.TYPE
+import org.jetbrains.kotlin.psi.LookupLocallyInternals.ContextKind.VALUE
 import org.jetbrains.kotlin.psi.psiUtil.isPropertyParameter
 
 /**
@@ -87,6 +88,30 @@ private fun LocalReferenceTargetLookupVisitor.availableNameElementSequence(): Se
             is KtBlockExpression -> {
                 for (sibling in current.siblings(forward = false, withSelf = false).filterIsInstance<KtElement>()) {
                     yield(sibling to LastDirection.BACKWARDS)
+                }
+                current = p
+                lastDirection = PARENT
+                yield(current to lastDirection)
+            }
+
+            is KtDoWhileExpression -> {
+                if (current == p.condition) {
+                    // val x = 1
+                    // do {
+                    //     val x = 2
+                    // } while (x == 1)
+                    //          ^ this x resolves to the x inside the do, not the outer x
+
+                    // similarly, in type context:
+                    // class X
+                    // do {
+                    //     class X
+                    // } while (listOf<X>().equals(null))
+                    (p.body as? KtBlockExpression)?.let { body ->
+                        for (blockStatement in body.statements.asReversed()) {
+                            yield(blockStatement to LastDirection.BACKWARDS)
+                        }
+                    }
                 }
                 current = p
                 lastDirection = PARENT
