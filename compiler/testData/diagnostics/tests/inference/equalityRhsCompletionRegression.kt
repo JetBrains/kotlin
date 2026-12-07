@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // LANGUAGE_FEATURE_TOGGLED: ResolveEqualsRhsInDependentContextWithCompletion
-// LANGUAGE_FEATURE_TOGGLED_IDENTICAL
 // ISSUE: KT-92087
 // FILE: a.kt
 package a
