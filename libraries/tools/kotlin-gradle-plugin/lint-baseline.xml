@@ -1,0 +1,4482 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0" type="baseline" client="cli" dependencies="false" name="Lint" variant="all" version="9.4.0">
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="            kilobytes &lt; 1024 -> String.format(&quot;%.2f KB&quot;, kilobytes)"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/formattingUtils.kt"
+            line="53"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="                    megabytes &lt; 1024 -> String.format(&quot;%.2f MB&quot;, megabytes)"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/formattingUtils.kt"
+            line="57"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="                        String.format(&quot;%.2f GB&quot;, gigabytes)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/formattingUtils.kt"
+            line="60"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="SimpleDateFormat"
+        message="To get local formatting use `getDateInstance()`, `getDateTimeInstance()`, or `getTimeInstance()`, or use `new SimpleDateFormat(String template, Locale locale)` with for example `Locale.US` for ASCII dates."
+        errorLine1="        private val DATE_FORMATTER = SimpleDateFormat(&quot;yyyy-MM-dd&apos;T&apos;HH:mm:ss&quot;)"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildReportsService.kt"
+            line="364"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        message="Missing space between &quot;matches&quot; on the previous line and &quot;the&quot; here? Resulting string is &quot;matchesthe&quot;."
+        errorLine1="                &quot;the reference dump file&quot;"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/abi/internal/Configs.kt"
+            line="113"
+            column="18"/>
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/abi/internal/Configs.kt"
+            line="112"
+            column="27"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        message="Missing space between &quot;matches&quot; on the previous line and &quot;the&quot; here? Resulting string is &quot;matchesthe&quot;."
+        errorLine1="                &quot;the reference dump file&quot;"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/abi/internal/Configs.kt"
+            line="113"
+            column="18"/>
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/abi/internal/Configs.kt"
+            line="112"
+            column="27"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="                task.pluginClasspath.from("
+        errorLine2="                                     ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/configuration/AbstractKotlinCompileConfig.kt"
+            line="116"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                publishing.publications.withType(MavenPublication::class.java).all { publication ->"
+        errorLine2="                                                                               ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/AbstractKotlinPlugin.kt"
+            line="67"
+            column="80"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            javaSourceSets.all { javaSourceSet ->"
+        errorLine2="                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/AbstractKotlinPlugin.kt"
+            line="98"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            kotlinTarget.compilations.all { kotlinCompilation ->"
+        errorLine2="                                      ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/AbstractKotlinPlugin.kt"
+            line="139"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            kotlinTarget.compilations.all { compilation ->"
+        errorLine2="                                      ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/AbstractKotlinPlugin.kt"
+            line="191"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        publicationConfigureActions.all { action -> action.execute(publication) }"
+        errorLine2="                                    ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/AbstractKotlinTarget.kt"
+            line="196"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                project.configurations.getByName(apiConfigurationName).dependencies.all {"
+        errorLine2="                                                                                    ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/android/AndroidProjectHandler.kt"
+            line="127"
+            column="85"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method matching"
+        errorLine1="        project.tasks.matching { it.name == allTestTaskName }.configureEach { task ->"
+        errorLine2="                      ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/android/AndroidProjectHandler.kt"
+            line="157"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method matching"
+        errorLine1="                            project.tasks.matching { it.name == lowerCamelCaseName(&quot;test&quot;, variant.name) }"
+        errorLine2="                                          ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/android/AndroidProjectHandler.kt"
+            line="165"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="                add(kotlinTask.get().destinationDirectory.get().asFile)"
+        errorLine2="                               ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/android/AndroidProjectHandler.kt"
+            line="255"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method matching"
+        errorLine1="        project.tasks.withType&lt;CInteropMetadataDependencyTransformationTask>().matching { it.sourceSet in allVisibleSourceSets }"
+        errorLine2="                                                                               ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/CInteropMetadataDependencyTransformationTask.kt"
+            line="102"
+            column="80"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="                interopTask.get().settings.classifier,"
+        errorLine2="                            ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/CInteropPropagatedDependencies.kt"
+            line="57"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        project.multiplatformExtension.supportedAppleTargets().all { target ->"
+        errorLine2="                                                               ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/CocoapodsExtension.kt"
+            line="224"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        multiplatformExtension?.sourceSets?.all {"
+        errorLine2="                                            ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/checkers/CommonMainOrTestWithDependsOnChecker.kt"
+            line="25"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="            commonizerClasspath.from(project.maybeCreateCommonizerClasspathConfiguration())"
+        errorLine2="                                ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/CommonizerTasks.kt"
+            line="113"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="                commonizerClasspath.from(maybeCreateCommonizerClasspathConfiguration())"
+        errorLine2="                                    ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/CommonizerTasks.kt"
+            line="206"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    target.binaries.withType(AbstractNativeLibrary::class.java).all { framework ->"
+        errorLine2="                                                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/ConfigureFrameworkExportSideEffect.kt"
+            line="24"
+            column="65"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="        val commonizerTask = commonizeCInteropTask.get()"
+        errorLine2="                                                   ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/CopyCInteropCommonizerTaskOutputForIdeTask.kt"
+            line="42"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    compilation.cinterops.all { interop ->"
+        errorLine2="                          ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/compilationImpl/CreateCInteropTasksSideEffect.kt"
+            line="30"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            runTaskConfigurations.all {"
+        errorLine2="                                  ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/D8EnvironmentConfigurator.kt"
+            line="36"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    multiplatform.awaitTargets().all { target ->"
+        errorLine2="                                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/publishing/ExportTargetPublicationCoordinates.kt"
+            line="53"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        mavenPublicationActions.all { action -> action.execute(publication) }"
+        errorLine2="                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/external/ExternalKotlinTargetImpl.kt"
+            line="106"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="                        val kotlinTask = mainCompilation.compileTaskProvider.get() as? AbstractKotlinCompile&lt;*> ?: continue"
+        errorLine2="                                                                             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/compilerRunner/GradleKotlinCompilerRunner.kt"
+            line="385"
+            column="78"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method findByName"
+        errorLine1="                        val jarTask = project.tasks.findByName(target.artifactsTaskName) as? AbstractArchiveTask ?: continue"
+        errorLine2="                                                    ~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/compilerRunner/GradleKotlinCompilerRunner.kt"
+            line="392"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use named instead of getByName"
+        errorLine1="                            val jar = project.tasks.getByName(target.artifactsTaskName) as Jar"
+        errorLine2="                                                    ~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/compilerRunner/GradleKotlinCompilerRunner.kt"
+            line="395"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method findByName"
+        errorLine1="            val jarTask = project.tasks.findByName(sourceSet.jarTaskName) as? Jar"
+        errorLine2="                                        ~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/compilerRunner/GradleKotlinCompilerRunner.kt"
+            line="434"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        .all { target -> MultiplatformTargetMetrics.collectMetrics(target, project) }"
+        errorLine2="         ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/statistics/JsPlatformReportSetupAction.kt"
+            line="14"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="                        val kaptJavaOutput = kaptTaskProvider.get().destinationDir.get().asFile"
+        errorLine2="                                                              ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/kapt/Kapt3KotlinGradleSubplugin.kt"
+            line="217"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="            task.kaptClasspath.from(kaptClasspathConfiguration).disallowChanges()"
+        errorLine2="                               ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/kapt/Kapt3KotlinGradleSubplugin.kt"
+            line="302"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="                    { kaptGenerateStubsTask.get().javaOutputDir.takeIf { it.isPresent } }"
+        errorLine2="                                            ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/configuration/KaptConfig.kt"
+            line="70"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="            task.kaptJars.from(project.configurations.getByName(Kapt3GradleSubplugin.KAPT_WORKER_DEPENDENCIES_CONFIGURATION_NAME))"
+        errorLine2="                          ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/configuration/KaptConfig.kt"
+            line="186"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="            task.kaptJars.from(project.configurations.getByName(Kapt3GradleSubplugin.KAPT_WORKER_DEPENDENCIES_CONFIGURATION_NAME))"
+        errorLine2="                          ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/configuration/KaptConfig.kt"
+            line="232"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        android.sourceSets.all { androidSourceSet ->"
+        errorLine2="                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/sources/android/KotlinAndroidSourceSets.kt"
+            line="40"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="            val compileTaskCompilerOptions = compileTask.get().compilerOptions"
+        errorLine2="                                                         ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/KotlinBaseApiPlugin.kt"
+            line="167"
+            column="58"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        kotlinExtension.supportedAppleTargets().all { target ->"
+        errorLine2="                                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="158"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        cocoapodsExtension.pods.all { pod ->"
+        errorLine2="                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="326"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            kotlinExtension.supportedAppleTargets().all { target ->"
+        errorLine2="                                                    ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="345"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        cocoapodsExtension.pods.all { pod ->"
+        errorLine2="                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="527"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            kotlinExtension.supportedAppleTargets().all loop@{ target ->"
+        errorLine2="                                                    ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="536"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            kotlinExtension.supportedAppleTargets().all { target ->"
+        errorLine2="                                                    ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="582"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                target.compilations.getByName(KotlinCompilation.MAIN_COMPILATION_NAME).cinterops.all { interop ->"
+        errorLine2="                                                                                                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="583"
+            column="98"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        project.multiplatformExtension.supportedAppleTargets().all { target ->"
+        errorLine2="                                                               ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="595"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            target.binaries.all { binary ->"
+        errorLine2="                            ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="596"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        cocoapodsExtension.pods.all { pod ->"
+        errorLine2="                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="607"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                multiplatformExtension.supportedAppleTargets().all { target ->"
+        errorLine2="                                                               ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="653"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            multiplatformExtension.supportedAppleTargets().all { target ->"
+        errorLine2="                                                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="712"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            cocoapodsExtension.pods.all { pod ->"
+        errorLine2="                                    ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="756"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        cocoapodsExtension.pods.all {"
+        errorLine2="                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="770"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                project.tasks.withType&lt;EmbedAndSignTask>().all { embedAndSignTask ->"
+        errorLine2="                                                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="772"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        cocoapodsExtension.pods.all {"
+        errorLine2="                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="784"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            (auxiliary as? KotlinNativeCompilation)?.cinterops?.all { it.dependencyFiles += mainCinteropOutputs }"
+        errorLine2="                                                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/compilationImpl/KotlinCompilationAssociator.kt"
+            line="101"
+            column="65"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of whenObjectAdded"
+        errorLine1="        target.compilations.whenObjectAdded { added ->"
+        errorLine2="                            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/compilationImpl/factory/KotlinCompilationImplFactory.kt"
+            line="117"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="internal fun KotlinTarget.runKotlinCompilationSideEffects() = compilations.all { compilation ->"
+        errorLine2="                                                                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/compilationImpl/KotlinCompilationSideEffect.kt"
+            line="33"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method matching"
+        errorLine1="                .matching { it.name == compilation.compileKotlinTaskName }"
+        errorLine2="                 ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/compilationImpl/KotlinCompilationSourceSetInclusion.kt"
+            line="121"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="                project.dependencies.create(objectFactory.fileCollection().from(project.provider { taskProvider.get().libraries }))"
+        errorLine2="                                                                                                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/configuration/KotlinCompileConfig.kt"
+            line="48"
+            column="113"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    compilations.all {"
+        errorLine2="                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/KotlinDependenciesManagement.kt"
+            line="94"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        targets.matching { target -> target.platformType != KotlinPlatformType.common }.all { target ->"
+        errorLine2="                                                                                        ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/hierarchy/KotlinHierarchyDslImpl.kt"
+            line="43"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            target.compilations.all { compilation ->"
+        errorLine2="                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/hierarchy/KotlinHierarchyDslImpl.kt"
+            line="44"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            target.subTargets.all { subTarget ->"
+        errorLine2="                              ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsBinaryContainer.kt"
+            line="53"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            target.subTargets.all { subTarget ->"
+        errorLine2="                              ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsBinaryContainer.kt"
+            line="86"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            .all {"
+        errorLine2="             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrSubTarget.kt"
+            line="59"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        testRuns.all { configureTestRunDefaults(it) }"
+        errorLine2="                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrSubTarget.kt"
+            line="98"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            .all { compilation ->"
+        errorLine2="             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrSubTarget.kt"
+            line="104"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        target.testRuns.matching { it.name == testRun.name }.all { parentTestRun ->"
+        errorLine2="                                                             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrSubTarget.kt"
+            line="150"
+            column="62"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        target.compilations.all { compilation ->"
+        errorLine2="                            ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrSubTarget.kt"
+            line="180"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            .all { testCompilation ->"
+        errorLine2="             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTarget.kt"
+            line="168"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                            mainCompilation.all {"
+        errorLine2="                                            ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTarget.kt"
+            line="174"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        compilations.all { compilation ->"
+        errorLine2="                     ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTarget.kt"
+            line="205"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                .all { binary ->"
+        errorLine2="                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTarget.kt"
+            line="209"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            .all {"
+        errorLine2="             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTarget.kt"
+            line="327"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                    .all {"
+        errorLine2="                     ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTarget.kt"
+            line="330"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            .all { compilation ->"
+        errorLine2="             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTarget.kt"
+            line="353"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                    .all { binary ->"
+        errorLine2="                     ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTarget.kt"
+            line="356"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="            KotlinJsCompilerOptionsHelper.syncOptionsAsConvention(linkTask.get().compilerOptions, task.linkCompilerOptions)"
+        errorLine2="                                                                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTarget.kt"
+            line="390"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            target.compilations.all { compilation ->"
+        errorLine2="                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTargetConfigurator.kt"
+            line="28"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                        .all {"
+        errorLine2="                         ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/KotlinJsIrTargetConfigurator.kt"
+            line="32"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            .all { subTarget ->"
+        errorLine2="             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/KotlinJsPlatformTestRun.kt"
+            line="72"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        target.subTargets.all { subTarget ->"
+        errorLine2="                          ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/KotlinJsPlatformTestRun.kt"
+            line="82"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            onTestFrameworkCallbacks.all { callback ->"
+        errorLine2="                                     ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/KotlinJsTest.kt"
+            line="49"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of whenObjectAdded"
+        errorLine1="        target.testRuns.matching { it.name == name }.whenObjectAdded {"
+        errorLine2="                                                     ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/KotlinJsTestRunFactory.kt"
+            line="22"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        javaSourceSets.all { javaSourceSet ->"
+        errorLine2="                       ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/KotlinJvmTarget.kt"
+            line="191"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            javaSourceSets.all { javaSourceSet ->"
+        errorLine2="                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/KotlinJvmTarget.kt"
+            line="218"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        compilations.all { compilation ->"
+        errorLine2="                     ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/KotlinJvmTarget.kt"
+            line="231"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    multiplatformExtension.targets.all { target ->"
+        errorLine2="                                   ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/resources/publication/KotlinJvmTargetResourcesPublication.kt"
+            line="20"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            kotlinExtension.sourceSets.all { sourceSet ->"
+        errorLine2="                                       ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/metadata/KotlinMetadataTargetConfigurator.kt"
+            line="72"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        targets.all { it.withSourcesJar(publish) }"
+        errorLine2="                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/dsl/KotlinMultiplatformExtension.kt"
+            line="248"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    target.compilations.all {"
+        errorLine2="                        ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/KotlinNativeConfigureBinariesSideEffect.kt"
+            line="39"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    target.binaries.all {"
+        errorLine2="                    ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/KotlinNativeConfigureBinariesSideEffect.kt"
+            line="46"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    target.binaries.withType(Executable::class.java).all {"
+        errorLine2="                                                     ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/KotlinNativeConfigureBinariesSideEffect.kt"
+            line="50"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    target.binaries.prefixGroups.all { prefixGroup ->"
+        errorLine2="                                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/KotlinNativeConfigureBinariesSideEffect.kt"
+            line="54"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        prefixGroup.binaries.all {"
+        errorLine2="                             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/KotlinNativeConfigureBinariesSideEffect.kt"
+            line="59"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    target.compilations.all {"
+        errorLine2="                        ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/KotlinNativeConfigureBinariesSideEffect.kt"
+            line="65"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="        project, compilation, compilation.compileTaskProvider.get().compilerOptions.moduleName.get()"
+        errorLine2="                                                              ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/tasks/KotlinNativeTasks.kt"
+            line="525"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            target.compilations.all { compilation ->"
+        errorLine2="                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/resolver/KotlinProjectNpmResolver.kt"
+            line="71"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use named instead of getByName"
+        errorLine1="                    it.dependsOn(getByName(kotlinCompilation.compileAllTaskName))"
+        errorLine2="                                 ~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/KotlinSourceSetProcessor.kt"
+            line="114"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="        val child = childProvider.get()"
+        errorLine2="                                  ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/testing/internal/KotlinTestReport.kt"
+            line="90"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="        val child = childProvider.get()"
+        errorLine2="                                  ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/testing/internal/KotlinTestReport.kt"
+            line="100"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="            it.registerTestTask(taskHolder.get())"
+        errorLine2="                                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/testing/internal/KotlinTestsRegistry.kt"
+            line="44"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use named instead of getByName"
+        errorLine1="            val jarTask = project.tasks.getByName(artifactsTaskName) as Jar"
+        errorLine2="                                        ~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/KotlinWithJavaTarget.kt"
+            line="83"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    project.kotlinExtension.sourceSets.all { sourceSet ->"
+        errorLine2="                                       ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/sources/LanguageSettingsSetupAction.kt"
+            line="43"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use named instead of getByName"
+        errorLine1="                project.tasks.getByName(associatedCompilation.compileKotlinTaskName) as AbstractKotlinCompileTool&lt;*>"
+        errorLine2="                              ~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/sources/LanguageSettingsSetupAction.kt"
+            line="47"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    multiplatformExtension.targets.all { target -> MultiplatformTargetMetrics.collectMetrics(target, project) }"
+        errorLine2="                                   ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/statistics/MultiplatformPlatformReportSetupAction.kt"
+            line="12"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="        get() = linkTaskProvider.get().toolOptions.freeCompilerArgs.get()"
+        errorLine2="                                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/NativeBinaries.kt"
+            line="111"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="        get() = linkTaskProvider.get()"
+        errorLine2="                                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/NativeBinaries.kt"
+            line="128"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="        get() = runTaskProvider?.get()"
+        errorLine2="                                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/NativeBinaries.kt"
+            line="225"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                    runTaskConfigurations.all {"
+        errorLine2="                                          ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/NoBundleConfigurator.kt"
+            line="134"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            runTaskConfigurations.all {"
+        errorLine2="                                  ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/NodeJsEnvironmentConfigurator.kt"
+            line="52"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use named instead of getByName"
+        errorLine1="        get() = project.tasks.getByName(packageJsonTaskName) as KotlinPackageJsonTask"
+        errorLine2="                              ~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/NpmProject.kt"
+            line="88"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        .all { kotlinTarget ->"
+        errorLine2="         ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/publishing/Publishing.kt"
+            line="129"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="                task.scriptDefinitions.from(discoveryResultConfiguration)"
+        errorLine2="                                       ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/scripting/internal/ScriptingGradleSubplugin.kt"
+            line="104"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    target.binaries.withType(Framework::class.java).all { framework ->"
+        errorLine2="                                                    ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/SetupEmbedAndSignAppleFrameworkTaskSideEffect.kt"
+            line="17"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    kotlin.targets.all { target ->"
+        errorLine2="                   ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/SetupKotlinNativePlatformDependenciesAndStdlib.kt"
+            line="34"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        target.compilations.all { compilation ->"
+        errorLine2="                            ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/SetupKotlinNativePlatformDependenciesAndStdlib.kt"
+            line="35"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        appleTargets.all { target ->"
+        errorLine2="                     ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftexport/SetupSwiftExportDSL.kt"
+            line="85"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="                kotlinCompilation.binaries.all {"
+        errorLine2="                                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/SubpluginEnvironment.kt"
+            line="78"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="        task.swiftExportClasspath.from(SwiftExportClasspathResolvableConfiguration)"
+        errorLine2="                                  ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftexport/SwiftExport.kt"
+            line="299"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="        task.exportConfigurationFiles.from(exportConfiguration)"
+        errorLine2="                                      ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftexport/SwiftExport.kt"
+            line="308"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="            task.apiConfigurationFiles.from(apiConfiguration)"
+        errorLine2="                                       ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftexport/SwiftExport.kt"
+            line="311"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    swiftPMImportExtension.swiftPMDependencies.all {"
+        errorLine2="                                               ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="56"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    kotlinExtension.swiftPMImportTargets().all { target ->"
+        errorLine2="                                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="274"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        target.binaries.all { binary ->"
+        errorLine2="                        ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="390"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        swiftPMImportExtension.swiftPMDependencies.all spmDependency@{ swiftPMDependency ->"
+        errorLine2="                                                   ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="417"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="    val frameworkSearchPathsDump = defFilesAndLdDumpGenerationTask.get().frameworkSearchpathFilePath(target.konanTarget.appleArchitecture)"
+        errorLine2="                                                                   ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="773"
+            column="68"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="    val librariesSearchPathsDump = defFilesAndLdDumpGenerationTask.get().librarySearchpathFilePath(target.konanTarget.appleArchitecture)"
+        errorLine2="                                                                   ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="774"
+            column="68"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use named instead of getByName"
+        errorLine1="                val fetchTask = tasks.getByName(FetchSyntheticImportProjectPackages.TASK_NAME) as FetchSyntheticImportProjectPackages"
+        errorLine2="                                      ~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="1057"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        .all { cinterop ->"
+        errorLine2="         ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftPMImportProducts.kt"
+            line="96"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            target.binaries.all {"
+        errorLine2="                            ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/uklibs/consumption/UklibConsumptionSetupAction.kt"
+            line="144"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    target.compilations.all { compilation ->"
+        errorLine2="                        ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/wasm/WasmBinaryPreparationSetupAction.kt"
+            line="38"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    compilation.binaries.all { binary ->"
+        errorLine2="                         ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/wasm/WasmBinaryTransformRegisteringSetupAction.kt"
+            line="44"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="                            task.project.provider { linkSyncTask.get().destinationDirectory.get() },"
+        errorLine2="                                                                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/WebpackConfigurator.kt"
+            line="107"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Avoid using method get"
+        errorLine1="                            task.project.provider { linkSyncTask.get().destinationDirectory.get() },"
+        errorLine2="                                                                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/WebpackConfigurator.kt"
+            line="214"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        configurationActions.all { configure ->"
+        errorLine2="                             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/ir/WebpackConfigurator.kt"
+            line="281"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        target.compilations.all { compilation ->"
+        errorLine2="                            ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/applyUserDefinedAttributes.kt"
+            line="36"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use register instead of create"
+        errorLine1="): Configuration = create(name, configurationOnCreate).apply {"
+        errorLine2="                   ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/configurations.kt"
+            line="30"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use register instead of create"
+        errorLine1="): Configuration = findConsumable(name) ?: create(name) {"
+        errorLine2="                                           ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/configurations.kt"
+            line="84"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        is AppExtension -> androidExtension.applicationVariants.all(action)"
+        errorLine2="                                                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/forEachAndroidVariant.kt"
+            line="21"
+            column="65"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            androidExtension.libraryVariants.all(action)"
+        errorLine2="                                             ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/forEachAndroidVariant.kt"
+            line="23"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        is TestExtension -> androidExtension.applicationVariants.all(action)"
+        errorLine2="                                                                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/forEachAndroidVariant.kt"
+            line="26"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        androidExtension.testVariants.all(action)"
+        errorLine2="                                      ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/forEachAndroidVariant.kt"
+            line="29"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        androidExtension.unitTestVariants.all(action)"
+        errorLine2="                                          ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/forEachAndroidVariant.kt"
+            line="30"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="            it.bouncyCastleClasspath.from(bcConfiguration)"
+        errorLine2="                                     ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/publishing/helpers.kt"
+            line="37"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Passing Configuration to ConfigurableFileCollection.from results in eager resolution of this configuration. Instead use project.files(configuration) or configuration.incoming.artifactView {}.files to wrap the configuration making it lazy."
+        errorLine1="            it.bouncyCastleClasspath.from(bcConfiguration)"
+        errorLine2="                                     ~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/publishing/helpers.kt"
+            line="65"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        is KotlinMultiplatformExtension -> targets.all(action)"
+        errorLine2="                                                   ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/kotlinExtensionUtils.kt"
+            line="26"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="            publishing.publications.withType(MavenPublication::class.java).all { publication ->"
+        errorLine2="                                                                           ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/uklibs/publication/rewritePomForKotlinDomApiCompat.kt"
+            line="27"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    target.compilations.all { compilation ->"
+        errorLine2="                        ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/web/npm/shared/setupSharedNpmSubproject.kt"
+            line="46"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    targets.withType(KotlinMetadataTarget::class.java).all { target ->"
+        errorLine2="                                                       ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/uitls.kt"
+            line="16"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="        target.compilations.withType(KotlinSharedNativeCompilation::class.java).all { compilation ->"
+        errorLine2="                                                                                ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/uitls.kt"
+            line="17"
+            column="81"/>
+    </issue>
+
+    <issue
+        id="EagerGradleConfiguration"
+        message="Use configureEach instead of all"
+        errorLine1="    sourceSets.withType(DefaultKotlinSourceSet::class.java).all { sourceSet ->"
+        errorLine2="                                                            ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/uitls.kt"
+            line="26"
+            column="61"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val podfile: Property&lt;File>"
+        errorLine2="                 ~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/tasks/AbstractPodInstallTask.kt"
+            line="34"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val relativeResourcePlacement: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/resources/AssembleHierarchicalResourcesTask.kt"
+            line="57"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="        val fusReportDirectory: Property&lt;File>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/statistics/BuildFinishBuildService.kt"
+            line="44"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val outputFile: Property&lt;File>"
+        errorLine2="        ~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/tasks/CInteropWorkAction.kt"
+            line="29"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val errorFile: Property&lt;File>"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/tasks/CInteropWorkAction.kt"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val actualNativeHomeDirectory: Property&lt;File>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/tasks/CInteropWorkAction.kt"
+            line="41"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val projectPath: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/CheckCocoaPodsHasNoSwiftPMDependencies.kt"
+            line="32"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val rootProjectDir: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/CheckCocoaPodsHasNoSwiftPMDependencies.kt"
+            line="38"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val pom: Property&lt;File>"
+        errorLine2="                 ~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/publishing/CheckPomTask.kt"
+            line="28"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val builtProductsDir: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/CheckSandboxAndWriteProtectionTask.kt"
+            line="22"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val commonizerDirectory: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/CommonizerTasks.kt"
+            line="247"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val dsymPath: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/CopyDsymDuringArchiving.kt"
+            line="25"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val buildSystemDirectory: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/CreateBuildSystemDirectory.kt"
+            line="29"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val defFileProperty: Property&lt;File> = params.services.objectFactory.property&lt;File>().convention("
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/DefaultCInteropSettings.kt"
+            line="84"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val xcframeworkPath: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/GenerateSyntheticLinkageImportProject.kt"
+            line="90"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="        abstract val konanDistributionLocation: Property&lt;File>"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/ide/dependencyResolvers/IdeKonanDistributionLibsService.kt"
+            line="34"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    internal abstract val _outputFileProperty: Property&lt;File>"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/Kotlin2JsCompile.kt"
+            line="95"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val outputFileProperty: Property&lt;File>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/Kotlin2JsCompile.kt"
+            line="100"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="        val sessionsDir: Property&lt;File>"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/KotlinGradleBuildServices.kt"
+            line="25"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val packageJson: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/tasks/KotlinPackageJsonTask.kt"
+            line="97"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val podspec: Property&lt;File>"
+        errorLine2="                 ~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/tasks/PodInstallTask.kt"
+            line="26"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    internal abstract val podsXcodeProjDir: Property&lt;File>"
+        errorLine2="                          ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/tasks/PodSetupBuildTask.kt"
+            line="38"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    internal abstract val outputDir: Property&lt;File>"
+        errorLine2="                          ~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/tasks/PodspecTask.kt"
+            line="42"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    internal abstract val gradleWrapperFile: Property&lt;File>"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/tasks/PodspecTask.kt"
+            line="101"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val sourcePackageResolvedFile: Property&lt;File>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftResolveWorkAction.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val destinationPackageResolved: Property&lt;File>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftResolveWorkAction.kt"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val sourceWorkspaceStateFile: Property&lt;File>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftResolveWorkAction.kt"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val destinationWorkspaceStateFile: Property&lt;File>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftResolveWorkAction.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val builtProductsDirectory: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/SymbolicLinkToFrameworkTask.kt"
+            line="37"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val frameworkPath: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/SymbolicLinkToFrameworkTask.kt"
+            line="43"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val dsymPath: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/SymbolicLinkToFrameworkTask.kt"
+            line="47"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val projectDir: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/ValidateLocalSwiftPMDependencies.kt"
+            line="32"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="        abstract val currentJvmJdkToolsJar: Property&lt;File>"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/wasm/internal/WasmBinaryTransform.kt"
+            line="64"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="        abstract val projectRootFile: Property&lt;File>"
+        errorLine2="                     ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/wasm/internal/WasmBinaryTransform.kt"
+            line="77"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="        abstract val buildDir: Property&lt;File>"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/wasm/internal/WasmBinaryTransform.kt"
+            line="86"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val xcodebuildFinishedMarkerFile: Property&lt;File>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/XcodebuildArgsDumpWorkAction.kt"
+            line="80"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val currentDir: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/xcodeIntegrations.kt"
+            line="74"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    abstract val currentDir: Property&lt;File>"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/xcodeIntegrations.kt"
+            line="202"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="    val envConfiguration = System.getenv(&quot;CONFIGURATION&quot;)"
+        errorLine2="                                  ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/AppleXcodeTasks.kt"
+            line="183"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        val envConfiguration = System.getenv(&quot;CONFIGURATION&quot;)"
+        errorLine2="                                      ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/AppleXcodeTasks.kt"
+            line="617"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        val roDepCachePath = System.getenv(READONLY_CACHE_ENV_VAR)"
+        errorLine2="                                    ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/configuration/KotlinCompileConfig.kt"
+            line="150"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="                    &quot;$nodePath${File.pathSeparator}${System.getenv(&quot;PATH&quot;)}&quot;"
+        errorLine2="                                                            ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/Npm.kt"
+            line="118"
+            column="61"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="    override fun obtain(): Map&lt;String, String> = System.getenv()"
+        errorLine2="                                                        ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/SystemGetEnvSource.kt"
+            line="23"
+            column="57"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        val term = System.getenv(&quot;TERM&quot;)              // Standard UNIX environment variable"
+        errorLine2="                          ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/ToolingDiagnosticRenderingOptions.kt"
+            line="121"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        val colorTerm = System.getenv(&quot;COLORTERM&quot;)    // Explicit color support flag, e.g., &quot;truecolor&quot;"
+        errorLine2="                               ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/ToolingDiagnosticRenderingOptions.kt"
+            line="122"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        val termProgram = System.getenv(&quot;TERM_PROGRAM&quot;) // Terminal emulator program, e.g., &quot;vscode&quot;, &quot;iTerm.app&quot;"
+        errorLine2="                                 ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/ToolingDiagnosticRenderingOptions.kt"
+            line="123"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        val ansicon = System.getenv(&quot;ANSICON&quot;)        // Set by ANSICON and similar Windows terminal enhancers"
+        errorLine2="                             ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/ToolingDiagnosticRenderingOptions.kt"
+            line="131"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        val conEmuANSI = System.getenv(&quot;ConEmuANSI&quot;)  // Set by ConEmu terminal"
+        errorLine2="                                ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/ToolingDiagnosticRenderingOptions.kt"
+            line="132"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        val wtSession = System.getenv(&quot;WT_SESSION&quot;)   // Set by Windows Terminal"
+        errorLine2="                               ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/ToolingDiagnosticRenderingOptions.kt"
+            line="133"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        return project.extensions.extraProperties.getOrNull(&quot;$XCODE_ENVIRONMENT_OVERRIDE_KEY.$name&quot;) as? String ?: System.getenv(name)"
+        errorLine2="                                                                                                                          ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/XcodeEnvironment.kt"
+            line="137"
+            column="123"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="                exec.environment(&quot;PATH&quot;, &quot;$nodePath${File.pathSeparator}${System.getenv(&quot;PATH&quot;)}&quot;)"
+        errorLine2="                                                                                 ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/yarn/YarnBasics.kt"
+            line="66"
+            column="82"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        val gradlewPath = System.getenv(GRADLEW_PATH_ENV)?.let { File(it) }"
+        errorLine2="                                 ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/xcodeIntegrations.kt"
+            line="86"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="GradleConfigurationCacheBroadInputs"
+        message="Use Project.providers.environmentVariable instead of getenv"
+        errorLine1="        val gradleProjectPath = System.getenv(GRADLE_PROJECT_PATH_ENV)"
+        errorLine2="                                       ~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/xcodeIntegrations.kt"
+            line="90"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="GradleLikelyBug"
+        message="Implicit usage of toString on a Provider"
+        errorLine1="                &quot;Validation could not be performed as targets $unsupportedTargets &quot; +"
+        errorLine2="                                                               ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/abi/KotlinAbiDumpTaskImpl.kt"
+            line="92"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="GradleLikelyBug"
+        message="Implicit usage of toString on a Provider"
+        errorLine1="        check(nativeTargets.isNotEmpty()) { &quot;Could not identify native targets for platform: &apos;$platform&apos; and architectures: &apos;$archs&apos;&quot; }"
+        errorLine2="                                                                                                                              ~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="286"
+            column="127"/>
+    </issue>
+
+    <issue
+        id="GradleLikelyBug"
+        message="Implicit usage of toString on a Provider"
+        errorLine1="            Could not identify build type for Kotlin framework &apos;${cocoapodsExtension.podFrameworkName.get()}&apos; built via cocoapods plugin with CONFIGURATION=$xcodeConfiguration."
+        errorLine2="                                                                                                                                                             ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="292"
+            column="158"/>
+    </issue>
+
+    <issue
+        id="GradleLikelyBug"
+        message="Implicit usage of toString on a Provider"
+        errorLine1="            Add xcodeConfigurationToNativeBuildType[&quot;$xcodeConfiguration&quot;]=NativeBuildType.DEBUG or xcodeConfigurationToNativeBuildType[&quot;$xcodeConfiguration&quot;]=NativeBuildType.RELEASE to cocoapods plugin configuration"
+        errorLine2="                                                      ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="293"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="GradleLikelyBug"
+        message="Implicit usage of toString on a Provider"
+        errorLine1="            Add xcodeConfigurationToNativeBuildType[&quot;$xcodeConfiguration&quot;]=NativeBuildType.DEBUG or xcodeConfigurationToNativeBuildType[&quot;$xcodeConfiguration&quot;]=NativeBuildType.RELEASE to cocoapods plugin configuration"
+        errorLine2="                                                                                                                                          ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="293"
+            column="139"/>
+    </issue>
+
+    <issue
+        id="GradleLikelyBug"
+        message="Implicit usage of toString on a Provider"
+        errorLine1="    override fun toString(): String = &quot;KotlinCompilationNpmResolver(${npmProject.name})&quot;"
+        errorLine2="                                                                      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/resolver/KotlinCompilationNpmResolver.kt"
+            line="146"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="GradleLikelyBug"
+        message="Use get instead of toString"
+        errorLine1="            return property.toString()"
+        errorLine2="                            ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/hierarchy/KotlinSourceSetTreeClassifier.kt"
+            line="85"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="GradleLikelyBug"
+        message="Implicit usage of toString on a Provider"
+        errorLine1="            &quot;Input file $fileName should exist&quot;"
+        errorLine2="                         ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/LockStoreTask.kt"
+            line="34"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="GradleLikelyBug"
+        message="Use get instead of toString"
+        errorLine1="            return property.toString()"
+        errorLine2="                            ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/targetHierarchy/SourceSetTreeClassifier.kt"
+            line="44"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="GradlePerformance"
+        message="Avoid using method mustRunAfter"
+        errorLine1="    mustRunAfter(tasksForVisibleSourceSets)"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/CInteropMetadataDependencyTransformationTask.kt"
+            line="104"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="GradlePerformance"
+        message="Avoid using method mustRunAfter"
+        errorLine1="                    it.mustRunAfter(packageJsonTask)"
+        errorLine2="                       ~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/tasks/KotlinPackageJsonTask.kt"
+            line="207"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="GradlePerformance"
+        message="Avoid using method mustRunAfter"
+        errorLine1="        task.mustRunAfter("
+        errorLine2="             ~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/web/npm/NpmResolverPluginApplier.kt"
+            line="149"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="GradlePerformance"
+        message="Avoid using method mustRunAfter"
+        errorLine1="        it.mustRunAfter(embedAndSignIntegration)"
+        errorLine2="           ~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="994"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="GradlePerformance"
+        message="Avoid using method mustRunAfter"
+        errorLine1="            task.mustRunAfter(wasmNodeJsRootPlugin.toolingInstallTaskProvider)"
+        errorLine2="                 ~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/wasm/npm/WasmNpmResolverPlugin.kt"
+            line="57"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="        val rootProjectDir = rootProject.projectDir"
+        errorLine2="                             ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/AppleXcodeTasks.kt"
+            line="588"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="                project.rootProject"
+        errorLine2="                        ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="310"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="            task.rootProjectDir.set(rootProject.projectDir)"
+        errorLine2="                                    ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="202"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Avoid using method findProject"
+        errorLine1="            val dependentProject = project.findProject(componentIdentifier.projectPath)"
+        errorLine2="                                           ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/resolver/KotlinCompilationNpmResolver.kt"
+            line="323"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="    rootProject.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/web/npm/shared/KotlinSharedNpmProjectsRegistry.kt"
+            line="250"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="            rootProject.projectDir.resolve(SHARED_XCODE_DUMP_DIR)"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="937"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="            rootProject.projectDir.resolve(SHARED_SYNTHETIC_PACKAGE_DIR)"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="945"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="            rootProject.projectDir.resolve(SHARED_CHECKOUT_DIR)"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="953"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="private fun Project.rootDirFile(): File = rootProject.projectDir"
+        errorLine2="                                          ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/apple/swiftimport/SwiftImportSetupAction.kt"
+            line="1003"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="        project.rootProject.layout.buildDirectory.asFile.get()"
+        errorLine2="                ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/configureReporing.kt"
+            line="44"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="    rootProject.extensions.extraProperties.getOrPut(key, provideValue)"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/extraProperties.kt"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="        else -> rootProject"
+        errorLine2="                ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/internal/jsToolingProject.kt"
+            line="32"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="    get() = kotlinPropertiesProvider.kotlinUserHomeDir?.let(rootProject.projectDir::resolve)"
+        errorLine2="                                                            ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/persistentCaches.kt"
+            line="18"
+            column="61"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="    val rootProject = compositeRootProject ?: rootProject"
+        errorLine2="                                              ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/persistentCaches.kt"
+            line="22"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="GradleProjectIsolation"
+        message="Use isolated.rootProject instead of getRootProject"
+        errorLine1="    override fun extraProperties(project: Project): ExtraPropertiesExtension = project.rootProject.extraProperties"
+        errorLine2="                                                                                       ~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/singleAction.kt"
+            line="54"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.hash.FileHasher"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/AbstractNodeModulesCache.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.hash.FileHasher"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/AbstractSetupTask.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method hash from org.gradle.internal.hash.FileHasher)"
+        errorLine1="                    fileHasher.hash(dist).toByteArray().toHex()"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/AbstractSetupTask.kt"
+            line="198"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method toByteArray from org.gradle.internal.hash.HashCode)"
+        errorLine1="                    fileHasher.hash(dist).toByteArray().toHex()"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/AbstractSetupTask.kt"
+            line="198"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method hash from org.gradle.internal.hash.FileHasher)"
+        errorLine1="        val currentDistHash = fileHasher.hash(dist).toByteArray().toHex()"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/AbstractSetupTask.kt"
+            line="235"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method toByteArray from org.gradle.internal.hash.HashCode)"
+        errorLine1="        val currentDistHash = fileHasher.hash(dist).toByteArray().toHex()"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/AbstractSetupTask.kt"
+            line="235"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.publish.maven.internal.publication.MavenPublicationInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/checkers/AndroidPublicationNotConfiguredChecker.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.GeneratedSubclass"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tooling/BuildKotlinToolingMetadataTask.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method publicType from org.gradle.api.internal.GeneratedSubclass)"
+        errorLine1="        return target.publicType().canonicalName"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tooling/BuildKotlinToolingMetadataTask.kt"
+            line="133"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.operations.BuildOperationDescriptor"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="23"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.operations.BuildOperationListener"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="24"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.operations.BuildOperationListenerManager"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="25"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.operations.OperationFinishEvent"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="26"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.operations.OperationIdentifier"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="27"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.operations.OperationProgressEvent"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="28"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.operations.OperationStartEvent"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="29"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getDetails from org.gradle.internal.operations.BuildOperationDescriptor)"
+        errorLine1="        val details = operationDescriptor.details"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="185"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getId from org.gradle.internal.operations.BuildOperationDescriptor)"
+        errorLine1="            val operationId = operationDescriptor.id?.id ?: return"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="187"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getId from org.gradle.internal.operations.OperationIdentifier)"
+        errorLine1="            val operationId = operationDescriptor.id?.id ?: return"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="187"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getEndTime from org.gradle.internal.operations.OperationFinishEvent)"
+        errorLine1="            buildMetrics.buildTimes.addTimeMs(GRADLE_CONFIGURATION_TIME, event.endTime - event.startTime)"
+        errorLine2="                                                                         ~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="194"
+            column="74"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getStartTime from org.gradle.internal.operations.OperationFinishEvent)"
+        errorLine1="            buildMetrics.buildTimes.addTimeMs(GRADLE_CONFIGURATION_TIME, event.endTime - event.startTime)"
+        errorLine2="                                                                                         ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="194"
+            column="90"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getStartTime from org.gradle.internal.operations.OperationFinishEvent)"
+        errorLine1="                event.startTime,"
+        errorLine2="                ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="198"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getEndTime from org.gradle.internal.operations.OperationFinishEvent)"
+        errorLine1="                event.endTime - event.startTime,"
+        errorLine2="                ~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="199"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getStartTime from org.gradle.internal.operations.OperationFinishEvent)"
+        errorLine1="                event.endTime - event.startTime,"
+        errorLine2="                                ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="199"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method removeListener from org.gradle.internal.operations.BuildOperationListenerManager)"
+        errorLine1="                    buildOperationListenerManager.removeListener(buildService)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="285"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method addListener from org.gradle.internal.operations.BuildOperationListenerManager)"
+        errorLine1="                buildOperationListenerManager.addListener(buildService)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/report/BuildMetricsService.kt"
+            line="287"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.project.ProjectInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/CurrentBuildIdentifier.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.build.BuildState"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/CurrentBuildIdentifier.kt"
+            line="13"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method get from org.gradle.internal.service.ServiceRegistry)"
+        errorLine1="    (project as ProjectInternal).services.get(BuildState::class.java).buildIdentifier"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/CurrentBuildIdentifier.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getBuildIdentifier from org.gradle.internal.build.BuildState)"
+        errorLine1="    (project as ProjectInternal).services.get(BuildState::class.java).buildIdentifier"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/CurrentBuildIdentifier.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getServices from org.gradle.api.internal.project.ProjectInternal)"
+        errorLine1="    (project as ProjectInternal).services.get(BuildState::class.java).buildIdentifier"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/CurrentBuildIdentifier.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.file.FileOperations"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/DefaultCInteropSettings.kt"
+            line="14"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method file from org.gradle.api.internal.file.FileOperations)"
+        errorLine1="        defFileProperty.set(params.services.fileOperations.file(file))"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/DefaultCInteropSettings.kt"
+            line="129"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.jvm.Jvm"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/DefaultKotlinJavaToolchain.kt"
+            line="21"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method current from org.gradle.internal.jvm.Jvm)"
+        errorLine1="        .property(Jvm.current())"
+        errorLine2="                  ~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/DefaultKotlinJavaToolchain.kt"
+            line="41"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getJavaVersion from org.gradle.internal.jvm.Jvm)"
+        errorLine1="                    jvm.javaVersion"
+        errorLine2="                    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/DefaultKotlinJavaToolchain.kt"
+            line="60"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getJavaVersion from org.gradle.internal.jvm.Jvm)"
+        errorLine1="            it.javaVersion!!"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/DefaultKotlinJavaToolchain.kt"
+            line="111"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method discovered from org.gradle.internal.jvm.Jvm)"
+        errorLine1="                    Jvm.discovered("
+        errorLine2="                    ^">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/DefaultKotlinJavaToolchain.kt"
+            line="149"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getJavaVersion from org.gradle.internal.jvm.Jvm)"
+        errorLine1="                    convertJavaVersionToJvmTarget(requireNotNull(jvm.javaVersion), logger)"
+        errorLine2="                                                                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/DefaultKotlinJavaToolchain.kt"
+            line="195"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method discovered from org.gradle.internal.jvm.Jvm)"
+        errorLine1="            return Jvm.discovered("
+        errorLine2="                   ^">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/DefaultKotlinJavaToolchain.kt"
+            line="256"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.component.SoftwareComponentInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/external/ExternalKotlinTargetSoftwareComponent.kt"
+            line="11"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.component.UsageContext"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/external/ExternalKotlinTargetSoftwareComponent.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.project.ProjectInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/external/ExternalKotlinTargetSoftwareComponent.kt"
+            line="13"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method get from org.gradle.internal.service.ServiceRegistry)"
+        errorLine1="    val softwareComponentFactory = (target.project as ProjectInternal).services.get(SoftwareComponentFactory::class.java)"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/external/ExternalKotlinTargetSoftwareComponent.kt"
+            line="26"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getServices from org.gradle.api.internal.project.ProjectInternal)"
+        errorLine1="    val softwareComponentFactory = (target.project as ProjectInternal).services.get(SoftwareComponentFactory::class.java)"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/external/ExternalKotlinTargetSoftwareComponent.kt"
+            line="26"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getUsages from org.gradle.api.internal.component.SoftwareComponentInternal)"
+        errorLine1="    override fun getUsages(): Set&lt;UsageContext> = adhocSoftwareComponent.usages"
+        errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/external/ExternalKotlinTargetSoftwareComponent.kt"
+            line="60"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.component.local.model.OpaqueComponentArtifactIdentifier"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/ide/dependencyResolvers/IdeBinaryDependencyResolver.kt"
+            line="15"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.component.local.model.OpaqueComponentIdentifier"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/ide/dependencyResolvers/IdeBinaryDependencyResolver.kt"
+            line="16"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.resolve.ModuleVersionResolveException"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/ide/dependencyResolvers/IdeBinaryDependencyResolver.kt"
+            line="17"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getSelector from org.gradle.internal.resolve.ModuleVersionResolveException)"
+        errorLine1="                val selector = (reason as? ModuleVersionResolveException)?.selector"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/ide/dependencyResolvers/IdeBinaryDependencyResolver.kt"
+            line="166"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getFile from org.gradle.internal.component.local.model.OpaqueComponentArtifactIdentifier)"
+        errorLine1="                is OpaqueComponentArtifactIdentifier -> createOpaqueFileDependency(sourceSet, artifact, componentId.file)"
+        errorLine2="                                                                                                        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/ide/dependencyResolvers/IdeBinaryDependencyResolver.kt"
+            line="251"
+            column="105"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.component.SoftwareComponentInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/InternalKotlinTargetComponent.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestResultProcessor"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/JSServiceMessages.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getJavaVersion from org.gradle.internal.jvm.Jvm)"
+        errorLine1="        val isRunningOnGradleJvm = gradleJvm.javaVersion == toolchainProvider.javaVersion.get() &amp;&amp;"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/kapt/KaptWithoutKotlincTask.kt"
+            line="199"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.artifacts.DefaultProjectComponentIdentifier"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/resolver/KotlinCompilationNpmResolver.kt"
+            line="19"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getExecuting from org.gradle.api.internal.tasks.TaskStateInternal)"
+        errorLine1="        get() = task().state.executing"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/internal/KotlinJsOptionsCompat.kt"
+            line="41"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestExecuter"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/KotlinJsTest.kt"
+            line="11"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestExecutionSpec"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/KotlinJsTest.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestExecuter"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/KotlinJsTestFramework.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestExecutionSpec"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/KotlinJsTestFramework.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getExecuting from org.gradle.api.internal.tasks.TaskStateInternal)"
+        errorLine1="        get() = task().state.executing"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/internal/KotlinJvmOptionsCompat.kt"
+            line="38"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.component.external.model.TestFixturesSupport.TEST_FIXTURE_SOURCESET_NAME"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/KotlinJvmTargetTestFixturesSideEffect.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.detection.DefaultTestExecuter"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/tasks/KotlinJvmTest.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="    ) : TestExecuter&lt;JvmTestExecutionSpec> by delegate {"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/tasks/KotlinJvmTest.kt"
+            line="38"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="    ) : TestExecuter&lt;JvmTestExecutionSpec> by delegate {"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/tasks/KotlinJvmTest.kt"
+            line="38"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method execute from org.gradle.api.internal.tasks.testing.TestExecuter)"
+        errorLine1="            delegate.execute("
+        errorLine2="            ^">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/tasks/KotlinJvmTest.kt"
+            line="40"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="                object : TestResultProcessor by testResultProcessor {"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/tasks/KotlinJvmTest.kt"
+            line="42"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="                object : TestResultProcessor by testResultProcessor {"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/tasks/KotlinJvmTest.kt"
+            line="42"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="                        val myTest = object : TestDescriptorInternal by test {"
+        errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/tasks/KotlinJvmTest.kt"
+            line="44"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="                        val myTest = object : TestDescriptorInternal by test {"
+        errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/tasks/KotlinJvmTest.kt"
+            line="44"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getClassDisplayName from org.gradle.api.internal.tasks.testing.TestDescriptorInternal)"
+        errorLine1="                            override fun getClassDisplayName(): String? = test.classDisplayName?.replace(&apos;$&apos;, &apos;.&apos;)"
+        errorLine2="                                                                          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/tasks/KotlinJvmTest.kt"
+            line="47"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method started from org.gradle.api.internal.tasks.testing.TestResultProcessor)"
+        errorLine1="                        testResultProcessor.started(myTest, event)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/tasks/KotlinJvmTest.kt"
+            line="49"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestResultProcessor"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/karma/KotlinKarma.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.logging.progress.ProgressLogger"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/karma/KotlinKarma.kt"
+            line="16"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method progress from org.gradle.internal.logging.progress.ProgressLogger)"
+        errorLine1="                        progressLogger.progress(value)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/karma/KotlinKarma.kt"
+            line="459"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getExecuting from org.gradle.api.internal.tasks.TaskStateInternal)"
+        errorLine1="        get() = task().state.executing"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/internal/KotlinMultiplatformCommonOptionsCompat.kt"
+            line="35"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.hash.FileHasher"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/tasks/KotlinNpmCachesSetup.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestExecuter"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/playwright/KotlinPlaywrightJsTestFramework.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.operations.BuildOperationListenerManager"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/KotlinPluginWrapper.kt"
+            line="25"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.component.SoftwareComponentInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/KotlinSoftwareComponent.kt"
+            line="16"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.component.UsageContext"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/KotlinSoftwareComponent.kt"
+            line="17"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getUsages from org.gradle.api.internal.component.SoftwareComponentInternal)"
+        errorLine1="                addAll((component as SoftwareComponentInternal).usages)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/KotlinSoftwareComponent.kt"
+            line="60"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.component.SoftwareComponentInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/KotlinTargetSoftwareComponent.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.component.SoftwareComponentInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/KotlinTargetSoftwareComponentImpl.kt"
+            line="20"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.component.UsageContext"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/KotlinTargetSoftwareComponentImpl.kt"
+            line="21"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.project.ProjectInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/KotlinTargetSoftwareComponentImpl.kt"
+            line="22"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method get from org.gradle.internal.service.ServiceRegistry)"
+        errorLine1="    val softwareComponentFactory = (target.project as ProjectInternal).services.get(SoftwareComponentFactory::class.java)"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/KotlinTargetSoftwareComponentImpl.kt"
+            line="42"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getServices from org.gradle.api.internal.project.ProjectInternal)"
+        errorLine1="    val softwareComponentFactory = (target.project as ProjectInternal).services.get(SoftwareComponentFactory::class.java)"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/KotlinTargetSoftwareComponentImpl.kt"
+            line="42"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getUsages from org.gradle.api.internal.component.SoftwareComponentInternal)"
+        errorLine1="    override fun getUsages(): MutableSet&lt;out UsageContext> = (adhocComponent as SoftwareComponentInternal).usages"
+        errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/KotlinTargetSoftwareComponentImpl.kt"
+            line="173"
+            column="62"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestExecuter"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/KotlinTest.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.filter.DefaultTestFilter"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/KotlinTest.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getCommandLineIncludePatterns from org.gradle.api.internal.tasks.testing.filter.DefaultTestFilter)"
+        errorLine1="        @Input get() = filterExt.includePatterns + filterExt.commandLineIncludePatterns"
+        errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/KotlinTest.kt"
+            line="40"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.serialize.PlaceholderException"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/testing/KotlinTestFailure.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.deployment.internal.Deployment"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/webpack/KotlinWebpack.kt"
+            line="17"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.deployment.internal.DeploymentHandle"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/webpack/KotlinWebpack.kt"
+            line="18"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.deployment.internal.DeploymentRegistry"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/webpack/KotlinWebpack.kt"
+            line="19"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method get from org.gradle.internal.service.ServiceRegistry)"
+        errorLine1="            val deploymentRegistry = services.get(DeploymentRegistry::class.java)"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/webpack/KotlinWebpack.kt"
+            line="320"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method get from org.gradle.deployment.internal.DeploymentRegistry)"
+        errorLine1="            val deploymentHandle = deploymentRegistry.get(&quot;webpack&quot;, Handle::class.java)"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/webpack/KotlinWebpack.kt"
+            line="321"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="                deploymentRegistry.start(&quot;webpack&quot;, DeploymentRegistry.ChangeBehavior.BLOCK, Handle::class.java, runner, path)"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/webpack/KotlinWebpack.kt"
+            line="323"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (field BLOCK from org.gradle.deployment.internal.DeploymentRegistry.ChangeBehavior)"
+        errorLine1="                deploymentRegistry.start(&quot;webpack&quot;, DeploymentRegistry.ChangeBehavior.BLOCK, Handle::class.java, runner, path)"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/webpack/KotlinWebpack.kt"
+            line="323"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method start from org.gradle.deployment.internal.DeploymentRegistry)"
+        errorLine1="                deploymentRegistry.start(&quot;webpack&quot;, DeploymentRegistry.ChangeBehavior.BLOCK, Handle::class.java, runner, path)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/webpack/KotlinWebpack.kt"
+            line="323"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.logging.progress.ProgressLogger"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/webpack/KotlinWebpackRunner.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestResultProcessor"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/internal/NativeAppleSimulatorTCServiceMessagesClient.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.service.ServiceRegistry"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/Npm.kt"
+            line="11"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.service.ServiceRegistry"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/NpmApiExecution.kt"
+            line="11"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.artifacts.dependencies.SelfResolvingDependencyInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/npm/NpmDependency.kt"
+            line="14"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.file.FileOperations"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/archive/PackKotlinArchiveTask.kt"
+            line="13"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method sync from org.gradle.api.internal.file.FileOperations)"
+        errorLine1="        fileOperations.sync { spec ->"
+        errorLine2="        ^">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/archive/PackKotlinArchiveTask.kt"
+            line="184"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method fileTree from org.gradle.api.internal.file.FileOperations)"
+        errorLine1="            fileOperations.fileTree(assembledKarDirectory).visit(object : ReproducibleFileVisitor {"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/archive/PackKotlinArchiveTask.kt"
+            line="255"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestResultProcessor"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/playwright/PlaywrightTCServiceMessagesClient.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestExecuter"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/playwright/PlaywrightTestExecutor.kt"
+            line="32"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestExecutionSpec"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/playwright/PlaywrightTestExecutor.kt"
+            line="33"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestResultProcessor"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/testing/playwright/PlaywrightTestExecutor.kt"
+            line="34"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.cc.base.logger"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/ProblemsReporter.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.hash.FileHasher"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/ProcessedFilesCache.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method hash from org.gradle.internal.hash.FileHasher)"
+        errorLine1="        val hash = fileHasher.hash(file).toByteArray()"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/ProcessedFilesCache.kt"
+            line="189"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method toByteArray from org.gradle.internal.hash.HashCode)"
+        errorLine1="        val hash = fileHasher.hash(file).toByteArray()"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/ProcessedFilesCache.kt"
+            line="189"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.publish.maven.internal.publication.MavenPublicationInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/publishing/Publishing.kt"
+            line="14"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method publishWithOriginalFileName from org.gradle.api.publish.maven.internal.publication.MavenPublicationInternal)"
+        errorLine1="        (this as MavenPublicationInternal).publishWithOriginalFileName()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/publishing/Publishing.kt"
+            line="103"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method publishWithOriginalFileName from org.gradle.api.publish.maven.internal.publication.MavenPublicationInternal)"
+        errorLine1="                (publication as MavenPublicationInternal).publishWithOriginalFileName()"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/publishing/Publishing.kt"
+            line="172"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method failure from org.gradle.api.internal.tasks.testing.TestResultProcessor)"
+        errorLine1="        results.failure("
+        errorLine2="        ^">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="188"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getId from org.gradle.api.internal.tasks.testing.TestDescriptorInternal)"
+        errorLine1="            descriptor.id,"
+        errorLine2="            ~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="189"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method output from org.gradle.api.internal.tasks.testing.TestResultProcessor)"
+        errorLine1="            results.output("
+        errorLine2="            ^">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="224"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getId from org.gradle.api.internal.tasks.testing.TestDescriptorInternal)"
+        errorLine1="                descriptor.id,"
+        errorLine2="                ~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="225"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getId from org.gradle.api.internal.tasks.testing.TestDescriptorInternal)"
+        errorLine1="            results.started(descriptor!!, TestStartEvent(ts, descriptor!!.parent?.id))"
+        errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="372"
+            column="62"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method started from org.gradle.api.internal.tasks.testing.TestResultProcessor)"
+        errorLine1="            results.started(descriptor!!, TestStartEvent(ts, descriptor!!.parent?.id))"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="372"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method completed from org.gradle.api.internal.tasks.testing.TestResultProcessor)"
+        errorLine1="            results.completed(descriptor!!.id, TestCompleteEvent(ts, resultType))"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="381"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getId from org.gradle.api.internal.tasks.testing.TestDescriptorInternal)"
+        errorLine1="            results.completed(descriptor!!.id, TestCompleteEvent(ts, resultType))"
+        errorLine2="                              ~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="381"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="            object : DefaultTestSuiteDescriptor(settings.rootNodeName, localId) {"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="400"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="            descriptor = object : DefaultTestSuiteDescriptor(id, fullName) {"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="444"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="            object : DefaultTestDescriptor(id, className, methodName, classDisplayName, displayName) {"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesClient.kt"
+            line="489"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestExecuter"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesTestExecutor.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestExecutionSpec"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesTestExecutor.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.tasks.testing.TestResultProcessor"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/testing/TCServiceMessagesTestExecutor.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.logging.progress.ProgressLogger"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/TeamCityMessageCommonClient.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method progress from org.gradle.internal.logging.progress.ProgressLogger)"
+        errorLine1="        progressLogger?.progress(value)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/TeamCityMessageCommonClient.kt"
+            line="57"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.logging.progress.ProgressLogger"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/exec.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method progress from org.gradle.internal.logging.progress.ProgressLogger)"
+        errorLine1="        this.progress(description)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/exec.kt"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method progress from org.gradle.internal.logging.progress.ProgressLogger)"
+        errorLine1="                        logger.progress(str.trim())"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/exec.kt"
+            line="99"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method progress from org.gradle.internal.logging.progress.ProgressLogger)"
+        errorLine1="        this.progress(description)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/exec.kt"
+            line="120"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.api.internal.project.ProjectInternal"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/failures.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method get from org.gradle.internal.service.ServiceRegistry)"
+        errorLine1="                    val exceptionCollector = (project as ProjectInternal).services.get(classPathModeExceptionCollectionClass)"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/failures.kt"
+            line="64"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method getServices from org.gradle.api.internal.project.ProjectInternal)"
+        errorLine1="                    val exceptionCollector = (project as ProjectInternal).services.get(classPathModeExceptionCollectionClass)"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/utils/failures.kt"
+            line="64"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.os.OperatingSystem"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/hostUnameOutput.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method current from org.gradle.internal.os.OperatingSystem)"
+        errorLine1="            if (OperatingSystem.current().isWindows){"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/hostUnameOutput.kt"
+            line="15"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method isWindows from org.gradle.internal.os.OperatingSystem)"
+        errorLine1="            if (OperatingSystem.current().isWindows){"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/hostUnameOutput.kt"
+            line="15"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.component.external.model.TestFixturesSupport.TEST_FIXTURES_FEATURE_NAME"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/mpp/kotlinCompilations.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.logging.events.ProgressStartEvent"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/progress.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.logging.progress.ProgressLogger"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/progress.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.logging.progress.ProgressLoggerFactory"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/progress.kt"
+            line="11"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method newOperation from org.gradle.internal.logging.progress.ProgressLoggerFactory)"
+        errorLine1="    progressLoggerFactory()"
+        errorLine2="    ^">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/internal/progress.kt"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.hash.FileHasher"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/internal/utils.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs"
+        errorLine1="import org.gradle.internal.hash.Hashing.defaultFunction"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/internal/utils.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method newHasher from org.gradle.internal.hash.HashFunction)"
+        errorLine1="    val hasher = defaultFunction().newHasher()"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/internal/utils.kt"
+            line="45"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method putString from org.gradle.internal.hash.Hasher)"
+        errorLine1="            hasher.putString(file.toRelativeString(dir))"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/internal/utils.kt"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method putHash from org.gradle.internal.hash.Hasher)"
+        errorLine1="                    hasher.putHash(hash(file))"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/internal/utils.kt"
+            line="51"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method putHash from org.gradle.internal.hash.Hasher)"
+        errorLine1="                    hasher.putHash(hash(absoluteFile))"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/internal/utils.kt"
+            line="54"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method putString from org.gradle.internal.hash.Hasher)"
+        errorLine1="                    hasher.putString(absoluteFile.toRelativeString(dir))"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/internal/utils.kt"
+            line="55"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method hash from org.gradle.internal.hash.Hasher)"
+        errorLine1="    return hasher.hash().toByteArray().toHex()"
+        errorLine2="           ~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/internal/utils.kt"
+            line="60"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InternalGradleApiUsage"
+        message="Avoid using internal Gradle APIs (method toByteArray from org.gradle.internal.hash.HashCode)"
+        errorLine1="    return hasher.hash().toByteArray().toHex()"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/js/internal/utils.kt"
+            line="60"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="WithTypeWithoutConfigureEach"
+        message="Avoid passing a closure to withType, use withType().configureEach instead"
+        errorLine1="                .withType(Framework::class.java) { action.execute(it) }"
+        errorLine2="                 ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/CocoapodsExtension.kt"
+            line="227"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WithTypeWithoutConfigureEach"
+        message="Avoid passing a closure to withType, use withType().configureEach instead"
+        errorLine1="                        .withType(Framework::class.java) { framework ->"
+        errorLine2="                         ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="655"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="WithTypeWithoutConfigureEach"
+        message="Avoid passing a closure to withType, use withType().configureEach instead"
+        errorLine1="                    .withType(Framework::class.java) { framework ->"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/native/cocoapods/KotlinCocoapodsPlugin.kt"
+            line="714"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="WithTypeWithoutConfigureEach"
+        message="Avoid passing a closure to withType, use withType().configureEach instead"
+        errorLine1="        project.plugins.withType(JavaPlugin::class.java) {"
+        errorLine2="                        ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/targets/jvm/KotlinJvmTarget.kt"
+            line="223"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="WithTypeWithoutConfigureEach"
+        message="Avoid passing a closure to withType, use withType().configureEach instead"
+        errorLine1="            project.plugins.withType(AbstractKotlinPluginWrapper::class.java) {"
+        errorLine2="                            ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/scripting/internal/ScriptingGradleSubplugin.kt"
+            line="67"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="WithTypeWithoutConfigureEach"
+        message="Avoid passing a closure to withType, use withType().configureEach instead"
+        errorLine1="            project.plugins.withType(AbstractKotlinMultiplatformPluginWrapper::class.java) {"
+        errorLine2="                            ~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/scripting/internal/ScriptingGradleSubplugin.kt"
+            line="71"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="TrustAllX509TrustManager"
+        message="`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
+        <location
+            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk18on/1.87/ce798f0dafb058963024bbe1096f77192cf3edd7/bcpkix-jdk18on-1.87.jar"/>
+    </issue>
+
+    <issue
+        id="TrustAllX509TrustManager"
+        message="`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
+        <location
+            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/com.gradle/develocity-gradle-plugin/4.3.3/1b0e42da04c2bc87ceb505bfce978ad24294b8ce/develocity-gradle-plugin-4.3.3.jar"/>
+    </issue>
+
+    <issue
+        id="TrustAllX509TrustManager"
+        message="`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
+        <location
+            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/com.gradle/develocity-gradle-plugin/4.3.3/1b0e42da04c2bc87ceb505bfce978ad24294b8ce/develocity-gradle-plugin-4.3.3.jar"/>
+    </issue>
+
+    <issue
+        id="TrustAllX509TrustManager"
+        message="`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
+        <location
+            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/com.gradle/develocity-gradle-plugin/4.3.3/1b0e42da04c2bc87ceb505bfce978ad24294b8ce/develocity-gradle-plugin-4.3.3.jar"/>
+    </issue>
+
+    <issue
+        id="TrustAllX509TrustManager"
+        message="`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
+        <location
+            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/com.gradle/develocity-gradle-plugin/4.3.3/1b0e42da04c2bc87ceb505bfce978ad24294b8ce/develocity-gradle-plugin-4.3.3.jar"/>
+    </issue>
+
+    <issue
+        id="ConstantLocale"
+        message="Assigning `Locale.getDefault()` to a final static field is suspicious; this code will not work correctly if the user changes locale while the app is running"
+        errorLine1="        override val groupPath: String = groupId.lowercase(Locale.getDefault())"
+        errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/ToolingDiagnosticGroup.kt"
+            line="51"
+            column="60"/>
+    </issue>
+
+</issues>

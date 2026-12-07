@@ -23,6 +23,7 @@ plugins {
     id("android-sdk-provisioner")
     id("asm-deprecating-transformer")
     id("native-bootstrap-distribution-provisioner")
+    id("gradle-android-lint")
     `java-test-fixtures`
     `jvm-test-suite`
 }
