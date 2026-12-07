@@ -120,11 +120,13 @@ fun takeBoxClosure(box: () -> Box<String>): Unit = TODO() // unsupported input g
 
 fun takeBoxUpperBoundClosure(box: () -> Box<Any?>): Unit = TODO()
 
-fun produceBox(box: (Box<String>) -> Unit): Unit = TODO() // unsupported input generic
+// Kotlin calls these closures with its own Box<String>, so the boxes go from Kotlin to Swift
 
-fun produceExtBox(box: Box<String>.() -> Unit): Unit = TODO() // unsupported input generic
+fun produceBox(box: (Box<String>) -> Unit): Unit = TODO()
 
-fun produceCtxBox(box: context(Box<String>) () -> Unit): Unit = TODO() // unsupported input generic
+fun produceExtBox(box: Box<String>.() -> Unit): Unit = TODO()
+
+fun produceCtxBox(box: context(Box<String>) () -> Unit): Unit = TODO()
 
 fun produceBoxUpperBound(box: (Box<Any?>) -> Unit): Unit = TODO()
 
@@ -191,6 +193,46 @@ typealias TakeList<T> = (List<T>) -> Unit
 fun returnTakeList(): (List<String>) -> Unit = TODO()
 
 fun returnTakeListAlias(): TakeList<String> = TODO() // unsupported input generic
+
+fun takeTakeListAlias(f: TakeList<String>): Unit = TODO()
+
+// Each function type flips the direction of its parameters
+
+fun produceBoxToCallback(f: ((Box<String>) -> Unit) -> Unit): Unit = TODO() // unsupported input generic: Swift calls the inner callback with any Box
+
+fun returnProduceBoxToCallback(): ((Box<String>) -> Unit) -> Unit = TODO()
+
+// Declaration-site variance doesn't matter: a Consumer from Swift is a Consumer<X> for an unknown X, not a Consumer<Any?>
+
+fun takeConsumer(consumer: Consumer<String>): Unit = TODO() // unsupported input generic
+
+fun takeConsumerUpperBound(consumer: Consumer<Any?>): Unit = TODO()
+
+fun takeComparable(comparable: Comparable<String>): Unit = TODO() // unsupported input generic
+
+typealias ComparableAlias<T> = Comparable<T>
+
+fun takeComparableAlias(comparable: ComparableAlias<String>): Unit = TODO() // unsupported input generic
+
+fun takeOutProjectedBox(box: Box<out String>): Unit = TODO() // unsupported input generic
+
+// Swift can override members of interfaces and open classes, and then Kotlin passes its arguments to the Swift override
+
+interface Registry {
+    fun register(callback: (Box<String>) -> Unit) // unsupported input generic: a Swift override can call the callback with any Box
+
+    fun registerUpperBound(callback: (Box<Any?>) -> Unit)
+}
+
+open class OpenRegistry {
+    open fun register(callback: (Box<String>) -> Unit): Unit = TODO() // unsupported input generic
+
+    fun registerFinal(callback: (Box<String>) -> Unit): Unit = TODO()
+}
+
+interface BoxSource {
+    fun box(): Box<String> // known gap: a Swift override can return any Box
+}
 
 // MODULE: f_bounded_type
 // EXPORT_TO_SWIFT

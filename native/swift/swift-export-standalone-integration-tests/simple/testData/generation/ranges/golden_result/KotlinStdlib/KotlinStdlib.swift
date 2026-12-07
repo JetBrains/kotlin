@@ -15,27 +15,11 @@ extension ExportedKotlinPackages.kotlin.ranges.ClosedRange where Self : Exported
             return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_ranges_ClosedRange_start_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.Comparable.Type.self) as! any ExportedKotlinPackages.kotlin.Comparable
         }
     }
-    public func contains(
-        value: any ExportedKotlinPackages.kotlin.Comparable
-    ) -> Swift.Bool {
-        return kotlin_ranges_ClosedRange_contains__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_Comparable__(self.__externalRCRef(), value.__externalRCRef())
-    }
     public func isEmpty() -> Swift.Bool {
         return kotlin_ranges_ClosedRange_isEmpty(self.__externalRCRef())
     }
-    public static func ~=(
-        this: Self,
-        value: any ExportedKotlinPackages.kotlin.Comparable
-    ) -> Swift.Bool {
-        this.contains(value: value)
-    }
 }
 extension ExportedKotlinPackages.kotlin.ranges.ClosedRange {
-    public func contains(
-        value: any ExportedKotlinPackages.kotlin.Comparable
-    ) -> Swift.Bool {
-        return kotlin_ranges_ClosedRange_contains__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_Comparable___direct(self.__externalRCRef(), value.__externalRCRef())
-    }
     public func isEmpty() -> Swift.Bool {
         return kotlin_ranges_ClosedRange_isEmpty_direct(self.__externalRCRef())
     }
@@ -75,13 +59,40 @@ extension ExportedKotlinPackages.kotlin.Comparable where Self : ExportedKotlinPa
 extension ExportedKotlinPackages.kotlin.Comparable {
 }
 @_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.ranges.OpenEndRange where Self : ExportedKotlinPackages.kotlin.ranges.__OpenEndRange {
+    public var endExclusive: any ExportedKotlinPackages.kotlin.Comparable {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_ranges_OpenEndRange_endExclusive_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.Comparable.Type.self) as! any ExportedKotlinPackages.kotlin.Comparable
+        }
+    }
+    public var start: any ExportedKotlinPackages.kotlin.Comparable {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_ranges_OpenEndRange_start_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.Comparable.Type.self) as! any ExportedKotlinPackages.kotlin.Comparable
+        }
+    }
+    public func isEmpty() -> Swift.Bool {
+        return kotlin_ranges_OpenEndRange_isEmpty(self.__externalRCRef())
+    }
+}
+extension ExportedKotlinPackages.kotlin.ranges.OpenEndRange {
+    public func isEmpty() -> Swift.Bool {
+        return kotlin_ranges_OpenEndRange_isEmpty_direct(self.__externalRCRef())
+    }
+}
+@_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlin.ranges.ClosedRange, ExportedKotlinPackages.kotlin.ranges.__ClosedRange where Wrapped : ExportedKotlinPackages.kotlin.ranges._ClosedRange {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlin.ranges.OpenEndRange, ExportedKotlinPackages.kotlin.ranges.__OpenEndRange where Wrapped : ExportedKotlinPackages.kotlin.ranges._OpenEndRange {
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlin.Comparable, ExportedKotlinPackages.kotlin.__Comparable where Wrapped : ExportedKotlinPackages.kotlin._Comparable {
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin.ranges._ClosedRange {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin.ranges._OpenEndRange {
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin._Comparable {
@@ -106,28 +117,32 @@ extension ExportedKotlinPackages.kotlin.ranges {
         var start: any ExportedKotlinPackages.kotlin.Comparable {
             get
         }
-        func contains(
-            value: any ExportedKotlinPackages.kotlin.Comparable
-        ) -> Swift.Bool
+        func isEmpty() -> Swift.Bool
+    }
+    public protocol OpenEndRange: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlin.ranges._OpenEndRange {
+        var endExclusive: any ExportedKotlinPackages.kotlin.Comparable {
+            get
+        }
+        var start: any ExportedKotlinPackages.kotlin.Comparable {
+            get
+        }
         func isEmpty() -> Swift.Bool
     }
     @objc(_ExportedKotlinPackages_kotlin_ranges_ClosedRange)
     public protocol _ClosedRange {
     }
+    @objc(_ExportedKotlinPackages_kotlin_ranges_OpenEndRange)
+    public protocol _OpenEndRange {
+    }
     public protocol __ClosedRange: KotlinRuntimeSupport._KotlinBridgeable {
+    }
+    public protocol __OpenEndRange: KotlinRuntimeSupport._KotlinBridgeable {
     }
 }
 @_cdecl("kotlin_Comparable_compareTo__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable_____reverse_swift")
 package func kotlin_Comparable_compareTo__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable_____reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer, _ other: Swift.UnsafeMutableRawPointer?) -> Swift.Int32 {
     let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: ExportedKotlinPackages.kotlin.Comparable.Type.self) as! any ExportedKotlinPackages.kotlin.Comparable
     let _result: Swift.Int32 = _self._compareTo(other: { switch other { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }())
-    return _result
-}
-
-@_cdecl("kotlin_ranges_ClosedRange_contains__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_Comparable____reverse_swift")
-package func kotlin_ranges_ClosedRange_contains__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_Comparable____reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer, _ value: Swift.UnsafeMutableRawPointer) -> Swift.Bool {
-    let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: ExportedKotlinPackages.kotlin.ranges.ClosedRange.Type.self) as! any ExportedKotlinPackages.kotlin.ranges.ClosedRange
-    let _result: Swift.Bool = _self.contains(value: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: value, conformsTo: ExportedKotlinPackages.kotlin.Comparable.Type.self) as! any ExportedKotlinPackages.kotlin.Comparable)
     return _result
 }
 
@@ -148,6 +163,27 @@ package func kotlin_ranges_ClosedRange_isEmpty__reverse_swift(_ `self`: Swift.Un
 @_cdecl("kotlin_ranges_ClosedRange_start_get__reverse_swift")
 package func kotlin_ranges_ClosedRange_start_get__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -> Swift.UnsafeMutableRawPointer {
     let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: ExportedKotlinPackages.kotlin.ranges.ClosedRange.Type.self) as! any ExportedKotlinPackages.kotlin.ranges.ClosedRange
+    let _result: any ExportedKotlinPackages.kotlin.Comparable = _self.start
+    return _result.__externalRCRef()
+}
+
+@_cdecl("kotlin_ranges_OpenEndRange_endExclusive_get__reverse_swift")
+package func kotlin_ranges_OpenEndRange_endExclusive_get__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -> Swift.UnsafeMutableRawPointer {
+    let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: ExportedKotlinPackages.kotlin.ranges.OpenEndRange.Type.self) as! any ExportedKotlinPackages.kotlin.ranges.OpenEndRange
+    let _result: any ExportedKotlinPackages.kotlin.Comparable = _self.endExclusive
+    return _result.__externalRCRef()
+}
+
+@_cdecl("kotlin_ranges_OpenEndRange_isEmpty__reverse_swift")
+package func kotlin_ranges_OpenEndRange_isEmpty__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -> Swift.Bool {
+    let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: ExportedKotlinPackages.kotlin.ranges.OpenEndRange.Type.self) as! any ExportedKotlinPackages.kotlin.ranges.OpenEndRange
+    let _result: Swift.Bool = _self.isEmpty()
+    return _result
+}
+
+@_cdecl("kotlin_ranges_OpenEndRange_start_get__reverse_swift")
+package func kotlin_ranges_OpenEndRange_start_get__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -> Swift.UnsafeMutableRawPointer {
+    let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: ExportedKotlinPackages.kotlin.ranges.OpenEndRange.Type.self) as! any ExportedKotlinPackages.kotlin.ranges.OpenEndRange
     let _result: any ExportedKotlinPackages.kotlin.Comparable = _self.start
     return _result.__externalRCRef()
 }

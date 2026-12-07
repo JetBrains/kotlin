@@ -83,19 +83,18 @@ public class SirCustomTypeTranslatorImpl(
                     ).wrapper()
                 }
 
-                classId == ClassId.topLevel(openEndRangeFqName) || classId == ClassId.topLevel(closedRangeFqName) -> {
-                    val argumentType = typeArguments.single()
-                    if (argumentType is KaTypeArgumentWithVariance && !argumentType.type.isNumber) return null
-                    val swiftArgumentType = argumentType.sirType(ctx)
-                    val inclusive = classId != ClassId.topLevel(openEndRangeFqName)
+                classId == OPEN_END_RANGE || classId == CLOSED_RANGE -> {
+                    // Other ranges, e.g. `ClosedRange<String>` or `ClosedRange<*>`, are exported as erased `any ClosedRange`.
+                    val elementType = bridgedRangeElementType(this) ?: return null
+                    val inclusive = classId == CLOSED_RANGE
                     swiftType = SirNominalType(
                         typeDeclaration = if (inclusive) SirSwiftModule.closedRange else SirSwiftModule.range,
-                        typeArguments = listOf(swiftArgumentType)
+                        typeArguments = listOf(typeArguments.single().sirType(ctx))
                     )
                     RangeBridge(
                         swiftType,
                         kotlinRangeClassId = classId,
-                        kotlinRangeElementClassId = (argumentType.type as KaClassType).classId,
+                        kotlinRangeElementClassId = elementType.classId,
                         inclusive
                     ).wrapper()
                 }
@@ -133,9 +132,6 @@ public class SirCustomTypeTranslatorImpl(
             }
         }
     }
-
-    private val KaType.isNumber: Boolean
-        get() = this is KaUsualClassType && this.classId in classIdToWrapperMap
 
     context(kaSession: KaSession)
     private fun KaUsualClassType.toPrimitiveTypeBridge(): SirCustomTypeTranslator.BridgeWrapper? {
@@ -310,8 +306,10 @@ public class SirCustomTypeTranslatorImpl(
 
     public companion object {
         private val openEndRangeFqName = RANGES_PACKAGE_FQ_NAME.child(Name.identifier("OpenEndRange"))
+        private val OPEN_END_RANGE = ClassId.topLevel(openEndRangeFqName)
 
         private val closedRangeFqName = RANGES_PACKAGE_FQ_NAME.child(Name.identifier("ClosedRange"))
+        private val CLOSED_RANGE = ClassId.topLevel(closedRangeFqName)
 
         private val collectionFqNames: List<FqName> =
             listOf(
@@ -382,12 +380,23 @@ public class SirCustomTypeTranslatorImpl(
         )
 
         /**
-         * Checks whether [type] is bridged to a Swift range by [RangeBridge], keeping its element type.
-         * Ranges of other element types are exported as erased Kotlin protocols, e.g. `any ClosedRange`.
+         * Returns the element type of a range that [RangeBridge] bridges to a Swift range, keeping the element type:
+         * ```kotlin
+         * fun take(range: ClosedRange<Int>)     // Swift: range: ClosedRange<Int32>
+         * fun take(range: OpenEndRange<Long>)   // Swift: range: Range<Int64>
+         * ```
+         * Returns `null` for other ranges, which are exported as erased Kotlin protocols:
+         * ```kotlin
+         * fun take(range: ClosedRange<String>)  // Swift: range: any ClosedRange
+         * fun take(range: ClosedRange<*>)       // Swift: range: any ClosedRange
+         * ```
+         * Both the translator and the visibility checker use it, so they always agree on which ranges keep their element type.
          */
-        internal fun isBridgedToSwiftRange(type: KaClassType): Boolean =
-            (type.classId == ClassId.topLevel(openEndRangeFqName) || type.classId == ClassId.topLevel(closedRangeFqName)) &&
-                    (type.typeArguments.singleOrNull()?.type as? KaUsualClassType)?.classId in classIdToWrapperMap
+        internal fun bridgedRangeElementType(type: KaClassType): KaUsualClassType? {
+            if (type.classId != OPEN_END_RANGE && type.classId != CLOSED_RANGE) return null
+            val argument = type.typeArguments.singleOrNull() as? KaTypeArgumentWithVariance ?: return null
+            return (argument.type as? KaUsualClassType)?.takeIf { it.classId in classIdToWrapperMap }
+        }
 
         private fun BidirectionalBridge.wrapper(): SirCustomTypeTranslator.BridgeWrapper = SirCustomTypeTranslator.BridgeWrapper(this)
     }

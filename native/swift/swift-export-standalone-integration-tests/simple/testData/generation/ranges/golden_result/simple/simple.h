@@ -7,6 +7,8 @@ void * __root___accept__TypesOfArguments__Swift_ClosedRange_Swift_Int32___(void 
 
 void * __root___acceptClosed__TypesOfArguments__Swift_ClosedRange_Swift_Int32___(void * range);
 
+_Bool __root___acceptStarProjected__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_ranges_ClosedRange__(void * range);
+
 void * __root___bar();
 
 void * __root___baz();
@@ -14,6 +16,8 @@ void * __root___baz();
 void * __root___foo();
 
 void * _Nullable __root___foo_opt();
+
+void * __root___returnStarProjected();
 
 void * __root___unsupported();
 

@@ -22,6 +22,10 @@ fun unsupported(): ClosedRange<String> = "alpha" .. "omega"
 
 fun acceptUnsupported(range: ClosedRange<String>): Unit = TODO() // unsupported input generic: exported as an erased protocol
 
+fun acceptStarProjected(range: ClosedRange<*>): Unit = TODO() // exported as an erased protocol
+
+fun returnStarProjected(): OpenEndRange<*> = TODO() // exported as an erased protocol
+
 // MODULE: another
 // FILE: another.kt
 

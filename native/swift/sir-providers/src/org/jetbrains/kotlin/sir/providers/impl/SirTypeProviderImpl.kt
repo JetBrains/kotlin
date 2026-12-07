@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.sir.*
 import org.jetbrains.kotlin.sir.providers.*
 import org.jetbrains.kotlin.sir.providers.SirTypeProvider.ErrorTypeStrategy
+import org.jetbrains.kotlin.sir.providers.impl.BridgeProvider.SirCustomTypeTranslatorImpl
 import org.jetbrains.kotlin.sir.providers.source.KotlinRuntimeElement
 import org.jetbrains.kotlin.sir.providers.source.KotlinSource
 import org.jetbrains.kotlin.sir.providers.source.KotlinType
@@ -89,14 +90,14 @@ public class SirTypeProviderImpl(
                                 if (kaType.classId in COLLECTION_CLASS_IDS) return@withSessions SirUnsupportedType
                             }
 
-                            // Intercept Flow<T> for typed generic wrapping in covariant position
+                            // Flow<E> becomes a typed `KotlinTypedFlow<E>`; Flow<*> falls through to the erased `any KotlinFlow`.
                             if (kaType.classId in FLOW_CLASS_IDS) {
                                 val protocol = kaType.symbol.toSir().primaryDeclaration as SirProtocol
                                 val elementArg = kaType.typeArguments.singleOrNull()
                                 if (elementArg is KaTypeArgumentWithVariance) {
                                     val elementType = elementArg.type
                                     val translatedElement = when {
-                                        elementType.classId == KaStandardTypeClassIds.UNIT ->
+                                        elementType.isErasedFlowElement() ->
                                             ctx.anyRepresentativeType().optionalIfNeeded(elementType)
 
                                         else -> elementType.translateType(ctx)
@@ -124,6 +125,12 @@ public class SirTypeProviderImpl(
                                             ),
                                         ).reifiedType.optionalIfNeeded(kaType)
                                     }
+                                    // Like collections, never fall back to the erased `any KotlinFlow`:
+                                    // the visibility checker relies on a typed flow keeping its element, see [keepsTypeArgumentsInSwift].
+                                    // ```kotlin
+                                    // fun take(flow: Flow<Set<SomeInterface>>)  // Swift: unavailable stub, not `flow: any KotlinFlow`
+                                    // ```
+                                    return@withSessions SirUnsupportedType
                                 }
                             }
 
@@ -339,12 +346,45 @@ public class SirTypeProviderImpl(
         val STATE_FLOW_CLASS_ID = ClassId.fromString("kotlinx/coroutines/flow/StateFlow")
         val MUTABLE_STATE_FLOW_CLASS_ID = ClassId.fromString("kotlinx/coroutines/flow/MutableStateFlow")
 
-        val FLOW_CLASS_IDS = listOf(
+        private val FLOW_CLASS_IDS = listOf(
             FLOW_CLASS_ID,
             SHARED_FLOW_CLASS_ID, MUTABLE_SHARED_FLOW_CLASS_ID,
             STATE_FLOW_CLASS_ID, MUTABLE_STATE_FLOW_CLASS_ID,
         )
 
-        val COLLECTION_CLASS_IDS = setOf(StandardClassIds.Set, StandardClassIds.Map, StandardClassIds.List)
+        private val COLLECTION_CLASS_IDS = setOf(StandardClassIds.Set, StandardClassIds.Map, StandardClassIds.List)
+
+        /**
+         * Checks whether [type] is translated to a Swift generic type that keeps the type arguments of [type]:
+         * ```kotlin
+         * List<String>          // Swift: [String]
+         * Flow<String>          // Swift: any KotlinTypedFlow<String>
+         * ClosedRange<Int>      // Swift: ClosedRange<Int32>
+         * ```
+         * If the type arguments can't be translated, these types become unsupported instead of erased.
+         *
+         * Swift erases the type arguments of any other generic type, so Kotlin can't prove them for a value coming from Swift:
+         * ```kotlin
+         * Box<String>           // Swift: Box
+         * MutableList<String>   // Swift: any MutableList
+         * ClosedRange<String>   // Swift: any ClosedRange
+         * Flow<Unit>            // Swift: any KotlinTypedFlow<any _KotlinBridgeable>
+         * ```
+         */
+        context(ka: KaSession)
+        fun keepsTypeArgumentsInSwift(type: KaClassType): Boolean = when (type.classId) {
+            in COLLECTION_CLASS_IDS -> true
+            in FLOW_CLASS_IDS -> type.typeArguments.singleOrNull()?.type?.isErasedFlowElement() == false
+            else -> SirCustomTypeTranslatorImpl.bridgedRangeElementType(type) != null
+        }
+
+        /**
+         * `Flow<Unit>` is exported with an erased element type (KT-85163):
+         * ```kotlin
+         * fun take(flow: Flow<Unit>)  // Swift: flow: any KotlinTypedFlow<any _KotlinBridgeable>
+         * ```
+         */
+        context(ka: KaSession)
+        private fun KaType.isErasedFlowElement(): Boolean = classId == KaStandardTypeClassIds.UNIT
     }
 }

@@ -2,6 +2,7 @@
 @file:kotlin.native.internal.objc.BindClassToObjCName(Box::class, "4main3BoxC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(Foo::class, "4main3FooC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(FunctionalInterfaceWithSuspendFunction::class, "_main_FunctionalInterfaceWithSuspendFunction")
+@file:kotlin.native.internal.objc.BindClassToObjCName(NotHashable::class, "_main_NotHashable")
 
 import kotlin.native.internal.objc.BindReverseBridgeToMethod
 import kotlin.native.internal.ImportedBridge

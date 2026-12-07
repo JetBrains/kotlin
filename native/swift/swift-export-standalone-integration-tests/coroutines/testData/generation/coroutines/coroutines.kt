@@ -21,6 +21,14 @@ fun consume_flow_of_boxes(flow: Flow<Box<String>>): Unit = TODO() // unsupported
 
 fun consume_flow_of_upper_bound_boxes(flow: Flow<Box<Any?>>): Unit = TODO()
 
+fun consume_flow_of_unit(flow: Flow<Unit>): Unit = TODO() // unsupported input generic: exported as KotlinTypedFlow<any _KotlinBridgeable>
+
+interface NotHashable
+
+fun consume_flow_of_unsupported_type(flow: Flow<Set<NotHashable>>): Unit = TODO() // unsupported type: not erased to `any KotlinFlow`
+
+fun produce_flow_of_unsupported_type(): Flow<Set<NotHashable>> = TODO() // unsupported type: not erased to `any KotlinFlow`
+
 fun produce_flow(): Flow<Int> = TODO()
 
 fun produce_function(): suspend (Int) -> Int = TODO()

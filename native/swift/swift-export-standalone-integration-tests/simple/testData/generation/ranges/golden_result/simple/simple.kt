@@ -17,6 +17,13 @@ public fun __root___acceptClosed__TypesOfArguments__Swift_ClosedRange_Swift_Int3
     return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
+@ExportedBridge("__root___acceptStarProjected__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_ranges_ClosedRange__")
+public fun __root___acceptStarProjected__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_ranges_ClosedRange__(range: kotlin.native.internal.NativePtr): Boolean {
+    val __range = kotlin.native.internal.ref.dereferenceExternalRCRef(range) as kotlin.ranges.ClosedRange<kotlin.Comparable<kotlin.Any?>>
+    acceptStarProjected(__range)
+    return true
+}
+
 @ExportedBridge("__root___bar")
 public fun __root___bar(): kotlin.native.internal.NativePtr {
     val _result = bar()
@@ -39,6 +46,12 @@ public fun __root___foo(): kotlin.native.internal.NativePtr {
 public fun __root___foo_opt(): kotlin.native.internal.NativePtr {
     val _result = foo_opt()
     return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___returnStarProjected")
+public fun __root___returnStarProjected(): kotlin.native.internal.NativePtr {
+    val _result = returnStarProjected()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
 @ExportedBridge("__root___unsupported")
