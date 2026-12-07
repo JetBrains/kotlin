@@ -15,7 +15,7 @@
           <option value=":compiler:build-tools:kotlin-build-tools-impl:generateBtaSources" />
           <option value=":compiler:build-tools:kotlin-build-tools-api:generateBtaSources" />
           <option value=":compiler:build-tools:kotlin-build-tools-api:apiDump" />
-          <option value=":compiler:frontend.common-psi:generateFeatureToFlagMap" />
+          <option value=":compiler:frontend.common:generateFeatureToFlagMap" />
         </list>
       </option>
       <option name="vmOptions" />

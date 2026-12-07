@@ -22,3 +22,9 @@ sourceSets {
 
 
 generatedConfigurationKeys("FrontendConfigurationKeys")
+
+generatedSourcesTask(
+    taskName = "generateFeatureToFlagMap",
+    generatorProject = ":compiler:frontend.common:feature-to-flag-map-generator",
+    generatorMainClass = "org.jetbrains.kotlin.diagnostics.rendering.generator.FeatureToFlagMapGeneratorKt",
+)

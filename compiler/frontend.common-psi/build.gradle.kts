@@ -2,7 +2,6 @@ plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
-    id("generated-sources")
     id("test-inputs-check")
 }
 
@@ -29,9 +28,3 @@ sourceSets {
 projectTests {
     testTask()
 }
-
-generatedSourcesTask(
-    taskName = "generateFeatureToFlagMap",
-    generatorProject = ":compiler:frontend.common-psi:feature-to-flag-map-generator",
-    generatorMainClass = "org.jetbrains.kotlin.diagnostics.rendering.generator.FeatureToFlagMapGeneratorKt",
-)
