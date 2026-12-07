@@ -236,7 +236,7 @@ where advanced options include:
                              The option is deprecated since Kotlin $ABI_VERSION$. It will be removed in one of the future releases. It enables the features that are already on by default in every supported language version.
   -Xparallel-frontend-stages=<stages>
                              Comma-separated list of the K2 frontend stages that run in parallel when '-Xparallel-frontend-threads' is greater than 1.
-                             Possible values are 'raw-fir', 'resolve', and 'checkers'.
+                             Possible values are 'raw-fir', 'resolve', 'hierarchy', and 'checkers'.
                              By default, all stages run in parallel.
   -Xparallel-frontend-threads=<N>
                              Run file-independent stages of the K2 frontend in N parallel threads.

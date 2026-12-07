@@ -17,6 +17,9 @@ enum class ParallelFrontendStage(val argumentValue: String) {
     /** Resolution phases, which don't jump between the files. */
     RESOLVE("resolve"),
 
+    /** The `SUPER_TYPES` and `STATUS` resolution phases, which follow the hierarchy of the classes instead of jumping between the files. */
+    HIERARCHY("hierarchy"),
+
     /** Checkers. */
     CHECKERS("checkers");
 

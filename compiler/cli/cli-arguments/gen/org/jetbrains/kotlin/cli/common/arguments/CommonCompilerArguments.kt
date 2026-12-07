@@ -790,7 +790,7 @@ with bodies.""",
         value = "-Xparallel-frontend-stages",
         valueDescription = "<stages>",
         description = """Comma-separated list of the K2 frontend stages that run in parallel when '-Xparallel-frontend-threads' is greater than 1.
-Possible values are 'raw-fir', 'resolve', and 'checkers'.
+Possible values are 'raw-fir', 'resolve', 'hierarchy', and 'checkers'.
 By default, all stages run in parallel.""",
     )
     var parallelFrontendStages: String? = null

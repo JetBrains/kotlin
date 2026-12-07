@@ -22,16 +22,105 @@ import org.jetbrains.kotlin.fir.types.FirTypeRef
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.fir.visitors.transformSingle
+import org.jetbrains.kotlin.util.ParallelFrontendExecutor
 import org.jetbrains.kotlin.util.PrivateForInline
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 class FirStatusResolveProcessor(
     session: FirSession,
     scopeSession: ScopeSession
-) : FirTransformerBasedResolveProcessor(session, scopeSession, FirResolvePhase.STATUS) {
+) : FirTransformerBasedResolveProcessor(session, scopeSession, FirResolvePhase.STATUS), FirFileSetParallelProcessor {
     override val transformer: FirStatusResolveTransformer = run {
         val statusComputationSession = StatusComputationSession(session, scopeSession)
         FirStatusResolveTransformer(statusComputationSession)
+    }
+
+    /**
+     * The statuses of a class and of its members depend on the statuses of its supertypes, as the members inherit the visibility
+     * and the modality from the members they override. The sequential transformer jumps to the supertypes, which are not resolved yet.
+     *
+     * Here the jumps are replaced with the order: the classes are split into the levels of the hierarchy, so that all the classes,
+     * which a class depends on, belong to the previous levels. The classes of a level don't depend on each other
+     * and are resolved in parallel. A nested class depends on its outer class too, as the status of the outer class is a part
+     * of the effective visibility of the nested one.
+     *
+     * The top-level callables and type aliases are resolved afterward by the regular transformer, which skips the resolved classes.
+     */
+    override fun processFilesInParallel(files: List<FirFile>, parallelism: Int, scopeSessions: List<ScopeSession>) {
+        if (files.any { file -> file.declarations.any { it is FirScript || it is FirReplSnippet } }) {
+            // The designation of a class of a script is not just a chain of classes, so such classes are left to the jumps.
+            files.forEach(::processFile)
+            return
+        }
+
+        val sharedSession = StatusComputationSession(session, scopeSession, statusMap = ConcurrentHashMap())
+        val workerSessions = scopeSessions.map(sharedSession::forWorker)
+
+        var areAllClassesResolved = true
+        for (level in StatusHierarchyLevels(files, sharedSession).levels) {
+            val isLevelResolved = AtomicBoolean(true)
+            ParallelFrontendExecutor.forEachParallel(level, parallelism) { workerSlot, klass ->
+                if (!workerSessions[workerSlot].resolveStatusOfClassWithMembers(klass)) isLevelResolved.set(false)
+            }
+            if (!isLevelResolved.get()) {
+                areAllClassesResolved = false
+                break
+            }
+        }
+
+        // A class, which was not resolved by its level, is resolved by a jump, and the jumps of two threads are able to meet.
+        val fileParallelism = if (areAllClassesResolved) parallelism else 1
+        val transformers = workerSessions.map(::FirStatusResolveTransformer)
+        ParallelFrontendExecutor.forEachParallel(files, fileParallelism) { workerSlot, file ->
+            file.transform<FirFile, FirResolvedDeclarationStatus?>(transformers[workerSlot], null)
+        }
+    }
+}
+
+/**
+ * Splits the non-local classes of the files into the levels: a class belongs to the level next to the maximal level
+ * of the classes it depends on.
+ */
+private class StatusHierarchyLevels(files: List<FirFile>, private val statusComputationSession: StatusComputationSession) {
+    private val outerClasses = LinkedHashMap<FirRegularClass, FirRegularClass?>()
+    private val levelOfClass = HashMap<FirRegularClass, Int>()
+
+    val levels: List<List<FirRegularClass>>
+
+    init {
+        for (file in files) {
+            collectClasses(file.declarations, outerClass = null)
+        }
+        val classesOfLevels = ArrayList<MutableList<FirRegularClass>>()
+        for (klass in outerClasses.keys) {
+            val level = levelOf(klass)
+            while (classesOfLevels.size <= level) classesOfLevels.add(mutableListOf())
+            classesOfLevels[level].add(klass)
+        }
+        levels = classesOfLevels
+    }
+
+    private fun collectClasses(declarations: List<FirDeclaration>, outerClass: FirRegularClass?) {
+        for (declaration in declarations) {
+            if (declaration !is FirRegularClass) continue
+            outerClasses[declaration] = outerClass
+            collectClasses(declaration.declarations, declaration)
+        }
+    }
+
+    private fun levelOf(klass: FirRegularClass): Int {
+        levelOfClass[klass]?.let { return it }
+        // The loops in the supertypes are already replaced with the error types. If one is still met, it is cut at this class.
+        levelOfClass[klass] = 0
+        var level = 0
+        for (requiredClass in statusComputationSession.sourceClassesRequiredForStatusOf(klass)) {
+            if (requiredClass in outerClasses) level = maxOf(level, levelOf(requiredClass) + 1)
+        }
+        outerClasses[klass]?.let { level = maxOf(level, levelOf(it) + 1) }
+        levelOfClass[klass] = level
+        return level
     }
 }
 
@@ -131,11 +220,61 @@ open class StatusComputationSession(
     val useSiteSession: FirSession,
     val useSiteScopeSession: ScopeSession,
     val designationMapForLocalClasses: Map<FirClassLikeDeclaration, FirClassLikeDeclaration?> = emptyMap(),
+    private val statusMap: MutableMap<FirClass, StatusComputationStatus> = hashMapOf(),
 ) {
-    private val statusMap = hashMapOf<FirClass, StatusComputationStatus>()
-        .withDefault { StatusComputationStatus.NotComputed }
+    operator fun get(klass: FirClass): StatusComputationStatus = statusMap[klass] ?: StatusComputationStatus.NotComputed
 
-    operator fun get(klass: FirClass): StatusComputationStatus = statusMap.getValue(klass)
+    /**
+     * The session of a worker of the parallel frontend: it shares the statuses with this session,
+     * but uses the scope session of the worker.
+     */
+    fun forWorker(scopeSession: ScopeSession): StatusComputationSession =
+        StatusComputationSession(useSiteSession, scopeSession, designationMapForLocalClasses, statusMap)
+
+    /**
+     * Resolves the statuses of [regularClass] and of its members. The nested classes are not resolved.
+     *
+     * @return `false` if the class has no designation, so it is not resolved
+     */
+    fun resolveStatusOfClassWithMembers(regularClass: FirRegularClass): Boolean {
+        if (!this[regularClass].requiresComputation) return true
+        if (!resolveClassForSuperType(regularClass)) return false
+        endComputing(regularClass)
+        return true
+    }
+
+    /**
+     * The classes of the sources, to which [forceResolveStatusesOfSupertypes] jumps from [klass].
+     * A class of a library or a Java class is not resolved itself, but its supertypes might come from the sources.
+     */
+    fun sourceClassesRequiredForStatusOf(klass: FirClass): Set<FirRegularClass> {
+        val result = LinkedHashSet<FirRegularClass>()
+        val visitedNonSourceClasses = HashSet<FirClass>()
+
+        fun visitSupertypesOf(firClass: FirClass) {
+            fun visit(symbol: FirClassifierSymbol<*>) {
+                when (symbol) {
+                    is FirRegularClassSymbol -> {
+                        val superClass = symbol.fir
+                        if (superClass.origin == FirDeclarationOrigin.Source) {
+                            result.add(superClass)
+                        } else if (visitedNonSourceClasses.add(superClass)) {
+                            visitSupertypesOf(superClass)
+                        }
+                    }
+                    is FirTypeAliasSymbol -> superTypeToSymbols(symbol.fir.expandedTypeRef).forEach(::visit)
+                    is FirTypeParameterSymbol, is FirAnonymousObjectSymbol -> {}
+                }
+            }
+
+            for (superTypeRef in firClass.superTypeRefs + additionalSuperTypes(firClass)) {
+                superTypeToSymbols(superTypeRef).forEach(::visit)
+            }
+        }
+
+        visitSupertypesOf(klass)
+        return result
+    }
 
     fun startComputing(klass: FirClass): StatusComputationStatus {
         return statusMap.getOrPut(klass) { StatusComputationStatus.Computing }
@@ -146,7 +285,7 @@ open class StatusComputationSession(
     }
 
     fun computeOnlyClassStatus(klass: FirClass) {
-        val existedStatus = statusMap.getValue(klass)
+        val existedStatus = this[klass]
         if (existedStatus < StatusComputationStatus.ComputedOnlyClassStatus) {
             statusMap[klass] = StatusComputationStatus.ComputedOnlyClassStatus
         }
