@@ -6,11 +6,9 @@
 package org.jetbrains.kotlin.fir.analysis.checkers.declaration
 
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
-import org.jetbrains.kotlin.fir.analysis.checkers.classKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.getModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
@@ -21,13 +19,11 @@ import org.jetbrains.kotlin.fir.declarations.utils.isOperator
 import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.toSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
-import org.jetbrains.kotlin.fir.types.ConeUnionType
-import org.jetbrains.kotlin.fir.types.abbreviatedTypeOrSelf
-import org.jetbrains.kotlin.fir.types.coneType
-import org.jetbrains.kotlin.fir.types.isMarkedNullable
-import org.jetbrains.kotlin.fir.types.unwrapToSimpleTypeUsingLowerBound
+import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirTypeAliasSymbol
+import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
@@ -59,29 +55,78 @@ object FirCompanionExtensionChecker : FirCallableDeclarationChecker(MppCheckerKi
 
         typeRef.annotations.forEach { reporter.reportOn(it.source, FirErrors.COMPANION_EXTENSION_RECEIVER_ANNOTATED) }
 
-        if (typeRef.coneType.fullyExpandedType() is ConeUnionType) {
-            reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_UNION_RECEIVER)
-            return
+        when (val expandedType = typeRef.coneType.fullyExpandedType()) {
+            // Reported by other checkers.
+            is ConeErrorType, is ConeDynamicType -> {}
+
+            is ConeUnionType ->
+                reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_UNION_RECEIVER)
+
+            is ConeClassLikeType -> {
+                checkWrittenType(typeRef)
+                checkClassifier(typeRef, expandedType)
+            }
+
+            is ConeTypeParameterType -> {
+                reporter.reportOn(
+                    typeRef.source,
+                    FirErrors.COMPANION_EXTENSION_RECEIVER_IS_TYPE_PARAMETER,
+                    expandedType.lookupTag.typeParameterSymbol
+                )
+            }
+
+            is ConeDefinitelyNotNullType -> {
+                val original = expandedType.original
+                if (original is ConeTypeParameterType) {
+                    reporter.reportOn(
+                        typeRef.source,
+                        FirErrors.COMPANION_EXTENSION_RECEIVER_IS_TYPE_PARAMETER,
+                        original.lookupTag.typeParameterSymbol
+                    )
+                } else {
+                    reportIllegalReceiver(typeRef, expandedType)
+                }
+            }
+
+            is ConeFlexibleType,
+            is ConeCapturedType,
+            is ConeIntersectionType,
+            is ConeStubType,
+            is ConeTypeVariableType,
+            is ConeIntegerLiteralType,
+                -> reportIllegalReceiver(typeRef, expandedType)
+        }
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkWrittenType(typeRef: FirTypeRef) {
+        val writtenType = typeRef.coneType.abbreviatedTypeOrSelf
+
+        if (writtenType.typeArguments.isNotEmpty()) {
+            reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_RECEIVER_WITH_TYPE_ARGUMENTS, writtenType)
         }
 
-        val receiverType = typeRef.coneType.abbreviatedTypeOrSelf
-
-        if (receiverType.typeArguments.isNotEmpty()) {
-            reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_RECEIVER_WITH_TYPE_ARGUMENTS, receiverType)
-        }
-
-        if (receiverType.isMarkedNullable) {
+        if (writtenType.isMarkedNullable) {
             reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_NULLABLE_RECEIVER)
         }
+    }
 
-        val symbol = receiverType.unwrapToSimpleTypeUsingLowerBound().fullyExpandedType().toSymbol() ?: return
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkClassifier(typeRef: FirTypeRef, expandedType: ConeClassLikeType) {
+        val symbol = expandedType.lookupTag.toSymbol() ?: return
 
         when (symbol) {
-            is FirTypeParameterSymbol ->
-                reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_RECEIVER_IS_TYPE_PARAMETER, symbol)
-            is FirClassLikeSymbol if (symbol.classKind == ClassKind.OBJECT) ->
-                reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_RECEIVER_IS_OBJECT, symbol)
-            else -> {}
+            is FirRegularClassSymbol -> when (symbol.classKind) {
+                CLASS, INTERFACE, ENUM_CLASS, ANNOTATION_CLASS -> {}
+                OBJECT -> reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_RECEIVER_IS_OBJECT, symbol)
+                ENUM_ENTRY -> reportIllegalReceiver(typeRef, expandedType)
+            }
+            is FirAnonymousObjectSymbol, is FirTypeAliasSymbol -> reportIllegalReceiver(typeRef, expandedType)
         }
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun reportIllegalReceiver(typeRef: FirTypeRef, type: ConeKotlinType) {
+        reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_ILLEGAL_RECEIVER, type)
     }
 }
