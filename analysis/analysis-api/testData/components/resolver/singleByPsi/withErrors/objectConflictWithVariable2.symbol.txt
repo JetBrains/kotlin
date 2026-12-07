@@ -1,0 +1,8 @@
+KtNameReferenceExpression(60,66): 'Config'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val Config: kotlin.Int
+    ]

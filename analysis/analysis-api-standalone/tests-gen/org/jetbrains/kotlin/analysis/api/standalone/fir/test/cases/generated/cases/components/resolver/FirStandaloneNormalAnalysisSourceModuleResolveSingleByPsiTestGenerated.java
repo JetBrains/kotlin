@@ -8150,6 +8150,30 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
     }
 
     @Test
+    @TestMetadata("objectConflictWithParameter1.kt")
+    public void testObjectConflictWithParameter1() {
+      run("objectConflictWithParameter1.kt");
+    }
+
+    @Test
+    @TestMetadata("objectConflictWithParameter2.kt")
+    public void testObjectConflictWithParameter2() {
+      run("objectConflictWithParameter2.kt");
+    }
+
+    @Test
+    @TestMetadata("objectConflictWithVariable1.kt")
+    public void testObjectConflictWithVariable1() {
+      run("objectConflictWithVariable1.kt");
+    }
+
+    @Test
+    @TestMetadata("objectConflictWithVariable2.kt")
+    public void testObjectConflictWithVariable2() {
+      run("objectConflictWithVariable2.kt");
+    }
+
+    @Test
     @TestMetadata("PackageFromAnnotationOnFileWithUnresolvedReference.kt")
     public void testPackageFromAnnotationOnFileWithUnresolvedReference() {
       run("PackageFromAnnotationOnFileWithUnresolvedReference.kt");
