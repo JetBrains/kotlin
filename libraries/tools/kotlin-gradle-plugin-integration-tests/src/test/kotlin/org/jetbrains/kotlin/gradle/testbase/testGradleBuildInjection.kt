@@ -995,7 +995,7 @@ private fun injectionLoadProjectGroovy(
 private fun escapedBuildScriptClasspath(): List<String> {
     val injectionClasses = System.getProperty(buildScriptInjectionsClasspathProperty)
         ?: error("Missing required system property '${buildScriptInjectionsClasspathProperty}'")
-    return injectionClasses.split(":").map { path ->
+    return injectionClasses.split(File.pathSeparator).map { path ->
         path.replace("\\", "\\\\").replace("$", "\\$")
     }
 }
