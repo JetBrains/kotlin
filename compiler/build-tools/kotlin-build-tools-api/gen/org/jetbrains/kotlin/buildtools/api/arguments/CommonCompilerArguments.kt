@@ -677,7 +677,7 @@ public interface CommonCompilerArguments : CommonToolArguments {
 
     /**
      * Comma-separated list of the K2 frontend stages that run in parallel when '-Xparallel-frontend-threads' is greater than 1.
-     * Possible values are 'raw-fir', 'resolve', and 'checkers'.
+     * Possible values are 'raw-fir', 'resolve', 'implicit-types', and 'checkers'.
      * By default, all stages run in parallel.
      *
      * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.

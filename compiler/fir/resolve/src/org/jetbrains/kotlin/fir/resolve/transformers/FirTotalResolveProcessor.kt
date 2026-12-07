@@ -33,6 +33,9 @@ class FirTotalResolveProcessor(private val session: FirSession) {
 
     private val parallelism: Int = session.languageVersionSettings.parallelFrontendThreadsFor(ParallelFrontendStage.RESOLVE)
 
+    private val implicitTypesParallelism: Int =
+        session.languageVersionSettings.parallelFrontendThreadsFor(ParallelFrontendStage.IMPLICIT_TYPES)
+
     fun process(files: List<FirFile>) {
         for (processor in processors) {
             processor.beforePhase()
@@ -40,7 +43,9 @@ class FirTotalResolveProcessor(private val session: FirSession) {
                 when (processor) {
                     is FirTransformerBasedResolveProcessor -> {
                         if (parallelism > 1 && files.size > 1 && processor.phase in FILE_INDEPENDENT_PHASES) {
-                            processFilesInParallel(processor, files)
+                            processFilesInParallel(processor, files, parallelism)
+                        } else if (implicitTypesParallelism > 1 && files.size > 1 && processor.phase == IMPLICIT_TYPES_BODY_RESOLVE) {
+                            processFilesInParallel(processor, files, implicitTypesParallelism)
                         } else {
                             for (file in files) {
                                 withFileAnalysisExceptionWrapping(file) {
@@ -63,14 +68,15 @@ class FirTotalResolveProcessor(private val session: FirSession) {
      * A processor, its transformer and its scope session are not thread-safe, so each worker gets its own processor of the phase.
      * The processor of the calling thread is the regular [processor].
      */
-    private fun processFilesInParallel(processor: FirTransformerBasedResolveProcessor, files: List<FirFile>) {
+    private fun processFilesInParallel(processor: FirTransformerBasedResolveProcessor, files: List<FirFile>, parallelism: Int) {
         val phase = processor.phase!!
         val scopeSessions = scopeSession.withWorkerScopeSessions(parallelism)
         val workerProcessors = arrayOfNulls<FirTransformerBasedResolveProcessor>(parallelism)
         workerProcessors[0] = processor
         ParallelFrontendExecutor.forEachParallel(files, parallelism) { workerSlot, file ->
             val workerProcessor = workerProcessors[workerSlot]
-                ?: (phase.createCompilerProcessorByPhase(session, scopeSessions[workerSlot]) as FirTransformerBasedResolveProcessor)
+                ?: (processor.createProcessorForWorker(scopeSessions[workerSlot])
+                    ?: phase.createCompilerProcessorByPhase(session, scopeSessions[workerSlot]) as FirTransformerBasedResolveProcessor)
                     .also { workerProcessors[workerSlot] = it }
             withFileAnalysisExceptionWrapping(file) {
                 workerProcessor.processFile(file)

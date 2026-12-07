@@ -52,4 +52,10 @@ abstract class FirTransformerBasedResolveProcessor(
     open fun processFile(file: FirFile) {
         file.transform<FirFile, Nothing?>(transformer, null)
     }
+
+    /**
+     * Creates a processor of the same phase for a worker of the parallel frontend, if the processor of the worker
+     * has to share some state with this one. By default, the processors of the workers are independent.
+     */
+    open fun createProcessorForWorker(scopeSession: ScopeSession): FirTransformerBasedResolveProcessor? = null
 }
