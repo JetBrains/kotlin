@@ -4,11 +4,11 @@
 // MODULE: lib
 // FILE: lib.kt
 
-value class IntWrapper(val x: Int) {
+inline value class IntWrapper(val x: Int) {
     constructor(s: String): this(s.length)
 }
 
-value class StringWrapper(val s: String)
+inline value class StringWrapper(val s: String)
 
 // MODULE: main(lib)
 // FILE: main.kt

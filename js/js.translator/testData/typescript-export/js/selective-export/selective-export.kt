@@ -49,7 +49,7 @@ class FileLevelExportedClass {
     val value = 10
 }
 
-value class FileLevelExportedValueClass(val value: Int)
+inline value class FileLevelExportedValueClass(val value: Int)
 
 fun createFileLevelExportedValueClass(value: Int): FileLevelExportedValueClass =
     FileLevelExportedValueClass(value)

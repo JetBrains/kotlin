@@ -11,38 +11,38 @@ package foo
 
 // Basic value class with Int
 @JsExport
-value class IntValueClass(val value: Int)
+inline value class IntValueClass(val value: Int)
 
 // Value class with String
 @JsExport
-value class StringValueClass(val name: String)
+inline value class StringValueClass(val name: String)
 
 // Value class with Double
 @JsExport
-value class DoubleValueClass(val amount: Double)
+inline value class DoubleValueClass(val amount: Double)
 
 // Value class with Boolean
 @JsExport
-value class BooleanValueClass(val flag: Boolean)
+inline value class BooleanValueClass(val flag: Boolean)
 
 // Value class with nullable type
 @JsExport
-value class NullableValueClass(val data: String?)
+inline value class NullableValueClass(val data: String?)
 
 // Generic value class
 @JsExport
-value class GenericValueClass<T>(val item: T)
+inline value class GenericValueClass<T>(val item: T)
 
 // Value class with custom methods
 @JsExport
-value class ValueClassWithMethods(val number: Int) {
+inline value class ValueClassWithMethods(val number: Int) {
     fun double(): Int = number * 2
     fun add(other: Int): Int = number + other
 }
 
 // Value class with companion object
 @JsExport
-value class ValueClassWithCompanion(val value: String) {
+inline value class ValueClassWithCompanion(val value: String) {
     companion object {
         const val DEFAULT = "default"
         fun create(s: String): ValueClassWithCompanion = ValueClassWithCompanion(s)
@@ -67,7 +67,7 @@ fun <T> useGenericValueClass(g: GenericValueClass<T>): T = g.item
 
 // Value class with another value class as property
 @JsExport
-value class NestedValueClass(val inner: IntValueClass)
+inline value class NestedValueClass(val inner: IntValueClass)
 
 // Regular class with value class property
 @JsExport
@@ -106,11 +106,11 @@ interface HasValue {
 }
 
 @JsExport
-value class ValueClassWithInterface(override val value: Int) : HasValue
+inline value class ValueClassWithInterface(override val value: Int) : HasValue
 
 // Value class with secondary constructors
 @JsExport
-value class ValueClassWithConstructors(val data: String) {
+inline value class ValueClassWithConstructors(val data: String) {
     @JsName("createFromNumber")
     constructor(number: Int) : this(number.toString())
 }
@@ -173,7 +173,7 @@ fun nestedValueClassCollection(): List<List<IntValueClass>> = listOf(
 
 // Value class wrapping a collection
 @JsExport
-value class ValueClassWithCollection(val items: List<Int>)
+inline value class ValueClassWithCollection(val items: List<Int>)
 
 @JsExport
 fun createValueClassWithCollection(): ValueClassWithCollection = 
@@ -202,7 +202,7 @@ fun acceptPairWithValueClass(pair: Pair<IntValueClass, IntValueClass>): Int =
     pair.first.value + pair.second.value
 
 @JsExport
-value class WrappedStringValueClass(val s: StringValueClass)
+inline value class WrappedStringValueClass(val s: StringValueClass)
 
 @JsExport
 external interface ExternalInterface {

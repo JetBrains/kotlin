@@ -145,7 +145,7 @@ annotation class AnnotationClassWithReorderedParameters(val s: String, val i: In
 annotation class AnnotationClassWithNewParameter(val i: Int, val s: String = "Apple")
 
 class ValueToClass(val x: Int)
-value class ClassToValue(val x: Int)
+inline value class ClassToValue(val x: Int)
 
 /*data*/ class DataToClass(val x: Int, val y: Int)
 
@@ -248,14 +248,14 @@ class InterfaceToFinalClass
 annotation class InterfaceToAnnotationClass
 object InterfaceToObject
 enum class InterfaceToEnumClass
-value class InterfaceToValueClass(val x: Int)
+inline value class InterfaceToValueClass(val x: Int)
 data class InterfaceToDataClass(val x: Int)
 
 final class OpenClassToFinalClass(val x: Int)
 annotation class OpenClassToAnnotationClass(val x: Int)
 object OpenClassToObject { val x: Int = 42 }
 enum class OpenClassToEnumClass(val x: Int)
-value class OpenClassToValueClass(val x: Int)
+inline value class OpenClassToValueClass(val x: Int)
 data class OpenClassToDataClass(val x: Int)
 interface OpenClassToInterface { val x: Int }
 

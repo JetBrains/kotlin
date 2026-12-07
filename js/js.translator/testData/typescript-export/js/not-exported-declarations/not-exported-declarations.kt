@@ -54,5 +54,5 @@ class OnlyFooParamExported(val foo: String) : ExportedInterface {
     annotation class NotExportableAnnotation
 
     @JsExport.Ignore
-    value class NotExportableInlineClass(val value: Int)
+    inline value class NotExportableInlineClass(val value: Int)
 }

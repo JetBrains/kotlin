@@ -181,7 +181,7 @@ fun testPrimitive(n: Int) {
 }
 
 class C(val x: Int)
-value class IC(val x: Int)
+inline value class IC(val x: Int)
 
 fun box(): String {
     for (i in 0..2) { // TODO: Symbols and BigInts are not supprted in Wasm

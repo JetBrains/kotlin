@@ -4,7 +4,7 @@ package foo
 import kotlin.coroutines.*
 import kotlin.coroutines.intrinsics.*
 
-value class Res(val value: String)
+inline value class Res(val value: String)
 
 suspend fun bar(): Res {
     val lambda: suspend () -> Res = { Res("OK") }

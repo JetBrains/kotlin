@@ -5,7 +5,7 @@
 var constructorCalls = 0
 
 @JsExport
-value class ExportedValue(val value: String) {
+inline value class ExportedValue(val value: String) {
     init {
         constructorCalls++
     }

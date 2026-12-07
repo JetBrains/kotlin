@@ -7,9 +7,9 @@ import kotlin.test.*
 
 // Based on KT-27225.
 
-value class First(val value: Int)
+inline value class First(val value: Int)
 
-value class Second(val value: First) {
+inline value class Second(val value: First) {
     constructor(c: Int) : this(First(c))
 }
 

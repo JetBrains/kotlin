@@ -7,10 +7,10 @@
 package lib
 
 @JsExport
-value class LibValue(val value: Int)
+inline value class LibValue(val value: Int)
 
 @JsExport.Default
-value class DefaultValueClass(val value: String)
+inline value class DefaultValueClass(val value: String)
 
 @JsExport
 fun createLibValue(value: Int): LibValue = LibValue(value)

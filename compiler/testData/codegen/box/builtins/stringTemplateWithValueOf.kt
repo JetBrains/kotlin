@@ -164,7 +164,7 @@ fun testUserClass() {
     assertEquals(expected, TestClass(v).asStringInline(), "testUserClass - TestClass(v).asStringInline()")
 }
 
-value class UserValueClass(val x: Int) {
+inline value class UserValueClass(val x: Int) {
     override fun toString() = "Hello World!"
 
     @JsName("valueOf")

@@ -6,7 +6,7 @@ fun unitFun() {}
 
 fun charFun(): Char = 'a'
 
-value class VC(val v: Int)
+inline value class VC(val v: Int)
 
 fun vcFun(): VC = VC(1)
 

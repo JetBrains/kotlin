@@ -112,7 +112,7 @@ fun checkPrimitives() {
     id(15uL)
 }
 
-value class CharWrapper(val ch: Char)
+inline value class CharWrapper(val ch: Char)
 
 // CHECK-DEFAULTABI-LABEL: define zeroext i16 @"kfun:#id(CharWrapper){}CharWrapper"(i16 zeroext %0)
 // CHECK-AAPCS-LABEL: define i16 @"kfun:#id(CharWrapper){}CharWrapper"(i16 %0)

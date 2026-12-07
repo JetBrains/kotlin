@@ -124,7 +124,7 @@ fun getOpenClassToDataClassImplAsAny(): Any = OpenClassToDataClassImpl()
 fun getOpenClassToInterfaceImpl() = OpenClassToInterfaceImpl()
 fun getOpenClassToInterfaceImplAsAny(): Any = OpenClassToInterfaceImpl()
 
-value class ValueClassInheritsAbstractClass(val x: Int) : InterfaceToAbstractClass
+inline value class ValueClassInheritsAbstractClass(val x: Int) : InterfaceToAbstractClass
 enum class EnumClassInheritsAbstractClass : InterfaceToAbstractClass { ENTRY }
 
 fun getValueClassInheritsAbstractClass() = ValueClassInheritsAbstractClass(42)

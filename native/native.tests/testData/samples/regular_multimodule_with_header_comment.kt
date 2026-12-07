@@ -4,9 +4,9 @@
 
 // MODULE: distance
 // FILE: entities.kt
-value class Length(val meters: Double)
-value class SurfaceArea(val squareMeters: Double)
-value class Volume(val cubicMeters: Double)
+inline value class Length(val meters: Double)
+inline value class SurfaceArea(val squareMeters: Double)
+inline value class Volume(val cubicMeters: Double)
 
 // FILE: extensions.kt
 val Number.Meters: Length get() = Length(toDouble())
@@ -29,7 +29,7 @@ operator fun Volume.times(factor: Number): Volume = Volume(cubicMeters * factor.
 
 // MODULE: density
 // FILE: entities.kt
-value class Density(val kilogramsPerCubicMeter: Double) {
+inline value class Density(val kilogramsPerCubicMeter: Double) {
     companion object {
         val AIR: Density = 1.2.KilogramsPerCubicMeter
         val WATER: Density = 1000.KilogramsPerCubicMeter
@@ -41,7 +41,7 @@ val Number.KilogramsPerCubicMeter: Density get() = Density(toDouble())
 
 // MODULE: mass(distance,density)
 // FILE: entities.kt
-value class Mass(val kilograms: Double)
+inline value class Mass(val kilograms: Double)
 
 // FILE: extensions.kt
 val Number.Kilograms: Mass get() = Mass(toDouble())

@@ -7,8 +7,8 @@ import kotlin.native.internal.*
 import kotlin.test.*
 
 data class A(val x: Int)
-value class BoxA(val x: A)
-value class BoxBoxA(val x: BoxA)
+inline value class BoxA(val x: A)
+inline value class BoxBoxA(val x: BoxA)
 
 fun box(): String {
     val a1 = A(1)

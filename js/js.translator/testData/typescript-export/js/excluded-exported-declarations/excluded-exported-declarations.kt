@@ -57,4 +57,4 @@ annotation class NotExportableAnnotation
 
 @JsExport
 @JsExport.Ignore
-value class NotExportableInlineClass(val value: Int)
+inline value class NotExportableInlineClass(val value: Int)

@@ -4,7 +4,7 @@
 
 // MODULE: lib
 // FILE: lib.kt
-value class Koo(val koo: String = "OK")
+inline value class Koo(val koo: String = "OK")
 
 @JsExport
 class Bar(val koo: Koo = Koo())

@@ -1,8 +1,8 @@
-inline class I1(val a: Int)
-inline class I2(val i: I1)
-inline class I3(val i: I2)
-inline class I4(val i: I3)
-inline class I5(val i: I4)
+inline value class I1(val a: Int)
+inline value class I2(val i: I1)
+inline value class I3(val i: I2)
+inline value class I4(val i: I3)
+inline value class I5(val i: I4)
 
 class TestDefault(val def: I5 = I5(I4(I3(I2(I1(999))))))
 

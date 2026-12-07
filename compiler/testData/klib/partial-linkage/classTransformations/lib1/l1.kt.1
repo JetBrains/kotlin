@@ -129,7 +129,7 @@ annotation class AnnotationClassWithReorderedParameters(val s: String, val i: In
 annotation class AnnotationClassWithNewParameter(val i: Int, val s: String = "Apple")
 
 class ValueToClass(val x: Int)
-value class ClassToValue(val x: Int)
+inline value class ClassToValue(val x: Int)
 
 /*data*/ class DataToClass(val x: Int, val y: Int)
 

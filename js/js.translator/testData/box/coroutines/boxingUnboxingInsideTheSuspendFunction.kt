@@ -4,7 +4,7 @@
 import kotlin.coroutines.*
 import kotlin.coroutines.intrinsics.*
 
-value class SomeValue(val a: String) {
+inline value class SomeValue(val a: String) {
     override fun toString() = when (a) {
         "fa" -> "O"
         "il" -> "K"

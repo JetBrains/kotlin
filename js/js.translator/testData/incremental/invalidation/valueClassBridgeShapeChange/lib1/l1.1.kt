@@ -1,4 +1,4 @@
-value class Token(val raw: Int)
+inline value class Token(val raw: Int)
 
 fun makeToken(x: Int): Token = Token(x + 1)
 
