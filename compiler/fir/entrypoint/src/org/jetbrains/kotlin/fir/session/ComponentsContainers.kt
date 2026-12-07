@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.KtSourceFileLinesMapping
 import org.jetbrains.kotlin.config.JvmAnalysisFlags
 import org.jetbrains.kotlin.config.LanguageVersionSettings
+import org.jetbrains.kotlin.config.isParallelFrontendEnabled
 import org.jetbrains.kotlin.config.toKotlinVersion
 import org.jetbrains.kotlin.diagnostics.KtRegisteredDiagnosticFactoriesStorage
 import org.jetbrains.kotlin.fir.*
@@ -27,6 +28,7 @@ import org.jetbrains.kotlin.fir.analysis.jvm.checkers.FirJvmInlineCheckerCompone
 import org.jetbrains.kotlin.fir.analysis.jvm.checkers.FirJvmPlatformValueClassDeterminer
 import org.jetbrains.kotlin.fir.analysis.jvm.checkers.FirJvmPrimaryConstructorSuperTypeCheckerPlatformComponent
 import org.jetbrains.kotlin.fir.caches.FirCachesFactory
+import org.jetbrains.kotlin.fir.caches.FirConcurrentCachesFactory
 import org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCachesFactory
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.FirInlineConstTrackerComponent
@@ -121,8 +123,12 @@ fun FirSession.registerCommonComponentsAfterExtensionsAreConfigured() {
     register(FirProvidedDeclarationsForMetadataService::class, FirProvidedDeclarationsForMetadataService.create(this))
 }
 
-val firCachesFactoryForCliMode: FirCachesFactory
-    get() = FirThreadUnsafeCachesFactory
+/**
+ * The parallel frontend reads the caches of all sessions of the compilation from several threads,
+ * so the sessions of the libraries have to use the same factory as the sessions of the sources.
+ */
+fun firCachesFactoryForCliMode(languageVersionSettings: LanguageVersionSettings): FirCachesFactory =
+    if (languageVersionSettings.isParallelFrontendEnabled) FirConcurrentCachesFactory else FirThreadUnsafeCachesFactory
 
 @OptIn(SessionConfiguration::class)
 fun FirSession.registerCliCompilerAndCommonComponents(
@@ -130,7 +136,7 @@ fun FirSession.registerCliCompilerAndCommonComponents(
     isMetadataCompilation: Boolean,
     parseTreeKind: ParseTreeKind,
 ) {
-    register(FirCachesFactory::class, firCachesFactoryForCliMode)
+    register(FirCachesFactory::class, firCachesFactoryForCliMode(languageVersionSettings))
 
     registerCommonComponents(languageVersionSettings, isMetadataCompilation)
 
@@ -206,7 +212,12 @@ fun FirSession.registerJavaComponents(
     register(FirJavaNullabilityWarningUpperBoundsProvider(this))
     register(FirDefaultImportsProviderHolder.of(FirJvmDefaultImportsProvider))
     register(FirDeclarationNameInvalidCharsProvider::class, FirDeclarationNameInvalidCharsProvider.of(JvmConstants.INVALID_CHARS))
-    register(FirInlineConstTrackerComponent::class, FirInlineConstTrackerComponent(inlineConstTracker))
+    register(
+        FirInlineConstTrackerComponent::class,
+        FirInlineConstTrackerComponent(
+            if (languageVersionSettings.isParallelFrontendEnabled) inlineConstTracker?.let(::SynchronizedInlineConstTracker) else inlineConstTracker
+        )
+    )
 }
 
 // -------------------------- Resolve components --------------------------
@@ -222,6 +233,20 @@ fun FirSession.registerResolveComponents(
     importTracker: ImportTracker? = null,
     fileMappingTracker: ICFileMappingTracker? = null,
 ) {
+    val isParallel = languageVersionSettings.isParallelFrontendEnabled
+
+    @Suppress("NAME_SHADOWING")
+    val lookupTracker = if (isParallel) lookupTracker?.let(::SynchronizedLookupTracker) else lookupTracker
+
+    @Suppress("NAME_SHADOWING")
+    val enumWhenTracker = if (isParallel) enumWhenTracker?.let(::SynchronizedEnumWhenTracker) else enumWhenTracker
+
+    @Suppress("NAME_SHADOWING")
+    val importTracker = if (isParallel) importTracker?.let(::SynchronizedImportTracker) else importTracker
+
+    @Suppress("NAME_SHADOWING")
+    val fileMappingTracker = if (isParallel) fileMappingTracker?.let(::SynchronizedFileMappingTracker) else fileMappingTracker
+
     register(FirQualifierResolver::class, FirQualifierResolverImpl(this))
     register(FirTypeResolver::class, FirTypeResolverImpl(this))
     register(FirModuleVisibilityChecker::class, FirModuleVisibilityChecker.Standard(this))

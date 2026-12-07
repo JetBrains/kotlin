@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.fir.session
 
 import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.fir.caches.FirCachesFactory
+import org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCachesFactory
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.checkers.registerJvmCheckers
 import org.jetbrains.kotlin.fir.deserialization.ModuleDataProvider
@@ -230,6 +232,7 @@ object FirJvmSessionFactory : FirAbstractSessionFactory<FirJvmSessionFactory.Con
         val registerJvmDeserializationExtension: Boolean,
         val inlineConstTracker: InlineConstTracker?,
         val javaInterop: FirJavaInterop,
+        cachesFactory: FirCachesFactory = FirThreadUnsafeCachesFactory,
     ) {
         constructor(
             configuration: CompilerConfiguration,
@@ -244,11 +247,12 @@ object FirJvmSessionFactory : FirAbstractSessionFactory<FirJvmSessionFactory.Con
             registerJvmDeserializationExtension = registerJvmDeserializationExtension,
             inlineConstTracker = configuration.inlineConstTracker,
             javaInterop = javaInterop,
+            cachesFactory = firCachesFactoryForCliMode(configuration.languageVersionSettings),
         )
 
         val packagePartProviderForLibraries: PackagePartProvider = projectEnvironment.getPackagePartProvider(librariesClasspath)
 
-        val predefinedJavaComponents: FirSharableJavaComponents = FirSharableJavaComponents(firCachesFactoryForCliMode)
+        val predefinedJavaComponents: FirSharableJavaComponents = FirSharableJavaComponents(cachesFactory)
     }
 
     private fun initializeForStdlibIfNeeded(
