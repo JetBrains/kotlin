@@ -608,7 +608,12 @@ class CacheBuilder(
         val cacheDirectory = config.incrementalCacheDirectory!!
         val outputs = batch.associateWith { cacheDirectory.resolve(CachedLibraries.getPerFileCachedLibraryName(it)) }
         val filesToCache = batch.associateWith { dirtyFilesToCache[it].orEmpty() }
-        val dependencies = batch.flatMap { config.klibDag.getAllDependencies(it) }.distinct().filter { it !in batchSet }
+
+        val dependencies = batch.flatMap { config.klibDag.getAllDependencies(it) }
+                .distinct()
+                .filter { it !in batchSet }
+                .sortedBy { config.loadedKlibs.libraryRank[it] } // Always keep dependencies in CLI order!
+
         // The members built whole are built from scratch: drop the stale caches of the [needFullRebuild] ones
         // as well as any incomplete leftovers of an interrupted build. The other members are rebuilt in place:
         // their caches must survive, both for this compilation (it loads the not rebuilt files from them)
@@ -670,7 +675,9 @@ class CacheBuilder(
     }
 
     private fun buildLibraryCache(library: KotlinLibrary, isExternal: Boolean, filesToCache: List<String>): List<Path> {
-        val dependencies = config.klibDag.getAllDependencies(library).toList()
+        val dependencies = config.klibDag.getAllDependencies(library)
+                .sortedBy { config.loadedKlibs.libraryRank[it] } // Always keep dependencies in CLI order!
+
         val dependencyCaches = dependencies.map {
             cacheRootDirectories[it] ?: run {
                 configuration.reportLog("SKIPPING ${library.path} as some of the dependencies aren't cached")

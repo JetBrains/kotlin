@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.backend.common
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
 import org.jetbrains.kotlin.library.KotlinLibrary
+import org.jetbrains.kotlin.utils.softRefCached
 
 /**
  * TODO (KT-61096): Consider extracting the base (abstract) class and making this one to be one of the implementations.
@@ -59,4 +60,11 @@ class LoadedNativeKlibs(
     val exported: List<KotlinLibrary> = emptyList(),
     val included: List<KotlinLibrary> = emptyList(),
     val toAddToCache: KotlinLibrary? = null,
-)
+) {
+    /**
+     * A (library -> it's serial index in [all]) mapping.
+     */
+    val libraryRank: Map<KotlinLibrary, Int> by softRefCached {
+        all.mapIndexed { index, library -> library to index }.toMap()
+    }
+}
