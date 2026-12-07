@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.backend.generators
 
+import org.jetbrains.kotlin.config.isParallelFrontendEnabled
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
@@ -35,6 +36,15 @@ import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 @OptIn(ScopeFunctionRequiresPrewarm::class)
 class Fir2IrLazyFakeOverrideGenerator(private val c: Fir2IrComponents) : Fir2IrComponents by c {
     /**
+     * The overridden symbols are known only to the scope which has processed the name of the callable.
+     * Usually it is done by the frontend, which resolved the call to the callable, in the same scope session.
+     * However, the workers of the parallel frontend have their own scope sessions, so the scopes of the session of the backend
+     * are not aware of the callables which were resolved by the workers.
+     */
+    private val scopesMightNotBeInitialized: Boolean =
+        c.configuration.allowNonCachedDeclarations || c.session.languageVersionSettings.isParallelFrontendEnabled
+
+    /**
      * For given [originalFunction] calculates original symbols for supertypes of given [klass], which contain this function
      *   in the override hierarchy.
      * This is needed to correctly build f/o keys during building the overridden functions list of the lazy function.
@@ -47,7 +57,7 @@ class Fir2IrLazyFakeOverrideGenerator(private val c: Fir2IrComponents) : Fir2IrC
     ): List<Pair<FirNamedFunctionSymbol, ConeClassLikeLookupTag>> {
         // When generating code for IDE debugger we may get an empty session and empty scope caches
         // We work it around by forcing cache initialization
-        if (c.configuration.allowNonCachedDeclarations) {
+        if (scopesMightNotBeInitialized) {
             klass.unsubstitutedScope().processFunctionsByName(originalFunction.name) {}
         }
         return computeFakeOverrideKeysImpl(
@@ -70,7 +80,7 @@ class Fir2IrLazyFakeOverrideGenerator(private val c: Fir2IrComponents) : Fir2IrC
         originalProperty: FirPropertySymbol,
     ): List<Pair<FirPropertySymbol, ConeClassLikeLookupTag>> {
         // Same reasoning as for `computeFakeOverrideKeys` for functions
-        if (c.configuration.allowNonCachedDeclarations) {
+        if (scopesMightNotBeInitialized) {
             klass.unsubstitutedScope().processPropertiesByName(originalProperty.name) {}
         }
         return computeFakeOverrideKeysImpl(

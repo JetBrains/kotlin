@@ -17,6 +17,9 @@ import org.jetbrains.kotlin.fir.resolve.transformers.mpp.FirExpectActualMatcherP
 import org.jetbrains.kotlin.fir.resolve.transformers.plugin.*
 import org.jetbrains.kotlin.fir.withFileAnalysisExceptionWrapping
 import org.jetbrains.kotlin.config.AnalysisFlags
+import org.jetbrains.kotlin.config.ParallelFrontendStage
+import org.jetbrains.kotlin.config.parallelFrontendThreadsFor
+import org.jetbrains.kotlin.util.ParallelFrontendExecutor
 import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.resolve.optimization.FirAggressivePruningProcessor
 
@@ -28,15 +31,21 @@ class FirTotalResolveProcessor(private val session: FirSession) {
         scopeSession
     )
 
+    private val parallelism: Int = session.languageVersionSettings.parallelFrontendThreadsFor(ParallelFrontendStage.RESOLVE)
+
     fun process(files: List<FirFile>) {
         for (processor in processors) {
             processor.beforePhase()
             try {
                 when (processor) {
                     is FirTransformerBasedResolveProcessor -> {
-                        for (file in files) {
-                            withFileAnalysisExceptionWrapping(file) {
-                                processor.processFile(file)
+                        if (parallelism > 1 && files.size > 1 && processor.phase in FILE_INDEPENDENT_PHASES) {
+                            processFilesInParallel(processor, files)
+                        } else {
+                            for (file in files) {
+                                withFileAnalysisExceptionWrapping(file) {
+                                    processor.processFile(file)
+                                }
                             }
                         }
                     }
@@ -48,6 +57,47 @@ class FirTotalResolveProcessor(private val session: FirSession) {
                 processor.afterPhase()
             }
         }
+    }
+
+    /**
+     * A processor, its transformer and its scope session are not thread-safe, so each worker gets its own processor of the phase.
+     * The processor of the calling thread is the regular [processor].
+     */
+    private fun processFilesInParallel(processor: FirTransformerBasedResolveProcessor, files: List<FirFile>) {
+        val phase = processor.phase!!
+        val scopeSessions = scopeSession.withWorkerScopeSessions(parallelism)
+        val workerProcessors = arrayOfNulls<FirTransformerBasedResolveProcessor>(parallelism)
+        workerProcessors[0] = processor
+        ParallelFrontendExecutor.forEachParallel(files, parallelism) { workerSlot, file ->
+            val workerProcessor = workerProcessors[workerSlot]
+                ?: (phase.createCompilerProcessorByPhase(session, scopeSessions[workerSlot]) as FirTransformerBasedResolveProcessor)
+                    .also { workerProcessors[workerSlot] = it }
+            withFileAnalysisExceptionWrapping(file) {
+                workerProcessor.processFile(file)
+            }
+        }
+    }
+
+    companion object {
+        /**
+         * The phases, which transform only the declarations of the processed file and only read the declarations of the other files.
+         * What they read is resolved by the previous phases, which are finished for all the files of the module.
+         *
+         * The other phases are not in the list for the following reasons:
+         * - `COMPILER_REQUIRED_ANNOTATIONS` and `SEALED_CLASS_INHERITORS` are global and have the state common for all the files;
+         * - `SUPER_TYPES`, `STATUS` and `IMPLICIT_TYPES_BODY_RESOLVE` jump to the declarations of the other files and transform them;
+         * - `COMPANION_GENERATION` calls the compiler plugins, which are not required to be thread-safe at this phase;
+         * - `CONSTANT_EVALUATION` reads the results of the evaluation of the properties from the other files,
+         *    which are written at the same phase.
+         */
+        private val FILE_INDEPENDENT_PHASES: Set<FirResolvePhase> = setOf(
+            IMPORTS,
+            TYPES,
+            EXPECT_ACTUAL_MATCHING,
+            CONTRACTS,
+            ANNOTATION_ARGUMENTS,
+            BODY_RESOLVE,
+        )
     }
 }
 
