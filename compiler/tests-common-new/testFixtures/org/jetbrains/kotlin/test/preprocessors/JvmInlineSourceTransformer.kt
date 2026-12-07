@@ -21,8 +21,7 @@ import org.jetbrains.kotlin.test.utils.TransformersFunctions
  * target backend of the test and the language features of the module:
  * - `@JvmInline` on JVM;
  * - `@kotlin.jvm.JvmInline` when the target backend is [TargetBackend.ANY];
- * - `inline` on other backends when [LanguageFeature.FullValueClasses] is enabled, because there a plain `value class`
- *   is a full value class, not an inline one;
+ * - `inline` modifier (`value class` without `inline` or `@JvmInline` is an error on all platforms since 2.6)
  * - empty string on other backends otherwise, because there a plain `value class` is an inline class.
  *
  * Whatever the backend, the placeholder keeps the class inline, so it must not precede a declaration which already has
@@ -35,7 +34,7 @@ class JvmInlineSourceTransformer(testServices: TestServices) : ReversibleSourceF
                 targetBackend.isTransitivelyCompatibleWith(TargetBackend.JVM) -> TransformersFunctions.replaceOptionalJvmInlineAnnotationWithReal
                 targetBackend == TargetBackend.ANY -> TransformersFunctions.replaceOptionalJvmInlineAnnotationWithUniversal
                 fullValueClassesEnabled -> TransformersFunctions.replaceOptionalJvmInlineAnnotationWithInlineModifier
-                else -> TransformersFunctions.removeOptionalJvmInlineAnnotation
+                else -> TransformersFunctions.replaceOptionalJvmInlineAnnotationWithInlineModifier
             }
         }
     }
