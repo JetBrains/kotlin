@@ -14,7 +14,6 @@ import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity
 import org.jetbrains.kotlin.gradle.targets.js.NpmVersions
 import org.jetbrains.kotlin.gradle.targets.js.npm.PackageJson
 import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
@@ -614,40 +613,30 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         }
     }
 
-    // TODO KT-91654 Delete: the functional test `with Preview and without the settings plugin the root project collects the other projects and warns` already covers almost everything here; the IT only adds package.json contents that `testSharedNpmProjectContent` already exercises.
-    @DisplayName("Without the Kotlin ecosystem plugin, the root project falls back to collecting the other projects and warns")
+    @DisplayName("With isolatedProjectsSupport=Off the settings plugin does not set up the shared npm project")
     @GradleTest
-    fun testSharedNpmProjectFallbackWithoutEcosystemPlugin(gradleVersion: GradleVersion) {
+    fun testSharedNpmProjectNotAppliedWhenOff(gradleVersion: GradleVersion) {
         project("emptyKts", gradleVersion) {
-            enableWebIsolatedProjectsSupportPreview()
+            // Off is the default: set it explicitly, so the test keeps its meaning if the default changes.
+            gradleProperties.append("\nkotlin.internal.web.isolatedProjectsSupport=Off\n")
+            applyKotlinEcosystemSettingsPlugin()
             plugins {
                 kotlin("multiplatform").apply(false)
             }
 
-            listOf("lib-a", "lib-b").forEach { name ->
-                includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = name) {
-                    buildScriptInjection {
-                        project.plugins.apply("org.jetbrains.kotlin.multiplatform")
-                        kotlinMultiplatform.apply {
-                            js { nodejs() }
-                            sourceSets.getByName("jsMain").dependencies {
-                                npm("is-even", "1.0.0")
-                            }
-                        }
-                    }
+            // A JS subproject also exercises KGP's fallback, which must not apply the shared npm project with Off either.
+            includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "lib-a") {
+                buildScriptInjection {
+                    project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                    kotlinMultiplatform.js { nodejs() }
                 }
             }
 
-            build("kotlinJsSetupSharedNpmProject") {
-                assertHasDiagnostic(
-                    KotlinToolingDiagnostics.SharedNpmProjectEcosystemPluginMissing,
-                    expectedSeverity = KotlinToolingDiagnosticsSeverity.WARNING,
-                )
-                listOf("lib-a", "lib-b").forEach { name ->
-                    val packageJson = projectPath.resolve("build/js/shared-npm-project/packages/emptyKts-$name/package.json")
-                    assertEquals("1.0.0", readPackageJson(packageJson).dependencies["is-even"], "is-even in $packageJson")
-                }
-            }
+            val setupTasks = buildScriptReturn {
+                project.tasks.names.filter { it.endsWith("SetupSharedNpmProject") }
+            }.buildAndReturn()
+
+            assertEquals(emptyList(), setupTasks)
         }
     }
 
