@@ -1,5 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-84869
+// LANGUAGE_FEATURE_TOGGLED: ImprovedTypeParameterCapturingGreenToRed
 class S<in W: CharSequence> {
     open inner class P
     companion object {

@@ -183,11 +183,13 @@ private fun createOtherScopesForNestedClassesOrCompanion(
     supertypeSupplier: SupertypeSupplier,
     withCompanionScopes: Boolean,
     forStaticNestedClass: Boolean,
-): Collection<FirScope> =
-    mutableListOf<FirScope>().apply {
+): Collection<FirScope> {
+    val wrapWithoutSubstitution = forStaticNestedClass &&
+            session.languageVersionSettings.supportsFeature(ImprovedTypeParameterCapturingGreenToRed)
+    return mutableListOf<FirScope>().apply {
         // Note: from higher priority to lower priority
         // See also: BodyResolveContext.withScopesForClass
-        addIfNotNull(session.nestedClassifierScope(klass)?.applyIf(forStaticNestedClass) { wrapNestedClassifierScopeWithoutSubstitution() })
+        addIfNotNull(session.nestedClassifierScope(klass)?.applyIf(wrapWithoutSubstitution) { wrapNestedClassifierScopeWithoutSubstitution() })
         if (withCompanionScopes) {
             val companionObjects = klass.declarations.filterIsInstance<FirRegularClass>().filter { it.isCompanion }
             for (companionObject in companionObjects) {
@@ -200,7 +202,7 @@ private fun createOtherScopesForNestedClassesOrCompanion(
             supertypeSupplier = supertypeSupplier
         ).mapNotNullTo(this) {
             val superTypeNestedClassifierScope = it.lookupTag.getNestedClassifierScope(session, scopeSession)
-            if (forStaticNestedClass) {
+            if (wrapWithoutSubstitution) {
                 superTypeNestedClassifierScope?.wrapNestedClassifierScopeWithoutSubstitution()
             } else {
                 superTypeNestedClassifierScope?.wrapNestedClassifierScopeWithSubstitutionForSuperType(it, session)
@@ -210,6 +212,7 @@ private fun createOtherScopesForNestedClassesOrCompanion(
         // added by this time;
         // See: prepareScopes()
     }
+}
 
 open class FirSupertypeResolverVisitor(
     private val session: FirSession,

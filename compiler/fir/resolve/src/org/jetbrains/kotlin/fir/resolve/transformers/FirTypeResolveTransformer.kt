@@ -628,15 +628,24 @@ open class FirTypeResolveTransformer(
                 scopesToAdd.add(FirMemberTypeParameterScope(firClass))
             }
 
-            scopes = scopes.addingAll(scopesToAdd)
-            staticScopes = staticScopes.addingAll(staticScopesToAdd)
+            if (LanguageFeature.ImprovedTypeParameterCapturingGreenToRed.isEnabled()) {
+                scopes = scopes.addingAll(scopesToAdd)
+                staticScopes = staticScopes.addingAll(staticScopesToAdd)
+            } else {
+                addScopes(scopesToAdd)
+            }
         } else {
             session.nestedClassifierScope(firClass)?.let {
                 scopesToAdd.add(it)
                 staticScopesToAdd.add(it.wrapNestedClassifierScopeWithoutSubstitution())
             }
-            scopes = scopes.addingAll(scopesToAdd)
-            staticScopes = staticScopes.addingAll(staticScopesToAdd)
+
+            if (LanguageFeature.ImprovedTypeParameterCapturingGreenToRed.isEnabled()) {
+                scopes = scopes.addingAll(scopesToAdd)
+                staticScopes = staticScopes.addingAll(staticScopesToAdd)
+            } else {
+                addScopes(scopesToAdd)
+            }
         }
 
         action()
