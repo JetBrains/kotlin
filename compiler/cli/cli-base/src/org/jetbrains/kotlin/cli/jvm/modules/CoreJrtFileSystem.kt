@@ -21,12 +21,14 @@ import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.util.containers.ConcurrentFactoryMap
 import com.intellij.util.io.URLUtil
+import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
 import java.io.File
 import java.net.URI
 import java.net.URLClassLoader
 import java.nio.file.FileSystem
 import java.nio.file.FileSystems
 import java.nio.file.Path
+import kotlin.io.path.invariantSeparatorsPathString
 
 // There's JrtFileSystem in idea-full which we can't use in the compiler because it depends on NewVirtualFileSystem, absent in intellij-core
 class CoreJrtFileSystem : DeprecatedVirtualFileSystem() {
@@ -61,6 +63,13 @@ class CoreJrtFileSystem : DeprecatedVirtualFileSystem() {
 
         fun isModularJdk(jdkHome: File): Boolean =
             loadJrtFsJar(jdkHome) != null
+
+        /**
+         * The spelling of [jdkHome] in the paths of this file system: absolute and normalized (see [toAbsoluteRootPath]),
+         * `/`-separated. The roots and the `jrt` file systems are cached by this string, so every component that looks up
+         * the modules of one JDK must spell its home this way to share them.
+         */
+        fun jdkHomePath(jdkHome: Path): String = jdkHome.toAbsoluteRootPath().invariantSeparatorsPathString
 
         fun imageRoot(jdkHomePath: String): Path? = globalJrtFsCache[jdkHomePath]?.getPath("")
 
