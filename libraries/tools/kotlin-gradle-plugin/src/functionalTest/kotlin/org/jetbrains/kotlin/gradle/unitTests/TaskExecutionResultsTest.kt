@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.gradle.unitTests
 import org.jetbrains.kotlin.build.report.metrics.BuildMetrics
 import org.jetbrains.kotlin.build.report.metrics.BuildPerformanceMetric
 import org.jetbrains.kotlin.build.report.metrics.BuildTimeMetric
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.internal.state.TaskExecutionResults
 import org.jetbrains.kotlin.gradle.report.TaskExecutionInfo
 import org.jetbrains.kotlin.gradle.report.TaskExecutionResult
@@ -49,15 +49,15 @@ class TaskExecutionResultsTest {
 
     @Test
     fun `setting twice for the same task path merges results instead of overwriting`() {
-        val first = taskExecutionResult(kotlinLanguageVersion = KotlinVersion.KOTLIN_2_4, icLogLines = listOf("line1"))
-        val second = taskExecutionResult(kotlinLanguageVersion = KotlinVersion.KOTLIN_2_3, icLogLines = listOf("line2"))
+        val first = taskExecutionResult(kotlinLanguageVersion = KotlinVersion.V2_4, icLogLines = listOf("line1"))
+        val second = taskExecutionResult(kotlinLanguageVersion = KotlinVersion.V2_3, icLogLines = listOf("line2"))
 
         TaskExecutionResults[":my:task"] = first
         TaskExecutionResults[":my:task"] = second
 
         val merged = TaskExecutionResults[":my:task"]
         assertEquals(listOf("line1", "line2"), merged?.icLogLines)
-        assertEquals(KotlinVersion.KOTLIN_2_4, merged?.taskInfo?.kotlinLanguageVersion)
+        assertEquals(KotlinVersion.V2_4, merged?.taskInfo?.kotlinLanguageVersion)
     }
 
     @Test

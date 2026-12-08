@@ -482,7 +482,7 @@ internal constructor(
         val buildMetrics = metrics.get()
         addBuildMetricsForTaskAction(
             metricsReporter = buildMetrics,
-            languageVersion = resolveLanguageVersion()
+            languageVersion = compilerOptions.btaLanguageVersion.orNull
         ) {
             val arguments = createCompilerArguments()
             val buildArguments = buildMetrics.measure(OUT_OF_WORKER_TASK_ACTION) {
@@ -510,10 +510,6 @@ internal constructor(
         }
 
     }
-
-    private fun resolveLanguageVersion() =
-        compilerOptions.languageVersion.orNull?.version?.let { v -> KotlinVersion.fromVersion(v) }
-
 }
 
 internal class ExternalDependenciesBuilder(

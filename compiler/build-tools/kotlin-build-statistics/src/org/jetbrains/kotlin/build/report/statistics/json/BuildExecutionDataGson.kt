@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.build.report.metrics.CustomBuildTimeMetric
 import org.jetbrains.kotlin.build.report.metrics.KlibSizeMetric
 import org.jetbrains.kotlin.build.report.metrics.allBuildTimeMetrics
 import org.jetbrains.kotlin.build.report.metrics.getAllMetrics
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import java.io.File
 import java.lang.reflect.Type
 
@@ -42,6 +43,11 @@ val buildExecutionDataGson = GsonBuilder()
             val path = context?.deserialize<String>(json, String::class.java)
             return path?.let { File(it) }
         }
+    })
+    .registerTypeAdapter(KotlinVersion::class.java, object : JsonSerializer<KotlinVersion> {
+        // Keep the old KGP enum names in reports, like 'KOTLIN_2_5'
+        override fun serialize(src: KotlinVersion, typeOfSrc: Type?, context: JsonSerializationContext?): JsonElement =
+            JsonPrimitive("KOTLIN_" + src.stringValue.replace('.', '_'))
     })
     .registerTypeAdapter(BuildPerformanceMetric::class.java, object : JsonDeserializer<BuildPerformanceMetric> {
         override fun deserialize(

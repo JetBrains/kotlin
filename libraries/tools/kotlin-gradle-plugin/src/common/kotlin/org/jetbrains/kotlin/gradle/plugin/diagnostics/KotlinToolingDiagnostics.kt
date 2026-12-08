@@ -8,12 +8,14 @@ package org.jetbrains.kotlin.gradle.plugin.diagnostics
 import org.gradle.api.Project
 import org.gradle.api.artifacts.component.ComponentIdentifier
 import org.gradle.util.GradleVersion
+import org.jetbrains.kotlin.buildtools.api.DeprecatedCompilerArgument
+import org.jetbrains.kotlin.buildtools.api.RemovedCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetType
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinBrowserBundler
 import org.jetbrains.kotlin.gradle.dsl.KotlinSourceSetConvention.isAccessedByKotlinSourceSetConventionAt
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
 import org.jetbrains.kotlin.gradle.internal.properties.NativeProperties
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
@@ -2117,7 +2119,7 @@ internal object KotlinToolingDiagnostics {
             title("FIR based incremental compilation Kotlin version 1.x compatibility")
                 .description {
                     "FIR based incremental compilation is enabled for '$taskPath'," +
-                            " but 'compilerOptions.languageVersion' is set to '${languageVersion.version}'."
+                            " but 'compilerOptions.languageVersion' is set to '${languageVersion.stringValue}'."
                 }
                 .solution {
                     "Set 'compilerOptions.languageVersion' to 2.0 or higher."
@@ -2404,13 +2406,15 @@ internal object KotlinToolingDiagnostics {
                     .description {
                         val isPlural = versionMetadata.size > 1
                         val entries = versionMetadata.joinToString("\n") { meta ->
-                            "|- ${meta.type} version: ${meta.version.version} (set via `compilerOptions.${meta.accessor}`)"
+                            "|- ${meta.type} version: ${meta.version.stringValue} (set via `compilerOptions.${meta.accessor}`)"
                         }
 
                         val overrideHint = nonDeprecatedVersion?.let { version ->
+                            // Old versions need an opt-in, or the snippet doesn't compile
+                            val optIn = version.optInMarker?.let { "@OptIn(${it.name}::class) " }.orEmpty()
                             val accessorsSnippet = versionMetadata.joinToString("\n") { meta ->
                                 val nestedLevel = 8
-                                "|${" ".repeat(nestedLevel)}${meta.accessor}.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.$version)"
+                                "|${" ".repeat(nestedLevel)}$optIn${meta.accessor}.set(${KotlinVersion::class.java.name}.$version)"
                             }
 
                             val configureSnippet =
@@ -2423,7 +2427,7 @@ internal object KotlinToolingDiagnostics {
                                 """.trimMargin()
 
                             "\n\n" + """
-                                |You can set $accessors to ${version.version} or higher, overriding `kotlin-dsl` behavior, with the following snippet:
+                                |You can set $accessors to ${version.stringValue} or higher, overriding `kotlin-dsl` behavior, with the following snippet:
                                 |$configureSnippet
                                 |Note that this may lead to some hard to predict behavior and in general should be avoided, see documentation for more information.
                             """.trimMargin()
@@ -2446,12 +2450,22 @@ internal object KotlinToolingDiagnostics {
                         listOfNotNull(
                             "Do not use `kotlin(jvm)` explicitly in this module and allow `kotlin-dsl` to auto-provide a compatible version on its own. If you prefer staying explicit, consider using the `embeddedKotlinVersion` constant.",
                             "Do not use `kotlin-dsl` in this module.",
-                            nonDeprecatedVersion?.let { "Set $accessors to ${it.version} or higher to override `kotlin-dsl` behavior (not recommended)." },
+                            nonDeprecatedVersion?.let { "Set $accessors to ${it.stringValue} or higher to override `kotlin-dsl` behavior (not recommended)." },
                         )
                     }
                     .documentationLink(URI("https://kotl.in/gradle/kotlin-dsl-version-compatibility"))
             }
         }
+
+        /**
+         * [RemovedCompilerArgument] or [DeprecatedCompilerArgument] if this entry has one.
+         */
+        private val KotlinVersion.optInMarker: Class<out Annotation>?
+            get() {
+                val entry = KotlinVersion::class.java.getField(name)
+                return listOf(RemovedCompilerArgument::class.java, DeprecatedCompilerArgument::class.java)
+                    .firstOrNull { entry.isAnnotationPresent(it) }
+            }
     }
 
     internal object KotlinCompilerVersionWithKotlinDslPlugin : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
