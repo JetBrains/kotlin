@@ -2,7 +2,6 @@ import JunitTag.Companion.excludeTags
 import gradle.GradlePluginVariant
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.build.androidsdkprovisioner.ProvisioningType
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.AbstractKotlinCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.jetbrains.kotlin.gradle.testbase.GRADLE_VERSION_FILTER_PROPERTY
@@ -60,8 +59,8 @@ configureKotlinCompileTasksGradleCompatibility()
 tasks.withType<KotlinJvmCompile>().configureEach {
     compilerOptions {
         // Required for minimal supported Gradle version, otherwise 'JvmNullOutSpilledCoroutineLocals' language feature breaks coroutines
-        languageVersion = KotlinVersion.KOTLIN_2_1
-        apiVersion = KotlinVersion.KOTLIN_2_1
+        languageVersion = parseKotlinVersion("2.1")
+        apiVersion = parseKotlinVersion("2.1")
     }
 }
 
@@ -88,7 +87,7 @@ tasks.withType<KotlinJvmCompile>().configureEach {
         // language version), so it also has to have DEPRECATED_CLI_ARG suppressed for as long as it is needed.
         freeCompilerArgs.addAll(
             languageVersion.map { languageVersion ->
-                if (languageVersion < @Suppress("DEPRECATION") KotlinVersion.KOTLIN_2_2) {
+                if (languageVersion < parseKotlinVersion("2.2")) {
                     listOf("-Xmulti-dollar-interpolation", "-Xwarning-level=DEPRECATED_CLI_ARG:disabled")
                 } else {
                     emptyList()

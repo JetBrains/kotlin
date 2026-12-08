@@ -51,7 +51,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinSingleJavaTargetExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -633,15 +632,19 @@ private fun Project.commonVariantAttributes(): Action<Configuration> = Action<Co
     }
 }
 
+@Suppress("DEPRECATION") // TODO KT-92551 Switch to the BTA KotlinVersion once the bootstrap KGP has it
+fun parseKotlinVersion(version: String): org.jetbrains.kotlin.gradle.dsl.KotlinVersion =
+    org.jetbrains.kotlin.gradle.dsl.KotlinVersion.fromVersion(version)
+
 /**
  * Configures the JVM compile task to produce binaries compatible with [GradlePluginVariant.GRADLE_MIN].
  */
 fun KotlinCompile.configureGradleCompatibility() {
     compilerOptions {
         // we should keep control of the language version for compatibility with bundled Kotlin compiler for Gradle Kotlin scripts.
-        languageVersion.set(KotlinVersion.fromVersion(GradlePluginVariant.COMPILE_KOTLIN_VERSION))
+        languageVersion.set(parseKotlinVersion(GradlePluginVariant.COMPILE_KOTLIN_VERSION))
         // we should not use stdlib symbols not available in the bundled Kotlin runtime
-        apiVersion.set(KotlinVersion.fromVersion(GradlePluginVariant.COMPILE_KOTLIN_VERSION))
+        apiVersion.set(parseKotlinVersion(GradlePluginVariant.COMPILE_KOTLIN_VERSION))
         freeCompilerArgs.addAll(
             listOf(
                 "-Xskip-prerelease-check",
@@ -713,7 +716,7 @@ fun Project.configureBuildToolsApiVersionForGradleCompatibility() {
     tasks.withType<KotlinCompile>().configureEach {
         compilerExecutionStrategy.set(KotlinCompilerExecutionStrategy.IN_PROCESS) // avoid spawning multiple Kotlin daemons for different bootstrap versions
         compilerOptions {
-            val kgpCompilerMajorVersion = kgpCompilerVersion.substringBeforeLast(".").let { KotlinVersion.fromVersion(it) }
+            val kgpCompilerMajorVersion = parseKotlinVersion(kgpCompilerVersion.substringBeforeLast("."))
             languageVersion.set(kgpCompilerMajorVersion)
             apiVersion.set(kgpCompilerMajorVersion)
             freeCompilerArgs.add("-Xwarning-level=DEPRECATED_LANGUAGE_VERSION:disabled")

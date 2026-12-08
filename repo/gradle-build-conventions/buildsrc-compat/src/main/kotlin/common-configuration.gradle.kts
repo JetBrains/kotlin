@@ -218,12 +218,12 @@ fun Project.configureKotlinCompilationOptions() {
                 }
 
                 freeCompilerArgs.addAll(commonCompilerArgs)
-                languageVersion.set(kotlinLanguageVersion.map { KotlinVersion.fromVersion(it) })
-                apiVersion.set(kotlinLanguageVersion.map { KotlinVersion.fromVersion(it) })
+                languageVersion.set(kotlinLanguageVersion.map { parseKotlinVersion(it) })
+                apiVersion.set(kotlinLanguageVersion.map { parseKotlinVersion(it) })
                 freeCompilerArgs.add("-Xskip-prerelease-check")
 
                 if (project.path in CompilerModules.projectsDependingOnStableStdlib) {
-                    apiVersion.set(kotlinApiVersionForProjectsDependingOnStableStdlib.map { KotlinVersion.fromVersion(it) })
+                    apiVersion.set(kotlinApiVersionForProjectsDependingOnStableStdlib.map { parseKotlinVersion(it) })
                 }
             }
 

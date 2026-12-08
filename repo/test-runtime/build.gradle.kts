@@ -2,7 +2,6 @@
 
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.testFederation.DelicateTestFederationApi
 import org.jetbrains.kotlin.testFederation.Domain
 import org.jetbrains.kotlin.testFederation.Domain.Gradle
@@ -38,8 +37,8 @@ kotlin.target.compilations.all {
     compileTaskProvider.configure {
         compilerOptions {
             freeCompilerArgs.add("-Xsuppress-version-warnings")
-            languageVersion.set(KotlinVersion.KOTLIN_2_2)
-            apiVersion.set(KotlinVersion.KOTLIN_2_2)
+            languageVersion.set(parseKotlinVersion("2.2"))
+            apiVersion.set(parseKotlinVersion("2.2"))
         }
     }
 }
