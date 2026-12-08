@@ -41,7 +41,7 @@ abstract class AbstractFirDiagnosticTestBase(val parser: FirParser) : AbstractKo
  * [LatestLVDifferenceChecker][org.jetbrains.kotlin.test.frontend.fir.handlers.LatestLVDifferenceChecker].
  */
 abstract class AbstractFirLightTreeDiagnosticsWithLatestLanguageVersionTest :
-    AbstractFirDiagnosticTestBase(FirParser.LightTree), ManagedTest {
+    AbstractFirPhasedDiagnosticTest(FirParser.LightTree), ManagedTest {
     override val variantChain: TestVariantChain
         get() = DiagnosticsVariantChains.LATEST_LV
 
