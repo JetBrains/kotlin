@@ -127,7 +127,6 @@ class WebIsolatedProjectsSupportTest {
                         "wasmJsBrowserTest",
                         "wasmJsD8Test",
                         "wasmJsNodeTest",
-                        "wasmWasiNodeTest",
                         "wasmWasiWasmtimeTest",
                     ),
                     testTasks.map { it.name }.sorted(),
@@ -194,8 +193,6 @@ class WebIsolatedProjectsSupportTest {
                     binaries.library()
                 }
                 wasmWasi {
-                    @Suppress("DEPRECATION")
-                    nodejs()
                     wasmtime()
                     binaries.executable()
                 }

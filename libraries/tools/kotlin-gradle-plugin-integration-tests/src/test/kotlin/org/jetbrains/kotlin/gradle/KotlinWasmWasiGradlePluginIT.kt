@@ -908,7 +908,7 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
     @MustRunOnChangesInGradle
     fun wasiRun(gradleVersion: GradleVersion) {
         project("new-mpp-wasm-wasi-test", gradleVersion) {
-            build(":wasmWasiNodeDevelopmentRun") {
+            build(":wasmWasiWasmtimeDevelopmentRun") {
                 assertOutputContains("Hello from Wasi")
             }
         }
@@ -950,14 +950,13 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
             build(":build") {
                 assertTasksExecuted(":compileProductionLibraryKotlinWasmWasi")
                 assertTasksExecuted(":compileKotlinWasmWasi")
-                assertTasksExecuted(":wasmWasiNodeTest")
-                assertTasksExecuted(":wasmWasiNodeProductionLibraryDistribution")
+                assertTasksExecuted(":wasmWasiWasmtimeTest")
+                assertTasksExecuted(":wasmWasiWasmtimeProductionLibraryDistribution")
 
                 val dist = "build/dist/wasmWasi/productionLibrary"
                 assertFileExists(projectPath.resolve("$dist/foo.txt"))
                 assertFileExists(projectPath.resolve("$dist/wasm-wasi-library.wasm"))
                 assertFileExists(projectPath.resolve("$dist/wasm-wasi-library.wasm.map"))
-                assertFileExists(projectPath.resolve("$dist/wasm-wasi-library.mjs"))
             }
         }
     }
