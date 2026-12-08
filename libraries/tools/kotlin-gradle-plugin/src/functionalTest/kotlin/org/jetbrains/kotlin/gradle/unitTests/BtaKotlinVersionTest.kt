@@ -16,8 +16,8 @@ import kotlin.test.assertFalse
 class BtaKotlinVersionTest {
 
     @Test
+    @Suppress("DEPRECATION")
     fun `test - Gradle and BTA Kotlin versions are the same`() {
-        @Suppress("DEPRECATION")
         val gradleVersions = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.entries
 
         assertEquals(KotlinVersion.entries.map { it.stringValue }, gradleVersions.map { it.version })
@@ -61,8 +61,8 @@ class BtaKotlinVersionTest {
         options.languageVersion.set(KotlinVersion.V2_4)
         options.apiVersion.set(project.provider { KotlinVersion.V2_3 })
 
-        assertEquals(KotlinVersion.V2_4, options.languageVersion.get().toBtaKotlinVersion())
-        assertEquals(KotlinVersion.V2_3, options.apiVersion.get().toBtaKotlinVersion())
+        assertEquals(KotlinVersion.V2_4, options.btaLanguageVersion.get())
+        assertEquals(KotlinVersion.V2_3, options.btaApiVersion.get())
     }
 
     @Test
@@ -109,7 +109,7 @@ class BtaKotlinVersionTest {
         val options = project.objects.newInstance(KotlinJvmCompilerOptions::class.java)
         with(options) { languageVersion.set(KotlinVersion.V2_4) }
 
-        assertEquals(KotlinVersion.V2_4, options.languageVersion.get().toBtaKotlinVersion())
+        assertEquals(KotlinVersion.V2_4, options.btaLanguageVersion.get())
     }
 
     private val project by lazy { buildProjectWithJvm() }
@@ -125,7 +125,7 @@ class BtaKotlinVersionTest {
         val options = project.kotlinJvmExtension.compilerOptions
         options.configure()
 
-        assertEquals(KotlinVersion.V2_4, options.languageVersion.get().toBtaKotlinVersion())
-        assertEquals(KotlinVersion.V2_3, options.apiVersion.get().toBtaKotlinVersion())
+        assertEquals(KotlinVersion.V2_4, options.btaLanguageVersion.get())
+        assertEquals(KotlinVersion.V2_3, options.btaApiVersion.get())
     }
 }

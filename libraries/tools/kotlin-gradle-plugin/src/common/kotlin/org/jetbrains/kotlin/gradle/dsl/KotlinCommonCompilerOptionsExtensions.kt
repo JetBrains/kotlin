@@ -13,12 +13,14 @@ import org.jetbrains.kotlin.gradle.utils.defaultKotlinVersion
 /**
  * [KotlinCommonCompilerOptions.languageVersion] as the Build Tools API [KotlinVersion].
  */
+@Suppress("DEPRECATION") // TODO KT-92551 Read the property directly once it has the BTA type
 internal val KotlinCommonCompilerOptions.btaLanguageVersion: Provider<KotlinVersion>
     get() = languageVersion.map { it.toBtaKotlinVersion() }
 
 /**
  * [KotlinCommonCompilerOptions.apiVersion] as the Build Tools API [KotlinVersion].
  */
+@Suppress("DEPRECATION") // TODO KT-92551 Read the property directly once it has the BTA type
 internal val KotlinCommonCompilerOptions.btaApiVersion: Provider<KotlinVersion>
     get() = apiVersion.map { it.toBtaKotlinVersion() }
 

@@ -21,6 +21,11 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion as GradleKotlinVersion
  *
  * @since 2.5.20
  */
+@Deprecated(
+    "Will be removed together with 'org.jetbrains.kotlin.gradle.dsl.KotlinVersion', when 'apiVersion' and " +
+            "'languageVersion' get the type 'org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion'. " +
+            "Scheduled for removal in Kotlin 2.7."
+)
 fun GradleKotlinVersion.toBtaKotlinVersion(): KotlinVersion =
     KotlinVersion.entries.firstOrNull { it.stringValue == version }
         ?: error("The Build Tools API on the classpath doesn't know Kotlin version $version")

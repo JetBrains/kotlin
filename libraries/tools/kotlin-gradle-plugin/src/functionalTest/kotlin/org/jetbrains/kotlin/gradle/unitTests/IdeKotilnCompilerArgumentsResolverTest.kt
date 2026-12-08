@@ -12,8 +12,8 @@ import org.jetbrains.kotlin.compilerRunner.toArgumentStrings
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
+import org.jetbrains.kotlin.gradle.dsl.btaLanguageVersion
 import org.jetbrains.kotlin.gradle.dsl.set
-import org.jetbrains.kotlin.gradle.dsl.toBtaKotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.KotlinPluginLifecycle
@@ -122,7 +122,7 @@ class IdeCompilerArgumentsResolverTest {
         }.evaluate()
 
         val languageVersions = project.multiplatformExtension.targets.associate { target ->
-            target.name to target.compilations.main.compileTaskProvider.get().compilerOptions.languageVersion.orNull?.toBtaKotlinVersion()
+            target.name to target.compilations.main.compileTaskProvider.get().compilerOptions.btaLanguageVersion.orNull
         }
         assertEquals(
             mapOf(
