@@ -1,8 +1,8 @@
 // KT-86026 TODO: Rework testdata to move functions/globals definitions from .def/.h into separate source files
 
 // TARGET_BACKEND: NATIVE
-// `import objcnames` somehow works only with NATIVE_STANDALONE test directive
-// NATIVE_STANDALONE
+// `import objcnames` somehow works only with STANDALONE test directive
+// STANDALONE: NATIVE
 // DISABLE_NATIVE: isAppleTarget=false
 
 // MODULE: a

@@ -8,7 +8,7 @@
 // KT-77616 is available in 2.4.20-Beta2
 
 // TARGET_BACKEND: NATIVE
-// NATIVE_STANDALONE
+// STANDALONE: NATIVE
 // MODULE: cinterop
 // FILE: threadStates.def
 language = C

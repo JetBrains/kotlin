@@ -1,4 +1,4 @@
-// NATIVE_STANDALONE
+// STANDALONE: NATIVE
 // FREE_COMPILER_ARGS: -Xbinary=sourceInfoType=coresymbolication
 // FREE_COMPILER_ARGS: -Xg-generate-debug-trampoline=enable
 // DISABLE_NATIVE: targetSupportsCoreSymbolication=false

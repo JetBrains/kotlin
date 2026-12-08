@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.backend.handlers.*
 import org.jetbrains.kotlin.test.directives.model.DirectiveApplicability.File
 import org.jetbrains.kotlin.test.directives.model.DirectiveApplicability.Global
+import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.model.FrontendKinds
@@ -17,6 +18,11 @@ import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.defaultsProvider
 
 object CodegenTestDirectives : SimpleDirectivesContainer() {
+    val STANDALONE by enumDirective<TargetBackend>(
+        description = "Don't group this test with any other on the listed backends, in the test runners that run tests in batches",
+        applicability = Global
+    )
+
     val IGNORE_BACKEND by enumDirective<TargetBackend>(
         description = "Ignore failures of test on target backend",
         applicability = Global
@@ -164,6 +170,12 @@ object CodegenTestDirectives : SimpleDirectivesContainer() {
         """.trimIndent(),
     )
 }
+
+/**
+ * Whether the `STANDALONE` directive lists [backend], a backend compatible with it, or `ANY`.
+ */
+fun RegisteredDirectives.isStandaloneOn(backend: TargetBackend): Boolean =
+    this[CodegenTestDirectives.STANDALONE].any { it == TargetBackend.ANY || it.isTransitivelyCompatibleWith(backend) }
 
 fun ValueDirective<TargetBackend>.isApplicableTo(module: TestModule, testServices: TestServices): Boolean {
     val specifiedBackends = module.directives[this]

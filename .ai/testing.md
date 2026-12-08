@@ -32,6 +32,8 @@ are run by `CompilerTestGroupingTestEngine`: every test is compiled alone, and t
 and executed in batches. A test whose settings or checks do not fit a batch is isolated by a `GroupingTestIsolator`
 and runs alone.
 
+- The `// STANDALONE: <backends>` directive (e.g. `// STANDALONE: NATIVE, WASM`, or `ANY`) isolates a test on the listed
+  backends: use it for a test that cannot share an executable with other tests.
 - A test that fails in a batch is rerun alone, and reported by the result of the rerun. So a failure which only
   grouping causes does not fail the test: the only trace is a `Grouping engine: ...` line in the output.
   `-Pkotlin.test.grouping.engine.retry.failed.tests.isolated=false` turns the reruns off, to see such failures.

@@ -1,4 +1,4 @@
-// NATIVE_STANDALONE
+// STANDALONE: NATIVE
 package java.util
 
 interface Map<K, V> {

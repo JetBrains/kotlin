@@ -1,5 +1,5 @@
 // ISSUE: KT-87009
-// WASM_STANDALONE
+// STANDALONE: WASM
 // ^^^ in a grouped run, test classes are placed in a sub-package, so the NoClassDefFoundError message (built from KClass.qualifiedName) would differ. See KT-88074
 // DISABLE_IR_VISIBILITY_CHECKS: ANY
 // FULL_JDK

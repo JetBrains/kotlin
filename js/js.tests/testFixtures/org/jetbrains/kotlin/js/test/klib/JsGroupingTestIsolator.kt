@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.js.test.klib
 
 import org.jetbrains.kotlin.js.test.ast.JsAstDirectives
+import org.jetbrains.kotlin.test.directives.isStandaloneOn
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives
@@ -81,6 +82,7 @@ class JsGroupingTestIsolator(
             null -> emptyList()
         }
         if (customCompilerIgnoreDirectives.any { it in allDirectives }) return BatchToken.Isolated
+        if (allDirectives.isStandaloneOn(TargetBackend.JS_IR)) return BatchToken.Isolated
         val ignoreDirectives = IGNORE_BACKEND_DIRECTIVES + additionalIgnoreDirectives
         if (ignoreDirectives.any { allDirectives[it].any(::isJsBackend) }) return BatchToken.Isolated
 
