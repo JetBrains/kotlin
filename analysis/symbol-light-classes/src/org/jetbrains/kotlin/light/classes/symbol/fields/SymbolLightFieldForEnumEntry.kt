@@ -10,6 +10,7 @@ import com.intellij.psi.impl.source.PsiImmediateClassType
 import org.jetbrains.annotations.NotNull
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaEnumEntrySymbol
+import org.jetbrains.kotlin.analysis.api.symbols.isDeprecated
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.asJava.classes.annotateByTypeAnnotationProvider
 import org.jetbrains.kotlin.asJava.classes.cannotModify
@@ -56,7 +57,7 @@ internal class SymbolLightFieldForEnumEntry(
     override val kotlinOrigin: KtEnumEntry = enumEntry
 
     private val _isDeprecated: Boolean by lazyPub {
-        withEnumEntrySymbol { it.hasDeprecatedAnnotation() }
+        withEnumEntrySymbol { it.isDeprecated }
     }
 
     override fun isDeprecated(): Boolean = _isDeprecated

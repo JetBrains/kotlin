@@ -1,5 +1,5 @@
 public enum EnumClass /* EnumClass*/ {
-  @kotlin.SinceKotlin(version = "2.3") FutureEntry;
+  @kotlin.SinceKotlin(version = "2.3") /* deprecated */ FutureEntry;
 
   @org.jetbrains.annotations.NotNull()
   public static @org.jetbrains.annotations.NotNull() EnumClass @org.jetbrains.annotations.NotNull() [] values();//  values()
@@ -11,14 +11,14 @@ public enum EnumClass /* EnumClass*/ {
 }
 
 @kotlin.SinceKotlin(version = "2.3")
-public final class FutureClass /* FutureClass*/ {
+/* deprecated */ public final class FutureClass /* FutureClass*/ {
   public  FutureClass();//  .ctor()
 }
 
 @kotlin.SinceKotlin(version = "2.3")
-public final class FutureObject /* FutureObject*/ {
+/* deprecated */ public final class FutureObject /* FutureObject*/ {
   @org.jetbrains.annotations.NotNull()
-  public static final @org.jetbrains.annotations.NotNull() FutureObject INSTANCE;
+  /* deprecated */ public static final @org.jetbrains.annotations.NotNull() FutureObject INSTANCE;
 
   private  FutureObject();//  .ctor()
 }
