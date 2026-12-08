@@ -43,7 +43,7 @@ class WebIsolatedProjectsSupportIT : KGPBaseTest() {
         project("emptyKts", gradleVersion) {
             gradleProperties.appendText(
                 """
-                |kotlin.internal.web.isolatedProjectsSupport=Preview
+                |kotlin.npmIsolatedProjectsSupport=Preview
                 |# Enable Swc
                 |kotlin.js.delegated.transpilation=true
                 |""".trimMargin()
@@ -76,7 +76,7 @@ class WebIsolatedProjectsSupportIT : KGPBaseTest() {
         project("emptyKts", gradleVersion) {
             gradleProperties.appendText(
                 """
-                |kotlin.internal.web.isolatedProjectsSupport=Preview
+                |kotlin.npmIsolatedProjectsSupport=Preview
                 |""".trimMargin()
             )
 

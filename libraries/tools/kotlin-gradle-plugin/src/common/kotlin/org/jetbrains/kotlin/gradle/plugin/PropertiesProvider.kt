@@ -900,9 +900,11 @@ internal class PropertiesProvider private constructor(private val project: Proje
         get() = property(PropertyNames.NPM_SHARED_DEPENDENCIES_PROJECT_MODE)
 
     /**
-     * Whether KGP JS and Wasm code avoids configuration that is incompatible with Isolated Projects.
+     * Opt in to npm dependency resolution for JS and WasmJS that is compatible with Isolated Projects.
      *
-     * Internal property, intended to help test Isolated Projects support KT-80311.
+     * Set with `kotlin.npmIsolatedProjectsSupport`. Defaults to [Off][WebIsolatedProjectsSupport.Off].
+     *
+     * See [WebIsolatedProjectsSupport] for what each value does.
      */
     val webIsolatedProjectsSupport: WebIsolatedProjectsSupport
         get() = property(PropertyNames.KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT).orNull
@@ -1099,7 +1101,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
         val KOTLIN_INTERNAL_DUMP_KOTLIN_IMPORT_MODELS = property("$KOTLIN_INTERNAL_NAMESPACE.dumpKotlinImportModels")
 
         val NPM_SHARED_DEPENDENCIES_PROJECT_MODE = property("$KOTLIN_INTERNAL_NAMESPACE.npm.sharedNpmDependenciesProjectMode")
-        val KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT = property("$KOTLIN_INTERNAL_NAMESPACE.web.isolatedProjectsSupport")
+        val KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT = property("kotlin.npmIsolatedProjectsSupport")
     }
 
     companion object {

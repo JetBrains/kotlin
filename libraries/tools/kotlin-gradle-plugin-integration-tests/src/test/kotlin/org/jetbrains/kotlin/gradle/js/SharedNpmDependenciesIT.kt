@@ -875,8 +875,8 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
 
             // kotlin.js.yarn is kept after the switch: the shared npm project always uses npm.
             val useYarn = "-Pkotlin.js.yarn=true"
-            val legacyResolution = "-Pkotlin.internal.web.isolatedProjectsSupport=Off"
-            val sharedNpmProjectResolution = "-Pkotlin.internal.web.isolatedProjectsSupport=Preview"
+            val legacyResolution = "-Pkotlin.npmIsolatedProjectsSupport=Off"
+            val sharedNpmProjectResolution = "-Pkotlin.npmIsolatedProjectsSupport=Preview"
 
             val storedYarnLock = projectPath.resolve("kotlin-js-store/yarn.lock")
             val storedPackageLock = projectPath.resolve("kotlin-js-store/package-lock.json")
@@ -911,8 +911,8 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
             setupSharedNpmProjectForInstall(enablePreview = false)
 
             val useNpm = "-Pkotlin.js.yarn=false"
-            val legacyResolution = "-Pkotlin.internal.web.isolatedProjectsSupport=Off"
-            val sharedNpmProjectResolution = "-Pkotlin.internal.web.isolatedProjectsSupport=Preview"
+            val legacyResolution = "-Pkotlin.npmIsolatedProjectsSupport=Off"
+            val sharedNpmProjectResolution = "-Pkotlin.npmIsolatedProjectsSupport=Preview"
 
             val storedPackageLock = projectPath.resolve("kotlin-js-store/package-lock.json")
             val installedPackageLock = projectPath.resolve("build/js/shared-npm-project/package-lock.json")
@@ -1075,7 +1075,7 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
     fun testSharedNpmProjectNotAppliedWhenOff(gradleVersion: GradleVersion) {
         project("emptyKts", gradleVersion) {
             // Off is the default: set it explicitly, so the test keeps its meaning if the default changes.
-            gradleProperties.append("\nkotlin.internal.web.isolatedProjectsSupport=Off\n")
+            gradleProperties.append("\nkotlin.npmIsolatedProjectsSupport=Off\n")
             applyKotlinEcosystemSettingsPlugin()
             plugins {
                 kotlin("multiplatform").apply(false)

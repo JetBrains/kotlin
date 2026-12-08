@@ -1633,9 +1633,9 @@ fun TestProject.applyKotlinEcosystemSettingsPlugin() {
 }
 
 /**
- * Sets `kotlin.internal.web.isolatedProjectsSupport=Preview`, which also opts in to the shared npm project.
+ * Sets `kotlin.npmIsolatedProjectsSupport=Preview`, which also opts in to the shared npm project.
  */
 // TODO this should be in BuildOptions
 fun TestProject.enableWebIsolatedProjectsSupportPreview() {
-    gradleProperties.append("\nkotlin.internal.web.isolatedProjectsSupport=Preview\n")
+    gradleProperties.append("\nkotlin.npmIsolatedProjectsSupport=Preview\n")
 }
