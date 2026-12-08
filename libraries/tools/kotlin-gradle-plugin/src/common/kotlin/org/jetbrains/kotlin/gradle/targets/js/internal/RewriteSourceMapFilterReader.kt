@@ -5,7 +5,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.jetbrains.kotlin.gradle.internal.json.KgpJson
 import org.slf4j.LoggerFactory
@@ -99,7 +98,7 @@ open class RewriteSourceMapFilterReader(
             val transformed = JsonObject(prolog.mapValues { (key, value) ->
                 when (key) {
                     "sourceRoot" -> JsonPrimitive(transformString(value.string(key)))
-                    "sources" -> JsonArray(value.jsonArray.map { path ->
+                    "sources" -> JsonArray(value.array(key).map { path ->
                         val source = path.string(key)
                         JsonPrimitive(if (sourceRootSpecified) source else transformString(source))
                     })
@@ -118,6 +117,9 @@ open class RewriteSourceMapFilterReader(
             writeBackUnsupported(jsonString, "$UNSUPPORTED_FORMAT_MESSAGE. ${e.message?.lineSequence()?.first()} in `$jsonString")
         }
     }
+
+    private fun JsonElement.array(key: String): JsonArray =
+        this as? JsonArray ?: throw IllegalStateException("Expected an array in \"$key\" but was $this")
 
     private fun JsonElement.string(key: String): String =
         (this as? JsonPrimitive)?.takeIf { it.isString }?.content

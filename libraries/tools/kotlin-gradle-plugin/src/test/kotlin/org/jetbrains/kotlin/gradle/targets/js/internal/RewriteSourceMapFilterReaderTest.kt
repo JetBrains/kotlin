@@ -157,6 +157,19 @@ class RewriteSourceMapFilterReaderTest {
     }
 
     @Test
+    fun testSourcesIsNotAnArray() {
+        //language=JSON
+        val sourceMap = """{"version":3,"sources":"main.kt","ignoreList":[0],"names":[],"mappings":""}"""
+        val filter = RewriteSourceMapFilterReaderMock(StringReader(sourceMap), "", "")
+
+        assertEquals(sourceMap, filter.readText())
+        assertEquals(
+            "${RewriteSourceMapFilterReader.UNSUPPORTED_FORMAT_MESSAGE}. Expected an array in \"sources\" but was \"main.kt\" in `$sourceMap",
+            filter.warning
+        )
+    }
+
+    @Test
     fun testInvalidJson() {
         val filter =
             RewriteSourceMapFilterReaderMock(
