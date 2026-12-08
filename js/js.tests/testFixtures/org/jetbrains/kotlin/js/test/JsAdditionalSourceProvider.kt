@@ -28,13 +28,20 @@ class JsAdditionalSourceProvider(testServices: TestServices) : AdditionalSourceP
         if (module.allDependencies.isNotEmpty()) {
             return emptyList()
         }
-        return getAdditionalKotlinFiles(module.files.first().originalFile.parent).map { it.toTestFile() }
+        // The shims stand in for stdlib functions the reduced stdlib lacks. With the full stdlib, they are redundant, and
+        // they would still win the resolution over the stdlib ones (a `String` parameter is more specific than `Any?`),
+        // changing what the size tests measure.
+        val isFullRuntime = JsEnvironmentConfigurator.isFullJsRuntimeNeeded(module)
+        return getAdditionalKotlinFiles(module.files.first().originalFile.parent)
+            .filterNot { isFullRuntime && it.name == STDLIB_SHIMS_FILE_NAME }
+            .map { it.toTestFile() }
     }
 
     companion object {
         private const val COMMON_FILES_NAME = "_common"
         private const val COMMON_FILES_DIR = "_commonFiles/"
         private const val COMMON_FILES_DIR_PATH = JsEnvironmentConfigurator.TEST_DATA_DIR_PATH + "/" + COMMON_FILES_DIR
+        private const val STDLIB_SHIMS_FILE_NAME = "stdlibShims.kt"
 
         private fun getFilesInDirectoryByExtension(directory: String, extension: String): List<String> {
             val dir = ForTestCompileRuntime.transformTestDataPath(directory)
