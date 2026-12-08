@@ -168,15 +168,15 @@ internal interface KaFirBasePropertySetterSymbol : KaFirBasePropertyAccessorSymb
 
     override val isOverrideImpl: Boolean
         get() = entryPointImplementation {
-            // The existence of the `override` keyword doesn't guarantee that the setter overrides something
-            // as its base version may have `val`
+            // The `override` keyword of the property doesn't mean that the setter overrides anything:
+            // the base property may have no setter
             if (!owningKaProperty.isOverride) return@entryPointImplementation false
 
             val originalSymbol = owningKaProperty.fakeOverrideOriginal
                 .takeIf { it.origin != owningKaProperty.origin } as? KaPropertySymbol
 
-            originalSymbol?.isVal?.not() ?: owningKaProperty.directlyOverriddenSymbols.any {
-                it is KaPropertySymbol && !it.isVal
+            originalSymbol?.hasSetter ?: owningKaProperty.directlyOverriddenSymbols.any {
+                it is KaPropertySymbol && it.hasSetter
             }
         }
 

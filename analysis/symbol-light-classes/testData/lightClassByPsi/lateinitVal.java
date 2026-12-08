@@ -22,9 +22,10 @@ public final class Bar /* Bar*/ extends Foo implements Named {
   @org.jetbrains.annotations.NotNull()
   public @org.jetbrains.annotations.NotNull() java.lang.String getOverriddenByLateinitVal();//  getOverriddenByLateinitVal()
 
-  public  Bar();//  .ctor()
-
+  @java.lang.Override()
   public void setOpenProperty(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setOpenProperty(@org.jetbrains.annotations.NotNull() java.lang.String)
+
+  public  Bar();//  .ctor()
 }
 
 public class Foo /* Foo*/ {

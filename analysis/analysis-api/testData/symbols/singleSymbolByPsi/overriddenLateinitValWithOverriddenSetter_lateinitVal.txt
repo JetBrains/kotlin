@@ -120,7 +120,7 @@ KaKotlinPropertySymbol:
     isExternal: false
     isInline: false
     isNotDefault: false
-    isOverride: false
+    isOverride: true
     location: PROPERTY
     modality: OPEN
     origin: SOURCE
