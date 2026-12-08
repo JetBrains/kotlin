@@ -1,5 +1,4 @@
 import org.gradle.kotlin.dsl.testImplementation
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import kotlin.io.path.readLines
 
@@ -73,7 +72,7 @@ tasks.register("checkIdeDependenciesConfiguration") {
 }
 
 fun Project.checkIdeDependencyConfiguration() {
-    val expectedApiVersion = KotlinVersion.fromVersion(kotlinApiVersionForProjectsDependingOnStableStdlib)
+    val expectedApiVersion = parseKotlinVersion(kotlinApiVersionForProjectsDependingOnStableStdlib)
     for (compileTask in tasks.withType<KotlinJvmCompile>()) {
         val projectApiVersion = compileTask.compilerOptions.apiVersion.get()
         check(projectApiVersion <= expectedApiVersion) {

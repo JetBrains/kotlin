@@ -6,17 +6,17 @@
 import org.gradle.api.Project
 import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.withType
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
-internal fun Project.limitLanguageAndApiVersions(version: KotlinVersion) {
+internal fun Project.limitLanguageAndApiVersions(kotlinVersion: String) {
+    val version = parseKotlinVersion(kotlinVersion)
     val projectsDependingOnStableStdlib: Array<String> = CompilerModules.projectsDependingOnStableStdlib
     val kotlinApiVersionForProjectsDependingOnStableStdlib: Provider<String> = project.providers.gradleProperty("kotlinApiVersionForProjectsDependingOnStableStdlib")
 
     tasks.withType<KotlinJvmCompile>().configureEach {
         compilerOptions {
             if (project.path !in projectsDependingOnStableStdlib ||
-                KotlinVersion.fromVersion(kotlinApiVersionForProjectsDependingOnStableStdlib.get()) > version
+                parseKotlinVersion(kotlinApiVersionForProjectsDependingOnStableStdlib.get()) > version
             ) {
                 // check the `configureKotlinCompilationOptions` in `common-configurations.gradle.kts` out
                 apiVersion.set(version)
