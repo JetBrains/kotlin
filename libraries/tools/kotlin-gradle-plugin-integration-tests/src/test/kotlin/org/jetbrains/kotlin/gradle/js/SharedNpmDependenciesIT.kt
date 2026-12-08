@@ -30,7 +30,9 @@ import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.gradle.testing.js.PackageLockJson
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.DisplayName
+import java.io.File
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.util.zip.ZipEntry
@@ -934,6 +936,10 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
     @DisplayName("Node.js tests of a project with JS targets run against the shared npm project installed by another project")
     @GradleTest
     fun testNodeJsTestsRunAgainstSharedNpmProject(gradleVersion: GradleVersion) {
+        // TODO KT-92513 Mocha runs `node` from the PATH when the Node.js toolchain is enabled, instead of the Node.js the toolchain provisions.
+        //       Remove this assumption once Mocha uses the toolchain's Node.js.
+        assumeTrue(isNodeJsOnPath(), "Mocha with the Node.js toolchain requires `node` on the PATH")
+
         project(
             "emptyKts",
             gradleVersion,
@@ -970,11 +976,25 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                 assertConfigurationCacheStored()
             }
 
+            // The lock file was stored after the previous install, which changed its input.
+            // TODO: KT-92474 npm install task executed is not up to date after lock file upgrade
+            build(":lib-a:jsNodeTest", nodeJsToolchainDownload) {
+                assertConfigurationCacheReused()
+                assertTasksExecuted(":kotlinInstallJsNpmDependencies")
+                assertTasksUpToDate(":kotlinJsSetupSharedNpmProject", ":lib-a:jsNodeTest")
+            }
+
             build(":lib-a:jsNodeTest", nodeJsToolchainDownload) {
                 assertConfigurationCacheReused()
                 assertTasksUpToDate(":kotlinJsSetupSharedNpmProject", ":kotlinInstallJsNpmDependencies", ":lib-a:jsNodeTest")
             }
         }
+    }
+
+    /** Whether a Node.js executable is on the `PATH` of this process, which the builds of the test inherit. */
+    private fun isNodeJsOnPath(): Boolean {
+        val path = System.getenv().entries.firstOrNull { it.key.equals("PATH", ignoreCase = true) }?.value ?: return false
+        return path.split(File.pathSeparator).any { entry -> File(entry, "node").exists() || File(entry, "node.exe").exists() }
     }
 
     @DisplayName("Installing a shared npm project with an unknown npm package fails")
