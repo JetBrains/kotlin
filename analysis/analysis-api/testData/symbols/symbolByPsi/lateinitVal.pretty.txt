@@ -1,0 +1,17 @@
+annotation class Anno
+
+annotation class ParamAnno
+
+class Foo {
+  lateinit val plain: kotlin.String
+
+  @Anno
+  @ParamAnno
+  lateinit val withSetterAnnotations: kotlin.String
+
+  lateinit val withPrivateSetter: kotlin.String
+
+  lateinit val withAnnotatedSetter: kotlin.String
+    @Anno
+    set(value: kotlin.String)
+}

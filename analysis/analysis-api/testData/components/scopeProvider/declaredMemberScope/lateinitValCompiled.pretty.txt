@@ -1,0 +1,12 @@
+lateinit val plain: kotlin.String
+
+lateinit val withAnnotatedSetter: kotlin.String
+
+lateinit val withPrivateSetter: kotlin.String
+  private set(value: kotlin.String)
+
+@one.Anno
+@one.ParamAnno
+lateinit val withSetterAnnotations: kotlin.String
+
+constructor()

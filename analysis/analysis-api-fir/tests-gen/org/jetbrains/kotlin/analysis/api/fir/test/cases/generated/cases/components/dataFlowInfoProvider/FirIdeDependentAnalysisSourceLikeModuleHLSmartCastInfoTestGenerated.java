@@ -62,6 +62,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleHLSmartCastInfoTestGenerated
   }
 
   @Test
+  @TestMetadata("lateinitVal.kt")
+  public void testLateinitVal() {
+    run("lateinitVal.kt");
+  }
+
+  @Test
   @TestMetadata("multiSmartcastAsReceiver_stable.kt")
   public void testMultiSmartcastAsReceiver_stable() {
     run("multiSmartcastAsReceiver_stable.kt");

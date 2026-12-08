@@ -1,0 +1,1 @@
+override lateinit val value: kotlin.String

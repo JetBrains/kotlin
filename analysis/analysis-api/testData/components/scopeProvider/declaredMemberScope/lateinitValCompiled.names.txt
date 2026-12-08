@@ -1,0 +1,7 @@
+Classifier names:
+
+Callable names:
+  plain
+  withAnnotatedSetter
+  withPrivateSetter
+  withSetterAnnotations

@@ -224,6 +224,18 @@ public class FirStandaloneNormalAnalysisSourceModuleOverriddenDeclarationProvide
   }
 
   @Test
+  @TestMetadata("lateinitValSetterOverridesLateinitVal.kt")
+  public void testLateinitValSetterOverridesLateinitVal() {
+    run("lateinitValSetterOverridesLateinitVal.kt");
+  }
+
+  @Test
+  @TestMetadata("lateinitValSetterOverridesValProperty.kt")
+  public void testLateinitValSetterOverridesValProperty() {
+    run("lateinitValSetterOverridesValProperty.kt");
+  }
+
+  @Test
   @TestMetadata("linkedHashSet.kt")
   public void testLinkedHashSet() {
     run("linkedHashSet.kt");
@@ -275,6 +287,18 @@ public class FirStandaloneNormalAnalysisSourceModuleOverriddenDeclarationProvide
   @TestMetadata("setterIntersectionOverride.kt")
   public void testSetterIntersectionOverride() {
     run("setterIntersectionOverride.kt");
+  }
+
+  @Test
+  @TestMetadata("setterOverridesLateinitVal.kt")
+  public void testSetterOverridesLateinitVal() {
+    run("setterOverridesLateinitVal.kt");
+  }
+
+  @Test
+  @TestMetadata("setterOverridesLateinitValFromLibrary.kt")
+  public void testSetterOverridesLateinitValFromLibrary() {
+    run("setterOverridesLateinitValFromLibrary.kt");
   }
 
   @Test

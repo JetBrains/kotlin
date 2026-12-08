@@ -1,0 +1,33 @@
+KT element: KtClass
+KT element text:
+public final class Foo public constructor() {
+    public final lateinit val plain: kotlin.String /* compiled code */
+
+    @one.Anno
+    @one.ParamAnno
+    public final lateinit val withSetterAnnotations: kotlin.String /* compiled code */
+
+    public final lateinit val withPrivateSetter: kotlin.String /* compiled code */
+        private final set(value: kotlin.String) { /* compiled code */ }
+
+    public final lateinit val withAnnotatedSetter: kotlin.String /* compiled code */
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] class Foo : R|kotlin/Any| {
+    public final lateinit [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=true] val plain: R|kotlin/String|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+
+    @PROPERTY:R|one/Anno|() @PROPERTY:R|one/ParamAnno|() public final lateinit [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=true] val withSetterAnnotations: R|kotlin/String|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+
+    public final lateinit [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=true] val withPrivateSetter: R|kotlin/String|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+
+    public final lateinit [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=true] val withAnnotatedSetter: R|kotlin/String|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+
+    public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] constructor(): R|one/Foo|
+
+}

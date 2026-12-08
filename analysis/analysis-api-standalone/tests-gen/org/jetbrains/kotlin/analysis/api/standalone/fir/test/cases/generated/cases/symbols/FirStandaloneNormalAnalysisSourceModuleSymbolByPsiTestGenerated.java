@@ -447,6 +447,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByPsiTestGenerated ext
   }
 
   @Test
+  @TestMetadata("lateinitVal.kt")
+  public void testLateinitVal() {
+    run("lateinitVal.kt");
+  }
+
+  @Test
   @TestMetadata("localDeclarations.kt")
   public void testLocalDeclarations() {
     run("localDeclarations.kt");

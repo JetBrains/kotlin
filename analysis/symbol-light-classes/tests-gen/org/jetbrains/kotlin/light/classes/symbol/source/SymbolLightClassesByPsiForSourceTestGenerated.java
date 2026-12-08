@@ -419,6 +419,18 @@ public class SymbolLightClassesByPsiForSourceTestGenerated extends AbstractSymbo
   }
 
   @Test
+  @TestMetadata("lateinitVal.kt")
+  public void testLateinitVal() {
+    run("lateinitVal.kt");
+  }
+
+  @Test
+  @TestMetadata("lateinitValJvm.kt")
+  public void testLateinitValJvm() {
+    run("lateinitValJvm.kt");
+  }
+
+  @Test
   @TestMetadata("localClassDerived.kt")
   public void testLocalClassDerived() {
     run("localClassDerived.kt");
@@ -1587,6 +1599,12 @@ public class SymbolLightClassesByPsiForSourceTestGenerated extends AbstractSymbo
     @TestMetadata("lateinitProperty.kt")
     public void testLateinitProperty() {
       run("lateinitProperty.kt");
+    }
+
+    @Test
+    @TestMetadata("lateinitVal.kt")
+    public void testLateinitVal() {
+      run("lateinitVal.kt");
     }
 
     @Test

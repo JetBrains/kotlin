@@ -1,0 +1,421 @@
+KtFile: 'lateinitVal.kt'
+  null
+
+KtPackageDirective(0,0): ''
+  null
+
+KtImportList(0,0): ''
+  null
+
+KtClass(0,120): '// LANGUAGE: +LateinitVals'
+  null
+
+KtClassBody(37,120): '{'
+  null
+
+KtProperty(43,68): 'lateinit val name: String'
+  null
+
+KtDeclarationModifierList(43,51): 'lateinit'
+  null
+
+KtTypeReference(62,68): 'String'
+  null
+
+KtUserType(62,68): 'String'
+  null
+
+KtNameReferenceExpression(62,68): 'String'
+  null
+
+KtNamedFunction(74,118): 'fun member() {'
+  null
+
+KtParameterList(84,86): '()'
+  null
+
+KtBlockExpression(87,118): '{'
+  null
+
+KtBinaryExpression(97,112): 'name = "member"'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaImplicitReceiverValue:
+        symbol = /Foo
+        type = Foo
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = "member"
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtNameReferenceExpression(97,101): 'name'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaImplicitReceiverValue:
+        symbol = /Foo
+        type = Foo
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = "member"
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtOperationReferenceExpression(102,103): '='
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaImplicitReceiverValue:
+        symbol = /Foo
+        type = Foo
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = "member"
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtStringTemplateExpression(104,112): '"member"'
+  null
+
+KtLiteralStringTemplateEntry(105,111): 'member'
+  null
+
+KtProperty(122,151): 'lateinit val topLevel: String'
+  null
+
+KtDeclarationModifierList(122,130): 'lateinit'
+  null
+
+KtTypeReference(145,151): 'String'
+  null
+
+KtUserType(145,151): 'String'
+  null
+
+KtNameReferenceExpression(145,151): 'String'
+  null
+
+KtNamedFunction(153,255): 'fun usage(foo: Foo) {'
+  null
+
+KtParameterList(162,172): '(foo: Foo)'
+  null
+
+KtParameter(163,171): 'foo: Foo'
+  null
+
+KtTypeReference(168,171): 'Foo'
+  null
+
+KtUserType(168,171): 'Foo'
+  null
+
+KtNameReferenceExpression(168,171): 'Foo'
+  null
+
+KtBlockExpression(173,255): '{'
+  null
+
+KtBinaryExpression(179,200): 'foo.name = "function"'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = foo
+        isSafeNavigation = false
+        type = Foo
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = "function"
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtDotQualifiedExpression(179,187): 'foo.name'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = foo
+        isSafeNavigation = false
+        type = Foo
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = "function"
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtNameReferenceExpression(179,182): 'foo'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = foo
+        receiverType = null
+        returnType = Foo
+        symbol = foo: Foo
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+
+KtNameReferenceExpression(183,187): 'name'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = foo
+        isSafeNavigation = false
+        type = Foo
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = "function"
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtOperationReferenceExpression(188,189): '='
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = foo
+        isSafeNavigation = false
+        type = Foo
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = "function"
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtStringTemplateExpression(190,200): '"function"'
+  null
+
+KtLiteralStringTemplateEntry(191,199): 'function'
+  null
+
+KtBinaryExpression(205,224): 'topLevel = foo.name'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = foo.name
+      signature = KaVariableSignature:
+        name = topLevel
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val topLevel: kotlin.String
+        contextParameters = []
+        callableId = /topLevel
+      typeArgumentsMapping = {}
+
+KtNameReferenceExpression(205,213): 'topLevel'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = foo.name
+      signature = KaVariableSignature:
+        name = topLevel
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val topLevel: kotlin.String
+        contextParameters = []
+        callableId = /topLevel
+      typeArgumentsMapping = {}
+
+KtOperationReferenceExpression(214,215): '='
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = foo.name
+      signature = KaVariableSignature:
+        name = topLevel
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val topLevel: kotlin.String
+        contextParameters = []
+        callableId = /topLevel
+      typeArgumentsMapping = {}
+
+KtDotQualifiedExpression(216,224): 'foo.name'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = foo
+        isSafeNavigation = false
+        type = Foo
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtNameReferenceExpression(216,219): 'foo'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = foo
+        receiverType = null
+        returnType = Foo
+        symbol = foo: Foo
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+
+KtNameReferenceExpression(220,224): 'name'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = foo
+        isSafeNavigation = false
+        type = Foo
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtCallableReferenceExpression(229,238): 'Foo::name'
+  KaSimpleCallResolutionSuccess:
+    call = KaCallableReferenceCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtNameReferenceExpression(229,232): 'Foo'
+  null
+
+KtNameReferenceExpression(234,238): 'name'
+  KaSimpleCallResolutionSuccess:
+    call = KaCallableReferenceCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = /Foo.name
+      typeArgumentsMapping = {}
+
+KtCallableReferenceExpression(243,253): '::topLevel'
+  KaSimpleCallResolutionSuccess:
+    call = KaCallableReferenceCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaVariableSignature:
+        name = topLevel
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val topLevel: kotlin.String
+        contextParameters = []
+        callableId = /topLevel
+      typeArgumentsMapping = {}
+
+KtNameReferenceExpression(245,253): 'topLevel'
+  KaSimpleCallResolutionSuccess:
+    call = KaCallableReferenceCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaVariableSignature:
+        name = topLevel
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val topLevel: kotlin.String
+        contextParameters = []
+        callableId = /topLevel
+      typeArgumentsMapping = {}

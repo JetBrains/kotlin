@@ -1,0 +1,17 @@
+annotation class Anno
+
+annotation class ParamAnno
+
+class Foo {
+  lateinit val plain: String
+
+  @Anno
+  @ParamAnno
+  lateinit val withSetterAnnotations: String
+
+  lateinit val withPrivateSetter: String
+
+  lateinit val withAnnotatedSetter: String
+    @Anno
+    set
+}

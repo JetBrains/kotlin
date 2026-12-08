@@ -854,6 +854,12 @@ public class SymbolLightClassesByFqNameForLibraryTestGenerated extends AbstractS
     }
 
     @Test
+    @TestMetadata("CompanionBlockWithLateinitVal.kt")
+    public void testCompanionBlockWithLateinitVal() {
+      run("CompanionBlockWithLateinitVal.kt");
+    }
+
+    @Test
     @TestMetadata("CompanionBlockWithReceiver.kt")
     public void testCompanionBlockWithReceiver() {
       run("CompanionBlockWithReceiver.kt");

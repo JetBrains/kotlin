@@ -2632,6 +2632,18 @@ public class FirOutOfContentRootLazyDeclarationResolveTestGenerated extends Abst
     }
 
     @Test
+    @TestMetadata("lateinitVal.kt")
+    public void testLateinitVal() {
+      run("lateinitVal.kt");
+    }
+
+    @Test
+    @TestMetadata("lateinitValWithSetter.kt")
+    public void testLateinitValWithSetter() {
+      run("lateinitValWithSetter.kt");
+    }
+
+    @Test
     @TestMetadata("openConstructorProperty.kt")
     public void testOpenConstructorProperty() {
       run("openConstructorProperty.kt");

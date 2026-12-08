@@ -176,6 +176,18 @@ public class FirStandaloneNormalAnalysisSourceModuleDeclaredMemberScopeTestGener
   }
 
   @Test
+  @TestMetadata("lateinitValCompiled.kt")
+  public void testLateinitValCompiled() {
+    run("lateinitValCompiled.kt");
+  }
+
+  @Test
+  @TestMetadata("lateinitValCompiledJs.kt")
+  public void testLateinitValCompiledJs() {
+    run("lateinitValCompiledJs.kt");
+  }
+
+  @Test
   @TestMetadata("memberDestructuringDeclarations.kt")
   public void testMemberDestructuringDeclarations() {
     run("memberDestructuringDeclarations.kt");

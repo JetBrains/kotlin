@@ -528,6 +528,12 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     public void testInlineAccessors() {
       run("inlineAccessors.kt");
     }
+
+    @Test
+    @TestMetadata("lateinitVal.kt")
+    public void testLateinitVal() {
+      run("lateinitVal.kt");
+    }
   }
 
   @Nested

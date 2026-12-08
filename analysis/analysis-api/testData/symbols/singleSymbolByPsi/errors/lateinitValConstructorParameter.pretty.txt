@@ -1,0 +1,3 @@
+something: kotlin.String
+
+lateinit val something: kotlin.String

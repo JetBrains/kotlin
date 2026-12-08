@@ -1,0 +1,263 @@
+KtFile: 'lateinitVal.kt'
+  null
+
+KtPackageDirective(0,0): ''
+  null
+
+KtImportList(0,0): ''
+  null
+
+KtClass(0,120): '// LANGUAGE: +LateinitVals'
+  null
+
+KtClassBody(37,120): '{'
+  null
+
+KtProperty(43,68): 'lateinit val name: String'
+  null
+
+KtDeclarationModifierList(43,51): 'lateinit'
+  null
+
+KtTypeReference(62,68): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(62,68): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(62,68): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNamedFunction(74,118): 'fun member() {'
+  null
+
+KtParameterList(84,86): '()'
+  null
+
+KtBlockExpression(87,118): '{'
+  null
+
+KtBinaryExpression(97,112): 'name = "member"'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val name: kotlin.String
+    ]
+
+KtNameReferenceExpression(97,101): 'name'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val name: kotlin.String
+    ]
+
+KtOperationReferenceExpression(102,103): '='
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  null
+
+KtStringTemplateExpression(104,112): '"member"'
+  null
+
+KtLiteralStringTemplateEntry(105,111): 'member'
+  null
+
+KtProperty(122,151): 'lateinit val topLevel: String'
+  null
+
+KtDeclarationModifierList(122,130): 'lateinit'
+  null
+
+KtTypeReference(145,151): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(145,151): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(145,151): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNamedFunction(153,255): 'fun usage(foo: Foo) {'
+  null
+
+KtParameterList(162,172): '(foo: Foo)'
+  null
+
+KtParameter(163,171): 'foo: Foo'
+  null
+
+KtTypeReference(168,171): 'Foo'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Foo
+    ]
+
+KtUserType(168,171): 'Foo'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Foo
+    ]
+
+KtNameReferenceExpression(168,171): 'Foo'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Foo
+    ]
+
+KtBlockExpression(173,255): '{'
+  null
+
+KtBinaryExpression(179,200): 'foo.name = "function"'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val name: kotlin.String
+    ]
+
+KtDotQualifiedExpression(179,187): 'foo.name'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val name: kotlin.String
+    ]
+
+KtNameReferenceExpression(179,182): 'foo'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      foo: Foo
+    ]
+
+KtNameReferenceExpression(183,187): 'name'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val name: kotlin.String
+    ]
+
+KtOperationReferenceExpression(188,189): '='
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  null
+
+KtStringTemplateExpression(190,200): '"function"'
+  null
+
+KtLiteralStringTemplateEntry(191,199): 'function'
+  null
+
+KtBinaryExpression(205,224): 'topLevel = foo.name'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val topLevel: kotlin.String
+    ]
+
+KtNameReferenceExpression(205,213): 'topLevel'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val topLevel: kotlin.String
+    ]
+
+KtOperationReferenceExpression(214,215): '='
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  null
+
+KtDotQualifiedExpression(216,224): 'foo.name'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val name: kotlin.String
+    ]
+
+KtNameReferenceExpression(216,219): 'foo'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      foo: Foo
+    ]
+
+KtNameReferenceExpression(220,224): 'name'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val name: kotlin.String
+    ]
+
+KtCallableReferenceExpression(229,238): 'Foo::name'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val name: kotlin.String
+    ]
+
+KtNameReferenceExpression(229,232): 'Foo'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Foo
+    ]
+
+KtNameReferenceExpression(234,238): 'name'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val name: kotlin.String
+    ]
+
+KtCallableReferenceExpression(243,253): '::topLevel'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val topLevel: kotlin.String
+    ]
+
+KtNameReferenceExpression(245,253): 'topLevel'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val topLevel: kotlin.String
+    ]

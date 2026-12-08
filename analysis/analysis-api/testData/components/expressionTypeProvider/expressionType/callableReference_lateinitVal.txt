@@ -1,0 +1,3 @@
+expression: Foo::name
+expression PSI: KtCallableReferenceExpression
+type: kotlin.reflect.KProperty1<Foo, kotlin.String>

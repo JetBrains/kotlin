@@ -165,6 +165,12 @@ public class FirStandaloneNormalAnalysisSourceModuleExpressionTypeTestGenerated 
   }
 
   @Test
+  @TestMetadata("callableReference_lateinitVal.kt")
+  public void testCallableReference_lateinitVal() {
+    run("callableReference_lateinitVal.kt");
+  }
+
+  @Test
   @TestMetadata("classDeclaration.kt")
   public void testClassDeclaration() {
     run("classDeclaration.kt");

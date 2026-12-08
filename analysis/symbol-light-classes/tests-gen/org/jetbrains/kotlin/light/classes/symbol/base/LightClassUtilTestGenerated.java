@@ -334,6 +334,18 @@ public class LightClassUtilTestGenerated extends AbstractLightClassUtilTest {
   }
 
   @Test
+  @TestMetadata("lateinitVal.kt")
+  public void testLateinitVal() {
+    run("lateinitVal.kt");
+  }
+
+  @Test
+  @TestMetadata("lateinitValWithAnnotatedGetter.kt")
+  public void testLateinitValWithAnnotatedGetter() {
+    run("lateinitValWithAnnotatedGetter.kt");
+  }
+
+  @Test
   @TestMetadata("listContainsAllOverride.kt")
   public void testListContainsAllOverride() {
     run("listContainsAllOverride.kt");

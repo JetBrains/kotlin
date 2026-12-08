@@ -1,0 +1,2 @@
+lateinit val something: kotlin.String
+  get()

@@ -125,6 +125,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("lateinitVal.kt")
+  public void testLateinitVal() {
+    run("lateinitVal.kt");
+  }
+
+  @Test
   @TestMetadata("multifileFacadeFunction.kt")
   public void testMultifileFacadeFunction() {
     run("multifileFacadeFunction.kt");

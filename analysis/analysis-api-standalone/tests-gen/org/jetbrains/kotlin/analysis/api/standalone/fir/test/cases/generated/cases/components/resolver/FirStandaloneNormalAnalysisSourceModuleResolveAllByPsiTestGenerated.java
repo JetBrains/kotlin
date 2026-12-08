@@ -231,6 +231,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveAllByPsiTestGenerated
   }
 
   @Test
+  @TestMetadata("lateinitVal.kt")
+  public void testLateinitVal() {
+    run("lateinitVal.kt");
+  }
+
+  @Test
   @TestMetadata("localLookupSafeQualifiedExpression.kt")
   public void testLocalLookupSafeQualifiedExpression() {
     run("localLookupSafeQualifiedExpression.kt");

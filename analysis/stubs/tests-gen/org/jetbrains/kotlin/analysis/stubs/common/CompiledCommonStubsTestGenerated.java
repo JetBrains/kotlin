@@ -839,6 +839,12 @@ public class CompiledCommonStubsTestGenerated extends AbstractCompiledCommonStub
   }
 
   @Test
+  @TestMetadata("lateinitVal.kt")
+  public void testLateinitVal() {
+    run("lateinitVal.kt");
+  }
+
+  @Test
   @TestMetadata("LineCommentAfterFileAnnotations.kt")
   public void testLineCommentAfterFileAnnotations() {
     run("LineCommentAfterFileAnnotations.kt");

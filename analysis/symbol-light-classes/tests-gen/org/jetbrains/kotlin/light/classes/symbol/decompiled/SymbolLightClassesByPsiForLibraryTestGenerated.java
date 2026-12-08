@@ -419,6 +419,18 @@ public class SymbolLightClassesByPsiForLibraryTestGenerated extends AbstractSymb
   }
 
   @Test
+  @TestMetadata("lateinitVal.kt")
+  public void testLateinitVal() {
+    run("lateinitVal.kt");
+  }
+
+  @Test
+  @TestMetadata("lateinitValJvm.kt")
+  public void testLateinitValJvm() {
+    run("lateinitValJvm.kt");
+  }
+
+  @Test
   @TestMetadata("localClassDerived.kt")
   public void testLocalClassDerived() {
     run("localClassDerived.kt");
@@ -1561,6 +1573,12 @@ public class SymbolLightClassesByPsiForLibraryTestGenerated extends AbstractSymb
     @TestMetadata("lateinitProperty.kt")
     public void testLateinitProperty() {
       run("lateinitProperty.kt");
+    }
+
+    @Test
+    @TestMetadata("lateinitVal.kt")
+    public void testLateinitVal() {
+      run("lateinitVal.kt");
     }
 
     @Test

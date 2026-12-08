@@ -1,0 +1,5 @@
+KtBinaryExpression(112,129): 'foo.name = "main"'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val name: kotlin.String
+    ]

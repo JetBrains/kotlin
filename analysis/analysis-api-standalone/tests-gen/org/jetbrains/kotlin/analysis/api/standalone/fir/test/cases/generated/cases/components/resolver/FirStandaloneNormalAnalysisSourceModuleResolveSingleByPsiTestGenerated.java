@@ -6038,6 +6038,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
     }
 
     @Test
+    @TestMetadata("lateinitValAssignment.kt")
+    public void testLateinitValAssignment() {
+      run("lateinitValAssignment.kt");
+    }
+
+    @Test
     @TestMetadata("memberFunctionCall.kt")
     public void testMemberFunctionCall() {
       run("memberFunctionCall.kt");
@@ -6340,6 +6346,24 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
       @TestMetadata("insidePlusAssignTarget.kt")
       public void testInsidePlusAssignTarget() {
         run("insidePlusAssignTarget.kt");
+      }
+
+      @Test
+      @TestMetadata("lateinitValPlus.kt")
+      public void testLateinitValPlus() {
+        run("lateinitValPlus.kt");
+      }
+
+      @Test
+      @TestMetadata("lateinitValPlusAndPlusAssign.kt")
+      public void testLateinitValPlusAndPlusAssign() {
+        run("lateinitValPlusAndPlusAssign.kt");
+      }
+
+      @Test
+      @TestMetadata("lateinitValPlusAssign.kt")
+      public void testLateinitValPlusAssign() {
+        run("lateinitValPlusAssign.kt");
       }
 
       @Test

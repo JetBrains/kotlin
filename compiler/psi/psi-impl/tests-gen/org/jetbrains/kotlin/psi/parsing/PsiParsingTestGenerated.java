@@ -839,6 +839,12 @@ public class PsiParsingTestGenerated extends AbstractPsiParsingTest {
   }
 
   @Test
+  @TestMetadata("lateinitVal.kt")
+  public void testLateinitVal() {
+    run("lateinitVal.kt");
+  }
+
+  @Test
   @TestMetadata("LineCommentAfterFileAnnotations.kt")
   public void testLineCommentAfterFileAnnotations() {
     run("LineCommentAfterFileAnnotations.kt");

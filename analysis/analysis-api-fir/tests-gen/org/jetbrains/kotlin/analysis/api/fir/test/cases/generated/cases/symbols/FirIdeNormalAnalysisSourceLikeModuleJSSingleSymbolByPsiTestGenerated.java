@@ -327,6 +327,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleJSSingleSymbolByPsiTestGenerate
   }
 
   @Test
+  @TestMetadata("overriddenLateinitValWithOverriddenSetter_lateinitVal.kt")
+  public void testOverriddenLateinitValWithOverriddenSetter_lateinitVal() {
+    run("overriddenLateinitValWithOverriddenSetter_lateinitVal.kt");
+  }
+
+  @Test
+  @TestMetadata("overriddenLateinitValWithOverriddenSetter_property.kt")
+  public void testOverriddenLateinitValWithOverriddenSetter_property() {
+    run("overriddenLateinitValWithOverriddenSetter_property.kt");
+  }
+
+  @Test
   @TestMetadata("overriddenPropertyWithoutOverriddenSetter_param.kt")
   public void testOverriddenPropertyWithoutOverriddenSetter_param() {
     run("overriddenPropertyWithoutOverriddenSetter_param.kt");
@@ -1754,9 +1766,27 @@ public class FirIdeNormalAnalysisSourceLikeModuleJSSingleSymbolByPsiTestGenerate
     }
 
     @Test
+    @TestMetadata("lateinitLocalVal.kt")
+    public void testLateinitLocalVal() {
+      run("lateinitLocalVal.kt");
+    }
+
+    @Test
     @TestMetadata("lateinitLoopParameter.kt")
     public void testLateinitLoopParameter() {
       run("lateinitLoopParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("lateinitValConstructorParameter.kt")
+    public void testLateinitValConstructorParameter() {
+      run("lateinitValConstructorParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("lateinitValWithGetter.kt")
+    public void testLateinitValWithGetter() {
+      run("lateinitValWithGetter.kt");
     }
 
     @Test

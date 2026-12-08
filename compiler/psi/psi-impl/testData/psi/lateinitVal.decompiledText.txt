@@ -1,0 +1,32 @@
+Anno.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final annotation class Anno public constructor() : kotlin.Annotation {
+  }
+
+LateinitValKt.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public lateinit val plain: kotlin.String /* compiled code */
+
+  @Anno
+  @ParamAnno
+  public lateinit val withSetterAnnotations: kotlin.String /* compiled code */
+
+  public lateinit val withPrivateSetter: kotlin.String /* compiled code */
+      private final set(value: kotlin.String) { /* compiled code */ }
+
+  public lateinit val withAnnotatedSetter: kotlin.String /* compiled code */
+
+  private lateinit val privateProperty: kotlin.String /* compiled code */
+
+  public lateinit val nullable: kotlin.String? /* compiled code */
+
+ParamAnno.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final annotation class ParamAnno public constructor() : kotlin.Annotation {
+  }

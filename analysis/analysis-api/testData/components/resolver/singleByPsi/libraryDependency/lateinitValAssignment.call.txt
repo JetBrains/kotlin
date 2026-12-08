@@ -1,0 +1,20 @@
+KtBinaryExpression(112,129): 'foo.name = "main"'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = foo
+        isSafeNavigation = false
+        type = library.Foo
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Write:
+        value = "main"
+      signature = KaVariableSignature:
+        name = name
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val name: kotlin.String
+        contextParameters = []
+        callableId = library/Foo.name
+      typeArgumentsMapping = {}

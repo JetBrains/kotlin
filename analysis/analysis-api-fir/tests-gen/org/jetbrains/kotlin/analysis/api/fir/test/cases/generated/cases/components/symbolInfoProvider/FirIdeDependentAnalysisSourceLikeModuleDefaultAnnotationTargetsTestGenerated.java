@@ -86,6 +86,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleDefaultAnnotationTargetsTest
   }
 
   @Test
+  @TestMetadata("memberPropertyLateinitVal.kt")
+  public void testMemberPropertyLateinitVal() {
+    run("memberPropertyLateinitVal.kt");
+  }
+
+  @Test
   @TestMetadata("memberPropertyMutable.kt")
   public void testMemberPropertyMutable() {
     run("memberPropertyMutable.kt");

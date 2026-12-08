@@ -1,0 +1,61 @@
+FILE[kind=Facade[packageFqName=<root>, facadeFqName=LateinitValKt]]
+  facadeFqName: LateinitValKt
+  partSimpleName: "LateinitValKt"
+  PACKAGE_DIRECTIVE
+  IMPORT_LIST
+  CLASS[classId=/Anno, fqName=Anno, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Anno, superNames=[]]
+    MODIFIER_LIST[annotation]
+  CLASS[classId=/ParamAnno, fqName=ParamAnno, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=ParamAnno, superNames=[]]
+    MODIFIER_LIST[annotation]
+  PROPERTY[fqName=plain, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=plain]
+    MODIFIER_LIST[lateinit]
+    TYPE_REFERENCE
+      USER_TYPE
+        REFERENCE_EXPRESSION[referencedName=String]
+  PROPERTY[fqName=withSetterAnnotations, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=withSetterAnnotations]
+    MODIFIER_LIST[lateinit]
+      ANNOTATION_ENTRY[hasValueArguments=false, shortName=Anno]
+        ANNOTATION_TARGET[useSiteTarget=PROPERTY_SETTER]
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Anno]
+      ANNOTATION_ENTRY[hasValueArguments=false, shortName=ParamAnno]
+        ANNOTATION_TARGET[useSiteTarget=SETTER_PARAMETER]
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=ParamAnno]
+    TYPE_REFERENCE
+      USER_TYPE
+        REFERENCE_EXPRESSION[referencedName=String]
+  PROPERTY[fqName=withPrivateSetter, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=withPrivateSetter]
+    MODIFIER_LIST[lateinit]
+    TYPE_REFERENCE
+      USER_TYPE
+        REFERENCE_EXPRESSION[referencedName=String]
+    PROPERTY_ACCESSOR[hasBody=false, hasNoExpressionBody=true, isGetter=false, mayHaveContract=false]
+      MODIFIER_LIST[private]
+  PROPERTY[fqName=withAnnotatedSetter, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=withAnnotatedSetter]
+    MODIFIER_LIST[lateinit]
+    TYPE_REFERENCE
+      USER_TYPE
+        REFERENCE_EXPRESSION[referencedName=String]
+    PROPERTY_ACCESSOR[hasBody=false, hasNoExpressionBody=true, isGetter=false, mayHaveContract=false]
+      MODIFIER_LIST[]
+        ANNOTATION_ENTRY[hasValueArguments=false, shortName=Anno]
+          CONSTRUCTOR_CALLEE
+            TYPE_REFERENCE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=Anno]
+  PROPERTY[fqName=privateProperty, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=privateProperty]
+    MODIFIER_LIST[private lateinit]
+    TYPE_REFERENCE
+      USER_TYPE
+        REFERENCE_EXPRESSION[referencedName=String]
+  PROPERTY[fqName=nullable, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=nullable]
+    MODIFIER_LIST[lateinit]
+    TYPE_REFERENCE
+      NULLABLE_TYPE
+        USER_TYPE
+          REFERENCE_EXPRESSION[referencedName=String]

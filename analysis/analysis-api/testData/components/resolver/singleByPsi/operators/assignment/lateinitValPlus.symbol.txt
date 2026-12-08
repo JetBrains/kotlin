@@ -1,0 +1,8 @@
+KtOperationReferenceExpression(302,304): '+='
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Counter.plus(<dispatch receiver>: Counter, other: kotlin.Int): Counter
+    ]

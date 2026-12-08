@@ -1,0 +1,8 @@
+KtOperationReferenceExpression(162,164): '+='
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Box.plusAssign(<dispatch receiver>: Box, item: kotlin.String): kotlin.Unit
+    ]

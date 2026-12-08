@@ -447,6 +447,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByReferenceTestGenerated 
   }
 
   @Test
+  @TestMetadata("lateinitValIntersectionOverrideClassFirst.kt")
+  public void testLateinitValIntersectionOverrideClassFirst() {
+    run("lateinitValIntersectionOverrideClassFirst.kt");
+  }
+
+  @Test
+  @TestMetadata("lateinitValIntersectionOverrideInterfaceFirst.kt")
+  public void testLateinitValIntersectionOverrideInterfaceFirst() {
+    run("lateinitValIntersectionOverrideInterfaceFirst.kt");
+  }
+
+  @Test
   @TestMetadata("libraryConstructorProperty.kt")
   public void testLibraryConstructorProperty() {
     run("libraryConstructorProperty.kt");

@@ -1,0 +1,56 @@
+KtOperationReferenceExpression(302,304): '+='
+  KaCompoundVariableAccessCallResolutionAttempt:
+    call = KaCompoundVariableAccessCall:
+      compoundOperation = KaCompoundAssignOperation:
+        kind = PLUS_ASSIGN
+        operand = 1
+        operationCall = KaSimpleFunctionCall:
+          contextArgumentMapping = {}
+          contextArguments = []
+          dispatchReceiver = KaExplicitReceiverValue:
+            expression = foo.counter
+            isSafeNavigation = false
+            type = Counter
+          extensionReceiver = null
+          signature = KaFunctionSignature:
+            receiverType = null
+            returnType = Counter
+            symbol = /Counter.plus(<dispatch receiver>: Counter, other: kotlin.Int): Counter
+            valueParameters = [
+              KaVariableSignature:
+                name = other
+                receiverType = null
+                returnType = kotlin.Int
+                symbol = other: kotlin.Int
+                contextParameters = []
+                callableId = null
+            ]
+            contextParameters = []
+            callableId = /Counter.plus
+          typeArgumentsMapping = {}
+          valueArgumentMapping = {
+            1 -> (KaVariableSignature:
+              name = other
+              receiverType = null
+              returnType = kotlin.Int
+              symbol = other: kotlin.Int
+              contextParameters = []
+              callableId = null)
+          }
+      variableCall = KaSimpleVariableAccessCall:
+        contextArguments = []
+        dispatchReceiver = KaExplicitReceiverValue:
+          expression = foo
+          isSafeNavigation = false
+          type = Foo
+        extensionReceiver = null
+        isContextSensitive = false
+        kind = Read
+        signature = KaVariableSignature:
+          name = counter
+          receiverType = null
+          returnType = Counter
+          symbol = val counter: Counter
+          contextParameters = []
+          callableId = /Foo.counter
+        typeArgumentsMapping = {}

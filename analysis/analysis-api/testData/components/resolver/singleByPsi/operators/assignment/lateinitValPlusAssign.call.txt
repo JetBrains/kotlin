@@ -1,0 +1,35 @@
+KtOperationReferenceExpression(162,164): '+='
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = foo.box
+        isSafeNavigation = false
+        type = Box
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = kotlin.Unit
+        symbol = /Box.plusAssign(<dispatch receiver>: Box, item: kotlin.String): kotlin.Unit
+        valueParameters = [
+          KaVariableSignature:
+            name = item
+            receiverType = null
+            returnType = kotlin.String
+            symbol = item: kotlin.String
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = /Box.plusAssign
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        "item" -> (KaVariableSignature:
+          name = item
+          receiverType = null
+          returnType = kotlin.String
+          symbol = item: kotlin.String
+          contextParameters = []
+          callableId = null)
+      }
