@@ -25,6 +25,7 @@ object SwcConfig {
         add("--out-file-extension=${fileExtension.removePrefix(".")}")
         add("--extensions=${fileExtension.removePrefix(".")}")
         add("--copy-files")
+        add("--ignore=*js.map")
     }
 
     public fun getConfigWhen(

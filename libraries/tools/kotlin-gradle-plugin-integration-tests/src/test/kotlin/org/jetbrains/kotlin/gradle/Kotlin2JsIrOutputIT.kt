@@ -347,6 +347,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
                     projectPath.resolve("build/js/packages/kotlin-js-multiplatform-app-project/kotlin/kotlin-js-multiplatform-app-project.d.ts"),
                     "function best(): number",
                 )
+                assertFileContains(
+                    projectPath.resolve("build/js/packages/kotlin-js-multiplatform-app-project/kotlin/kotlin-js-multiplatform-app-project.js.map"),
+                    "src/jsMain/kotlin/Base.kt",
+                )
 
                 assertOutputContains("Long: 9007199254740993")
                 // The es5 output must not contain BigInt literals, even if the compiler itself produces the latest JS version
@@ -371,6 +375,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
                 assertFileDoesNotContain(
                     projectPath.resolve("build/js/packages/kotlin-js-multiplatform-app-project/.swcrc"),
                     "\"module\"",
+                )
+                assertFileContains(
+                    projectPath.resolve("build/js/packages/kotlin-js-multiplatform-app-project/kotlin/kotlin-js-multiplatform-app-project.js.map"),
+                    "src/jsMain/kotlin/Base.kt",
                 )
 
                 assertOutputContains("Long: 9007199254740993")
@@ -510,6 +518,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
                     projectPath.resolve("build/js/packages/kotlin-js-multiplatform-library-project/.swcrc"),
                     "\"module\"",
                 )
+                assertFileContains(
+                    projectPath.resolve("build/kotlin-swc/js/developmentLibrary/kotlin-js-multiplatform-library-project.js.map"),
+                    "src/jsMain/kotlin/Base.kt",
+                )
             }
 
             build("jsBrowserProductionDistribution") {
@@ -525,6 +537,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
                 assertFileDoesNotContain(
                     projectPath.resolve("build/js/packages/kotlin-js-multiplatform-library-project/.swcrc"),
                     "\"module\"",
+                )
+                assertFileContains(
+                    projectPath.resolve("build/kotlin-swc/js/productionLibrary/kotlin-js-multiplatform-library-project.js.map"),
+                    "src/jsMain/kotlin/Base.kt",
                 )
             }
         }
