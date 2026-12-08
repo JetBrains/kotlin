@@ -74,6 +74,11 @@ internal class SymbolLightFieldForProperty private constructor(
     private val _returnedType: PsiType by lazyPub {
         withPropertySymbol { propertySymbol ->
             val isDelegated = (propertySymbol as? KaKotlinPropertySymbol)?.isDelegated == true
+            // The field of a `lateinit val` holds either the value or a marker of the uninitialized state
+            if (propertySymbol.isLateinitVal && !isDelegated) {
+                return@withPropertySymbol PsiType.getJavaLangObject(manager, resolveScope)
+            }
+
             val ktType = if (isDelegated)
                 (kotlinOrigin as? KtProperty)?.delegateExpression?.expressionType
             else
@@ -138,7 +143,7 @@ internal class SymbolLightFieldForProperty private constructor(
      * field whose name is already claimed:
      * - A public API field, see [hasPublicApiField], keeps its name, so it isn't checked here.
      * - The static field of a companion object or companion block property is renamed if a public API instance field, such as a `@JvmField`
-     *   or `lateinit` one, or an enum entry has the same name. Neither of them is delegated, so the `$delegate` field of a delegated
+     *   or `lateinit var` one, or an enum entry has the same name. Neither of them is delegated, so the `$delegate` field of a delegated
      *   property never clashes with them.
      * - An instance field is renamed if a static field has the same name, see [hasFieldWithSameName].
      *
@@ -187,7 +192,7 @@ internal class SymbolLightFieldForProperty private constructor(
 
         in GranularModifiersBox.MODALITY_MODIFIERS -> {
             val modality = withPropertySymbol { propertySymbol ->
-                if (propertySymbol.isVal || propertySymbol.isDelegated) {
+                if (propertySymbol.isVal && !propertySymbol.isLateinitVal || propertySymbol.isDelegated) {
                     PsiModifier.FINAL
                 } else {
                     propertySymbol.computeSimpleModality()?.takeIf { it != PsiModifier.FINAL }

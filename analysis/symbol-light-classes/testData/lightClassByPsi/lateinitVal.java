@@ -6,9 +6,9 @@ public final class Bar /* Bar*/ extends Foo implements Named {
   @org.jetbrains.annotations.NotNull()
   private @org.jetbrains.annotations.NotNull() java.lang.String openProperty = "" /* initializer type: java.lang.String */;
 
-  public final @org.jetbrains.annotations.NotNull() java.lang.String name;
+  private java.lang.Object name;
 
-  public final @org.jetbrains.annotations.NotNull() java.lang.String overriddenByLateinitVal;
+  private java.lang.Object overriddenByLateinitVal;
 
   @java.lang.Override()
   @org.jetbrains.annotations.NotNull()
@@ -25,45 +25,58 @@ public final class Bar /* Bar*/ extends Foo implements Named {
   @java.lang.Override()
   public void setOpenProperty(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setOpenProperty(@org.jetbrains.annotations.NotNull() java.lang.String)
 
+  @java.lang.Override()
+  public void setOverriddenByLateinitVal(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setOverriddenByLateinitVal(@org.jetbrains.annotations.NotNull() java.lang.String)
+
   public  Bar();//  .ctor()
+
+  public void setName(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setName(@org.jetbrains.annotations.NotNull() java.lang.String)
 }
 
 public class Foo /* Foo*/ {
-  /* deprecated */ public final @org.jetbrains.annotations.NotNull() java.lang.String deprecated;
+  /* deprecated */ private java.lang.Object deprecated;
 
-  private final @org.jetbrains.annotations.NotNull() java.lang.String privateProperty;
+  private java.lang.Object annotated;
 
-  private final @org.jetbrains.annotations.NotNull() java.lang.String withPrivateSetter;
+  private java.lang.Object internalProperty;
 
-  protected final @org.jetbrains.annotations.NotNull() java.lang.String protectedProperty;
+  private java.lang.Object list;
 
-  protected final @org.jetbrains.annotations.NotNull() java.lang.String withProtectedSetter;
+  private java.lang.Object nullable;
 
-  public final @org.jetbrains.annotations.NotNull() java.lang.String annotated;
+  private java.lang.Object openProperty;
 
-  public final @org.jetbrains.annotations.NotNull() java.lang.String internalProperty;
+  private java.lang.Object overriddenByLateinitVal;
 
-  public final @org.jetbrains.annotations.NotNull() java.lang.String openProperty;
+  private java.lang.Object plain;
 
-  public final @org.jetbrains.annotations.NotNull() java.lang.String overriddenByLateinitVal;
+  private java.lang.Object primitive;
 
-  public final @org.jetbrains.annotations.NotNull() java.lang.String plain;
+  private java.lang.Object privateProperty;
 
-  public final @org.jetbrains.annotations.NotNull() java.lang.String withAnnotatedSetter;
+  private java.lang.Object protectedProperty;
 
-  public final @org.jetbrains.annotations.NotNull() java.lang.String withInternalSetter;
+  private java.lang.Object withAnnotatedSetter;
 
-  public final @org.jetbrains.annotations.NotNull() java.lang.String withPropertyAnnotation;
+  private java.lang.Object withInternalSetter;
 
-  public final @org.jetbrains.annotations.NotNull() java.util.List<@org.jetbrains.annotations.NotNull() java.lang.String> list;
+  private java.lang.Object withPrivateSetter;
 
-  public final @org.jetbrains.annotations.Nullable() java.lang.String nullable;
+  private java.lang.Object withPropertyAnnotation;
 
-  public final int primitive;
+  private java.lang.Object withProtectedSetter;
+
+  /* deprecated */ public final void setDeprecated(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setDeprecated(@org.jetbrains.annotations.NotNull() java.lang.String)
 
   @Anno()
   @org.jetbrains.annotations.NotNull()
   public final @org.jetbrains.annotations.NotNull() java.lang.String getAnnotated();//  getAnnotated()
+
+  @Anno()
+  public final void setAnnotated(@ParamAnno() @org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setAnnotated(@org.jetbrains.annotations.NotNull() java.lang.String)
+
+  @Anno()
+  public final void setWithAnnotatedSetter(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setWithAnnotatedSetter(@org.jetbrains.annotations.NotNull() java.lang.String)
 
   @org.jetbrains.annotations.NotNull()
   /* deprecated */ public final @org.jetbrains.annotations.NotNull() java.lang.String getDeprecated();//  getDeprecated()
@@ -101,22 +114,50 @@ public class Foo /* Foo*/ {
   @org.jetbrains.annotations.NotNull()
   public final @org.jetbrains.annotations.NotNull() java.util.List<@org.jetbrains.annotations.NotNull() java.lang.String> getList();//  getList()
 
-  @org.jetbrains.annotations.NotNull()
+  @org.jetbrains.annotations.Nullable()
   public final @org.jetbrains.annotations.Nullable() java.lang.String getNullable();//  getNullable()
 
-  @org.jetbrains.annotations.NotNull()
-  public final int getPrimitive();//  getPrimitive()
+  private final @org.jetbrains.annotations.NotNull() java.lang.String getPrivateProperty();//  getPrivateProperty()
+
+  private final void setPrivateProperty(@org.jetbrains.annotations.NotNull() java.lang.String);//  setPrivateProperty(@org.jetbrains.annotations.NotNull() java.lang.String)
+
+  private final void setWithPrivateSetter(@org.jetbrains.annotations.NotNull() java.lang.String);//  setWithPrivateSetter(@org.jetbrains.annotations.NotNull() java.lang.String)
+
+  protected final void setProtectedProperty(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setProtectedProperty(@org.jetbrains.annotations.NotNull() java.lang.String)
+
+  protected final void setWithProtectedSetter(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setWithProtectedSetter(@org.jetbrains.annotations.NotNull() java.lang.String)
 
   public  Foo();//  .ctor()
+
+  public final int getPrimitive();//  getPrimitive()
+
+  public final void setInternalProperty$light_idea_test_case(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setInternalProperty$light_idea_test_case(@org.jetbrains.annotations.NotNull() java.lang.String)
+
+  public final void setList(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.util.List<@org.jetbrains.annotations.NotNull() java.lang.String>);//  setList(@org.jetbrains.annotations.NotNull() java.util.List<@org.jetbrains.annotations.NotNull() java.lang.String>)
+
+  public final void setNullable(@org.jetbrains.annotations.Nullable() @org.jetbrains.annotations.Nullable() java.lang.String);//  setNullable(@org.jetbrains.annotations.Nullable() java.lang.String)
+
+  public final void setPlain(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setPlain(@org.jetbrains.annotations.NotNull() java.lang.String)
+
+  public final void setPrimitive(int);//  setPrimitive(int)
+
+  public final void setWithInternalSetter$light_idea_test_case(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setWithInternalSetter$light_idea_test_case(@org.jetbrains.annotations.NotNull() java.lang.String)
+
+  public final void setWithPropertyAnnotation(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setWithPropertyAnnotation(@org.jetbrains.annotations.NotNull() java.lang.String)
+
+  public void setOpenProperty(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setOpenProperty(@org.jetbrains.annotations.NotNull() java.lang.String)
+
+  public void setOverriddenByLateinitVal(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setOverriddenByLateinitVal(@org.jetbrains.annotations.NotNull() java.lang.String)
 }
 
 public final class Generic /* Generic*/<T>  {
-  public final T value;
-
-  @org.jetbrains.annotations.NotNull()
-  public final T getValue();//  getValue()
+  private java.lang.Object value;
 
   public  Generic();//  .ctor()
+
+  public final T getValue();//  getValue()
+
+  public final void setValue(T);//  setValue(T)
 }
 
 public abstract interface Named /* Named*/ {

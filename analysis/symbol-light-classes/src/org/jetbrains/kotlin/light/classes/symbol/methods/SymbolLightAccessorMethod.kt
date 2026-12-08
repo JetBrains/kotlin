@@ -192,7 +192,7 @@ internal class SymbolLightAccessorMethod private constructor(
                         if (nullabilityApplicable) {
                             withPropertySymbol { propertySymbol ->
                                 when {
-                                    propertySymbol.isLateInit || shouldEnforceBoxedReturnType(propertySymbol) -> NullabilityAnnotation.NON_NULLABLE
+                                    propertySymbol.isLateinitVar || shouldEnforceBoxedReturnType(propertySymbol) -> NullabilityAnnotation.NON_NULLABLE
                                     else -> getRequiredNullabilityAnnotation(propertySymbol.returnType)
                                 }
                             }
@@ -433,7 +433,7 @@ internal class SymbolLightAccessorMethod private constructor(
             result: MutableList<PsiMethod>,
             declaration: KaPropertySymbol,
             isTopLevel: Boolean,
-            isMutable: Boolean = !declaration.isVal,
+            isMutable: Boolean = !declaration.isVal || declaration.isLateInit,
             staticsFromCompanion: Boolean = false,
             suppressStatic: Boolean = false,
         ) {
@@ -600,7 +600,8 @@ internal class SymbolLightAccessorMethod private constructor(
             context.staticsFromCompanion && !accessorSymbol.hasJvmStaticAnnotation() && !property.hasJvmStaticAnnotation() -> false
             isHiddenByDeprecation(property) -> false
             isHiddenOrSynthetic(accessorSymbol) -> false
-            !accessorSymbol.isNotDefault && accessorSymbol.visibility == KaSymbolVisibility.PRIVATE -> false
+            // The default accessors of a `lateinit val` check the initialization state, so they are generated even when they are private
+            !accessorSymbol.isNotDefault && accessorSymbol.visibility == KaSymbolVisibility.PRIVATE && !property.isLateinitVal -> false
             // Inline classes have special logic
             context.destinationLightClass.isInlineClass -> when {
                 // Overrides are generated for inline classes

@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.asJava.classes.lazyPub
 import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightMethodBase
 import org.jetbrains.kotlin.light.classes.symbol.utils.NullabilityAnnotation
-import org.jetbrains.kotlin.light.classes.symbol.utils.isLateInit
+import org.jetbrains.kotlin.light.classes.symbol.utils.isLateinitVar
 import org.jetbrains.kotlin.light.classes.symbol.utils.withSymbol
 import org.jetbrains.kotlin.name.SpecialNames
 
@@ -32,8 +32,8 @@ internal class SymbolLightSetterParameter(
     }
 
     override fun typeNullability(): NullabilityAnnotation {
-        val isLateInit = containingPropertySymbolPointer.withSymbol(useSiteModule) { it.isLateInit }
-        return if (isLateInit) NullabilityAnnotation.NON_NULLABLE else super.typeNullability()
+        val isLateinitVar = containingPropertySymbolPointer.withSymbol(useSiteModule) { it.isLateinitVar }
+        return if (isLateinitVar) NullabilityAnnotation.NON_NULLABLE else super.typeNullability()
     }
 
     override fun isDeclaredAsVararg(): Boolean = false

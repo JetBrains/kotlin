@@ -378,7 +378,10 @@ internal val KaPropertySymbol.isConstOrJvmField: Boolean get() = isConst || isJv
 internal val KaPropertySymbol.isJvmField: Boolean get() = backingFieldSymbol?.hasJvmFieldAnnotation() == true
 internal val KaPropertySymbol.isConst: Boolean get() = (this as? KaKotlinPropertySymbol)?.isConst == true
 internal val KaPropertySymbol.isLateInit: Boolean get() = (this as? KaKotlinPropertySymbol)?.isLateInit == true
-internal val KaPropertySymbol.canHaveNonPrivateField: Boolean get() = isConstOrJvmField || isLateInit
+
+internal val KaPropertySymbol.isLateinitVal: Boolean get() = isLateInit && isVal
+internal val KaPropertySymbol.isLateinitVar: Boolean get() = isLateInit && !isVal
+internal val KaPropertySymbol.canHaveNonPrivateField: Boolean get() = isConstOrJvmField || isLateinitVar
 
 /**
  * Whether this callable is a
