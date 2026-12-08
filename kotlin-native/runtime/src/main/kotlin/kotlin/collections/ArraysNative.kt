@@ -51,7 +51,7 @@ private inline fun collectionToArrayImpl(
         return empty()
     }
 
-    return fillRestOfAray(array, iter, trim)
+    return fillRestOfArray(array, iter, trim)
 }
 
 private inline fun iteratorToArrayImpl(
@@ -64,10 +64,10 @@ private inline fun iteratorToArrayImpl(
     val array = alloc(if (sizeHint > 0) sizeHint else 1) // We've got `first`, so there is at least one element.
     array[0] = first
 
-    return fillRestOfAray(array, iter, trim)
+    return fillRestOfArray(array, iter, trim)
 }
 
-private inline fun fillRestOfAray(
+private inline fun fillRestOfArray(
         array: Array<Any?>,
         iter: Iterator<Any?>,
         trim: (Array<Any?>, Int) -> Array<Any?>,
