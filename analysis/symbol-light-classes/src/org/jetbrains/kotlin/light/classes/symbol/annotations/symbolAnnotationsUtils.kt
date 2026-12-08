@@ -69,7 +69,7 @@ internal fun isHiddenOrSynthetic(symbol: KaAnnotatedSymbol): Boolean {
 
 internal fun KaAnnotatedSymbol.hasJvmFieldAnnotation(): Boolean = JvmStandardClassIds.Annotations.JvmField in annotations
 
-internal fun KaAnnotatedSymbol.hasDeprecatedAnnotation(): Boolean = StandardClassIds.Annotations.Deprecated in annotations
+internal fun KaAnnotatedSymbol.hasJavaDeprecatedAnnotation(): Boolean = JvmStandardClassIds.Annotations.Java.Deprecated in annotations
 
 internal fun KaAnnotatedSymbol.hasIntroducedAtAnnotation(): Boolean = StandardClassIds.Annotations.IntroducedAt in annotations
 

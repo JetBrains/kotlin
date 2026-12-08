@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.light.classes.symbol.methods
 import com.intellij.psi.*
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.isDeprecated
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.asJava.builder.LightMemberOrigin
 import org.jetbrains.kotlin.asJava.classes.METHOD_INDEX_FOR_DEFAULT_CTOR
@@ -109,7 +110,7 @@ internal class SymbolLightNoArgConstructor(
     constructorSymbolPointer = symbolPointer
 ) {
     private val _isDeprecated: Boolean by lazyPub {
-        symbolPointer.withSymbol(useSiteModule) { it.hasDeprecatedAnnotation() }
+        symbolPointer.withSymbol(useSiteModule) { it.isDeprecated }
     }
 
     override fun isDeprecated(): Boolean = _isDeprecated

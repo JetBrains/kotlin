@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.light.classes.symbol.base
 
 import com.intellij.psi.*
 import com.intellij.psi.impl.ElementBase
-import org.jetbrains.kotlin.light.classes.symbol.annotations.SymbolLightLazyAnnotation
 import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightMethodBase
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightClassModifierList
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightMemberModifierList
@@ -21,9 +20,10 @@ internal object SymbolLightClassesParentingCheckDirectives : SimpleDirectivesCon
     val IGNORE_PARENTING_CHECK by directive(description = "Ignore the test")
 }
 
-private val KOTLIN_DEPRECATED: String = StandardClassIds.Annotations.Deprecated.asFqNameString()
-
-private val DEPRECATED_ANNOTATIONS: Set<String> = setOf(CommonClassNames.JAVA_LANG_DEPRECATED, KOTLIN_DEPRECATED)
+private val DEPRECATED_ANNOTATIONS: Set<String> = setOf(
+    CommonClassNames.JAVA_LANG_DEPRECATED,
+    StandardClassIds.Annotations.Deprecated.asFqNameString(),
+)
 
 /**
  * Traverses [lightClasses] and checks that every visited light element is properly connected to its parent:
@@ -343,15 +343,8 @@ private fun createLightElementsVisitor(
             // Java resolve checks the deprecation of a member with `isDeprecated`, not with its annotations, see
             // `com.intellij.psi.impl.PsiImplUtil.isDeprecated`
             if (qualifiedName in DEPRECATED_ANNOTATIONS && psiModifierListOwner is PsiDocCommentOwner) {
-                val isDeprecated = when {
-                    // KT-92257: a declaration with `@java.lang.Deprecated` alone should be deprecated too
-                    annotation is SymbolLightLazyAnnotation && !owner.hasAnnotation(KOTLIN_DEPRECATED) -> false
-
-                    else -> true
-                }
-
-                assertions.assertEquals(isDeprecated, psiModifierListOwner.isDeprecated) {
-                    "Unexpected deprecation of $psiModifierListOwner, which is annotated with $qualifiedName"
+                assertions.assertTrue(psiModifierListOwner.isDeprecated) {
+                    "$psiModifierListOwner is annotated with $qualifiedName, but is not deprecated"
                 }
             }
 
