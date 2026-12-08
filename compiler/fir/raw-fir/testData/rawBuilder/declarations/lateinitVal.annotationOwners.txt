@@ -1,0 +1,39 @@
+@PROPERTY_SETTER:Anno()
+owner -> FirRegularPropertySymbol /withSetterAnnotations
+context -> FirRegularPropertySymbol /withSetterAnnotations
+
+@SETTER_PARAMETER:ParamAnno()
+owner -> FirRegularPropertySymbol /withSetterAnnotations
+context -> FirRegularPropertySymbol /withSetterAnnotations
+
+@SETTER_PARAMETER:ParamAnno()
+owner -> FirRegularPropertySymbol /withPrivateSetter
+context -> FirValueParameterSymbol <local>/value from FirPropertyAccessorSymbol special/accessor from FirRegularPropertySymbol /withPrivateSetter
+
+@PROPERTY_SETTER:Anno()
+owner -> FirRegularPropertySymbol /withPrivateSetter
+context -> FirPropertyAccessorSymbol special/accessor from FirRegularPropertySymbol /withPrivateSetter
+
+@PROPERTY_SETTER:Anno()
+owner -> FirRegularPropertySymbol /withPrivateSetter
+context -> FirRegularPropertySymbol /withPrivateSetter
+
+@SETTER_PARAMETER:ParamAnno()
+owner -> FirRegularPropertySymbol /withPrivateSetter
+context -> FirRegularPropertySymbol /withPrivateSetter
+
+@Anno()
+owner -> FirRegularPropertySymbol /withAnnotatedSetter
+context -> FirPropertyAccessorSymbol special/accessor from FirRegularPropertySymbol /withAnnotatedSetter
+
+@PROPERTY_SETTER:Anno()
+owner -> FirRegularPropertySymbol /Foo.member
+context -> FirRegularPropertySymbol /Foo.member
+
+@SETTER_PARAMETER:ParamAnno()
+owner -> FirRegularPropertySymbol /Foo.member
+context -> FirRegularPropertySymbol /Foo.member
+
+@PROPERTY_SETTER:Anno()
+owner -> FirNamedFunctionSymbol /foo
+context -> FirLocalPropertySymbol <local>/local from FirNamedFunctionSymbol /foo

@@ -1,0 +1,31 @@
+FILE: lateinitVal.kt
+    public final? annotation class Anno : R|kotlin/Annotation| {
+        public? [ContainingClassKey=Anno] constructor(): R|Anno| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? annotation class ParamAnno : R|kotlin/Annotation| {
+        public? [ContainingClassKey=ParamAnno] constructor(): R|ParamAnno| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public? final? lateinit val plain: String
+        public? get(): String
+    @PROPERTY_SETTER:Anno() @SETTER_PARAMETER:ParamAnno() public? final? lateinit val withSetterAnnotations: String
+        public? get(): String
+    @PROPERTY_SETTER:Anno() @SETTER_PARAMETER:ParamAnno() public? final? lateinit val withPrivateSetter: String
+        public? get(): String
+    public? final? lateinit val withAnnotatedSetter: String
+        public? get(): String
+    public final? class Foo : R|kotlin/Any| {
+        public? [ContainingClassKey=Foo] constructor(): R|Foo| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        @PROPERTY_SETTER:Anno() @SETTER_PARAMETER:ParamAnno() public? final? lateinit val member: String
+            public? [ContainingClassKey=Foo] get(): String
+
+    }
+    public? final? fun foo(): R|kotlin/Unit| { LAZY_BLOCK }

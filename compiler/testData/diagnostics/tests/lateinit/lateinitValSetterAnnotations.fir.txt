@@ -1,0 +1,30 @@
+FILE: lateinitValSetterAnnotations.kt
+    public final annotation class Ann : R|kotlin/Annotation| {
+        public constructor(): R|Ann| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @PROPERTY_SETTER:R|Ann|() @SETTER_PARAMETER:R|Ann|() public final lateinit val setterAndParameter: R|kotlin/String|
+        public get(): R|kotlin/String|
+    @R|Ann|() @PROPERTY_SETTER:R|Ann|() public final lateinit val propertyAndSetter: R|kotlin/String|
+        public get(): R|kotlin/String|
+    @PROPERTY_SETTER:R|Ann|() public final lateinit val withPrivateSetter: R|kotlin/String|
+        public get(): R|kotlin/String|
+    @SETTER_PARAMETER:R|Ann|() public final lateinit val parameterWithPrivateSetter: R|kotlin/String|
+        public get(): R|kotlin/String|
+    public final class Foo : R|kotlin/Any| {
+        public constructor(): R|Foo| {
+            super<R|kotlin/Any|>()
+        }
+
+        @PROPERTY_SETTER:R|Ann|() @SETTER_PARAMETER:R|Ann|() public final lateinit val setterAndParameter: R|kotlin/String|
+            public get(): R|kotlin/String|
+
+        @PROPERTY_SETTER:R|Ann|() public final lateinit val withPrivateSetter: R|kotlin/String|
+            public get(): R|kotlin/String|
+
+        @PROPERTY_SETTER:R|Ann|() private final lateinit val privateProperty: R|kotlin/String|
+            @PROPERTY_GETTER:R|Ann|() private get(): R|kotlin/String|
+
+    }
