@@ -12,31 +12,36 @@ import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.AdditionalMetaInfoProcessor
 import org.jetbrains.kotlin.test.services.TestServices
 
+/**
+ * Maintains the attributes of meta infos that tell which of the test modes (e.g., parse trees) report the meta info.
+ * A meta info without such attributes is reported in all the modes.
+ */
 abstract class AbstractModeAttributesMetaInfoProcessor(testServices: TestServices) : AdditionalMetaInfoProcessor(testServices) {
-    protected abstract val firstAttribute: String
-    protected abstract val secondAttribute: String
+    /** The attributes of all the test modes, in the order they are rendered in. */
+    protected abstract val attributes: List<String>
 
     protected abstract fun processorEnabled(module: TestModule): Boolean
-    protected abstract fun firstAttributeEnabled(module: TestModule): Boolean
+
+    /** The attribute of the mode the test is run in: one of [attributes]. */
+    protected abstract fun currentAttribute(module: TestModule): String
 
     override fun processMetaInfos(module: TestModule, file: TestFile) {
         /*
-         * Rules for OI/NI attribute:
-         * ┌──────────┬───────┬────────┬──────────┐
-         * │          │ first │ second │ nothing  │ <- reported
-         * ├──────────┼───────┼────────┼──────────┤
-         * │  nothing │  both │  both  │ nothing  │
-         * │   first  │ first │  both  │  first   │
-         * │  second  │  both │ second │  second  │
-         * │   both   │  both │  both  │ opposite │ <- first if second enabled in test and vice versa
-         * └──────────┴───────┴────────┴──────────┘
-         *       ^ existed
+         * A meta info existed in the test data for the set of modes E (all the modes if it has no attributes).
+         * The current mode is C:
+         * ┌───────────────┬───────────────────────────┬─────────────────────────────┐
+         * │               │ reported                  │ not reported                │
+         * ├───────────────┼───────────────────────────┼─────────────────────────────┤
+         * │ existed for E │ E + C                     │ E - C (removed if empty)    │
+         * │ not existed   │ all the modes             │ nothing                     │
+         * └───────────────┴───────────────────────────┴─────────────────────────────┘
+         * The set of all the modes is rendered without attributes.
          */
         if (!processorEnabled(module)) return
-        val [currentFlag, otherFlag] = when (firstAttributeEnabled(module)) {
-            true -> firstAttribute to secondAttribute
-            false -> secondAttribute to firstAttribute
-        }
+        val allFlags = attributes
+        val currentFlag = currentAttribute(module)
+        require(currentFlag in allFlags) { "Unknown attribute: $currentFlag" }
+
         val matchedExistedInfos = mutableSetOf<ParsedCodeMetaInfo>()
         val matchedReportedInfos = mutableSetOf<CodeMetaInfo>()
         val allReportedInfos = globalMetadataInfoHandler.getReportedMetaInfosForFile(file)
@@ -46,8 +51,14 @@ abstract class AbstractModeAttributesMetaInfoProcessor(testServices: TestService
                 matchedExistedInfos += existedInfo
                 matchedReportedInfos += reportedInfo
                 if (currentFlag !in reportedInfo.attributes) continue
-                if (currentFlag in existedInfo.attributes) continue
-                reportedInfo.attributes.remove(currentFlag)
+                val existedFlags = allFlags.filter { it in existedInfo.attributes }
+                // The meta info existed for all the modes, including the current one
+                if (existedFlags.isEmpty()) {
+                    reportedInfo.attributes.remove(currentFlag)
+                    continue
+                }
+                val newFlags = allFlags.filter { it == currentFlag || it in existedFlags }
+                reportedInfo.attributes.replaceFlags(allFlags, newFlags.takeIf { it.size < allFlags.size }.orEmpty())
             }
         }
 
@@ -64,13 +75,22 @@ abstract class AbstractModeAttributesMetaInfoProcessor(testServices: TestService
 
         val newInfos = allExistedInfos.mapNotNull {
             if (it in matchedExistedInfos) return@mapNotNull null
-            if (currentFlag in it.attributes) return@mapNotNull null
+            val existedFlags = allFlags.filter { flag -> flag in it.attributes }.ifEmpty { allFlags }
+            val newFlags = existedFlags - currentFlag
+            if (newFlags.isEmpty()) return@mapNotNull null
             it.copy().apply {
-                if (otherFlag !in attributes) {
-                    attributes += otherFlag
+                if (newFlags.size != existedFlags.size) {
+                    attributes.replaceFlags(allFlags, newFlags)
                 }
             }
         }
         globalMetadataInfoHandler.addMetadataInfosForFile(file, newInfos)
+    }
+
+    /** Replaces the [allFlags] among the attributes with [newFlags], keeping the position of the first of them. */
+    private fun MutableList<String>.replaceFlags(allFlags: List<String>, newFlags: List<String>) {
+        val index = indexOfFirst { it in allFlags }.takeIf { it >= 0 } ?: size
+        removeAll(allFlags)
+        addAll(index.coerceAtMost(size), newFlags)
     }
 }

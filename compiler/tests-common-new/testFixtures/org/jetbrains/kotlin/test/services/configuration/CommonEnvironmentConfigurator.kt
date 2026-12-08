@@ -18,10 +18,6 @@ import org.jetbrains.kotlin.config.AnalysisFlags.allowFullyQualifiedNameInKClass
 import org.jetbrains.kotlin.fir.session.FirAbstractSessionFactory
 import org.jetbrains.kotlin.platform.isCommon
 import org.jetbrains.kotlin.platform.isMultiplatformWeb
-import org.jetbrains.kotlin.syntax.KmpParseTreeKind
-import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
-import org.jetbrains.kotlin.syntax.PsiParseTreeKind
-import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.DISABLE_TYPEALIAS_EXPANSION
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.SEPARATE_KMP_COMPILATION
@@ -68,12 +64,7 @@ class CommonEnvironmentConfigurator(testServices: TestServices) : EnvironmentCon
             configuration.dumpInferenceLogs = true
         }
 
-        when (module.directives.singleOrZeroValue(FirDiagnosticsDirectives.FIR_PARSER)) {
-            FirParser.Psi -> configuration.parseTreeKind = PsiParseTreeKind
-            FirParser.LightTree -> configuration.parseTreeKind = LightTreeParseTreeKind
-            FirParser.KmpTree -> configuration.parseTreeKind = KmpParseTreeKind
-            null -> {}
-        }
+        module.directives.singleOrZeroValue(FirDiagnosticsDirectives.FIR_PARSER)?.let { configuration.parseTreeKind = it.parseTreeKind }
 
         setupK2CliConfiguration(module, configuration)
 

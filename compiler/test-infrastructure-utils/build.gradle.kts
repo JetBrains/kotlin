@@ -11,6 +11,7 @@ dependencies {
     testFixturesImplementation(libs.junit.jupiter.api)
 
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils.common")))
+    testFixturesImplementation(project(":compiler:frontend.common-psi"))
     testFixturesImplementation(project(":compiler:fir:entrypoint"))
     testFixturesImplementation(project(":compiler:cli"))
     testFixturesImplementation(project(":compiler:cli-jvm"))

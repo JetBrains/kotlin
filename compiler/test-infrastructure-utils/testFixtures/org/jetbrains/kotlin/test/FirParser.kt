@@ -5,6 +5,18 @@
 
 package org.jetbrains.kotlin.test
 
-enum class FirParser {
-    Psi, LightTree, KmpTree
+import org.jetbrains.kotlin.cli.DEFAULT_PARSE_TREE_KIND
+import org.jetbrains.kotlin.syntax.KmpParseTreeKind
+import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
+import org.jetbrains.kotlin.syntax.ParseTreeKind
+import org.jetbrains.kotlin.syntax.PsiParseTreeKind
+
+enum class FirParser(val metaInfoAttribute: String, val parseTreeKind: ParseTreeKind) {
+    Psi("PSI", PsiParseTreeKind),
+    LightTree("LT", LightTreeParseTreeKind),
+    KmpTree("KMP", KmpParseTreeKind);
+
+    companion object {
+        val Default = entries.single { it.parseTreeKind == DEFAULT_PARSE_TREE_KIND }
+    }
 }

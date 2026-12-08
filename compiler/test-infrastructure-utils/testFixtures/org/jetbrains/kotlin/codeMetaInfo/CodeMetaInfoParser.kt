@@ -79,16 +79,14 @@ object CodeMetaInfoParser {
             val allMetaInfos = openingMatchResult.tags
             tagRegex.findAll(allMetaInfos).map { it.groups }.forEach {
                 val tag = it[1]!!.value
-                val attributes = it[3]?.value?.split(";") ?: emptyList()
+                val attributes = it[3]?.value?.split(';') ?: emptyList()
                 val description = it[5]?.value
 
-                val distinctAttributes = attributes.distinct()
-                val duplications = attributes.size - distinctAttributes.size
-                (0..duplications).mapTo(result) {
+                attributes.splitIntoIdenticalInfosAttributes().mapTo(result) { infoAttributes ->
                     ParsedCodeMetaInfo(
                         openingMatchResult.startOffset,
                         closingMatchResult,
-                        distinctAttributes.toMutableList(),
+                        infoAttributes.toMutableList(),
                         tag,
                         description
                     )
@@ -96,5 +94,22 @@ object CodeMetaInfoParser {
             }
         }
         return result
+    }
+
+    /**
+     * Identical meta infos (the same range and tag) are rendered as a single one with the concatenated attributes,
+     * see [CodeMetaInfoRenderer]. So an attribute repeated N times means that N of the identical meta infos have it,
+     * and the number of the meta infos is the count of the most repeated attribute (one if there are no attributes):
+     * - `{PSI;PSI}` is two meta infos with `PSI`
+     * - `{PSI;KMP;PSI;KMP}` is two meta infos with `PSI` and `KMP`
+     * - `{PSI;KMP;PSI}` is a meta info with `PSI` and `KMP` and a meta info with `PSI`
+     *
+     * @return the attributes of each of the identical meta infos
+     */
+    private fun List<String>.splitIntoIdenticalInfosAttributes(): List<List<String>> {
+        // `eachCount` keeps the order of the first occurrences
+        val attributeCounts: Map<String, Int> = groupingBy { it }.eachCount()
+        val infosCount = attributeCounts.values.maxOrNull() ?: 1
+        return List(infosCount) { infoIndex -> attributeCounts.filterValues { it > infoIndex }.keys.toList() }
     }
 }

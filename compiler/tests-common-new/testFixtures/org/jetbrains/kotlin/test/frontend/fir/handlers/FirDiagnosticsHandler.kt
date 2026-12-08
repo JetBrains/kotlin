@@ -176,7 +176,7 @@ class FirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandler(tes
         for (part in info.partsForDependsOnModules) {
             val currentModule = part.module
             val lightTreeComparingModeEnabled = FirDiagnosticsDirectives.COMPARE_WITH_LIGHT_TREE in currentModule.directives
-            val lightTreeEnabled = currentModule.directives.singleValue(FirDiagnosticsDirectives.FIR_PARSER) == FirParser.LightTree
+            val firParser = currentModule.directives.singleValue(FirDiagnosticsDirectives.FIR_PARSER)
             val forceRenderArguments = FirDiagnosticsDirectives.RENDER_DIAGNOSTIC_ARGUMENTS in currentModule.directives
 
             for (file in currentModule.files) {
@@ -194,13 +194,13 @@ class FirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandler(tes
                         diagnostics.diagnosticCodeMetaInfos(
                             currentModule, file,
                             diagnosticsService, globalMetadataInfoHandler,
-                            lightTreeEnabled, lightTreeComparingModeEnabled,
+                            firParser, lightTreeComparingModeEnabled,
                             forceRenderArguments,
                             kmpCompilation
                         )
                     }
                 globalMetadataInfoHandler.addMetadataInfosForFile(file, diagnosticsMetadataInfos)
-                collectDebugInfoDiagnostics(currentModule, file, firFile, lightTreeEnabled, lightTreeComparingModeEnabled)
+                collectDebugInfoDiagnostics(currentModule, file, firFile, firParser, lightTreeComparingModeEnabled)
                 fullDiagnosticsRenderer.storeFullDiagnosticRender(module, diagnostics.map { it.diagnostic }, file, testServices)
             }
         }
@@ -210,7 +210,7 @@ class FirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandler(tes
         module: TestModule,
         testFile: TestFile,
         firFile: FirFile,
-        lightTreeEnabled: Boolean,
+        firParser: FirParser,
         lightTreeComparingModeEnabled: Boolean
     ) {
         val result = mutableListOf<KtDiagnostic>()
@@ -350,7 +350,7 @@ class FirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandler(tes
                 module,
                 testFile,
                 globalMetadataInfoHandler,
-                lightTreeEnabled,
+                firParser,
                 lightTreeComparingModeEnabled,
                 forceRenderArguments = true
             )
@@ -435,7 +435,7 @@ fun List<KtDiagnostic>.diagnosticCodeMetaInfos(
     file: TestFile,
     diagnosticsService: DiagnosticsService,
     globalMetadataInfoHandler: GlobalMetadataInfoHandler,
-    lightTreeEnabled: Boolean,
+    firParser: FirParser,
     lightTreeComparingModeEnabled: Boolean,
     forceRenderArguments: Boolean = false,
     kmpCompilationMode: KmpCompilationMode? = null
@@ -450,7 +450,7 @@ fun List<KtDiagnostic>.diagnosticCodeMetaInfos(
         module,
         file,
         globalMetadataInfoHandler,
-        lightTreeEnabled,
+        firParser,
         lightTreeComparingModeEnabled,
         forceRenderArguments,
         kmpCompilationMode
@@ -571,21 +571,15 @@ private class DebugDiagnosticConsumer(
     }
 }
 
-class PsiLightTreeMetaInfoProcessor(testServices: TestServices) : AbstractModeAttributesMetaInfoProcessor(testServices) {
-    companion object {
-        const val PSI = "PSI"
-        const val LT = "LT" // Light Tree
-    }
-
-    override val firstAttribute: String get() = PSI
-    override val secondAttribute: String get() = LT
+class ParseTreeMetaInfoProcessor(testServices: TestServices) : AbstractModeAttributesMetaInfoProcessor(testServices) {
+    override val attributes: List<String> = FirParser.entries.map { it.metaInfoAttribute }
 
     override fun processorEnabled(module: TestModule): Boolean {
         return FirDiagnosticsDirectives.COMPARE_WITH_LIGHT_TREE in module.directives
     }
 
-    override fun firstAttributeEnabled(module: TestModule): Boolean {
-        return module.directives.singleValue(FirDiagnosticsDirectives.FIR_PARSER) == FirParser.Psi
+    override fun currentAttribute(module: TestModule): String {
+        return module.directives.singleValue(FirDiagnosticsDirectives.FIR_PARSER).metaInfoAttribute
     }
 }
 
@@ -593,7 +587,7 @@ fun KtDiagnostic.toMetaInfos(
     module: TestModule,
     file: TestFile,
     globalMetadataInfoHandler: GlobalMetadataInfoHandler,
-    lightTreeEnabled: Boolean,
+    firParser: FirParser,
     lightTreeComparingModeEnabled: Boolean,
     forceRenderArguments: Boolean = false,
     kmpCompilationMode: KmpCompilationMode? = null
@@ -610,7 +604,7 @@ fun KtDiagnostic.toMetaInfos(
             metaInfo.replaceRenderConfiguration(FirMetaInfoUtils.renderDiagnosticWithArgs)
         }
         if (lightTreeComparingModeEnabled) {
-            metaInfo.attributes += if (lightTreeEnabled) PsiLightTreeMetaInfoProcessor.LT else PsiLightTreeMetaInfoProcessor.PSI
+            metaInfo.attributes += firParser.metaInfoAttribute
         }
         if (file !in module.files) {
             val targetPlatform = module.targetPlatform(globalMetadataInfoHandler.testServices)
