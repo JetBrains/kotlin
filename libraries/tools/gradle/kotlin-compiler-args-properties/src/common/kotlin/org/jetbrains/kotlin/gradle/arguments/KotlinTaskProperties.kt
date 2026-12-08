@@ -7,12 +7,17 @@ package org.jetbrains.kotlin.gradle.arguments
 
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 
 class KotlinTaskProperties(
     private val providerFactory: ProviderFactory,
 ) {
-    private val toKotlinVersionMapper: (String) -> KotlinVersion = { KotlinVersion.fromVersion(it) }
+    private val toKotlinVersionMapper: (String) -> KotlinVersion = { version ->
+        KotlinVersion.entries.firstOrNull { it.stringValue == version }
+            ?: throw IllegalArgumentException(
+                "Unknown Kotlin version: $version,\navailable versions are ${KotlinVersion.entries.joinToString { it.stringValue }}"
+            )
+    }
     private val toBooleanMapper: (String) -> Boolean = { it.toBoolean() }
 
     val kotlinLanguageVersion: Provider<KotlinVersion> = readProperty(KOTLIN_LANGUAGE_VERSION_PROPERTY, toKotlinVersionMapper)

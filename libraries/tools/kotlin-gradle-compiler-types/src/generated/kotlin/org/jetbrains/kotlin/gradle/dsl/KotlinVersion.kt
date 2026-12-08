@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.gradle.dsl
 /**
  * @param version
  */
+@Deprecated("Use 'org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion' instead, for example 'V2_5' instead of 'KOTLIN_2_5'. Scheduled for removal in Kotlin 2.7.")
 enum class KotlinVersion(val version: String) {
     /***/
     @Deprecated("Unsupported by the default compiler 2.5. Requires a 'kotlin.compilerVersion' that supports it.") KOTLIN_1_0("1.0"),
@@ -50,6 +51,7 @@ enum class KotlinVersion(val version: String) {
     /***/
     companion object {
         /***/
+        @Deprecated("Find the 'org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion' entry with the same 'stringValue' instead. Scheduled for removal in Kotlin 2.7.")
         @JvmStatic
         fun fromVersion(version: String): KotlinVersion =
             KotlinVersion.values().firstOrNull { it.version == version }
@@ -59,6 +61,7 @@ enum class KotlinVersion(val version: String) {
                 )
 
         /***/
+        @Deprecated("Leave 'apiVersion' and 'languageVersion' unset to use the compiler's default version. Scheduled for removal in Kotlin 2.7.")
         @JvmStatic
         val DEFAULT = KOTLIN_2_5
     }
