@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.asJava.elements.KtLightMethod
 import org.jetbrains.kotlin.asJava.elements.isGetter
 import org.jetbrains.kotlin.asJava.elements.isSetter
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
+import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.psi.*
@@ -313,7 +314,7 @@ object LightClassUtil {
         if ((containingClassOrObject as? KtObjectDeclaration)?.isCompanion() == true) {
             return false
         }
-        return if (ktDeclaration.isVar) {
+        return if (ktDeclaration.isVar || ktDeclaration.hasModifier(KtTokens.LATEINIT_KEYWORD)) {
             specialSetter != null && specialGetter != null
         } else {
             specialGetter != null
