@@ -1,0 +1,78 @@
+Analysis attempt #0
+KT element: KtCallExpression
+KT element text:
+consume(0)
+FIR element: FirFunctionCallImpl
+FIR source kind: KtRealSourceElementKind
+
+FIR element rendered:
+R|/consume|(Int(0))
+
+FIR FILE:
+FILE: [ResolvedTo(IMPORTS)] interruptedAfterInPlaceLambda.kt
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] [PartialBodyAnalysisStateKey=3(3/5) #1] fun test([ResolvedTo(ANNOTATION_ARGUMENTS)] foo: R|broken/lib/Foo|): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar x: R|kotlin/Int|
+        R|kotlin/run|<R|kotlin/Unit|>(<L> = [ResolvedTo(BODY_RESOLVE)] [MatchingParameterFunctionTypeKey=() -> TypeVariable(R)] run@fun <anonymous>(): R|kotlin/Unit| <inline=Inline, kind=EXACTLY_ONCE>  {
+            R|<local>/x| = Int(1)
+        }
+        )
+        R|/consume|(Int(0))
+        consume#(foo#.result#)
+        consume#(x#)
+    }
+    public final [ResolvedTo(STATUS)] fun consume([ResolvedTo(STATUS)] n: R|kotlin/Any|): R|kotlin/Unit| { LAZY_BLOCK }
+
+=====
+
+Analysis attempt #1
+KT element: KtCallExpression
+KT element text:
+consume(foo.result)
+FIR element: null
+FIR source kind: null
+
+FIR element rendered:
+null
+
+FIR FILE:
+FILE: [ResolvedTo(IMPORTS)] interruptedAfterInPlaceLambda.kt
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] [PartialBodyAnalysisStateKey=3(3/5) #1] fun test([ResolvedTo(ANNOTATION_ARGUMENTS)] foo: R|broken/lib/Foo|): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar x: R|kotlin/Int|
+        R|kotlin/run|<R|kotlin/Unit|>(<L> = [ResolvedTo(BODY_RESOLVE)] [MatchingParameterFunctionTypeKey=() -> TypeVariable(R)] run@fun <anonymous>(): R|kotlin/Unit| <inline=Inline, kind=EXACTLY_ONCE>  {
+            R|<local>/x| = Int(1)
+        }
+        )
+        R|/consume|(Int(0))
+        consume#(foo#.result#)
+        consume#(x#)
+    }
+    public final [ResolvedTo(STATUS)] fun consume([ResolvedTo(STATUS)] n: R|kotlin/Any|): R|kotlin/Unit| { LAZY_BLOCK }
+
+=====
+
+Analysis attempt #2
+KT element: KtCallExpression
+KT element text:
+consume(x)
+FIR element: FirFunctionCallImpl
+FIR source kind: KtRealSourceElementKind
+
+FIR element rendered:
+R|/consume|(R|<local>/x|)
+
+FIR FILE:
+FILE: [ResolvedTo(IMPORTS)] interruptedAfterInPlaceLambda.kt
+    public final [ResolvedTo(BODY_RESOLVE)] [PartialBodyAnalysisStateKey=5(5/5) #2] fun test([ResolvedTo(BODY_RESOLVE)] foo: R|broken/lib/Foo|): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar x: R|kotlin/Int|
+        R|kotlin/run|<R|kotlin/Unit|>(<L> = [ResolvedTo(BODY_RESOLVE)] [MatchingParameterFunctionTypeKey=() -> TypeVariable(R)] run@fun <anonymous>(): R|kotlin/Unit| <inline=Inline, kind=EXACTLY_ONCE>  {
+            R|<local>/x| = Int(1)
+        }
+        )
+        R|/consume|(Int(0))
+        R|/consume|(R|<local>/foo|.R|broken/lib/Foo.result|)
+        R|/consume|(R|<local>/x|)
+    }
+    public final [ResolvedTo(STATUS)] fun consume([ResolvedTo(STATUS)] n: R|kotlin/Any|): R|kotlin/Unit| { LAZY_BLOCK }
+
+DIAGNOSTICS:
+UNINITIALIZED_VARIABLE: x

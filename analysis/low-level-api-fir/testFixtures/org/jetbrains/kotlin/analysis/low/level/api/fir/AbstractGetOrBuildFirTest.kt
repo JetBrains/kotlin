@@ -8,8 +8,12 @@ package org.jetbrains.kotlin.analysis.low.level.api.fir
 import com.intellij.psi.util.findParentOfType
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.AnalysisApiServiceRegistrar
 import org.jetbrains.kotlin.analysis.low.level.api.fir.AbstractGetOrBuildFirTest.Directives.SKIP_CONTAINMENT_CHECK
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.DiagnosticCheckerFilter
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLResolutionFacade
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.diagnostics
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFir
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirFile
+import org.jetbrains.kotlin.analysis.low.level.api.fir.diagnostics.fir.psi
 import org.jetbrains.kotlin.analysis.low.level.api.fir.services.ErrorResistanceServiceRegistrar
 import org.jetbrains.kotlin.analysis.low.level.api.fir.services.FirRenderingOptions
 import org.jetbrains.kotlin.analysis.low.level.api.fir.services.firRenderingOptions
@@ -83,7 +87,7 @@ abstract class AbstractGetOrBuildFirTest : AbstractAnalysisApiBasedTest() {
 
         val isContainmentCheckActive = SKIP_CONTAINMENT_CHECK !in mainModule.testModule.directives
 
-        val results = withResolutionFacade(mainModule.ktModule) { resolutionFacade ->
+        val [results, diagnosticsText] = withResolutionFacade(mainModule.ktModule) { resolutionFacade ->
             if (Directives.BODY_RESOLVE_FILES in mainModule.testModule.directives) {
                 for (ktFile in mainModule.ktFiles) {
                     ktFile.getOrBuildFirFile(resolutionFacade).lazyResolveToPhaseRecursively(FirResolvePhase.BODY_RESOLVE)
@@ -125,18 +129,45 @@ abstract class AbstractGetOrBuildFirTest : AbstractAnalysisApiBasedTest() {
                 )
             }
 
-            return@withResolutionFacade results
+            val diagnosticsText = if (Directives.RENDER_DIAGNOSTICS in mainModule.testModule.directives) {
+                renderDiagnostics(mainFile, resolutionFacade)
+            } else {
+                null
+            }
+
+            return@withResolutionFacade results to diagnosticsText
         }
 
-        val actual = if (results.size > 1) {
-            results
-                .withIndex()
-                .joinToString(separator = "\n\n=====\n\n") { [index, result] -> "Analysis attempt #$index\n$result" }
-        } else {
-            results.single()
+        val actual = buildString {
+            if (results.size > 1) {
+                results.withIndex().joinTo(this, separator = "\n\n=====\n\n") { [index, result] -> "Analysis attempt #$index\n$result" }
+            } else {
+                append(results.single())
+            }
+
+            if (diagnosticsText != null) {
+                appendLine()
+                appendLine()
+                appendLine("DIAGNOSTICS:")
+                append(diagnosticsText)
+            }
         }
 
         testServices.assertions.assertEqualsToTestOutputFile(actual)
+    }
+
+    private fun renderDiagnostics(file: KtFile, resolutionFacade: LLResolutionFacade): String {
+        val diagnostics = file.diagnostics(resolutionFacade, DiagnosticCheckerFilter.ONLY_DEFAULT_CHECKERS)
+            .filter { !it.isSuppressed }
+            .map { it.diagnostic }
+            .sortedBy { it.element.startOffset }
+            .toList()
+
+        if (diagnostics.isEmpty()) {
+            return "<none>"
+        }
+
+        return diagnostics.joinToString("\n") { "${it.factoryName}: ${it.psi.text}" }
     }
 
     // PSI-to-FIR mapper creates some synthetic FIR expression outside the FIR tree.
@@ -205,6 +236,8 @@ abstract class AbstractGetOrBuildFirTest : AbstractAnalysisApiBasedTest() {
         val RESOLVE_SCRIPT by directive("Resolve script instead of selected element")
 
         val BODY_RESOLVE_FILES by directive("Resolve the main module files to BODY_RESOLVE before analyzing the selected elements")
+
+        val RENDER_DIAGNOSTICS by directive("Render the diagnostics of the main file after all analysis attempts")
     }
 }
 
@@ -283,4 +316,3 @@ abstract class AbstractInterruptingSourceLikeGetOrBuildFirTest : AbstractInterru
 abstract class AbstractOutOfContentRootGetOrBuildFirTest : AbstractGetOrBuildFirTest() {
     override val configurator get() = AnalysisApiFirOutOfContentRootTestConfigurator
 }
-
