@@ -208,7 +208,7 @@ fun Project.configureKotlinCompilationOptions() {
 
                 val commonCompilerArgs = provider {
                     // We have modules capped at smaller LV where companion blocks can still poison
-                    val companionBlocksPoisonBinaries = languageVersion.orNull?.let { it < KotlinVersion.KOTLIN_2_5 } == true
+                    val companionBlocksPoisonBinaries = languageVersion.orNull?.let { it < parseKotlinVersion("2.5") } == true
                     val dogfoodedFeatures = when {
                         skipNewLanguageFeatures -> emptyList()
                         else -> dogfoodedExperimentalFeatures.filterNot {
@@ -227,12 +227,12 @@ fun Project.configureKotlinCompilationOptions() {
                 }
 
                 freeCompilerArgs.addAll(commonCompilerArgs)
-                languageVersion.set(kotlinLanguageVersion.map { KotlinVersion.fromVersion(it) })
-                apiVersion.set(kotlinLanguageVersion.map { KotlinVersion.fromVersion(it) })
+                languageVersion.set(kotlinLanguageVersion.map { parseKotlinVersion(it) })
+                apiVersion.set(kotlinLanguageVersion.map { parseKotlinVersion(it) })
                 freeCompilerArgs.add("-Xskip-prerelease-check")
 
                 if (project.path in CompilerModules.projectsDependingOnStableStdlib) {
-                    apiVersion.set(kotlinApiVersionForProjectsDependingOnStableStdlib.map { KotlinVersion.fromVersion(it) })
+                    apiVersion.set(kotlinApiVersionForProjectsDependingOnStableStdlib.map { parseKotlinVersion(it) })
                 }
             }
 

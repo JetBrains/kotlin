@@ -3,8 +3,6 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-
 /**
  * This precompiled script plugin is intended to be a temporary solution for KT-70247.
  * It should be removed after a proper resolution is provided.
@@ -18,4 +16,4 @@ plugins {
     kotlin("jvm")
 }
 
-limitLanguageAndApiVersions(KotlinVersion.KOTLIN_2_2)
+limitLanguageAndApiVersions("2.2")
