@@ -52,17 +52,17 @@ internal constructor(
      * The dependencies are installed into it.
      *
      * Not tracked as a whole: it contains `node_modules`, which is too large to fingerprint.
-     * Only its [manifests] are tracked as inputs.
+     * Only its [packageJsonFiles] are tracked as inputs.
      */
     @get:Internal
     abstract val sharedNpmProjectDirectory: DirectoryProperty
 
-    /** The manifests of [sharedNpmProjectDirectory], see [KotlinSetupSharedNpmProjectTask.manifests]. */
+    /** The `package.json` files of [sharedNpmProjectDirectory], see [KotlinSetupSharedNpmProjectTask.packageJsonFiles]. */
     @get:InputFiles
     @get:NormalizeLineEndings
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    internal val manifests: FileTree
-        get() = sharedNpmProjectDirectory.sharedNpmProjectManifests()
+    internal val packageJsonFiles: FileTree
+        get() = sharedNpmProjectDirectory.sharedNpmProjectPackageJsonFiles()
 
     /**
      * The stored `package-lock.json` to install the dependencies from.
