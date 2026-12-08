@@ -208,7 +208,7 @@ public final class org/jetbrains/kotlin/gradle/dsl/KotlinBrowserBundler : java/l
 	public static fun values ()[Lorg/jetbrains/kotlin/gradle/dsl/KotlinBrowserBundler;
 }
 
-public abstract interface class org/jetbrains/kotlin/gradle/dsl/KotlinCommonCompilerOptions : org/jetbrains/kotlin/gradle/dsl/KotlinCommonCompilerToolOptions {
+public abstract interface class org/jetbrains/kotlin/gradle/dsl/KotlinCommonCompilerOptions : org/jetbrains/kotlin/gradle/dsl/KotlinCommonCompilerToolOptions, org/jetbrains/kotlin/gradle/dsl/KotlinVersionSetters {
 	public abstract fun getApiVersion ()Lorg/gradle/api/provider/Property;
 	public abstract fun getLanguageVersion ()Lorg/gradle/api/provider/Property;
 	public abstract fun getOptIn ()Lorg/gradle/api/provider/ListProperty;
@@ -610,6 +610,25 @@ public final class org/jetbrains/kotlin/gradle/dsl/KotlinVersion : java/lang/Enu
 public final class org/jetbrains/kotlin/gradle/dsl/KotlinVersion$Companion {
 	public final fun fromVersion (Ljava/lang/String;)Lorg/jetbrains/kotlin/gradle/dsl/KotlinVersion;
 	public final fun getDEFAULT ()Lorg/jetbrains/kotlin/gradle/dsl/KotlinVersion;
+}
+
+public final class org/jetbrains/kotlin/gradle/dsl/KotlinVersionExtensionsKt {
+	public static final fun assign (Lorg/gradle/api/provider/Property;Lorg/gradle/api/provider/Provider;)V
+	public static final fun assign (Lorg/gradle/api/provider/Property;Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KotlinVersion;)V
+	public static final fun convention (Lorg/gradle/api/provider/Property;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Property;
+	public static final fun convention (Lorg/gradle/api/provider/Property;Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KotlinVersion;)Lorg/gradle/api/provider/Property;
+	public static final fun set (Lorg/gradle/api/provider/Property;Lorg/gradle/api/provider/Provider;)V
+	public static final fun set (Lorg/gradle/api/provider/Property;Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KotlinVersion;)V
+	public static final fun toBtaKotlinVersion (Lorg/jetbrains/kotlin/gradle/dsl/KotlinVersion;)Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KotlinVersion;
+}
+
+public abstract interface class org/jetbrains/kotlin/gradle/dsl/KotlinVersionSetters {
+	public fun assign (Lorg/gradle/api/provider/Property;Lorg/gradle/api/provider/Provider;)V
+	public fun assign (Lorg/gradle/api/provider/Property;Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KotlinVersion;)V
+	public fun convention (Lorg/gradle/api/provider/Property;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Property;
+	public fun convention (Lorg/gradle/api/provider/Property;Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KotlinVersion;)Lorg/gradle/api/provider/Property;
+	public fun set (Lorg/gradle/api/provider/Property;Lorg/gradle/api/provider/Provider;)V
+	public fun set (Lorg/gradle/api/provider/Property;Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KotlinVersion;)V
 }
 
 public abstract interface class org/jetbrains/kotlin/gradle/dsl/ParcelizeExtension {
