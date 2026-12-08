@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.test.preprocessors
 
 import org.jetbrains.kotlin.config.LanguageFeature
+import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives
 import org.jetbrains.kotlin.test.model.TestFile
@@ -45,8 +46,11 @@ class JvmInlineSourceTransformer(testServices: TestServices) : ReversibleSourceF
 
     private fun transformerFor(file: TestFile): ReplacingSourceTransformer {
         val targetBackend = testServices.defaultsProvider.targetBackend ?: TargetBackend.ANY
-        val module = testServices.moduleStructure.modules.single { file in it.files }
-        return computeModifier(targetBackend, module.languageVersionSettings.supportsFeature(LanguageFeature.FullValueClasses))
+        // Some services (like `FirTestDataConsistencyHandler`) create test files on the fly which don't have a containing module.
+        // They only compare preprocessed contents of two such files, so the default language settings are enough for them.
+        val languageVersionSettings = testServices.moduleStructure.modules.singleOrNull { file in it.files }?.languageVersionSettings
+            ?: LanguageVersionSettingsImpl.DEFAULT
+        return computeModifier(targetBackend, languageVersionSettings.supportsFeature(LanguageFeature.FullValueClasses))
     }
 
     override fun process(file: TestFile, content: String): String {
