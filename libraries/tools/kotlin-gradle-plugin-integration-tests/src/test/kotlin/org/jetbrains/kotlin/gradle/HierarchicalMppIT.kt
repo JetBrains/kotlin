@@ -46,6 +46,7 @@ class HierarchicalMppIT : KGPBaseTest() {
     override val defaultBuildOptions: BuildOptions
         get() = super.defaultBuildOptions
             .disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+            .disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     private val String.withPrefix get() = "hierarchical-mpp-published-modules/$this"
 

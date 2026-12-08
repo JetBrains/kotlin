@@ -21,6 +21,9 @@ import kotlin.io.path.writeText
 @AndroidGradlePluginTests
 @MustRunOnChangesInBuildToolsApi
 open class KotlinAndroidIncrementalIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
+
     @TestMetadata("AndroidIncrementalSingleModuleProject")
     @DisplayName("incremental compilation works with single-module android projects")
     @GradleAndroidTest

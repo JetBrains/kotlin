@@ -35,6 +35,7 @@ class KlibBasedMppIT : KGPBaseTest() {
     override val defaultBuildOptions: BuildOptions = super.defaultBuildOptions
         // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
         .disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+        .disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @TestMetadata("common-klib-lib-and-app")
     @DisplayName("Could be compiled with project dependency")

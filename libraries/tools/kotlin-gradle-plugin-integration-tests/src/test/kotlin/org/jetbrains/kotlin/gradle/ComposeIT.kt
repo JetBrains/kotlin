@@ -83,7 +83,7 @@ class ComposeIT : KGPBaseTest() {
         project1.build(
             "assembleDebug"
         ) {
-            assertTasksExecuted(":compileDebugKotlin")
+            assertTasksExecutedNotFromCache(":compileDebugKotlin")
         }
 
         project2.build("assembleDebug") {
@@ -569,8 +569,11 @@ class ComposeIT : KGPBaseTest() {
                 )
             }
 
+            // An empty cache, so the tasks run and print their output, and the outputs are stored in the cache
+            enableLocalBuildCache(workingDir.resolve("compose-mapping-build-cache"))
+
             build("assembleRelease") {
-                assertTasksExecuted(":produceReleaseComposeMapping")
+                assertTasksExecutedNotFromCache(":produceReleaseComposeMapping")
                 assertOutputDoesNotContain("warning: Compose mapping: ")
                 val mappingDir = projectPath.resolve(Path("build/intermediates/compose_mapping/release/")).toFile()
                 assertFileExists(mappingDir.resolve("compose-mapping.txt"), "Expected Compose mapping file")

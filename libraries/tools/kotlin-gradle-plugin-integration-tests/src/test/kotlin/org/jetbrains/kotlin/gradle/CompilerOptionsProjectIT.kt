@@ -23,6 +23,8 @@ import kotlin.io.path.appendText
 @DisplayName("Project level compiler options DSL")
 @MustRunOnChangesInGradle
 class CompilerOptionsProjectIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @TestMetadata("AndroidSimpleApp")
     @DisplayName("Project level DSL is available in android project")

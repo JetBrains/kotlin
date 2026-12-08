@@ -28,6 +28,14 @@ import kotlin.io.path.invariantSeparatorsPathString
 
 val DEFAULT_LOG_LEVEL = LogLevel.INFO
 
+/**
+ * Whether test builds use the build cache by default.
+ *
+ * Set by the `kotlin.gradle.it.buildCache` Gradle property of the integration tests build, enabled by default.
+ * The cache is the default local one in the shared TestKit Gradle user home, see [testKitDir].
+ */
+val DEFAULT_BUILD_CACHE_ENABLED: Boolean = System.getProperty("kotlin.gradle.it.buildCache")?.toBooleanStrict() ?: true
+
 data class BuildOptions(
     val logLevel: LogLevel = DEFAULT_LOG_LEVEL,
     val stacktraceMode: String? = StacktraceOption.FULL_STACKTRACE_LONG_OPTION,
@@ -48,7 +56,14 @@ data class BuildOptions(
      * See https://docs.gradle.org/current/userguide/file_system_watching.html
      */
     val fileSystemWatchEnabled: Boolean = !OS.WINDOWS.isCurrentOs,
-    val buildCacheEnabled: Boolean = false,
+    /**
+     * Use the build cache.
+     *
+     * Tasks loaded from the cache don't run, so they print nothing and Gradle deletes their local state,
+     * such as incremental compilation caches.
+     * Tests that read task output or rely on incremental compilation should use [disableBuildCache].
+     */
+    val buildCacheEnabled: Boolean = DEFAULT_BUILD_CACHE_ENABLED,
     val kaptOptions: KaptOptions? = null,
     val androidVersion: String? = null,
     /** Sets `android.newDsl=false` + `android.builtInKotlin=false` so AGP 9+ keeps the legacy DSL KGP integrates with. */
@@ -450,6 +465,19 @@ fun BuildOptions.suppressDeprecationWarningsOn(
 fun BuildOptions.suppressDeprecationWarnings(
     @Suppress("UNUSED_PARAMETER") reason: String, // just to require specifying a reason for suppressing
 ) = copy(warningMode = WarningMode.Summary)
+
+/**
+ * Disables the build cache for builds that need tasks to really run,
+ * for example to read the compiler output or to check incremental compilation.
+ */
+const val INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE =
+    "Gradle deletes the incremental compilation caches of a task loaded from the build cache, so the next compilation is not incremental"
+
+const val TEST_READS_TASK_OUTPUT =
+    "A task loaded from the build cache prints nothing, and the test reads the task output"
+fun BuildOptions.disableBuildCache(
+    @Suppress("UNUSED_PARAMETER") reason: String, // just to require specifying a reason for disabling the build cache
+) = copy(buildCacheEnabled = false)
 
 fun BuildOptions.suppressDeprecationWarningsSinceGradleVersion(
     gradleVersion: TestVersions.Gradle,

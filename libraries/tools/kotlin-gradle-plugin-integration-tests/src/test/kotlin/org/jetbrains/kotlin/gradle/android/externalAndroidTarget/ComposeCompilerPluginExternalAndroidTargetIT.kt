@@ -21,6 +21,8 @@ import kotlin.io.path.listDirectoryEntries
 @MustRunOnChangesInGradle
 @MustRunOnChangesInCompilerPlugins
 class ComposeCompilerPluginExternalAndroidTargetIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @GradleAndroidTest
     @OsCondition(

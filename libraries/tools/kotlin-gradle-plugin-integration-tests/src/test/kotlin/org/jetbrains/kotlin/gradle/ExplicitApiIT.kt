@@ -16,6 +16,8 @@ import kotlin.io.path.appendText
 @DisplayName("Explicit API DSL")
 @MustRunOnChangesInGradle
 class ExplicitApiIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @TestMetadata("simpleProject")
     @JvmGradlePluginTests

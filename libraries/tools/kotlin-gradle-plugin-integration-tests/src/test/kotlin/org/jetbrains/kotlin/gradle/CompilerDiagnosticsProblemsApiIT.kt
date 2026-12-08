@@ -27,6 +27,7 @@ import org.junit.jupiter.api.DisplayName
 class CompilerDiagnosticsProblemsApiIT : KGPBaseTest() {
 
     override val defaultBuildOptions: BuildOptions = super.defaultBuildOptions.copy(warningMode = WarningMode.Fail)
+        .disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @GradleTest
     @DisplayName("Test compiler warning appears in build output via Problems API renderer")

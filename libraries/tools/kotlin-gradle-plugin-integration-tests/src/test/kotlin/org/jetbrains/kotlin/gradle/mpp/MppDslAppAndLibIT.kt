@@ -26,6 +26,7 @@ class MppDslAppAndLibIT : KGPBaseTest() {
     override val defaultBuildOptions: BuildOptions
         // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
         get() = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+            .disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @GradleTest
     @TestMetadata(value = "new-mpp-lib-and-app")

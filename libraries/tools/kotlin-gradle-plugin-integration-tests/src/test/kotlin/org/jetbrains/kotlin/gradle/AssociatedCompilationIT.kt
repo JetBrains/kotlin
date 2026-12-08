@@ -22,6 +22,7 @@ import org.junit.jupiter.api.DisplayName
 class AssociatedCompilationIT : KGPBaseTest() {
     override val defaultBuildOptions: BuildOptions
         get() = super.defaultBuildOptions.copy(buildReport = listOf(BuildReportType.FILE))
+            .disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     @TestMetadata("kt-61918-associate-with-incremental")
     @DisplayName("Rebuild forced if associated compilation changes")

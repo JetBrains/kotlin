@@ -39,8 +39,8 @@ abstract class CommonCodeWithPlatformSymbolsITBase(
             isolatedProjects = when (platformType) {
                 KotlinPlatformType.js -> BuildOptions.IsolatedProjectsMode.DISABLED
                 else -> super.defaultBuildOptions.isolatedProjects
-            }
-        )
+            },
+        ).disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     private val platformSourceSet = "${platformType.name}Main"
 

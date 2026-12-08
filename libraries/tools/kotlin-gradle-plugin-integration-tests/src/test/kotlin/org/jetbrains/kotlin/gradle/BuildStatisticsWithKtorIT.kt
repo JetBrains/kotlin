@@ -41,6 +41,10 @@ import kotlin.test.*
 @DisplayName("Build statistics")
 @MustRunOnChangesInGradle
 class BuildStatisticsWithKtorIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(
+            "Build statistics have no compilation metrics for tasks loaded from the build cache"
+        )
 
     companion object {
         fun runWithKtorService(action: (Int) -> Unit) {

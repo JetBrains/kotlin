@@ -22,7 +22,7 @@ fun BuildResult.assertOutputContains(
 ) {
     assert(output.contains(expectedSubString)) {
         printBuildOutput()
-        message
+        message + fromCacheTasksHint()
     }
 }
 
@@ -34,7 +34,7 @@ fun BuildResult.assertOutputContainsAny(
 ) {
     assert(expectedSubStrings.any { output.contains(it) }) {
         printBuildOutput()
-        "Build output does not contain any of \"${expectedSubStrings.toList()}\""
+        "Build output does not contain any of \"${expectedSubStrings.toList()}\"" + fromCacheTasksHint()
     }
 }
 
@@ -89,7 +89,7 @@ fun BuildResult.assertOutputContains(
     assert(output.contains(expected)) {
         printBuildOutput()
 
-        message
+        message + fromCacheTasksHint()
     }
 }
 
@@ -127,7 +127,11 @@ fun BuildResult.assertOutputContainsExactlyTimes(
     val occurrenceCount = expected.findAll(output).count()
     if (occurrenceCount != expectedCount) {
         printBuildOutput()
-        assertEquals(expectedCount, occurrenceCount, "Build output contains unexpected number of '$expected' string occurrences.")
+        assertEquals(
+            expectedCount,
+            occurrenceCount,
+            "Build output contains unexpected number of '$expected' string occurrences." + fromCacheTasksHint(),
+        )
     }
 }
 
@@ -411,5 +415,7 @@ private fun BuildResult.extractNativeCustomEnvironment(taskPath: String, toolNam
     }.toMap()
 
 
-fun BuildResult.extractOutputForTask(taskPath: String): String =
-    output.split("\n(?=[^\n]*> Task :)".toRegex()).filter { it.contains("> Task $taskPath") }.joinToString("\n")
+fun BuildResult.extractOutputForTask(taskPath: String): String {
+    checkTaskNotLoadedFromCache(taskPath)
+    return output.split("\n(?=[^\n]*> Task :)".toRegex()).filter { it.contains("> Task $taskPath") }.joinToString("\n")
+}

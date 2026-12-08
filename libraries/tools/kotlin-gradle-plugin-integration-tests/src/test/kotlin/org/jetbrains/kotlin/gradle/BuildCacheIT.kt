@@ -58,7 +58,7 @@ class BuildCacheIT : KGPBaseTest() {
             }
 
             build("clean", "assemble", "-Dkotlin.caching.enabled=false") {
-                assertTasksExecuted(":compileKotlin")
+                assertTasksExecutedNotFromCache(":compileKotlin")
             }
         }
     }

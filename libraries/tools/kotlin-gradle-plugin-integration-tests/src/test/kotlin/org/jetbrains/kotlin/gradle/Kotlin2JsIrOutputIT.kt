@@ -853,7 +853,7 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
     @TestMetadata("kotlin-js-invalid-project-with-exported-clash")
     fun testProjectWithExportedNamesClash(gradleVersion: GradleVersion) {
         project("kotlin-js-invalid-project-with-exported-clash", gradleVersion) {
-            build("compileKotlinJs") {
+            build("compileKotlinJs", buildOptions = buildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
                 assertOutputContains("Exporting name 'best' in ES modules may clash")
             }
         }

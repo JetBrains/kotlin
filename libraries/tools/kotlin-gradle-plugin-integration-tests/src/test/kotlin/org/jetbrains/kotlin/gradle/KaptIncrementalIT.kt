@@ -38,7 +38,7 @@ open class KaptIncrementalIT : KGPBaseTest() {
     override val defaultBuildOptions = super.defaultBuildOptions.copy(
         incremental = true,
         kaptOptions = BuildOptions.KaptOptions(incrementalKapt = true)
-    )
+    ).disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     protected open fun KGPBaseTest.kaptProject(
         gradleVersion: GradleVersion,
