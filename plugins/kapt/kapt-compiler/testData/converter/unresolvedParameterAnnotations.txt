@@ -69,7 +69,7 @@ public final class C {
     }
 
     public final int getP() {
-        return 0;
+        throw null;
     }
 
     @Generated()
@@ -92,7 +92,7 @@ public final class C {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getProp() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private java.lang.String prop = "";
@@ -157,7 +157,7 @@ public enum E {
     private final int e = 0;
 
     public final int getE() {
-        return 0;
+        throw null;
     }
 
     @Generated()
@@ -167,6 +167,6 @@ public enum E {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<test.E> getEntries() {
-        return null;
+        throw null;
     }
 }
