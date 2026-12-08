@@ -282,7 +282,7 @@ public constructor() {
      * For security-sensitive purposes, use a cryptographic random number generator provided by the target platform.
      * When particular statistical properties are required, use a PRNG implementation that explicitly documents those properties.
      *
-     * This generator is thread-safe, its methods can be invoked from multiple threads. The thread safety is achieved by:
+     * **This generator is thread-safe**, its methods can be invoked from multiple threads. The thread safety is achieved by:
      * - JVM: thread local storage
      * - Native: thread local storage
      * - JS and Wasm: not applicable
@@ -341,7 +341,7 @@ public constructor() {
  * For security-sensitive purposes, use a cryptographic random number generator provided by the target platform.
  * When particular statistical properties are required, use a PRNG implementation that explicitly documents those properties.
  *
- * The returned generator is NOT thread-safe. Do not invoke it from multiple threads without proper synchronization.
+ * **The returned generator is NOT thread-safe**. Do not invoke it from multiple threads without proper synchronization.
  *
  * @sample samples.random.Randoms.seededRandom
  */
@@ -364,7 +364,7 @@ public fun Random(seed: Int): Random = XorWowRandom(seed, seed.shr(31))
  * For security-sensitive purposes, use a cryptographic random number generator provided by the target platform.
  * When particular statistical properties are required, use a PRNG implementation that explicitly documents those properties.
  *
- * The returned generator is NOT thread-safe. Do not invoke it from multiple threads without proper synchronization.
+ * **The returned generator is NOT thread-safe**. Do not invoke it from multiple threads without proper synchronization.
  *
  * @sample samples.random.Randoms.seededRandom
  */
