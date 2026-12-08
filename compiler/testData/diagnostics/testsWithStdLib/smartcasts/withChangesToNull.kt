@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92096
 fun foo(y: String?) {
     var x: String? = ""
     if (x != null) {
