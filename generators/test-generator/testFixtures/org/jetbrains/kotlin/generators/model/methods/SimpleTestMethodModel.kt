@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.generators.model.methods
 import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.generators.MethodGenerator
 import org.jetbrains.kotlin.generators.model.MethodModel
+import org.jetbrains.kotlin.generators.util.TestDataFileSystemCache
 import org.jetbrains.kotlin.generators.util.TestGeneratorUtil
 import org.jetbrains.kotlin.generators.util.getFilePath
 import org.jetbrains.kotlin.utils.Printer
@@ -60,10 +61,10 @@ data class SimpleTestMethodModel(
 
         override fun generateBody(method: SimpleTestMethodModel, p: Printer) {
             val file = method.file
-            if (file.isFile) {
+            if (TestDataFileSystemCache.isFile(file)) {
                 p.println(RunTestWithDirectoryPrefixMethodModel.METHOD_NAME, "(\"", file.name, "\");")
             } else {
-                val filePath = file.getFilePath() + if (file.isDirectory) "/" else ""
+                val filePath = file.getFilePath() + if (TestDataFileSystemCache.isDirectory(file)) "/" else ""
                 p.println(DEFAULT_RUN_TEST_METHOD_NAME, "(\"", filePath, "\");")
             }
         }
