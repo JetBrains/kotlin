@@ -1598,6 +1598,12 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
     }
 
     @Test
+    @TestMetadata("lambdaAndArgumentAssignments.kt")
+    public void testLambdaAndArgumentAssignments() {
+      run("lambdaAndArgumentAssignments.kt");
+    }
+
+    @Test
     @TestMetadata("positionInLambdaBeforeAssignment.kt")
     public void testPositionInLambdaBeforeAssignment() {
       run("positionInLambdaBeforeAssignment.kt");
@@ -1773,6 +1779,12 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
     @TestMetadata("insideLoop.kt")
     public void testInsideLoop() {
       run("insideLoop.kt");
+    }
+
+    @Test
+    @TestMetadata("lambdaAndArgumentAssignments.kt")
+    public void testLambdaAndArgumentAssignments() {
+      run("lambdaAndArgumentAssignments.kt");
     }
 
     @Test
