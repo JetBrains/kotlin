@@ -8,7 +8,9 @@
 package org.jetbrains.kotlin.gradle.targets.js.npm
 
 import com.google.gson.Gson
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable as JsonSerializable
+import kotlinx.serialization.descriptors.elementNames
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -113,6 +115,7 @@ class PackageJson(
      * [customFields] go last and override a declared key with the same name. A declared key a custom field sets to
      * null is left out, while a custom key keeps its null.
      */
+    @OptIn(ExperimentalSerializationApi::class)
     private fun toJsonElement(): JsonObject {
         val file = PackageJsonFile(
             name = name,
@@ -133,7 +136,9 @@ class PackageJson(
         @Suppress("USELESS_ELVIS")
         val custom = customFields ?: emptyMap()
         val merged = declared + custom.mapValues { (_, value) -> anyToJsonElement(value, serializeNulls = true) }
-        return JsonObject(merged.filterNot { (key, value) -> key in declared && value == JsonNull })
+        // not the keys of [declared], which lacks the properties that are null
+        val declaredKeys = PackageJsonFile.serializer().descriptor.elementNames.toSet()
+        return JsonObject(merged.filterNot { (key, value) -> key in declaredKeys && value == JsonNull })
     }
 }
 

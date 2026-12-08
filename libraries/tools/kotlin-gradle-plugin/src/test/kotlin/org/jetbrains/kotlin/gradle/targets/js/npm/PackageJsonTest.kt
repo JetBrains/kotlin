@@ -141,6 +141,16 @@ class PackageJsonTest {
     }
 
     @Test
+    fun `a null custom field is left out when the declared key it names is not set`(@TempDir tempDir: File) {
+        val target = tempDir.resolve("package.json")
+        PackageJson(name = "foo", version = "1.0.0")
+            .apply { customField("main", null) }
+            .saveTo(target)
+
+        assertNull(parsePackageJsonObject(target)["main"])
+    }
+
+    @Test
     fun `customField rejects a plain object`(@TempDir tempDir: File) {
         val packageJson = PackageJson(name = "foo", version = "1.0.0").apply { customField("author", Author("Jane", email = null)) }
 
