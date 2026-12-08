@@ -9,12 +9,14 @@
 
 package org.jetbrains.kotlin.gradle.js
 
+import kotlinx.serialization.json.Json
 import org.gradle.api.attributes.Attribute
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.targets.js.NpmVersions
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.PackageJson
 import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.NpmDependencyReport
@@ -26,6 +28,7 @@ import org.jetbrains.kotlin.gradle.testbase.PublisherConfiguration
 import org.jetbrains.kotlin.gradle.testbase.addPublishedProjectToRepositories
 import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.testbase.publish
+import org.jetbrains.kotlin.gradle.testing.js.PackageLockJson
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import java.nio.file.LinkOption
@@ -35,6 +38,7 @@ import java.util.zip.ZipOutputStream
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
 import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -617,9 +621,10 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
 
             val installTasks = arrayOf(":kotlinInstallJsNpmDependencies", ":kotlinInstallWasmJsNpmDependencies")
             val setupTasks = arrayOf(":kotlinJsSetupSharedNpmProject", ":kotlinWasmJsSetupSharedNpmProject")
+            val storeTasks = arrayOf(":kotlinStoreJsPackageLock", ":kotlinStoreWasmJsPackageLock")
 
             build(":kotlinNpmInstall", nodeJsToolchainDownload) {
-                assertTasksExecuted(*setupTasks, *installTasks)
+                assertTasksExecuted(*setupTasks, *installTasks, *storeTasks)
                 for (platform in listOf("js", "wasmJs")) {
                     val install = projectPath.resolve("build/$platform/shared-npm-project")
                     assertEquals("1.0.0", readPackageJson(install.resolve("node_modules/is-even/package.json")).version)
@@ -629,13 +634,27 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                 }
             }
 
+            // The lock files were stored after the previous install, which changed its input.
             build(":kotlinNpmInstall", nodeJsToolchainDownload) {
                 assertConfigurationCacheReused()
-                assertTasksUpToDate(*setupTasks, *installTasks)
+                assertTasksUpToDate(*setupTasks, *storeTasks)
+                assertTasksExecuted(*installTasks)
             }
 
-            build(":kotlinNpmInstall", nodeJsToolchainDownload, "-PaddLeftPad=true") {
-                assertTasksExecuted(*setupTasks, *installTasks)
+            build(":kotlinNpmInstall", nodeJsToolchainDownload) {
+                assertConfigurationCacheReused()
+                assertTasksUpToDate(*setupTasks, *installTasks, *storeTasks)
+            }
+
+            // The new dependency changes the lock files, so they must be upgraded.
+            build(":kotlinUpgradePackageLock", nodeJsToolchainDownload, "-PaddLeftPad=true") {
+                assertTasksExecuted(
+                    *setupTasks,
+                    *installTasks,
+                    ":kotlinUpgradeJsPackageLock",
+                    ":kotlinUpgradeWasmJsPackageLock",
+                    *storeTasks,
+                )
                 for (platform in listOf("js", "wasmJs")) {
                     val install = projectPath.resolve("build/$platform/shared-npm-project")
                     assertEquals("1.3.0", readPackageJson(install.resolve("node_modules/left-pad/package.json")).version)
@@ -677,12 +696,19 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                 assertEquals(true, workspaceIsEvenPackages().isNotEmpty(), "is-even is installed into a workspace")
             }
 
+            // The lock file was stored after the previous install, which changed its input.
+            build(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload) {
+                assertTasksExecuted(":kotlinInstallJsNpmDependencies")
+                assertEquals(true, workspaceIsEvenPackages().isNotEmpty(), "is-even is kept in the workspace after install")
+            }
+
             build(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload) {
                 assertTasksUpToDate(*tasks)
                 assertEquals(true, workspaceIsEvenPackages().isNotEmpty(), "is-even is kept in the workspace")
             }
 
-            build(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload, "-PwithoutLibBJs=true") {
+            // The removed workspace changes the lock file, so it must be upgraded.
+            build(":kotlinUpgradeJsPackageLock", nodeJsToolchainDownload, "-PwithoutLibBJs=true") {
                 assertTasksExecuted(*tasks)
                 assertDirectoryDoesNotExist(sharedNpmProject.resolve("packages/emptyKts-lib-b"))
                 assertEquals(
@@ -713,6 +739,77 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
             build(installTask, nodeJsToolchainDownload) {
                 assertTasksExecuted(installTask)
                 assertEquals("1.0.0", readPackageJson(install.resolve("node_modules/is-even/package.json")).version)
+            }
+        }
+    }
+
+    @DisplayName("Shared npm projects store package-lock.json, fail when it was changed, and upgrade it")
+    @GradleTest
+    fun testSharedNpmProjectPackageLock(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            // Only the JS tasks, so that the failing store task is deterministic.
+            val install = ":kotlinInstallJsNpmDependencies"
+            val store = ":kotlinStoreJsPackageLock"
+            val upgrade = ":kotlinUpgradeJsPackageLock"
+            val installedLockFile = projectPath.resolve("build/js/shared-npm-project/package-lock.json")
+            val storedLockFile = projectPath.resolve("kotlin-js-store/package-lock.json")
+            val mismatchMessage = LockCopyTask.packageLockMismatchMessage("kotlinUpgradeJsPackageLock")
+
+            // No stored lock file, should not fail and store lock file after `npm install`
+            build(install, nodeJsToolchainDownload) {
+                assertTasksExecuted(install, store)
+                assertOutputDoesNotContain(mismatchMessage)
+                assertEquals(installedLockFile.readText(), storedLockFile.readText(), "a new lock file is stored")
+                assertNull(lockedVersion(storedLockFile, "left-pad"))
+            }
+
+            // The lock file was stored after the previous install, which changed its input.
+            // TODO: KT-92474 npm install task executed is not up to date after lock file upgrade
+            build(install, nodeJsToolchainDownload) {
+                assertTasksExecuted(install)
+                assertTasksUpToDate(store)
+            }
+
+            build(install, nodeJsToolchainDownload) {
+                assertTasksUpToDate(install, store)
+            }
+
+            // Adding new dependency should fail on store
+            buildAndFail(install, nodeJsToolchainDownload, "-PaddLeftPad=true") {
+                assertTasksExecuted(install)
+                assertTasksFailed(store)
+                assertOutputContains(mismatchMessage)
+                assertEquals("1.3.0", lockedVersion(installedLockFile, "left-pad"))
+                assertNull(lockedVersion(storedLockFile, "left-pad"), "the changed lock file is not stored")
+            }
+
+            buildAndFail(install, nodeJsToolchainDownload, "-PaddLeftPad=true") {
+                assertTasksUpToDate(install)
+                assertTasksFailed(store)
+                assertNull(lockedVersion(storedLockFile, "left-pad"), "the changed lock file is still not stored")
+            }
+
+            // The store task runs after the upgrade task, and does not fail on the upgraded lock file.
+            build(upgrade, nodeJsToolchainDownload, "-PaddLeftPad=true") {
+                assertTasksExecuted(upgrade, store)
+                assertOutputDoesNotContain(mismatchMessage)
+                assertEquals("1.3.0", lockedVersion(storedLockFile, "left-pad"), "the upgraded lock file is stored")
+            }
+
+            // The lock file was upgraded after the previous install, which changed its input.
+            build(install, nodeJsToolchainDownload, "-PaddLeftPad=true") {
+                assertTasksExecuted(install)
+                assertTasksUpToDate(store)
+            }
+
+            // The stored lock file is installed after `clean`.
+            build("clean")
+            build(install, nodeJsToolchainDownload, "-PaddLeftPad=true") {
+                assertTasksExecuted(install)
+                assertOutputDoesNotContain(mismatchMessage)
+                assertEquals("1.3.0", lockedVersion(installedLockFile, "left-pad"))
             }
         }
     }
@@ -854,6 +951,15 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         }
     }
 
+    /**
+     * The version of the npm package [name] from [lockFile]
+     */
+    private fun lockedVersion(lockFile: Path, name: String): String? {
+        assertFileExists(lockFile)
+        val packageLockJson = lenientJson.decodeFromString<PackageLockJson>(lockFile.readText())
+        return packageLockJson.packages["node_modules/$name"]?.version
+    }
+
     private fun readPackageJson(file: Path): PackageJson {
         assertFileExists(file)
         return fromSrcPackageJson(file.toFile()) ?: error("Cannot parse $file")
@@ -882,5 +988,9 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
             packageJson.devDependencies.filterKeys { it in requiredDevDependencies }.toSortedMap(),
             "devDependencies of $file",
         )
+    }
+
+    private companion object {
+        private val lenientJson = Json { ignoreUnknownKeys = true }
     }
 }

@@ -12,11 +12,16 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockFileMismatchReport
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockStoreTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.installNpmDependenciesTaskName
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.npmInstallLifecycleTaskName
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.setupSharedNpmProjectTaskName
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.storePackageLockTaskName
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.upgradePackageLockLifecycleTaskName
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.upgradePackageLockTaskName
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinInstallNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSharedNpmProjectsRegistry
@@ -25,7 +30,10 @@ import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.kotlin
 import org.jetbrains.kotlin.gradle.util.propertiesExtension
 import org.jetbrains.kotlin.gradle.utils.named
+import org.junit.jupiter.api.DynamicTest
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -174,6 +182,63 @@ class SharedNpmManagerProjectTest {
             root.tasks.findByName(npmInstallLifecycleTaskName),
             "when JS and Wasm Isolated Projects support is Off, kotlinNpmInstall is left to the legacy NodeJsRootPlugin",
         )
+        assertNull(
+            root.tasks.findByName(upgradePackageLockLifecycleTaskName),
+            "when JS and Wasm Isolated Projects support is Off, kotlinUpgradePackageLock is left to the legacy NodeJsRootPlugin",
+        )
+    }
+
+    @TestFactory
+    fun `store and upgrade package lock tasks are registered per platform and write the stored lock file`(): List<DynamicTest> {
+        val expectedTaskNames = mapOf(
+            KotlinWebPlatformType.JS to ("kotlinStoreJsPackageLock" to "kotlinUpgradeJsPackageLock"),
+            KotlinWebPlatformType.WasmJS to ("kotlinStoreWasmJsPackageLock" to "kotlinUpgradeWasmJsPackageLock"),
+        )
+
+        return expectedTaskNames.map { (platform, taskNames) ->
+            dynamicTest("for ${platform.platformName} platform") {
+                val (storeTaskName, upgradeTaskName) = taskNames
+
+                val root = buildProject(
+                    projectBuilder = {
+                        withName("root")
+                    }
+                )
+                root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+                assertEquals(storeTaskName, storePackageLockTaskName(platform))
+                assertEquals(upgradeTaskName, upgradePackageLockTaskName(platform))
+
+                val installTask = root.tasks.named<KotlinInstallNpmDependenciesTask>(installNpmDependenciesTaskName(platform)).get()
+                val storeTask = root.tasks.named<LockStoreTask>(storeTaskName).get()
+                val upgradeTask = root.tasks.named<LockStoreTask>(upgradeTaskName).get()
+
+                assertEquals(
+                    setOf(storeTaskName),
+                    installTask.finalizedBy.getDependencies(installTask).map { it.name }.toSet(),
+                    "the stored lock file is checked after each install",
+                )
+                // this is done intentionally, so upgrade writes first, then store 'double checks'.
+                // this is redundant, but it is not easy with gradle to not invoke store. so we just expect it to double check
+                assertEquals(
+                    setOf(upgradeTaskName),
+                    storeTask.mustRunAfter.getDependencies(storeTask).map { it.name }.toSet(),
+                    "the store task checks the lock file upgraded in the same build",
+                )
+
+                assertEquals(LockFileMismatchReport.FAIL, storeTask.lockFileMismatchReport.get())
+                assertEquals(false, storeTask.reportNewLockFile.get())
+                assertEquals(false, storeTask.lockFileAutoReplace.get())
+                assertEquals(
+                    "Lock file was changed. Run the `$upgradeTaskName` task to actualize lock file",
+                    storeTask.mismatchMessage.get(),
+                )
+
+                assertEquals(LockFileMismatchReport.NONE, upgradeTask.lockFileMismatchReport.get())
+                assertEquals(false, upgradeTask.reportNewLockFile.get())
+                assertEquals(true, upgradeTask.lockFileAutoReplace.get())
+            }
+        }
     }
 
     @Test
@@ -190,6 +255,24 @@ class SharedNpmManagerProjectTest {
         assertEquals(
             KotlinWebPlatformType.entries.map { installNpmDependenciesTaskName(it) }.toSet(),
             npmInstall.taskDependencies.getDependencies(npmInstall).map { it.name }.toSet(),
+        )
+    }
+
+    @Test
+    fun `kotlinUpgradePackageLock upgrades the lock files of all platforms`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT, "Preview")
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+        val upgradePackageLock = root.tasks.getByName(upgradePackageLockLifecycleTaskName)
+        assertEquals("kotlinUpgradePackageLock", upgradePackageLock.name)
+        assertEquals(
+            KotlinWebPlatformType.entries.map { upgradePackageLockTaskName(it) }.toSet(),
+            upgradePackageLock.taskDependencies.getDependencies(upgradePackageLock).map { it.name }.toSet(),
         )
     }
 

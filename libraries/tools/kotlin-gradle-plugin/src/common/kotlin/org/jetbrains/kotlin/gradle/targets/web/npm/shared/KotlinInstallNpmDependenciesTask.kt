@@ -94,8 +94,9 @@ internal constructor(
      * Tracked instead of `node_modules`, because it changes whenever the installed packages change.
      */
     @get:OutputFile
-    val lockFileOutput: Provider<RegularFile>
-        get() = sharedNpmProjectDirectory.file(LockCopyTask.PACKAGE_LOCK)
+    val lockFileOutput: Provider<RegularFile> = objects.fileProperty()
+        .value(sharedNpmProjectDirectory.file(LockCopyTask.PACKAGE_LOCK))
+        .apply { disallowChanges() } // use of fileProperty is necessary to make Gradle to associate task with this file provider
 
     /** The installed `node_modules` directory. */
     @get:Internal
