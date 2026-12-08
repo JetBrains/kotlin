@@ -52,7 +52,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Test the `kotlin.internal.web.isolatedProjectsSupport` property, see [org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport].
+ * Test the `kotlin.npmIsolatedProjectsSupport` property, see [org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport].
  *
  * Only types marked with [ObsoleteNpmDependencyModel] are checked.
  */
@@ -236,7 +236,7 @@ class WebIsolatedProjectsSupportTest {
             writeText(
                 buildString {
                     if (isolatedProjectsSupport != null) {
-                        appendLine("kotlin.internal.web.isolatedProjectsSupport=$isolatedProjectsSupport")
+                        appendLine("kotlin.npmIsolatedProjectsSupport=$isolatedProjectsSupport")
                     }
                     appendLine("# enable delegated transpilation so we can also test SwcPlugin")
                     appendLine("kotlin.js.delegated.transpilation=true")
