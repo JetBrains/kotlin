@@ -86,7 +86,8 @@ fun main(args: Array<String>) {
 }
 
 private object ExcludePattern {
-    // Open IC bugs: enable the test when its issue is fixed
+    // Tests excluded because of open IC bugs. Enable a test when its issue is fixed.
+    // The JVM and JS test classes share this list. A test that fails only on JS is excluded in the JS test class instead
     val KNOWN_ISSUES = listOf(
         "(^addNullableAnnotation$)", // KT-89329
         "(^renameFileWithFunctionOverloadAndCreateConflict$)", // KT-89565
