@@ -78,10 +78,14 @@ internal constructor() :
 
     /**
      * Core Wasm module to be turned into a component.
+     *
+     * If the module does not exist (e.g., the link task produced nothing because of NO-SOURCE),
+     * the task is skipped.
      */
-    @get:InputFile
+    @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     @get:NormalizeLineEndings
+    @get:SkipWhenEmpty
     abstract val inputFile: RegularFileProperty
 
     /**
