@@ -1,5 +1,3 @@
-// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92097
-
 fun take(callback: () -> Unit, a: Any) = Unit
 
 fun test() {

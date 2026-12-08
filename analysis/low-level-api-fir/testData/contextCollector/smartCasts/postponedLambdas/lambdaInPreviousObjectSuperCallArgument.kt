@@ -1,5 +1,3 @@
-// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92097
-
 class Callbacks
 
 open class Base(callback: () -> Unit, a: Any)
