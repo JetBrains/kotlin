@@ -233,14 +233,10 @@ FILE fqName:<root> fileName:/builderPropertyWithoutBackingField.kt
     BLOCK_BODY
       VAR name:circle type:<root>.Circle [val]
         CALL 'public open fun build (): <root>.Circle declared in <root>.Circle.CircleBuilder' type=<root>.Circle origin=null
-          ARG <this>: CALL 'public open fun isPoint (isPoint: kotlin.Boolean): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder' type=<root>.Circle.CircleBuilder origin=null
-            ARG <this>: CALL 'public open fun radius (radius: kotlin.Int): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder' type=<root>.Circle.CircleBuilder origin=null
-              ARG <this>: CALL 'public open fun diameter (diameter: kotlin.Int): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder' type=<root>.Circle.CircleBuilder origin=null
-                ARG <this>: CALL 'public final fun builder (): <root>.Circle.CircleBuilder declared in <root>.Circle.Companion' type=<root>.Circle.CircleBuilder origin=null
-                  ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Circle.Companion
-                ARG diameter: CONST Int type=kotlin.Int value=4
-              ARG radius: CONST Int type=kotlin.Int value=1
-            ARG isPoint: CONST Boolean type=kotlin.Boolean value=false
+          ARG <this>: CALL 'public open fun radius (radius: kotlin.Int): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder' type=<root>.Circle.CircleBuilder origin=null
+            ARG <this>: CALL 'public final fun builder (): <root>.Circle.CircleBuilder declared in <root>.Circle.Companion' type=<root>.Circle.CircleBuilder origin=null
+              ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Circle.Companion
+            ARG radius: CONST Int type=kotlin.Int value=1
       VAR name:result type:kotlin.String [val]
         CALL 'public final fun describe (): kotlin.String declared in <root>.Circle' type=kotlin.String origin=null
           ARG <this>: GET_VAR 'val circle: <root>.Circle declared in <root>.box' type=<root>.Circle origin=null

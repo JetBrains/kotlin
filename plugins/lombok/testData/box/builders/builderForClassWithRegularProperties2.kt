@@ -33,8 +33,6 @@ class Mutable {
         fun create(): Mutable {
             return builder()
                 .x(1)
-                .y("Fail: y")
-                .z(listOf(false, true))
                 .build()
         }
     }

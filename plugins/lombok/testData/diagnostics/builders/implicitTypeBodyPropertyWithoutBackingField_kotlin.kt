@@ -23,7 +23,7 @@ class Entity {
 
 fun usage() {
     Entity.builder()
-        .explicitDelegated(1)
+        .<!LOMBOK_RESOLVED_TO_EXCLUDED_BUILDER_SETTER!>explicitDelegated<!>(1)
         .<!UNRESOLVED_REFERENCE!>implicitDelegated<!>(2)
         .explicitAccessors(3)
         .implicitAccessors(4)
