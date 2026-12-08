@@ -4,17 +4,16 @@
  */
 package org.jetbrains.kotlin.generators.model
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.generators.model.methods.RunTestWithDirectoryPrefixMethodModel
 import org.jetbrains.kotlin.generators.model.methods.SimpleTestMethodModel
 import org.jetbrains.kotlin.generators.model.methods.TestAllFilesPresentMethodModel
+import org.jetbrains.kotlin.generators.util.TestDataFileSystemCache
 import org.jetbrains.kotlin.generators.util.TestGeneratorUtil.fileNameToJavaIdentifier
 import org.jetbrains.kotlin.generators.util.extractTagsFromDirectory
 import org.jetbrains.kotlin.generators.util.extractTagsFromTestFile
 import org.jetbrains.kotlin.generators.util.getFilePath
 import org.jetbrains.kotlin.test.isTestDataVariant
 import org.jetbrains.kotlin.test.matchesTestDataPattern
-import org.jetbrains.kotlin.test.testDataFileNames
 import java.io.File
 import java.util.regex.Pattern
 
@@ -56,12 +55,12 @@ class SimpleTestClassModel(
     val allExcludedDirs: Set<String> = (excludeDirs + excludeDirsRecursively).toSet()
 
     override val innerTestClasses: Collection<TestClassModel> by lazy {
-        if (!rootFile.isDirectory || !recursive) {
+        if (!TestDataFileSystemCache.isDirectory(rootFile) || !recursive) {
             return@lazy emptyList()
         }
-        rootFile.listFiles().orEmpty().mapNotNull l@{ file ->
-            if (!file.isDirectory) return@l null
-            if (!dirHasFilesInside(file)) return@l null
+        TestDataFileSystemCache.listFiles(rootFile).mapNotNull l@{ file ->
+            if (!TestDataFileSystemCache.isDirectory(file)) return@l null
+            if (!TestDataFileSystemCache.hasFilesInside(file)) return@l null
             if (allExcludedDirs.contains(file.name)) return@l null
 
             SimpleTestClassModel(
@@ -100,7 +99,7 @@ class SimpleTestClassModel(
     }
 
     override val methods: Collection<MethodModel<*>> by lazy {
-        if (!rootFile.isDirectory) {
+        if (!TestDataFileSystemCache.isDirectory(rootFile)) {
             val methodModel = SimpleTestMethodModel(
                 rootDir = rootFile,
                 file = rootFile,
@@ -117,8 +116,9 @@ class SimpleTestClassModel(
             }
             addAll(additionalMethods)
 
-            val files = rootFile.listFiles().orEmpty()
-            val fileNames = testDataFileNames(files)
+            val files = TestDataFileSystemCache.listFiles(rootFile)
+            // Same as `testDataFileNames(files)`, but uses the cache
+            val fileNames = files.filter { TestDataFileSystemCache.isFile(it) }.mapTo(HashSet()) { it.name }
             val simpleTestMethods = files.mapNotNull l@{ file ->
                 val fileName = file.name
                 // doesn't match testdata pattern or excluded by pattern
@@ -127,12 +127,14 @@ class SimpleTestClassModel(
                 // a variant of another testdata file
                 if (isTestDataVariant(file, fileNames, filenamePattern)) return@l null
 
+                val isDirectory = TestDataFileSystemCache.isDirectory(file)
+
                 // excluded by directory
-                if (file.isDirectory && (fileName in allExcludedDirs)) return@l null
+                if (isDirectory && (fileName in allExcludedDirs)) return@l null
 
-                if (file.isDirectory && excludeParentDirs && dirHasSubDirs(file)) return@l null
+                if (isDirectory && excludeParentDirs && dirHasSubDirs(file)) return@l null
 
-                if (file.isDirectory && !dirHasFilesInside(file)) {
+                if (isDirectory && !TestDataFileSystemCache.hasFilesInside(file)) {
                     error(
                         "testData directory $file is empty. " +
                                 "This might be due to git branch switching removed the contents but left directory intact. " +
@@ -170,18 +172,7 @@ class SimpleTestClassModel(
     companion object {
         private val BY_NAME = Comparator.comparing(TestEntityModel::name)
 
-        private fun dirHasFilesInside(dir: File): Boolean {
-            return !FileUtil.processFilesRecursively(dir) { obj: File -> obj.isDirectory }
-        }
-
-        private fun dirHasSubDirs(dir: File): Boolean {
-            val listFiles = dir.listFiles() ?: return false
-            for (file in listFiles) {
-                if (file.isDirectory) {
-                    return true
-                }
-            }
-            return false
-        }
+        private fun dirHasSubDirs(dir: File): Boolean =
+            TestDataFileSystemCache.listFiles(dir).any { TestDataFileSystemCache.isDirectory(it) }
     }
 }
