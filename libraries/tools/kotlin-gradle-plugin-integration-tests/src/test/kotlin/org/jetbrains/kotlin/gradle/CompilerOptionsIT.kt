@@ -408,6 +408,29 @@ internal class CompilerOptionsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("sourceSetsKotlinDsl")
+    @DisplayName("KT-92076: the kotlin-dsl diagnostic snippet compiles for a version that requires an opt-in")
+    @JvmGradlePluginTests
+    @GradleTest
+    fun kotlinDslDiagnosticSnippetCompiles(gradleVersion: GradleVersion) {
+        project("sourceSetsKotlinDsl", gradleVersion) {
+            // The line DeprecatedKotlinVersionKotlinDsl suggests for V2_0, see KotlinDslDeprecatedKotlinVersionTest
+            buildGradleKts.appendText(
+                //language=kotlin
+                """
+                |
+                |tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+                |    compilerOptions {
+                |        @OptIn(org.jetbrains.kotlin.buildtools.api.RemovedCompilerArgument::class) apiVersion.set(org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion.V2_0)
+                |    }
+                |}
+                """.trimMargin()
+            )
+
+            build("help")
+        }
+    }
+
     @TestMetadata("native-link-simple")
     @DisplayName("Should pass -progressive from compiler options DSL in native project")
     @NativeGradlePluginTests
