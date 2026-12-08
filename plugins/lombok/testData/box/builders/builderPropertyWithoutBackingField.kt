@@ -22,7 +22,7 @@ class Circle {
 }
 
 fun box(): String {
-    val circle = Circle.builder().diameter(4).radius(1).isPoint(false).build()
+    val circle = Circle.builder().radius(1).build()
     val result = circle.describe()
     return when (result) {
         "1 2 false" -> "OK"

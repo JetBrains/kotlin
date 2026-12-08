@@ -25,10 +25,12 @@ import org.jetbrains.kotlin.diagnostics.warning0
 import org.jetbrains.kotlin.diagnostics.warning1
 import org.jetbrains.kotlin.diagnostics.warning2
 import org.jetbrains.kotlin.diagnostics.warningWithoutSource
+import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers.KOTLIN_TARGETS
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers.RENDER_TYPE
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers.SYMBOLS_ON_NEXT_LINES
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.lombok.LombokCliDiagnostics.LOMBOK_CONFIG_IS_MISSING
 import org.jetbrains.kotlin.lombok.LombokCliDiagnostics.LOMBOK_PLUGIN_IS_EXPERIMENTAL
@@ -72,6 +74,7 @@ import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.SINGULAR_REQUIRES_EXPLIC
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.CANNOT_SINGULARIZE_NAME
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.COMPANION_OBJECT_SERIALIZABLE_CONFLICT
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.LOMBOK_GENERATED_DECLARATION_CLASH
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.LOMBOK_RESOLVED_TO_EXCLUDED_BUILDER_SETTER
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.NOT_INCLUDED_REASON
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UNSUPPORTED_SINGULAR_TYPE
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.SINGULAR_REQUIRES_GUAVA
@@ -133,6 +136,7 @@ object LombokFirDiagnostics : KtDiagnosticsContainer() {
     val BUILDER_FIELD_ANNOTATION_ON_BODY_PROPERTY by strongWarning1<String>()
     val BUILDER_PROPERTY_NOT_INCLUDED by strongWarning2<Name, NotIncludedReason>(PositioningStrategyKinds.DECLARATION_NAME)
     val BUILDER_PROPERTY_NOT_INCLUDED_ERROR by strongWarning2<Name, NotIncludedReason>(PositioningStrategyKinds.DECLARATION_NAME)
+    val LOMBOK_RESOLVED_TO_EXCLUDED_BUILDER_SETTER by error1<FirPropertySymbol>()
     val BUILDER_REQUIRES_EXPLICIT_RETURN_TYPE by error0()
     val BUILDER_REQUIRES_PRIMARY_CONSTRUCTOR by error1<Name>()
     val BUILDER_WITH_RECEIVER_OR_CONTEXT_PARAMETERS by error0()
@@ -331,6 +335,11 @@ object LombokFirDiagnosticsMessages : BaseDiagnosticRendererFactory() {
             "Property ''{0}'' is not included in the builder: {1}.",
             CommonRenderers.NAME,
             NOT_INCLUDED_REASON,
+        )
+        map.put(
+            LOMBOK_RESOLVED_TO_EXCLUDED_BUILDER_SETTER,
+            "This call resolves to the builder setter of property ''{0}'', which is not included in the builder.",
+            FirDiagnosticRenderers.SYMBOL,
         )
         map.put(
             BUILDER_REQUIRES_EXPLICIT_RETURN_TYPE,
