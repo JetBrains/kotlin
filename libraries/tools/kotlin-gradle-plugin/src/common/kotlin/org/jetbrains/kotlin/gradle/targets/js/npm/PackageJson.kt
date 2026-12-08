@@ -149,33 +149,12 @@ fun fromSrcPackageJson(packageJson: File?): PackageJson? =
     }
 
 /** Strips a byte order mark, as Node does. */
-private fun File.readJsonText(): String = readText().removeBom()
-
 internal fun parsePackageJsonObject(file: File): JsonObject =
-    KgpJson.lenient.parseToJsonElement(file.readJsonText()).jsonObject
-
-/**
- * Throws on malformed JSON. A missing "name" falls back to [defaultName], and the result is `null` without one.
- * A missing "version" falls back to [defaultVersion]. Callers decide what is worth reporting.
- */
-internal fun parsePackageJson(file: File, defaultName: String? = null, defaultVersion: String = ""): PackageJson? {
-    val json = KgpJson.lenient.decodeFromString(PackageJsonFile.serializer(), file.readJsonText())
-    val name = json.name ?: defaultName ?: return null
-    return PackageJson(name, json.version ?: defaultVersion).also { pkg ->
-        pkg.private = json.private
-        pkg.main = json.main
-        pkg.types = json.types
-        pkg.workspaces = json.workspaces
-        pkg.overrides = json.overrides
-        json.bundledDependencies?.let { pkg.bundledDependencies.addAll(it) }
-        json.dependencies?.let { pkg.dependencies.putAll(it) }
-        json.devDependencies?.let { pkg.devDependencies.putAll(it) }
-        json.peerDependencies?.let { pkg.peerDependencies.putAll(it) }
-        json.optionalDependencies?.let { pkg.optionalDependencies.putAll(it) }
-    }
-}
+    KgpJson.lenient.parseToJsonElement(file.readText().removeBom()).jsonObject
 
 /** The declared part of `package.json`; property order is key order. */
+// properties are consumed by the generated serializer only
+@Suppress("unused")
 @JsonSerializable
 internal class PackageJsonFile(
     val name: String?,

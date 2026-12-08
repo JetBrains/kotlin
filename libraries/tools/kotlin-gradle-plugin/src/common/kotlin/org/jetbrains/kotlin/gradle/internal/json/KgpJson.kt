@@ -45,11 +45,6 @@ internal object KgpJson {
         explicitNulls = false
     }
 
-    /** As [default], but fails on a key the target class doesn't declare. For input whose every key must be understood. */
-    val strict: Json = Json(default) {
-        ignoreUnknownKeys = false
-    }
-
     /**
      * As [default], but also accepts unquoted keys and values, comments and trailing commas. For files written by
      * people or other tools, such as a `package.json`, where a quirk the format's own tooling tolerates must not

@@ -49,8 +49,7 @@ class PackageJsonTest {
         PackageJson(name = "foo", version = "1.0.0").saveTo(target)
 
         assertTrue(target.isFile, "Expected $target to be a file.")
-        val parsed = parsePackageJson(target)
-        assertEquals("foo", parsed?.name)
+        assertEquals(JsonPrimitive("foo"), parsePackageJsonObject(target)["name"])
     }
 
     @Test
@@ -74,14 +73,6 @@ class PackageJsonTest {
     }
 
     @Test
-    fun `a package json without a name is ignored`(@TempDir tempDir: File) {
-        val target = tempDir.resolve("package.json")
-        target.writeText("{\"version\": \"1.0.0\"}")
-
-        assertNull(parsePackageJson(target))
-    }
-
-    @Test
     fun `a package json with comments and trailing commas is read`(@TempDir tempDir: File) {
         val target = tempDir.resolve("package.json")
         target.writeText(
@@ -97,19 +88,14 @@ class PackageJsonTest {
             """.trimIndent()
         )
 
-        val parsed = parsePackageJson(target)
-
-        assertEquals("commented", parsed?.name)
-        assertEquals("index.js", parsed?.main)
-        assertEquals(mapOf("left-pad" to "1.3.0"), parsed?.dependencies)
-    }
-
-    @Test
-    fun `an unquoted dependency version is read as a string`(@TempDir tempDir: File) {
-        val target = tempDir.resolve("package.json")
-        target.writeText("{\"name\": \"foo\", \"dependencies\": {\"left-pad\": 1}}")
-
-        assertEquals(mapOf("left-pad" to "1"), parsePackageJson(target)?.dependencies)
+        assertEquals(
+            buildJsonObject {
+                put("name", "commented")
+                put("main", "index.js")
+                put("dependencies", buildJsonObject { put("left-pad", "1.3.0") })
+            },
+            parsePackageJsonObject(target),
+        )
     }
 
     private data class Author(val name: String, val email: String?)
@@ -157,14 +143,6 @@ class PackageJsonTest {
         assertThrows<IllegalStateException> { packageJson.saveTo(tempDir.resolve("package.json")) }
     }
 
-    @Test
-    fun `a missing version falls back to the given default`(@TempDir tempDir: File) {
-        val target = tempDir.resolve("package.json")
-        target.writeText("{\"name\": \"foo\"}")
-
-        assertEquals("2.0.0", parsePackageJson(target, defaultVersion = "2.0.0")?.version)
-    }
-
     @OptIn(ExperimentalSerializationApi::class)
     @Test
     fun `PackageJsonFile declares every PackageJson property`() {
@@ -184,25 +162,5 @@ class PackageJsonTest {
         PackageJson(name = "foo", version = "1.0.0").apply { customField("separator", '/') }.saveTo(target)
 
         assertEquals(JsonPrimitive("/"), parsePackageJsonObject(target)["separator"])
-    }
-
-    @Test
-    fun `a dependency package json without a name keeps its dependencies`(@TempDir tempDir: File) {
-        val target = tempDir.resolve("package.json")
-        target.writeText("{\"main\": \"lib.js\", \"dependencies\": {\"left-pad\": \"1.3.0\"}}")
-
-        val parsed = parsePackageJson(target, defaultName = "my-module")
-
-        assertEquals("my-module", parsed?.name)
-        assertEquals("lib.js", parsed?.main)
-        assertEquals(mapOf("left-pad" to "1.3.0"), parsed?.dependencies)
-    }
-
-    @Test
-    fun `a malformed dependency package json fails`(@TempDir tempDir: File) {
-        val target = tempDir.resolve("package.json")
-        target.writeText("{\"name\": \"fo")
-
-        assertThrows<IllegalArgumentException> { parsePackageJson(target, defaultName = "my-module") }
     }
 }
