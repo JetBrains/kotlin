@@ -145,6 +145,12 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
     }
 
     @Test
+    @TestMetadata("companionWithSyntaxError")
+    public void testCompanionWithSyntaxError() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/companionWithSyntaxError/");
+    }
+
+    @Test
     @TestMetadata("compilationErrorThenFixedOtherPackage")
     public void testCompilationErrorThenFixedOtherPackage() {
       runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/compilationErrorThenFixedOtherPackage/");
@@ -1243,6 +1249,482 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
       @Test
       public void testAllFilesPresentInInlineFunctionLocalDeclarationChanges() {
         KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js/inlineFunctionLocalDeclarationChanges"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+  }
+
+  @Nested
+  @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite")
+  @TestDataPath("$PROJECT_ROOT")
+  public class InlineFunCallSiteAbstractIncrementalJsKlibCompilerRunnerTest {
+    private void run(String fileName) {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInInlineFunCallSiteAbstractIncrementalJsKlibCompilerRunnerTest() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite"), Pattern.compile("^([^.]+)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("classProperty")
+    public void testClassProperty() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/classProperty/");
+    }
+
+    @Test
+    @TestMetadata("companionObjectProperty")
+    public void testCompanionObjectProperty() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/companionObjectProperty/");
+    }
+
+    @Test
+    @TestMetadata("coroutine")
+    public void testCoroutine() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/coroutine/");
+    }
+
+    @Test
+    @TestMetadata("function")
+    public void testFunction() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/function/");
+    }
+
+    @Test
+    @TestMetadata("getter")
+    public void testGetter() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/getter/");
+    }
+
+    @Test
+    @TestMetadata("lambda")
+    public void testLambda() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/lambda/");
+    }
+
+    @Test
+    @TestMetadata("localFun")
+    public void testLocalFun() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/localFun/");
+    }
+
+    @Test
+    @TestMetadata("method")
+    public void testMethod() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/method/");
+    }
+
+    @Test
+    @TestMetadata("parameterDefaultValue")
+    public void testParameterDefaultValue() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/parameterDefaultValue/");
+    }
+
+    @Test
+    @TestMetadata("primaryConstructorParameterDefaultValue")
+    public void testPrimaryConstructorParameterDefaultValue() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/primaryConstructorParameterDefaultValue/");
+    }
+
+    @Test
+    @TestMetadata("publishedApi")
+    public void testPublishedApi() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/publishedApi/");
+    }
+
+    @Test
+    @TestMetadata("superCall")
+    public void testSuperCall() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/superCall/");
+    }
+
+    @Test
+    @TestMetadata("thisCall")
+    public void testThisCall() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/thisCall/");
+    }
+
+    @Test
+    @TestMetadata("topLevelObjectProperty")
+    public void testTopLevelObjectProperty() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/topLevelObjectProperty/");
+    }
+
+    @Test
+    @TestMetadata("topLevelProperty")
+    public void testTopLevelProperty() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/topLevelProperty/");
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/classProperty")
+    @TestDataPath("$PROJECT_ROOT")
+    public class ClassProperty {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/classProperty/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInClassProperty() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/classProperty"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/companionObjectProperty")
+    @TestDataPath("$PROJECT_ROOT")
+    public class CompanionObjectProperty {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/companionObjectProperty/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInCompanionObjectProperty() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/companionObjectProperty"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/coroutine")
+    @TestDataPath("$PROJECT_ROOT")
+    public class Coroutine {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/coroutine/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInCoroutine() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/coroutine"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/function")
+    @TestDataPath("$PROJECT_ROOT")
+    public class Function {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/function/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInFunction() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/function"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/getter")
+    @TestDataPath("$PROJECT_ROOT")
+    public class Getter {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/getter/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInGetter() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/getter"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/lambda")
+    @TestDataPath("$PROJECT_ROOT")
+    public class Lambda {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/lambda/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInLambda() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/lambda"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/localFun")
+    @TestDataPath("$PROJECT_ROOT")
+    public class LocalFun {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/localFun/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInLocalFun() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/localFun"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/method")
+    @TestDataPath("$PROJECT_ROOT")
+    public class Method {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/method/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInMethod() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/method"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/parameterDefaultValue")
+    @TestDataPath("$PROJECT_ROOT")
+    public class ParameterDefaultValue {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/parameterDefaultValue/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInParameterDefaultValue() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/parameterDefaultValue"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/primaryConstructorParameterDefaultValue")
+    @TestDataPath("$PROJECT_ROOT")
+    public class PrimaryConstructorParameterDefaultValue {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/primaryConstructorParameterDefaultValue/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInPrimaryConstructorParameterDefaultValue() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/primaryConstructorParameterDefaultValue"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/publishedApi")
+    @TestDataPath("$PROJECT_ROOT")
+    public class PublishedApi {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/publishedApi/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInPublishedApi() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/publishedApi"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/superCall")
+    @TestDataPath("$PROJECT_ROOT")
+    public class SuperCall {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/superCall/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInSuperCall() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/superCall"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/thisCall")
+    @TestDataPath("$PROJECT_ROOT")
+    public class ThisCall {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/thisCall/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInThisCall() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/thisCall"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/topLevelObjectProperty")
+    @TestDataPath("$PROJECT_ROOT")
+    public class TopLevelObjectProperty {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/topLevelObjectProperty/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInTopLevelObjectProperty() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/topLevelObjectProperty"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/topLevelProperty")
+    @TestDataPath("$PROJECT_ROOT")
+    public class TopLevelProperty {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/topLevelProperty/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInTopLevelProperty() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/inlineFunCallSite/topLevelProperty"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+  }
+
+  @Nested
+  @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/sealed")
+  @TestDataPath("$PROJECT_ROOT")
+  public class SealedAbstractIncrementalJsKlibCompilerRunnerTest {
+    private void run(String fileName) {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/sealed/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInSealedAbstractIncrementalJsKlibCompilerRunnerTest() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/sealed"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addedEntry$)"), true);
+    }
+
+    @Test
+    @TestMetadata("removedEntry")
+    public void testRemovedEntry() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/sealed/removedEntry/");
+    }
+
+    @Test
+    @TestMetadata("unrelatedDiff")
+    public void testUnrelatedDiff() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/sealed/unrelatedDiff/");
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/sealed/addedEntry")
+    @TestDataPath("$PROJECT_ROOT")
+    public class AddedEntry {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/sealed/addedEntry/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInAddedEntry() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/sealed/addedEntry"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addedEntry$)"), true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/sealed/removedEntry")
+    @TestDataPath("$PROJECT_ROOT")
+    public class RemovedEntry {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/sealed/removedEntry/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInRemovedEntry() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/sealed/removedEntry"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addedEntry$)"), true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/sealed/unrelatedDiff")
+    @TestDataPath("$PROJECT_ROOT")
+    public class UnrelatedDiff {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/sealed/unrelatedDiff/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInUnrelatedDiff() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/sealed/unrelatedDiff"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addedEntry$)"), true);
+      }
+    }
+  }
+
+  @Nested
+  @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/resolution")
+  @TestDataPath("$PROJECT_ROOT")
+  public class ResolutionAbstractIncrementalJsKlibCompilerRunnerTest {
+    private void run(String fileName) {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/resolution/" + fileName);
+    }
+
+    @Test
+    @TestMetadata("addMethodDirectly_implicitThis")
+    public void testAddMethodDirectly_implicitThis() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/resolution/addMethodDirectly_implicitThis/");
+    }
+
+    @Test
+    @TestMetadata("addMethodToParent_implicitThis")
+    public void testAddMethodToParent_implicitThis() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/resolution/addMethodToParent_implicitThis/");
+    }
+
+    @Test
+    public void testAllFilesPresentInResolutionAbstractIncrementalJsKlibCompilerRunnerTest() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/resolution"), Pattern.compile("^([^.]+)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("classOverFun")
+    public void testClassOverFun() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/resolution/classOverFun/");
+    }
+
+    @Test
+    @TestMetadata("invokeOverFun")
+    public void testInvokeOverFun() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/resolution/invokeOverFun/");
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/resolution/addMethodDirectly_implicitThis")
+    @TestDataPath("$PROJECT_ROOT")
+    public class AddMethodDirectly_implicitThis {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/resolution/addMethodDirectly_implicitThis/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInAddMethodDirectly_implicitThis() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/resolution/addMethodDirectly_implicitThis"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/resolution/addMethodToParent_implicitThis")
+    @TestDataPath("$PROJECT_ROOT")
+    public class AddMethodToParent_implicitThis {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/resolution/addMethodToParent_implicitThis/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInAddMethodToParent_implicitThis() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/resolution/addMethodToParent_implicitThis"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/resolution/classOverFun")
+    @TestDataPath("$PROJECT_ROOT")
+    public class ClassOverFun {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/resolution/classOverFun/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInClassOverFun() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/resolution/classOverFun"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/resolution/invokeOverFun")
+    @TestDataPath("$PROJECT_ROOT")
+    public class InvokeOverFun {
+      private void run(String fileName) {
+        runTest("compiler/incremental-compilation-impl/testData/incremental/resolution/invokeOverFun/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInInvokeOverFun() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/resolution/invokeOverFun"), Pattern.compile("^([^.]+)$"), null, true);
       }
     }
   }

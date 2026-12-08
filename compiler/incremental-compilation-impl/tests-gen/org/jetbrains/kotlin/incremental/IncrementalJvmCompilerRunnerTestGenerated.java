@@ -163,6 +163,12 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
     }
 
     @Test
+    @TestMetadata("companionWithSyntaxError")
+    public void testCompanionWithSyntaxError() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/companionWithSyntaxError/");
+    }
+
+    @Test
     @TestMetadata("compilationErrorThenFixedOtherPackage")
     public void testCompilationErrorThenFixedOtherPackage() {
       runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/compilationErrorThenFixedOtherPackage/");

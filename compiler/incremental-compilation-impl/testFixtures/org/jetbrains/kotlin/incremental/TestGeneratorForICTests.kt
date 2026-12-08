@@ -52,6 +52,13 @@ fun main(args: Array<String>) {
                 )
                 modelForDirectoryBasedTest("incremental", "classHierarchyAffected", extension = null, recursive = false)
                 modelForDirectoryBasedTest("incremental", "js", extension = null, excludeParentDirs = true)
+                modelForDirectoryBasedTest("incremental", "inlineFunCallSite", extension = null, excludeParentDirs = true)
+                modelForDirectoryBasedTest(
+                    "incremental", "sealed", extension = null, excludeParentDirs = true,
+                    // KT-92078: JS does not recompile the file with an exhaustive `when` over the sealed interface
+                    excludedPattern = "(^addedEntry$)"
+                )
+                modelForDirectoryBasedTest("incremental", "resolution", extension = null, excludeParentDirs = true)
                 modelForDirectoryBasedTest(
                     "incremental", "scopeExpansion", extension = null, excludeParentDirs = true,
                     excludedPattern = listOf(
