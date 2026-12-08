@@ -1,0 +1,5 @@
+main:
+  class Child (declared)
+    constructor() (declared)
+    open fun internalFun(): Unit (declared)
+    open val internalProperty: Int (declared)

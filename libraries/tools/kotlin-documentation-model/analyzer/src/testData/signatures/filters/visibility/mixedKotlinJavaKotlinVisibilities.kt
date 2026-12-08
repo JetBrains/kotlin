@@ -35,6 +35,7 @@ public class AJava {
 }
 
 // FILE: sample/B.kt
+package sample
 class B : A() {
     override val propertyToOverride: Int = 11
 
@@ -48,8 +49,10 @@ class BJava : AJava() {
 }
 
 // FILE: sample/B1.java
+package sample;
 public class B1 extentds A()
 
 // FILE: sample/B2.java
+package sample;
 public class B2 extends AJava()
 
