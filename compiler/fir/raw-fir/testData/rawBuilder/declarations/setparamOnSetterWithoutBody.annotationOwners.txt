@@ -1,0 +1,23 @@
+@SETTER_PARAMETER:Anno()
+owner -> FirRegularPropertySymbol /withDefaultSetter
+context -> FirValueParameterSymbol <local>/value from FirPropertyAccessorSymbol special/accessor from FirRegularPropertySymbol /withDefaultSetter
+
+@SETTER_PARAMETER:Anno()
+owner -> FirRegularPropertySymbol /withPrivateSetter
+context -> FirValueParameterSymbol <local>/value from FirPropertyAccessorSymbol special/accessor from FirRegularPropertySymbol /withPrivateSetter
+
+@SETTER_PARAMETER:Anno()
+owner -> FirRegularPropertySymbol /withAnnotatedSetter
+context -> FirValueParameterSymbol <local>/value from FirPropertyAccessorSymbol special/accessor from FirRegularPropertySymbol /withAnnotatedSetter
+
+@Anno()
+owner -> FirRegularPropertySymbol /withAnnotatedSetter
+context -> FirPropertyAccessorSymbol special/accessor from FirRegularPropertySymbol /withAnnotatedSetter
+
+@SETTER_PARAMETER:Anno()
+owner -> FirRegularPropertySymbol /withSetterBody
+context -> FirValueParameterSymbol <local>/value from FirPropertyAccessorSymbol special/accessor from FirRegularPropertySymbol /withSetterBody
+
+@SETTER_PARAMETER:Anno()
+owner -> FirRegularPropertySymbol /Foo.member
+context -> FirValueParameterSymbol <local>/value from FirPropertyAccessorSymbol special/accessor from FirRegularPropertySymbol /Foo.member

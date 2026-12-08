@@ -1,0 +1,30 @@
+FILE: setparamOnSetterWithoutBody.kt
+    public final? annotation class Anno : R|kotlin/Annotation| {
+        public? [ContainingClassKey=Anno] constructor(): R|Anno| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public? final? var withDefaultSetter: String = String()
+        public? get(): String
+        public? set(@SETTER_PARAMETER:Anno() value: String): R|kotlin/Unit|
+    public? final? var withPrivateSetter: String = String()
+        public? get(): String
+        private set(@SETTER_PARAMETER:Anno() value: String): R|kotlin/Unit|
+    public? final? var withAnnotatedSetter: String = String()
+        public? get(): String
+        @Anno() public? set(@SETTER_PARAMETER:Anno() value: String): R|kotlin/Unit|
+    public? final? var withSetterBody: String = String()
+        public? get(): String
+        public? set(@SETTER_PARAMETER:Anno() value: String): R|kotlin/Unit| {
+        }
+    public final? class Foo : R|kotlin/Any| {
+        public? [ContainingClassKey=Foo] constructor(): R|Foo| {
+            super<R|kotlin/Any|>()
+        }
+
+        public? final? var member: String = String()
+            public? [ContainingClassKey=Foo] get(): String
+            protected [ContainingClassKey=Foo] set(@SETTER_PARAMETER:Anno() value: String): R|kotlin/Unit|
+
+    }

@@ -1852,6 +1852,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                     accessorVisibility,
                     propertySymbol,
                     isGetter,
+                    parameterAnnotations = propertyAnnotations.filterUseSiteTarget(SETTER_PARAMETER),
                     parameterSource = firValueParameters.source,
                 )
                 .also { accessor ->
