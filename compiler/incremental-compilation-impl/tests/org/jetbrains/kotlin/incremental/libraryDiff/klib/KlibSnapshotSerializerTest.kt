@@ -22,9 +22,9 @@ class KlibSnapshotSerializerTest {
 
     @ParameterizedTest(name = "{0}: {displayName}")
     @MethodSource("snapshots")
-    fun `test KlibSnapshotExternalizer`(originalSnapshot: KlibFileSnapshot) {
-        val serializedSnapshot = KlibSnapshotExternalizer.toByteArray(originalSnapshot)
-        val deserializedSnapshot = KlibSnapshotExternalizer.fromByteArray(serializedSnapshot)
+    fun `test KlibFileSnapshotExternalizer`(originalSnapshot: KlibFileSnapshot) {
+        val serializedSnapshot = KlibFileSnapshotExternalizer.toByteArray(originalSnapshot)
+        val deserializedSnapshot = KlibFileSnapshotExternalizer.fromByteArray(serializedSnapshot)
 
         assertSnapshotEquals(originalSnapshot, deserializedSnapshot)
     }

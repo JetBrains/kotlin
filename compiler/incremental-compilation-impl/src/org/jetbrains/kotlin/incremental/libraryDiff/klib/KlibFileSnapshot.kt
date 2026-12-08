@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.serialization.deserialization.getClassId
 
-class KlibEntrySnapshot(
+class KlibSnapshot(
     val klibFileSnapshots: List<KlibFileSnapshot>,
 )
 

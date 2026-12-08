@@ -17,7 +17,7 @@ import java.io.File
  * Loads and caches the klib snapshots needed before and after compilation, so that the current snapshot is loaded and shrunk only
  * once per build.
  *
- * @param currentSnapshotFiles files with the current [KlibEntrySnapshot]s, one per klib
+ * @param currentSnapshotFiles files with the current [KlibSnapshot]s, one per klib
  * @param shrunkPreviousSnapshotFile file with the shrunk snapshot saved by the previous build
  */
 internal class LazyKlibSnapshot(
@@ -35,7 +35,7 @@ internal class LazyKlibSnapshot(
         currentSnapshot?.let { return it }
 
         return reporter.measure(metricToReportIfComputing.loadClasspathSnapshotTag) {
-            currentSnapshotFiles.flatMap { KlibEntrySnapshotExternalizer.loadFromFile(it).klibFileSnapshots }
+            currentSnapshotFiles.flatMap { KlibSnapshotExternalizer.loadFromFile(it).klibFileSnapshots }
         }.also { currentSnapshot = it }
     }
 
@@ -55,7 +55,7 @@ internal class LazyKlibSnapshot(
         savedShrunkSnapshot?.let { return it }
 
         return reporter.measure(metricToReportIfComputing.loadShrunkClasspathTag) {
-            ListExternalizer(KlibSnapshotExternalizer).loadFromFile(shrunkPreviousSnapshotFile)
+            ListExternalizer(KlibFileSnapshotExternalizer).loadFromFile(shrunkPreviousSnapshotFile)
         }.also { savedShrunkSnapshot = it }
     }
 }
