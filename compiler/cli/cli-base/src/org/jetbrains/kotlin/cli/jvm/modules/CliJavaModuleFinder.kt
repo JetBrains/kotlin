@@ -60,7 +60,7 @@ class CliJavaModuleFinder(
 
     private val jdkRoot: Path? = jdkHome?.path?.let(JvmRootLocation::localPath)?.toAbsoluteRootPath()
 
-    private val jrtJdkHome: String? = jdkRoot?.invariantSeparatorsPathString
+    private val jrtJdkHome: String? = jdkRoot?.let(CoreJrtFileSystem::jdkHomePath)
 
     private val jrtModulePaths: Map<String, Path> by lazy {
         val modules = jrtJdkHome?.let(CoreJrtFileSystem::imageRoot)?.resolve("modules")
