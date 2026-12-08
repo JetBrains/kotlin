@@ -1,0 +1,49 @@
+FILE fqName:<root> fileName:/main.kt
+  CLASS CLASS name:Impl modality:OPEN visibility:public superTypes:[<root>.Base]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Impl
+    CONSTRUCTOR visibility:public returnType:<root>.Impl [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Base'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Impl modality:OPEN visibility:public superTypes:[<root>.Base]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Base
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in <root>.Base
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in <root>.Base
+    PROPERTY FAKE_OVERRIDE name:f visibility:public modality:FINAL [fake_override,var]
+      overridden:
+        public final f: kotlin.Int declared in <root>.Base
+  FUN name:testFakeOverrideField visibility:public modality:FINAL returnType:kotlin.Unit [inline]
+    VALUE_PARAMETER kind:Regular name:i index:0 type:<root>.Impl
+    BLOCK_BODY
+      TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
+        GET_FIELD 'FIELD IR_EXTERNAL_JAVA_DECLARATION_STUB name:f type:kotlin.Int visibility:public declared in <root>.Base' type=kotlin.Int superQualifierSymbol=<root>.Impl origin=null
+          receiver: GET_VAR 'i: <root>.Impl declared in <root>.testFakeOverrideField' type=<root>.Impl origin=null
+      SET_FIELD 'FIELD IR_EXTERNAL_JAVA_DECLARATION_STUB name:f type:kotlin.Int visibility:public declared in <root>.Base' type=kotlin.Unit superQualifierSymbol=<root>.Impl origin=EQ
+        receiver: GET_VAR 'i: <root>.Impl declared in <root>.testFakeOverrideField' type=<root>.Impl origin=null
+        value: CONST Int type=kotlin.Int value=1
+      TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
+        RICH_PROPERTY_REFERENCE type=kotlin.reflect.KMutableProperty0<kotlin.Int> origin=null reflectionTarget='public final f declared in <root>.Impl'
+          bound receiver: GET_VAR 'i: <root>.Impl declared in <root>.testFakeOverrideField' type=<root>.Impl origin=null
+          getter: FUN LOCAL_FUNCTION_FOR_LAMBDA name:f visibility:local modality:FINAL returnType:kotlin.Int
+            VALUE_PARAMETER ADAPTER_PARAMETER_FOR_CALLABLE_REFERENCE kind:Regular name:receiver index:0 type:<root>.Impl
+            BLOCK_BODY
+              RETURN type=kotlin.Nothing from='local final fun f (receiver: <root>.Impl): kotlin.Int declared in <root>.testFakeOverrideField'
+                GET_FIELD 'FIELD IR_EXTERNAL_JAVA_DECLARATION_STUB name:f type:kotlin.Int visibility:public declared in <root>.Impl' type=kotlin.Int origin=null
+                  receiver: GET_VAR 'receiver: <root>.Impl declared in <root>.testFakeOverrideField.f' type=<root>.Impl origin=null
+          setter: FUN LOCAL_FUNCTION_FOR_LAMBDA name:f visibility:local modality:FINAL returnType:kotlin.Unit
+            VALUE_PARAMETER ADAPTER_PARAMETER_FOR_CALLABLE_REFERENCE kind:Regular name:receiver index:0 type:<root>.Impl
+            VALUE_PARAMETER ADAPTER_PARAMETER_FOR_CALLABLE_REFERENCE kind:Regular name:value index:1 type:kotlin.Int
+            BLOCK_BODY
+              RETURN type=kotlin.Nothing from='local final fun f (receiver: <root>.Impl, value: kotlin.Int): kotlin.Unit declared in <root>.testFakeOverrideField'
+                SET_FIELD 'FIELD IR_EXTERNAL_JAVA_DECLARATION_STUB name:f type:kotlin.Int visibility:public declared in <root>.Impl' type=kotlin.Unit origin=null
+                  receiver: GET_VAR 'receiver: <root>.Impl declared in <root>.testFakeOverrideField.f' type=<root>.Impl origin=null
+                  value: GET_VAR 'value: kotlin.Int declared in <root>.testFakeOverrideField.f' type=kotlin.Int origin=null
