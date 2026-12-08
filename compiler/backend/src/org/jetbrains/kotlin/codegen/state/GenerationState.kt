@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCache
 import org.jetbrains.kotlin.modules.TargetId
@@ -77,6 +78,8 @@ class GenerationState(
     )
 
     lateinit var inlineClassUnboxer: InlineClassUnboxer
+
+    lateinit var isInlineVersionOfSuspendFunction: (IrFunction) -> Boolean
 
     lateinit var reportDuplicateClassNameError: (IrClass, String, IrClass) -> Unit
 
