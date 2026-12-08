@@ -59,7 +59,7 @@ internal constructor(
         val isPreview = project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Preview
         val npmInstallLifecycleTask = if (isPreview) {
             project.registerTask<DefaultTask>(npmInstallLifecycleTaskName) { task ->
-                task.group = "nodeJs"
+                task.group = KOTLIN_NPM_TASK_GROUP
                 task.description = "Installs the npm dependencies of the shared npm projects of all platforms"
             }
         } else {
@@ -68,7 +68,7 @@ internal constructor(
 
         val upgradePackageLockLifecycleTask = if (isPreview) {
             project.registerTask<DefaultTask>(upgradePackageLockLifecycleTaskName) { task ->
-                task.group = "nodeJs"
+                task.group = KOTLIN_NPM_TASK_GROUP
                 task.description = "Updates the stored package-lock.json files of the shared npm projects of all platforms"
             }
         } else {
@@ -107,6 +107,7 @@ internal constructor(
             task.reportFiles.from(
                 npmDependenciesReportResolver.incoming.artifactView { it.lenient(true) }.files
             )
+            task.group = KOTLIN_NPM_TASK_GROUP
             task.rootPackageName.convention(project.name)
             task.rootPackageVersion.convention(providers.provider { project.version.toString() })
             task.sharedNpmProjectDirectory.convention(layout.buildDirectory.dir("$rootDirectoryName/shared-npm-project"))
@@ -134,6 +135,7 @@ internal constructor(
                 task.nodeJsToolchainService.convention(nodeJsToolchainService)
                 task.usesService(nodeJsToolchainService)
             }
+            task.group = KOTLIN_NPM_TASK_GROUP
             task.description = "Installs the npm dependencies of the '$rootDirectoryName' shared npm project"
 
             // An explicit dependsOn is required: KotlinSetupSharedNpmProjectTask.sharedNpmProjectDirectory is @Internal,
@@ -182,6 +184,7 @@ internal constructor(
 
         val upgradeTask = project.registerTask<LockStoreTask>(upgradePackageLockTaskName(platform)) { task ->
             task.description = "Updates the stored package-lock.json of the '$rootDirectoryName' shared npm project"
+            task.group = KOTLIN_NPM_TASK_GROUP
             task.configureLockFiles()
             task.lockFileMismatchReport.value(LockFileMismatchReport.NONE).disallowChanges()
             task.reportNewLockFile.value(false).disallowChanges()
@@ -191,6 +194,7 @@ internal constructor(
         val storeTask = project.registerTask<LockStoreTask>(storePackageLockTaskName(platform)) { task ->
             task.description = "Stores the package-lock.json of the '$rootDirectoryName' shared npm project, " +
                     "and checks that it matches the stored one"
+            task.group = KOTLIN_NPM_TASK_GROUP
             task.configureLockFiles()
             task.lockFileMismatchReport.convention(LockFileMismatchReport.FAIL)
             task.reportNewLockFile.convention(false)
@@ -205,6 +209,8 @@ internal constructor(
     }
 
     internal companion object {
+        internal const val KOTLIN_NPM_TASK_GROUP = "kotlin npm"
+
         internal fun installNpmDependenciesTaskName(platform: KotlinWebPlatformType): String =
             lowerCamelCaseName("kotlinInstall", platform.platformName, "npmDependencies")
 
