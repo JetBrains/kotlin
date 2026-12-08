@@ -1,0 +1,23 @@
+model {
+  [type.googleapis.com/org.jetbrains.kotlin.importmodels.proto.DependenciesModel] {
+    id: "dependencies"
+    parameters {
+      compilation_unit_id {
+        value: ":|jvm|testFixtures"
+      }
+      scope: DEPENDENCY_SCOPE_COMPILE
+      coverage: DEPENDENCY_COVERAGE_ALL
+    }
+    artifact_roots: "<ARTIFACT_ROOTS>"
+    classpath_entries {
+      project {
+        build_path: ":"
+        project_path: ":"
+        artifact_path {
+          root_index: 0
+          relative_path: "<ARTIFACT>"
+        }
+      }
+    }
+  }
+}

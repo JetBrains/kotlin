@@ -51,6 +51,7 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
                 gradleVersion = gradleVersion,
                 buildOptions = buildOptions,
             ) {
+                disableDefaultStdlibDependency()
                 exposeKotlinImportModelRequests()
                 failWhenRealizedUnrelatedTask()
 
@@ -136,6 +137,7 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
     fun `serves the units of a project with generated sources and test fixtures`(gradleVersion: GradleVersion) {
         modelRetrievalBuildOptions().forEach { buildOptions ->
             project(projectName = "importModelsJvmProject", gradleVersion = gradleVersion, buildOptions = buildOptions) {
+                disableDefaultStdlibDependency()
                 generateImportModelsSources()
                 exposeKotlinImportModelRequests()
                 failWhenRealizedUnrelatedTask()

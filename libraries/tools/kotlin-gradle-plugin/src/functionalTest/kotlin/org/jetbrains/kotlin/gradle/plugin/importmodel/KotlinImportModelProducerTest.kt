@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.kotlinToolingVersion
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinAndroidTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.internal
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithJvm
@@ -28,14 +29,18 @@ import org.jetbrains.kotlin.gradle.util.propertiesExtension
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.proto.BaseModel
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
+import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.Error
 import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.Result
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.parameters
+import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt.parameters as dependenciesParameters
 import org.jetbrains.kotlin.importmodels.proto.SourceRoot
 import org.jetbrains.kotlin.importmodels.proto.Version
 import org.jetbrains.kotlin.importmodels.proto.compilationUnitId
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
+import java.nio.file.Paths
+import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -55,9 +60,11 @@ class KotlinImportModelProducerTest {
             listOf(
                 KotlinImportModelIds.BASE,
                 KotlinImportModelIds.PROJECT_INFORMATION,
-                // One compilationUnit request per unit, units ordered by id
+                // One compilationUnit and one dependencies request per unit, units ordered by id
                 KotlinImportModelIds.COMPILATION_UNIT,
+                KotlinImportModelIds.DEPENDENCIES,
                 KotlinImportModelIds.COMPILATION_UNIT,
+                KotlinImportModelIds.DEPENDENCIES,
             ),
             producer.enumerateRequests().map { it.modelId },
         )
@@ -104,6 +111,16 @@ class KotlinImportModelProducerTest {
         assertContentEquals(
             producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, parameters),
             producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, parameters),
+        )
+        assertContentEquals(
+            producer.serveRequest(
+                KotlinImportModelIds.DEPENDENCIES,
+                dependenciesRequestParameters(project.importModelUnits().singleNamed("main")),
+            ),
+            producer.serveRequest(
+                KotlinImportModelIds.DEPENDENCIES,
+                dependenciesRequestParameters(project.importModelUnits().singleNamed("main")),
+            ),
         )
     }
 
@@ -462,6 +479,17 @@ class KotlinImportModelProducerTest {
                 parameters { compilationUnitId = compilationUnitId { value = ":|jvm|main" } }.toByteArray(),
             ).errorType(),
         )
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+            producer.serveRequest(
+                KotlinImportModelIds.DEPENDENCIES,
+                dependenciesParameters {
+                    compilationUnitId = compilationUnitId { value = ":|jvm|main" }
+                    scope = DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE
+                    coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+                }.toByteArray(),
+            ).errorType(),
+        )
         // Multiplatform projects report no capability until their models are served by the later tickets
         assertEquals(
             emptyList<BaseModel.Capability>(),
@@ -611,6 +639,349 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
+    fun `serves the ordered compile classpath with binary, file and project entries`() {
+        val root = buildProject()
+        // The `producer` project's default stdlib dependency would reach the consumer's
+        // classpath through the project dependency, and nothing resolves it in this test
+        buildProjectWithJvm(
+            { withParent(root).withName("producer") },
+            preApplyCode = noDefaultStdlib,
+        ) { }
+        val consumer = buildProjectWithJvm(
+            { withParent(root).withName("consumer") },
+            preApplyCode = noDefaultStdlib,
+        ) {
+            val first = rootDir.resolve("first.jar").also { it.writeBytes(byteArrayOf()) }
+            val second = rootDir.resolve("second.jar").also { it.writeBytes(byteArrayOf()) }
+            val third = rootDir.resolve("third.jar").also { it.writeBytes(byteArrayOf()) }
+            dependencies.add("implementation", files(first))
+            dependencies.add("implementation", project(":producer"))
+            dependencies.add("implementation", files(second))
+            // A jar the test configuration alone carries, so its model cannot be the main unit's
+            dependencies.add("testImplementation", files(third))
+        }
+        // A real module from a minimal maven repository: a resolvable binary entry needs a
+        // published jar, and the mocked metadata of the test infrastructure resolves with none
+        consumer.publishModuleToTestRepository("org.example", "library", "1.0")
+        consumer.dependencies.add("implementation", "org.example:library:1.0")
+        root.evaluate()
+        consumer.evaluate()
+
+        val compilation = consumer.kotlinJvmExtension.target.compilations.getByName("main")
+        val compilerClasspath = compilation.compileDependencyFiles.toList().map { it.absolutePath }
+        val model = KotlinImportModelProducer(consumer).serveMainDependencies(consumer)
+
+        // Nothing changes the classpath here, so the model's order is the compiler's
+        assertEquals(compilerClasspath, model.classpathEntriesList.map { model.artifactFileOf(it) })
+        assertTrue(model.classpathEntriesList.all { it.hasBinary() xor it.hasProject() })
+
+        val library = model.classpathEntriesList.single { it.hasBinary() && it.binary.hasCoordinates() }.binary
+        assertEquals("org.example", library.coordinates.group)
+        assertEquals("library", library.coordinates.module)
+        assertEquals("1.0", library.coordinates.version)
+
+        assertEquals(
+            listOf("first.jar", "second.jar"),
+            model.classpathEntriesList.filter { it.hasBinary() && !it.binary.hasCoordinates() }
+                .map { it.binary.artifactPath.relativePath },
+        )
+
+        val projectEntry = model.classpathEntriesList.single { it.hasProject() }.project
+        assertEquals(":", projectEntry.buildPath)
+        assertEquals(":producer", projectEntry.projectPath)
+        // The unbuilt producer contributes its declared jar location, not a duplicate binary entry
+        assertTrue(projectEntry.artifactPath.relativePath.isNotEmpty())
+        assertTrue(model.classpathEntriesList.none { it.hasBinary() && it.binary.artifactPath == projectEntry.artifactPath })
+
+        // The test unit serves its own configuration's resolution: the main compilation's
+        // outputs are on the compiler's classpath outside the configuration
+        val testModel = KotlinImportModelProducer(consumer).serveRequest(
+            KotlinImportModelIds.DEPENDENCIES,
+            dependenciesRequestParameters(consumer.importModelUnits().singleNamed("test")),
+        ).dependenciesModel()
+        val testConfigurationFiles = consumer.kotlinJvmExtension.target.compilations.getByName("test")
+            .internal.configurations.compileDependencyConfiguration
+            .incoming.artifactView { view -> view.isLenient = true }.artifacts
+            .artifactFiles.files.toList().map { it.absolutePath }
+        assertEquals(testConfigurationFiles, testModel.classpathEntriesList.map { testModel.artifactFileOf(it) })
+        assertTrue(
+            testModel.classpathEntriesList.none { entry ->
+                Paths.get(testModel.artifactFileOf(entry)).invariantSeparatorsPathString.endsWith("build/classes/kotlin/main")
+            },
+        )
+    }
+
+    @Test
+    fun `serves artifact paths relative to the project root and their own directories`() {
+        val project = buildProjectWithJvm(preApplyCode = noDefaultStdlib) { }
+        // A jar under the build's root project directory and one outside every known root
+        val insideRoot = project.rootDir.resolve("nested").also { it.mkdirs() }.resolve("inside.jar").also { it.writeBytes(byteArrayOf()) }
+        val outsideRootDir = project.rootDir.resolveSibling("outside-${System.nanoTime()}")
+        try {
+            val outsideRoot = outsideRootDir.also { it.mkdirs() }.resolve("outside.jar").also { it.writeBytes(byteArrayOf()) }
+            project.dependencies.add("implementation", project.files(insideRoot, outsideRoot))
+            project.evaluate()
+
+            val model = KotlinImportModelProducer(project).serveMainDependencies(project)
+
+            val insideEntry = model.classpathEntriesList.single { it.binary.artifactPath.relativePath == "nested/inside.jar" }
+            assertEquals(
+                project.rootDir.toPath().invariantSeparatorsPathString,
+                model.artifactRootsList[insideEntry.binary.artifactPath.rootIndex],
+            )
+            // A file outside every known root names its own parent directory as the root
+            val outsideEntry = model.classpathEntriesList.single { it.binary.artifactPath.relativePath == "outside.jar" }
+            assertEquals(
+                outsideRootDir.toPath().invariantSeparatorsPathString,
+                model.artifactRootsList[outsideEntry.binary.artifactPath.rootIndex],
+            )
+            // The two roots are distinct, so no entry reuses another's index
+            assertNotEquals(insideEntry.binary.artifactPath.rootIndex, outsideEntry.binary.artifactPath.rootIndex)
+        } finally {
+            // The directory sits outside the project's own temp tree, so the test removes it
+            outsideRootDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `serves the configuration's resolution when a build replaces the classpath`() {
+        val project = buildProjectWithJvm(
+            preApplyCode = noDefaultStdlib,
+        ) { }
+        val localJar = project.rootDir.resolve("local.jar").also { it.writeBytes(byteArrayOf()) }
+        project.dependencies.add("implementation", "org.jetbrains.missing:absent:1.0")
+        project.dependencies.add("implementation", project.files(localJar))
+        project.extensions.getByType(JavaPluginExtension::class.java).sourceSets.getByName("main").compileClasspath =
+                project.files(localJar)
+        project.evaluate()
+
+        val model = KotlinImportModelProducer(project).serveMainDependencies(project)
+
+        // The replaced classpath is outside the model: the model still serves the
+        // configuration's own entries and its own failure
+        assertEquals(listOf("local.jar"), model.classpathEntriesList.map { it.binary.artifactPath.relativePath })
+        val unresolved = model.unresolvedDependenciesList.single()
+        assertEquals("org.jetbrains.missing", unresolved.coordinates.group)
+    }
+
+    @Test
+    fun `reports the failures when every dependency fails`() {
+        val project = buildProjectWithJvm(
+            preApplyCode = noDefaultStdlib,
+        ) { }
+        project.dependencies.add("implementation", "org.jetbrains.missing:absent:1.0")
+        project.evaluate()
+
+        val model = KotlinImportModelProducer(project).serveMainDependencies(project)
+
+        // The failed selection must not read as a healthy empty classpath
+        assertTrue(model.classpathEntriesList.isEmpty())
+        val unresolved = model.unresolvedDependenciesList.single()
+        assertEquals("org.jetbrains.missing", unresolved.coordinates.group)
+        assertEquals("absent", unresolved.coordinates.module)
+    }
+
+    @Test
+    fun `serves the configuration's resolution when another configuration of the build fails`() {
+        val project = buildProjectWithJvm(
+            preApplyCode = noDefaultStdlib,
+        ) { }
+        val extraClasspath = project.configurations.create("extraClasspath") {
+            it.isCanBeResolved = true
+            it.isCanBeConsumed = false
+        }
+        project.dependencies.add("extraClasspath", "org.jetbrains.missing:absent:1.0")
+        project.extensions.getByType(JavaPluginExtension::class.java).sourceSets.getByName("main").compileClasspath =
+                project.files(extraClasspath)
+        project.evaluate()
+
+        // The model reads only the compilation's own configuration, which resolves clean and
+        // empty, so the other configuration's failure does not reach it
+        val model = KotlinImportModelProducer(project).serveMainDependencies(project)
+        assertTrue(model.classpathEntriesList.isEmpty())
+        assertTrue(model.unresolvedDependenciesList.isEmpty())
+    }
+
+    @Test
+    fun `serves a file dependency at the filesystem root`() {
+        val project = buildProjectWithJvm(preApplyCode = noDefaultStdlib) { }
+        // The filesystem root of the project's own drive: a Windows path has no '/' root
+        val filesystemRoot = project.projectDir.toPath().toAbsolutePath().root
+        project.dependencies.add("implementation", project.files(filesystemRoot))
+        project.evaluate()
+
+        val model = KotlinImportModelProducer(project).serveMainDependencies(project)
+
+        // A filesystem root is its own root, with no relative part to name
+        val entry = model.classpathEntriesList.single { it.hasBinary() }
+        assertEquals("", entry.binary.artifactPath.relativePath)
+        assertEquals(filesystemRoot, Paths.get(model.artifactRootsList[entry.binary.artifactPath.rootIndex]))
+    }
+
+    @Test
+    fun `serves the resolvable modules when a module's jar is absent`() {
+        val project = buildProjectWithJvm(
+            preApplyCode = noDefaultStdlib,
+        ) { }
+        // A module with metadata but a missing jar: its selection succeeds, its artifact does not
+        project.publishModuleToTestRepository("org.example", "broken", "1.0", withJar = false)
+        project.publishModuleToTestRepository("org.example", "library", "1.0")
+        project.dependencies.add("implementation", "org.example:library:1.0")
+        project.dependencies.add("implementation", "org.example:broken:1.0")
+        project.evaluate()
+
+        val model = KotlinImportModelProducer(project).serveMainDependencies(project)
+
+        // The healthy module still resolves beside the broken one
+        assertEquals(
+            "library",
+            model.classpathEntriesList.single { it.hasBinary() && it.binary.hasCoordinates() }.binary.coordinates.module,
+        )
+        // A missing jar fails after the selection, so the module is in neither the entries
+        // nor the unresolved list
+        assertTrue(model.classpathEntriesList.none { it.hasBinary() && it.binary.coordinates.module == "broken" })
+        assertTrue(model.unresolvedDependenciesList.isEmpty())
+    }
+
+    @Test
+    fun `keeps unresolved dependencies beside the resolved entries`() {
+        val project = buildProjectWithJvm(
+            preApplyCode = noDefaultStdlib,
+        ) { }
+        val resolved = project.rootDir.resolve("resolved.jar").also { it.writeBytes(byteArrayOf()) }
+        project.dependencies.add("implementation", project.files(resolved))
+        // Four failing selections across three modules, so the sorted order covers groups,
+        // modules and versions
+        project.dependencies.add("implementation", "org.jetbrains.missing:absent:2.0")
+        project.dependencies.add("implementation", "org.jetbrains.missing:absent:1.0")
+        project.dependencies.add("implementation", "org.jetbrains.missing:b-module:0.1")
+        project.dependencies.add("implementation", "com.example.missing:also-absent:2.0")
+        project.evaluate()
+
+        val model = KotlinImportModelProducer(project).serveMainDependencies(project)
+
+        assertEquals(
+            listOf(
+                Triple("com.example.missing", "also-absent", "2.0"),
+                Triple("org.jetbrains.missing", "absent", "1.0"),
+                Triple("org.jetbrains.missing", "absent", "2.0"),
+                Triple("org.jetbrains.missing", "b-module", "0.1"),
+            ),
+            model.unresolvedDependenciesList.map {
+                Triple(it.coordinates.group, it.coordinates.module, it.coordinates.version)
+            },
+        )
+        val unresolved = model.unresolvedDependenciesList.single {
+            it.coordinates.module == "absent" && it.coordinates.version == "1.0"
+        }
+        assertTrue(unresolved.failureMessage.isNotEmpty())
+
+        // The failed selection does not discard the resolved entries
+        assertEquals(
+            "resolved.jar",
+            model.classpathEntriesList.single { it.hasBinary() }.binary.artifactPath.relativePath,
+        )
+    }
+
+    @Test
+    fun `answers unserved scopes, coverages and units with UNSUPPORTED_MODEL_PARAMS`() {
+        val project = buildProjectWithJvm { }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+        val main = project.importModelUnits().singleNamed("main")
+
+        fun parametersOf(
+            scope: DependenciesModel.Scope,
+            coverage: DependenciesModel.Coverage,
+            unitId: String = main.id.value,
+        ) = dependenciesParameters {
+            compilationUnitId = compilationUnitId { value = unitId }
+            this.scope = scope
+            this.coverage = coverage
+        }.toByteArray()
+
+        val unsupported = listOf(
+            parametersOf(DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME, DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL),
+            parametersOf(
+                DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN,
+                DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL,
+            ),
+            parametersOf(DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE, DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL),
+            parametersOf(
+                DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+                DependenciesModel.Coverage.DEPENDENCY_COVERAGE_UNSPECIFIED,
+            ),
+            parametersOf(
+                DependenciesModel.Scope.DEPENDENCY_SCOPE_UNSPECIFIED,
+                DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL,
+            ),
+            parametersOf(
+                DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+                DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL,
+                unitId = ":|jvm|foreign",
+            ),
+        )
+        unsupported.forEach { parameters ->
+            assertEquals(
+                Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+                producer.serveRequest(KotlinImportModelIds.DEPENDENCIES, parameters).errorType(),
+            )
+        }
+    }
+
+    @Test
+    fun `answers absent, malformed, or empty dependencies parameters with UNKNOWN_MODEL_PARAMS`() {
+        val project = buildProjectWithJvm { }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        // Absent parameters
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+            producer.serveRequest(KotlinImportModelIds.DEPENDENCIES, null).errorType(),
+        )
+        // Malformed bytes
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+            producer.serveRequest(KotlinImportModelIds.DEPENDENCIES, byteArrayOf(-1, -1, -1)).errorType(),
+        )
+        // Empty bytes answer like absent parameters
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+            producer.serveRequest(KotlinImportModelIds.DEPENDENCIES, ByteArray(0)).errorType(),
+        )
+        // Valid bytes without a compilation unit id miss a required value: WRONG_MODEL_PARAMS
+        assertEquals(
+            Error.Type.ERROR_TYPE_WRONG_MODEL_PARAMS,
+            producer.serveRequest(
+                KotlinImportModelIds.DEPENDENCIES,
+                dependenciesParameters {
+                    compilationUnitId = compilationUnitId { value = "" }
+                    scope = DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE
+                    coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+                }.toByteArray(),
+            ).errorType(),
+        )
+    }
+
+    @Test
+    fun `enumerates the compile scope at full coverage for every unit`() {
+        val project = buildProjectWithJvm { }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+        val servedUnits = producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null)
+            .projectModel().compilationUnitIdsList.map { it.value }
+
+        val requests = producer.enumerateRequests()
+            .filter { it.modelId == KotlinImportModelIds.DEPENDENCIES }
+            .map { DependenciesModel.Parameters.parseFrom(it.parameters!!) }
+
+        assertEquals(servedUnits, requests.map { it.compilationUnitId.value })
+        assertTrue(requests.all { it.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE })
+        assertTrue(requests.all { it.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL })
+    }
+
+    @Test
     fun `serves a project without a Kotlin plugin the empty base capabilities`() {
         val project = buildProject { } // no Kotlin plugin applied
         val producer = KotlinImportModelProducer(project)
@@ -643,6 +1014,35 @@ private fun buildProjectWithCompilerRefIndexPinned(enabled: Boolean) = buildProj
     },
 )
 
+// Nothing here resolves the default stdlib, so it would add a failed selection to every model
+private val noDefaultStdlib: Project.() -> Unit = {
+    propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_STDLIB_DEFAULT_DEPENDENCY, false)
+}
+
+/**
+ * Publishes one module into a minimal maven repository under the root project's directory and
+ * registers that repository: no Gradle module metadata, so the jar resolves as the module's
+ * artifact and the coordinates reach the model.
+ */
+private fun Project.publishModuleToTestRepository(group: String, name: String, version: String, withJar: Boolean = true) {
+    val repositoryDir = rootProject.projectDir.resolve("test-maven-repository")
+    val moduleDir = repositoryDir.resolve("${group.replace('.', '/')}/$name/$version")
+    moduleDir.mkdirs()
+    if (withJar) moduleDir.resolve("$name-$version.jar").writeBytes(byteArrayOf())
+    moduleDir.resolve("$name-$version.pom").writeText(
+        """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <project xmlns="http://maven.apache.org/POM/4.0.0">
+          <modelVersion>4.0.0</modelVersion>
+          <groupId>$group</groupId>
+          <artifactId>$name</artifactId>
+          <version>$version</version>
+        </project>
+        """.trimIndent(),
+    )
+    repositories.maven { repository -> repository.setUrl(repositoryDir) }
+}
+
 private val pinnedCompilerVersion = KotlinToolingVersion(7, 8, 910, "Beta")
 
 private fun List<ImportModelUnit>.singleNamed(name: String): ImportModelUnit = single { it.compilation.name == name }
@@ -674,6 +1074,12 @@ private fun KotlinImportModelProducer.serveCompilationUnit(project: Project, nam
 private fun KotlinImportModelProducer.serveMainCompilationUnit(project: Project): CompilationUnitModel =
     serveCompilationUnit(project, "main")
 
+private fun KotlinImportModelProducer.serveMainDependencies(project: Project): DependenciesModel =
+    serveRequest(
+        KotlinImportModelIds.DEPENDENCIES,
+        dependenciesRequestParameters(project.importModelUnits().singleNamed("main")),
+    ).dependenciesModel()
+
 private fun CompilationUnitModel.kindOf(path: String): SourceRoot.Kind =
     sourceRootsList.single { it.path == path }.kind
 
@@ -685,3 +1091,16 @@ private fun ByteArray.projectModel(): ProjectModel = Result.parseFrom(this).mode
 
 private fun ByteArray.compilationUnitModel(): CompilationUnitModel =
     Result.parseFrom(this).model.unpack(CompilationUnitModel::class.java)
+
+private fun ByteArray.dependenciesModel(): DependenciesModel =
+    Result.parseFrom(this).model.unpack(DependenciesModel::class.java)
+
+/** The artifact file an entry names, reconstructed from the model's roots. */
+private fun DependenciesModel.artifactFileOf(entry: DependenciesModel.ClasspathEntry): String {
+    val path = when {
+        entry.hasBinary() -> entry.binary.artifactPath
+        entry.hasProject() -> entry.project.artifactPath
+        else -> error("Classpath entry without binary or project provenance: $entry")
+    }
+    return Paths.get(artifactRootsList[path.rootIndex], path.relativePath).toString()
+}

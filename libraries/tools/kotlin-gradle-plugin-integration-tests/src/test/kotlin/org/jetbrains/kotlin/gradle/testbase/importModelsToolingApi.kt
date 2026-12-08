@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.gradle.plugin.importmodel.KotlinImportModelProducer
 import org.jetbrains.kotlin.importmodels.KotlinGradleModel
 import org.jetbrains.kotlin.importmodels.ModelRequest
 import java.io.Serializable
+import kotlin.io.path.appendText
 
 /**
  * One model request the project serves, as the Tooling API client sees it:
@@ -107,6 +108,14 @@ fun GradleProject.exposeKotlinImportModelRequests() = buildScriptInjection {
             )
         }
     )
+}
+
+/**
+ * The default stdlib would put the current build's Kotlin version into the dependencies
+ * golden files, which keep coordinates.
+ */
+fun GradleProject.disableDefaultStdlibDependency() {
+    gradleProperties.appendText("kotlin.stdlib.default.dependency=false\n")
 }
 
 /**
