@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
-import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
@@ -111,7 +110,7 @@ class SharedNpmManagerProjectTest {
             .dir("js/shared-npm-project")
             .get()
             .asFile
-        assertEquals(expectedOutputDirectory, setupTask.outputDirectory.get().asFile)
+        assertEquals(expectedOutputDirectory, setupTask.sharedNpmProjectDirectory.get().asFile)
 
         assertEquals("npm-manager", setupTask.rootPackageName.get())
 
@@ -119,8 +118,9 @@ class SharedNpmManagerProjectTest {
             .named<KotlinInstallNpmDependenciesTask>(installNpmDependenciesTaskName(KotlinWebPlatformType.JS))
             .get()
         assertEquals(
-            manager.layout.buildDirectory.dir("js/shared-npm-install").get().asFile,
-            installTask.installDirectory.get().asFile,
+            expectedOutputDirectory,
+            installTask.sharedNpmProjectDirectory.get().asFile,
+            "the npm dependencies are installed into the assembled shared npm project",
         )
     }
 
@@ -146,18 +146,10 @@ class SharedNpmManagerProjectTest {
                 setOf(setupSharedNpmProjectTaskName(platform)),
                 installTask.taskDependencies.getDependencies(installTask).map { it.name }.toSet(),
             )
-            assertEquals(
-                root.layout.buildDirectory.dir("${platform.platformName}/shared-npm-install").get().asFile,
-                installTask.installDirectory.get().asFile,
-            )
-            assertEquals(
-                installTask.installDirectory.get().asFile.resolve("node_modules"),
-                installTask.nodeModulesDirectory.get().asFile,
-            )
-            assertEquals(
-                installTask.installDirectory.get().asFile.resolve("package-lock.json"),
-                installTask.lockFileOutput.get().asFile,
-            )
+            val sharedNpmProjectDirectory = root.layout.buildDirectory.dir("${platform.platformName}/shared-npm-project").get().asFile
+            assertEquals(sharedNpmProjectDirectory, installTask.sharedNpmProjectDirectory.get().asFile)
+            assertEquals(sharedNpmProjectDirectory.resolve("node_modules"), installTask.nodeModulesDirectory.get().asFile)
+            assertEquals(sharedNpmProjectDirectory.resolve("package-lock.json"), installTask.lockFileOutput.get().asFile)
             assertEquals(
                 listOf(installTask.lockFileOutput.get().asFile),
                 installTask.outputs.files.files.toList(),
@@ -165,7 +157,7 @@ class SharedNpmManagerProjectTest {
             )
             assertEquals(
                 root.layout.projectDirectory.file(storedLockFile).asFile,
-                installTask.lockFile.get().asFile,
+                installTask.storedLockFile.get().asFile,
             )
             assertEquals(true, installTask.ignoreScripts.get())
             assertEquals(false, installTask.offline.get())

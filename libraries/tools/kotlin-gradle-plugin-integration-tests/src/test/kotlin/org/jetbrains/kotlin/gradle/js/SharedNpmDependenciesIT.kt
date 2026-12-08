@@ -28,10 +28,13 @@ import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
+import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.createDirectories
+import kotlin.io.path.exists
+import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -613,11 +616,12 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
             setupSharedNpmProjectForInstall()
 
             val installTasks = arrayOf(":kotlinInstallJsNpmDependencies", ":kotlinInstallWasmJsNpmDependencies")
+            val setupTasks = arrayOf(":kotlinJsSetupSharedNpmProject", ":kotlinWasmJsSetupSharedNpmProject")
 
             build(":kotlinNpmInstall", nodeJsToolchainDownload) {
-                assertTasksExecuted(*installTasks)
+                assertTasksExecuted(*setupTasks, *installTasks)
                 for (platform in listOf("js", "wasmJs")) {
-                    val install = projectPath.resolve("build/$platform/shared-npm-install")
+                    val install = projectPath.resolve("build/$platform/shared-npm-project")
                     assertEquals("1.0.0", readPackageJson(install.resolve("node_modules/is-even/package.json")).version)
                     assertEquals("emptyKts-lib-a", readPackageJson(install.resolve("node_modules/emptyKts-lib-a/package.json")).name)
                     assertFileExists(install.resolve("package-lock.json"))
@@ -627,15 +631,66 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
 
             build(":kotlinNpmInstall", nodeJsToolchainDownload) {
                 assertConfigurationCacheReused()
-                assertTasksUpToDate(*installTasks)
+                assertTasksUpToDate(*setupTasks, *installTasks)
             }
 
             build(":kotlinNpmInstall", nodeJsToolchainDownload, "-PaddLeftPad=true") {
-                assertTasksExecuted(*installTasks)
+                assertTasksExecuted(*setupTasks, *installTasks)
                 for (platform in listOf("js", "wasmJs")) {
-                    val install = projectPath.resolve("build/$platform/shared-npm-install")
+                    val install = projectPath.resolve("build/$platform/shared-npm-project")
                     assertEquals("1.3.0", readPackageJson(install.resolve("node_modules/left-pad/package.json")).version)
                 }
+            }
+        }
+    }
+
+    @DisplayName("Shared npm projects keep node_modules installed into workspaces and remove the workspaces that are no longer declared")
+    @GradleTest
+    fun testSharedNpmProjectInstallKeepsWorkspaceNodeModules(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+            includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "lib-b") {
+                buildScriptInjection {
+                    project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                    kotlinMultiplatform.apply {
+                        if (project.hasProperty("withoutLibBJs")) {
+                            jvm()
+                        } else {
+                            js { nodejs() }
+                            // Another version than in :lib-a, so npm installs one of them into the workspaces.
+                            sourceSets.getByName("jsMain").dependencies {
+                                npm("is-even", "0.1.2")
+                            }
+                        }
+                    }
+                }
+            }
+
+            val tasks = arrayOf(":kotlinJsSetupSharedNpmProject", ":kotlinInstallJsNpmDependencies")
+            val sharedNpmProject = projectPath.resolve("build/js/shared-npm-project")
+            fun workspaceIsEvenPackages() = sharedNpmProject.resolve("packages").listDirectoryEntries()
+                .map { it.resolve("node_modules/is-even/package.json") }
+                .filter { it.exists() }
+
+            build(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload) {
+                assertTasksExecuted(*tasks)
+                assertEquals(true, workspaceIsEvenPackages().isNotEmpty(), "is-even is installed into a workspace")
+            }
+
+            build(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload) {
+                assertTasksUpToDate(*tasks)
+                assertEquals(true, workspaceIsEvenPackages().isNotEmpty(), "is-even is kept in the workspace")
+            }
+
+            build(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload, "-PwithoutLibBJs=true") {
+                assertTasksExecuted(*tasks)
+                assertDirectoryDoesNotExist(sharedNpmProject.resolve("packages/emptyKts-lib-b"))
+                assertEquals(
+                    false,
+                    sharedNpmProject.resolve("node_modules/emptyKts-lib-b").exists(LinkOption.NOFOLLOW_LINKS),
+                    "npm removes the link to the workspace that is no longer declared",
+                )
+                assertEquals("1.0.0", readPackageJson(sharedNpmProject.resolve("node_modules/is-even/package.json")).version)
             }
         }
     }
@@ -647,7 +702,7 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
             setupSharedNpmProjectForInstall()
 
             val installTask = ":kotlinInstallJsNpmDependencies"
-            val install = projectPath.resolve("build/js/shared-npm-install")
+            val install = projectPath.resolve("build/js/shared-npm-project")
 
             build(installTask, nodeJsToolchainDownload) {
                 assertTasksExecuted(installTask)
