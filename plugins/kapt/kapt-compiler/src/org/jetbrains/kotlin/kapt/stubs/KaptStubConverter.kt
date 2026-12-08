@@ -1739,10 +1739,10 @@ abstract class ParameterizedKaptStubConverter<
         value.arrayElements()?.let { return convertArrayFromFir(containingClass, it) }
         return when (value) {
             is FirGetClassCall -> convertFirGetClassCall(value, containingClass)
-            is FirPropertyAccessExpression if (value.resolvedType is ConeErrorType) -> convertFirType(value.resolvedType, containingClass)
+            is FirPropertyAccessExpression if (value.resolvedType is ConeErrorType) -> convertUnresolvedName(value, containingClass)
             // Nested annotation
             is FirFunctionCall if (value.resolvedType is ConeErrorType || value.calleeReference.toResolvedConstructorSymbol() != null) ->
-                convertFirType(value.resolvedType, containingClass)
+                convertUnresolvedName(value, containingClass)
                     ?.let { makeAnnotation(it, convertArgumentsFromFir(containingClass, value)) }
             else -> evaluateFirExpression(value)?.let { convertConstantValueArgumentsFir(containingClass, it, listOf(value)) }
         }
@@ -1770,7 +1770,7 @@ abstract class ParameterizedKaptStubConverter<
             }
             is FirPropertyAccessExpression if (value.resolvedType is ConeErrorType) -> {
                 // Unresolved enum value
-                convertFirType(value.resolvedType, containingClass)
+                convertUnresolvedName(value, containingClass)
             }
             else -> {
                 convertConstantValueArgumentsFir(containingClass, constantValue, listOfNotNull(value))
@@ -1862,10 +1862,25 @@ abstract class ParameterizedKaptStubConverter<
 
     private fun convertFirGetClassCall(expression: FirExpression, containingClass: ClassNode): Expression? {
         if (expression !is FirGetClassCall) return null
-        val kClassType = expression.resolvedType
-        val type = kClassType.typeArguments.single().type ?: return null
-        val convertedType = convertFirType(type, containingClass) ?: return null
+        val argument = expression.argument
+        val convertedType = if (argument is FirPropertyAccessExpression && argument.resolvedType is ConeErrorType) {
+            convertUnresolvedName(argument, containingClass)
+        } else {
+            expression.resolvedType.typeArguments.single().type?.let { convertFirType(it, containingClass) }
+        } ?: return null
         return makeSelect(convertedType, "class")
+    }
+
+    /** Unlike the error type of [expression], the result has the resolved part of the qualifier: an existing package or class. */
+    private fun convertUnresolvedName(expression: FirExpression, containingClass: ClassNode): Expression? {
+        val type = expression.resolvedType
+        val name = ((type as? ConeErrorType)?.diagnostic as? ConeUnresolvedNameError)?.qualifier
+        val receiver = (expression as? FirQualifiedAccessExpression)?.explicitReceiver
+        if (name == null || receiver == null) return convertFirType(type, containingClass)
+        val convertedReceiver =
+            if (receiver is FirResolvedQualifier) makeQualifiedName(receiver.classId?.asSingleFqName() ?: receiver.packageFqName)
+            else convertUnresolvedName(receiver, containingClass) ?: return null
+        return makeSelect(convertedReceiver, name)
     }
 
     private fun convertFirType(originalType: ConeKotlinType, containingClass: ClassNode): Expression? {
