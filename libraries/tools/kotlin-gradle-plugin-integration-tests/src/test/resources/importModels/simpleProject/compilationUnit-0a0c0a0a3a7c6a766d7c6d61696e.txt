@@ -3,32 +3,28 @@ model {
     id: "compilationUnit"
     parameters {
       compilation_unit_id {
-        value: ":|:|jvm|testFixtures"
+        value: ":|jvm|main"
       }
     }
-    name: "testFixtures"
+    name: "main"
     platform: PLATFORM_JVM
-    purpose: COMPILATION_PURPOSE_TEST_FIXTURES
+    purpose: COMPILATION_PURPOSE_MAIN
     outputs {
-      path: "build/classes/kotlin/testFixtures"
+      path: "build/classes/kotlin/main"
       kind: OUTPUT_KIND_CLASSES
     }
-    outputs {
-      path: "build/kotlin/compileTestFixturesKotlin/cacheable/cri"
-      kind: OUTPUT_KIND_CRI
-    }
     source_roots {
-      path: "src/testFixtures/java"
+      path: "src/main/java"
       kind: SOURCE_ROOT_KIND_SOURCE
       is_pure_kotlin: false
     }
     source_roots {
-      path: "src/testFixtures/kotlin"
+      path: "src/main/kotlin"
       kind: SOURCE_ROOT_KIND_SOURCE
       is_pure_kotlin: true
     }
     source_roots {
-      path: "src/testFixtures/resources"
+      path: "src/main/resources"
       kind: SOURCE_ROOT_KIND_RESOURCE
       is_pure_kotlin: false
     }

@@ -7,14 +7,18 @@ package org.jetbrains.kotlin.gradle.plugin.importmodel
 
 import org.gradle.api.GradleException
 import org.gradle.api.Project
-import org.gradle.api.UnknownDomainObjectException
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.plugins.jvm.JvmTestSuite
+import org.gradle.testing.base.TestingExtension
 import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.DATA_PATH
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
 import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.kotlinToolingVersion
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinAndroidTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithJvm
@@ -65,7 +69,7 @@ class KotlinImportModelProducerTest {
 
         val projectModel = producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null).projectModel()
         assertEquals(KotlinImportModelIds.PROJECT_INFORMATION, projectModel.id)
-        assertEquals(listOf(":|:|jvm|main", ":|:|jvm|test"), projectModel.compilationUnitIdsList.map { it.value })
+        assertEquals(listOf(":|jvm|main", ":|jvm|test"), projectModel.compilationUnitIdsList.map { it.value })
     }
 
     @Test
@@ -76,7 +80,7 @@ class KotlinImportModelProducerTest {
 
         val projectModel = producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null).projectModel()
         assertEquals(
-            listOf(":|:|jvm|integrationTest", ":|:|jvm|main", ":|:|jvm|test"),
+            listOf(":|jvm|integrationTest", ":|jvm|main", ":|jvm|test"),
             projectModel.compilationUnitIdsList.map { it.value },
         )
     }
@@ -115,10 +119,12 @@ class KotlinImportModelProducerTest {
         val model = producer.serveMainCompilationUnit(project)
 
         assertEquals(KotlinImportModelIds.COMPILATION_UNIT, model.id)
-        assertEquals(":|:|jvm|main", model.parameters.compilationUnitId.value)
+        assertEquals(":|jvm|main", model.parameters.compilationUnitId.value)
         assertEquals("main", model.name)
         assertEquals(CompilationUnitModel.Platform.PLATFORM_JVM, model.platform)
         assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN, model.purpose)
+        // The plain JVM target's name is empty, so the unit carries no target name
+        assertFalse(model.hasTargetName())
         // A version distinct from KGP's own proves the model echoes the task's, not the plugin's
         assertVersionEquals(pinnedCompilerVersion, model.compilerVersion)
 
@@ -186,6 +192,83 @@ class KotlinImportModelProducerTest {
             ),
             purposes,
         )
+    }
+
+    @Test
+    fun `answers TEST for a compilation a registered JVM test suite owns`() {
+        // The suite registration creates its source set, so the Kotlin plugin serves its compilation
+        val project = buildProjectWithJvm {
+            extensions.getByType(TestingExtension::class.java).suites
+                .register("functionalTest", JvmTestSuite::class.java)
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST, producer.serveCompilationUnit(project, "functionalTest").purpose)
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN, producer.serveCompilationUnit(project, "main").purpose)
+    }
+
+    @Test
+    fun `maps a target to its id key and wire platform`() {
+        // The mapping's non-JVM branch serves no unit today; a KMP project's metadata target covers it,
+        // and a named jvm target pins the key passthrough (the plain-JVM unit ids cover the name fallback)
+        val project = buildProjectWithMPP { kotlin { jvm("desktop") } }
+        project.evaluate()
+
+        val targets = (project.kotlinExtension as KotlinMultiplatformExtension).targets
+        val desktopView = targets.single { it.targetName == "desktop" }.toImportModelTarget()
+        val metadataView = targets.single { it.platformType == KotlinPlatformType.common }.toImportModelTarget()
+        assertEquals("desktop", desktopView.key)
+        assertEquals(CompilationUnitModel.Platform.PLATFORM_JVM, desktopView.platform)
+        assertEquals("metadata", metadataView.key)
+        assertEquals(CompilationUnitModel.Platform.PLATFORM_UNSPECIFIED, metadataView.platform)
+
+        // An unnamed Android target keeps an empty key: the jvm fallback lives in the jvm branch only
+        val androidView = project.objects.KotlinAndroidTarget(project).toImportModelTarget()
+        assertEquals("", androidView.key)
+        assertEquals(CompilationUnitModel.Platform.PLATFORM_UNSPECIFIED, androidView.platform)
+    }
+
+    @Test
+    fun `serves one source set per compilation, a dependsOn edge leaking no roots`() {
+        // A dependsOn edge puts the extra source set in the compilation's closure, which
+        // allKotlinSourceSets would read; the unit serves only the compilation's own set
+        val project = buildProjectWithJvm {
+            val extra = kotlinExtension.sourceSets.create("extra")
+            extra.kotlin.srcDir("src/extra/kotlin")
+            kotlinExtension.sourceSets.getByName("main").dependsOn(extra)
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        // The edge really reaches the compilation's closure, where allKotlinSourceSets reads
+        val mainUnit = project.importModelUnits().singleNamed("main")
+        assertEquals(listOf("extra", "main"), mainUnit.compilation.allKotlinSourceSets.map { it.name }.sorted())
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        // The roots keep no order contract, so they compare sorted
+        assertEquals(
+            listOf("src/main/java", "src/main/kotlin", "src/main/resources"),
+            model.sourceRootsList.map { it.path }.sorted(),
+        )
+    }
+
+    @Test
+    fun `serves a named target's unit with its target name`() {
+        // The plain JVM target leaves the field unset; the production fills it for a named
+        // target's unit, which no served project provides yet
+        val project = buildProjectWithMPP { kotlin { jvm("desktop") } }
+        project.evaluate()
+
+        val desktop = (project.kotlinExtension as KotlinMultiplatformExtension).targets.single { it.targetName == "desktop" }
+        val unit = ImportModelUnit(
+            id = compilationUnitId { value = "desktop|main" },
+            compilation = desktop.compilations.getByName("main"),
+        )
+        val model = project.compilationUnitImportModel(parameters { compilationUnitId = unit.id }, unit)
+
+        assertEquals("desktop", model.targetName)
     }
 
     @Test
@@ -360,22 +443,23 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
-    fun `answers a model the project does not serve with UNSUPPORTED_MODEL_ID`() {
+    fun `serves a multiplatform project the base model and an empty project model`() {
         val project = buildProjectWithMPP { }
         project.evaluate()
         val producer = KotlinImportModelProducer(project)
 
-        assertEquals(listOf(KotlinImportModelIds.BASE), producer.enumerateRequests().map { it.modelId })
-
+        // No Kotlin JVM plugin applies, so no units and no capability serve
         assertEquals(
-            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_ID,
-            producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null).errorType(),
+            listOf(KotlinImportModelIds.BASE, KotlinImportModelIds.PROJECT_INFORMATION),
+            producer.enumerateRequests().map { it.modelId },
         )
+        assertEquals(0, producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null).projectModel().compilationUnitIdsCount)
+        // Any unit request answers UNSUPPORTED_MODEL_PARAMS: the project serves no units
         assertEquals(
-            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_ID,
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
             producer.serveRequest(
                 KotlinImportModelIds.COMPILATION_UNIT,
-                CompilationUnitModel.Parameters.getDefaultInstance().toByteArray(),
+                parameters { compilationUnitId = compilationUnitId { value = ":|jvm|main" } }.toByteArray(),
             ).errorType(),
         )
         // Multiplatform projects report no capability until their models are served by the later tickets
@@ -386,18 +470,17 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
-    fun `answers a KMP project with a jvm target with UNSUPPORTED_MODEL_ID for projectInformation`() {
-        // The gate is the Kotlin/JVM plugin's own extension: a KMP jvm target has Kotlin/JVM
-        // compilations, but its per-target models are the KMP tickets' work
+    fun `serves a KMP project with a jvm target the empty project model`() {
+        // A KMP jvm target has Kotlin/JVM compilations, but its per-target models are the KMP tickets' work
         val project = buildProjectWithMPP { kotlin { jvm() } }
         project.evaluate()
         val producer = KotlinImportModelProducer(project)
 
-        assertEquals(listOf(KotlinImportModelIds.BASE), producer.enumerateRequests().map { it.modelId })
         assertEquals(
-            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_ID,
-            producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null).errorType(),
+            listOf(KotlinImportModelIds.BASE, KotlinImportModelIds.PROJECT_INFORMATION),
+            producer.enumerateRequests().map { it.modelId },
         )
+        assertEquals(0, producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null).projectModel().compilationUnitIdsCount)
     }
 
     @Test
@@ -410,14 +493,14 @@ class KotlinImportModelProducerTest {
             Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
             producer.serveRequest(KotlinImportModelIds.BASE, byteArrayOf(0)).errorType(),
         )
-        // Empty parameter bytes count as absent, so the parameterless models serve them
-        assertContentEquals(
-            producer.serveRequest(KotlinImportModelIds.BASE, null),
-            producer.serveRequest(KotlinImportModelIds.BASE, ByteArray(0)),
+        // Zero-length bytes count as parameters, so the parameterless models answer them too
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+            producer.serveRequest(KotlinImportModelIds.BASE, ByteArray(0)).errorType(),
         )
-        assertContentEquals(
-            producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null),
-            producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, ByteArray(0)),
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+            producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, ByteArray(0)).errorType(),
         )
     }
 
@@ -437,14 +520,35 @@ class KotlinImportModelProducerTest {
             Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
             producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, byteArrayOf(-1, -1, -1)).errorType(),
         )
-        // Empty parameter bytes are absent parameters
+        // Zero-length bytes count as parameters but carry nothing, so they answer like absent ones
         assertEquals(
             Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
             producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, ByteArray(0)).errorType(),
         )
-        // Parameters that carry no compilation unit id
+    }
+
+    @Test
+    fun `propagates a parser's own failure past the typed errors`() {
+        // Only a decode failure answers UNKNOWN_MODEL_PARAMS: a parser's own validation
+        // failure escapes the request helper, so the serving answers INTERNAL_ERROR
+        val failure = assertFailsWith<IllegalArgumentException> {
+            parseModelParameters("compilationUnit", byteArrayOf(1)) { _ ->
+                throw IllegalArgumentException("the parser rejected the parameters")
+            }
+        }
+
+        assertEquals("the parser rejected the parameters", failure.message)
+    }
+
+    @Test
+    fun `answers parameters that carry no unit id with WRONG_MODEL_PARAMS`() {
+        val project = buildProjectWithJvm { }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        // The bytes deserialize, but the required value is missing
         assertEquals(
-            Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+            Error.Type.ERROR_TYPE_WRONG_MODEL_PARAMS,
             producer.serveRequest(
                 KotlinImportModelIds.COMPILATION_UNIT,
                 parameters { compilationUnitId = compilationUnitId { value = "" } }.toByteArray(),
@@ -471,7 +575,7 @@ class KotlinImportModelProducerTest {
         project.evaluate()
         val producer = KotlinImportModelProducer(project)
         val foreignUnitParameters = parameters {
-            compilationUnitId = compilationUnitId { value = ":|:|jvm|foreignUnit" }
+            compilationUnitId = compilationUnitId { value = ":|jvm|foreignUnit" }
         }.toByteArray()
 
         assertEquals(
@@ -481,20 +585,46 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
-    fun `answers an exception inside production with INTERNAL_ERROR and a message`() {
-        val project = buildProject { } // no Kotlin plugin applied: the 'kotlin' extension is missing
+    fun `answers a failing unit production with INTERNAL_ERROR and its message`() {
+        // The failure rides a compilation-unit request, so the answer carries the failure's own
+        // message, not a wrapping artifact of the serving
+        val project = buildProjectWithJvm { }
+        project.evaluate()
+        project.tasks.withType(KotlinCompile::class.java).configureEach { task ->
+            task.destinationDirectory.set(project.provider { throw GradleException("the classes directory cannot resolve") })
+        }
         val producer = KotlinImportModelProducer(project)
 
-        // The same missing-extension failure the producer runs into, captured for its exact wording
-        val failure = assertFailsWith<UnknownDomainObjectException> { project.kotlinExtension }
-        val error = Result.parseFrom(producer.serveRequest(KotlinImportModelIds.BASE, null)).error
+        // The same wrapped failure the producer runs into, captured for its exact wording;
+        // the message assertion below, not the type, pins it
+        val compileTask = project.tasks.getByName("compileKotlin") as KotlinCompile
+        val failure = assertFailsWith<RuntimeException> { compileTask.destinationDirectory.get() }
+        val error = Result.parseFrom(
+            producer.serveRequest(
+                KotlinImportModelIds.COMPILATION_UNIT,
+                compilationUnitRequestParameters(project.importModelUnits().singleNamed("main")),
+            )
+        ).error
+
         assertEquals(Error.Type.ERROR_TYPE_INTERNAL_ERROR, error.errorType)
-        // Both the model id and the underlying failure's message are part of the error message
-        assertEquals("Failed to produce Kotlin import model 'base': ${failure.message}", error.errorMessage)
+        assertEquals("Failed to produce Kotlin import model 'compilationUnit': ${failure.message}", error.errorMessage)
+    }
+
+    @Test
+    fun `serves a project without a Kotlin plugin the empty base capabilities`() {
+        val project = buildProject { } // no Kotlin plugin applied
+        val producer = KotlinImportModelProducer(project)
+
+        val base = producer.serveRequest(KotlinImportModelIds.BASE, null).baseModel()
+        assertEquals(KotlinImportModelIds.BASE, base.id)
+        assertVersionEquals(project.kotlinToolingVersion, base.pluginVersion)
+        assertEquals(emptyList<BaseModel.Capability>(), base.capabilitiesList)
     }
 
     @Test
     fun `escapes compilation unit id components without collisions`() {
+        // The root build carries no build-path component; included builds keep all four
+        assertEquals(":generators|jvm|wasm", compilationUnitIdValue(":", ":generators", "jvm", "wasm"))
         assertEquals(
             ":included%7Cbuild|:app%25demo|jvm|test%7Cfixture",
             compilationUnitIdValue(":included|build", ":app%demo", "jvm", "test|fixture"),

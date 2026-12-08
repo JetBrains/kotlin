@@ -37,7 +37,7 @@ private const val DUMP_TASK_ARGUMENT = "-Pkotlin.internal.dumpKotlinImportModels
 private fun requestFileKey(modelId: String, compilationName: String): String =
     importModelRequestFileKey(
         modelId,
-        parameters { compilationUnitId = compilationUnitId { value = ":|:|jvm|$compilationName" } }.toByteArray(),
+        parameters { compilationUnitId = compilationUnitId { value = ":|jvm|$compilationName" } }.toByteArray(),
     )
 
 @JvmGradlePluginTests

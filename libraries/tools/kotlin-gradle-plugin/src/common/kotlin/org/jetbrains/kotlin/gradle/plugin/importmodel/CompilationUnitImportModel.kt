@@ -7,8 +7,9 @@ package org.jetbrains.kotlin.gradle.plugin.importmodel
 
 import org.gradle.api.Project
 import org.gradle.api.file.SourceDirectorySet
+import org.gradle.api.plugins.jvm.JvmTestSuite
+import org.gradle.testing.base.TestingExtension
 import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.DATA_PATH
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaCompilation
 import org.jetbrains.kotlin.gradle.plugin.mpp.isMain
@@ -34,12 +35,15 @@ internal fun Project.compilationUnitImportModel(
         id = KotlinImportModelIds.COMPILATION_UNIT
         this.parameters = parameters
         name = unit.compilation.name
-        platform = CompilationUnitModel.Platform.PLATFORM_JVM
+        platform = unit.compilation.target.toImportModelTarget().platform
+        // The plain JVM target's name is empty, so only a named target sets the field
+        unit.compilation.target.targetName.takeIf { it.isNotEmpty() }?.let { targetName = it }
         purpose = unit.compilation.importModelPurpose(this@compilationUnitImportModel)
         sourceRoots += unit.compilation.importModelSourceRoots(this@compilationUnitImportModel)
         outputs += importModelOutputs(this@compilationUnitImportModel, compileTask)
         // The task carries the effective compiler version, the Build Tools API's when it substitutes one;
-        // a failed build-tools classpath lookup degrades to no version rather than failing the import
+        // reading the property evaluates the build-tools classpath resolution KotlinCompileConfig wires,
+        // so a failed resolution degrades to no version rather than failing the import
         val taskCompilerVersion = try {
             compileTask.kotlinCompilerVersion.orNull.also { version ->
                 if (version == null) {
@@ -58,17 +62,23 @@ internal fun Project.compilationUnitImportModel(
 internal fun compilationUnitRequestParameters(unit: ImportModelUnit): ByteArray =
     parameters { compilationUnitId = unit.id }.toByteArray()
 
-// Unknown compilations answer UNSPECIFIED; consumers must not infer the purpose from the name
+// The purpose comes from the build's structure, never the compilation's name alone; an unknown
+// compilation answers UNSPECIFIED, and consumers must not infer a purpose from the name
 private fun KotlinCompilation<*>.importModelPurpose(project: Project): CompilationUnitModel.Purpose = when {
     isMain() -> CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN
     isTest() -> CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST
+    isJvmTestSuite(project) -> CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST
     // The fixtures purpose belongs to the compilation the java-test-fixtures plugin creates
     isTestFixtures() && project.plugins.hasPlugin(JAVA_TEST_FIXTURES_PLUGIN_ID) ->
         CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST_FIXTURES
     else -> CompilationUnitModel.Purpose.COMPILATION_PURPOSE_UNSPECIFIED
 }
 
-@OptIn(ExperimentalKotlinGradlePluginApi::class)
+// A registered JVM test suite owns this compilation's name
+private fun KotlinCompilation<*>.isJvmTestSuite(project: Project): Boolean =
+    project.extensions.findByType(TestingExtension::class.java)
+        ?.suites?.withType(JvmTestSuite::class.java)?.names?.contains(name) == true
+
 private fun KotlinCompilation<*>.importModelSourceRoots(project: Project): List<SourceRoot> {
     // One Java source set per Kotlin/JVM compilation; absent on other targets this file does not serve
     val javaRootPaths = (this as? KotlinWithJavaCompilation<*, *>)
@@ -85,12 +95,15 @@ private fun KotlinCompilation<*>.importModelSourceRoots(project: Project): List<
         }
     }
 
-    return allKotlinSourceSets.flatMap { sourceSet ->
-        sourceSet.kotlin.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE) +
-            sourceSet.generatedKotlin.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_GENERATED) +
-            sourceSet.resources.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_RESOURCE)
+    // One source set per compilation: the JVM target's plain one; platform targets' shared source
+    // sets arrive with the later tickets
+    val sourceSet = defaultSourceSet
+    return buildList {
+        addAll(sourceSet.kotlin.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE))
+        addAll(sourceSet.generatedKotlin.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_GENERATED))
+        addAll(sourceSet.resources.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_RESOURCE))
     }
-        // A path several source sets or kinds share keeps one root, the generated kind first
+        // A path several kinds share keeps one root, the generated kind first
         .groupBy(SourceRoot::getPath)
         .map { (_, rootsAtPath) -> rootsAtPath.minBy { it.kind.dedupPriority } }
         .sortedBy(SourceRoot::getPath)
