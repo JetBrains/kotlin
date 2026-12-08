@@ -36,6 +36,7 @@ import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteExisting
 import kotlin.io.path.exists
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.readText
@@ -803,13 +804,56 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                 assertTasksExecuted(install)
                 assertTasksUpToDate(store)
             }
+        }
+    }
 
-            // The stored lock file is installed after `clean`.
+    @DisplayName("Shared npm projects install the versions pinned by the stored package-lock.json")
+    @GradleTest
+    fun testSharedNpmProjectInstallRestoresStoredPackageLock(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            val install = ":kotlinInstallJsNpmDependencies"
+            val upgrade = ":kotlinUpgradeJsPackageLock"
+            val sharedNpmProject = projectPath.resolve("build/js/shared-npm-project")
+            val installedLockFile = sharedNpmProject.resolve("package-lock.json")
+            val storedLockFile = projectPath.resolve("kotlin-js-store/package-lock.json")
+            val mismatchMessage = LockCopyTask.packageLockMismatchMessage("kotlinUpgradeJsPackageLock")
+            val pinnedVersion = "-PleftPadVersion=1.2.0"
+            val versionRange = "-PleftPadVersion=^1.2.0"
+            fun installedLeftPadVersion() = readPackageJson(sharedNpmProject.resolve("node_modules/left-pad/package.json")).version
+
+            // The exact version pins left-pad to 1.2.0 in the new stored lock file.
+            build(install, nodeJsToolchainDownload, pinnedVersion) {
+                assertTasksExecuted(install)
+                assertEquals("1.2.0", lockedVersion(storedLockFile, "left-pad"))
+            }
+
+            // npm keeps the locked 1.2.0, as it satisfies the range. Only the declared range of the workspace changes in the lock file.
+            build(upgrade, nodeJsToolchainDownload, versionRange) {
+                assertTasksExecuted(install, upgrade)
+                assertEquals("1.2.0", installedLeftPadVersion())
+                assertEquals("1.2.0", lockedVersion(storedLockFile, "left-pad"))
+            }
+
+            // After `clean`, only the stored lock file pins left-pad to 1.2.0.
             build("clean")
-            build(install, nodeJsToolchainDownload, "-PaddLeftPad=true") {
+            assertFileNotExists(installedLockFile)
+            build(install, nodeJsToolchainDownload, versionRange) {
                 assertTasksExecuted(install)
                 assertOutputDoesNotContain(mismatchMessage)
-                assertEquals("1.3.0", lockedVersion(installedLockFile, "left-pad"))
+                assertEquals("1.2.0", installedLeftPadVersion())
+                assertEquals("1.2.0", lockedVersion(installedLockFile, "left-pad"))
+            }
+
+            // Without the stored lock file, npm resolves the range to the latest version.
+            storedLockFile.deleteExisting()
+            build("clean")
+            assertFileNotExists(installedLockFile)
+            build(install, nodeJsToolchainDownload, versionRange) {
+                assertTasksExecuted(install)
+                assertEquals("1.3.0", installedLeftPadVersion())
+                assertEquals("1.3.0", lockedVersion(storedLockFile, "left-pad"), "a new lock file is stored")
             }
         }
     }
@@ -917,7 +961,8 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
      * Adds `:lib-a`, with the JS and WasmJS targets depending on `is-even`.
      * The settings plugin applies the shared npm project to the root project, and `:lib-a` registers itself with it.
      *
-     * `left-pad` is added with the `addLeftPad` Gradle property, and an npm package that does not exist with `addUnknownPackage`.
+     * `left-pad` is added with the `addLeftPad` Gradle property, or with the version or range of the `leftPadVersion` Gradle property,
+     * and an npm package that does not exist with `addUnknownPackage`.
      *
      * With [enablePreview] `false`, the legacy npm dependency resolution is used until [enableWebIsolatedProjectsSupportPreview] is called.
      */
@@ -938,6 +983,9 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                         npm("is-even", "1.0.0")
                         if (project.hasProperty("addLeftPad")) {
                             npm("left-pad", "1.3.0")
+                        }
+                        project.findProperty("leftPadVersion")?.let { leftPadVersion ->
+                            npm("left-pad", leftPadVersion.toString())
                         }
                         if (project.hasProperty("addUnknownPackage")) {
                             npm("kotlin-shared-npm-project-unknown-package-kt-91655", "1.0.0")
