@@ -5833,7 +5833,7 @@ public abstract class org/jetbrains/kotlin/gradle/targets/web/npm/KotlinSharedNp
 public abstract class org/jetbrains/kotlin/gradle/targets/web/npm/shared/KotlinInstallNpmDependenciesTask : org/gradle/api/DefaultTask, org/jetbrains/kotlin/gradle/plugin/diagnostics/UsesKotlinToolingDiagnostics, org/jetbrains/kotlin/gradle/tasks/nodejs/UsesNodeJsToolchainService {
 	public abstract fun getArgs ()Lorg/gradle/api/provider/ListProperty;
 	public abstract fun getIgnoreScripts ()Lorg/gradle/api/provider/Property;
-	public final fun getLockFileOutput ()Lorg/gradle/api/provider/Provider;
+	public final fun getLockFileOutput ()Lorg/gradle/api/file/RegularFileProperty;
 	public final fun getNodeModulesDirectory ()Lorg/gradle/api/provider/Provider;
 	public abstract fun getSharedNpmProjectDirectory ()Lorg/gradle/api/file/DirectoryProperty;
 	public abstract fun getStoredLockFile ()Lorg/gradle/api/file/RegularFileProperty;

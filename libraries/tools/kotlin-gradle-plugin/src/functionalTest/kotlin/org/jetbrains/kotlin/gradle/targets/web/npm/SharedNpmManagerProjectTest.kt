@@ -277,6 +277,27 @@ class SharedNpmManagerProjectTest {
     }
 
     @Test
+    fun `store and upgrade package lock tasks depend on the install task of their platform`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+        for (platform in KotlinWebPlatformType.entries) {
+            for (taskName in listOf(storePackageLockTaskName(platform), upgradePackageLockTaskName(platform))) {
+                val task = root.tasks.getByName(taskName)
+                assertEquals(
+                    setOf(installNpmDependenciesTaskName(platform)),
+                    task.taskDependencies.getDependencies(task).map { it.name }.toSet(),
+                    taskName,
+                )
+            }
+        }
+    }
+
+    @Test
     @OptIn(ExperimentalNodeJsToolchainDsl::class)
     fun `install npm dependencies tasks can be configured when the root project applies the Kotlin plugin`() {
         val root = buildProjectWithMPP(
