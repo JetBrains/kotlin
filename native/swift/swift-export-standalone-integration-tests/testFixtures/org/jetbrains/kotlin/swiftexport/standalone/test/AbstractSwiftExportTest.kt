@@ -177,7 +177,10 @@ abstract class AbstractSwiftExportTest : ExternalSourceTransformersProvider {
                 } - originalTestCase.rootModules)
                 .filterNot { it.isCinteropReexport() }
                 .toSet(),
-            dependencies = givenModules + reexportGivens
+            dependencies = givenModules + reexportGivens,
+            binaryOptions = originalTestCase.freeCompilerArgs.compilerArgs.filter {
+                it.startsWith("-Xbinary=") || it.startsWith("-Xruntime-logs=")
+            },
         )
         return swiftExportOutputs to resultingTestCase
     }
@@ -330,6 +333,7 @@ abstract class AbstractSwiftExportTest : ExternalSourceTransformersProvider {
         sources: List<File>,
         modules: Set<TestModule.Exclusive> = emptySet(),
         dependencies: Set<TestModule.Given>? = null,
+        binaryOptions: List<String> = emptyList(),
     ): TestCase {
         val module = TestModule.newDefaultModule()
         sources.forEach { module.files += TestFile.createCommitted(it, module) }
@@ -358,7 +362,7 @@ abstract class AbstractSwiftExportTest : ExternalSourceTransformersProvider {
                     "-Xdisable-ir-checkers=IrFieldVisibilityChecker,IrTypeParameterScopeChecker", // triggered by kotlinx.coroutines 1.9.0
                     "-XXLanguage:+CompanionBlocks", // needed by companionBlocksAndExtensions test
                     "-XXLanguage:+CompanionExtensions", // needed by companionBlocksAndExtensions test
-                )
+                ) + binaryOptions
             ),
             nominalPackageName = PackageName(testName),
             checks = TestRunChecks.Default(testRunSettings.get<Timeouts>().executionTimeout).run {
