@@ -8,7 +8,7 @@ KaAnonymousFunctionSymbol:
   isActual: false
   isCompanion: false
   isExpect: false
-  isExtension: false
+  isExtension: true
   isExternal: false
   location: LOCAL
   modality: FINAL
@@ -71,7 +71,7 @@ KaAnonymousFunctionSymbol:
   isActual: false
   isCompanion: false
   isExpect: false
-  isExtension: false
+  isExtension: true
   isExternal: false
   location: LOCAL
   modality: FINAL
@@ -625,7 +625,7 @@ KaAnonymousFunctionSymbol:
   isActual: false
   isCompanion: false
   isExpect: false
-  isExtension: false
+  isExtension: true
   isExternal: false
   location: LOCAL
   modality: FINAL
@@ -860,7 +860,7 @@ KaAnonymousFunctionSymbol:
   isActual: false
   isCompanion: false
   isExpect: false
-  isExtension: false
+  isExtension: true
   isExternal: false
   location: LOCAL
   modality: FINAL
