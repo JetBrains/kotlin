@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.backend.jvm.inlineClassField
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClass
 import org.jetbrains.kotlin.ir.util.eraseIfTypeParameter
 import org.jetbrains.kotlin.backend.jvm.mapping.IrTypeMapper
+import org.jetbrains.kotlin.backend.jvm.mapping.implementsJvmInterface
 import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.codegen.StackValue
 import org.jetbrains.kotlin.ir.declarations.IrClass
@@ -62,9 +63,30 @@ abstract class PromisedValue(val codegen: ExpressionCodegen, val type: Type, val
             return
         }
 
-        if (type != target || (castForReified && irType.anyTypeArgument { it.isReified })) {
-            StackValue.coerce(type, target, mv, type == target)
+        coerceFromStack(type, target, erasedSourceType, castForReified)
+    }
+
+    // Coerces a value on the stack from `fromType` to `target`.
+    // A cast is elided if `fromType` already implements the `target` interface, unless `castForReified == true` and `irType` has a reified type argument.
+    protected fun coerceFromStack(
+        fromType: Type,
+        target: Type,
+        erasedSourceType: IrType,
+        castForReified: Boolean,
+    ) {
+        val forceReifiedCast = castForReified && irType.anyTypeArgument { it.isReified }
+        if (fromType == target && !forceReifiedCast) return
+
+        if (!forceReifiedCast) {
+            val boxedOrSame = AsmUtil.boxType(fromType)
+            // It is always valid to elide a valid upcast to an interface on the JVM.
+            if (typeMapper.implementsJvmInterface(boxedOrSame, erasedSourceType, target)) {
+                StackValue.coerce(fromType, boxedOrSame, mv, false)
+                return
+            }
         }
+
+        StackValue.coerce(fromType, target, mv, fromType == target)
     }
 
     abstract fun discard()
@@ -110,7 +132,7 @@ abstract class BooleanValue(codegen: ExpressionCodegen) :
         mv.iconst(0)
         mv.mark(end)
         if (Type.BOOLEAN_TYPE != target) {
-            StackValue.coerce(Type.BOOLEAN_TYPE, target, mv)
+            coerceFromStack(Type.BOOLEAN_TYPE, target, irType, castForReified = false)
         }
     }
 
@@ -127,7 +149,7 @@ class BooleanConstant(codegen: ExpressionCodegen, val value: Boolean) : BooleanV
     override fun materializeAt(target: Type, irTarget: IrType, castForReified: Boolean) {
         mv.iconst(if (value) 1 else 0)
         if (Type.BOOLEAN_TYPE != target) {
-            StackValue.coerce(Type.BOOLEAN_TYPE, target, mv)
+            coerceFromStack(Type.BOOLEAN_TYPE, target, irType, castForReified = false)
         }
     }
 

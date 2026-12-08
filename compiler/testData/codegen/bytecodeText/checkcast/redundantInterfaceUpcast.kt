@@ -66,11 +66,11 @@ fun interfaceMerges(c: Boolean, s1: CSub1, s2: CSub2): Int {
     return a.id() + b.id() + d.id()
 }
 
-// 19 CHECKCAST
-// 8 CHECKCAST IBase
-// 1 CHECKCAST java/util/List
-// 1 CHECKCAST java/util/Collection
-// 2 CHECKCAST java/lang/Iterable
-// 2 CHECKCAST java/lang/CharSequence
-// 2 CHECKCAST java/lang/Comparable
-// 2 CHECKCAST java/util/Map
+// 1 CHECKCAST
+// 0 CHECKCAST IBase
+// 0 CHECKCAST java/util/List
+// 0 CHECKCAST java/util/Collection
+// 0 CHECKCAST java/lang/Iterable
+// 0 CHECKCAST java/lang/CharSequence
+// 0 CHECKCAST java/lang/Comparable
+// 0 CHECKCAST java/util/Map
