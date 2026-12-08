@@ -23,6 +23,6 @@ public final class EverythingC {
     @org.jetbrains.annotations.NotNull()
     @java.lang.Deprecated()
     public final java.lang.String foo_with_introduce(int a) {
-        return null;
+        throw null;
     }
 }

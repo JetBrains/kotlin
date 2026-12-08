@@ -101,14 +101,14 @@ public final class B extends A {
     @org.jetbrains.annotations.NotNull()
     public java.lang.String openMethod(@org.jetbrains.annotations.NotNull()
     kotlin.UInt a) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmExposeBoxed()
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String ownMethod(@org.jetbrains.annotations.NotNull()
     kotlin.UInt a) {
-        return null;
+        throw null;
     }
 
     @Anno()
@@ -116,7 +116,7 @@ public final class B extends A {
     @org.jetbrains.annotations.NotNull()
     public java.lang.String openMethodAnnotated(@org.jetbrains.annotations.NotNull()
     kotlin.UInt a) {
-        return null;
+        throw null;
     }
 
     @Anno()
@@ -124,7 +124,7 @@ public final class B extends A {
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String ownMethodAnnotated(@org.jetbrains.annotations.NotNull()
     kotlin.UInt a) {
-        return null;
+        throw null;
     }
 }
 
@@ -156,6 +156,6 @@ public final class C {
     @kotlin.jvm.JvmExposeBoxed()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }

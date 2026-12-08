@@ -25,7 +25,7 @@ public abstract class Paper implements kaptk2.b451982470.Scissors {
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public final error.NonExistentClass getPiedra() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final error.NonExistentClass piedra = null;

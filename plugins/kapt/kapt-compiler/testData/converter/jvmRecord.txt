@@ -130,20 +130,20 @@ java.lang.String name) {
     }
 
     public final byte b() {
-        return 0;
+        throw null;
     }
 
     public final short s() {
-        return 0;
+        throw null;
     }
 
     public final char c() {
-        return '\u0000';
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String name() {
-        return null;
+        throw null;
     }
 
     public Narrow(@org.jetbrains.annotations.NotNull()
@@ -152,43 +152,43 @@ java.lang.String name) {
     }
 
     public final byte component1() {
-        return 0;
+        throw null;
     }
 
     public final short component2() {
-        return 0;
+        throw null;
     }
 
     public final char component3() {
-        return '\u0000';
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String component4() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final Narrow copy(byte b, short s, char c, @org.jetbrains.annotations.NotNull()
     java.lang.String name) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
 
@@ -257,35 +257,35 @@ public final class Plain {
 
         @org.jetbrains.annotations.NotNull()
         public final java.lang.String s() {
-            return null;
+            throw null;
         }
 
         @org.jetbrains.annotations.NotNull()
         public final java.lang.String component1() {
-            return null;
+            throw null;
         }
 
         @org.jetbrains.annotations.NotNull()
         public final Plain.NestedRecord copy(@org.jetbrains.annotations.NotNull()
         java.lang.String s) {
-            return null;
+            throw null;
         }
 
         @java.lang.Override()
         public boolean equals(@org.jetbrains.annotations.Nullable()
         java.lang.Object other) {
-            return false;
+            throw null;
         }
 
         @java.lang.Override()
         public int hashCode() {
-            return 0;
+            throw null;
         }
 
         @java.lang.Override()
         @org.jetbrains.annotations.NotNull()
         public java.lang.String toString() {
-            return null;
+            throw null;
         }
     }
 }
@@ -344,7 +344,7 @@ public final class PrivateComponent {
     private final int x = 0;
 
     public final int y() {
-        return 0;
+        throw null;
     }
     private final int y = 0;
 
@@ -352,33 +352,33 @@ public final class PrivateComponent {
     }
 
     private final int component1() {
-        return 0;
+        throw null;
     }
 
     public final int component2() {
-        return 0;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final PrivateComponent copy(int x, int y) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
 
@@ -425,34 +425,34 @@ public final class PrivateConstructor {
     }
 
     public final int i() {
-        return 0;
+        throw null;
     }
     private final int i = 0;
 
     public final int component1() {
-        return 0;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final PrivateConstructor copy(int i) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
 
@@ -520,11 +520,11 @@ public final record R<T extends java.lang.Object>(int x, T y) implements I {
     }
 
     public final int x() {
-        return 0;
+        throw null;
     }
 
     public final T y() {
-        return null;
+        throw null;
     }
 
     public R(T y) {
@@ -533,38 +533,38 @@ public final record R<T extends java.lang.Object>(int x, T y) implements I {
 
     @java.lang.Override()
     public int foo() {
-        return 0;
+        throw null;
     }
 
     public final int component1() {
-        return 0;
+        throw null;
     }
 
     public final T component2() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final R<T> copy(@A()
     int x, T y) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 
     @A()
@@ -617,33 +617,33 @@ public final record RecordNamed(int record) {
     }
 
     public final int record() {
-        return 0;
+        throw null;
     }
 
     public final int component1() {
-        return 0;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final RecordNamed copy(int record) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
 
@@ -690,29 +690,29 @@ public final class SpaceNamed {
     }
 
     public final int component1() {
-        return 0;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final SpaceNamed copy(int p0_359974038) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
 
@@ -768,7 +768,7 @@ public final record Throwing(int i) {
 
     @kotlin.jvm.Throws(exceptionClasses = {java.io.IOException.class})
     public final int i() {
-        return 0;
+        throw null;
     }
 
     @kotlin.jvm.Throws(exceptionClasses = {java.io.IOException.class})
@@ -778,33 +778,33 @@ public final record Throwing(int i) {
 
     @kotlin.jvm.Throws(exceptionClasses = {java.io.IOException.class})
     public final int i(int x) throws java.io.IOException {
-        return 0;
+        throw null;
     }
 
     public final int component1() {
-        return 0;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final Throwing copy(int i) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
 
@@ -869,12 +869,12 @@ java.util.List<java.lang.String> strings) {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.lang.Number> numbers() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.lang.String> strings() {
-        return null;
+        throw null;
     }
 
     public Variance() {
@@ -883,36 +883,36 @@ java.util.List<java.lang.String> strings) {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.lang.Number> component1() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.lang.String> component2() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final Variance copy(@org.jetbrains.annotations.NotNull()
     java.util.List<? extends java.lang.Number> numbers, @org.jetbrains.annotations.NotNull()
     java.util.List<java.lang.String> strings) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
 
@@ -988,17 +988,17 @@ java.util.Map<java.lang.String, java.util.List<java.lang.Number>> nested) {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<? extends java.lang.Number> wild() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.lang.Number> suppressed() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.Map<java.lang.String, java.util.List<java.lang.Number>> nested() {
-        return null;
+        throw null;
     }
 
     public Wildcards() {
@@ -1007,17 +1007,17 @@ java.util.Map<java.lang.String, java.util.List<java.lang.Number>> nested) {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<? extends java.lang.Number> component1() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.lang.Number> component2() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.Map<java.lang.String, java.util.List<java.lang.Number>> component3() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
@@ -1025,24 +1025,24 @@ java.util.Map<java.lang.String, java.util.List<java.lang.Number>> nested) {
     java.util.List<? extends java.lang.Number> wild, @org.jetbrains.annotations.NotNull()
     java.util.List<java.lang.Number> suppressed, @org.jetbrains.annotations.NotNull()
     java.util.Map<java.lang.String, ? extends java.util.List<? extends java.lang.Number>> nested) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
 
@@ -1125,17 +1125,17 @@ int[] array) {
 
     @org.jetbrains.annotations.Nullable()
     public final java.lang.String s() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.lang.String> list() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final int[] array() {
-        return null;
+        throw null;
     }
 
     /**
@@ -1179,33 +1179,33 @@ int[] array) {
         }
 
         public final long i() {
-            return 0L;
+            throw null;
         }
 
         public final long component1() {
-            return 0L;
+            throw null;
         }
 
         @org.jetbrains.annotations.NotNull()
         public final WithCompanion.Nested copy(long i) {
-            return null;
+            throw null;
         }
 
         @java.lang.Override()
         public boolean equals(@org.jetbrains.annotations.Nullable()
         java.lang.Object other) {
-            return false;
+            throw null;
         }
 
         @java.lang.Override()
         public int hashCode() {
-            return 0;
+            throw null;
         }
 
         @java.lang.Override()
         @org.jetbrains.annotations.NotNull()
         public java.lang.String toString() {
-            return null;
+            throw null;
         }
     }
 
@@ -1230,7 +1230,7 @@ int[] array) {
 
         @org.jetbrains.annotations.Nullable()
         public final java.lang.String s() {
-            return null;
+            throw null;
         }
     }
 
@@ -1260,17 +1260,17 @@ int[] array) {
 
     @org.jetbrains.annotations.Nullable()
     public final java.lang.String component1() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.lang.String> component2() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final int[] component3() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
@@ -1278,23 +1278,23 @@ int[] array) {
     java.lang.String s, @org.jetbrains.annotations.NotNull()
     java.util.List<java.lang.String> list, @org.jetbrains.annotations.NotNull()
     int[] array) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }

@@ -298,7 +298,7 @@ class KaptStubDirectConverter(
         args.joinTo(this, separator = ", ", prefix = "(", postfix = ");")
     }
 
-    override fun makeReturn(arg: String): String = "return $arg;"
+    override fun makeThrow(arg: String): String = "throw $arg;"
     override fun makeTypeApply(type: String, typeArguments: List<String>): String {
         if (typeArguments.isEmpty()) return type
         return buildString {

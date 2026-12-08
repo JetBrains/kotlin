@@ -56,13 +56,13 @@ public abstract @interface Foo {
         @org.jetbrains.annotations.NotNull()
         public final Foo create(@org.jetbrains.annotations.NotNull()
         java.lang.String value) {
-            return null;
+            throw null;
         }
         public static final int CONST = 42;
 
         @org.jetbrains.annotations.NotNull()
         public final java.lang.String getNamed() {
-            return null;
+            throw null;
         }
 
         @kotlin.jvm.JvmStatic()

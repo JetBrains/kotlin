@@ -24,14 +24,14 @@ public final class Boo {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getZ() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static final java.lang.String z = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String foo() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     public static final Boo INSTANCE = null;
@@ -145,19 +145,19 @@ public final class Foo {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getBString() {
-        return null;
+        throw null;
     }
     private static final int bInt = 5;
 
     public final int getBInt() {
-        return 0;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static java.lang.String cString = "baz";
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getCString() {
-        return null;
+        throw null;
     }
 
     public final void setCString(@org.jetbrains.annotations.NotNull()
@@ -166,7 +166,7 @@ public final class Foo {
     private static int cInt = 7;
 
     public final int getCInt() {
-        return 0;
+        throw null;
     }
 
     public final void setCInt(int p0) {
@@ -176,53 +176,53 @@ public final class Foo {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getD() {
-        return null;
+        throw null;
     }
     private static final int e = 0;
 
     public final int getE() {
-        return 0;
+        throw null;
     }
     private static final int f = 8;
 
     public final int getF() {
-        return 0;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static final java.lang.String g = "ab";
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getG() {
-        return null;
+        throw null;
     }
 
     public final int getH() {
-        return 0;
+        throw null;
     }
     private static final int h = -4;
 
     public final int getI() {
-        return 0;
+        throw null;
     }
     private static final int i = 2147483647;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getJ() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static final java.lang.String j = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getK() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static final java.lang.String k = null;
     private static final int aliasedInt = 1;
 
     public final int getAliasedInt() {
-        return 0;
+        throw null;
     }
     private static final int aliasedUInt = 1;
     @org.jetbrains.annotations.NotNull()
@@ -315,35 +315,35 @@ public final class HavingState {
 
     @org.jetbrains.annotations.NotNull()
     public final State getState() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final State state = State.START;
 
     @org.jetbrains.annotations.NotNull()
     public final State[] getStateArray() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final State[] stateArray = {State.START};
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String[] getStringArray() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.String[] stringArray = {"foo"};
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.lang.String> getStringList() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.List<java.lang.String> stringList = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.Integer[] getIntArray() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.Integer[] intArray = {1};
@@ -352,12 +352,12 @@ public final class HavingState {
 
     @org.jetbrains.annotations.NotNull()
     public final float[] getFloatArray() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.lang.Integer> getIntList() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.List<java.lang.Integer> intList = null;
@@ -365,14 +365,14 @@ public final class HavingState {
 
     @org.jetbrains.annotations.NotNull()
     public final kotlin.UInt[] getUintArray() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final kotlin.UInt[] uintArray = {1};
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<kotlin.UInt> getUintList() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.List<kotlin.UInt> uintList = null;
@@ -381,12 +381,12 @@ public final class HavingState {
 
     @org.jetbrains.annotations.NotNull()
     public final kotlin.reflect.KClass<State> getClazz() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.Class<State> getJavaClass() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.Class<State> javaClass = null;
@@ -395,7 +395,7 @@ public final class HavingState {
 
     @org.jetbrains.annotations.NotNull()
     public final kotlin.reflect.KClass<? extends java.lang.Object> getAnonymous() {
-        return null;
+        throw null;
     }
 }
 
@@ -427,7 +427,7 @@ public enum State {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<State> getEntries() {
-        return null;
+        throw null;
     }
 }
 

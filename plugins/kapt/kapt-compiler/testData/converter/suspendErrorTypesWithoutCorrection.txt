@@ -26,13 +26,13 @@ public final class Foo {
     @org.jetbrains.annotations.Nullable()
     public final java.lang.Object a(@org.jetbrains.annotations.NotNull()
     kotlin.coroutines.Continuation<error.NonExistentClass> $completion) {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.Nullable()
     public final java.lang.Object c(@org.jetbrains.annotations.NotNull()
     kotlin.coroutines.Continuation<? super java.util.List<error.NonExistentClass>> $completion) {
-        return null;
+        throw null;
     }
 }
 

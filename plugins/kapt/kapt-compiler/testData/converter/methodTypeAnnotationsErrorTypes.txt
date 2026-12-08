@@ -79,14 +79,14 @@ public final class Methods {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.@SourceAnno() List<java.util.@Anno() List<Missing>> result() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.@Anno() List<Missing> extension(@org.jetbrains.annotations.NotNull()
     java.util.@Anno() List<Missing> $this$extension, @org.jetbrains.annotations.NotNull()
     java.util.@SourceAnno() List<Missing> value) {
-        return null;
+        throw null;
     }
 
     public final void contextual(@org.jetbrains.annotations.NotNull()
@@ -96,7 +96,7 @@ public final class Methods {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.@Anno() @SourceAnno() List<Missing> getProperty() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private java.util.@Anno() @SourceAnno() List<Missing> property;
@@ -108,7 +108,7 @@ public final class Methods {
     @org.jetbrains.annotations.NotNull()
     public final java.util.@SourceAnno() List<Missing> getExtensionProperty(@org.jetbrains.annotations.NotNull()
     java.util.@Anno() List<Missing> $this$extensionProperty) {
-        return null;
+        throw null;
     }
 
     public final void setExtensionProperty(@org.jetbrains.annotations.NotNull()
@@ -120,14 +120,14 @@ public final class Methods {
     public final java.lang.Object suspending(@org.jetbrains.annotations.NotNull()
     java.util.@Anno() List<Missing> value, @org.jetbrains.annotations.NotNull()
     kotlin.coroutines.Continuation<? super java.util.@SourceAnno() List<? extends java.util.@Anno() List<Missing>>> $completion) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmSuppressWildcards()
     @org.jetbrains.annotations.Nullable()
     public final java.lang.Object suppressedSuspending(@org.jetbrains.annotations.NotNull()
     kotlin.coroutines.Continuation<java.util.@Anno() List<java.util.@SourceAnno() List<Missing>>> $completion) {
-        return null;
+        throw null;
     }
 }
 

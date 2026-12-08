@@ -76,7 +76,7 @@ public final class Modifiers {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getTransientField() {
-        return null;
+        throw null;
     }
     @kotlin.jvm.Transient()
     @org.jetbrains.annotations.NotNull()
@@ -84,7 +84,7 @@ public final class Modifiers {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getVolatileField() {
-        return null;
+        throw null;
     }
 
     public final void setVolatileField(@org.jetbrains.annotations.NotNull()
@@ -101,21 +101,21 @@ public final class Modifiers {
     @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String overloads() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String overloads(@org.jetbrains.annotations.NotNull()
     java.lang.String a) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String overloads(@org.jetbrains.annotations.NotNull()
     java.lang.String a, int n) {
-        return null;
+        throw null;
     }
 }
 

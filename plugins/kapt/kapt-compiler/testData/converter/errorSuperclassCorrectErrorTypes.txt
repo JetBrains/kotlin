@@ -18,32 +18,32 @@ public final class Child extends kotlin.collections.AbstractList<java.lang.Strin
 
     @java.lang.Override()
     public final boolean contains(java.lang.Object element) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean contains(java.lang.String element) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public final int indexOf(java.lang.Object element) {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     public int indexOf(java.lang.String element) {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     public final int lastIndexOf(java.lang.Object element) {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     public int lastIndexOf(java.lang.String element) {
-        return 0;
+        throw null;
     }
 }
 
@@ -181,12 +181,12 @@ public final class MappedList<R extends java.lang.Object> extends kotlin.collect
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.Void get(int index) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public int getSize() {
-        return 0;
+        throw null;
     }
 }
 
@@ -240,7 +240,7 @@ public final class SomeHolder extends test.ValueHolder<GeneratedClass> {
 
     @org.jetbrains.annotations.NotNull()
     public final GeneratedClass getFoo() {
-        return null;
+        throw null;
     }
 
     public final void setFoo(@org.jetbrains.annotations.NotNull()
@@ -320,7 +320,7 @@ public final class TFooBar extends Foo implements test.Intf, Bar {
 
     @org.jetbrains.annotations.NotNull()
     public final X getA() {
-        return null;
+        throw null;
     }
 }
 
@@ -354,7 +354,7 @@ public final class TFooBar2 implements Foo, Bar {
 
     @org.jetbrains.annotations.NotNull()
     public final X getA() {
-        return null;
+        throw null;
     }
 }
 
@@ -561,7 +561,7 @@ public class ValueHolder<T extends java.lang.Object> {
     }
 
     public final T getValue() {
-        return null;
+        throw null;
     }
     private final T value = null;
 }

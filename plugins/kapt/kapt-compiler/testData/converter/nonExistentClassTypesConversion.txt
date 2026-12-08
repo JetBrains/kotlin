@@ -302,7 +302,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final ABC getA() {
-        return null;
+        throw null;
     }
 
     public final void setA(@org.jetbrains.annotations.NotNull()
@@ -313,27 +313,27 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.Nullable()
     public final ABC getB() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.Nullable()
     private final java.util.List<ABC> c = null;
 
     @org.jetbrains.annotations.Nullable()
     public final java.util.List<ABC> getC() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.Nullable()
     private final java.util.List<java.util.Map<BCD, ABC<java.util.List<BCD>>>> d = null;
 
     @org.jetbrains.annotations.Nullable()
     public final java.util.List<java.util.Map<BCD, ABC<java.util.List<BCD>>>> getD() {
-        return null;
+        throw null;
     }
     public java.util.List<? extends java.util.Map<? extends ABC, BCD>> e;
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.util.Map<? extends ABC, BCD>> getE() {
-        return null;
+        throw null;
     }
 
     public final void setE(@org.jetbrains.annotations.NotNull()
@@ -343,7 +343,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<?> getF() {
-        return null;
+        throw null;
     }
 
     public final void setF(@org.jetbrains.annotations.NotNull()
@@ -353,7 +353,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<?> getG() {
-        return null;
+        throw null;
     }
 
     public final void setG(@org.jetbrains.annotations.NotNull()
@@ -362,7 +362,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<java.lang.Integer, java.lang.String> getH() {
-        return null;
+        throw null;
     }
     public ABC<java.lang.Integer, java.lang.String> h;
 
@@ -372,7 +372,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final kotlin.jvm.functions.Function2<ABC, java.util.List<BCD>, CDE> getI() {
-        return null;
+        throw null;
     }
     public kotlin.jvm.functions.Function2<ABC, ? super java.util.List<BCD>, CDE> i;
 
@@ -382,7 +382,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final kotlin.jvm.functions.Function0<CDE> getJ() {
-        return null;
+        throw null;
     }
     public kotlin.jvm.functions.Function0<CDE> j;
 
@@ -392,7 +392,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final kotlin.jvm.functions.Function2<ABC, java.util.List<BCD>, CDE> getK() {
-        return null;
+        throw null;
     }
     public kotlin.jvm.functions.Function2<ABC, ? super java.util.List<BCD>, CDE> k;
 
@@ -402,7 +402,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final ABC.BCD.EFG getL() {
-        return null;
+        throw null;
     }
     public ABC.BCD.EFG l;
 
@@ -413,7 +413,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final ABC getCoocoo() {
-        return null;
+        throw null;
     }
 
     public final void setCoocoo(@org.jetbrains.annotations.NotNull()
@@ -423,7 +423,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<java.lang.String> getCoocoo2() {
-        return null;
+        throw null;
     }
 
     public final void setCoocoo2(@org.jetbrains.annotations.NotNull()
@@ -433,7 +433,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<ABC> getCoocoo21() {
-        return null;
+        throw null;
     }
 
     public final void setCoocoo21(@org.jetbrains.annotations.NotNull()
@@ -443,7 +443,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<java.lang.String, java.lang.String> getCoocoo3() {
-        return null;
+        throw null;
     }
 
     public final void setCoocoo3(@org.jetbrains.annotations.NotNull()
@@ -453,7 +453,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<java.lang.String, ABC<ABC>> getCoocoo31() {
-        return null;
+        throw null;
     }
 
     public final void setCoocoo31(@org.jetbrains.annotations.NotNull()
@@ -462,7 +462,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final ABC getNested() {
-        return null;
+        throw null;
     }
     public ABC nested;
 
@@ -472,7 +472,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final Two getWrongArityAlias() {
-        return null;
+        throw null;
     }
 
     public final void setWrongArityAlias(@org.jetbrains.annotations.NotNull()
@@ -483,33 +483,33 @@ public final class Test<G extends java.lang.Object> {
     @org.jetbrains.annotations.NotNull()
     public final Two wrongArityAlias(@org.jetbrains.annotations.NotNull()
     Two p) {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final error.NonExistentClass getM() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final error.NonExistentClass m = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getN() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.String n = "";
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<error.NonExistentClass> getQ() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.List<error.NonExistentClass> q = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<error.NonExistentClass>>>>>>>>>> getO11() {
-        return null;
+        throw null;
     }
     public java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<error.NonExistentClass>>>>>>>>>> o11;
 
@@ -519,7 +519,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<ABC>>>>>>>>> getO10() {
-        return null;
+        throw null;
     }
     public java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<ABC>>>>>>>>> o10;
 
@@ -529,7 +529,7 @@ public final class Test<G extends java.lang.Object> {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.Calendar.Builder getP() {
-        return null;
+        throw null;
     }
     public java.util.Calendar.Builder p;
 
@@ -540,7 +540,7 @@ public final class Test<G extends java.lang.Object> {
     @org.jetbrains.annotations.Nullable()
     public final BCD f1(@org.jetbrains.annotations.NotNull()
     ABC a) {
-        return null;
+        throw null;
     }
 
     public final <T extends java.lang.Object>void f2(@org.jetbrains.annotations.NotNull()
@@ -549,23 +549,23 @@ public final class Test<G extends java.lang.Object> {
 
     public final <T extends java.lang.Object>long f3(@org.jetbrains.annotations.NotNull()
     ABC a, int b) {
-        return 0L;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final error.NonExistentClass f4() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<error.NonExistentClass> f6() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.Nullable()
     public final <T extends java.lang.Object>java.lang.Class<java.lang.Enum<?>> f5(@org.jetbrains.annotations.NotNull()
     MyType<T> $this$f5) {
-        return null;
+        throw null;
     }
 }
 
@@ -599,7 +599,7 @@ public final class VarargClass {
 
     @org.jetbrains.annotations.NotNull()
     public final Unresolved[] getVc() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final Unresolved[] vc = null;

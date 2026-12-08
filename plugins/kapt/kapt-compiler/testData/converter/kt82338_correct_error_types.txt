@@ -66,6 +66,6 @@ public enum MyEnum {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<kaptk2.b458124793.myenum.MyEnum> getEntries() {
-        return null;
+        throw null;
     }
 }

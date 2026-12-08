@@ -28,7 +28,7 @@ public abstract interface Intf {
         @java.lang.Deprecated()
         public static int getColor(@org.jetbrains.annotations.NotNull()
         Intf $this) {
-            return 0;
+            throw null;
         }
     }
 
@@ -59,14 +59,14 @@ public abstract interface Intf {
         private static final int BLACK = 1;
 
         public final int getBLACK() {
-            return 0;
+            throw null;
         }
         public static final int WHITE = 2;
     }
     public static final int WHITE = 2;
 
     public default int getColor() {
-        return 0;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     public static final Intf.Companion Companion = null;

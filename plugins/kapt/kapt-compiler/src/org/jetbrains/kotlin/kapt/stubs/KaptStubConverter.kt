@@ -1271,9 +1271,8 @@ abstract class ParameterizedKaptStubConverter<
         } else if (asmReturnType == Type.VOID_TYPE) {
             makeBlock(emptyList())
         } else {
-            val convertedDefaultValue = convertLiteral(containingClass, getDefaultValue(asmReturnType))
-            val returnStatement = makeReturn(convertedDefaultValue)
-            makeBlock(listOf(returnStatement))
+            // Unlike `return null`, `throw null` compiles for any return type, including null-restricted ones.
+            makeBlock(listOf(makeThrow(makeNullLiteral())))
         }
 
         lineMappings.registerMethod(containingClass, method)
@@ -2094,7 +2093,7 @@ abstract class ParameterizedKaptStubConverter<
 
     protected abstract fun makeBlock(statements: List<Statement>): Block
     protected abstract fun makeSimpleCallStatement(name: String, args: List<Expression>): Statement
-    protected abstract fun makeReturn(arg: Expression): Statement
+    protected abstract fun makeThrow(arg: Expression): Statement
 
     protected abstract fun makeMethod(
         method: MethodNode,

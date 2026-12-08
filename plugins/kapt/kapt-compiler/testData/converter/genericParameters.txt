@@ -36,7 +36,7 @@ public final class MappedList<T extends java.lang.Object, R extends java.lang.Ob
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<T> getList() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.List<T> list = null;
@@ -45,11 +45,11 @@ public final class MappedList<T extends java.lang.Object, R extends java.lang.Ob
 
     @java.lang.Override()
     public R get(int index) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public int getSize() {
-        return 0;
+        throw null;
     }
 }

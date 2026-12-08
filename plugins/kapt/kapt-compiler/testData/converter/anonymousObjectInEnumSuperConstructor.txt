@@ -50,11 +50,11 @@ public enum Foo {
 
     @org.jetbrains.annotations.NotNull()
     public final Callback getCallback() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<Foo> getEntries() {
-        return null;
+        throw null;
     }
 }

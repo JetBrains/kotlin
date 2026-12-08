@@ -26,12 +26,12 @@ public final class Foo {
     @org.jetbrains.annotations.Nullable()
     public final java.lang.Object a(@org.jetbrains.annotations.NotNull()
     kotlin.coroutines.Continuation<ABC> $completion) {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.Nullable()
     public final java.lang.Object c(@org.jetbrains.annotations.NotNull()
     kotlin.coroutines.Continuation<? super java.util.List<ABC>> $completion) {
-        return null;
+        throw null;
     }
 }
