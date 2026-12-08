@@ -331,7 +331,8 @@ private class EncodeOutputStream(
 
     private fun encodeByteBufferIntoOutput() {
         val symbolsEncoded = encodeIntoOutput(byteBuffer, 0, byteBufferLength)
-        check(symbolsEncoded == symbolsPerGroup)
+        // A trailing group of 1 or 2 bytes produces fewer than 4 symbols when padding is omitted
+        check(symbolsEncoded == base64.encodeSize(byteBufferLength))
         byteBufferLength = 0
     }
 
