@@ -57,8 +57,11 @@ class ProjectIsolationJsIT : KGPBaseTest() {
     @DisplayName("Installing the npm dependencies of the shared npm projects should be compatible with project isolation")
     @GradleTest
     fun testSharedNpmProjectInstall(gradleVersion: GradleVersion) {
-        project("emptyKts", gradleVersion) {
-            enableWebIsolatedProjectsSupportPreview()
+        project(
+            "emptyKts",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview),
+        ) {
             applyKotlinEcosystemSettingsPlugin()
             plugins {
                 kotlin("multiplatform").apply(false)

@@ -112,8 +112,11 @@ class ProjectIsolationIT : KGPBaseTest() {
     @JsGradlePluginTests
     @GradleTest
     fun testProjectIsolationSharedNpmProject(gradleVersion: GradleVersion) {
-        project("emptyKts", gradleVersion) {
-            enableWebIsolatedProjectsSupportPreview()
+        project(
+            "emptyKts",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview),
+        ) {
             applyKotlinEcosystemSettingsPlugin()
             plugins {
                 kotlin("multiplatform").apply(false)
@@ -196,8 +199,11 @@ class ProjectIsolationIT : KGPBaseTest() {
     @JsGradlePluginTests
     @GradleTest
     fun testProjectIsolationSharedNpmProjectWithoutEcosystemPluginGetsError(gradleVersion: GradleVersion) {
-        project("emptyKts", gradleVersion) {
-            enableWebIsolatedProjectsSupportPreview()
+        project(
+            "emptyKts",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview),
+        ) {
             plugins {
                 kotlin("multiplatform")
             }
