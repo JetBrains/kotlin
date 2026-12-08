@@ -11,6 +11,7 @@ import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalMainFunctionArgumentsDsl
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBrowserDsl
+import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.testbase.includeBuild
@@ -53,7 +54,69 @@ class ProjectIsolationJsIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("Installing the npm dependencies of the shared npm projects should be compatible with project isolation")
+    @GradleTest
+    fun testSharedNpmProjectInstall(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            enableWebIsolatedProjectsSupportPreview()
+            applyKotlinEcosystemSettingsPlugin()
+            plugins {
+                kotlin("multiplatform").apply(false)
+            }
+
+            includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "lib") {
+                buildScriptInjection {
+                    project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                    kotlinMultiplatform.apply {
+                        js { nodejs() }
+                        wasmJs { nodejs() }
+                        sourceSets.getByName("commonMain").dependencies {
+                            npm("is-even", "1.0.0")
+                        }
+                    }
+                }
+            }
+
+            includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "app") {
+                buildScriptInjection {
+                    project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                    kotlinMultiplatform.apply {
+                        js { nodejs() }
+                        wasmJs { nodejs() }
+                        sourceSets.getByName("commonMain").dependencies {
+                            implementation(project(":lib"))
+                        }
+                    }
+                }
+            }
+
+            val installTasks = listOf(
+                ":kotlinJsSetupSharedNpmProject",
+                ":kotlinWasmJsSetupSharedNpmProject",
+                ":kotlinInstallJsNpmDependencies",
+                ":kotlinInstallWasmJsNpmDependencies",
+            )
+
+            build(":kotlinNpmInstall", NODE_JS_TOOLCHAIN_DOWNLOAD) {
+                assertConfigurationCacheStored()
+                assertTasksExecuted(installTasks)
+                for (platform in listOf("js", "wasmJs")) {
+                    val isEven = projectPath.resolve("build/$platform/shared-npm-project/node_modules/is-even/package.json")
+                    assertFileExists(isEven)
+                    assertEquals("1.0.0", fromSrcPackageJson(isEven.toFile())?.version, "version of $isEven")
+                }
+            }
+
+            build(":kotlinNpmInstall", NODE_JS_TOOLCHAIN_DOWNLOAD) {
+                assertConfigurationCacheReused()
+                assertTasksUpToDate(installTasks)
+            }
+        }
+    }
+
     companion object {
+        private const val NODE_JS_TOOLCHAIN_DOWNLOAD = "-Pkotlin.js.nodeJsToolchainMode=download"
+
         internal fun BuildOptions.sharedNpmDependenciesPerProject(): BuildOptions =
             copy(freeArgs = freeArgs + "-Pkotlin.internal.npm.sharedNpmDependenciesProjectMode=PER-PROJECT")
 
