@@ -6,6 +6,8 @@
 // LANGUAGE_VERSION: 2.4
 // API_VERSION: 2.4
 // LATEST_LV_DIFFERENCE
+//    ^^^ Currently, LatestLV runner enables _other_ features like RichErrors which
+//    ^^^ force prerelease binaries for dependent module.
 
 // MODULE: m1
 // LANGUAGE: +CompanionBlocks +CompanionExtensions
