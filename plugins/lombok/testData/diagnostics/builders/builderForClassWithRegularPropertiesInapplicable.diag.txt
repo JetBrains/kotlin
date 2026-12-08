@@ -8,6 +8,10 @@
 
 /builderForClassWithRegularPropertiesInapplicable.kt:20:9: strong_warning: Property 'singularVals' is not included in the builder: builder fields are generated from the mutable properties if there are no primary constructor parameters. To make the property a builder field, declare it in the primary constructor or change it to be a mutable property.
 
+/builderForClassWithRegularPropertiesInapplicable.kt:22:9: strong_warning: Property 'valWithoutField' is not included in the builder: properties without backing fields cannot be initialized in builder and thus are not included into it.
+
+/builderForClassWithRegularPropertiesInapplicable.kt:24:9: strong_warning: Property 'varWithoutField' is not included in the builder: properties without backing fields cannot be initialized in builder and thus are not included into it.
+
 /builderForClassWithRegularPropertiesInapplicable.kt:32:17: error: Unresolved reference 'valWithoutDefault' on receiver of type 'WithoutConstructor.WithoutConstructorBuilder'.
 
 /builderForClassWithRegularPropertiesInapplicable.kt:33:17: error: Unresolved reference 'valWithDefault' on receiver of type 'WithoutConstructor.WithoutConstructorBuilder'.
@@ -29,6 +33,10 @@
 /builderForClassWithRegularPropertiesInapplicable.kt:48:5: strong_warning: '@Singular' has no effect on a read-only property declared in the class body: a Kotlin class builds out of the value parameters of the constructor, mutable properties, or function 'build()' calls, so only those are builder fields. Declare the property in the primary constructor to make it one.
 
 /builderForClassWithRegularPropertiesInapplicable.kt:49:9: strong_warning: Property 'singularVals' is not included in the builder: builder fields are generated from the primary constructor's value parameters. To make the property a builder field, declare it in the primary constructor. You may also move @Builder annotation from the class to its constructor to avoid this warning.
+
+/builderForClassWithRegularPropertiesInapplicable.kt:51:9: strong_warning: Property 'valWithoutField' is not included in the builder: properties without backing fields cannot be initialized in builder and thus are not included into it.
+
+/builderForClassWithRegularPropertiesInapplicable.kt:53:9: strong_warning: Property 'varWithoutField' is not included in the builder: properties without backing fields cannot be initialized in builder and thus are not included into it.
 
 /builderForClassWithRegularPropertiesInapplicable.kt:61:17: error: Unresolved reference 'varWithoutDefault' on receiver of type 'WithConstructor.WithConstructorBuilder'.
 

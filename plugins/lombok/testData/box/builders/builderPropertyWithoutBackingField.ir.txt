@@ -50,32 +50,22 @@ FILE fqName:<root> fileName:/builderPropertyWithoutBackingField.kt
             ARG <this>: GET_VAR 'val tmp_0: <root>.Circle declared in <root>.Circle.CircleBuilder.build' type=<root>.Circle origin=null
             ARG <set-?>: GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Int visibility:private' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.build' type=<root>.Circle.CircleBuilder origin=null
-          CALL 'public final fun <set-diameter> (value: kotlin.Int): kotlin.Unit declared in <root>.Circle' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR 'val tmp_0: <root>.Circle declared in <root>.Circle.CircleBuilder.build' type=<root>.Circle origin=null
-            ARG value: GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:diameter type:kotlin.Int visibility:private' type=kotlin.Int origin=null
-              receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.build' type=<root>.Circle.CircleBuilder origin=null
-          CALL 'public final fun <set-isPoint> (value: kotlin.Boolean): kotlin.Unit declared in <root>.Circle' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR 'val tmp_0: <root>.Circle declared in <root>.Circle.CircleBuilder.build' type=<root>.Circle origin=null
-            ARG value: GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:isPoint type:kotlin.Boolean visibility:private' type=kotlin.Boolean origin=null
-              receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.build' type=<root>.Circle.CircleBuilder origin=null
           RETURN type=kotlin.Nothing from='public open fun build (): <root>.Circle declared in <root>.Circle.CircleBuilder'
             GET_VAR 'val tmp_0: <root>.Circle declared in <root>.Circle.CircleBuilder.build' type=<root>.Circle origin=null
       FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:diameter visibility:public modality:OPEN returnType:<root>.Circle.CircleBuilder
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
         VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:diameter index:1 type:kotlin.Int
+        annotations:
+          Deprecated(message = "Function is not included in builder", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
         BLOCK_BODY
-          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:diameter type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
-            receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.diameter' type=<root>.Circle.CircleBuilder origin=null
-            value: GET_VAR 'diameter: kotlin.Int declared in <root>.Circle.CircleBuilder.diameter' type=kotlin.Int origin=null
           RETURN type=kotlin.Nothing from='public open fun diameter (diameter: kotlin.Int): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder'
             GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.diameter' type=<root>.Circle.CircleBuilder origin=null
       FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:isPoint visibility:public modality:OPEN returnType:<root>.Circle.CircleBuilder
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
         VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:isPoint index:1 type:kotlin.Boolean
+        annotations:
+          Deprecated(message = "Function is not included in builder", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
         BLOCK_BODY
-          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:isPoint type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
-            receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.isPoint' type=<root>.Circle.CircleBuilder origin=null
-            value: GET_VAR 'isPoint: kotlin.Boolean declared in <root>.Circle.CircleBuilder.isPoint' type=kotlin.Boolean origin=null
           RETURN type=kotlin.Nothing from='public open fun isPoint (isPoint: kotlin.Boolean): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder'
             GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.isPoint' type=<root>.Circle.CircleBuilder origin=null
       FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:radius visibility:public modality:OPEN returnType:<root>.Circle.CircleBuilder
@@ -262,7 +252,7 @@ FILE fqName:<root> fileName:/builderPropertyWithoutBackingField.kt
             BRANCH
               if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
                 ARG arg0: GET_VAR 'val tmp_1: kotlin.String declared in <root>.box' type=kotlin.String origin=null
-                ARG arg1: CONST String type=kotlin.String value="2 4 false"
+                ARG arg1: CONST String type=kotlin.String value="1 2 false"
               then: CONST String type=kotlin.String value="OK"
             BRANCH
               if: CONST Boolean type=kotlin.Boolean value=true
