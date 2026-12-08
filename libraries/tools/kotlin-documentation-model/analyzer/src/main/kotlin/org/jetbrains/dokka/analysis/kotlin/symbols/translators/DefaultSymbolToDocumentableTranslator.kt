@@ -38,7 +38,7 @@ import org.jetbrains.dokka.plugability.DokkaContext
 import org.jetbrains.dokka.plugability.plugin
 import org.jetbrains.dokka.plugability.query
 import org.jetbrains.dokka.plugability.querySingle
-import org.jetbrains.dokka.transformers.sources.AsyncSourceToDocumentableTranslator
+import org.jetbrains.dokka.transformers.sources.SourceToDocumentableTranslator
 import org.jetbrains.dokka.utilities.DokkaLogger
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.analysis.api.session.analyze
@@ -54,7 +54,7 @@ import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
 import org.jetbrains.kotlin.psi.*
 
-internal class DefaultSymbolToDocumentableTranslator(context: DokkaContext) : AsyncSourceToDocumentableTranslator {
+internal class DefaultSymbolToDocumentableTranslator(context: DokkaContext) : SourceToDocumentableTranslator {
     private val kotlinAnalysis = context.plugin<SymbolsAnalysisPlugin>().querySingle { kotlinAnalysis }
     private val javadocParser = JavadocParser(
         docCommentParsers = context.plugin<JavaAnalysisPlugin>().query { docCommentParsers },
@@ -62,7 +62,7 @@ internal class DefaultSymbolToDocumentableTranslator(context: DokkaContext) : As
     )
     private val lightMethodChecker = context.plugin<JavaAnalysisPlugin>().querySingle { kotlinLightMethodChecker }
 
-    override suspend fun invokeSuspending(
+    override fun invoke(
         sourceSet: DokkaConfiguration.DokkaSourceSet,
         context: DokkaContext
     ): DModule {

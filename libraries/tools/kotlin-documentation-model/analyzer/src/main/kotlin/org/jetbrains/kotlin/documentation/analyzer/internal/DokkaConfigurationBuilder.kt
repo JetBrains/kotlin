@@ -25,7 +25,7 @@ internal fun buildDokkaConfiguration(moduleName: String, sourceSets: List<KdAnal
     DokkaConfigurationImpl(
         moduleName = moduleName,
         sourceSets = sourceSets.map { it.toDokkaSourceSet(moduleName) },
-        finalizeCoroutines = false,
+        disposeGlobalAnalysisServices = false,
     )
 
 private fun KdAnalyzerSourceSet.toDokkaSourceSet(scopeId: String): DokkaSourceSetImpl = DokkaSourceSetImpl(

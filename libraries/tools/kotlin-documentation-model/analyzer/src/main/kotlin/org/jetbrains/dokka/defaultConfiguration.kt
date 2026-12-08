@@ -18,8 +18,7 @@ internal data class DokkaConfigurationImpl(
     override val failOnWarning: Boolean = DokkaDefaults.failOnWarning,
     override val suppressObviousFunctions: Boolean = DokkaDefaults.suppressObviousFunctions,
     override val includes: Set<File> = emptySet(),
-    override val suppressInheritedMembers: Boolean = DokkaDefaults.suppressInheritedMembers,
-    override val finalizeCoroutines: Boolean = true,
+    override val disposeGlobalAnalysisServices: Boolean = true,
 ) : DokkaConfiguration
 
 internal data class PluginConfigurationImpl(

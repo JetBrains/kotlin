@@ -1610,10 +1610,8 @@ class ParserTest : KDocTest() {
         val exception = runCatching { executeTest(kdoc, expectedDocumentationNode) }.exceptionOrNull()
 
         val expectedMessage = "Wrong AST Tree. Header does not contain expected content in Test.kt/example.Test, element starts from offset 0 and ends 3: ###"
-        assertTrue(
-            exception?.message == expectedMessage
-            || /* for K2 */ exception?.cause?.cause?.message == expectedMessage
-        )
+        val messages = generateSequence(exception) { it.cause }.map { it.message }.toList()
+        assertTrue(expectedMessage in messages, "Expected message not found in the exception cause chain: $messages")
     }
 
     @Test
