@@ -6,8 +6,6 @@
 package org.jetbrains.kotlin.gradle.plugin.importmodel
 
 import org.gradle.api.Project
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
-import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
 import org.jetbrains.kotlin.gradle.plugin.kotlinToolingVersion
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.proto.BaseModel
@@ -22,12 +20,12 @@ internal fun Project.baseImportModel(): BaseModel = baseModel {
     capabilities += appliedImportModelCapabilities()
 }
 
-// The strict accessor: the producer exists only on projects with a Kotlin plugin applied,
-// so a missing `kotlin` extension is a broken state that serveRequest answers with INTERNAL_ERROR
-private fun Project.appliedImportModelCapabilities(): List<BaseModel.Capability> = when (kotlinExtension) {
-    is KotlinJvmProjectExtension -> listOf(BaseModel.Capability.CAPABILITY_KOTLIN_JVM)
-    else -> emptyList()
+// The model capabilities of the applied Kotlin plugins; a project without one serves none
+private fun Project.appliedImportModelCapabilities(): List<BaseModel.Capability> = buildList {
+    if (pluginManager.hasPlugin(KOTLIN_JVM_PLUGIN_ID)) add(BaseModel.Capability.CAPABILITY_KOTLIN_JVM)
 }.sorted()
+
+private const val KOTLIN_JVM_PLUGIN_ID = "org.jetbrains.kotlin.jvm"
 
 internal fun KotlinToolingVersion.toImportModelVersion(): Version = version {
     major = this@toImportModelVersion.major

@@ -13,7 +13,6 @@ import org.gradle.work.DisableCachingByDefault
 import org.jetbrains.kotlin.gradle.plugin.KotlinProjectSetupAction
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
-// The embeddable kotlin-import-models jar bundles the Protobuf runtime relocated under this package
 import org.jetbrains.kotlin.importmodels.internal.protobuf.com.google.protobuf.TextFormat
 import org.jetbrains.kotlin.importmodels.internal.protobuf.com.google.protobuf.TypeRegistry
 import org.jetbrains.kotlin.importmodels.proto.KotlinImportModels
@@ -83,13 +82,15 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
 
 /**
  * File-safe key of one request: the model id, with the request's parameter bytes as a hex
- * suffix when it has any, or their digest when the hex would not fit a file name. The dump
- * names its files by the key and the golden harness looks them up by it, so several requests
- * of one model id stay distinct without either side reading the parameters' contents.
+ * suffix when it has any, or their digest when the hex would not fit a file name.
+ * Zero-length bytes count as parameters, so their key keeps the suffix and stays distinct
+ * from a request without parameters. The dump names its files by the key and the golden
+ * harness looks them up by it, so several requests of one model id stay distinct without
+ * either side reading the parameters' contents.
  */
 @OptIn(ExperimentalStdlibApi::class)
 internal fun importModelRequestFileKey(modelId: String, parameters: ByteArray?): String {
-    if (parameters == null || parameters.isEmpty()) return modelId
+    if (parameters == null) return modelId
     // A long parameter list exceeds the file name limit, so its key falls back to a digest
     val hex = parameters.toHexString()
     return if (hex.length <= KEY_MAX_HEX_LENGTH) "$modelId-$hex"

@@ -1,7 +1,9 @@
 
-’
-Htype.googleapis.com/org.jetbrains.kotlin.importmodels.proto.ProjectModelF
-projectInformation
-:|:|jvm|deploy
-:|:|jvm|main
-:|:|jvm|test
+Œ
+Htype.googleapis.com/org.jetbrains.kotlin.importmodels.proto.ProjectModel@
+projectInformation
+:|jvm|deploy
+
+:|jvm|main
+
+:|jvm|test

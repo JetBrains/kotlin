@@ -17,9 +17,7 @@ import org.jetbrains.kotlin.importmodels.proto.Error
 import javax.inject.Inject
 
 /**
- * Registers [KotlinImportModelBuilder] on JVM projects, so they serve
- * their models and projects without the registration serve none;
- * multiplatform projects register when their models arrive.
+ * Registers [KotlinImportModelBuilder] only for Kotlin/JVM projects.
  */
 internal val KotlinImportModelBuilderSetupAction = KotlinProjectSetupAction {
     objects.newInstance<KotlinImportModelBuilderRegistrar>().register()

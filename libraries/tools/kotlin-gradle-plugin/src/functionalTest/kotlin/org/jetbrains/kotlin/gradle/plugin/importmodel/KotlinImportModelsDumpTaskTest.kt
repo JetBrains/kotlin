@@ -65,8 +65,8 @@ class KotlinImportModelsDumpTaskTest {
             importModelRequestFileKey("compilationUnit", otherOverBoundaryParameters),
         )
         assertEquals("compilationUnit", importModelRequestFileKey("compilationUnit", null))
-        // Empty parameter bytes count as absent, so the key carries no suffix for them
-        assertEquals("compilationUnit", importModelRequestFileKey("compilationUnit", ByteArray(0)))
+        // Zero-length bytes count as parameters, so their key keeps the suffix and stays distinct
+        assertEquals("compilationUnit-", importModelRequestFileKey("compilationUnit", ByteArray(0)))
     }
 
     @Test
