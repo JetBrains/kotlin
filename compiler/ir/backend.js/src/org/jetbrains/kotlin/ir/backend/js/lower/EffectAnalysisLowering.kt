@@ -81,7 +81,7 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
                 }
             }
 
-            if (depth >= 500) return Effects.Lazy(context, owner, owner).also {
+            if (depth > 256) return Effects.Lazy(context, owner, owner).also {
                 owner.effects = it
                 it.setAtLeast(EffectsKind.WRITE)
                 it.freeze()
