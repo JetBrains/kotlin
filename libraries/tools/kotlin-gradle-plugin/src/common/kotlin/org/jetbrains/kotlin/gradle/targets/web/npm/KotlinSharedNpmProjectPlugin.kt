@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle.targets.web.npm
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.plugins.BasePlugin
 import org.gradle.api.provider.ProviderFactory
@@ -16,7 +17,10 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.addSharedNpmProjectsFromRegistry
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.createNpmDependenciesReportResolver
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.npmSharedDependenciesConfigurationName
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import javax.inject.Inject
@@ -65,9 +69,16 @@ internal constructor(
         project.registerTask<KotlinSetupSharedNpmProjectTask>(setupSharedNpmProjectTaskName) { task ->
             task.description =
                 "Assembles the '$rootDirectoryName' shared npm project from the projects declared on '${platform.npmSharedDependenciesConfigurationName}'"
-            task.reportFiles.from(
-                npmDependenciesReportResolver.incoming.artifactView { it.lenient(true) }.files
-            )
+            val reports = npmDependenciesReportResolver.incoming.artifactView { it.lenient(true) }.artifacts
+            task.reportFiles.from(reports.artifactFiles)
+            task.reportProjectPaths.set(reports.resolvedArtifacts.map { artifacts ->
+                artifacts.mapNotNull { artifact ->
+                    val id = artifact.id.componentIdentifier
+                    if (id !is ProjectComponentIdentifier) return@mapNotNull null
+                    artifact.file to id.buildTreePath
+                }.toMap()
+            })
+            task.platform.convention(platform)
             task.rootPackageName.convention(project.name)
             task.rootPackageVersion.convention(providers.provider { project.version.toString() })
             task.outputDirectory.convention(layout.buildDirectory.dir("$rootDirectoryName/shared-npm-project"))
