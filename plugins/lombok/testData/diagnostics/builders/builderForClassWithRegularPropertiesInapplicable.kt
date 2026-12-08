@@ -19,9 +19,9 @@ class WithoutConstructor {
     <!BUILDER_FIELD_ANNOTATION_ON_BODY_PROPERTY!>@Singular<!>
     val <!BUILDER_PROPERTY_NOT_INCLUDED!>singularVals<!>: List<String> = emptyList()
 
-    val valWithoutField: Int
+    val <!BUILDER_PROPERTY_NOT_INCLUDED!>valWithoutField<!>: Int
         get() = valWithoutDefault
-    var varWithoutField: Int
+    var <!BUILDER_PROPERTY_NOT_INCLUDED!>varWithoutField<!>: Int
         get() = varWithoutDefault
         set(arg) {
             varWithoutDefault = arg
@@ -48,9 +48,9 @@ class WithConstructor(var constructorProperty: Int) {
     <!BUILDER_FIELD_ANNOTATION_ON_BODY_PROPERTY!>@Singular<!>
     val <!BUILDER_PROPERTY_NOT_INCLUDED!>singularVals<!>: List<String> = emptyList()
 
-    val valWithoutField: Int
+    val <!BUILDER_PROPERTY_NOT_INCLUDED!>valWithoutField<!>: Int
         get() = valWithoutDefault
-    var varWithoutField: Int
+    var <!BUILDER_PROPERTY_NOT_INCLUDED!>varWithoutField<!>: Int
         get() = varWithoutDefault
         set(arg) {
             varWithoutDefault = arg
