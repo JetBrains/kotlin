@@ -28,7 +28,9 @@ import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getKDocDocumentationFrom
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.hasGeneratedKDocDocumentation
 import org.jetbrains.dokka.analysis.kotlin.symbols.translators.AnnotationTranslator.Companion.getPresentableName
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterOutAny
+import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterOverridenSymbols
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterSymbols
+import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterTypes
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.isJavaSource
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.isNotFiltered
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.kdVisibility
@@ -281,7 +283,9 @@ internal class DokkaSymbolVisitor(
         val ancestryInfo =
             with(typeTranslator) { buildAncestryInformationFrom(namedClassSymbol.defaultType, Location(namedClassSymbol)) }
         val supertypes =
-            namedClassSymbol.superTypes.asSequence().filterOutAny()
+            namedClassSymbol.superTypes.asSequence()
+                .filterOutAny()
+                .filterTypes(filters, namedClassSymbol)
                 .map { with(typeTranslator) { toTypeConstructorWithKindFrom(it, Location(namedClassSymbol)) } }
                 .toList()
                 .toSourceSetDependent()
@@ -1032,12 +1036,16 @@ internal class DokkaSymbolVisitor(
                 it.origin != KaSymbolOrigin.SUBSTITUTION_OVERRIDE && it.origin != KaSymbolOrigin.INTERSECTION_OVERRIDE
             } ?: symbol
         } else symbol
-        val members = declaration.directlyOverriddenSymbols.mapNotNull { overridden ->
-            when (overridden) {
-                is KaNamedFunctionSymbol, is KaPropertySymbol -> createDRIWithOverridden(overridden).origin
-                else -> null
+        val members = declaration.directlyOverriddenSymbols
+            .filterOverridenSymbols(filters, symbol)
+            .mapNotNull { overridden ->
+                when (overridden) {
+                    is KaNamedFunctionSymbol, is KaPropertySymbol -> createDRIWithOverridden(overridden).origin
+                    else -> null
+                }
             }
-        }.distinct().toList()
+            .distinct()
+            .toList()
         return OverriddenMembers(members.toSourceSetDependent())
     }
 

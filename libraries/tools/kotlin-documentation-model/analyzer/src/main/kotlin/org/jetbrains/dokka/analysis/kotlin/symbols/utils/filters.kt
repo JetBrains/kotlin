@@ -12,16 +12,24 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
-import org.jetbrains.kotlin.analysis.api.symbols.containingModule
+import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.analysis.api.types.symbol
 import org.jetbrains.kotlin.analysis.api.visibility.isVisibleInClass
 import org.jetbrains.kotlin.documentation.KdVisibility
-import org.jetbrains.kotlin.documentation.KdVisibility.INTERNAL
-import org.jetbrains.kotlin.documentation.KdVisibility.PACKAGE_PRIVATE
-import org.jetbrains.kotlin.documentation.KdVisibility.PACKAGE_PROTECTED
-import org.jetbrains.kotlin.documentation.KdVisibility.PRIVATE
-import org.jetbrains.kotlin.documentation.KdVisibility.PROTECTED
-import org.jetbrains.kotlin.documentation.KdVisibility.PUBLIC
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
+
+context(_: KaSession)
+internal fun <T : KaType> Sequence<T>.filterTypes(
+    filters: KdAnalyzerFilters,
+    parentSymbol: KaDeclarationSymbol? = null,
+): Sequence<T> = filter { it.symbol?.isNotFiltered(filters, parentSymbol) == true }
+
+context(_: KaSession)
+internal fun <T : KaDeclarationSymbol> Sequence<T>.filterOverridenSymbols(
+    filters: KdAnalyzerFilters,
+    parentSymbol: KaDeclarationSymbol? = null,
+): Sequence<T> = filter { it.containingDeclaration?.isNotFiltered(filters, parentSymbol) == true }
+    .filterSymbolsByVisibility(filters.visibilities, parentSymbol)
 
 context(_: KaSession)
 internal fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbols(

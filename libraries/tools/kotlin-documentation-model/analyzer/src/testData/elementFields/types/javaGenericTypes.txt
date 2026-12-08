@@ -264,62 +264,7 @@ class JavaTypes [example/JavaTypes///PointingToDeclaration/].superTypes[0]:
   "annotations": []
 }
 
-embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/].valueParameters[0].type:
-{
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Any",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Any///PointingToDeclaration/",
-  "isMarkedNullable": true,
-  "annotations": []
-}
-embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/].returnType:
-{
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Boolean",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Boolean///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
-}
-
-embeddedElements: fun hashCode(): Int [kotlin/Any/hashCode/#/PointingToDeclaration/].returnType:
-{
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Int",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Int///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
-}
-
-embeddedElements: fun toString(): String [kotlin/Any/toString/#/PointingToDeclaration/].returnType:
-{
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "String",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/String///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
-}
-
-embeddedElements: interface Base [example/Base///PointingToDeclaration/].typeParameters[0].upperBounds[0]:
+interface Base [example/Base///PointingToDeclaration/].typeParameters[0].upperBounds[0]:
 {
   "kind": "classLike",
   "qualifiers": [

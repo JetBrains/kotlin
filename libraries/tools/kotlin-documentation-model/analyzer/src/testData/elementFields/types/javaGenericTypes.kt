@@ -1,3 +1,4 @@
+// VISIBILITIES: PUBLIC, PROTECTED, PACKAGE_PROTECTED, PACKAGE_PRIVATE, PRIVATE
 // MODULE: main
 // FILE: example/JavaTypes.java
 package example;
