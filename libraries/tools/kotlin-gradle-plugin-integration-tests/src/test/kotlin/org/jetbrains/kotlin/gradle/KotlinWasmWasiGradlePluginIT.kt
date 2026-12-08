@@ -25,6 +25,7 @@ import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteRecursively
 import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -68,6 +69,23 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
             buildAndFail(":compileProductionExecutableKotlinWasmWasiComponentize") {
                 assertOutputContains("WASI adapter toolchain is disabled")
                 assertOutputContains("${PropertiesProvider.PropertyNames.KOTLIN_WASM_WASI_ADAPTER_TOOLCHAIN_MODE}=${WasiAdapterToolchainMode.DOWNLOAD.name}")
+            }
+        }
+    }
+
+    @TestMetadata("wasm-wasmtime-test")
+    @DisplayName("Componentize and test tasks are skipped when there are no test sources")
+    @GradleTest
+    fun componentizeSkippedWithoutSources(gradleVersion: GradleVersion) {
+        project("wasm-wasmtime-test", gradleVersion) {
+            projectPath.resolve("src/wasmWasiTest").deleteRecursively()
+
+            build(":wasmWasiTest") {
+                assertTasksNoSource(
+                    ":compileTestDevelopmentExecutableKotlinWasmWasi",
+                    ":compileTestDevelopmentExecutableKotlinWasmWasiComponentize",
+                )
+                assertTasksSkipped(":wasmWasiWasmtimeTest")
             }
         }
     }
