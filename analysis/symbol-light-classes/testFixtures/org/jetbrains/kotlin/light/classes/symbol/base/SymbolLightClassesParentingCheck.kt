@@ -7,9 +7,13 @@ package org.jetbrains.kotlin.light.classes.symbol.base
 
 import com.intellij.psi.*
 import com.intellij.psi.impl.ElementBase
+import org.jetbrains.kotlin.light.classes.symbol.annotations.SymbolLightLazyAnnotation
+import org.jetbrains.kotlin.light.classes.symbol.fields.SymbolLightFieldForEnumEntry
 import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightMethodBase
+import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightNoArgConstructor
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightClassModifierList
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightMemberModifierList
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.services.AssertionsService
@@ -19,12 +23,17 @@ internal object SymbolLightClassesParentingCheckDirectives : SimpleDirectivesCon
     val IGNORE_PARENTING_CHECK by directive(description = "Ignore the test")
 }
 
+private val KOTLIN_DEPRECATED: String = StandardClassIds.Annotations.Deprecated.asFqNameString()
+
+private val DEPRECATED_ANNOTATIONS: Set<String> = setOf(CommonClassNames.JAVA_LANG_DEPRECATED, KOTLIN_DEPRECATED)
+
 /**
  * Traverses [lightClasses] and checks that every visited light element is properly connected to its parent:
  * the element's `parent`/`context` matches the enclosing element, its `containingFile` is the enclosing element's one,
  * members are reachable from their containing class, annotations are reachable from their owner,
  * and [ElementBase.getElementIcon] is overridden instead of inherited.
- * It also checks that a member annotated with `@java.lang.Deprecated` is [deprecated][PsiDocCommentOwner.isDeprecated].
+ * It also checks that a member annotated with `@kotlin.Deprecated` or `@java.lang.Deprecated` is
+ * [deprecated][PsiDocCommentOwner.isDeprecated].
  *
  * The check renders nothing, so it produces no test output file.
  */
@@ -335,9 +344,22 @@ private fun createLightElementsVisitor(
 
             // Java resolve checks the deprecation of a member with `isDeprecated`, not with its annotations, see
             // `com.intellij.psi.impl.PsiImplUtil.isDeprecated`
-            if (qualifiedName == CommonClassNames.JAVA_LANG_DEPRECATED && psiModifierListOwner is PsiDocCommentOwner) {
-                assertions.assertTrue(psiModifierListOwner.isDeprecated) {
-                    "$psiModifierListOwner is annotated with $qualifiedName, but is not deprecated"
+            if (qualifiedName in DEPRECATED_ANNOTATIONS && psiModifierListOwner is PsiDocCommentOwner) {
+                val isDeprecated = when {
+                    // KT-92254: an enum entry should be deprecated too
+                    psiModifierListOwner is SymbolLightFieldForEnumEntry -> false
+
+                    // KT-92256: the no-arg overload of a constructor should be deprecated too
+                    psiModifierListOwner is SymbolLightNoArgConstructor -> false
+
+                    // KT-92257: a declaration with `@java.lang.Deprecated` alone should be deprecated too
+                    annotation is SymbolLightLazyAnnotation && !owner.hasAnnotation(KOTLIN_DEPRECATED) -> false
+
+                    else -> true
+                }
+
+                assertions.assertEquals(isDeprecated, psiModifierListOwner.isDeprecated) {
+                    "Unexpected deprecation of $psiModifierListOwner, which is annotated with $qualifiedName"
                 }
             }
 
