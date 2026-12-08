@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.backend.common.lower.ClosureAnnotator.ClosureBuilder
 import org.jetbrains.kotlin.backend.common.lower.InnerClassesSupport
 import org.jetbrains.kotlin.backend.jvm.caches.BridgeLoweringCache
 import org.jetbrains.kotlin.backend.jvm.caches.CollectionStubComputer
+import org.jetbrains.kotlin.backend.jvm.ir.isEffectivelyInlineOnly
 import org.jetbrains.kotlin.backend.jvm.mapping.IrTypeMapper
 import org.jetbrains.kotlin.backend.jvm.mapping.MethodSignatureMapper
 import org.jetbrains.kotlin.cli.parseTreeKind
@@ -119,6 +120,10 @@ class JvmBackendContext(
                 it.isInlineClass(treatCompatibleFullValueClassesAsInline = false)
             }
             irClass?.defaultType?.let(defaultTypeMapper::mapType)
+        }
+
+        state.isInlineVersionOfSuspendFunction = { function ->
+            function is IrSimpleFunction && function.isSuspend && function.isEffectivelyInlineOnly()
         }
 
         state.reportDuplicateClassNameError = { class1, internalName, class2 ->
