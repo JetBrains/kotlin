@@ -143,7 +143,7 @@ public enum E {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<test.E> getEntries() {
-        return null;
+        throw null;
     }
 }
 
