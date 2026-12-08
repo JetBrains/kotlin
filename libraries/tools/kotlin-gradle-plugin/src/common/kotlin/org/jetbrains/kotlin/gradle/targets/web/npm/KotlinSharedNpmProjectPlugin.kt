@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApiKind.REQUIRES_KNOWLEDGE
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
-import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
@@ -97,7 +96,7 @@ internal constructor(
             )
             task.rootPackageName.convention(project.name)
             task.rootPackageVersion.convention(providers.provider { project.version.toString() })
-            task.outputDirectory.convention(layout.buildDirectory.dir("$rootDirectoryName/shared-npm-project"))
+            task.sharedNpmProjectDirectory.convention(layout.buildDirectory.dir("$rootDirectoryName/shared-npm-project"))
             task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
             task.setupKotlinToolingDiagnosticsParameters(project)
         }
@@ -123,14 +122,17 @@ internal constructor(
                 task.usesService(nodeJsToolchainService)
             }
             task.description = "Installs the npm dependencies of the '$rootDirectoryName' shared npm project"
-            task.sharedNpmProjectDirectory.convention(setupSharedNpmProjectTask.flatMap { it.outputDirectory })
-            task.lockFile.convention(layout.projectDirectory.file(storedLockFilePath))
+
+            // An explicit dependsOn is required: KotlinSetupSharedNpmProjectTask.sharedNpmProjectDirectory is @Internal,
+            // so `flatMap` does not carry the dependency on the setup task (only its manifests are tracked outputs).
+            task.sharedNpmProjectDirectory.convention(setupSharedNpmProjectTask.flatMap { it.sharedNpmProjectDirectory })
+            task.dependsOn(setupSharedNpmProjectTask)
+
+            task.storedLockFile.convention(layout.projectDirectory.file(storedLockFilePath))
             task.args.convention(emptyList())
             task.ignoreScripts.convention(true)
             task.nodeJsRequest.convention(nodeJsRequest)
-            task.kotlinPluginVersion.convention(project.getKotlinPluginVersion())
             task.offline.convention(project.gradle.startParameter.isOffline)
-            task.installDirectory.convention(layout.buildDirectory.dir("$rootDirectoryName/shared-npm-install"))
             task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
             task.setupKotlinToolingDiagnosticsParameters(project)
         }

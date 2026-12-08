@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.gradle.targets.web.npm.shared
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.Directory
 import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.file.FileTree
 import org.gradle.api.file.RegularFile
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
@@ -45,16 +45,24 @@ abstract class KotlinInstallNpmDependenciesTask
 internal constructor(
     private val objects: ObjectFactory,
     private val execOperations: ExecOperations,
-    private val fileSystemOperations: FileSystemOperations,
 ) : DefaultTask(), UsesNodeJsToolchainService, UsesKotlinToolingDiagnostics {
 
     /**
      * The shared npm project assembled by [KotlinSetupSharedNpmProjectTask].
+     * The dependencies are installed into it.
+     *
+     * Not tracked as a whole: it contains `node_modules`, which is too large to fingerprint.
+     * Only its [manifests] are tracked as inputs.
      */
-    @get:InputDirectory
+    @get:Internal
+    abstract val sharedNpmProjectDirectory: DirectoryProperty
+
+    /** The manifests of [sharedNpmProjectDirectory], see [KotlinSetupSharedNpmProjectTask.manifests]. */
+    @get:InputFiles
     @get:NormalizeLineEndings
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val sharedNpmProjectDirectory: DirectoryProperty
+    internal val manifests: FileTree
+        get() = sharedNpmProjectDirectory.sharedNpmProjectManifests()
 
     /**
      * The stored `package-lock.json` to install the dependencies from.
@@ -64,7 +72,7 @@ internal constructor(
     @get:Optional
     @get:NormalizeLineEndings
     @get:PathSensitive(PathSensitivity.NONE)
-    abstract val lockFile: RegularFileProperty
+    abstract val storedLockFile: RegularFileProperty
 
     /** Additional arguments for `npm install`. */
     @get:Input
@@ -81,23 +89,18 @@ internal constructor(
     internal abstract val offline: Property<Boolean>
 
     /**
-     * The directory the shared npm project is installed into.
+     * The `package-lock.json` npm writes for the installed packages.
      *
-     * Not tracked: it contains `node_modules`, which is too large to fingerprint.
-     * [lockFileOutput] is tracked instead, because it changes whenever the installed packages change.
+     * Tracked instead of `node_modules`, because it changes whenever the installed packages change.
      */
-    @get:Internal
-    abstract val installDirectory: DirectoryProperty
-
-    /** The `package-lock.json` npm writes for the installed packages. */
     @get:OutputFile
     val lockFileOutput: Provider<RegularFile>
-        get() = installDirectory.file(LockCopyTask.PACKAGE_LOCK)
+        get() = sharedNpmProjectDirectory.file(LockCopyTask.PACKAGE_LOCK)
 
     /** The installed `node_modules` directory. */
     @get:Internal
     val nodeModulesDirectory: Provider<Directory>
-        get() = installDirectory.dir(NODE_MODULES)
+        get() = sharedNpmProjectDirectory.dir(NODE_MODULES)
 
     init {
         // node_modules is not a tracked output, so Gradle cannot notice that it was deleted.
@@ -112,19 +115,12 @@ internal constructor(
             return
         }
 
-        val installDirectory = installDirectory.get().asFile
+        val sharedNpmProjectDirectory = sharedNpmProjectDirectory.get().asFile
 
-        // Sync the manifests to remove the workspaces that are no longer declared,
-        // but keep the installed packages and the lock file of the previous installation.
-        fileSystemOperations.sync { spec ->
-            spec.from(sharedNpmProjectDirectory)
-            spec.into(installDirectory)
-            spec.preserve { it.include("$NODE_MODULES/**", LockCopyTask.PACKAGE_LOCK, "packages/*/kotlin/**") }
+        // Restore lock file, to prevent re-using modified one from the previous task run
+        if (storedLockFile.isPresent && storedLockFile.get().asFile.exists()) {
+            storedLockFile.get().asFile.copyTo(lockFileOutput.get().asFile, overwrite = true)
         }
-
-        // The stored lock file wins over the lock file of the previous installation.
-        lockFile.orNull?.asFile?.takeIf { it.isFile }
-            ?.copyTo(installDirectory.resolve(LockCopyTask.PACKAGE_LOCK), overwrite = true)
 
         val nodeJs = toolchainService.request(nodeJsRequest.get()).get()
         val npmCli = nodeJs.findBundledNpmCliFile()
@@ -136,7 +132,7 @@ internal constructor(
             NpmCommand(if (nodeJs.platform.get().isWindows) "npm.cmd" else "npm", emptyList(), null)
         }
 
-        execWithProgress(objects.newBuildOpLogger(), "npm install in $installDirectory", execOps = execOperations) { execSpec ->
+        execWithProgress(objects.newBuildOpLogger(), "npm install in $sharedNpmProjectDirectory", execOps = execOperations) { execSpec ->
             execSpec.executable = npmCommand.executable
             execSpec.args = buildList {
                 addAll(npmCommand.cliArgs)
@@ -150,7 +146,7 @@ internal constructor(
                 val path = execSpec.environment["PATH"] ?: System.getenv("PATH")
                 execSpec.environment["PATH"] = listOfNotNull(nodeBinDir.absolutePath, path).joinToString(File.pathSeparator)
             }
-            execSpec.workingDir = installDirectory
+            execSpec.workingDir = sharedNpmProjectDirectory
         }
 
         // npm does not create node_modules when there is nothing to install,

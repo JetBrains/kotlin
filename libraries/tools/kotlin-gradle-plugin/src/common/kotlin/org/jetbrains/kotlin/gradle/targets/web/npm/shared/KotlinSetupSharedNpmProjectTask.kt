@@ -8,8 +8,10 @@ package org.jetbrains.kotlin.gradle.targets.web.npm.shared
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileTree
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
+import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
@@ -21,8 +23,10 @@ import java.io.File
 /**
  * Assembles the shared-npm-project for one platform from the collected npm dependency reports:
  * one workspace `package.json` per compilation plus the root `package.json` listing all workspaces.
+ *
+ * [KotlinInstallNpmDependenciesTask] installs the npm dependencies into the same directory.
  */
-@CacheableTask
+@DisableCachingByDefault(because = "Only writes package.json files")
 abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultTask(), UsesKotlinToolingDiagnostics {
 
     @get:InputFiles
@@ -36,21 +40,33 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
     @get:Input
     abstract val rootPackageVersion: Property<String>
 
-    @get:OutputDirectory
-    abstract val outputDirectory: DirectoryProperty
+    /**
+     * Not tracked as a whole: npm installs the dependencies into it, see [manifests].
+     */
+    @get:Internal
+    abstract val sharedNpmProjectDirectory: DirectoryProperty
+
+    /**
+     * The manifests written by this task: the root `package.json` and the `package.json` of each workspace.
+     *
+     * Other part of shared npm project: `node_modules`, `package-lock.json` and `kotlin/` files
+     * are ignored, as they are written by other tasks.
+     */
+    @get:OutputFiles
+    internal val manifests: FileTree
+        get() = sharedNpmProjectDirectory.sharedNpmProjectManifests()
 
     @TaskAction
     protected fun assemble() {
-        val outputDirectory = outputDirectory.get().asFile
-        val packagesDirectory = outputDirectory.resolve("packages")
-        packagesDirectory.deleteRecursively()
-
         val reports = reportFiles.files.associateWith { file -> file.npmDependencyReportOrNull() }
         val invalidFiles = reports.filterValues { it == null }.keys.sorted()
         if (invalidFiles.isNotEmpty()) {
             reportDiagnostic(KotlinToolingDiagnostics.SharedNpmProjectInvalidNpmDependencyReport(invalidFiles))
             return
         }
+
+        val outputDirectory = sharedNpmProjectDirectory.get().asFile
+        val packagesDirectory = outputDirectory.resolve(PACKAGES)
 
         val workspaceVersion = fixSemver(rootPackageVersion.get())
         val workspaceNames = reports.values.filterNotNull()
@@ -61,9 +77,12 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
             }
             .sorted()
 
+        // Remove unused workspaces with their content dependencies.
+        packagesDirectory.listFiles()?.filter { it.name !in workspaceNames }?.forEach { it.deleteRecursively() }
+
         PackageJson(rootPackageName.get(), workspaceVersion).apply {
             private = true
-            workspaces = workspaceNames.map { "packages/$it" }
+            workspaces = workspaceNames.map { "$PACKAGES/$it" }
         }.saveTo(outputDirectory.resolve(NpmProject.PACKAGE_JSON))
     }
 
@@ -77,3 +96,9 @@ private fun NpmDependencyReport.toPackageJson(version: String) = PackageJson(com
     it.peerDependencies.putAll(peerDependencies)
     it.optionalDependencies.putAll(optionalDependencies)
 }
+
+private const val PACKAGES = "packages"
+
+/** The manifests of the shared npm project in this directory, see [KotlinSetupSharedNpmProjectTask.manifests]. */
+internal fun DirectoryProperty.sharedNpmProjectManifests(): FileTree =
+    asFileTree.matching { it.include(NpmProject.PACKAGE_JSON, "$PACKAGES/*/${NpmProject.PACKAGE_JSON}") }
