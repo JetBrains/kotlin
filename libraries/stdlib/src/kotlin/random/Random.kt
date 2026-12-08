@@ -277,7 +277,12 @@ public abstract class Random {
      * For security-sensitive purposes, use a cryptographic random number generator provided by the target platform.
      * When particular statistical properties are required, use a PRNG implementation that explicitly documents those properties.
      *
-     * This generator is thread-safe, its methods can be invoked from multiple threads.
+     * This generator is thread-safe, its methods can be invoked from multiple threads. The thread safety is achieved by:
+     * - JVM: thread local storage
+     * - Native: thread local storage
+     * - JS and Wasm: not applicable
+     * Note that the way thread safety is achieved may change at any moment. If a certain thread safety approach is desirable (or not
+     * desirable), use a PRNG implementation that explicitly documents its thread safety approach.
      *
      * @sample samples.random.Randoms.defaultRandom
      */
