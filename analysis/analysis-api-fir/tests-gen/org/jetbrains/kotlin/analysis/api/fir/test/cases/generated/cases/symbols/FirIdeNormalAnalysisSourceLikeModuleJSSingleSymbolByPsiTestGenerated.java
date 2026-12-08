@@ -93,6 +93,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleJSSingleSymbolByPsiTestGenerate
   }
 
   @Test
+  @TestMetadata("anonymousFunctionWithReceiver.kt")
+  public void testAnonymousFunctionWithReceiver() {
+    run("anonymousFunctionWithReceiver.kt");
+  }
+
+  @Test
   @TestMetadata("catchWithName.kt")
   public void testCatchWithName() {
     run("catchWithName.kt");
