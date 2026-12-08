@@ -14,7 +14,7 @@ import org.gradle.internal.operations.DefaultBuildOperationListenerManager
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.build.report.metrics.*
 import org.jetbrains.kotlin.build.report.statistics.formatSize
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.gradle.internal.build.metrics.GradleBuildMetricsData
 import org.jetbrains.kotlin.gradle.internals.asFinishLogMessage
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
@@ -201,7 +201,7 @@ class BuildReportsIT : KGPBaseTest() {
                 assertBuildReportPathIsPrinted()
             }
             //Should contain build metrics for all compile kotlin tasks
-            reportValidation(KotlinVersion.DEFAULT.version)
+            reportValidation(LanguageVersion.LATEST_STABLE.versionString)
         }
     }
 
@@ -885,7 +885,7 @@ class BuildReportsIT : KGPBaseTest() {
                 val buildExecutionData = readJsonReport(jsonReport)
                 buildExecutionData.findTaskRecordsForSubprojects(listOfSubprojects, "compileKotlin")
                     .forEach {
-                        assertEquals(KotlinVersion.DEFAULT, it.kotlinLanguageVersion)
+                        assertEquals(LanguageVersion.LATEST_STABLE.name, it.kotlinLanguageVersion)
                     }
                 assertOutputDoesNotContain("Skipping duplicate message with")
                 jsonReport.deleteExisting()
@@ -908,7 +908,7 @@ class BuildReportsIT : KGPBaseTest() {
                 val buildExecutionData = readJsonReport(jsonReport)
                 buildExecutionData.findTaskRecordsForSubprojects(listOfSubprojects, "compileKotlin")
                     .forEach { buildOperationRecord ->
-                        assertEquals(KotlinVersion.DEFAULT, buildOperationRecord.kotlinLanguageVersion)
+                        assertEquals(LanguageVersion.LATEST_STABLE.name, buildOperationRecord.kotlinLanguageVersion)
                         baseExpectedBuildTimeMetrics.forEach {
                             assertContains(buildOperationRecord.buildMetrics.buildTimes.buildTimesMapMs().keys, it)
                         }
@@ -1162,7 +1162,7 @@ class BuildReportsIT : KGPBaseTest() {
     private fun doTestMetricsAfterIncrementalChange(gradleVersion: GradleVersion, executionStrategy: KotlinCompilerExecutionStrategy) {
         project("simpleProject", gradleVersion, buildOptions = defaultBuildOptions.copy(compilerExecutionStrategy = executionStrategy)) {
             build("assemble") {
-                validateBuildReportFile(nonIncrementalBuildFileExpectedContents(KotlinVersion.DEFAULT.version), emptyList())
+                validateBuildReportFile(nonIncrementalBuildFileExpectedContents(LanguageVersion.LATEST_STABLE.versionString), emptyList())
             }
             reportFile.deleteExisting()
             val helloWorldSource = kotlinSourcesDir().resolve("helloWorld.kt")
@@ -1171,7 +1171,7 @@ class BuildReportsIT : KGPBaseTest() {
                 val helloWorldSourcePath = helloWorldSource.toRealPath().absolutePathString()
                 val helloWorldBinaryPath = kotlinClassesDir().resolve("demo/KotlinGreetingJoiner.class").toRealPath().absolutePathString()
                 validateBuildReportFile(
-                    baseBuildFileExpectedContents(KotlinVersion.DEFAULT.version), listOf(
+                    baseBuildFileExpectedContents(LanguageVersion.LATEST_STABLE.versionString), listOf(
                         "Compile iteration:",
                         "${helloWorldSource.relativeTo(projectPath)} <- Modified or added since the last build",
                         "Source changes: Known(modified=[$helloWorldSourcePath], removed=[], forDependencies=false)",

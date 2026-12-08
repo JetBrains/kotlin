@@ -2,9 +2,8 @@ package org.jetbrains.kotlin.gradle
 
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.testbase.firstSupported
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
@@ -31,9 +30,9 @@ class UpToDateIT : KGPBaseTest() {
             propertyMutationChain(
                 "compileKotlin.kotlinOptions.languageVersion",
                 "null",
-                KotlinVersion.DEFAULT.version,
-                KotlinVersion.firstNonDeprecated.version,
-                KotlinVersion.firstSupported.version,
+                LanguageVersion.LATEST_STABLE.versionString,
+                LanguageVersion.FIRST_NON_DEPRECATED.versionString,
+                LanguageVersion.FIRST_SUPPORTED.versionString,
                 "null"
             )
         )
@@ -48,9 +47,9 @@ class UpToDateIT : KGPBaseTest() {
             propertyMutationChain(
                 "compileKotlin.kotlinOptions.apiVersion",
                 "null",
-                KotlinVersion.DEFAULT.version,
-                KotlinVersion.firstNonDeprecated.version,
-                KotlinVersion.firstSupported.version,
+                LanguageVersion.LATEST_STABLE.versionString,
+                LanguageVersion.FIRST_NON_DEPRECATED.versionString,
+                LanguageVersion.FIRST_SUPPORTED.versionString,
                 "null",
             )
         )

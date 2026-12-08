@@ -9,7 +9,7 @@ import org.gradle.api.logging.LogLevel
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInBuildToolsApi
@@ -50,7 +50,7 @@ class ArgumentParsingWarningsIT : KGPBaseTest() {
     fun testArgumentSetViaTypedApiAndFreeCompilerArgsReportsWarning(gradleVersion: GradleVersion) {
         multiplatformProject(
             gradleVersion,
-            languageVersion = KotlinVersion.KOTLIN_2_5,
+            languageVersion = KotlinVersion.V2_5,
             freeCompilerArgs = listOf("-language-version=2.4"),
         ) {
             buildAllCompileTasks {
@@ -65,7 +65,7 @@ class ArgumentParsingWarningsIT : KGPBaseTest() {
     @DisplayName("An argument set only through compilerOptions is not reported")
     @GradleTestVersions(minVersion = TestVersions.Gradle.MAX_SUPPORTED)
     fun testArgumentSetOnlyViaTypedApiReportsNoWarning(gradleVersion: GradleVersion) {
-        multiplatformProject(gradleVersion, languageVersion = KotlinVersion.KOTLIN_2_5) {
+        multiplatformProject(gradleVersion, languageVersion = KotlinVersion.V2_5) {
             buildAllCompileTasks {
                 forEachCompileTask { taskOutput ->
                     assertNoWarningsMatching(taskOutput, LANGUAGE_VERSION_PASSED_MULTIPLE_TIMES)

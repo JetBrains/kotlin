@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.build.report.metrics.BuildTimeMetric
 import org.jetbrains.kotlin.build.report.statistics.StatTag
 import org.jetbrains.kotlin.build.report.statistics.json.buildExecutionDataGson
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.report.data.BuildExecutionData
 import org.jetbrains.kotlin.gradle.report.data.BuildOperationRecord
 import java.lang.reflect.Type
@@ -32,7 +31,7 @@ data class BuildOperationRecordImpl(
     override val skipMessage: String?,
     override val icLogLines: List<String>,
     //taskRecords
-    val kotlinLanguageVersion: KotlinVersion?,
+    val kotlinLanguageVersion: String?,
     val changedFiles: SourcesChanges? = null,
     val compilerArguments: List<String> = emptyList(),
     val statTags: Set<StatTag> = emptySet(),
