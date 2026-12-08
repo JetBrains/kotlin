@@ -705,7 +705,7 @@ private class ContextCollectorVisitor(
         }
 
         val isCompletedWithParent = when (parent) {
-            is FirVarargArgumentsExpression, is FirSpreadArgumentExpression -> true
+            is FirVarargArgumentsExpression, is FirSpreadArgumentExpression, is FirFunctionTypeConversionExpression -> true
             is FirElvisExpression, is FirWhenExpression, is FirCatch, is FirAnonymousObjectExpression -> true
             is FirSafeCallExpression -> this === parent.selector
             is FirWhenBranch -> this === parent.result

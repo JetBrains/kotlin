@@ -1,5 +1,4 @@
 // ISSUE: KT-92237
-// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92237
 
 fun interface Callback {
     fun call()
