@@ -22,7 +22,7 @@ val (String | Foo).propertyReceiver: Int get() = 0
 context(c: String | Foo) fun contextParameter() {}
 fun <T : CharSequence | Foo> typeParameterBound() {}
 fun <T : Any? | Foo> nullableAnyPrimaryBound() {}
-fun <T> whereBound() where T : CharSequence | Foo, T : Comparable<T> {}
+fun <T> whereBound() where T : CharSequence | Foo {}
 fun typeArguments(p: List<String | Foo>): Map<in String | Foo, out Int | Bar>? = null
 fun functionTypeParameter(p: (String | Foo) -> Unit) {}
 fun namedFunctionTypeParameter(p: (value: String | Foo) -> Unit) {}

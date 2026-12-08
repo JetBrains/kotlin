@@ -2724,6 +2724,12 @@ public class JsSymbolLightClassesByPsiForSourceTestGenerated extends AbstractJsS
     public void testUnionTypesAmbiguousOverloads() {
       run("unionTypesAmbiguousOverloads.kt");
     }
+
+    @Test
+    @TestMetadata("unionTypesMultipleBounds.kt")
+    public void testUnionTypesMultipleBounds() {
+      run("unionTypesMultipleBounds.kt");
+    }
   }
 
   @Nested

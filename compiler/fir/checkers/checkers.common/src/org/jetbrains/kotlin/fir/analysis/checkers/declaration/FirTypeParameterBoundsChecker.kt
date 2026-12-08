@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.fir.analysis.checkers.declaration
 
 import org.jetbrains.kotlin.KtRealSourceElementKind
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
@@ -16,7 +15,6 @@ import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
 import org.jetbrains.kotlin.fir.declarations.utils.isDangling
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
-import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -73,6 +71,15 @@ sealed class FirTypeParameterBoundsChecker(mppKind: MppCheckerKind) : FirTypePar
         checkTypeAliasBound(declaration, containingDeclaration)
         checkDynamicBounds(declaration)
         checkInconsistentTypeParameterBounds(declaration)
+        checkMultipleUnionBounds(declaration)
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkMultipleUnionBounds(declaration: FirTypeParameter) {
+        val unionBound = declaration.symbol.resolvedBounds.firstNotNullOfOrNull { it.coneType.unionSuperTypeOrNull(context.session) }
+        if (unionBound != null && declaration.bounds.size > 1) {
+            reporter.reportOn(declaration.source, FirErrors.BOUNDED_BY_UNION_MULTIPLE_BOUNDS, declaration.name, unionBound)
+        }
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)

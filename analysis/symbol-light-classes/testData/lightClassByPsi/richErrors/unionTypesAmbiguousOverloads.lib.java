@@ -25,9 +25,5 @@ public final class UnionTypesAmbiguousOverloads /* test.UnionTypesAmbiguousOverl
 
   public  UnionTypesAmbiguousOverloads();//  .ctor()
 
-  public final <T extends java.lang.Comparable<? super T>> void unionAndClassBound(@org.jetbrains.annotations.NotNull() T);// <T extends java.lang.Comparable<? super T>>  unionAndClassBound(T)
-
-  public final <T> void unionAndClassBound(@org.jetbrains.annotations.NotNull() T);// <T>  unionAndClassBound(T)
-
   public final int returnType(@org.jetbrains.annotations.NotNull() java.lang.Object);//  returnType(java.lang.Object)
 }

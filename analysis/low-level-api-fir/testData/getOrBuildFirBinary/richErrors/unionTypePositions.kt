@@ -19,7 +19,7 @@ abstract class Positions<T : CharSequence | Foo>(val constructorProperty: String
     context(c: String | Foo) abstract val contextProperty: Int
     abstract fun <S : CharSequence | Foo> typeParameterBound()
     abstract fun <S : Any? | Foo> nullableAnyPrimaryBound()
-    abstract fun <S> whereBound() where S : CharSequence | Foo, S : Comparable<S>
+    abstract fun <S> whereBound() where S : CharSequence | Foo
     abstract fun typeArguments(p: List<String | Foo>): Map<in String | Foo, out Int | Bar>
     abstract fun functionTypeParameter(p: (String | Foo) -> Unit)
     abstract fun namedFunctionTypeParameter(p: (value: String | Foo) -> Unit)
