@@ -52,7 +52,7 @@ public final class AnnotationWithVaragArgumentsKt {
 
     @A(x = {})
     @B(x = "x", z = "z", y = {})
-    @C(a = @A(x = {}), b = @B(x = "x", y = {}, z = "z"))
+    @C(a = @A(x = {}), b = @B(x = "x", z = "z", y = {}))
     @D()
     @E(d = @D())
     public static final void foo() {

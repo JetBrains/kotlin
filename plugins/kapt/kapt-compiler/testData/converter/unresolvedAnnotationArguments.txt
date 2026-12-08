@@ -1,0 +1,218 @@
+package test;
+
+import kotlin.reflect.KClass;
+import gen.AliasedOriginal;
+import gen.GenEnum;
+import gen.GenAnno;
+
+/**
+ * public final class test/C : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // signature: aliased()V
+ *   @test/Ref
+ *   public final fun aliased(): kotlin/Unit
+ *
+ *   // signature: aliasedAnnotation()V
+ *   public final fun aliasedAnnotation(): kotlin/Unit
+ *
+ *   // signature: aliasedEnum()V
+ *   @test/En
+ *   public final fun aliasedEnum(): kotlin/Unit
+ *
+ *   // signature: aliasedNested()V
+ *   @test/Ref
+ *   public final fun aliasedNested(): kotlin/Unit
+ *
+ *   // signature: nested()V
+ *   @test/Outer(inners = [test/Ref(value = kotlin/String::class)], many = test/Refs(value = [kotlin/Int::class]))
+ *   public final fun nested(): kotlin/Unit
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class C {
+
+    public C() {
+        super();
+    }
+
+    @Ref(value = gen.AliasedOriginal.class)
+    public final void aliased() {
+    }
+
+    @Ref(value = gen.AliasedOriginal.Nested.class)
+    public final void aliasedNested() {
+    }
+
+    @En(e = gen.GenEnum.A)
+    public final void aliasedEnum() {
+    }
+
+    @gen.GenAnno()
+    public final void aliasedAnnotation() {
+    }
+
+    @Outer(inner = @test.Ref(value = gen.Missing.class), inners = {@test.Ref(value = java.lang.String.class), @test.Ref(value = gen.AliasedOriginal.class)}, many = @test.Refs(value = {gen.Missing.class, int.class}))
+    public final void nested() {
+    }
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.AliasedOriginal;
+import gen.GenEnum;
+import gen.GenAnno;
+
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+/**
+ * public final annotation class test/En : kotlin/Annotation {
+ *
+ *   // signature: <init>(Lerror/NonExistentClass;)V
+ *   public constructor(e: error/NonExistentClass)
+ *
+ *   // getter: e()Lerror/NonExistentClass;
+ *   public final val e: error/NonExistentClass
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface En {
+
+    public abstract gen.GenEnum e();
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.AliasedOriginal;
+import gen.GenEnum;
+import gen.GenAnno;
+
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+/**
+ * public final annotation class test/Outer : kotlin/Annotation {
+ *
+ *   // signature: <init>(Ltest/Ref;Lkotlin/Array;Ltest/Refs;)V
+ *   public constructor(inner: test/Ref, inners: kotlin/Array<test/Ref> = [], many: test/Refs = test/Refs(value = []))
+ *
+ *   // getter: inner()Ltest/Ref;
+ *   public final val inner: test/Ref
+ *     public final get
+ *
+ *   // getter: inners()[Ltest/Ref;
+ *   public final val inners: kotlin/Array<test/Ref>
+ *     public final get
+ *
+ *   // getter: many()Ltest/Refs;
+ *   public final val many: test/Refs
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface Outer {
+
+    public abstract test.Ref inner();
+
+    public abstract test.Ref[] inners() default {};
+
+    public abstract test.Refs many() default @test.Refs(value = {});
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.AliasedOriginal;
+import gen.GenEnum;
+import gen.GenAnno;
+
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+/**
+ * public final annotation class test/Ref : kotlin/Annotation {
+ *
+ *   // signature: <init>(Lkotlin/reflect/KClass;)V
+ *   public constructor(value: kotlin/reflect/KClass<*>)
+ *
+ *   // getter: value()Ljava/lang/Class;
+ *   public final val value: kotlin/reflect/KClass<*>
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface Ref {
+
+    public abstract java.lang.Class<?> value();
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.AliasedOriginal;
+import gen.GenEnum;
+import gen.GenAnno;
+
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+/**
+ * public final annotation class test/Refs : kotlin/Annotation {
+ *
+ *   // signature: <init>(Lkotlin/Array;)V
+ *   public constructor(value: kotlin/Array<kotlin/reflect/KClass<*>>)
+ *
+ *   // getter: value()[Ljava/lang/Class;
+ *   public final val value: kotlin/Array<kotlin/reflect/KClass<*>>
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface Refs {
+
+    public abstract java.lang.Class<?>[] value();
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.AliasedOriginal;
+import gen.GenEnum;
+import gen.GenAnno;
+
+/**
+ * package {
+ *
+ *   // signature: topLevel()V
+ *   @test/Ref
+ *   public final fun topLevel(): kotlin/Unit
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+@kotlin.Suppress(names = {"UNRESOLVED_REFERENCE"})
+public final class UnresolvedAnnotationArgumentsKt {
+
+    @Ref(value = gen.AliasedOriginal.class)
+    public static final void topLevel() {
+    }
+}
