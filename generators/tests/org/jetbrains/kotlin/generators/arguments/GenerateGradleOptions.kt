@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.cli.arguments.generator.calculateName
 import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
 import org.jetbrains.kotlin.utils.Printer
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import java.io.File
@@ -47,6 +48,8 @@ private data class GeneratedImplOptions(
 private const val GRADLE_API_SRC_DIR = "libraries/tools/kotlin-gradle-plugin-api/src/common/kotlin"
 private const val GRADLE_PLUGIN_SRC_DIR = "libraries/tools/kotlin-gradle-plugin/src/common/kotlin"
 private const val OPTIONS_PACKAGE_PREFIX = "org.jetbrains.kotlin.gradle.dsl"
+internal const val BTA_KOTLIN_VERSION = "org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion"
+private const val GRADLE_KOTLIN_VERSION = "org.jetbrains.kotlin.gradle.dsl.KotlinVersion"
 private const val IMPLEMENTATION_SUFFIX = "Default"
 private const val IMPLEMENTATION_HELPERS_SUFFIX = "Helper"
 
@@ -217,6 +220,7 @@ private fun generateKotlinCommonOptions(
                 commonCompilerOptions,
                 parentType = commonToolGeneratedOptions.optionsName,
                 interfaceKDoc = COMMON_COMPILER_OPTIONS_KDOC,
+                additionalParentTypes = listOf(FqName("$OPTIONS_PACKAGE_PREFIX.KotlinVersionSetters")),
             )
         }
 
@@ -554,8 +558,10 @@ private fun Printer.generateInterface(
     properties: List<KotlinCompilerArgument>,
     parentType: FqName? = null,
     interfaceKDoc: String? = null,
+    additionalParentTypes: List<FqName> = emptyList(),
 ) {
-    val afterType = parentType?.let { " : $it" }
+    val parentTypes = listOfNotNull(parentType) + additionalParentTypes
+    val afterType = parentTypes.takeIf { it.isNotEmpty() }?.joinToString(prefix = " : ")
     generateDeclaration("interface", type, afterType = afterType, declarationKDoc = interfaceKDoc) {
         for (property in properties) {
             println()
@@ -564,6 +570,52 @@ private fun Printer.generateInterface(
             generatePropertyProvider(property)
         }
     }
+}
+
+/**
+ * Groovy can't call Kotlin extensions, so `apiVersion = ...` and `languageVersion = ...` need real setters for the Build Tools API `KotlinVersion`.
+ * They are generated into the implementation class only, so Kotlin users don't see them.
+ *
+ * Groovy picks a setter at runtime, so these keep accepting what Gradle's own setter did:
+ * `null`, and providers of the deprecated `KotlinVersion` or of entry names like `KOTLIN_2_4`.
+ */
+private fun Printer.generateBtaKotlinVersionSetter(propertyName: String) {
+    val setterName = "set${propertyName.capitalizeAsciiOnly()}"
+    println()
+    printlnMultiLine(
+        """
+        @Suppress("unused") // Used by Groovy build scripts
+        fun $setterName(version: $BTA_KOTLIN_VERSION?) {
+            if (version == null) {
+                $propertyName.set(null as $GRADLE_KOTLIN_VERSION?)
+            } else {
+                $propertyName.set(version)
+            }
+        }
+
+        @Suppress("unused") // Used by Groovy build scripts
+        fun $setterName(version: org.gradle.api.provider.Provider<*>?) {
+            if (version == null) {
+                $propertyName.set(null as $GRADLE_KOTLIN_VERSION?)
+            } else {
+                $propertyName.set(
+                    version.map { value ->
+                        when (value) {
+                            is $GRADLE_KOTLIN_VERSION -> value
+                            is $BTA_KOTLIN_VERSION -> $GRADLE_KOTLIN_VERSION.fromVersion(value.stringValue)
+                            // Gradle's own setter converted entry names like 'KOTLIN_2_4'
+                            is CharSequence -> $GRADLE_KOTLIN_VERSION.entries.firstOrNull { it.name.equals(value.toString(), ignoreCase = true) }
+                                ?: throw IllegalArgumentException("Cannot set '$propertyName' to '${'$'}value'. Use '$BTA_KOTLIN_VERSION'.")
+                            else -> throw IllegalArgumentException(
+                                "Cannot set '$propertyName' to '${'$'}value' of type '${'$'}{value.javaClass.name}'. Use '$BTA_KOTLIN_VERSION'."
+                            )
+                        }
+                    }
+                )
+            }
+        }
+        """
+    )
 }
 
 private fun kotlinOptionDeprecation(
@@ -801,6 +853,9 @@ private fun Printer.generatePropertyProviderImpl(
             println(
                 "objectFactory${property.gradleLazyReturnTypeInstantiator}$convention"
             )
+        }
+        if (property.gradleLazyReturnType == "org.gradle.api.provider.Property<$OPTIONS_PACKAGE_PREFIX.KotlinVersion>") {
+            generateBtaKotlinVersionSetter(property.gradleName)
         }
     }
 }
