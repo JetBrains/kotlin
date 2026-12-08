@@ -158,7 +158,14 @@ data class BuildOptions(
         val incrementalJsKlib: Boolean? = null,
         val incrementalJsIr: Boolean? = null,
         val yarn: Boolean? = null,
+        /** Sets `kotlin.npmIsolatedProjectsSupport`. [NpmIsolatedProjectsSupport.Preview] also opts in to the shared npm project. */
+        val npmIsolatedProjectsSupport: NpmIsolatedProjectsSupport? = null,
     )
+
+    enum class NpmIsolatedProjectsSupport {
+        Off,
+        Preview,
+    }
 
     @Suppress("EXPOSED_PARAMETER_TYPE")
     data class WasmOptions(
@@ -269,6 +276,7 @@ data class BuildOptions(
             jsOptions.incrementalJsKlib?.let { arguments.add("-Pkotlin.incremental.js.klib=$it") }
             jsOptions.incrementalJsIr?.let { arguments.add("-Pkotlin.incremental.js.ir=$it") }
             jsOptions.yarn?.let { arguments.add("-Pkotlin.js.yarn=$it") }
+            jsOptions.npmIsolatedProjectsSupport?.let { arguments.add("-Pkotlin.npmIsolatedProjectsSupport=$it") }
         }
 
         wasmOptions?.compilationMode?.let { arguments.add("-Pkotlin.wasm.compilationMode=${it.toArgument()}") }
@@ -480,6 +488,10 @@ fun BuildOptions.disableKlibsCrossCompilation() = copy(
 
 fun BuildOptions.enableIsolatedProjects() = copy(isolatedProjects = IsolatedProjectsMode.ENABLED)
 fun BuildOptions.disableIsolatedProjects() = copy(isolatedProjects = IsolatedProjectsMode.DISABLED)
+
+fun BuildOptions.withNpmIsolatedProjectsSupport(mode: BuildOptions.NpmIsolatedProjectsSupport) = copy(
+    jsOptions = (jsOptions ?: BuildOptions.JsOptions()).copy(npmIsolatedProjectsSupport = mode)
+)
 
 fun BuildOptions.suppressingGradlePluginErrors(vararg diagnosticIds: String) =
     copy(suppressedGradlePluginErrors = suppressedGradlePluginErrors + diagnosticIds)
