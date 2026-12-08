@@ -50,6 +50,6 @@ FILE: [ResolvedTo(IMPORTS)] lambdaAndArgumentAssignments.kt
         }
         )
         R|<local>/a| = Int(42)
-        R|/takeInt|(R|<local>/a|)
+        R|/takeInt<Inapplicable(UNSTABLE_SMARTCAST): /takeInt>#|(R|<local>/a|)
         Unit#
     }

@@ -911,7 +911,7 @@ private class ContextCollectorVisitor(
                 val property = variableAssignment.calleeReference?.toResolvedPropertySymbol()?.fir
                 if (property != null && property.isEffectivelyLocal) {
                     val type = variableAssignment.rValue.resolvedType.refinedTypeForDataFlowOrSelf
-                    this@exitBlock.visitAssignment(property, type) // Explicit receiver to avoid occasional clashes
+                    this@exitBlock.visitAssignment(variableAssignment, property, type) // Explicit receiver to avoid occasional clashes
                 }
             }
         ) {

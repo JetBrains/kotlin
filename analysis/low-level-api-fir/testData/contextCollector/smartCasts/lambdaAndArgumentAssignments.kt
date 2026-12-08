@@ -1,5 +1,3 @@
-// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92483
-
 fun takeInt(i: Int) = Unit
 
 fun <T> wrap(f: (T) -> Unit): T = null!!
