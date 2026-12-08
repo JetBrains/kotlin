@@ -1,0 +1,50 @@
+Tower Data Context:
+    Element 0
+        Scope: FirDefaultStarImportingScope
+    Element 1
+        Scope: FirExplicitStarImportingScope
+    Element 2
+        Scope: FirDefaultSimpleImportingScope
+    Element 3
+        Scope: FirDefaultSimpleImportingScope
+    Element 4
+        Scope: FirPackageMemberScope
+    Element 5
+        Scope: FirExplicitSimpleImportingScope
+    Element 6
+        Scope: FirLocalScope
+    Element 7
+        Scope: FirLocalScope
+            Properties:
+                FirLocalPropertySymbol lval increment: R|() -> kotlin/String|
+                FirLocalPropertySymbol lvar x: R|kotlin/Any?|
+Expression Stability: CAPTURED_VARIABLE
+Smart Casts:
+    FirLocalPropertySymbol lvar x: R|kotlin/Any?|
+    Stability: CAPTURED_VARIABLE
+    Types:
+        kotlin.String
+        kotlin.Any
+
+FILE: [ResolvedTo(IMPORTS)] incrementInCapturingLambda.kt
+    public? final? operator [ResolvedTo(RAW_FIR)] fun [ResolvedTo(RAW_FIR)] Any?.inc(): Any? { LAZY_BLOCK }
+    public final [ResolvedTo(BODY_RESOLVE)] fun test(): R|kotlin/Int| {
+        [ResolvedTo(BODY_RESOLVE)] lvar x: R|kotlin/Any?| = String()
+        when () {
+            (R|<local>/x| !is R|kotlin/String|) ->  {
+                ^test Int(0)
+            }
+        }
+
+        [ResolvedTo(BODY_RESOLVE)] lval increment: R|() -> kotlin/String| = [ResolvedTo(BODY_RESOLVE)] fun <anonymous>(): R|kotlin/String| <inline=NoInline>  {
+            ^  {
+                [ResolvedTo(BODY_RESOLVE)] lval <unary>: R|kotlin/String| = R|<local>/x|
+                R|<local>/x| = R|<local>/<unary>|.R|/inc|()
+                R|<local>/<unary>|
+            }
+
+        }
+
+        R|<local>/increment|.R|SubstitutionOverride<kotlin/Function0.invoke: R|kotlin/String|>|()
+        ^test R|<local>/x|.R|kotlin/String.length|
+    }
