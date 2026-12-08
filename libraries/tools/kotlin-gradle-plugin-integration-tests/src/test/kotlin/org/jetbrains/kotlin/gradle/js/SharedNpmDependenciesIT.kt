@@ -814,6 +814,81 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         }
     }
 
+    /**
+     * Only a yarn.lock is stored before the switch. After it, the shared npm project stores a new package-lock.json,
+     * and the stored yarn.lock is obsolete: it is neither used nor updated.
+     *
+     * The switch is silent, so users can keep committing the obsolete yarn.lock.
+     * TODO: KT-92502 check the diagnostic that warns about kotlin.js.yarn=true with the shared npm project.
+     */
+    @DisplayName("Switching from the legacy yarn resolution to the shared npm project stores a new package-lock.json and does not use yarn.lock")
+    @GradleTest
+    fun testSwitchFromLegacyYarnToSharedNpmProjectStoresPackageLock(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall(enablePreview = false)
+
+            // kotlin.js.yarn is kept after the switch: the shared npm project always uses npm.
+            val useYarn = "-Pkotlin.js.yarn=true"
+            val legacyResolution = "-Pkotlin.internal.web.isolatedProjectsSupport=Off"
+            val sharedNpmProjectResolution = "-Pkotlin.internal.web.isolatedProjectsSupport=Preview"
+
+            val storedYarnLock = projectPath.resolve("kotlin-js-store/yarn.lock")
+            val storedPackageLock = projectPath.resolve("kotlin-js-store/package-lock.json")
+            val sharedNpmProject = projectPath.resolve("build/js/shared-npm-project")
+            val installedPackageLock = sharedNpmProject.resolve("package-lock.json")
+
+            // The legacy store task depends on the legacy install task.
+            build(":kotlinStoreYarnLock", useYarn, legacyResolution) {
+                assertTasksExecuted(":kotlinNpmInstall", ":kotlinStoreYarnLock")
+                assertFileExists(storedYarnLock)
+                assertFileNotExists(storedPackageLock, "only yarn.lock is stored by the legacy yarn resolution")
+            }
+            val legacyYarnLock = storedYarnLock.readText()
+
+            build(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload, useYarn, sharedNpmProjectResolution) {
+                assertTasksExecuted(":kotlinInstallJsNpmDependencies", ":kotlinStoreJsPackageLock")
+                assertEquals(installedPackageLock.readText(), storedPackageLock.readText(), "a new package-lock.json is stored")
+                assertEquals("1.0.0", lockedVersion(storedPackageLock, "is-even"))
+
+                // yarn.lock is obsolete: yarn is not used, and the stored yarn.lock is neither restored nor updated.
+                assertTasksAreNotInTaskGraph(":kotlinYarnSetup", ":kotlinRestoreYarnLock", ":kotlinStoreYarnLock")
+                assertFileNotExists(sharedNpmProject.resolve("yarn.lock"), "the stored yarn.lock is not used by the shared npm project")
+                assertEquals(legacyYarnLock, storedYarnLock.readText(), "the stored yarn.lock is not updated")
+            }
+        }
+    }
+
+    @DisplayName("Switching from the legacy npm resolution to the shared npm project does not change the stored package-lock.json")
+    @GradleTest
+    fun testSwitchFromLegacyNpmToSharedNpmProjectKeepsPackageLock(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall(enablePreview = false)
+
+            val useNpm = "-Pkotlin.js.yarn=false"
+            val legacyResolution = "-Pkotlin.internal.web.isolatedProjectsSupport=Off"
+            val sharedNpmProjectResolution = "-Pkotlin.internal.web.isolatedProjectsSupport=Preview"
+
+            val storedPackageLock = projectPath.resolve("kotlin-js-store/package-lock.json")
+            val installedPackageLock = projectPath.resolve("build/js/shared-npm-project/package-lock.json")
+
+            // The legacy store task depends on the legacy install task.
+            build(":kotlinStorePackageLock", useNpm, legacyResolution) {
+                assertTasksExecuted(":kotlinNpmInstall", ":kotlinStorePackageLock")
+                assertEquals("1.0.0", lockedVersion(storedPackageLock, "is-even"))
+            }
+            val legacyPackageLock = storedPackageLock.readText()
+
+            // The shared npm project has other workspaces than the legacy npm project, so npm changes the restored lock file.
+            buildAndFail(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload, useNpm, sharedNpmProjectResolution) {
+                assertTasksExecuted(":kotlinInstallJsNpmDependencies")
+                assertTasksFailed(":kotlinStoreJsPackageLock")
+                assertOutputContains(LockCopyTask.packageLockMismatchMessage("kotlinUpgradeJsPackageLock"))
+                assertEquals("1.0.0", lockedVersion(installedPackageLock, "is-even"))
+                assertEquals(legacyPackageLock, storedPackageLock.readText(), "the legacy lock file is not changed")
+            }
+        }
+    }
+
     @DisplayName("Installing a shared npm project with an unknown npm package fails")
     @GradleTest
     fun testSharedNpmProjectInstallFailsForUnknownPackage(gradleVersion: GradleVersion) {
@@ -843,9 +918,11 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
      * The settings plugin applies the shared npm project to the root project, and `:lib-a` registers itself with it.
      *
      * `left-pad` is added with the `addLeftPad` Gradle property, and an npm package that does not exist with `addUnknownPackage`.
+     *
+     * With [enablePreview] `false`, the legacy npm dependency resolution is used until [enableWebIsolatedProjectsSupportPreview] is called.
      */
-    private fun TestProject.setupSharedNpmProjectForInstall() {
-        enableWebIsolatedProjectsSupportPreview()
+    private fun TestProject.setupSharedNpmProjectForInstall(enablePreview: Boolean = true) {
+        if (enablePreview) enableWebIsolatedProjectsSupportPreview()
         applyKotlinEcosystemSettingsPlugin()
         plugins {
             kotlin("multiplatform").apply(false)
