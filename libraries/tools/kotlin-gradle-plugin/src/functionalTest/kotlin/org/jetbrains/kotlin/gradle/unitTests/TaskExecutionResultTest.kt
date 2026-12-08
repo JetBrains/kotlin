@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.build.report.metrics.COMPILE_ITERATION
 import org.jetbrains.kotlin.build.report.metrics.GRADLE_TASK_ACTION
 import org.jetbrains.kotlin.build.report.statistics.StatTag
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.report.TaskExecutionInfo
 import org.jetbrains.kotlin.gradle.report.TaskExecutionResult
 import kotlin.test.Test
@@ -57,20 +57,20 @@ class TaskExecutionResultTest {
     fun `merge prefers this kotlinLanguageVersion and changedFiles when present`() {
         val first = taskExecutionResult(
             taskInfo = TaskExecutionInfo(
-                kotlinLanguageVersion = KotlinVersion.KOTLIN_2_4,
+                kotlinLanguageVersion = KotlinVersion.V2_4,
                 changedFiles = SourcesChanges.ToBeCalculated,
             )
         )
         val second = taskExecutionResult(
             taskInfo = TaskExecutionInfo(
-                kotlinLanguageVersion = KotlinVersion.KOTLIN_2_3,
+                kotlinLanguageVersion = KotlinVersion.V2_3,
                 changedFiles = SourcesChanges.Unknown,
             )
         )
 
         val merged = first.merge(second)
 
-        assertEquals(KotlinVersion.KOTLIN_2_4, merged.taskInfo.kotlinLanguageVersion)
+        assertEquals(KotlinVersion.V2_4, merged.taskInfo.kotlinLanguageVersion)
         assertSame(SourcesChanges.ToBeCalculated, merged.taskInfo.changedFiles)
     }
 
@@ -79,14 +79,14 @@ class TaskExecutionResultTest {
         val first = taskExecutionResult(taskInfo = TaskExecutionInfo(kotlinLanguageVersion = null, changedFiles = null))
         val second = taskExecutionResult(
             taskInfo = TaskExecutionInfo(
-                kotlinLanguageVersion = KotlinVersion.KOTLIN_2_3,
+                kotlinLanguageVersion = KotlinVersion.V2_3,
                 changedFiles = SourcesChanges.Unknown,
             )
         )
 
         val merged = first.merge(second)
 
-        assertEquals(KotlinVersion.KOTLIN_2_3, merged.taskInfo.kotlinLanguageVersion)
+        assertEquals(KotlinVersion.V2_3, merged.taskInfo.kotlinLanguageVersion)
         assertSame(SourcesChanges.Unknown, merged.taskInfo.changedFiles)
     }
 

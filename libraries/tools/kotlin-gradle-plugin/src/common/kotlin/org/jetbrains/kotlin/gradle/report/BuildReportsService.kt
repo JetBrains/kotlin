@@ -13,13 +13,12 @@ import org.jetbrains.kotlin.build.report.metrics.ValueType
 import org.jetbrains.kotlin.build.report.metrics.getAllMetrics
 import org.jetbrains.kotlin.build.report.statistics.*
 import org.jetbrains.kotlin.build.report.statistics.file.ReadableFileReportData
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.statistics.GradleFileReportService
 import org.jetbrains.kotlin.gradle.report.data.BuildExecutionData
 import org.jetbrains.kotlin.gradle.report.data.BuildOperationRecord
 import org.jetbrains.kotlin.gradle.report.data.GradleCompileStatisticsData
 import org.jetbrains.kotlin.utils.addToStdlib.measureTimeMillisWithResult
-import org.jetbrains.kotlin.gradle.utils.nextKotlinLanguageVersion
+import org.jetbrains.kotlin.gradle.utils.nextKotlinVersion
 import java.io.File
 import java.net.InetAddress
 import java.text.SimpleDateFormat
@@ -259,16 +258,16 @@ class BuildReportsService {
             log.warn("#####")
         } else {
             val tasksCountWithKotlinNext = tasksData.count {
-                it.kotlinLanguageVersion != null && it.kotlinLanguageVersion >= KotlinVersion.nextKotlinLanguageVersion
+                it.kotlinLanguageVersion != null && it.kotlinLanguageVersion >= nextKotlinVersion
             }
             val taskWithNextPercent = (tasksCountWithKotlinNext * 100) / tasksData.count()
-            val statsData = tasksData.map { it.path to it.kotlinLanguageVersion?.version }
+            val statsData = tasksData.map { it.path to it.kotlinLanguageVersion?.stringValue }
             statsData.sortedBy { it.first }.forEach { record ->
                 log.warn("${record.first}: ${record.second} language version")
             }
             log.warn(
                 "##### $taskWithNextPercent% ($tasksCountWithKotlinNext/${tasksData.count()}) tasks have been compiled with " +
-                        "Kotlin ${KotlinVersion.nextKotlinLanguageVersion.version} #####"
+                        "Kotlin ${nextKotlinVersion.stringValue} #####"
             )
         }
     }

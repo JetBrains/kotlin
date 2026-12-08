@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.compilerRunner.GradleCompilerEnvironment
 import org.jetbrains.kotlin.compilerRunner.IncrementalCompilationEnvironment
 import org.jetbrains.kotlin.compilerRunner.OutputItemsCollectorImpl
 import org.jetbrains.kotlin.config.JvmTarget
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode
 import org.jetbrains.kotlin.gradle.internal.UnsupportedKotlinLanguageVersionsMetadata
@@ -224,12 +225,11 @@ abstract class KotlinCompile @Inject constructor(
             returnValueCheckerMode.orNull?.run { args.returnValueChecker = toCompilerValue() }
 
             if (useFirRunner.get()) {
-                @Suppress("DEPRECATION")
-                if (compilerOptions.languageVersion.orElse(KotlinVersion.DEFAULT).get() < KotlinVersion.KOTLIN_2_0) {
+                if (!compilerOptions.usesK2.get()) {
                     reportDiagnostic(
                         KotlinToolingDiagnostics.IcFirMisconfigurationLV(
                             taskPath = path,
-                            languageVersion = compilerOptions.languageVersion.get()
+                            languageVersion = compilerOptions.btaLanguageVersion.get()
                         )
                     )
                 }
@@ -318,13 +318,13 @@ abstract class KotlinCompile @Inject constructor(
 
         val versions = buildList {
             // null means the default version which is always supported
-            val apiVersion = args.apiVersion.orNull
+            val apiVersion = args.btaApiVersion.orNull
             val apiVersionUnsupportedLevel = apiVersion.unsupportedLevel()
             if (apiVersion != null && apiVersionUnsupportedLevel != null) {
                 add(DeprecatedKotlinVersionKotlinDsl.VersionMetadata(apiVersion, "API", "apiVersion", apiVersionUnsupportedLevel))
             }
             // null means the default version which is always supported
-            val languageVersion = args.languageVersion.orNull
+            val languageVersion = args.btaLanguageVersion.orNull
             val languageVersionUnsupportedLevel = languageVersion.unsupportedLevel()
             if (languageVersion != null && languageVersionUnsupportedLevel != null) {
                 add(

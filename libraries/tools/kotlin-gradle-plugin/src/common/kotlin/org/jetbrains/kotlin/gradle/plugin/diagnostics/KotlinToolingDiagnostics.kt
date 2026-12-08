@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinBrowserBundler
 import org.jetbrains.kotlin.gradle.dsl.KotlinSourceSetConvention.isAccessedByKotlinSourceSetConventionAt
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
 import org.jetbrains.kotlin.gradle.internal.properties.NativeProperties
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
@@ -2166,7 +2166,7 @@ internal object KotlinToolingDiagnostics {
             title("FIR based incremental compilation Kotlin version 1.x compatibility")
                 .description {
                     "FIR based incremental compilation is enabled for '$taskPath'" +
-                            " alongside with '${languageVersion.version}' Kotlin language version."
+                            " alongside with '${languageVersion.stringValue}' Kotlin language version."
                 }
                 .solution {
                     "Please update Kotlin language version in your build scripts at least to 2.0"
@@ -2450,12 +2450,12 @@ internal object KotlinToolingDiagnostics {
                     .description {
                         val isPlural = versionMetadata.size > 1
                         val entries = versionMetadata.joinToString("\n") { meta ->
-                            "|- ${meta.type} version: ${meta.version.version}"
+                            "|- ${meta.type} version: ${meta.version.stringValue}"
                         }
 
                         val accessorsSnippet = versionMetadata.joinToString("\n") { meta ->
                             val nestedLevel = 8
-                            "|${" ".repeat(nestedLevel)}${meta.accessor}.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.$nonDeprecatedVersion)"
+                            "|${" ".repeat(nestedLevel)}${meta.accessor}.set(${KotlinVersion::class.java.name}.$nonDeprecatedVersion)"
                         }
 
                         val configureSnippet =
@@ -2479,7 +2479,7 @@ internal object KotlinToolingDiagnostics {
                             |To upgrade the embedded Kotlin Language version a Gradle update is required. Please find the required Gradle version in the following table:
                             |https://docs.gradle.org/current/userguide/compatibility.html#kotlin
                             |
-                            |You can configure your module to use ${nonDeprecatedVersion.version} or higher overriding `kotlin-dsl` behavior using a following snippet:
+                            |You can configure your module to use ${nonDeprecatedVersion.stringValue} or higher overriding `kotlin-dsl` behavior using a following snippet:
                             |$configureSnippet
                             |Note that this may lead to some hard to predict behavior and in general should be avoided, see documentation for more information.
                             """.trimMargin()
@@ -2487,7 +2487,7 @@ internal object KotlinToolingDiagnostics {
                     .solutions(
                         "Do not use `kotlin(jvm)` explicitly in this module and allow `kotlin-dsl` to auto-provide a compatible version on its own. If you prefer staying explicit, consider using the `embeddedKotlinVersion` constant.",
                         "Do not use `kotlin-dsl` in this module.",
-                        "Configure your module to use ${nonDeprecatedVersion.version} or higher overriding `kotlin-dsl` behavior (unrecommended).",
+                        "Configure your module to use ${nonDeprecatedVersion.stringValue} or higher overriding `kotlin-dsl` behavior (unrecommended).",
                     )
                     .documentationLink(URI("https://kotl.in/gradle/kotlin-dsl-version-compatibility"))
             }

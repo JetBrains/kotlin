@@ -75,9 +75,7 @@ private fun <T : KotlinCommonCompilerOptions> T.configureExperimentalTryNext(
     languageVersion.convention(
         kotlinProperties.kotlinExperimentalTryNext.mapOrNull(providerFactory) { enabled ->
             @Suppress("TYPE_MISMATCH")
-            if (enabled) KotlinVersion.nextKotlinLanguageVersion else null
+            if (enabled) nextKotlinVersion else null
         }
     )
 }
-
-internal val KotlinVersion.Companion.nextKotlinLanguageVersion get() = KotlinVersion.values().first { it > KotlinVersion.DEFAULT }

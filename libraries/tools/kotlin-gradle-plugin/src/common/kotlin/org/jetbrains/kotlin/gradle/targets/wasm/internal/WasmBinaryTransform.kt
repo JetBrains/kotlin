@@ -22,7 +22,6 @@ import org.jetbrains.kotlin.compilerRunner.*
 import org.jetbrains.kotlin.compilerRunner.btapi.BtaToolchain
 import org.jetbrains.kotlin.compilerRunner.btapi.BuildSessionService
 import org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.internal.ClassLoadersCachingBuildService
 import org.jetbrains.kotlin.gradle.plugin.BuildFinishedListenerService
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporter
@@ -32,9 +31,11 @@ import org.jetbrains.kotlin.gradle.report.ReportingSettings
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
 import org.jetbrains.kotlin.gradle.tasks.normalizeJvmArgs
+import org.jetbrains.kotlin.gradle.utils.defaultKotlinVersion
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.listFilesOrEmpty
 import org.jetbrains.kotlin.gradle.utils.newInstance
+import org.jetbrains.kotlin.gradle.utils.parseKotlinVersion
 import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.platform.wasm.BinaryenConfig
 import java.io.File
@@ -272,11 +273,7 @@ internal abstract class WasmBinaryTransform : TransformAction<WasmBinaryTransfor
             errorsFiles = null,
             kotlinPluginVersion = parameters.kotlinPluginVersion.get(),
             // no need to log warnings in MessageCollector here, it will be logged by compiler
-            kotlinLanguageVersion = args.languageVersion?.let { v ->
-                KotlinVersion.fromVersion(
-                    v
-                )
-            } ?: KotlinVersion.DEFAULT,
+            kotlinLanguageVersion = args.languageVersion?.let(::parseKotlinVersion) ?: defaultKotlinVersion,
             compilerArgumentsLogLevel = KotlinCompilerArgumentsLogLevel.DEFAULT,
             btaToolchain = BtaToolchain.WASM_LINKING,
         )
