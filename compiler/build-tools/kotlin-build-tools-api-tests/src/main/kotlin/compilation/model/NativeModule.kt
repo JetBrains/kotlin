@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.buildtools.api.*
 import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.FORCE_RECOMPILATION
 import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.MODULE_BUILD_DIR
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments.Companion.KOTLIN_HOME
-import org.jetbrains.kotlin.buildtools.api.konan.IncrementalModule
+import org.jetbrains.kotlin.buildtools.api.klib.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.konan.NativePlatformToolchain.Companion.native
 import org.jetbrains.kotlin.buildtools.api.konan.nativeKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.konan.operations.NativeKlibCompilationOperation

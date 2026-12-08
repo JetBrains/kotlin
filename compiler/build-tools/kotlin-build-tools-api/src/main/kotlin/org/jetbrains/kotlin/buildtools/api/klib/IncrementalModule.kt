@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.buildtools.api.konan
+package org.jetbrains.kotlin.buildtools.api.klib
 
 import java.nio.file.Path
 
@@ -15,7 +15,7 @@ import java.nio.file.Path
  * @property buildDir the build directory of the module
  * @property buildHistoryDir the directory where the build history file is stored (if it is different than [buildDir], otherwise `null`)
  *
- * @since 2.5.20
+ * @since 2.4.20
  */
 public class IncrementalModule(
     public val name: String,

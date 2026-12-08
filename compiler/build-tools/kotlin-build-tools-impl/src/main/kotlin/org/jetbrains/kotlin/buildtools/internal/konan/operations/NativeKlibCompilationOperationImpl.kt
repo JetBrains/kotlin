@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.KotlinLogger
 import org.jetbrains.kotlin.buildtools.api.ProjectId
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
-import org.jetbrains.kotlin.buildtools.api.konan.IncrementalModule
+import org.jetbrains.kotlin.buildtools.api.klib.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.konan.NativeHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.konan.NativeIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.konan.operations.NativeKlibCompilationOperation

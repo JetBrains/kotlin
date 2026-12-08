@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.buildtools.api.internal.BaseOption
-import org.jetbrains.kotlin.buildtools.api.konan.IncrementalModule
+import org.jetbrains.kotlin.buildtools.api.klib.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.konan.NativeHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.konan.NativeIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.konan.NativePlatformToolchain

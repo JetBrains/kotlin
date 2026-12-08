@@ -8,7 +8,7 @@
 package org.jetbrains.kotlin.buildtools.internal.konan
 
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
-import org.jetbrains.kotlin.buildtools.api.konan.IncrementalModule
+import org.jetbrains.kotlin.buildtools.api.klib.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.konan.NativeHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.internal.*
 import org.jetbrains.kotlin.incremental.IncrementalCompilerRunner
