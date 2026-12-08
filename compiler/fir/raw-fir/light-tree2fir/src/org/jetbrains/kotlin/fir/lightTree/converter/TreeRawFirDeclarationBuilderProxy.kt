@@ -1526,6 +1526,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             val calculatedModifiers = modifiers ?: ModifierList()
             val propertyAnnotations = calculatedModifiers.convertAnnotations()
             val isStatic = calculatedModifiers.hasCompanion() || isCompanionBlockMember
+            val isVarOrLateinitVal = isVar || calculatedModifiers.hasLateinit()
 
             return buildProperty {
                 source = propertySource
@@ -1634,7 +1635,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                             }
                         // NOTE: We still need the setter even for a val property, so we can report errors (e.g., VAL_WITH_SETTER).
                         this.setter = convertedAccessors.find { it.isSetter }
-                            ?: if (isVar) {
+                            ?: if (isVarOrLateinitVal) {
                                 FirDefaultPropertySetter(
                                     source = node.toFirSourceElement(KtFakeSourceElementKind.DefaultAccessor.Setter),
                                     moduleData = moduleData,
@@ -1676,7 +1677,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                 }
                 annotations += when {
                     isLocal -> propertyAnnotations
-                    else -> propertyAnnotations.filterStandalonePropertyRelevantAnnotations(isVar)
+                    else -> propertyAnnotations.filterStandalonePropertyRelevantAnnotations(isVarOrLateinitVal)
                 }
 
                 contextParameters.addContextParameters(modifiers?.contextLists, propertySymbol)

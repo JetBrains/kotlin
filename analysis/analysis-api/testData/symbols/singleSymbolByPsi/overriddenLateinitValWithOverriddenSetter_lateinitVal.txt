@@ -81,7 +81,7 @@ KaKotlinPropertySymbol:
     importableFqName: null
   hasBackingField: true
   hasGetter: true
-  hasSetter: false
+  hasSetter: true
   initializer: null
   isActual: false
   isCompanion: false
@@ -106,7 +106,121 @@ KaKotlinPropertySymbol:
     annotations: []
     typeArguments: []
     type: kotlin/String
-  setter: null
+  setter: KaPropertySetterSymbol:
+    anchorPsi: KtProperty
+    annotations: []
+    callableId: null
+    contextParameters: []
+    contextReceivers: []
+    hasStableParameterNames: true
+    isActual: false
+    isCompanion: false
+    isExpect: false
+    isExtension: false
+    isExternal: false
+    isInline: false
+    isNotDefault: false
+    isOverride: false
+    location: PROPERTY
+    modality: OPEN
+    origin: SOURCE
+    parameter: KaValueParameterSymbol:
+      anchorPsi: KtProperty
+      annotations: []
+      callableId: null
+      contextParameters: []
+      contextReceivers: []
+      hasDeclaredDefaultValue: false
+      hasDefaultValue: false
+      isActual: false
+      isCompanion: false
+      isCrossinline: false
+      isDelegated: false
+      isExpect: false
+      isExtension: false
+      isExternal: false
+      isImplicitLambdaParameter: false
+      isNoinline: false
+      isVal: true
+      isVararg: false
+      location: LOCAL
+      modality: FINAL
+      name: value
+      origin: SOURCE
+      primaryConstructorProperty: null
+      psi: null
+      realPsi: null
+      receiverParameter: null
+      returnType: KaUsualClassType:
+        annotations: []
+        typeArguments: []
+        type: kotlin/String
+      typeParameters: []
+      visibility: PUBLIC
+      getContainingFileSymbol: KaFileSymbol(overriddenLateinitValWithOverriddenSetter_lateinitVal.kt)
+      getContainingJvmClassName: pack.Impl
+      getContainingModule: KaSourceModule "Sources of main"
+      deprecation: null
+      importableFqName: null
+    psi: null
+    realPsi: null
+    receiverParameter: null
+    returnType: KaUsualClassType:
+      annotations: []
+      typeArguments: []
+      type: kotlin/Unit
+    typeParameters: []
+    valueParameters: [
+      KaValueParameterSymbol:
+        anchorPsi: KtProperty
+        annotations: []
+        callableId: null
+        contextParameters: []
+        contextReceivers: []
+        hasDeclaredDefaultValue: false
+        hasDefaultValue: false
+        isActual: false
+        isCompanion: false
+        isCrossinline: false
+        isDelegated: false
+        isExpect: false
+        isExtension: false
+        isExternal: false
+        isImplicitLambdaParameter: false
+        isNoinline: false
+        isVal: true
+        isVararg: false
+        location: LOCAL
+        modality: FINAL
+        name: value
+        origin: SOURCE
+        primaryConstructorProperty: null
+        psi: null
+        realPsi: null
+        receiverParameter: null
+        returnType: KaUsualClassType:
+          annotations: []
+          typeArguments: []
+          type: kotlin/String
+        typeParameters: []
+        visibility: PUBLIC
+        getContainingFileSymbol: KaFileSymbol(overriddenLateinitValWithOverriddenSetter_lateinitVal.kt)
+        getContainingJvmClassName: pack.Impl
+        getContainingModule: KaSourceModule "Sources of main"
+        deprecation: null
+        importableFqName: null
+    ]
+    visibility: PUBLIC
+    getDispatchReceiver(): KaUsualClassType:
+      annotations: []
+      typeArguments: []
+      type: pack/Impl
+    getContainingFileSymbol: KaFileSymbol(overriddenLateinitValWithOverriddenSetter_lateinitVal.kt)
+    getContainingJvmClassName: pack.Impl
+    getContainingModule: KaSourceModule "Sources of main"
+    deprecation: null
+    javaMethodName: setBar
+    importableFqName: null
   typeParameters: []
   visibility: PUBLIC
   getDispatchReceiver(): KaUsualClassType:

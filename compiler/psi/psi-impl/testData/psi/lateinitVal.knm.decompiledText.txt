@@ -3,9 +3,9 @@
 
 public lateinit val plain: kotlin.String /* compiled code */
 
-@Anno
-@ParamAnno
 public lateinit val withSetterAnnotations: kotlin.String /* compiled code */
+    @Anno
+    public final set(@ParamAnno value: kotlin.String) { /* compiled code */ }
 
 public lateinit val withPrivateSetter: kotlin.String /* compiled code */
     private final set(value: kotlin.String) { /* compiled code */ }

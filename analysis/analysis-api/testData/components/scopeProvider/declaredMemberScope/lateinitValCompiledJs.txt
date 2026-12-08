@@ -81,7 +81,7 @@ KaKotlinPropertySymbol:
     importableFqName: null
   hasBackingField: true
   hasGetter: true
-  hasSetter: false
+  hasSetter: true
   initializer: null
   isActual: false
   isCompanion: false
@@ -106,7 +106,121 @@ KaKotlinPropertySymbol:
     annotations: []
     typeArguments: []
     type: kotlin/String
-  setter: null
+  setter: KaPropertySetterSymbol:
+    anchorPsi: KtProperty
+    annotations: []
+    callableId: null
+    contextParameters: []
+    contextReceivers: []
+    hasStableParameterNames: true
+    isActual: false
+    isCompanion: false
+    isExpect: false
+    isExtension: false
+    isExternal: false
+    isInline: false
+    isNotDefault: false
+    isOverride: false
+    location: PROPERTY
+    modality: FINAL
+    origin: LIBRARY
+    parameter: KaValueParameterSymbol:
+      anchorPsi: KtProperty
+      annotations: []
+      callableId: null
+      contextParameters: []
+      contextReceivers: []
+      hasDeclaredDefaultValue: false
+      hasDefaultValue: false
+      isActual: false
+      isCompanion: false
+      isCrossinline: false
+      isDelegated: false
+      isExpect: false
+      isExtension: false
+      isExternal: false
+      isImplicitLambdaParameter: false
+      isNoinline: false
+      isVal: true
+      isVararg: false
+      location: LOCAL
+      modality: FINAL
+      name: value
+      origin: LIBRARY
+      primaryConstructorProperty: null
+      psi: null
+      realPsi: null
+      receiverParameter: null
+      returnType: KaUsualClassType:
+        annotations: []
+        typeArguments: []
+        type: kotlin/String
+      typeParameters: []
+      visibility: PUBLIC
+      getContainingFileSymbol: null
+      getContainingJvmClassName: null
+      getContainingModule: KaLibraryModule "Library lib"
+      deprecation: null
+      importableFqName: null
+    psi: null
+    realPsi: null
+    receiverParameter: null
+    returnType: KaUsualClassType:
+      annotations: []
+      typeArguments: []
+      type: kotlin/Unit
+    typeParameters: []
+    valueParameters: [
+      KaValueParameterSymbol:
+        anchorPsi: KtProperty
+        annotations: []
+        callableId: null
+        contextParameters: []
+        contextReceivers: []
+        hasDeclaredDefaultValue: false
+        hasDefaultValue: false
+        isActual: false
+        isCompanion: false
+        isCrossinline: false
+        isDelegated: false
+        isExpect: false
+        isExtension: false
+        isExternal: false
+        isImplicitLambdaParameter: false
+        isNoinline: false
+        isVal: true
+        isVararg: false
+        location: LOCAL
+        modality: FINAL
+        name: value
+        origin: LIBRARY
+        primaryConstructorProperty: null
+        psi: null
+        realPsi: null
+        receiverParameter: null
+        returnType: KaUsualClassType:
+          annotations: []
+          typeArguments: []
+          type: kotlin/String
+        typeParameters: []
+        visibility: PUBLIC
+        getContainingFileSymbol: null
+        getContainingJvmClassName: null
+        getContainingModule: KaLibraryModule "Library lib"
+        deprecation: null
+        importableFqName: null
+    ]
+    visibility: PUBLIC
+    getDispatchReceiver(): KaUsualClassType:
+      annotations: []
+      typeArguments: []
+      type: one/Foo
+    getContainingFileSymbol: null
+    getContainingJvmClassName: null
+    getContainingModule: KaLibraryModule "Library lib"
+    deprecation: null
+    javaMethodName: setPlain
+    importableFqName: null
   typeParameters: []
   visibility: PUBLIC
   getDispatchReceiver(): KaUsualClassType:
@@ -597,12 +711,7 @@ KaKotlinPropertySymbol:
 
 KaKotlinPropertySymbol:
   anchorPsi: KtProperty
-  annotations: [
-    one/Anno()
-      psi: null
-    one/ParamAnno()
-      psi: null
-  ]
+  annotations: []
   backingFieldSymbol: KaBackingFieldSymbol:
     anchorPsi: KtProperty
     annotations: []
@@ -683,7 +792,7 @@ KaKotlinPropertySymbol:
     importableFqName: null
   hasBackingField: true
   hasGetter: true
-  hasSetter: false
+  hasSetter: true
   initializer: null
   isActual: false
   isCompanion: false
@@ -708,7 +817,130 @@ KaKotlinPropertySymbol:
     annotations: []
     typeArguments: []
     type: kotlin/String
-  setter: null
+  setter: KaPropertySetterSymbol:
+    anchorPsi: KtPropertyAccessor
+    annotations: [
+      one/Anno()
+        psi: null
+    ]
+    callableId: null
+    contextParameters: []
+    contextReceivers: []
+    hasStableParameterNames: true
+    isActual: false
+    isCompanion: false
+    isExpect: false
+    isExtension: false
+    isExternal: false
+    isInline: false
+    isNotDefault: true
+    isOverride: false
+    location: PROPERTY
+    modality: FINAL
+    origin: LIBRARY
+    parameter: KaValueParameterSymbol:
+      anchorPsi: KtParameter
+      annotations: [
+        one/ParamAnno()
+          psi: null
+      ]
+      callableId: null
+      contextParameters: []
+      contextReceivers: []
+      hasDeclaredDefaultValue: false
+      hasDefaultValue: false
+      isActual: false
+      isCompanion: false
+      isCrossinline: false
+      isDelegated: false
+      isExpect: false
+      isExtension: false
+      isExternal: false
+      isImplicitLambdaParameter: false
+      isNoinline: false
+      isVal: true
+      isVararg: false
+      location: LOCAL
+      modality: FINAL
+      name: value
+      origin: LIBRARY
+      primaryConstructorProperty: null
+      psi: KtParameter
+      realPsi: KtParameter
+      receiverParameter: null
+      returnType: KaUsualClassType:
+        annotations: []
+        typeArguments: []
+        type: kotlin/String
+      typeParameters: []
+      visibility: PUBLIC
+      getContainingFileSymbol: null
+      getContainingJvmClassName: null
+      getContainingModule: KaLibraryModule "Library lib"
+      deprecation: null
+      importableFqName: null
+    psi: KtPropertyAccessor
+    realPsi: KtPropertyAccessor
+    receiverParameter: null
+    returnType: KaUsualClassType:
+      annotations: []
+      typeArguments: []
+      type: kotlin/Unit
+    typeParameters: []
+    valueParameters: [
+      KaValueParameterSymbol:
+        anchorPsi: KtParameter
+        annotations: [
+          one/ParamAnno()
+            psi: null
+        ]
+        callableId: null
+        contextParameters: []
+        contextReceivers: []
+        hasDeclaredDefaultValue: false
+        hasDefaultValue: false
+        isActual: false
+        isCompanion: false
+        isCrossinline: false
+        isDelegated: false
+        isExpect: false
+        isExtension: false
+        isExternal: false
+        isImplicitLambdaParameter: false
+        isNoinline: false
+        isVal: true
+        isVararg: false
+        location: LOCAL
+        modality: FINAL
+        name: value
+        origin: LIBRARY
+        primaryConstructorProperty: null
+        psi: KtParameter
+        realPsi: KtParameter
+        receiverParameter: null
+        returnType: KaUsualClassType:
+          annotations: []
+          typeArguments: []
+          type: kotlin/String
+        typeParameters: []
+        visibility: PUBLIC
+        getContainingFileSymbol: null
+        getContainingJvmClassName: null
+        getContainingModule: KaLibraryModule "Library lib"
+        deprecation: null
+        importableFqName: null
+    ]
+    visibility: PUBLIC
+    getDispatchReceiver(): KaUsualClassType:
+      annotations: []
+      typeArguments: []
+      type: one/Foo
+    getContainingFileSymbol: null
+    getContainingJvmClassName: null
+    getContainingModule: KaLibraryModule "Library lib"
+    deprecation: null
+    javaMethodName: setWithSetterAnnotations
+    importableFqName: null
   typeParameters: []
   visibility: PUBLIC
   getDispatchReceiver(): KaUsualClassType:

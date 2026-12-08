@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
+import org.jetbrains.kotlin.fir.declarations.utils.isLateInit
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularPropertySymbol
 
 class FirPropertyAccessorRenderer {
@@ -18,8 +19,10 @@ class FirPropertyAccessorRenderer {
     private val visitor get() = components.visitor
 
     fun render(property: FirProperty) {
+        // FIR keeps a declared setter of a plain `val` for diagnostics. It isn't rendered.
+        val setter = property.setter?.takeIf { property.isVar || property.isLateInit }
         if (property.origin !is FirDeclarationOrigin.ScriptCustomization || property.hasExplicitBackingField ||
-            property.getter != null || property.isVar && property.setter != null
+            property.getter != null || setter != null
         ) {
             printer.println()
         }
@@ -38,9 +41,7 @@ class FirPropertyAccessorRenderer {
         }
 
         property.getter?.render()
-        if (property.isVar) {
-            property.setter?.render()
-        }
+        setter?.render()
         printer.popIndent()
     }
 }

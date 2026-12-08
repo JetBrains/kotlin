@@ -11,26 +11,37 @@ FILE[kind=File[packageFqName=<root>]]
           isClassRef: true
   PROPERTY[fqName=withSetterAnnotations, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=withSetterAnnotations]
     MODIFIER_LIST[public lateinit]
-      ANNOTATION_ENTRY[hasValueArguments=false, shortName=Anno]
-        valueArguments: [ ]
-        CONSTRUCTOR_CALLEE
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=Anno]
-                isClassRef: true
-      ANNOTATION_ENTRY[hasValueArguments=false, shortName=ParamAnno]
-        valueArguments: [ ]
-        CONSTRUCTOR_CALLEE
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=ParamAnno]
-                isClassRef: true
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
         REFERENCE_EXPRESSION[referencedName=String]
           isClassRef: true
+    PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=false, mayHaveContract=false]
+      MODIFIER_LIST[public final]
+        ANNOTATION_ENTRY[hasValueArguments=false, shortName=Anno]
+          valueArguments: [ ]
+          CONSTRUCTOR_CALLEE
+            TYPE_REFERENCE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=Anno]
+                  isClassRef: true
+      VALUE_PARAMETER_LIST
+        VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=value]
+          MODIFIER_LIST[]
+            ANNOTATION_ENTRY[hasValueArguments=false, shortName=ParamAnno]
+              valueArguments: [ ]
+              CONSTRUCTOR_CALLEE
+                TYPE_REFERENCE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=ParamAnno]
+                      isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=String]
+                isClassRef: true
   PROPERTY[fqName=withPrivateSetter, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=withPrivateSetter]
     MODIFIER_LIST[public lateinit]
     TYPE_REFERENCE

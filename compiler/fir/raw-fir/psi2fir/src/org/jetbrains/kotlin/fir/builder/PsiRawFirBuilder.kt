@@ -689,9 +689,9 @@ open class PsiRawFirBuilder(
                     }
                 }
 
-                this != null || isGetter || property.isVar -> {
-                    // Default getter for val/var properties, default setter for var properties,
-                    // and a default setter without body for val properties.
+                this != null || isGetter || property.isVarOrLateinitVal -> {
+                    // Default getter for val/var properties, default setter for var and lateinit val properties,
+                    // and a declared setter without body for other val properties.
                     val propertySource = this?.toFirSourceElement() ?: run {
                         val kind =
                             if (isGetter) KtFakeSourceElementKind.DefaultAccessor.Getter
@@ -2680,7 +2680,7 @@ open class PsiRawFirBuilder(
                     }
                     annotations += when {
                         isLocal -> propertyAnnotations
-                        else -> propertyAnnotations.filterStandalonePropertyRelevantAnnotations(isVar)
+                        else -> propertyAnnotations.filterStandalonePropertyRelevantAnnotations(isVarOrLateinitVal)
                     }
 
                     contextParameters.addContextParameters(this@toFirProperty.modifierList?.contextParameterLists.orEmpty(), propertySymbol)
@@ -2691,6 +2691,9 @@ open class PsiRawFirBuilder(
                 }
             }
         }
+
+        private val KtProperty.isVarOrLateinitVal: Boolean
+            get() = isVar || hasModifier(LATEINIT_KEYWORD)
 
         /**
          * Builds [FirAnonymousInitializer] from [KtAnonymousInitializer]

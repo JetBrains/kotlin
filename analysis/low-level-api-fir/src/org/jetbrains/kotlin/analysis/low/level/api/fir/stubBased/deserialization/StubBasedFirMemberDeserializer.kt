@@ -596,7 +596,7 @@ internal class StubBasedFirMemberDeserializer(
             )
 
             val setter = property.setter
-            this.setter = if (setter != null || isVar) {
+            this.setter = if (setter != null || isVar || property.hasModifier(KtTokens.LATEINIT_KEYWORD)) {
                 loadPropertySetter(
                     setter = setter,
                     classSymbol = classSymbol,

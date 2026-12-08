@@ -1735,7 +1735,13 @@ fun List<FirAnnotationCall>.filterConstructorPropertyRelevantAnnotations(isVar: 
             || !isVar && (it.useSiteTarget == AnnotationUseSiteTarget.SETTER_PARAMETER || it.useSiteTarget == AnnotationUseSiteTarget.PROPERTY_SETTER)
 }
 
-fun List<FirAnnotationCall>.filterStandalonePropertyRelevantAnnotations(isVar: Boolean): List<FirAnnotationCall> = filter {
+/**
+ * Returns the annotations that stay on a property which is not declared in a primary constructor.
+ *
+ * A `var` or a `lateinit val` always has a setter, so its `set:` and `setparam:` annotations go to the setter and to the setter
+ * parameter. Other properties keep these annotations, so that the checkers can report them.
+ */
+fun List<FirAnnotationCall>.filterStandalonePropertyRelevantAnnotations(isVarOrLateinitVal: Boolean): List<FirAnnotationCall> = filter {
     it.useSiteTarget != AnnotationUseSiteTarget.FIELD && it.useSiteTarget != AnnotationUseSiteTarget.PROPERTY_DELEGATE_FIELD && it.useSiteTarget != AnnotationUseSiteTarget.PROPERTY_GETTER &&
-            (!isVar || it.useSiteTarget != AnnotationUseSiteTarget.SETTER_PARAMETER && it.useSiteTarget != AnnotationUseSiteTarget.PROPERTY_SETTER)
+            (!isVarOrLateinitVal || it.useSiteTarget != AnnotationUseSiteTarget.SETTER_PARAMETER && it.useSiteTarget != AnnotationUseSiteTarget.PROPERTY_SETTER)
 }

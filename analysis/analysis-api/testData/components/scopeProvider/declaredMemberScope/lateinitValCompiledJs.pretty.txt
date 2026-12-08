@@ -7,8 +7,8 @@ lateinit val withAnnotatedSetter: kotlin.String
 lateinit val withPrivateSetter: kotlin.String
   private set(value: kotlin.String)
 
-@one.Anno
-@one.ParamAnno
 lateinit val withSetterAnnotations: kotlin.String
+  @one.Anno
+  set(@one.ParamAnno value: kotlin.String)
 
 constructor()

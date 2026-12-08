@@ -211,6 +211,14 @@ internal fun KDocName.getTagIfSubject(): KDocTag? {
 }
 
 /**
+ * Whether [this] non-local property has a setter in FIR: a declared one, or the default one of a `var` or a `lateinit val`.
+ *
+ * The implementation is aligned with [PsiRawFirBuilder][org.jetbrains.kotlin.fir.builder.PsiRawFirBuilder.Visitor.toFirPropertyAccessor]
+ */
+internal val KtProperty.hasDeclaredOrDefaultSetter: Boolean
+    get() = isVar || setter != null || hasModifier(KtTokens.LATEINIT_KEYWORD)
+
+/**
  * **true** if for [this] property should be created [KaFirPropertySetterSymbol]
  * instead of [KaFirDefaultPropertySetterSymbol][org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirDefaultPropertySetterSymbol].
  *

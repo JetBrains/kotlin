@@ -5,9 +5,10 @@ annotation class ParamAnno
 class Foo {
   lateinit val plain: String
 
-  @Anno
-  @ParamAnno
+  @setparam:ParamAnno
   lateinit val withSetterAnnotations: String
+    @Anno
+    set
 
   lateinit val withPrivateSetter: String
 

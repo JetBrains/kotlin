@@ -5,26 +5,33 @@ FILE: lateinitValSetterAnnotations.kt
         }
 
     }
-    @PROPERTY_SETTER:R|Ann|() @SETTER_PARAMETER:R|Ann|() public final lateinit val setterAndParameter: R|kotlin/String|
+    public final lateinit val setterAndParameter: R|kotlin/String|
         public get(): R|kotlin/String|
-    @R|Ann|() @PROPERTY_SETTER:R|Ann|() public final lateinit val propertyAndSetter: R|kotlin/String|
+        @PROPERTY_SETTER:R|Ann|() public set(@SETTER_PARAMETER:R|Ann|() value: R|kotlin/String|): R|kotlin/Unit|
+    @R|Ann|() public final lateinit val propertyAndSetter: R|kotlin/String|
         public get(): R|kotlin/String|
-    @PROPERTY_SETTER:R|Ann|() public final lateinit val withPrivateSetter: R|kotlin/String|
+        @PROPERTY_SETTER:R|Ann|() public set(value: R|kotlin/String|): R|kotlin/Unit|
+    public final lateinit val withPrivateSetter: R|kotlin/String|
         public get(): R|kotlin/String|
-    @SETTER_PARAMETER:R|Ann|() public final lateinit val parameterWithPrivateSetter: R|kotlin/String|
+        @PROPERTY_SETTER:R|Ann|() private set(value: R|kotlin/String|): R|kotlin/Unit|
+    public final lateinit val parameterWithPrivateSetter: R|kotlin/String|
         public get(): R|kotlin/String|
+        private set(@SETTER_PARAMETER:R|Ann|() value: R|kotlin/String|): R|kotlin/Unit|
     public final class Foo : R|kotlin/Any| {
         public constructor(): R|Foo| {
             super<R|kotlin/Any|>()
         }
 
-        @PROPERTY_SETTER:R|Ann|() @SETTER_PARAMETER:R|Ann|() public final lateinit val setterAndParameter: R|kotlin/String|
+        public final lateinit val setterAndParameter: R|kotlin/String|
             public get(): R|kotlin/String|
+            @PROPERTY_SETTER:R|Ann|() public set(@SETTER_PARAMETER:R|Ann|() value: R|kotlin/String|): R|kotlin/Unit|
 
-        @PROPERTY_SETTER:R|Ann|() public final lateinit val withPrivateSetter: R|kotlin/String|
+        public final lateinit val withPrivateSetter: R|kotlin/String|
             public get(): R|kotlin/String|
+            @PROPERTY_SETTER:R|Ann|() private set(value: R|kotlin/String|): R|kotlin/Unit|
 
-        @PROPERTY_SETTER:R|Ann|() private final lateinit val privateProperty: R|kotlin/String|
+        private final lateinit val privateProperty: R|kotlin/String|
             @PROPERTY_GETTER:R|Ann|() private get(): R|kotlin/String|
+            @PROPERTY_SETTER:R|Ann|() private set(value: R|kotlin/String|): R|kotlin/Unit|
 
     }

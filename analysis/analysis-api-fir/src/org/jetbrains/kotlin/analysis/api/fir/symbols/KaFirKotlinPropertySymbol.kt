@@ -302,7 +302,7 @@ private class KaFirKotlinPropertyKtPropertyBasedSymbol : KaFirKotlinPropertySymb
     override val hasSetter: Boolean
         get() = entryPointImplementation {
             if (backingPsi != null)
-                backingPsi.isVar || backingPsi.setter != null
+                backingPsi.hasDeclaredOrDefaultSetter
             else
                 firSymbol.setterSymbol != null
         }
@@ -312,7 +312,7 @@ private class KaFirKotlinPropertyKtPropertyBasedSymbol : KaFirKotlinPropertySymb
             when {
                 backingPsi != null -> when {
                     backingPsi.hasRegularSetter -> KaFirPropertySetterSymbol(this)
-                    backingPsi.isVar || backingPsi.setter != null -> KaFirDefaultPropertySetterSymbol(this)
+                    backingPsi.hasDeclaredOrDefaultSetter -> KaFirDefaultPropertySetterSymbol(this)
                     else -> null
                 }
 

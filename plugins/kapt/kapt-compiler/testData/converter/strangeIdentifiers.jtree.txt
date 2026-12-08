@@ -132,11 +132,13 @@ public final class StrangeIdentifiersKt {
  *   // getter: getSimpleName()Ljava/lang/String;
  *   public final lateinit val simpleName: kotlin/String
  *     public final get
+ *     public final set
  *
  *   // field: strange name:Ljava/lang/String;
  *   // getter: getStrange name()Ljava/lang/String;
  *   public final lateinit val strange name: kotlin/String
  *     public final get
+ *     public final set
  *
  *   // nested class: (^_^)
  *

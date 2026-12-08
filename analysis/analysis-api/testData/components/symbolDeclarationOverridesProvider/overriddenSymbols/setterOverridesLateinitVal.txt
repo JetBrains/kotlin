@@ -1,3 +1,5 @@
 ALL:
+  /Base.foo: String
 DIRECT:
+  /Base.foo: String
 INTERSECTION:

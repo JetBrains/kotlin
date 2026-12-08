@@ -17,8 +17,9 @@ FILE: [ResolvedTo(RAW_FIR)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:ParamAnno[Unresolved]() public? final? lateinit [ResolvedTo(RAW_FIR)] val name: String
+        public? final? lateinit [ResolvedTo(RAW_FIR)] val name: String
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Foo] get(): String
+            @Anno[Unresolved]() private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Foo] set([ResolvedTo(RAW_FIR)] @SETTER_PARAMETER:ParamAnno[Unresolved]() value: String): R|kotlin/Unit|
 
     }
 
@@ -41,8 +42,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:ParamAnno[Unresolved]() public? final? lateinit [ResolvedTo(RAW_FIR)] val name: String
+        public? final? lateinit [ResolvedTo(RAW_FIR)] val name: String
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Foo] get(): String
+            @Anno[Unresolved]() private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Foo] set([ResolvedTo(RAW_FIR)] @SETTER_PARAMETER:ParamAnno[Unresolved]() value: String): R|kotlin/Unit|
 
     }
 
@@ -65,8 +67,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:ParamAnno[Unresolved]() public? final? lateinit [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] val name: String
+        public? final? lateinit [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] val name: String
             public? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingClassKey=Foo] get(): String
+            @Anno[Unresolved]() private [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingClassKey=Foo] set([ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] @SETTER_PARAMETER:ParamAnno[Unresolved]() value: String): R|kotlin/Unit|
 
     }
 
@@ -89,8 +92,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:ParamAnno[Unresolved]() public? final? lateinit [ResolvedTo(COMPANION_GENERATION)] val name: String
+        public? final? lateinit [ResolvedTo(COMPANION_GENERATION)] val name: String
             public? [ResolvedTo(COMPANION_GENERATION)] [ContainingClassKey=Foo] get(): String
+            @Anno[Unresolved]() private [ResolvedTo(COMPANION_GENERATION)] [ContainingClassKey=Foo] set([ResolvedTo(COMPANION_GENERATION)] @SETTER_PARAMETER:ParamAnno[Unresolved]() value: String): R|kotlin/Unit|
 
     }
 
@@ -113,8 +117,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:ParamAnno[Unresolved]() public? final? lateinit [ResolvedTo(SUPER_TYPES)] val name: String
+        public? final? lateinit [ResolvedTo(SUPER_TYPES)] val name: String
             public? [ResolvedTo(SUPER_TYPES)] [ContainingClassKey=Foo] get(): String
+            @Anno[Unresolved]() private [ResolvedTo(SUPER_TYPES)] [ContainingClassKey=Foo] set([ResolvedTo(SUPER_TYPES)] @SETTER_PARAMETER:ParamAnno[Unresolved]() value: String): R|kotlin/Unit|
 
     }
 
@@ -137,8 +142,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:R|ParamAnno|[Types]() public? final? lateinit [ResolvedTo(TYPES)] val name: R|kotlin/String|
+        public? final? lateinit [ResolvedTo(TYPES)] val name: R|kotlin/String|
             public? [ResolvedTo(TYPES)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+            @R|Anno|[Types]() private [ResolvedTo(TYPES)] [ContainingClassKey=Foo] set([ResolvedTo(TYPES)] @SETTER_PARAMETER:R|ParamAnno|[Types]() value: R|kotlin/String|): R|kotlin/Unit|
 
     }
 
@@ -161,8 +167,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:R|ParamAnno|[Types]() public final lateinit [ResolvedTo(STATUS)] val name: R|kotlin/String|
+        public final lateinit [ResolvedTo(STATUS)] val name: R|kotlin/String|
             public [ResolvedTo(STATUS)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+            @R|Anno|[Types]() private [ResolvedTo(STATUS)] [ContainingClassKey=Foo] set([ResolvedTo(STATUS)] @SETTER_PARAMETER:R|ParamAnno|[Types]() value: R|kotlin/String|): R|kotlin/Unit|
 
     }
 
@@ -185,8 +192,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:R|ParamAnno|[Types]() public final lateinit [ResolvedTo(EXPECT_ACTUAL_MATCHING)] val name: R|kotlin/String|
+        public final lateinit [ResolvedTo(EXPECT_ACTUAL_MATCHING)] val name: R|kotlin/String|
             public [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+            @R|Anno|[Types]() private [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingClassKey=Foo] set([ResolvedTo(EXPECT_ACTUAL_MATCHING)] @SETTER_PARAMETER:R|ParamAnno|[Types]() value: R|kotlin/String|): R|kotlin/Unit|
 
     }
 
@@ -209,8 +217,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:R|ParamAnno|[Types]() public final lateinit [ResolvedTo(CONTRACTS)] val name: R|kotlin/String|
+        public final lateinit [ResolvedTo(CONTRACTS)] val name: R|kotlin/String|
             public [ResolvedTo(CONTRACTS)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+            @R|Anno|[Types]() private [ResolvedTo(CONTRACTS)] [ContainingClassKey=Foo] set([ResolvedTo(CONTRACTS)] @SETTER_PARAMETER:R|ParamAnno|[Types]() value: R|kotlin/String|): R|kotlin/Unit|
 
     }
 
@@ -233,8 +242,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:R|ParamAnno|[Types]() public final lateinit [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] val name: R|kotlin/String|
+        public final lateinit [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] val name: R|kotlin/String|
             public [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+            @R|Anno|[Types]() private [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [ContainingClassKey=Foo] set([ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] @SETTER_PARAMETER:R|ParamAnno|[Types]() value: R|kotlin/String|): R|kotlin/Unit|
 
     }
 
@@ -257,8 +267,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:R|ParamAnno|[Types]() public final lateinit [ResolvedTo(CONSTANT_EVALUATION)] val name: R|kotlin/String|
+        public final lateinit [ResolvedTo(CONSTANT_EVALUATION)] val name: R|kotlin/String|
             public [ResolvedTo(CONSTANT_EVALUATION)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+            @R|Anno|[Types]() private [ResolvedTo(CONSTANT_EVALUATION)] [ContainingClassKey=Foo] set([ResolvedTo(CONSTANT_EVALUATION)] @SETTER_PARAMETER:R|ParamAnno|[Types]() value: R|kotlin/String|): R|kotlin/Unit|
 
     }
 
@@ -281,8 +292,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:R|ParamAnno|[Types]() public final lateinit [ResolvedTo(ANNOTATION_ARGUMENTS)] val name: R|kotlin/String|
+        public final lateinit [ResolvedTo(ANNOTATION_ARGUMENTS)] val name: R|kotlin/String|
             public [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+            @R|Anno|[Types]() private [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=Foo] set([ResolvedTo(ANNOTATION_ARGUMENTS)] @SETTER_PARAMETER:R|ParamAnno|[Types]() value: R|kotlin/String|): R|kotlin/Unit|
 
     }
 
@@ -305,8 +317,9 @@ FILE: [ResolvedTo(IMPORTS)] lateinitValWithSetter.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        @SETTER_PARAMETER:R|ParamAnno|[Types]() public final lateinit [ResolvedTo(BODY_RESOLVE)] val name: R|kotlin/String|
+        public final lateinit [ResolvedTo(BODY_RESOLVE)] val name: R|kotlin/String|
             public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+            @R|Anno|[Types]() private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] set([ResolvedTo(BODY_RESOLVE)] @SETTER_PARAMETER:R|ParamAnno|[Types]() value: R|kotlin/String|): R|kotlin/Unit|
 
     }
 
@@ -329,7 +342,8 @@ FILE: [ResolvedTo(BODY_RESOLVE)] lateinitValWithSetter.kt
             super<R|kotlin/Any|>()
         }
 
-        @SETTER_PARAMETER:R|ParamAnno|[Types]() public final lateinit [ResolvedTo(BODY_RESOLVE)] val name: R|kotlin/String|
+        public final lateinit [ResolvedTo(BODY_RESOLVE)] val name: R|kotlin/String|
             public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+            @R|Anno|[Types]() private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] set([ResolvedTo(BODY_RESOLVE)] @SETTER_PARAMETER:R|ParamAnno|[Types]() value: R|kotlin/String|): R|kotlin/Unit|
 
     }
