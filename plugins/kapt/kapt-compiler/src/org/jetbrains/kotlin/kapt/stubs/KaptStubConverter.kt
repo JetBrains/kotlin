@@ -22,6 +22,7 @@ import com.sun.tools.javac.parser.Tokens
 import com.sun.tools.javac.tree.TreeMaker
 import com.sun.tools.javac.util.Context
 import kotlinx.kapt.KaptIgnored
+import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
 import org.jetbrains.kotlin.backend.jvm.ir.fileParent
 import org.jetbrains.kotlin.backend.jvm.mapping.MethodSignatureMapper
@@ -54,8 +55,10 @@ import org.jetbrains.kotlin.resolve.jvm.JvmClassName
 import org.jetbrains.kotlin.fir.backend.jvm.FirJvmTypeMapper
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.*
+import org.jetbrains.kotlin.fir.expressions.impl.FirResolvedArgumentList
 import org.jetbrains.kotlin.fir.references.impl.FirPropertyFromParameterResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.resolved
+import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
 import org.jetbrains.kotlin.fir.references.toResolvedEnumEntrySymbol
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedError
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedNameError
@@ -1669,6 +1672,9 @@ abstract class ParameterizedKaptStubConverter<
         val constantValues = pairedListToMap(annotation.values)
 
         val convertedArguments: List<Expression> = when {
+            correctErrorTypes && firAnnotation is FirAnnotationCall && firAnnotation.resolvedType is ConeErrorType -> {
+                convertArgumentsFromFir(containingClass, firAnnotation)
+            }
             firArgMapping.isNotEmpty() -> {
                 val allParameterNames = firArgMapping.keys.mapTo(mutableSetOf()) { it.asString() } + constantValues.keys
                 allParameterNames.mapNotNull { strName ->
@@ -1683,6 +1689,63 @@ abstract class ParameterizedKaptStubConverter<
         }
 
         return makeAnnotation(convertedAnnotationType, convertedArguments)
+    }
+
+    /**
+     * Converts the arguments of an unresolved annotation, which the classfile lacks.
+     * As in Java, an argument without a name is the `value` of the annotation.
+     */
+    private fun convertArgumentsFromFir(containingClass: ClassNode, call: FirCall): List<Expression> {
+        val parameters = call.resolvedArgumentMapping.orEmpty()
+        // Arguments of unresolved calls have their names only here
+        val originalArguments = (call.argumentList as? FirResolvedArgumentList)?.originalArgumentList?.arguments.orEmpty()
+        val argumentsByName = call.arguments.withIndex().groupBy(
+            { [index, argument] ->
+                val name = parameters[argument]?.name ?: (originalArguments.getOrNull(index) as? FirNamedArgumentExpression)?.name
+                name?.asString() ?: "value"
+            },
+            { it.value },
+        )
+        // Java has no varargs in annotations, so an omitted one has to be an empty array
+        val omittedVarargs = (call as? FirResolvable)?.calleeReference?.toResolvedConstructorSymbol()?.valueParameterSymbols.orEmpty()
+            .filter { it.isVararg && !it.hasDefaultValue && it.name.asString() !in argumentsByName }
+            .associate { it.name.asString() to emptyList<FirExpression>() }
+        return (argumentsByName + omittedVarargs).mapNotNull { [name, arguments] ->
+            if (!isValidIdentifier(name)) return@mapNotNull null
+            val value = if (arguments.size == 1) convertValueFromFir(containingClass, arguments.single())
+            else convertArrayFromFir(containingClass, arguments)
+            value?.let { makeAssignExpression(name, it) }
+        }
+    }
+
+    private fun convertArrayFromFir(containingClass: ClassNode, elements: List<FirExpression>): Expression? =
+        makeArray(elements.flattenSpreads()?.map { convertValueFromFir(containingClass, it) ?: return null } ?: return null)
+
+    private fun List<FirExpression>.flattenSpreads(): List<FirExpression>? = flatMap {
+        if (it is FirSpreadArgumentExpression) it.arrayElements()?.flattenSpreads() ?: return null else listOf(it)
+    }
+
+    private fun FirExpression.arrayElements(): List<FirExpression>? = when (this) {
+        is FirWrappedArgumentExpression -> expression.arrayElements()
+        is FirVarargArgumentsExpression -> arguments
+        is FirCollectionLiteral -> arguments
+        // Without an expected type, `[...]` may be resolved to a call that creates a list
+        is FirFunctionCall if (isArrayOfOrArrayDotOfCall() ||
+                calleeReference.source?.kind == KtFakeSourceElementKind.CalleeReferenceForOperatorOfCall) -> unwrapArgumentsOfArrayOfCall()
+        else -> null
+    }
+
+    private fun convertValueFromFir(containingClass: ClassNode, value: FirExpression): Expression? {
+        value.arrayElements()?.let { return convertArrayFromFir(containingClass, it) }
+        return when (value) {
+            is FirGetClassCall -> convertFirGetClassCall(value, containingClass)
+            is FirPropertyAccessExpression if (value.resolvedType is ConeErrorType) -> convertFirType(value.resolvedType, containingClass)
+            // Nested annotation
+            is FirFunctionCall if (value.resolvedType is ConeErrorType || value.calleeReference.toResolvedConstructorSymbol() != null) ->
+                convertFirType(value.resolvedType, containingClass)
+                    ?.let { makeAnnotation(it, convertArgumentsFromFir(containingClass, value)) }
+            else -> evaluateFirExpression(value)?.let { convertConstantValueArgumentsFir(containingClass, it, listOf(value)) }
+        }
     }
 
     private fun convertAnnotationArgumentWithNameFir(
