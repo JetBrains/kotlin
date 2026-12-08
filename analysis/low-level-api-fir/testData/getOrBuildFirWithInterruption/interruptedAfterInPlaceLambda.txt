@@ -75,4 +75,4 @@ FILE: [ResolvedTo(IMPORTS)] interruptedAfterInPlaceLambda.kt
     public final [ResolvedTo(STATUS)] fun consume([ResolvedTo(STATUS)] n: R|kotlin/Any|): R|kotlin/Unit| { LAZY_BLOCK }
 
 DIAGNOSTICS:
-UNINITIALIZED_VARIABLE: x
+<none>
