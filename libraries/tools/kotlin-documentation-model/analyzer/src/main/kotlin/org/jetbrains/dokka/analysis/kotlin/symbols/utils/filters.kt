@@ -5,11 +5,15 @@
 
 package org.jetbrains.dokka.analysis.kotlin.symbols.utils
 
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
+import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
 import org.jetbrains.kotlin.analysis.api.symbols.containingModule
+import org.jetbrains.kotlin.analysis.api.visibility.isVisibleInClass
 import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.documentation.KdVisibility.INTERNAL
 import org.jetbrains.kotlin.documentation.KdVisibility.PACKAGE_PRIVATE
@@ -38,17 +42,12 @@ internal fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbolsByVisibility(
 ): Sequence<T> = filter { symbol ->
     val declaringSymbol = symbol.containingDeclaration
     val visibility = symbol.kdVisibility()
-    visibility in visibilities && when (visibility) {
-        PUBLIC, PROTECTED, PACKAGE_PROTECTED -> true
-        PRIVATE -> parentSymbol == declaringSymbol
-        INTERNAL -> canSeeInternalsOf(parentSymbol?.containingModule, declaringSymbol?.containingModule)
-        PACKAGE_PRIVATE -> parentSymbol?.packageFqName() == declaringSymbol?.packageFqName()
+    @OptIn(KaExperimentalApi::class)
+    visibility in visibilities && when (parentSymbol) {
+        // `isVisibileInClass` returns `false` by default for all private symbols,
+        // even if they are declared in the same class
+        declaringSymbol -> true
+        is KaClassSymbol if symbol is KaCallableSymbol -> symbol.isVisibleInClass(parentSymbol)
+        else -> true
     }
-}
-
-private fun canSeeInternalsOf(useSiteModule: KaModule?, declaringModule: KaModule?): Boolean {
-    if (useSiteModule == declaringModule) return true
-    if (useSiteModule == null || declaringModule == null) return false
-    return declaringModule in useSiteModule.transitiveDependsOnDependencies
-            || declaringModule in useSiteModule.directFriendDependencies
 }
