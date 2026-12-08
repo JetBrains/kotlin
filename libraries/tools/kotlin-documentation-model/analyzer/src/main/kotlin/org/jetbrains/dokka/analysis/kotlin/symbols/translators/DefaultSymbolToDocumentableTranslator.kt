@@ -724,11 +724,8 @@ internal class DokkaSymbolVisitor(
         val isActual = constructorSymbol.isActual
 
         // The type parameters of a constructor include those of its class; keep only its own ones (Java generic constructors).
-        // Java constructors get their own symbols for the class's type parameters, so they are matched by PSI too.
-        val classTypeParameters = (constructorSymbol.containingDeclaration as? KaClassLikeSymbol)?.typeParameters.orEmpty()
-        val classTypeParameterPsi = classTypeParameters.mapNotNullTo(mutableSetOf()) { it.psi }
-        val generics = constructorSymbol.typeParameters.filterNot {
-            it in classTypeParameters || it.psi != null && it.psi in classTypeParameterPsi
+        val generics = constructorSymbol.typeParameters.filter {
+            it.containingSymbol == constructorSymbol
         }.mapIndexed { index, symbol ->
             visitVariantTypeParameter(
                 index,
