@@ -1,0 +1,60 @@
+FILE: cstWithTypeParameters.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E3 : R|kotlin/RichError| {
+        public constructor(): R|E3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <T> select(a: R|T|, b: R|T|): R|T| {
+        ^select R|kotlin/TODO|()
+    }
+    public final fun <F : R|union(primary=kotlin/String, errors=E1)|, G : R|union(primary=kotlin/CharSequence?, errors=E2)|> mixedBounds(f: R|F|, g: R|G|, s: R|kotlin/String|, e3: R|E3|, se3: R|union(primary=kotlin/String, errors=E3)|, c: R|kotlin/Boolean|): R|kotlin/Unit| {
+        lval a: R|kotlin/Any?| = R|/select|<R|kotlin/Any?|>(R|<local>/f|, R|<local>/g|)
+        lval b: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(R|<local>/f|, R|<local>/s|)
+        lval d: R|union(primary=F, errors=E3)| = R|/select|<R|union(primary=F, errors=E3)|>(R|<local>/f|, R|<local>/e3|)
+        lval e: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(R|<local>/f|, R|<local>/se3|)
+        lval h: R|union(primary=G, errors=E3)| = R|/select|<R|union(primary=G, errors=E3)|>(R|<local>/g|, R|<local>/e3|)
+        lval i: R|kotlin/Any?| = R|/select|<R|kotlin/Any?|>(R|<local>/g|, R|<local>/s|)
+        lval j: R|F| = R|/select|<R|F|>(R|<local>/f|, R|<local>/f|)
+        lval k: R|kotlin/Any?| = when () {
+            R|<local>/c| ->  {
+                R|<local>/f|
+            }
+            else ->  {
+                R|<local>/g|
+            }
+        }
+
+    }
+    public final fun <K : R|kotlin/RichError|, L : R|union(errors=E1 | E2)|, M : R|L|, F : R|union(primary=kotlin/String, errors=E1)|, N : R|F|> errorBounds(k: R|K|, l: R|L|, m: R|M|, n: R|N|, f: R|F|, e1: R|E1|, e3: R|E3|): R|kotlin/Unit| {
+        lval a: R|union(errors=K | E1)| = R|/select|<R|union(errors=K | E1)|>(R|<local>/k|, R|<local>/e1|)
+        lval b: R|union(errors=L | E1)| = R|/select|<R|union(errors=L | E1)|>(R|<local>/l|, R|<local>/e1|)
+        lval c: R|union(errors=L | E3)| = R|/select|<R|union(errors=L | E3)|>(R|<local>/l|, R|<local>/e3|)
+        lval d: R|union(errors=L | M)| = R|/select|<R|union(errors=L | M)|>(R|<local>/l|, R|<local>/m|)
+        lval e: R|union(errors=K | L)| = R|/select|<R|union(errors=K | L)|>(R|<local>/k|, R|<local>/l|)
+        lval g: R|union(primary=N, errors=E3)| = R|/select|<R|union(primary=N, errors=E3)|>(R|<local>/n|, R|<local>/e3|)
+        lval h: R|F| = R|/select|<R|F|>(R|<local>/n|, R|<local>/f|)
+        lval i: R|union(primary=N, errors=L)| = R|/select|<R|union(primary=N, errors=L)|>(R|<local>/n|, R|<local>/l|)
+        lval j: R|union(primary=F, errors=L)| = R|/select|<R|union(primary=F, errors=L)|>(R|<local>/f|, R|<local>/l|)
+    }
+    public final fun <T, U : R|kotlin/Any|, V : R|kotlin/CharSequence|> regularBounds(t: R|T|, u: R|U|, v: R|V|, e1: R|E1|, se1: R|union(primary=kotlin/String, errors=E1)|, s: R|kotlin/String|): R|kotlin/Unit| {
+        lval a: R|union(primary=T, errors=E1)| = R|/select|<R|union(primary=T, errors=E1)|>(R|<local>/t|, R|<local>/e1|)
+        lval b: R|kotlin/Any?| = R|/select|<R|kotlin/Any?|>(R|<local>/t|, R|<local>/se1|)
+        lval c: R|union(primary=U, errors=E1)| = R|/select|<R|union(primary=U, errors=E1)|>(R|<local>/u|, R|<local>/e1|)
+        lval d: R|union(primary=V, errors=E1)| = R|/select|<R|union(primary=V, errors=E1)|>(R|<local>/v|, R|<local>/e1|)
+        lval e: R|union(primary=kotlin/CharSequence, errors=E1)| = R|/select|<R|union(primary=kotlin/CharSequence, errors=E1)|>(R|<local>/v|, R|<local>/se1|)
+        lval f: R|kotlin/Any?| = R|/select|<R|kotlin/Any?|>(R|<local>/t|, R|<local>/s|)
+        lval g: R|kotlin/Any?| = R|/select|<R|kotlin/Any?|>(R|<local>/t|, R|<local>/u|)
+    }
