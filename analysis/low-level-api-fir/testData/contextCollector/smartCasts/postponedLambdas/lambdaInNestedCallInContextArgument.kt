@@ -1,6 +1,5 @@
 // LANGUAGE: +ExplicitContextArguments
 // ISSUE: KT-92478
-// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92478
 
 class Callbacks
 

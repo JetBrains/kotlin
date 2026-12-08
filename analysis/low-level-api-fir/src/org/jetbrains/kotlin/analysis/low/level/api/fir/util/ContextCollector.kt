@@ -666,7 +666,13 @@ private class ContextCollectorVisitor(
 
             withParent(functionCall) {
                 withPostponedLambdas(functionCall, isCallCompletedOnItsOwn) {
-                    functionCall.acceptChildren(this)
+                    // The compiler resolves explicit context arguments in the argument list, so visit them only there
+                    val visitor = FilteringVisitor(
+                        delegate = this,
+                        elementsToSkip = functionCall.explicitContextArguments,
+                        checkIsActive = false,
+                    )
+                    functionCall.acceptChildren(visitor)
                 }
             }
         }
@@ -1567,3 +1573,13 @@ private val FirArgumentList.lambdaArguments: List<FirExpression>
     get() = arguments
         .flatMap { argument -> (argument as? FirVarargArgumentsExpression)?.arguments ?: listOf(argument) }
         .filter(FirExpression::isLambda)
+
+/**
+ * The context arguments of this call that are passed explicitly, and so are also in its argument list.
+ */
+private val FirFunctionCall.explicitContextArguments: Set<FirExpression>
+    get() {
+        val argumentMapping = resolvedArgumentMappingIncludingContextArguments
+        if (contextArguments.isEmpty() || argumentMapping == null) return emptySet()
+        return contextArguments.filterTo(HashSet()) { it in argumentMapping }
+    }
