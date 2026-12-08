@@ -12,8 +12,70 @@ internal abstract class KotlinCommonCompilerOptionsDefault @javax.inject.Inject 
     override val apiVersion: org.gradle.api.provider.Property<org.jetbrains.kotlin.gradle.dsl.KotlinVersion> =
         objectFactory.property(org.jetbrains.kotlin.gradle.dsl.KotlinVersion::class.java)
 
+    @Suppress("unused") // Used by Groovy build scripts
+    fun setApiVersion(version: org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion?) {
+        if (version == null) {
+            apiVersion.set(null as org.jetbrains.kotlin.gradle.dsl.KotlinVersion?)
+        } else {
+            apiVersion.set(version)
+        }
+    }
+
+    @Suppress("unused") // Used by Groovy build scripts
+    fun setApiVersion(version: org.gradle.api.provider.Provider<*>?) {
+        if (version == null) {
+            apiVersion.set(null as org.jetbrains.kotlin.gradle.dsl.KotlinVersion?)
+        } else {
+            apiVersion.set(
+                version.map { value ->
+                    when (value) {
+                        is org.jetbrains.kotlin.gradle.dsl.KotlinVersion -> value
+                        is org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion -> org.jetbrains.kotlin.gradle.dsl.KotlinVersion.fromVersion(value.stringValue)
+                        // Gradle's own setter converted entry names like 'KOTLIN_2_4'
+                        is CharSequence -> org.jetbrains.kotlin.gradle.dsl.KotlinVersion.entries.firstOrNull { it.name.equals(value.toString(), ignoreCase = true) }
+                            ?: throw IllegalArgumentException("Cannot set 'apiVersion' to '$value'. Use 'org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion'.")
+                        else -> throw IllegalArgumentException(
+                            "Cannot set 'apiVersion' to '$value' of type '${value.javaClass.name}'. Use 'org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion'."
+                        )
+                    }
+                }
+            )
+        }
+    }
+
     override val languageVersion: org.gradle.api.provider.Property<org.jetbrains.kotlin.gradle.dsl.KotlinVersion> =
         objectFactory.property(org.jetbrains.kotlin.gradle.dsl.KotlinVersion::class.java)
+
+    @Suppress("unused") // Used by Groovy build scripts
+    fun setLanguageVersion(version: org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion?) {
+        if (version == null) {
+            languageVersion.set(null as org.jetbrains.kotlin.gradle.dsl.KotlinVersion?)
+        } else {
+            languageVersion.set(version)
+        }
+    }
+
+    @Suppress("unused") // Used by Groovy build scripts
+    fun setLanguageVersion(version: org.gradle.api.provider.Provider<*>?) {
+        if (version == null) {
+            languageVersion.set(null as org.jetbrains.kotlin.gradle.dsl.KotlinVersion?)
+        } else {
+            languageVersion.set(
+                version.map { value ->
+                    when (value) {
+                        is org.jetbrains.kotlin.gradle.dsl.KotlinVersion -> value
+                        is org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion -> org.jetbrains.kotlin.gradle.dsl.KotlinVersion.fromVersion(value.stringValue)
+                        // Gradle's own setter converted entry names like 'KOTLIN_2_4'
+                        is CharSequence -> org.jetbrains.kotlin.gradle.dsl.KotlinVersion.entries.firstOrNull { it.name.equals(value.toString(), ignoreCase = true) }
+                            ?: throw IllegalArgumentException("Cannot set 'languageVersion' to '$value'. Use 'org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion'.")
+                        else -> throw IllegalArgumentException(
+                            "Cannot set 'languageVersion' to '$value' of type '${value.javaClass.name}'. Use 'org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion'."
+                        )
+                    }
+                }
+            )
+        }
+    }
 
     override val optIn: org.gradle.api.provider.ListProperty<kotlin.String> =
         objectFactory.listProperty(kotlin.String::class.java).convention(emptyList<String>())

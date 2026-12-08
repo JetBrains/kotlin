@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.gradle.dsl
 /**
  * Common compiler options for all Kotlin platforms.
  */
-interface KotlinCommonCompilerOptions : org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerToolOptions {
+interface KotlinCommonCompilerOptions : org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerToolOptions, org.jetbrains.kotlin.gradle.dsl.KotlinVersionSetters {
 
     /**
      * Allow using declarations from only the specified version of bundled libraries.
