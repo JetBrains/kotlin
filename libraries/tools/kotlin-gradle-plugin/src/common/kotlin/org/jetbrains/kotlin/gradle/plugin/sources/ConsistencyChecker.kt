@@ -7,7 +7,9 @@ package org.jetbrains.kotlin.gradle.plugin.sources
 
 import org.gradle.api.InvalidUserDataException
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
+import org.jetbrains.kotlin.gradle.utils.defaultKotlinVersion
+import org.jetbrains.kotlin.gradle.utils.parseKotlinVersion
 import org.jetbrains.kotlin.project.model.LanguageSettings
 
 internal class ConsistencyCheck<T, S>(
@@ -21,8 +23,6 @@ internal class FragmentConsistencyChecks<T>(
     unitName: String, // "fragment" or "source set"
     private val languageSettings: T.() -> LanguageSettings
 ) {
-    private val defaultLanguageVersion = KotlinVersion.DEFAULT
-
     private val languageVersionCheckHint =
         "The language version of the dependent $unitName must be greater than or equal to that of its dependency."
 
@@ -30,7 +30,7 @@ internal class FragmentConsistencyChecks<T>(
         name = "language version",
         getValue = { unit ->
             unit.languageSettings().getValueIfExists {
-                languageVersion?.let { KotlinVersion.fromVersion(it) } ?: defaultLanguageVersion
+                languageVersion?.let(::parseKotlinVersion) ?: defaultKotlinVersion
             }
         },
         leftExtendsRightConsistently = { left, right ->

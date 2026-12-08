@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.compilerRunner.GradleCompilerEnvironment
 import org.jetbrains.kotlin.compilerRunner.IncrementalCompilationEnvironment
 import org.jetbrains.kotlin.compilerRunner.OutputItemsCollectorImpl
 import org.jetbrains.kotlin.config.JvmTarget
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode
 import org.jetbrains.kotlin.gradle.internal.UnsupportedKotlinLanguageVersionsMetadata
@@ -228,12 +229,11 @@ abstract class KotlinCompile @Inject constructor(
             returnValueCheckerMode.orNull?.run { args.returnValueChecker = toCompilerValue() }
 
             if (useFirRunner.get()) {
-                @Suppress("DEPRECATION")
-                if (compilerOptions.languageVersion.orElse(KotlinVersion.DEFAULT).get() < KotlinVersion.KOTLIN_2_0) {
+                if (!compilerOptions.usesK2.get()) {
                     reportDiagnostic(
                         KotlinToolingDiagnostics.IcFirMisconfigurationLV(
                             taskPath = path,
-                            languageVersion = compilerOptions.languageVersion.get()
+                            languageVersion = compilerOptions.btaLanguageVersion.get()
                         )
                     )
                 }
@@ -312,13 +312,13 @@ abstract class KotlinCompile @Inject constructor(
 
         val deprecatedVersions = buildList {
             // null means the default version which is always supported
-            val apiVersion = args.apiVersion.orNull
+            val apiVersion = args.btaApiVersion.orNull
             val apiVersionSeverity = apiVersion?.kotlinDslDeprecationSeverity(compilerVersion, pluginVersion)
             if (apiVersion != null && apiVersionSeverity != null) {
                 add(DeprecatedKotlinVersionKotlinDsl.VersionMetadata(apiVersion, "API", "apiVersion", apiVersionSeverity))
             }
             // null means the default version which is always supported
-            val languageVersion = args.languageVersion.orNull
+            val languageVersion = args.btaLanguageVersion.orNull
             val languageVersionSeverity = languageVersion?.kotlinDslDeprecationSeverity(compilerVersion, pluginVersion)
             if (languageVersion != null && languageVersionSeverity != null) {
                 add(
@@ -567,6 +567,6 @@ private fun KotlinVersion.willBeDeprecatedIfNewerCompiler(
     pluginVersion: KotlinToolingVersion,
 ): Boolean {
     if (compilerVersion <= pluginVersion) return false
-    val kotlinVersion = KotlinToolingVersion(version)
+    val kotlinVersion = KotlinToolingVersion(stringValue)
     return kotlinVersion.major == compilerVersion.major && kotlinVersion.minor <= compilerVersion.minor - DEPRECATION_WINDOW
 }

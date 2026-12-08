@@ -9,7 +9,9 @@ import org.gradle.api.Project
 import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.dsl.btaApiVersion
+import org.jetbrains.kotlin.gradle.dsl.btaLanguageVersion
+import org.jetbrains.kotlin.gradle.dsl.toGradleKotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.*
 import org.jetbrains.kotlin.gradle.tasks.AbstractKotlinCompile
 import org.jetbrains.kotlin.gradle.tasks.AbstractKotlinCompileTool
@@ -25,7 +27,7 @@ internal open class DefaultLanguageSettingsBuilder @Inject constructor(
 
     override var languageVersion: String? = null
         get() = if (compilationCompilerOptions.isCompleted) {
-            compilationCompilerOptions.getOrThrow().languageVersion.orNull?.version
+            compilationCompilerOptions.getOrThrow().btaLanguageVersion.orNull?.stringValue
         } else {
             field
         }
@@ -34,13 +36,13 @@ internal open class DefaultLanguageSettingsBuilder @Inject constructor(
             project.launch {
                 compilationCompilerOptions.await()
                     .languageVersion
-                    .set(value?.let { KotlinVersion.fromVersion(it) })
+                    .set(value?.let { parseKotlinVersion(it).toGradleKotlinVersion() })
             }
         }
 
     override var apiVersion: String? = null
         get() = if (compilationCompilerOptions.isCompleted) {
-            compilationCompilerOptions.getOrThrow().apiVersion.orNull?.version
+            compilationCompilerOptions.getOrThrow().btaApiVersion.orNull?.stringValue
         } else {
             field
         }
@@ -49,7 +51,7 @@ internal open class DefaultLanguageSettingsBuilder @Inject constructor(
             project.launch {
                 compilationCompilerOptions.await()
                     .apiVersion
-                    .set(value?.let { KotlinVersion.fromVersion(it) })
+                    .set(value?.let { parseKotlinVersion(it).toGradleKotlinVersion() })
             }
         }
 
