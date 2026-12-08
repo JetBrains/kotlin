@@ -42,7 +42,7 @@ public abstract class BundleProperty<AA extends java.lang.Object> extends test.N
     public final AA getValue(@org.jetbrains.annotations.NotNull()
     java.lang.Object thisRef, @org.jetbrains.annotations.NotNull()
     kotlin.reflect.KProperty<?> property) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
@@ -77,7 +77,7 @@ public final class Kt27126Kt {
     @org.jetbrains.annotations.NotNull()
     public static final test.BundleProperty<java.lang.CharSequence> charSequence(@org.jetbrains.annotations.Nullable()
     java.lang.String key) {
-        return null;
+        throw null;
     }
 }
 
@@ -126,7 +126,7 @@ public abstract class NullableBundleProperty<EE extends java.lang.Object> implem
     private final java.lang.String key = null;
 
     private final java.lang.String toKey(kotlin.reflect.KProperty<?> $this$toKey) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
@@ -134,7 +134,7 @@ public abstract class NullableBundleProperty<EE extends java.lang.Object> implem
     public EE getValue(@org.jetbrains.annotations.NotNull()
     java.lang.Object thisRef, @org.jetbrains.annotations.NotNull()
     kotlin.reflect.KProperty<?> property) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()

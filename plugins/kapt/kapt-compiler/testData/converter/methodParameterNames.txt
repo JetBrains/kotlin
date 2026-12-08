@@ -25,7 +25,7 @@ public abstract class Cls {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String bar(int bcd) {
-        return null;
+        throw null;
     }
 }
 
@@ -61,7 +61,7 @@ public abstract interface Intf {
         @java.lang.Deprecated()
         public static java.lang.String bar(@org.jetbrains.annotations.NotNull()
         Intf $this, int bcd) {
-            return null;
+            throw null;
         }
     }
 
@@ -70,6 +70,6 @@ public abstract interface Intf {
 
     @org.jetbrains.annotations.NotNull()
     public default java.lang.String bar(int bcd) {
-        return null;
+        throw null;
     }
 }

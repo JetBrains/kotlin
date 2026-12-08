@@ -61,7 +61,7 @@ public final class MyList<T extends java.lang.Object> implements java.util.List<
 
     @java.lang.Override()
     public final int size() {
-        return 0;
+        throw null;
     }
 
     public MyList(@org.jetbrains.annotations.NotNull()
@@ -77,17 +77,17 @@ public final class MyList<T extends java.lang.Object> implements java.util.List<
 
     @java.lang.Override()
     public boolean add(T element) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean addAll(int index, java.util.Collection<? extends T> elements) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean addAll(java.util.Collection<? extends T> elements) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
@@ -97,96 +97,96 @@ public final class MyList<T extends java.lang.Object> implements java.util.List<
     @java.lang.Override()
     public boolean contains(@org.jetbrains.annotations.Nullable()
     java.lang.Object element) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean containsAll(@org.jetbrains.annotations.NotNull()
     java.util.Collection<?> elements) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public T get(int index) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public int getSize() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     public int indexOf(@org.jetbrains.annotations.Nullable()
     java.lang.Object element) {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean isEmpty() {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.util.Iterator<T> iterator() {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public int lastIndexOf(@org.jetbrains.annotations.Nullable()
     java.lang.Object element) {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.util.ListIterator<T> listIterator() {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.util.ListIterator<T> listIterator(int index) {
-        return null;
+        throw null;
     }
 
     public T remove(int index) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean remove(java.lang.Object element) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean removeAll(java.util.Collection<?> elements) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean retainAll(java.util.Collection<?> elements) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public T set(int index, T element) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.util.List<T> subList(int fromIndex, int toIndex) {
-        return null;
+        throw null;
     }
 
     public java.lang.Object[] toArray() {
-        return null;
+        throw null;
     }
 
     public <T extends java.lang.Object>T[] toArray(T[] array) {
-        return null;
+        throw null;
     }
 }

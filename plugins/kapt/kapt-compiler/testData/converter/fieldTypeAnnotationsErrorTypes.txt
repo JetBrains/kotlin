@@ -1177,7 +1177,7 @@ public final class FieldTypeAnnotationsErrorTypesKt {
 
     @org.jetbrains.annotations.NotNull()
     public static final java.util.@Anno() @SourceAnno() Map<Missing, java.util.@Anno() @SourceAnno() List<java.lang.@Anno() @SourceAnno() Number>> inferredType() {
-        return null;
+        throw null;
     }
 }
 

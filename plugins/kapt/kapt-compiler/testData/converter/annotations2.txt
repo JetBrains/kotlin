@@ -72,7 +72,7 @@ public final class AnnotationsTest {
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String getTopLevelVal(@Anno(value = "top-level-val-receiver")
     int $this$topLevelVal) {
-        return null;
+        throw null;
     }
 
     @Anno(value = "top-level-val")
@@ -125,7 +125,7 @@ public enum Enum {
     }
 
     public final int getX() {
-        return 0;
+        throw null;
     }
 
     @Anno(value = "x")
@@ -136,7 +136,7 @@ public enum Enum {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<test.Enum> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -190,7 +190,7 @@ public abstract class Test {
     @Anno(value = "v-get")
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getV() {
-        return null;
+        throw null;
     }
 
     @Anno(value = "v-property")

@@ -379,8 +379,8 @@ class KaptStubJTreeConverter(
         return treeMaker.Exec(call)
     }
 
-    override fun makeReturn(arg: JCExpression): JCStatement =
-        treeMaker.Return(arg)
+    override fun makeThrow(arg: JCExpression): JCStatement =
+        treeMaker.Throw(arg)
 
     override fun makeMethod(
         method: MethodNode,

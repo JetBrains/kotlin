@@ -114,7 +114,7 @@ public enum EnumError {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<EnumError> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -221,7 +221,7 @@ public final class Test {
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getProp2() {
-        return null;
+        throw null;
     }
 
     /**
@@ -243,7 +243,7 @@ public final class Test {
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getProp3() {
-        return null;
+        throw null;
     }
 
     /**
@@ -288,7 +288,7 @@ public final class Test2 {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 }
 
@@ -324,7 +324,7 @@ public final class Test3 {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 }
 

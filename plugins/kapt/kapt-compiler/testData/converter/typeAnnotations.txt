@@ -77,6 +77,6 @@ public final class TypeAnnotationsKt {
     public static final java.lang.String foo(@org.jetbrains.annotations.NotNull()
     java.util.List<java.lang.String> x, @org.jetbrains.annotations.NotNull()
     org.jetbrains.Outer.Inner y, int z) {
-        return null;
+        throw null;
     }
 }

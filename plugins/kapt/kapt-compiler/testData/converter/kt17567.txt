@@ -31,7 +31,7 @@ public final class MutableEntry<K extends java.lang.Object, V extends java.lang.
 
     @java.lang.Override()
     public K getKey() {
-        return null;
+        throw null;
     }
     private final K key = null;
 }

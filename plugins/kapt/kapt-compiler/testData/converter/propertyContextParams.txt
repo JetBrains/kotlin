@@ -43,7 +43,7 @@ public final class PropertyContextParamsKt {
     public static final U3 getS(@org.jetbrains.annotations.NotNull()
     U1 t, @org.jetbrains.annotations.NotNull()
     U2 $this$s) {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static java.lang.String s1;
@@ -58,7 +58,7 @@ public final class PropertyContextParamsKt {
     public static final java.lang.String getS1(@org.jetbrains.annotations.NotNull()
     U1 t, @org.jetbrains.annotations.NotNull()
     U2 $this$s1) {
-        return null;
+        throw null;
     }
 
     public static final void f(@org.jetbrains.annotations.NotNull()

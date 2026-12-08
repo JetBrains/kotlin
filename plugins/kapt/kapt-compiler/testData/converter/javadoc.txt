@@ -106,7 +106,7 @@ public final class B {
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 
     /**
@@ -122,7 +122,7 @@ public final class B {
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getB() {
-        return null;
+        throw null;
     }
 
     /**
@@ -140,7 +140,7 @@ public final class B {
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getC() {
-        return null;
+        throw null;
     }
 
     /**
@@ -156,7 +156,7 @@ public final class B {
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getD() {
-        return null;
+        throw null;
     }
 
     /**
@@ -170,7 +170,7 @@ public final class B {
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getE() {
-        return null;
+        throw null;
     }
 
     /**
@@ -182,7 +182,7 @@ public final class B {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getF() {
-        return null;
+        throw null;
     }
 
     public final void setF(@org.jetbrains.annotations.NotNull()
@@ -200,7 +200,7 @@ public final class B {
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getG() {
-        return null;
+        throw null;
     }
 
     public final void setG(@org.jetbrains.annotations.NotNull()
@@ -212,7 +212,7 @@ public final class B {
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getH() {
-        return null;
+        throw null;
     }
 
     public final void setH(@org.jetbrains.annotations.NotNull()

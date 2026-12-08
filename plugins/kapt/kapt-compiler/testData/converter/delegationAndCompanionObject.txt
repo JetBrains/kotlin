@@ -74,7 +74,7 @@ public abstract interface A {
         @java.lang.Override()
         @org.jetbrains.annotations.NotNull()
         public java.lang.String getX() {
-            return null;
+            throw null;
         }
 
         @java.lang.Override()

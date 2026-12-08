@@ -29,20 +29,20 @@
 public abstract interface I {
 
     public static int getProp() {
-        return 0;
+        throw null;
     }
 
     public static void setProp(int p0) {
     }
 
     public static int getPropWithAccessors() {
-        return 0;
+        throw null;
     }
 
     public static void setPropWithAccessors(int value) {
     }
 
     public static int foo() {
-        return 0;
+        throw null;
     }
 }

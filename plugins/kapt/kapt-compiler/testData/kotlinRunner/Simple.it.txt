@@ -22,7 +22,7 @@ public final void myMethod() {
 
 }
 public final int heavyMethod() {
-return 0;
+throw null;
 }
 }
 
@@ -51,7 +51,7 @@ EnumClass() {
 }
 @org.jetbrains.annotations.NotNull
 public static kotlin.enums.EnumEntries<test.EnumClass> getEntries() {
-return null;
+throw null;
 }
 }
 
@@ -73,6 +73,6 @@ private final java.lang.String blah = null;
 
 @org.jetbrains.annotations.NotNull
 public static kotlin.enums.EnumEntries<test.EnumClass2> getEntries() {
-return null;
+throw null;
 }
 }

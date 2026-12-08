@@ -102,7 +102,7 @@ public final class Test {
 
         @org.jetbrains.annotations.NotNull()
         public static kotlin.enums.EnumEntries<kapt.Test.NestedEnum> getEntries() {
-            return null;
+            throw null;
         }
     }
 }

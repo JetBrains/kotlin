@@ -457,7 +457,7 @@ public enum Mode {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<org.jetbrains.Mode> getEntries() {
-        return null;
+        throw null;
     }
 }
 

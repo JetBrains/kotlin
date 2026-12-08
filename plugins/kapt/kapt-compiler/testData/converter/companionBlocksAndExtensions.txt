@@ -27,20 +27,20 @@ public final class A {
 
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String getCompBlockVal() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String compBlockFun() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String compBlockFun(@org.jetbrains.annotations.NotNull()
     java.lang.String k) {
-        return null;
+        throw null;
     }
 }
 
@@ -84,39 +84,39 @@ public final class KKt {
 
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String getCompExtVal() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String compExtFun() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String compExtFun(@org.jetbrains.annotations.NotNull()
     java.lang.String k) {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static final java.lang.String compExtValJ = "compExtValJ";
 
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String getCompExtValJ() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String compExtFunJ() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String compExtFunJ(@org.jetbrains.annotations.NotNull()
     java.lang.String k) {
-        return null;
+        throw null;
     }
 }

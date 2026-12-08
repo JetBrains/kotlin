@@ -60,38 +60,38 @@ public final class C {
 
     @org.jetbrains.annotations.NotNull()
     public final U2 getX() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final U2 x = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<U3> getY() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.List<U3> y = null;
 
     @org.jetbrains.annotations.NotNull()
     public final U1<U4> getZ() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final U1<U4> z = null;
 
     @org.jetbrains.annotations.NotNull()
     public final U2 component1() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<U3> component2() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final U1<U4> component3() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
@@ -99,24 +99,24 @@ public final class C {
     U2 x, @org.jetbrains.annotations.NotNull()
     java.util.List<U3> y, @org.jetbrains.annotations.NotNull()
     U1<U4> z) {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(@org.jetbrains.annotations.Nullable()
     java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
 

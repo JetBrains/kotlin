@@ -134,7 +134,7 @@ public enum Colors {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<Colors> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -168,7 +168,7 @@ public enum Enum1 {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<Enum1> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -249,7 +249,7 @@ public final class TestAnno2 {
     @Anno3(value = "getter")
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getB() {
-        return null;
+        throw null;
     }
 
     @Anno3(value = "property")

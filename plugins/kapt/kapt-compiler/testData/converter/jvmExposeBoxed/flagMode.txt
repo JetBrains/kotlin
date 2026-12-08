@@ -20,7 +20,7 @@ public final class FlagModeKt {
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String topLevel(@org.jetbrains.annotations.NotNull()
     Id id) {
-        return null;
+        throw null;
     }
 }
 
@@ -68,7 +68,7 @@ public final class Host {
     @kotlin.jvm.JvmExposeBoxed(jvmName = "")
     @org.jetbrains.annotations.NotNull()
     public final Id getId() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.String id = null;
@@ -77,7 +77,7 @@ public final class Host {
     @org.jetbrains.annotations.NotNull()
     public final Id member(@org.jetbrains.annotations.NotNull()
     Id other) {
-        return null;
+        throw null;
     }
 
     /**
@@ -103,7 +103,7 @@ public final class Host {
         @org.jetbrains.annotations.NotNull()
         public final Id member(@org.jetbrains.annotations.NotNull()
         Id id) {
-            return null;
+            throw null;
         }
     }
 
@@ -130,7 +130,7 @@ public final class Host {
         @org.jetbrains.annotations.NotNull()
         public final Id member(@org.jetbrains.annotations.NotNull()
         Id id) {
-            return null;
+            throw null;
         }
     }
 
@@ -157,7 +157,7 @@ public final class Host {
         @org.jetbrains.annotations.NotNull()
         public final Id companionMember(@org.jetbrains.annotations.NotNull()
         Id id) {
-            return null;
+            throw null;
         }
     }
     @org.jetbrains.annotations.NotNull()
@@ -210,23 +210,23 @@ public final class Id {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getValue() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.String value = null;
 
     @java.lang.Override()
     public boolean equals(java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
