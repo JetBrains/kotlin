@@ -5,9 +5,12 @@
 
 package org.jetbrains.kotlin.documentation.analyzer
 
+import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
+import org.jetbrains.kotlin.cli.common.arguments.cliArgument
 import org.jetbrains.kotlin.documentation.KdBundle
 import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.platform.CommonPlatforms
+import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.builders.LanguageVersionSettingsBuilder
 import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives
@@ -31,7 +34,9 @@ import org.jetbrains.kotlin.test.services.KotlinTestInfo
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.impl.ModuleStructureExtractorImpl
 import org.jetbrains.kotlin.test.services.impl.RegisteredDirectivesParser
+import org.jetbrains.kotlin.test.services.transitiveRegularDependencies
 import java.io.File
+import java.nio.file.Path
 
 /**
  * Wrapper class for test data parsed from a single test data source file.
@@ -39,7 +44,10 @@ import java.io.File
 internal data class TestData(
     val testDataModules: List<TestDataModule>,
     val visibilities: Set<KdVisibility>,
-)
+) {
+    /** Names of the modules consumed as binary dependencies; they are compiled, not documented. */
+    val consumedAsBinary: Set<String> = testDataModules.flatMapTo(mutableSetOf()) { it.binaryDependencies }
+}
 
 /**
  * A single parsed `// MODULE:` block of a test data file, corresponding 1:1 to a [KdAnalyzerSourceSet].
@@ -48,6 +56,7 @@ internal data class TestDataModule(
     val name: String,
     val platform: KdAnalyzerPlatform,
     val dependsOn: Set<String>,
+    val binaryDependencies: List<String>,
     val files: Map<String, String>,
 )
 
@@ -112,6 +121,7 @@ internal fun parseTestData(testDataFile: File): TestData {
                 name = module.name,
                 platform = module.directives.singleOrZeroValue(KdmTestDirectives.PLATFORM) ?: KdAnalyzerPlatform.JVM,
                 dependsOn = module.dependsOnDependencies.mapTo(linkedSetOf()) { it.dependencyModule.name },
+                binaryDependencies = module.transitiveRegularDependencies(reverseOrder = true).map { it.name },
                 files = module.files.associate { file ->
                     // The shared extractor retains fixture headers and pads files to their original line numbers.
                     // KDM round-trip tests need only the source following those headers.
@@ -127,26 +137,54 @@ internal fun parseTestData(testDataFile: File): TestData {
     )
 }
 
-
-/** Materializes the modules parsed from [file] on disk and runs [generateDocumentationBundle] over them. */
+/**
+ * Materializes the modules parsed from [file] on disk and runs [generateDocumentationBundle] over them.
+ * Modules consumed as binary dependencies are compiled to libraries and are not documented.
+ */
 internal fun generateDocumentationBundleFromTestData(file: File): KdBundle {
-    (val testDataModules, val visibilities) = parseTestData(file)
-    val sourceSets = testDataModules.map { module ->
+    val testData = parseTestData(file)
+    val libraries = mutableMapOf<String, Path>()
+    val sourceSets = mutableListOf<KdAnalyzerSourceSet>()
+    for (module in testData.testDataModules) {
         val root = createTempSourceRoot()
         for ([path, content] in module.files) {
             File(root, path).apply { parentFile.mkdirs() }.writeText(content)
         }
-        KdAnalyzerSourceSet(
-            name = module.name,
-            platform = module.platform,
-            sourceRoots = setOf(root.toPath()),
-            classpath = listOf(stdlibFor(module.platform).toPath()),
-            dependsOn = module.dependsOn,
-        )
+        val classpath = listOf(stdlibFor(module.platform).toPath()) + module.binaryDependencies.map(libraries::getValue)
+        if (module.name in testData.consumedAsBinary) {
+            libraries[module.name] = compileTestModuleToLibrary(module, root, classpath)
+        } else {
+            sourceSets += KdAnalyzerSourceSet(
+                name = module.name,
+                platform = module.platform,
+                sourceRoots = setOf(root.toPath()),
+                classpath = classpath,
+                dependsOn = module.dependsOn,
+            )
+        }
     }
     return generateDocumentationBundle(
         moduleName = file.nameWithoutExtension,
         sourceSets = sourceSets,
-        filters = KdAnalyzerFilters(visibilities = visibilities)
+        filters = KdAnalyzerFilters(visibilities = testData.visibilities)
     )
+}
+
+/** Compiles [module] into a JAR */
+private fun compileTestModuleToLibrary(module: TestDataModule, sourceRoot: File, classpath: List<Path>): Path {
+    val outputDir = createTempSourceRoot()
+    val classpathPaths = classpath.map { it.toAbsolutePath().toString() }
+    return when (module.platform) {
+        KdAnalyzerPlatform.JVM -> MockLibraryUtil.compileLibraryToJar(
+            sourcesPath = sourceRoot.absolutePath,
+            contentDir = outputDir,
+            jarName = module.name,
+            extraOptions = listOf(K2JVMCompilerArguments::noStdlib.cliArgument, K2JVMCompilerArguments::noReflect.cliArgument),
+            extraClasspath = classpathPaths,
+        ).toPath()
+        else -> error(
+            "Module '${module.name}' is consumed as a binary dependency, " +
+                    "but compiling ${module.platform} libraries is not supported."
+        )
+    }
 }
