@@ -1,0 +1,35 @@
+public abstract interface foo/Anno : java/lang/Object, java/lang/annotation/Annotation {
+
+}
+
+public final class foo/Kotlin : java/lang/Object {
+    public final java.util.List annotatedList
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, null
+
+    Ljava/lang/Comparable<*>;
+    public final java.lang.Comparable contravariant
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    public final java.util.Map map
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    Ljava/util/List<Ljava/util/List;>;
+    public final java.util.List nested
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, 0;
+
+    public final java.util.List nothing
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    public final java.util.List nullableNothing
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    public void <init>()
+}

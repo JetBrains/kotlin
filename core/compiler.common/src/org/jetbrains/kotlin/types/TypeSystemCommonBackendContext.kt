@@ -61,6 +61,7 @@ interface TypeSystemCommonBackendContextForTypeMapping : TypeSystemCommonBackend
     fun TypeConstructorMarker.isScript(): Boolean
 
     fun RigidTypeMarker.isSuspendFunction(): Boolean
+    fun RigidTypeMarker.isKSuspendFunction(): Boolean
     fun RigidTypeMarker.isKClass(): Boolean
 
     fun TypeConstructorMarker.typeWithArguments(arguments: List<KotlinTypeMarker>): SimpleTypeMarker

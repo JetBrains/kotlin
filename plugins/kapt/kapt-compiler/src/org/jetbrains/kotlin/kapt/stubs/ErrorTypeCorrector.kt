@@ -434,16 +434,7 @@ class ErrorTypeCorrector<Expression, Annotation : Expression>(
         coneType: ConeKotlinType,
         typeAnnotations: TypeAnnotationCursor<Annotation>,
         mode: TypeMappingMode,
-    ): Expression {
-        val mappedAnnotations = buildList {
-            addAll(typeAnnotations.annotationsHereAsRoot())
-            if (!hasNothingInNonContravariantPosition(converter.kaptContext.firSession!!, coneType)) {
-                val returnAnnotations = typeAnnotations.typeArgument(coneType.typeArguments.lastIndex).asRelativeTypeAnnotations()
-                addAll(prependTypePath("0;", returnAnnotations))
-            }
-        }
-        return convertFunctionTypeUsingJvmSignature(coneType, mode, mappedAnnotations)
-    }
+    ): Expression = convertFunctionTypeUsingJvmSignature(coneType, mode, typeAnnotations.asRelativeTypeAnnotations())
 
     private fun hasNothingInNonContravariantPosition(session: FirSession, coneType: ConeKotlinType): Boolean =
         with(session.typeContext) { hasNothingInNonContravariantPosition(coneType) }
@@ -501,15 +492,6 @@ class ErrorTypeCorrector<Expression, Annotation : Expression>(
         val runtimeType = firJvmTypeMapper.buildSuspendFunctionRuntimeType(sourceArguments)
 
         val returnIndex = projections.lastIndex // R
-        val mappedAnnotations = buildList {
-            // Context parameters, the receiver, and ordinary inputs keep their indices, variances, and mapping modes.
-            // Copy their paths (and the root annotations) unchanged; only R moves under Continuation.
-            addAll(typeAnnotations.asRelativeTypeAnnotations().filterNot { [path, _] ->
-                path != null && path.length > 0 && path.getStep(0) == TypePath.TYPE_ARGUMENT &&
-                        path.getStepArgument(0) == returnIndex
-            })
-            addAll(remapReturnAnnotationsToContinuation(coneType, runtimeType, typeAnnotations, mode))
-        }
 
         val objectProjection = objectType.toFirResolvedTypeRef().toInvariantProjection()
 
@@ -533,90 +515,7 @@ class ErrorTypeCorrector<Expression, Annotation : Expression>(
             add(continuationRef.toInvariantProjection())
             add(objectProjection)
         }
-        return convertMappedFunctionType(runtimeType, runtimeProjections, substitutions, TypeAnnotationCursor(mappedAnnotations), mode)
-    }
-
-    private class TypeArgumentMapping(val type: ConeKotlinType, val variance: Variance, val mode: TypeMappingMode)
-
-    // Returns only R's annotations, relocated under Continuation<R> and relative to the lowered function type.
-    private fun remapReturnAnnotationsToContinuation(
-        sourceFunctionType: ConeKotlinType,
-        runtimeFunctionType: ConeKotlinType,
-        typeAnnotations: TypeAnnotationCursor<Annotation>,
-        mode: TypeMappingMode,
-    ): List<Pair<TypePath?, Annotation>> {
-        if (typeAnnotations.isEmpty) return emptyList()
-        val returnIndex = sourceFunctionType.typeArguments.lastIndex
-        val sourceReturnMapping = sourceFunctionType.computeTypeArgumentMapping(returnIndex, mode)
-            ?: return emptyList() // A star-projected return becomes Any? and has no source annotations.
-        val continuationMapping: TypeArgumentMapping = runtimeFunctionType.computeTypeArgumentMapping(returnIndex, mode)
-            ?: return emptyList() // Malformed FIR
-        val returnMapping: TypeArgumentMapping = continuationMapping.type.computeTypeArgumentMapping(0, continuationMapping.mode)
-            ?: return emptyList() // Continuation<Nothing> maps to Continuation<?> - no annotations survive
-        val sourceCursor = typeAnnotations.atTypeArgument(returnIndex, sourceReturnMapping.variance)
-        val prefix = argumentPath(returnIndex, continuationMapping.variance) + argumentPath(0, returnMapping.variance)
-        // R changes from a function's covariant argument to Continuation's contravariant argument.
-        // Recompute wildcard steps throughout R, not just at the newly introduced Continuation boundary.
-        val annotations = remapTypeAnnotationPaths(
-            sourceCursor, sourceReturnMapping.type, sourceReturnMapping.mode, returnMapping.mode,
-        )
-        return prependTypePath(prefix, annotations)
-    }
-
-    // An unbounded wildcard has no mapped argument type (e.g. Continuation<Nothing> becomes Continuation<?>).
-    private fun ConeKotlinType.computeTypeArgumentMapping(index: Int, mode: TypeMappingMode): TypeArgumentMapping? {
-        val session = converter.kaptContext.firSession!!
-        val parameter = classId?.let(session.symbolProvider::getClassLikeSymbolByClassId)
-            ?.typeParameterSymbols?.getOrNull(index)?.toLookupTag()
-        var result: TypeArgumentMapping? = null
-        with(session.typeContext) {
-            processGenericArguments(
-                listOf(typeArguments[index]), listOfNotNull(parameter), mode,
-                processUnboundedWildcard = {},
-                processTypeArgument = { _, type, variance, _, childMode ->
-                    result = TypeArgumentMapping(type as ConeKotlinType, variance, childMode)
-                },
-            )
-        }
-        return result
-    }
-
-    private fun argumentPath(index: Int, variance: Variance): String =
-        "$index;" + if (variance == Variance.INVARIANT) "" else "*"
-
-    /** Prepends encoded path steps to the given annotations as a part of remapping them. */
-    private fun prependTypePath(
-        prefix: String,
-        annotations: List<Pair<TypePath?, Annotation>>,
-    ): List<Pair<TypePath?, Annotation>> = annotations.map { [path, annotation] ->
-        TypePath.fromString(prefix + path?.toString().orEmpty()) to annotation
-    }
-
-    private fun TypeAnnotationCursor<Annotation>.atTypeArgument(index: Int, variance: Variance): TypeAnnotationCursor<Annotation> =
-        typeArgument(index).let { if (variance == Variance.INVARIANT) it else it.wildcardBound() }
-
-    // Remaps wildcard steps throughout the same Kotlin type subtree between mapping modes.
-    // Returned paths are relative to the subtree's root.
-    private fun remapTypeAnnotationPaths(
-        annotations: TypeAnnotationCursor<Annotation>,
-        subtreeType: ConeKotlinType,
-        sourceMode: TypeMappingMode,
-        targetMode: TypeMappingMode,
-    ): List<Pair<TypePath?, Annotation>> {
-        if (annotations.isEmpty) return emptyList()
-        if (sourceMode == targetMode) return annotations.asRelativeTypeAnnotations()
-        return buildList {
-            addAll(annotations.annotationsHereAsRoot())
-            for (index in subtreeType.typeArguments.indices) {
-                val sourceMapping = subtreeType.computeTypeArgumentMapping(index, sourceMode) ?: continue
-                val targetMapping = subtreeType.computeTypeArgumentMapping(index, targetMode) ?: continue
-                val sourceCursor = if (subtreeType.isNonPrimitiveArray) annotations.arrayElement()
-                else annotations.atTypeArgument(index, sourceMapping.variance)
-                val prefix = if (subtreeType.isNonPrimitiveArray) "[" else argumentPath(index, targetMapping.variance)
-                val childAnnotations = remapTypeAnnotationPaths(sourceCursor, sourceMapping.type, sourceMapping.mode, targetMapping.mode)
-                addAll(prependTypePath(prefix, childAnnotations))
-            }
-        }
+        return convertMappedFunctionType(runtimeType, runtimeProjections, substitutions, typeAnnotations, mode)
     }
 
     private fun FirTypeAlias.getSubstitutionScope(

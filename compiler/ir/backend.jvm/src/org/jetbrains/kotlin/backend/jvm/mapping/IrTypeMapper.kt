@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.ir.symbols.IrScriptSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
-import org.jetbrains.kotlin.ir.util.isSuspendFunction
+import org.jetbrains.kotlin.ir.util.isKSuspendFunction
 import org.jetbrains.kotlin.load.kotlin.TypeMappingMode
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.types.AbstractTypeMapper
@@ -38,6 +38,7 @@ import org.jetbrains.kotlin.types.model.TypeParameterMarker
 import org.jetbrains.org.objectweb.asm.Type
 import org.jetbrains.kotlin.backend.jvm.ir.isRawType as isRawTypeImpl
 import org.jetbrains.kotlin.ir.types.isKClass as isKClassImpl
+import org.jetbrains.kotlin.ir.util.isKSuspendFunction as isKSuspendFunctionImpl
 import org.jetbrains.kotlin.ir.util.isSuspendFunction as isSuspendFunctionImpl
 
 open class IrTypeMapper(val context: JvmBackendContext) : KotlinTypeMapperBase(), TypeMappingContext<JvmSignatureWriter> {
@@ -141,7 +142,7 @@ open class IrTypeMapper(val context: JvmBackendContext) : KotlinTypeMapperBase()
         }
 
         if (type !is IrSimpleType) return
-        if (skipGenericSignature() || typeSystem.hasNothingInNonContravariantPosition(type) || type.arguments.isEmpty() || type.isRawTypeImpl()) {
+        if (skipGenericSignature() || type.arguments.isEmpty() || isTypeMappedRaw(type)) {
             writeAsmType(asmType)
             return
         }
@@ -171,6 +172,9 @@ open class IrTypeMapper(val context: JvmBackendContext) : KotlinTypeMapperBase()
         writeClassEnd()
     }
 
+    fun isTypeMappedRaw(type: IrSimpleType): Boolean =
+        typeSystem.hasNothingInNonContravariantPosition(type) || type.isRawTypeImpl()
+
     private fun writeInnerParts(
         innerTypesAsList: List<PossiblyInnerIrType>,
         sw: JvmSignatureWriter,
@@ -193,7 +197,7 @@ open class IrTypeMapper(val context: JvmBackendContext) : KotlinTypeMapperBase()
         val parameters = classifier.typeParameters.map(IrTypeParameter::symbol)
         val arguments = type.arguments
 
-        if (isBigArityFunction(classifier, arguments) || classifier.symbol.isKFunction() || classifier.symbol.isKSuspendFunction()) {
+        if (isFunctionTypeMappedWithOnlyReturnType(classifier, arguments.size)) {
             writeGenericArguments(sw, listOf(arguments.last()), listOf(parameters.last()), mode)
             return
         }
@@ -201,9 +205,11 @@ open class IrTypeMapper(val context: JvmBackendContext) : KotlinTypeMapperBase()
         writeGenericArguments(sw, arguments, parameters, mode)
     }
 
-    private fun isBigArityFunction(classifier: IrClass, arguments: List<IrTypeArgument>): Boolean =
-        arguments.size > BuiltInFunctionArity.BIG_ARITY &&
-                (classifier.symbol.isFunction() || classifier.symbol.isSuspendFunction())
+    // FunctionN and KFunction retain only the return type argument in their JVM signatures.
+    // SuspendFunction is not covered by this condition check and shall be handled separately.
+    fun isFunctionTypeMappedWithOnlyReturnType(classifier: IrClass, argumentsCount: Int): Boolean =
+        classifier.symbol.isKFunction() || classifier.symbol.isKSuspendFunction() ||
+                (argumentsCount > BuiltInFunctionArity.BIG_ARITY && classifier.symbol.isFunction())
 
     private fun writeGenericArguments(
         sw: JvmSignatureWriter,
@@ -244,6 +250,11 @@ private class IrTypeCheckerContextForTypeMapping(
     override fun RigidTypeMarker.isSuspendFunction(): Boolean {
         if (this !is IrSimpleType) return false
         return isSuspendFunctionImpl()
+    }
+
+    override fun RigidTypeMarker.isKSuspendFunction(): Boolean {
+        if (this !is IrSimpleType) return false
+        return isKSuspendFunctionImpl()
     }
 
     override fun RigidTypeMarker.isKClass(): Boolean {

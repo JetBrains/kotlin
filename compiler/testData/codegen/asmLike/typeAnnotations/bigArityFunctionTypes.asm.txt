@@ -1,0 +1,38 @@
+public abstract interface foo/Anno : java/lang/Object, java/lang/annotation/Annotation {
+
+}
+
+public final class foo/BigArityFunctionTypesKt : java/lang/Object {
+
+}
+
+public final class foo/Kotlin : java/lang/Object {
+    Lkotlin/jvm/functions/FunctionN<Ljava/lang/String;>;
+    public final kotlin.jvm.functions.FunctionN bigArityParameter
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    Lkotlin/jvm/functions/FunctionN<Ljava/lang/String;>;
+    public final kotlin.jvm.functions.FunctionN bigArityReturn
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, 0;
+
+    Lkotlin/jvm/functions/FunctionN<Ljava/lang/Object;>;
+    public final kotlin.jvm.functions.FunctionN bigAritySuspendReturn
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    Lkotlin/reflect/KFunction<Ljava/lang/String;>;
+    public final kotlin.reflect.KFunction kFunctionParameter
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    Lkotlin/reflect/KFunction<Ljava/lang/String;>;
+    public final kotlin.reflect.KFunction kFunctionReturn
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, 0;
+
+    public void <init>()
+}

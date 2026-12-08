@@ -87,6 +87,13 @@ fun ConeKotlinType.isNonKFunctionType(session: FirSession): Boolean {
     return isFunctionTypeWithPredicate(session) { it != FunctionTypeKind.KFunction }
 }
 
+// KSuspendFunction
+fun ConeKotlinType.isKSuspendFunctionType(session: FirSession): Boolean {
+    return isFunctionTypeWithPredicate(session) {
+        it == FunctionTypeKind.KSuspendFunction
+    }
+}
+
 // SuspendFunction, KSuspendFunction
 fun ConeKotlinType.isSuspendOrKSuspendFunctionType(session: FirSession): Boolean {
     return isFunctionTypeWithPredicate(session) {

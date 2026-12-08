@@ -37,6 +37,7 @@ class Kotlin {
         return null
     }
 
+    // only Ann survives, as the element types of contravariant arrays are erased to Object
     fun fooArrayIn(s: @Ann Array<in @Ann2 Outer.NestedStatic<@Ann3 String>>) {
     }
 
