@@ -5,14 +5,18 @@
 
 package org.jetbrains.kotlin.importmodels.internal
 
+import com.google.protobuf.InvalidProtocolBufferException
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.proto.BaseModel
+import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.Error
 import org.jetbrains.kotlin.importmodels.proto.Result
 import org.jetbrains.kotlin.importmodels.proto.baseModel
 import org.jetbrains.kotlin.importmodels.proto.version
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 
 class KotlinImportModelSerializationTest {
     @Test
@@ -49,5 +53,31 @@ class KotlinImportModelSerializationTest {
         val error = Result.parseFrom(bytes).error
         assertEquals(Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID, error.errorType)
         assertEquals("Kotlin import model 'unknown' is not known to the producer", error.errorMessage)
+    }
+
+    @Test
+    fun `reports a failed decode as a decoding exception`() {
+        val failure = assertFailsWith<ModelParametersDecodingException> {
+            KotlinImportModelSerialization.decodeModelParameters(byteArrayOf(-1, -1, -1)) { bytes ->
+                CompilationUnitModel.Parameters.parseFrom(bytes)
+            }
+        }
+
+        // The bundled runtime's own exception rides as the cause, not as the thrown type
+        assertEquals("Kotlin import model parameters cannot be deserialized", failure.message)
+        assertIs<InvalidProtocolBufferException>(failure.cause)
+    }
+
+    @Test
+    fun `propagates a parser's own failure unchanged`() {
+        // Only a decode failure raises the decoding exception, so a parser's validation
+        // failures keep their type and reach the caller
+        val failure = assertFailsWith<IllegalArgumentException> {
+            KotlinImportModelSerialization.decodeModelParameters(ByteArray(0)) { _ ->
+                throw IllegalArgumentException("the parser rejected the parameters")
+            }
+        }
+
+        assertEquals("the parser rejected the parameters", failure.message)
     }
 }

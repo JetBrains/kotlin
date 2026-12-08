@@ -1,3 +1,5 @@
+// The Kotlin import models: what a build tool tells an IDE about a project's Kotlin
+// compilations. Each model's id echoes the requested model id.
 edition = "2023";
 
 package org.jetbrains.kotlin.importmodels.proto;
@@ -5,21 +7,32 @@ option java_multiple_files = true;
 
 import "google/protobuf/any.proto";
 
+// The failure of one model request
 message Error {
+  // Why the request failed
   enum Type {
     ERROR_TYPE_UNSPECIFIED = 0;
+    // The request names no model id, or one the producer does not know
     ERROR_TYPE_UNKNOWN_MODEL_ID = 1;
+    // No request arrived, or a parameterized model's parameters are absent, empty or undecodable
     ERROR_TYPE_UNKNOWN_MODEL_PARAMS = 2;
+    // The request names a model this project does not serve
     ERROR_TYPE_UNSUPPORTED_MODEL_ID = 3;
+    // The parameters name a unit this project does not serve, or a parameterless model got parameters, empty bytes included
     ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS = 4;
+    // Serving the model failed inside the producer
     ERROR_TYPE_INTERNAL_ERROR = 5;
+    // A failure none of the specific types covers
     ERROR_TYPE_GENERIC_ERROR = 6;
+    // Nonempty parameter bytes deserialize, but a required value is missing or wrong
+    ERROR_TYPE_WRONG_MODEL_PARAMS = 7;
   }
 
   Type error_type = 1;
   string error_message = 2;
 }
 
+// The answer to one request: the requested model packed in Any, or the error
 message Result {
   oneof result {
     google.protobuf.Any model = 1;
@@ -27,6 +40,7 @@ message Result {
   }
 }
 
+// A Kotlin tooling version: the numeric parts and an optional version suffix
 message Version {
   uint32 major = 1;
   uint32 minor = 2;
@@ -34,73 +48,103 @@ message Version {
   string classifier = 4;
 }
 
+// The opaque key of one compilation unit; consumers compare whole ids and never parse them
 message CompilationUnitId {
   string value = 1;
 }
 
+// The entry model a consumer requests first: the serving plugin's version and the project's capabilities
 message BaseModel {
+  // A project shape whose compilations the producer serves as units
   enum Capability {
     CAPABILITY_UNSPECIFIED = 0;
+    // The project applies the Kotlin JVM Gradle plugin
     CAPABILITY_KOTLIN_JVM = 1;
   }
 
   string id = 1;
+  // The version of the Kotlin Gradle plugin producing the models
   Version plugin_version = 2;
+  // The model capabilities available for this project
   repeated Capability capabilities = 3;
 }
 
+// The compilation units one project serves
 message ProjectModel {
   string id = 1;
   repeated CompilationUnitId compilation_unit_ids = 2;
 }
 
+// One source root of a compilation
 message SourceRoot {
   enum Kind {
     SOURCE_ROOT_KIND_UNSPECIFIED = 0;
+    // A root the compilation declares as a regular Kotlin source
     SOURCE_ROOT_KIND_SOURCE = 1;
+    // A root the compilation declares for generated sources
     SOURCE_ROOT_KIND_GENERATED = 2;
+    // Resources the compilation packages
     SOURCE_ROOT_KIND_RESOURCE = 3;
   }
 
+  // Relative to the project, slash-separated
   string path = 1;
   Kind kind = 2;
+  // True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
   bool is_pure_kotlin = 3;
 }
 
+// One Kotlin compilation: the compiler invocation the project serves as a unit
 message CompilationUnitModel {
   enum Platform {
     PLATFORM_UNSPECIFIED = 0;
+    // The unit compiles to JVM classes
     PLATFORM_JVM = 1;
   }
 
+  // What the compilation builds
   enum Purpose {
+    // The producer cannot establish the purpose; consumers must not infer it from the compilation's name
     COMPILATION_PURPOSE_UNSPECIFIED = 0;
     COMPILATION_PURPOSE_MAIN = 1;
+    // Test code; the test compilation and any compilation a registered JVM test suite owns
     COMPILATION_PURPOSE_TEST = 2;
+    // The compilation created for the `java-test-fixtures` plugin provides reusable test support
     COMPILATION_PURPOSE_TEST_FIXTURES = 3;
   }
 
+  // The parameters of the request that asked for this unit
   message Parameters {
+    // The unit the request names, from the ids ProjectModel lists
     CompilationUnitId compilation_unit_id = 1;
   }
 
+  // One directory the compilation writes
   message Output {
     enum Kind {
       OUTPUT_KIND_UNSPECIFIED = 0;
       OUTPUT_KIND_CLASSES = 1;
+      // The compiler reference index
       OUTPUT_KIND_CRI = 2;
     }
 
+    // Relative to the project, slash-separated
     string path = 1;
     Kind kind = 2;
   }
 
   string id = 1;
+  // The request's parameters, echoed back
   Parameters parameters = 2;
+  // The compilation's Gradle name, such as "main" or "test"
   string name = 3;
   Platform platform = 4;
   Purpose purpose = 5;
   repeated Output outputs = 6;
   repeated SourceRoot source_roots = 7;
+  // The compiler version the compilation runs with, absent when the lookup fails
   Version compiler_version = 8;
+  // The Gradle name of the target owning the compilation, absent when it has none;
+  // the plain Kotlin/JVM target's name is empty
+  string target_name = 9;
 }

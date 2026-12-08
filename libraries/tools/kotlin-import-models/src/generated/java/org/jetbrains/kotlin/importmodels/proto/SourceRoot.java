@@ -6,6 +6,10 @@
 package org.jetbrains.kotlin.importmodels.proto;
 
 /**
+ * <pre>
+ * One source root of a compilation
+ * </pre>
+ *
  * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.SourceRoot}
  */
 public final class SourceRoot extends
@@ -54,14 +58,26 @@ private static final long serialVersionUID = 0L;
      */
     SOURCE_ROOT_KIND_UNSPECIFIED(0),
     /**
+     * <pre>
+     * A root the compilation declares as a regular Kotlin source
+     * </pre>
+     *
      * <code>SOURCE_ROOT_KIND_SOURCE = 1;</code>
      */
     SOURCE_ROOT_KIND_SOURCE(1),
     /**
+     * <pre>
+     * A root the compilation declares for generated sources
+     * </pre>
+     *
      * <code>SOURCE_ROOT_KIND_GENERATED = 2;</code>
      */
     SOURCE_ROOT_KIND_GENERATED(2),
     /**
+     * <pre>
+     * Resources the compilation packages
+     * </pre>
+     *
      * <code>SOURCE_ROOT_KIND_RESOURCE = 3;</code>
      */
     SOURCE_ROOT_KIND_RESOURCE(3),
@@ -82,14 +98,26 @@ private static final long serialVersionUID = 0L;
      */
     public static final int SOURCE_ROOT_KIND_UNSPECIFIED_VALUE = 0;
     /**
+     * <pre>
+     * A root the compilation declares as a regular Kotlin source
+     * </pre>
+     *
      * <code>SOURCE_ROOT_KIND_SOURCE = 1;</code>
      */
     public static final int SOURCE_ROOT_KIND_SOURCE_VALUE = 1;
     /**
+     * <pre>
+     * A root the compilation declares for generated sources
+     * </pre>
+     *
      * <code>SOURCE_ROOT_KIND_GENERATED = 2;</code>
      */
     public static final int SOURCE_ROOT_KIND_GENERATED_VALUE = 2;
     /**
+     * <pre>
+     * Resources the compilation packages
+     * </pre>
+     *
      * <code>SOURCE_ROOT_KIND_RESOURCE = 3;</code>
      */
     public static final int SOURCE_ROOT_KIND_RESOURCE_VALUE = 3;
@@ -184,6 +212,10 @@ private static final long serialVersionUID = 0L;
   @SuppressWarnings("serial")
   private volatile java.lang.Object path_ = "";
   /**
+   * <pre>
+   * Relative to the project, slash-separated
+   * </pre>
+   *
    * <code>string path = 1;</code>
    * @return Whether the path field is set.
    */
@@ -192,6 +224,10 @@ private static final long serialVersionUID = 0L;
     return ((bitField0_ & 0x00000001) != 0);
   }
   /**
+   * <pre>
+   * Relative to the project, slash-separated
+   * </pre>
+   *
    * <code>string path = 1;</code>
    * @return The path.
    */
@@ -209,6 +245,10 @@ private static final long serialVersionUID = 0L;
     }
   }
   /**
+   * <pre>
+   * Relative to the project, slash-separated
+   * </pre>
+   *
    * <code>string path = 1;</code>
    * @return The bytes for path.
    */
@@ -255,6 +295,10 @@ private static final long serialVersionUID = 0L;
   public static final int IS_PURE_KOTLIN_FIELD_NUMBER = 3;
   private boolean isPureKotlin_ = false;
   /**
+   * <pre>
+   * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+   * </pre>
+   *
    * <code>bool is_pure_kotlin = 3;</code>
    * @return Whether the isPureKotlin field is set.
    */
@@ -263,6 +307,10 @@ private static final long serialVersionUID = 0L;
     return ((bitField0_ & 0x00000004) != 0);
   }
   /**
+   * <pre>
+   * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+   * </pre>
+   *
    * <code>bool is_pure_kotlin = 3;</code>
    * @return The isPureKotlin.
    */
@@ -465,6 +513,10 @@ private static final long serialVersionUID = 0L;
     return builder;
   }
   /**
+   * <pre>
+   * One source root of a compilation
+   * </pre>
+   *
    * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.SourceRoot}
    */
   public static final class Builder extends
@@ -633,6 +685,10 @@ private static final long serialVersionUID = 0L;
 
     private java.lang.Object path_ = "";
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @return Whether the path field is set.
      */
@@ -640,6 +696,10 @@ private static final long serialVersionUID = 0L;
       return ((bitField0_ & 0x00000001) != 0);
     }
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @return The path.
      */
@@ -656,6 +716,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @return The bytes for path.
      */
@@ -673,6 +737,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @param value The path to set.
      * @return This builder for chaining.
@@ -686,6 +754,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @return This builder for chaining.
      */
@@ -696,6 +768,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @param value The bytes for path to set.
      * @return This builder for chaining.
@@ -772,6 +848,10 @@ private static final long serialVersionUID = 0L;
 
     private boolean isPureKotlin_ ;
     /**
+     * <pre>
+     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * </pre>
+     *
      * <code>bool is_pure_kotlin = 3;</code>
      * @return Whether the isPureKotlin field is set.
      */
@@ -780,6 +860,10 @@ private static final long serialVersionUID = 0L;
       return ((bitField0_ & 0x00000004) != 0);
     }
     /**
+     * <pre>
+     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * </pre>
+     *
      * <code>bool is_pure_kotlin = 3;</code>
      * @return The isPureKotlin.
      */
@@ -788,6 +872,10 @@ private static final long serialVersionUID = 0L;
       return isPureKotlin_;
     }
     /**
+     * <pre>
+     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * </pre>
+     *
      * <code>bool is_pure_kotlin = 3;</code>
      * @param value The isPureKotlin to set.
      * @return This builder for chaining.
@@ -800,6 +888,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * </pre>
+     *
      * <code>bool is_pure_kotlin = 3;</code>
      * @return This builder for chaining.
      */

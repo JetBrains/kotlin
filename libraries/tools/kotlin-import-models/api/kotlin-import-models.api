@@ -303,6 +303,7 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel 
 	public static final field PLATFORM_FIELD_NUMBER I
 	public static final field PURPOSE_FIELD_NUMBER I
 	public static final field SOURCE_ROOTS_FIELD_NUMBER I
+	public static final field TARGET_NAME_FIELD_NUMBER I
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCompilerVersion ()Lorg/jetbrains/kotlin/importmodels/proto/Version;
 	public fun getCompilerVersionOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/VersionOrBuilder;
@@ -333,12 +334,15 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel 
 	public fun getSourceRootsList ()Ljava/util/List;
 	public fun getSourceRootsOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/SourceRootOrBuilder;
 	public fun getSourceRootsOrBuilderList ()Ljava/util/List;
+	public fun getTargetName ()Ljava/lang/String;
+	public fun getTargetNameBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
 	public fun hasCompilerVersion ()Z
 	public fun hasId ()Z
 	public fun hasName ()Z
 	public fun hasParameters ()Z
 	public fun hasPlatform ()Z
 	public fun hasPurpose ()Z
+	public fun hasTargetName ()Z
 	public fun hashCode ()I
 	public final fun isInitialized ()Z
 	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
@@ -399,6 +403,7 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$
 	public fun clearPlatform ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
 	public fun clearPurpose ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
 	public fun clearSourceRoots ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
+	public fun clearTargetName ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
 	public fun getCompilerVersion ()Lorg/jetbrains/kotlin/importmodels/proto/Version;
 	public fun getCompilerVersionBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Version$Builder;
 	public fun getCompilerVersionOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/VersionOrBuilder;
@@ -432,12 +437,15 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$
 	public fun getSourceRootsList ()Ljava/util/List;
 	public fun getSourceRootsOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/SourceRootOrBuilder;
 	public fun getSourceRootsOrBuilderList ()Ljava/util/List;
+	public fun getTargetName ()Ljava/lang/String;
+	public fun getTargetNameBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
 	public fun hasCompilerVersion ()Z
 	public fun hasId ()Z
 	public fun hasName ()Z
 	public fun hasParameters ()Z
 	public fun hasPlatform ()Z
 	public fun hasPurpose ()Z
+	public fun hasTargetName ()Z
 	public final fun isInitialized ()Z
 	public fun mergeCompilerVersion (Lorg/jetbrains/kotlin/importmodels/proto/Version;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
 	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
@@ -468,6 +476,8 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$
 	public fun setPurposeValue (I)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
 	public fun setSourceRoots (ILorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
 	public fun setSourceRoots (ILorg/jetbrains/kotlin/importmodels/proto/SourceRoot;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
+	public fun setTargetName (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
+	public fun setTargetNameBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Builder;
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$OutputOrBuilder {
@@ -727,6 +737,7 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModelK
 	public final fun clearPlatform ()V
 	public final fun clearPurpose ()V
 	public final synthetic fun clearSourceRoots (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;)V
+	public final fun clearTargetName ()V
 	public final fun getCompilerVersion ()Lorg/jetbrains/kotlin/importmodels/proto/Version;
 	public final fun getCompilerVersionOrNull (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModelKt$Dsl;)Lorg/jetbrains/kotlin/importmodels/proto/Version;
 	public final fun getId ()Ljava/lang/String;
@@ -739,12 +750,14 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModelK
 	public final fun getPurpose ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Purpose;
 	public final fun getPurposeValue ()I
 	public final synthetic fun getSourceRoots ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;
+	public final fun getTargetName ()Ljava/lang/String;
 	public final fun hasCompilerVersion ()Z
 	public final fun hasId ()Z
 	public final fun hasName ()Z
 	public final fun hasParameters ()Z
 	public final fun hasPlatform ()Z
 	public final fun hasPurpose ()Z
+	public final fun hasTargetName ()Z
 	public final synthetic fun plusAssignAllOutputs (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
 	public final synthetic fun plusAssignAllSourceRoots (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
 	public final synthetic fun plusAssignOutputs (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output;)V
@@ -759,6 +772,7 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModelK
 	public final fun setPurpose (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Purpose;)V
 	public final fun setPurposeValue (I)V
 	public final synthetic fun setSourceRoots (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;ILorg/jetbrains/kotlin/importmodels/proto/SourceRoot;)V
+	public final fun setTargetName (Ljava/lang/String;)V
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModelKt$Dsl$Companion {
@@ -847,12 +861,15 @@ public abstract interface class org/jetbrains/kotlin/importmodels/proto/Compilat
 	public abstract fun getSourceRootsList ()Ljava/util/List;
 	public abstract fun getSourceRootsOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/SourceRootOrBuilder;
 	public abstract fun getSourceRootsOrBuilderList ()Ljava/util/List;
+	public abstract fun getTargetName ()Ljava/lang/String;
+	public abstract fun getTargetNameBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
 	public abstract fun hasCompilerVersion ()Z
 	public abstract fun hasId ()Z
 	public abstract fun hasName ()Z
 	public abstract fun hasParameters ()Z
 	public abstract fun hasPlatform ()Z
 	public abstract fun hasPurpose ()Z
+	public abstract fun hasTargetName ()Z
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/Error : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/ErrorOrBuilder {
@@ -954,6 +971,8 @@ public final class org/jetbrains/kotlin/importmodels/proto/Error$Type : java/lan
 	public static final field ERROR_TYPE_UNSUPPORTED_MODEL_ID_VALUE I
 	public static final field ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS Lorg/jetbrains/kotlin/importmodels/proto/Error$Type;
 	public static final field ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS_VALUE I
+	public static final field ERROR_TYPE_WRONG_MODEL_PARAMS Lorg/jetbrains/kotlin/importmodels/proto/Error$Type;
+	public static final field ERROR_TYPE_WRONG_MODEL_PARAMS_VALUE I
 	public static final field UNRECOGNIZED Lorg/jetbrains/kotlin/importmodels/proto/Error$Type;
 	public static fun forNumber (I)Lorg/jetbrains/kotlin/importmodels/proto/Error$Type;
 	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$EnumDescriptor;

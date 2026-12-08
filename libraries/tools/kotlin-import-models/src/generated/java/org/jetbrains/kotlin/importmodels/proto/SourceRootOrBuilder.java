@@ -10,16 +10,28 @@ public interface SourceRootOrBuilder extends
     com.google.protobuf.MessageOrBuilder {
 
   /**
+   * <pre>
+   * Relative to the project, slash-separated
+   * </pre>
+   *
    * <code>string path = 1;</code>
    * @return Whether the path field is set.
    */
   boolean hasPath();
   /**
+   * <pre>
+   * Relative to the project, slash-separated
+   * </pre>
+   *
    * <code>string path = 1;</code>
    * @return The path.
    */
   java.lang.String getPath();
   /**
+   * <pre>
+   * Relative to the project, slash-separated
+   * </pre>
+   *
    * <code>string path = 1;</code>
    * @return The bytes for path.
    */
@@ -43,11 +55,19 @@ public interface SourceRootOrBuilder extends
   org.jetbrains.kotlin.importmodels.proto.SourceRoot.Kind getKind();
 
   /**
+   * <pre>
+   * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+   * </pre>
+   *
    * <code>bool is_pure_kotlin = 3;</code>
    * @return Whether the isPureKotlin field is set.
    */
   boolean hasIsPureKotlin();
   /**
+   * <pre>
+   * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+   * </pre>
+   *
    * <code>bool is_pure_kotlin = 3;</code>
    * @return The isPureKotlin.
    */

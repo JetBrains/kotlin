@@ -10,6 +10,10 @@ package org.jetbrains.kotlin.importmodels.proto;
 public inline fun compilationUnitId(block: org.jetbrains.kotlin.importmodels.proto.CompilationUnitIdKt.Dsl.() -> kotlin.Unit): org.jetbrains.kotlin.importmodels.proto.CompilationUnitId =
   org.jetbrains.kotlin.importmodels.proto.CompilationUnitIdKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.CompilationUnitId.newBuilder()).apply { block() }._build()
 /**
+ * ```
+ * The opaque key of one compilation unit; consumers compare whole ids and never parse them
+ * ```
+ *
  * Protobuf type `org.jetbrains.kotlin.importmodels.proto.CompilationUnitId`
  */
 public object CompilationUnitIdKt {
