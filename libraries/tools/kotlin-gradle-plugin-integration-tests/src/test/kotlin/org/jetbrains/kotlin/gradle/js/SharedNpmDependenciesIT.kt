@@ -922,11 +922,9 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
             }
             val legacyPackageLock = storedPackageLock.readText()
 
-            // The shared npm project has other workspaces than the legacy npm project, so npm changes the restored lock file.
-            buildAndFail(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload, useNpm, sharedNpmProjectResolution) {
-                assertTasksExecuted(":kotlinInstallJsNpmDependencies")
-                assertTasksFailed(":kotlinStoreJsPackageLock")
-                assertOutputContains(LockCopyTask.packageLockMismatchMessage("kotlinUpgradeJsPackageLock"))
+            // The shared npm project has the same root package and workspaces as the legacy npm project, so npm keeps the restored lock file.
+            build(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload, useNpm, sharedNpmProjectResolution) {
+                assertTasksExecuted(":kotlinInstallJsNpmDependencies", ":kotlinStoreJsPackageLock")
                 assertEquals("1.0.0", lockedVersion(installedPackageLock, "is-even"))
                 assertEquals(legacyPackageLock, storedPackageLock.readText(), "the legacy lock file is not changed")
             }
@@ -1093,7 +1091,7 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
     private fun assertRootPackageJson(file: Path, workspaces: List<String>) {
         val packageJson = readPackageJson(file)
         assertEquals("emptyKts", packageJson.name, "name of $file")
-        assertEquals("0.0.0-unspecified", packageJson.version, "version of $file")
+        assertEquals("unspecified", packageJson.version, "version of $file")
         assertEquals(true, packageJson.private, "private of $file")
         assertEquals(workspaces, packageJson.workspaces?.toList(), "workspaces of $file")
     }
