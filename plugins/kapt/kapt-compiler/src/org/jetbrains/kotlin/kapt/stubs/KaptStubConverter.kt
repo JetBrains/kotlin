@@ -1548,9 +1548,9 @@ abstract class ParameterizedKaptStubConverter<
         return type
     }
 
-    private fun FirAnnotation.convertNonErrorAnnotationType(type: IrType): Expression? =
+    private fun FirAnnotation.convertNonErrorAnnotationType(type: IrType, containingClass: ClassNode): Expression? =
         if (correctErrorTypes && type.containsErrorTypes())
-            convertFirType(resolvedType)
+            convertFirType(resolvedType, containingClass)
         else null
 
     private fun isValidQualifiedName(name: FqName) = name.pathSegments().all { isValidIdentifier(it.asString()) }
@@ -1641,7 +1641,9 @@ abstract class ParameterizedKaptStubConverter<
         containingClass: ClassNode,
         annotation: AnnotationNode,
         packageFqName: String? = "",
-        irAnnotation: IrAnnotation? = null
+        irAnnotation: IrAnnotation? = null,
+        // The FIR of this annotation if it is an argument of another annotation
+        firCallFromOuter: FirFunctionCall? = null,
     ): Annotation {
         val annotationType = Type.getType(annotation.desc)
         val fqName = treeMaker.getQualifiedName(annotationType)
@@ -1657,11 +1659,12 @@ abstract class ParameterizedKaptStubConverter<
         val firSource = irAnnotation?.source as? FirAnnotationSourceElement
         val firAnnotation = firSource?.fir
         val convertedAnnotationType: Expression =
-            firAnnotation?.convertNonErrorAnnotationType(irAnnotation.type) ?: replaceNonExistentClass(makeQualifiedName(nameFromNode))
+            firAnnotation?.convertNonErrorAnnotationType(irAnnotation.type, containingClass)
+                ?: replaceNonExistentClass(makeQualifiedName(nameFromNode))
 
-        val firArgMapping = firAnnotation?.argumentMapping?.mapping ?: emptyMap()
-        val firOriginalArgMapping =
-            (firAnnotation as? FirAnnotationCall)?.resolvedArgumentMapping?.map { it.value.name to it.key }?.toMap().orEmpty()
+        val firCall: FirCall? = (firAnnotation as? FirAnnotationCall) ?: firCallFromOuter
+        val firOriginalArgMapping = firCall?.resolvedArgumentMapping?.map { it.value.name to it.key }?.toMap().orEmpty()
+        val firArgMapping = firAnnotation?.argumentMapping?.mapping ?: firOriginalArgMapping
 
         val constantValues = pairedListToMap(annotation.values)
 
@@ -1700,11 +1703,11 @@ abstract class ParameterizedKaptStubConverter<
                 convertConstantValueArgumentsFir(containingClass, constantValue, value.unwrapArgumentsOfArrayOfCall())
             }
             is FirGetClassCall -> {
-                convertFirGetClassCall(value)
+                convertFirGetClassCall(value, containingClass)
             }
             is FirPropertyAccessExpression if (value.resolvedType is ConeErrorType) -> {
                 // Unresolved enum value
-                convertFirType(value.resolvedType)
+                convertFirType(value.resolvedType, containingClass)
             }
             else -> {
                 convertConstantValueArgumentsFir(containingClass, constantValue, listOfNotNull(value))
@@ -1724,10 +1727,10 @@ abstract class ParameterizedKaptStubConverter<
                 // the expected reason for "extra" args is class literals with error (missing) types
 
                 if (args.size == 1 && args[0] is FirSpreadArgumentExpression) {
-                    return convertFirSpreadArgumentExpression(args[0] as FirSpreadArgumentExpression)
+                    return convertFirSpreadArgumentExpression(args[0] as FirSpreadArgumentExpression, containingClass)
                 }
 
-                val convertedLiterals = args.mapNotNull(::convertFirGetClassCall)
+                val convertedLiterals = args.mapNotNull { convertFirGetClassCall(it, containingClass) }
                 if (convertedLiterals.size == args.size) {
                     return makeArray(convertedLiterals)
                 }
@@ -1748,6 +1751,18 @@ abstract class ParameterizedKaptStubConverter<
             }
         }
 
+        // Nested annotations are converted with their FIR too, as the classfile lacks their arguments that refer to unresolved classes
+        fun convertNested(node: Any?, call: FirExpression): Expression =
+            convertAnnotation(containingClass, node as AnnotationNode, packageFqName = null, irAnnotation = null, call as FirFunctionCall)
+        if (constantValue is AnnotationNode && args.singleOrNull() is FirFunctionCall) {
+            return convertNested(constantValue, args.single())
+        }
+        if (constantValue is List<*> && constantValue.size == args.size &&
+            constantValue.all { it is AnnotationNode } && args.all { it is FirFunctionCall }
+        ) {
+            return makeArray(constantValue.zip(args, ::convertNested))
+        }
+
         return convertLiteral(containingClass, constantValue)
     }
 
@@ -1760,13 +1775,16 @@ abstract class ParameterizedKaptStubConverter<
         return makeQualifiedName(fqName)
     }
 
-    private fun convertFirSpreadArgumentExpression(argumentExpression: FirSpreadArgumentExpression): Expression {
+    private fun convertFirSpreadArgumentExpression(
+        argumentExpression: FirSpreadArgumentExpression,
+        containingClass: ClassNode,
+    ): Expression {
         val arguments = when (val expression = argumentExpression.expression) {
             is FirCollectionLiteral -> expression.arguments
             is FirFunctionCall if (expression.isArrayOfOrArrayDotOfCall()) -> expression.unwrapArgumentsOfArrayOfCall()
             else -> return makeArray([])
         }
-        val converted = arguments.mapNotNull(::convertFirGetClassCall)
+        val converted = arguments.mapNotNull { convertFirGetClassCall(it, containingClass) }
         return makeArray(converted)
     }
 
@@ -1779,15 +1797,15 @@ abstract class ParameterizedKaptStubConverter<
         }
     }
 
-    private fun convertFirGetClassCall(expression: FirExpression): Expression? {
+    private fun convertFirGetClassCall(expression: FirExpression, containingClass: ClassNode): Expression? {
         if (expression !is FirGetClassCall) return null
         val kClassType = expression.resolvedType
         val type = kClassType.typeArguments.single().type ?: return null
-        val convertedType = convertFirType(type) ?: return null
+        val convertedType = convertFirType(type, containingClass) ?: return null
         return makeSelect(convertedType, "class")
     }
 
-    private fun convertFirType(originalType: ConeKotlinType): Expression? {
+    private fun convertFirType(originalType: ConeKotlinType, containingClass: ClassNode): Expression? {
         val possiblyArrayType = originalType.fullyExpandedType(kaptContext.firSession!!)
         var type = possiblyArrayType
         var arrayDimensions = 0
@@ -1795,19 +1813,20 @@ abstract class ParameterizedKaptStubConverter<
             type = type.typeArguments[0].type ?: StandardClassIds.Any.constructClassLikeType()
             arrayDimensions++
         }
-        val result = convertFirNonArrayType(type) ?: return null
+        val result = convertFirNonArrayType(type, containingClass) ?: return null
         return makeArrayType(result, arrayDimensions)
     }
 
-    private fun convertFirNonArrayType(type: ConeKotlinType): Expression? {
+    private fun convertFirNonArrayType(type: ConeKotlinType, containingClass: ClassNode): Expression? {
         if (type is ConeErrorType) {
             val diagnostic = type.diagnostic as? ConeUnresolvedError
             val simpleName = diagnostic?.qualifier ?: return null
             val outerType = (diagnostic as? ConeUnresolvedNameError)?.receiverInfo?.type
             return if (outerType == null) {
-                makeSimpleName(simpleName)
+                // An alias of an import is written as the imported name, as `ErrorTypeCorrector` does
+                aliasedImport(containingClass, simpleName)?.let { makeQualifiedName(it) } ?: makeSimpleName(simpleName)
             } else {
-                val convertedOuterType = convertFirType(outerType) ?: return null
+                val convertedOuterType = convertFirType(outerType, containingClass) ?: return null
                 makeSelect(convertedOuterType, simpleName)
             }
         }
@@ -1949,6 +1968,17 @@ abstract class ParameterizedKaptStubConverter<
     }
 
     private fun getFileForClass(c: ClassNode): FirFile? = kaptContext.origins[c]?.declaration?.let(::findFirFile)
+
+    private val aliasedImports = HashMap<FirFile, Map<String, FqName>>()
+
+    private fun aliasedImport(containingClass: ClassNode, name: String): FqName? {
+        val file = getFileForClass(containingClass) ?: return null
+        val byAlias = aliasedImports.getOrPut(file) {
+            file.imports.filter { !it.isAllUnder }
+                .mapNotNull { import -> import.aliasName?.let { alias -> import.importedFqName?.let { alias.asString() to it } } }.toMap()
+        }
+        return byAlias[name]
+    }
 
     private fun reportIfIllegalTypeUsage(containingClass: ClassNode, type: Type) {
         val file = getFileForClass(containingClass)
