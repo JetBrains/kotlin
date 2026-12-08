@@ -41,20 +41,20 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
     abstract val rootPackageVersion: Property<String>
 
     /**
-     * Not tracked as a whole: npm installs the dependencies into it, see [manifests].
+     * Not tracked as a whole: npm installs the dependencies into it, see [packageJsonFiles].
      */
     @get:Internal
     abstract val sharedNpmProjectDirectory: DirectoryProperty
 
     /**
-     * The manifests written by this task: the root `package.json` and the `package.json` of each workspace.
+     * The root `package.json` and the `package.json` of each workspace.
      *
      * Other part of shared npm project: `node_modules`, `package-lock.json` and `kotlin/` files
      * are ignored, as they are written by other tasks.
      */
     @get:OutputFiles
-    internal val manifests: FileTree
-        get() = sharedNpmProjectDirectory.sharedNpmProjectManifests()
+    internal val packageJsonFiles: FileTree
+        get() = sharedNpmProjectDirectory.sharedNpmProjectPackageJsonFiles()
 
     @TaskAction
     protected fun assemble() {
@@ -99,6 +99,6 @@ private fun NpmDependencyReport.toPackageJson(version: String) = PackageJson(com
 
 private const val PACKAGES = "packages"
 
-/** The manifests of the shared npm project in this directory, see [KotlinSetupSharedNpmProjectTask.manifests]. */
-internal fun DirectoryProperty.sharedNpmProjectManifests(): FileTree =
+/** All package.json files of the shared npm project in this directory, see [KotlinSetupSharedNpmProjectTask.packageJsonFiles]. */
+internal fun DirectoryProperty.sharedNpmProjectPackageJsonFiles(): FileTree =
     asFileTree.matching { it.include(NpmProject.PACKAGE_JSON, "$PACKAGES/*/${NpmProject.PACKAGE_JSON}") }

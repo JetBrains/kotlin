@@ -124,7 +124,7 @@ internal constructor(
             task.description = "Installs the npm dependencies of the '$rootDirectoryName' shared npm project"
 
             // An explicit dependsOn is required: KotlinSetupSharedNpmProjectTask.sharedNpmProjectDirectory is @Internal,
-            // so `flatMap` does not carry the dependency on the setup task (only its manifests are tracked outputs).
+            // so `flatMap` does not carry the dependency on the setup task (only its packageJsonFiles are tracked outputs).
             task.sharedNpmProjectDirectory.convention(setupSharedNpmProjectTask.flatMap { it.sharedNpmProjectDirectory })
             task.dependsOn(setupSharedNpmProjectTask)
 
