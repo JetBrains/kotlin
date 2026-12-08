@@ -16,9 +16,15 @@ Tower Data Context:
     Element 7
         Implicit receiver:
             FirReceiverParameterSymbol <explicit receiver parameter>: R|I|
-                Type: I
+                Type: C
     Element 8
         Scope: FirLocalScope
+Smart Casts:
+    FirReceiverParameterSymbol <explicit receiver parameter>: R|I|
+    Stability: STABLE_VALUE
+    Types:
+        C
+        kotlin.Any
 
 FILE: [ResolvedTo(IMPORTS)] calleeOfCastReceiver.kt
     public final? [ResolvedTo(RAW_FIR)] interface I : R|kotlin/Any| {
