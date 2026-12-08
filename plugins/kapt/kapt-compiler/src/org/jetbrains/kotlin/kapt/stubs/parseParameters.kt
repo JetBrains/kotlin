@@ -18,6 +18,7 @@ package org.jetbrains.kotlin.kapt.stubs
 
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.kapt.util.isAbstract
 import org.jetbrains.kotlin.kapt.util.isEnum
 import org.jetbrains.kotlin.kapt.util.isJvmOverloadsGenerated
@@ -32,7 +33,8 @@ internal class ParameterInfo(
     val name: String,
     val type: Type,
     val visibleAnnotations: List<AnnotationNode>?,
-    val invisibleAnnotations: List<AnnotationNode>?
+    val invisibleAnnotations: List<AnnotationNode>?,
+    val irAnnotations: List<IrAnnotation>,
 )
 
 internal fun MethodNode.getParametersInfo(
@@ -80,7 +82,8 @@ internal fun MethodNode.getParametersInfo(
         val indexForAnnotation = index - startParameterIndex
         val visibleAnnotations = visibleParameterAnnotations?.get(indexForAnnotation)
         val invisibleAnnotations = invisibleParameterAnnotations?.get(indexForAnnotation)
-        parameterInfos += ParameterInfo(0, name, type, visibleAnnotations, invisibleAnnotations)
+        val irAnnotations = irValueParameters.getOrNull(index)?.annotations.orEmpty()
+        parameterInfos += ParameterInfo(0, name, type, visibleAnnotations, invisibleAnnotations, irAnnotations)
     }
     return parameterInfos
 }
