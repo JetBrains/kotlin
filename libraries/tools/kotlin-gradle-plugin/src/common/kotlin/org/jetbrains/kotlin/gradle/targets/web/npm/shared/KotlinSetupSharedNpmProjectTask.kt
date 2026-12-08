@@ -80,7 +80,7 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
         // Remove unused workspaces with their content dependencies.
         packagesDirectory.listFiles()?.filter { it.name !in workspaceNames }?.forEach { it.deleteRecursively() }
 
-        PackageJson(rootPackageName.get(), workspaceVersion).apply {
+        PackageJson(rootPackageName.get(), rootPackageVersion.get()).apply {
             private = true
             workspaces = workspaceNames.map { "$PACKAGES/$it" }
         }.saveTo(outputDirectory.resolve(NpmProject.PACKAGE_JSON))
