@@ -419,16 +419,8 @@ object StandaloneProjectFactory {
         environment: CoreApplicationEnvironment,
         rootRegistry: JavaRootRegistry,
     ): List<JavaRoot> {
-        return buildList {
-            for (module in withAllTransitiveDependencies(modules)) {
-                val roots = when (module) {
-                    is KaLibraryModule -> module.getJavaRoots(environment, rootRegistry)
-                    is KaLibrarySourceModule -> module.binaryLibrary.getJavaRoots(environment, rootRegistry)
-                    else -> emptyList()
-                }
-
-                addAll(roots)
-            }
+        return getAllBinaryRootFiles(modules, environment).map { root ->
+            rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
         }
     }
 
@@ -437,8 +429,17 @@ object StandaloneProjectFactory {
         modules: List<KaModule>,
         environment: CoreApplicationEnvironment,
     ): List<VirtualFile> {
-        val rootRegistry = JavaRootRegistry()
-        return getAllBinaryRoots(modules, environment, rootRegistry).map(rootRegistry::virtualFile)
+        return buildList {
+            for (module in withAllTransitiveDependencies(modules)) {
+                val roots = when (module) {
+                    is KaLibraryModule -> module.getBinaryRootFiles(environment)
+                    is KaLibrarySourceModule -> module.binaryLibrary.getBinaryRootFiles(environment)
+                    else -> emptyList()
+                }
+
+                addAll(roots)
+            }
+        }
     }
 
     fun createLibraryModuleSearchScope(
@@ -529,12 +530,8 @@ object StandaloneProjectFactory {
         }
     }
 
-    private fun KaLibraryModule.getJavaRoots(environment: CoreApplicationEnvironment, rootRegistry: JavaRootRegistry): List<JavaRoot> {
-        val binaryRootsAsVirtualFiles = getVirtualFilesForLibraryRoots(binaryRoots, environment) + binaryVirtualFiles
-        return binaryRootsAsVirtualFiles.map { root ->
-            rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
-        }
-    }
+    private fun KaLibraryModule.getBinaryRootFiles(environment: CoreApplicationEnvironment): List<VirtualFile> =
+        getVirtualFilesForLibraryRoots(binaryRoots, environment) + binaryVirtualFiles
 
     /**
      * Spells the JDK home of a `<JDK home>!/<module name>` path as `CliJavaModuleFinder` does, absolute and normalized
