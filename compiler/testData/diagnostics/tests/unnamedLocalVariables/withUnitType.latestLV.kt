@@ -1,5 +1,5 @@
 // ISSUE: KT-84618
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 // LANGUAGE: +UnnamedLocalVariables +NameBasedDestructuring
 // LATEST_LV_DIFFERENCE
 
