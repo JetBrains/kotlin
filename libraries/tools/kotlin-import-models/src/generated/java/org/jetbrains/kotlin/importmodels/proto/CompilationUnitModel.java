@@ -6,6 +6,10 @@
 package org.jetbrains.kotlin.importmodels.proto;
 
 /**
+ * <pre>
+ * One Kotlin compilation: the compiler invocation the project serves as a unit
+ * </pre>
+ *
  * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel}
  */
 public final class CompilationUnitModel extends
@@ -33,6 +37,7 @@ private static final long serialVersionUID = 0L;
     purpose_ = 0;
     outputs_ = java.util.Collections.emptyList();
     sourceRoots_ = java.util.Collections.emptyList();
+    targetName_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -58,6 +63,10 @@ private static final long serialVersionUID = 0L;
      */
     PLATFORM_UNSPECIFIED(0),
     /**
+     * <pre>
+     * The unit compiles to JVM classes
+     * </pre>
+     *
      * <code>PLATFORM_JVM = 1;</code>
      */
     PLATFORM_JVM(1),
@@ -78,6 +87,10 @@ private static final long serialVersionUID = 0L;
      */
     public static final int PLATFORM_UNSPECIFIED_VALUE = 0;
     /**
+     * <pre>
+     * The unit compiles to JVM classes
+     * </pre>
+     *
      * <code>PLATFORM_JVM = 1;</code>
      */
     public static final int PLATFORM_JVM_VALUE = 1;
@@ -166,11 +179,19 @@ private static final long serialVersionUID = 0L;
   }
 
   /**
+   * <pre>
+   * What the compilation builds
+   * </pre>
+   *
    * Protobuf enum {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Purpose}
    */
   public enum Purpose
       implements com.google.protobuf.ProtocolMessageEnum {
     /**
+     * <pre>
+     * The producer cannot establish the purpose; consumers must not infer it from the compilation's name
+     * </pre>
+     *
      * <code>COMPILATION_PURPOSE_UNSPECIFIED = 0;</code>
      */
     COMPILATION_PURPOSE_UNSPECIFIED(0),
@@ -179,10 +200,18 @@ private static final long serialVersionUID = 0L;
      */
     COMPILATION_PURPOSE_MAIN(1),
     /**
+     * <pre>
+     * Test code; the test compilation and any compilation a registered JVM test suite owns
+     * </pre>
+     *
      * <code>COMPILATION_PURPOSE_TEST = 2;</code>
      */
     COMPILATION_PURPOSE_TEST(2),
     /**
+     * <pre>
+     * The compilation created for the `java-test-fixtures` plugin provides reusable test support
+     * </pre>
+     *
      * <code>COMPILATION_PURPOSE_TEST_FIXTURES = 3;</code>
      */
     COMPILATION_PURPOSE_TEST_FIXTURES(3),
@@ -199,6 +228,10 @@ private static final long serialVersionUID = 0L;
         Purpose.class.getName());
     }
     /**
+     * <pre>
+     * The producer cannot establish the purpose; consumers must not infer it from the compilation's name
+     * </pre>
+     *
      * <code>COMPILATION_PURPOSE_UNSPECIFIED = 0;</code>
      */
     public static final int COMPILATION_PURPOSE_UNSPECIFIED_VALUE = 0;
@@ -207,10 +240,18 @@ private static final long serialVersionUID = 0L;
      */
     public static final int COMPILATION_PURPOSE_MAIN_VALUE = 1;
     /**
+     * <pre>
+     * Test code; the test compilation and any compilation a registered JVM test suite owns
+     * </pre>
+     *
      * <code>COMPILATION_PURPOSE_TEST = 2;</code>
      */
     public static final int COMPILATION_PURPOSE_TEST_VALUE = 2;
     /**
+     * <pre>
+     * The compilation created for the `java-test-fixtures` plugin provides reusable test support
+     * </pre>
+     *
      * <code>COMPILATION_PURPOSE_TEST_FIXTURES = 3;</code>
      */
     public static final int COMPILATION_PURPOSE_TEST_FIXTURES_VALUE = 3;
@@ -305,21 +346,37 @@ private static final long serialVersionUID = 0L;
       com.google.protobuf.MessageOrBuilder {
 
     /**
+     * <pre>
+     * The unit the request names, from the ids ProjectModel lists
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
      * @return Whether the compilationUnitId field is set.
      */
     boolean hasCompilationUnitId();
     /**
+     * <pre>
+     * The unit the request names, from the ids ProjectModel lists
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
      * @return The compilationUnitId.
      */
     org.jetbrains.kotlin.importmodels.proto.CompilationUnitId getCompilationUnitId();
     /**
+     * <pre>
+     * The unit the request names, from the ids ProjectModel lists
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
      */
     org.jetbrains.kotlin.importmodels.proto.CompilationUnitIdOrBuilder getCompilationUnitIdOrBuilder();
   }
   /**
+   * <pre>
+   * The parameters of the request that asked for this unit
+   * </pre>
+   *
    * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters}
    */
   public static final class Parameters extends
@@ -360,6 +417,10 @@ private static final long serialVersionUID = 0L;
     public static final int COMPILATION_UNIT_ID_FIELD_NUMBER = 1;
     private org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilationUnitId_;
     /**
+     * <pre>
+     * The unit the request names, from the ids ProjectModel lists
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
      * @return Whether the compilationUnitId field is set.
      */
@@ -368,6 +429,10 @@ private static final long serialVersionUID = 0L;
       return ((bitField0_ & 0x00000001) != 0);
     }
     /**
+     * <pre>
+     * The unit the request names, from the ids ProjectModel lists
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
      * @return The compilationUnitId.
      */
@@ -376,6 +441,10 @@ private static final long serialVersionUID = 0L;
       return compilationUnitId_ == null ? org.jetbrains.kotlin.importmodels.proto.CompilationUnitId.getDefaultInstance() : compilationUnitId_;
     }
     /**
+     * <pre>
+     * The unit the request names, from the ids ProjectModel lists
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
      */
     @java.lang.Override
@@ -546,6 +615,10 @@ private static final long serialVersionUID = 0L;
       return builder;
     }
     /**
+     * <pre>
+     * The parameters of the request that asked for this unit
+     * </pre>
+     *
      * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters}
      */
     public static final class Builder extends
@@ -702,6 +775,10 @@ private static final long serialVersionUID = 0L;
       private com.google.protobuf.SingleFieldBuilder<
           org.jetbrains.kotlin.importmodels.proto.CompilationUnitId, org.jetbrains.kotlin.importmodels.proto.CompilationUnitId.Builder, org.jetbrains.kotlin.importmodels.proto.CompilationUnitIdOrBuilder> compilationUnitIdBuilder_;
       /**
+       * <pre>
+       * The unit the request names, from the ids ProjectModel lists
+       * </pre>
+       *
        * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
        * @return Whether the compilationUnitId field is set.
        */
@@ -709,6 +786,10 @@ private static final long serialVersionUID = 0L;
         return ((bitField0_ & 0x00000001) != 0);
       }
       /**
+       * <pre>
+       * The unit the request names, from the ids ProjectModel lists
+       * </pre>
+       *
        * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
        * @return The compilationUnitId.
        */
@@ -720,6 +801,10 @@ private static final long serialVersionUID = 0L;
         }
       }
       /**
+       * <pre>
+       * The unit the request names, from the ids ProjectModel lists
+       * </pre>
+       *
        * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
        */
       public Builder setCompilationUnitId(org.jetbrains.kotlin.importmodels.proto.CompilationUnitId value) {
@@ -736,6 +821,10 @@ private static final long serialVersionUID = 0L;
         return this;
       }
       /**
+       * <pre>
+       * The unit the request names, from the ids ProjectModel lists
+       * </pre>
+       *
        * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
        */
       public Builder setCompilationUnitId(
@@ -750,6 +839,10 @@ private static final long serialVersionUID = 0L;
         return this;
       }
       /**
+       * <pre>
+       * The unit the request names, from the ids ProjectModel lists
+       * </pre>
+       *
        * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
        */
       public Builder mergeCompilationUnitId(org.jetbrains.kotlin.importmodels.proto.CompilationUnitId value) {
@@ -771,6 +864,10 @@ private static final long serialVersionUID = 0L;
         return this;
       }
       /**
+       * <pre>
+       * The unit the request names, from the ids ProjectModel lists
+       * </pre>
+       *
        * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
        */
       public Builder clearCompilationUnitId() {
@@ -784,6 +881,10 @@ private static final long serialVersionUID = 0L;
         return this;
       }
       /**
+       * <pre>
+       * The unit the request names, from the ids ProjectModel lists
+       * </pre>
+       *
        * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
        */
       public org.jetbrains.kotlin.importmodels.proto.CompilationUnitId.Builder getCompilationUnitIdBuilder() {
@@ -792,6 +893,10 @@ private static final long serialVersionUID = 0L;
         return getCompilationUnitIdFieldBuilder().getBuilder();
       }
       /**
+       * <pre>
+       * The unit the request names, from the ids ProjectModel lists
+       * </pre>
+       *
        * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
        */
       public org.jetbrains.kotlin.importmodels.proto.CompilationUnitIdOrBuilder getCompilationUnitIdOrBuilder() {
@@ -803,6 +908,10 @@ private static final long serialVersionUID = 0L;
         }
       }
       /**
+       * <pre>
+       * The unit the request names, from the ids ProjectModel lists
+       * </pre>
+       *
        * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;</code>
        */
       private com.google.protobuf.SingleFieldBuilder<
@@ -875,16 +984,28 @@ private static final long serialVersionUID = 0L;
       com.google.protobuf.MessageOrBuilder {
 
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @return Whether the path field is set.
      */
     boolean hasPath();
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @return The path.
      */
     java.lang.String getPath();
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @return The bytes for path.
      */
@@ -908,6 +1029,10 @@ private static final long serialVersionUID = 0L;
     org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Output.Kind getKind();
   }
   /**
+   * <pre>
+   * One directory the compilation writes
+   * </pre>
+   *
    * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Output}
    */
   public static final class Output extends
@@ -960,6 +1085,10 @@ private static final long serialVersionUID = 0L;
        */
       OUTPUT_KIND_CLASSES(1),
       /**
+       * <pre>
+       * The compiler reference index
+       * </pre>
+       *
        * <code>OUTPUT_KIND_CRI = 2;</code>
        */
       OUTPUT_KIND_CRI(2),
@@ -984,6 +1113,10 @@ private static final long serialVersionUID = 0L;
        */
       public static final int OUTPUT_KIND_CLASSES_VALUE = 1;
       /**
+       * <pre>
+       * The compiler reference index
+       * </pre>
+       *
        * <code>OUTPUT_KIND_CRI = 2;</code>
        */
       public static final int OUTPUT_KIND_CRI_VALUE = 2;
@@ -1077,6 +1210,10 @@ private static final long serialVersionUID = 0L;
     @SuppressWarnings("serial")
     private volatile java.lang.Object path_ = "";
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @return Whether the path field is set.
      */
@@ -1085,6 +1222,10 @@ private static final long serialVersionUID = 0L;
       return ((bitField0_ & 0x00000001) != 0);
     }
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @return The path.
      */
@@ -1102,6 +1243,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * Relative to the project, slash-separated
+     * </pre>
+     *
      * <code>string path = 1;</code>
      * @return The bytes for path.
      */
@@ -1322,6 +1467,10 @@ private static final long serialVersionUID = 0L;
       return builder;
     }
     /**
+     * <pre>
+     * One directory the compilation writes
+     * </pre>
+     *
      * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Output}
      */
     public static final class Builder extends
@@ -1477,6 +1626,10 @@ private static final long serialVersionUID = 0L;
 
       private java.lang.Object path_ = "";
       /**
+       * <pre>
+       * Relative to the project, slash-separated
+       * </pre>
+       *
        * <code>string path = 1;</code>
        * @return Whether the path field is set.
        */
@@ -1484,6 +1637,10 @@ private static final long serialVersionUID = 0L;
         return ((bitField0_ & 0x00000001) != 0);
       }
       /**
+       * <pre>
+       * Relative to the project, slash-separated
+       * </pre>
+       *
        * <code>string path = 1;</code>
        * @return The path.
        */
@@ -1500,6 +1657,10 @@ private static final long serialVersionUID = 0L;
         }
       }
       /**
+       * <pre>
+       * Relative to the project, slash-separated
+       * </pre>
+       *
        * <code>string path = 1;</code>
        * @return The bytes for path.
        */
@@ -1517,6 +1678,10 @@ private static final long serialVersionUID = 0L;
         }
       }
       /**
+       * <pre>
+       * Relative to the project, slash-separated
+       * </pre>
+       *
        * <code>string path = 1;</code>
        * @param value The path to set.
        * @return This builder for chaining.
@@ -1530,6 +1695,10 @@ private static final long serialVersionUID = 0L;
         return this;
       }
       /**
+       * <pre>
+       * Relative to the project, slash-separated
+       * </pre>
+       *
        * <code>string path = 1;</code>
        * @return This builder for chaining.
        */
@@ -1540,6 +1709,10 @@ private static final long serialVersionUID = 0L;
         return this;
       }
       /**
+       * <pre>
+       * Relative to the project, slash-separated
+       * </pre>
+       *
        * <code>string path = 1;</code>
        * @param value The bytes for path to set.
        * @return This builder for chaining.
@@ -1716,6 +1889,10 @@ private static final long serialVersionUID = 0L;
   public static final int PARAMETERS_FIELD_NUMBER = 2;
   private org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters_;
   /**
+   * <pre>
+   * The request's parameters, echoed back
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
    * @return Whether the parameters field is set.
    */
@@ -1724,6 +1901,10 @@ private static final long serialVersionUID = 0L;
     return ((bitField0_ & 0x00000002) != 0);
   }
   /**
+   * <pre>
+   * The request's parameters, echoed back
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
    * @return The parameters.
    */
@@ -1732,6 +1913,10 @@ private static final long serialVersionUID = 0L;
     return parameters_ == null ? org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters.getDefaultInstance() : parameters_;
   }
   /**
+   * <pre>
+   * The request's parameters, echoed back
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
    */
   @java.lang.Override
@@ -1743,6 +1928,10 @@ private static final long serialVersionUID = 0L;
   @SuppressWarnings("serial")
   private volatile java.lang.Object name_ = "";
   /**
+   * <pre>
+   * The compilation's Gradle name, such as "main" or "test"
+   * </pre>
+   *
    * <code>string name = 3;</code>
    * @return Whether the name field is set.
    */
@@ -1751,6 +1940,10 @@ private static final long serialVersionUID = 0L;
     return ((bitField0_ & 0x00000004) != 0);
   }
   /**
+   * <pre>
+   * The compilation's Gradle name, such as "main" or "test"
+   * </pre>
+   *
    * <code>string name = 3;</code>
    * @return The name.
    */
@@ -1768,6 +1961,10 @@ private static final long serialVersionUID = 0L;
     }
   }
   /**
+   * <pre>
+   * The compilation's Gradle name, such as "main" or "test"
+   * </pre>
+   *
    * <code>string name = 3;</code>
    * @return The bytes for name.
    */
@@ -1921,6 +2118,10 @@ private static final long serialVersionUID = 0L;
   public static final int COMPILER_VERSION_FIELD_NUMBER = 8;
   private org.jetbrains.kotlin.importmodels.proto.Version compilerVersion_;
   /**
+   * <pre>
+   * The compiler version the compilation runs with, absent when the lookup fails
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
    * @return Whether the compilerVersion field is set.
    */
@@ -1929,6 +2130,10 @@ private static final long serialVersionUID = 0L;
     return ((bitField0_ & 0x00000020) != 0);
   }
   /**
+   * <pre>
+   * The compiler version the compilation runs with, absent when the lookup fails
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
    * @return The compilerVersion.
    */
@@ -1937,11 +2142,77 @@ private static final long serialVersionUID = 0L;
     return compilerVersion_ == null ? org.jetbrains.kotlin.importmodels.proto.Version.getDefaultInstance() : compilerVersion_;
   }
   /**
+   * <pre>
+   * The compiler version the compilation runs with, absent when the lookup fails
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
    */
   @java.lang.Override
   public org.jetbrains.kotlin.importmodels.proto.VersionOrBuilder getCompilerVersionOrBuilder() {
     return compilerVersion_ == null ? org.jetbrains.kotlin.importmodels.proto.Version.getDefaultInstance() : compilerVersion_;
+  }
+
+  public static final int TARGET_NAME_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object targetName_ = "";
+  /**
+   * <pre>
+   * The Gradle name of the target owning the compilation, absent when it has none;
+   * the plain Kotlin/JVM target's name is empty
+   * </pre>
+   *
+   * <code>string target_name = 9;</code>
+   * @return Whether the targetName field is set.
+   */
+  @java.lang.Override
+  public boolean hasTargetName() {
+    return ((bitField0_ & 0x00000040) != 0);
+  }
+  /**
+   * <pre>
+   * The Gradle name of the target owning the compilation, absent when it has none;
+   * the plain Kotlin/JVM target's name is empty
+   * </pre>
+   *
+   * <code>string target_name = 9;</code>
+   * @return The targetName.
+   */
+  @java.lang.Override
+  public java.lang.String getTargetName() {
+    java.lang.Object ref = targetName_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      targetName_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * The Gradle name of the target owning the compilation, absent when it has none;
+   * the plain Kotlin/JVM target's name is empty
+   * </pre>
+   *
+   * <code>string target_name = 9;</code>
+   * @return The bytes for targetName.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getTargetNameBytes() {
+    java.lang.Object ref = targetName_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      targetName_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
   }
 
   private byte memoizedIsInitialized = -1;
@@ -1982,6 +2253,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000020) != 0)) {
       output.writeMessage(8, getCompilerVersion());
     }
+    if (((bitField0_ & 0x00000040) != 0)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 9, targetName_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -2020,6 +2294,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000020) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(8, getCompilerVersion());
+    }
+    if (((bitField0_ & 0x00000040) != 0)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(9, targetName_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -2068,6 +2345,11 @@ private static final long serialVersionUID = 0L;
       if (!getCompilerVersion()
           .equals(other.getCompilerVersion())) return false;
     }
+    if (hasTargetName() != other.hasTargetName()) return false;
+    if (hasTargetName()) {
+      if (!getTargetName()
+          .equals(other.getTargetName())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -2110,6 +2392,10 @@ private static final long serialVersionUID = 0L;
     if (hasCompilerVersion()) {
       hash = (37 * hash) + COMPILER_VERSION_FIELD_NUMBER;
       hash = (53 * hash) + getCompilerVersion().hashCode();
+    }
+    if (hasTargetName()) {
+      hash = (37 * hash) + TARGET_NAME_FIELD_NUMBER;
+      hash = (53 * hash) + getTargetName().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -2209,6 +2495,10 @@ private static final long serialVersionUID = 0L;
     return builder;
   }
   /**
+   * <pre>
+   * One Kotlin compilation: the compiler invocation the project serves as a unit
+   * </pre>
+   *
    * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel}
    */
   public static final class Builder extends
@@ -2279,6 +2569,7 @@ private static final long serialVersionUID = 0L;
         compilerVersionBuilder_.dispose();
         compilerVersionBuilder_ = null;
       }
+      targetName_ = "";
       return this;
     }
 
@@ -2362,6 +2653,10 @@ private static final long serialVersionUID = 0L;
             ? compilerVersion_
             : compilerVersionBuilder_.build();
         to_bitField0_ |= 0x00000020;
+      }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.targetName_ = targetName_;
+        to_bitField0_ |= 0x00000040;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -2452,6 +2747,11 @@ private static final long serialVersionUID = 0L;
       if (other.hasCompilerVersion()) {
         mergeCompilerVersion(other.getCompilerVersion());
       }
+      if (other.hasTargetName()) {
+        targetName_ = other.targetName_;
+        bitField0_ |= 0x00000100;
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -2538,6 +2838,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000080;
               break;
             } // case 66
+            case 74: {
+              targetName_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 74
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2638,6 +2943,10 @@ private static final long serialVersionUID = 0L;
     private com.google.protobuf.SingleFieldBuilder<
         org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters, org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters.Builder, org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.ParametersOrBuilder> parametersBuilder_;
     /**
+     * <pre>
+     * The request's parameters, echoed back
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
      * @return Whether the parameters field is set.
      */
@@ -2645,6 +2954,10 @@ private static final long serialVersionUID = 0L;
       return ((bitField0_ & 0x00000002) != 0);
     }
     /**
+     * <pre>
+     * The request's parameters, echoed back
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
      * @return The parameters.
      */
@@ -2656,6 +2969,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The request's parameters, echoed back
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
      */
     public Builder setParameters(org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters value) {
@@ -2672,6 +2989,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The request's parameters, echoed back
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
      */
     public Builder setParameters(
@@ -2686,6 +3007,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The request's parameters, echoed back
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
      */
     public Builder mergeParameters(org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters value) {
@@ -2707,6 +3032,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The request's parameters, echoed back
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
      */
     public Builder clearParameters() {
@@ -2720,6 +3049,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The request's parameters, echoed back
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
      */
     public org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters.Builder getParametersBuilder() {
@@ -2728,6 +3061,10 @@ private static final long serialVersionUID = 0L;
       return getParametersFieldBuilder().getBuilder();
     }
     /**
+     * <pre>
+     * The request's parameters, echoed back
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
      */
     public org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.ParametersOrBuilder getParametersOrBuilder() {
@@ -2739,6 +3076,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The request's parameters, echoed back
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
      */
     private com.google.protobuf.SingleFieldBuilder<
@@ -2757,6 +3098,10 @@ private static final long serialVersionUID = 0L;
 
     private java.lang.Object name_ = "";
     /**
+     * <pre>
+     * The compilation's Gradle name, such as "main" or "test"
+     * </pre>
+     *
      * <code>string name = 3;</code>
      * @return Whether the name field is set.
      */
@@ -2764,6 +3109,10 @@ private static final long serialVersionUID = 0L;
       return ((bitField0_ & 0x00000004) != 0);
     }
     /**
+     * <pre>
+     * The compilation's Gradle name, such as "main" or "test"
+     * </pre>
+     *
      * <code>string name = 3;</code>
      * @return The name.
      */
@@ -2780,6 +3129,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The compilation's Gradle name, such as "main" or "test"
+     * </pre>
+     *
      * <code>string name = 3;</code>
      * @return The bytes for name.
      */
@@ -2797,6 +3150,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The compilation's Gradle name, such as "main" or "test"
+     * </pre>
+     *
      * <code>string name = 3;</code>
      * @param value The name to set.
      * @return This builder for chaining.
@@ -2810,6 +3167,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The compilation's Gradle name, such as "main" or "test"
+     * </pre>
+     *
      * <code>string name = 3;</code>
      * @return This builder for chaining.
      */
@@ -2820,6 +3181,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The compilation's Gradle name, such as "main" or "test"
+     * </pre>
+     *
      * <code>string name = 3;</code>
      * @param value The bytes for name to set.
      * @return This builder for chaining.
@@ -3438,6 +3803,10 @@ private static final long serialVersionUID = 0L;
     private com.google.protobuf.SingleFieldBuilder<
         org.jetbrains.kotlin.importmodels.proto.Version, org.jetbrains.kotlin.importmodels.proto.Version.Builder, org.jetbrains.kotlin.importmodels.proto.VersionOrBuilder> compilerVersionBuilder_;
     /**
+     * <pre>
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
      * @return Whether the compilerVersion field is set.
      */
@@ -3445,6 +3814,10 @@ private static final long serialVersionUID = 0L;
       return ((bitField0_ & 0x00000080) != 0);
     }
     /**
+     * <pre>
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
      * @return The compilerVersion.
      */
@@ -3456,6 +3829,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
      */
     public Builder setCompilerVersion(org.jetbrains.kotlin.importmodels.proto.Version value) {
@@ -3472,6 +3849,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
      */
     public Builder setCompilerVersion(
@@ -3486,6 +3867,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
      */
     public Builder mergeCompilerVersion(org.jetbrains.kotlin.importmodels.proto.Version value) {
@@ -3507,6 +3892,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
      */
     public Builder clearCompilerVersion() {
@@ -3520,6 +3909,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
      */
     public org.jetbrains.kotlin.importmodels.proto.Version.Builder getCompilerVersionBuilder() {
@@ -3528,6 +3921,10 @@ private static final long serialVersionUID = 0L;
       return getCompilerVersionFieldBuilder().getBuilder();
     }
     /**
+     * <pre>
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
      */
     public org.jetbrains.kotlin.importmodels.proto.VersionOrBuilder getCompilerVersionOrBuilder() {
@@ -3539,6 +3936,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
      */
     private com.google.protobuf.SingleFieldBuilder<
@@ -3553,6 +3954,115 @@ private static final long serialVersionUID = 0L;
         compilerVersion_ = null;
       }
       return compilerVersionBuilder_;
+    }
+
+    private java.lang.Object targetName_ = "";
+    /**
+     * <pre>
+     * The Gradle name of the target owning the compilation, absent when it has none;
+     * the plain Kotlin/JVM target's name is empty
+     * </pre>
+     *
+     * <code>string target_name = 9;</code>
+     * @return Whether the targetName field is set.
+     */
+    public boolean hasTargetName() {
+      return ((bitField0_ & 0x00000100) != 0);
+    }
+    /**
+     * <pre>
+     * The Gradle name of the target owning the compilation, absent when it has none;
+     * the plain Kotlin/JVM target's name is empty
+     * </pre>
+     *
+     * <code>string target_name = 9;</code>
+     * @return The targetName.
+     */
+    public java.lang.String getTargetName() {
+      java.lang.Object ref = targetName_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        targetName_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The Gradle name of the target owning the compilation, absent when it has none;
+     * the plain Kotlin/JVM target's name is empty
+     * </pre>
+     *
+     * <code>string target_name = 9;</code>
+     * @return The bytes for targetName.
+     */
+    public com.google.protobuf.ByteString
+        getTargetNameBytes() {
+      java.lang.Object ref = targetName_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        targetName_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The Gradle name of the target owning the compilation, absent when it has none;
+     * the plain Kotlin/JVM target's name is empty
+     * </pre>
+     *
+     * <code>string target_name = 9;</code>
+     * @param value The targetName to set.
+     * @return This builder for chaining.
+     */
+    public Builder setTargetName(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      targetName_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The Gradle name of the target owning the compilation, absent when it has none;
+     * the plain Kotlin/JVM target's name is empty
+     * </pre>
+     *
+     * <code>string target_name = 9;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearTargetName() {
+      targetName_ = getDefaultInstance().getTargetName();
+      bitField0_ = (bitField0_ & ~0x00000100);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The Gradle name of the target owning the compilation, absent when it has none;
+     * the plain Kotlin/JVM target's name is empty
+     * </pre>
+     *
+     * <code>string target_name = 9;</code>
+     * @param value The bytes for targetName to set.
+     * @return This builder for chaining.
+     */
+    public Builder setTargetNameBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      targetName_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel)
