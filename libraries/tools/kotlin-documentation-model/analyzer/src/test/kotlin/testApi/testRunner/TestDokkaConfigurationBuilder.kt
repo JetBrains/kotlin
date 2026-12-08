@@ -39,7 +39,6 @@ internal class TestDokkaConfigurationBuilder {
     public var modules: List<DokkaModuleDescriptionImpl> = emptyList()
     public var suppressObviousFunctions: Boolean = DokkaDefaults.suppressObviousFunctions
     public var includes: List<File> = emptyList()
-    public var suppressInheritedMembers: Boolean = DokkaDefaults.suppressInheritedMembers
     private val lazySourceSets = mutableListOf<Lazy<DokkaSourceSetImpl>>()
 
     public fun build(): DokkaConfigurationImpl = DokkaConfigurationImpl(
@@ -53,8 +52,7 @@ internal class TestDokkaConfigurationBuilder {
         failOnWarning = failOnWarning,
         suppressObviousFunctions = suppressObviousFunctions,
         includes = includes.toSet(),
-        suppressInheritedMembers = suppressInheritedMembers,
-        finalizeCoroutines = false
+        disposeGlobalAnalysisServices = false
     )
 
     public fun sourceSets(block: SourceSetsBuilder.() -> Unit) {

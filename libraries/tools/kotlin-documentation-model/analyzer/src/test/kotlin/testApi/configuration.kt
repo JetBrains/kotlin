@@ -26,11 +26,10 @@ internal fun assertDokkaConfigurationEquals(
     )
     assertEquals(expected.includes, actual.includes, "DokkaConfiguration.includes")
     assertEquals(
-        expected.suppressInheritedMembers,
-        actual.suppressInheritedMembers,
-        "DokkaConfiguration.suppressInheritedMembers"
+        expected.disposeGlobalAnalysisServices,
+        actual.disposeGlobalAnalysisServices,
+        "DokkaConfiguration.disposeGlobalAnalysisServices"
     )
-    assertEquals(expected.finalizeCoroutines, actual.finalizeCoroutines, "DokkaConfiguration.finalizeCoroutines")
 
     assertEquals(expected.sourceSets.size, actual.sourceSets.size, "DokkaConfiguration.sourceSets.size")
     expected.sourceSets.zip(actual.sourceSets) { e, a -> e to a }

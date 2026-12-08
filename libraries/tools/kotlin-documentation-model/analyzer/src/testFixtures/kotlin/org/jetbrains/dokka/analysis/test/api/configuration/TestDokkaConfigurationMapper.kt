@@ -73,9 +73,7 @@ internal fun TestDokkaConfiguration.toDokkaConfiguration(projectDir: File): Dokk
             get() = throw NotImplementedError("Not expected to be used by analysis modules")
         override val suppressObviousFunctions: Boolean
             get() = throw NotImplementedError("Not expected to be used by analysis modules")
-        override val suppressInheritedMembers: Boolean
-            get() = throw NotImplementedError("Not expected to be used by analysis modules")
-        override val finalizeCoroutines: Boolean
+        override val disposeGlobalAnalysisServices: Boolean
             get() = false
     }
 }
