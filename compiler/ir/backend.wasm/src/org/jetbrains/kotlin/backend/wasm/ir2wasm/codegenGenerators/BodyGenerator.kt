@@ -81,10 +81,6 @@ class BodyGenerator(
         return callerResultType == calleeResultType
     }
 
-    // Mirrors the import detection in DeclarationGenerator.generateFunction.
-    private fun IrFunction.isImportedIntoWasm(): Boolean =
-        getWasmImportDescriptor() != null || getJsBuiltinDescriptor() != null || getJsFunAnnotation() != null
-
     fun WasmExpressionBuilder.buildGetUnit() {
         buildInstr(
             WasmOp.CALL_PURE,
