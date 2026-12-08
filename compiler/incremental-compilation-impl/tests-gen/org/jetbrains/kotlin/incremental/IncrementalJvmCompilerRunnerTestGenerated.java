@@ -139,6 +139,12 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
     }
 
     @Test
+    @TestMetadata("classRedeclaration")
+    public void testClassRedeclaration() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/classRedeclaration/");
+    }
+
+    @Test
     @TestMetadata("classRemoved")
     public void testClassRemoved() {
       runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/classRemoved/");
@@ -238,6 +244,12 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
     @TestMetadata("defaultValueChanged")
     public void testDefaultValueChanged() {
       runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/defaultValueChanged/");
+    }
+
+    @Test
+    @TestMetadata("defaultValueInConstructorAdded")
+    public void testDefaultValueInConstructorAdded() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/defaultValueInConstructorAdded/");
     }
 
     @Test
@@ -376,6 +388,12 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
     @TestMetadata("inlineFunctionBecomesNonInline")
     public void testInlineFunctionBecomesNonInline() {
       runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/inlineFunctionBecomesNonInline/");
+    }
+
+    @Test
+    @TestMetadata("inlineFunctionLocalDeclarationChanges")
+    public void testInlineFunctionLocalDeclarationChanges() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/inlineFunctionLocalDeclarationChanges/");
     }
 
     @Test
@@ -2732,12 +2750,6 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
       }
 
       @Test
-      @TestMetadata("classRedeclaration")
-      public void testClassRedeclaration() {
-        runTest("compiler/incremental-compilation-impl/testData/incremental/withJava/other/classRedeclaration/");
-      }
-
-      @Test
       @TestMetadata("classToPackageFacade")
       public void testClassToPackageFacade() {
         runTest("compiler/incremental-compilation-impl/testData/incremental/withJava/other/classToPackageFacade/");
@@ -2747,12 +2759,6 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
       @TestMetadata("conflictingPlatformDeclarations")
       public void testConflictingPlatformDeclarations() {
         runTest("compiler/incremental-compilation-impl/testData/incremental/withJava/other/conflictingPlatformDeclarations/");
-      }
-
-      @Test
-      @TestMetadata("defaultValueInConstructorAdded")
-      public void testDefaultValueInConstructorAdded() {
-        runTest("compiler/incremental-compilation-impl/testData/incremental/withJava/other/defaultValueInConstructorAdded/");
       }
 
       @Test
@@ -2934,20 +2940,6 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
       }
 
       @Nested
-      @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/withJava/other/classRedeclaration")
-      @TestDataPath("$PROJECT_ROOT")
-      public class ClassRedeclaration {
-        private void run(String fileName) {
-          runTest("compiler/incremental-compilation-impl/testData/incremental/withJava/other/classRedeclaration/" + fileName);
-        }
-
-        @Test
-        public void testAllFilesPresentInClassRedeclaration() {
-          KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/withJava/other/classRedeclaration"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), true);
-        }
-      }
-
-      @Nested
       @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/withJava/other/classToPackageFacade")
       @TestDataPath("$PROJECT_ROOT")
       public class ClassToPackageFacade {
@@ -2972,20 +2964,6 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
         @Test
         public void testAllFilesPresentInConflictingPlatformDeclarations() {
           KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/withJava/other/conflictingPlatformDeclarations"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), true);
-        }
-      }
-
-      @Nested
-      @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/withJava/other/defaultValueInConstructorAdded")
-      @TestDataPath("$PROJECT_ROOT")
-      public class DefaultValueInConstructorAdded {
-        private void run(String fileName) {
-          runTest("compiler/incremental-compilation-impl/testData/incremental/withJava/other/defaultValueInConstructorAdded/" + fileName);
-        }
-
-        @Test
-        public void testAllFilesPresentInDefaultValueInConstructorAdded() {
-          KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/withJava/other/defaultValueInConstructorAdded"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), true);
         }
       }
 

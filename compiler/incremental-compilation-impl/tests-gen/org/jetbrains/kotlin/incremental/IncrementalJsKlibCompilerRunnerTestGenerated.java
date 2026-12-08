@@ -121,6 +121,12 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
     }
 
     @Test
+    @TestMetadata("classRedeclaration")
+    public void testClassRedeclaration() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/classRedeclaration/");
+    }
+
+    @Test
     @TestMetadata("classRemoved")
     public void testClassRemoved() {
       runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/classRemoved/");
@@ -220,6 +226,12 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
     @TestMetadata("defaultValueChanged")
     public void testDefaultValueChanged() {
       runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/defaultValueChanged/");
+    }
+
+    @Test
+    @TestMetadata("defaultValueInConstructorAdded")
+    public void testDefaultValueInConstructorAdded() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/defaultValueInConstructorAdded/");
     }
 
     @Test
@@ -358,6 +370,12 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
     @TestMetadata("inlineFunctionBecomesNonInline")
     public void testInlineFunctionBecomesNonInline() {
       runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/inlineFunctionBecomesNonInline/");
+    }
+
+    @Test
+    @TestMetadata("inlineFunctionLocalDeclarationChanges")
+    public void testInlineFunctionLocalDeclarationChanges() {
+      runTest("compiler/incremental-compilation-impl/testData/incremental/pureKotlin/inlineFunctionLocalDeclarationChanges/");
     }
 
     @Test
@@ -1198,12 +1216,6 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js"), Pattern.compile("^([^.]+)$"), null, true);
     }
 
-    @Test
-    @TestMetadata("inlineFunctionLocalDeclarationChanges")
-    public void testInlineFunctionLocalDeclarationChanges() {
-      runTest("compiler/incremental-compilation-impl/testData/incremental/js/inlineFunctionLocalDeclarationChanges/");
-    }
-
     @Nested
     @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/js/friendsModuleDisabled")
     @TestDataPath("$PROJECT_ROOT")
@@ -1235,20 +1247,6 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
         public void testAllFilesPresentInInternalInlineFunctionIsChanged() {
           KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js/friendsModuleDisabled/internalInlineFunctionIsChanged"), Pattern.compile("^([^.]+)$"), null, true);
         }
-      }
-    }
-
-    @Nested
-    @TestMetadata("compiler/incremental-compilation-impl/testData/incremental/js/inlineFunctionLocalDeclarationChanges")
-    @TestDataPath("$PROJECT_ROOT")
-    public class InlineFunctionLocalDeclarationChanges {
-      private void run(String fileName) {
-        runTest("compiler/incremental-compilation-impl/testData/incremental/js/inlineFunctionLocalDeclarationChanges/" + fileName);
-      }
-
-      @Test
-      public void testAllFilesPresentInInlineFunctionLocalDeclarationChanges() {
-        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js/inlineFunctionLocalDeclarationChanges"), Pattern.compile("^([^.]+)$"), null, true);
       }
     }
   }
