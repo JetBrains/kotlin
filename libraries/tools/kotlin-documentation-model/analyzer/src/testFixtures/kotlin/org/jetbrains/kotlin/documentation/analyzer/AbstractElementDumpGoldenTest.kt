@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.documentation.*
 /**
  * Golden tests printing selected parts of every [KdElement] in every fragment, including embedded declarations.
  * Each entry is printed as `signature [element ID]<path>:` followed by a JSON dump of the value.
- * Expected output is stored beside the fixture, with variants where Java analysis modes differ.
  *
  * Each test prints values of one type [T], encoded with [serializer], usually the [fieldName] field of every element and of the parts nested in it.
  * The test walks each element and the parts nested in it (type, extension receiver, context, and value parameters),
