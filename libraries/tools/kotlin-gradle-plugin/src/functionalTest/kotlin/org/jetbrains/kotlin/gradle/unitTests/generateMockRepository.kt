@@ -1,15 +1,15 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
-package org.jetbrains.kotlin.gradle.unitTests.uklibs
+package org.jetbrains.kotlin.gradle.unitTests
 
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -102,9 +102,9 @@ class GradleMetadataComponent(
         val name: String = url,
         val size: Int = 0,
         // This id is used as a sanity check to avoid overwriting mocks by accident
-        @kotlinx.serialization.Transient
+        @Transient
         val mockId: String = UUID.randomUUID().toString(),
-        @kotlinx.serialization.Transient
+        @Transient
         val type: MockVariantType = MockVariantType.EmptyJar,
     ) {
         constructor(
