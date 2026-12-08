@@ -14,13 +14,18 @@ import kotlin.math.nextDown
  *
  * The companion object [Random.Default] is the default instance of [Random].
  *
- * To get a seeded instance of random generator use [Random] function.
+ * To get a seeded instance of random generator use `Random` functions accepting an `Int` or a `Long` seed.
  *
  * @sample samples.random.Randoms.defaultRandom
  */
 @SinceKotlin("1.3")
-public abstract class Random {
-
+public abstract class Random
+/**
+ * The companion object [Random.Default] is the default instance of [Random].
+ *
+ * To get a seeded instance of random generator use `Random` functions accepting an `Int` or a `Long` seed.
+ */
+public constructor() {
     /**
      * Gets the next random [bitCount] number of bits.
      *
