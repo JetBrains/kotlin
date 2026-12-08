@@ -10,15 +10,19 @@ import org.gradle.api.file.Directory
 import org.gradle.api.project.IsolatedProject
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.ClasspathNormalizer
 import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.TaskProvider
+import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.register
 import org.jetbrains.kotlin.build.project.tests.CollectTestDataTask
+import java.io.File
 
 @RequiresOptIn(
     level = RequiresOptIn.Level.ERROR,
@@ -290,6 +294,23 @@ abstract class ProjectTestsExtension(val project: Project) {
             if (!skipCollectDataTask) {
                 configureCollectTestDataTask(generatorTask, configureTestDataCollection)
             }
+            compileGeneratedTestsOnlyWithJava(generationPath.asFile, generatorTask.map { generationPath })
+        }
+    }
+
+    /**
+     * Kotlin test sources don't refer to the generated runners, but the Kotlin compilation takes all Java sources of its source set
+     * as inputs. It would be rerun whenever the runners change, i.e., whenever test data is added or removed.
+     *
+     * So the runners are excluded from the Java sources of the source set, which the Kotlin compilation takes them from,
+     * and passed to the Java compilation directly. The directory stays a source directory of the source set for the IDE.
+     */
+    private fun compileGeneratedTestsOnlyWithJava(generationDir: File, generationRoot: Provider<Directory>) {
+        project.sourceSets.named(SourceSet.TEST_SOURCE_SET_NAME) {
+            java.exclude { it.file.startsWith(generationDir) }
+        }
+        project.tasks.named<JavaCompile>("compileTestJava") {
+            source(generationRoot)
         }
     }
 
@@ -305,11 +326,6 @@ abstract class ProjectTestsExtension(val project: Project) {
         generatorTask.configure {
             inputs.file(collectTestDataTask.map { it.targetFile })
                 .withPropertyName("testDataFilesList")
-                .withPathSensitivity(PathSensitivity.RELATIVE)
-        }
-        project.tasks.named("compileTestKotlin") {
-            inputs.dir(generatorTask.map { it.outputs.files.singleFile })
-                .withPropertyName("generatedTestSources")
                 .withPathSensitivity(PathSensitivity.RELATIVE)
         }
     }
