@@ -290,6 +290,21 @@ abstract class ProjectTestsExtension(val project: Project) {
             if (!skipCollectDataTask) {
                 configureCollectTestDataTask(generatorTask, configureTestDataCollection)
             }
+            disableLocalCachingOfGeneratedTestsCompilation()
+        }
+    }
+
+    /**
+     * The compiled generated tests are large (e.g., ~10k classes in `compiler/jvm.tests`), and the build cache entry holds all of them.
+     * Locally, packing such an entry after each compilation and unpacking it on a cache hit take longer than recompiling incrementally,
+     * which only touches the runners that changed.
+     */
+    private fun disableLocalCachingOfGeneratedTestsCompilation() {
+        val isTeamcityBuild = project.kotlinBuildProperties.isTeamcityBuild
+        project.tasks.named("compileTestJava") {
+            outputs.doNotCacheIf("Generated tests are faster to compile incrementally than to load from the build cache locally") {
+                !isTeamcityBuild.get()
+            }
         }
     }
 
