@@ -31,4 +31,7 @@ enum class RuntimeModule(val filename: String) {
     BREAKPAD("breakpad.bc"),
     CRASH_HANDLER_IMPL("impl_crashHandler.bc"),
     CRASH_HANDLER_NOOP("noop_crashHandler.bc"),
+    SMOKE_AND_MIRRORS_COMMON("smokeAndMirrorsCommon.bc"),
+    SMOKE_AND_MIRRORS_MANGLING_CORE("smokeAndMirrorsManglingCore.bc"),
+    SMOKE_AND_MIRRORS_CORE("smokeAndMirrorsCore.bc"),
 }

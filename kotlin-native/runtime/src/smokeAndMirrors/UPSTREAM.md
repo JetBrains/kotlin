@@ -29,3 +29,21 @@ Everything else in this directory is ours: this file, and `.gitignore`, which re
 1. Delete the copied paths above.
 2. Copy them again from an upstream checkout.
 3. Update the version and commit above.
+4. Compare the targets `RDSMCommon`, `RDSMManglingCore` and `RDSMCore` in the new `CMakeLists.txt` with the modules
+   `smokeAndMirrorsCommon`, `smokeAndMirrorsManglingCore` and `smokeAndMirrorsCore` in
+   `kotlin-native/runtime/build.gradle.kts`: their sources, include directories and defines must match.
+
+## How it is built
+
+The Kotlin/Native runtime is LLVM bitcode built by its own Gradle plugin, so `CMakeLists.txt` isn't used directly.
+Each module mirrors one CMake target:
+
+| Module | CMake target | Sources | Notes |
+|---|---|---|---|
+| `smokeAndMirrorsCommon` | `RDSMCommon` | `RDSMCommon/*.c` | C |
+| `smokeAndMirrorsManglingCore` | `RDSMManglingCore` | `RDSMManglingCore/*.cpp`, `RDSMManglingCore/compile/*.cpp` | The three `SWIFT_*` defines and the private `vendored/` include directories |
+| `smokeAndMirrorsCore` | `RDSMCore` | `RDSMCore/**/*.cpp` | `ABI/include` as a private include directory, and an empty `__ptrauth_objc_method_list_pointer`, which our clang's `<ptrauth.h>` leaves undefined |
+
+All three are built with `-O2 -DNDEBUG` and, for C++, `-std=gnu++17`, like a release build of `CMakeLists.txt`, and with
+`-fvisibility=hidden`, since only the runtime calls them. They are built and linked into the runtime only for 64-bit
+Apple targets (`KonanTarget.supportsSmokeAndMirrors()`), since the library declares nothing on `arm64_32`.
