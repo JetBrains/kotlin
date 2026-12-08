@@ -340,6 +340,102 @@ class Base64IOStreamTest {
         }
     }
 
+    private val paddingTestSchemes = listOf(Base64, Base64.UrlSafe, Base64.Mime, Base64.Pem)
+
+    private fun encodeWithStream(base64: Base64, writes: (OutputStream) -> Unit): String {
+        var isUnderlyingClosed = false
+        val outputStream = object : ByteArrayOutputStream() {
+            override fun close() {
+                isUnderlyingClosed = true
+                super.close()
+            }
+        }
+        outputStream.encodingWith(base64).use(writes)
+        assertTrue(isUnderlyingClosed, "The underlying stream must be closed")
+        return outputStream.toString(Charsets.ISO_8859_1.name())
+    }
+
+    @Test
+    fun withoutPaddingEncode() {
+        for (base64 in paddingTestSchemes) {
+            for (paddingOption in Base64.PaddingOption.entries) {
+                val configuredBase64 = base64.withPadding(paddingOption)
+                for (size in 0..7) {
+                    val bytes = ByteArray(size) { (it + 1).toByte() }
+                    val actual = encodeWithStream(configuredBase64) { it.write(bytes) }
+                    assertEquals(configuredBase64.encode(bytes), actual, "$paddingOption, size: $size")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun withoutPaddingEncodeSeveralWrites() {
+        // Trailing bytes left by one write are encoded by the next write or by close
+        val writeSizes = listOf(
+            listOf(1, 1), listOf(1, 1, 1), listOf(2, 2), listOf(1, 2), listOf(2, 1),
+            listOf(1, 1, 1, 1), listOf(2, 2, 2), listOf(1, 5), listOf(2, 4, 1), listOf(4, 1, 1, 1),
+        )
+        for (base64 in paddingTestSchemes) {
+            for (paddingOption in Base64.PaddingOption.entries) {
+                val configuredBase64 = base64.withPadding(paddingOption)
+                for (sizes in writeSizes) {
+                    val bytes = ByteArray(sizes.sum()) { (it + 1).toByte() }
+                    val actual = encodeWithStream(configuredBase64) { output ->
+                        var offset = 0
+                        for (size in sizes) {
+                            output.write(bytes, offset, size)
+                            offset += size
+                        }
+                    }
+                    assertEquals(configuredBase64.encode(bytes), actual, "$paddingOption, writes: $sizes")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun withoutPaddingEncodeSingleByteWrites() {
+        for (base64 in paddingTestSchemes) {
+            for (paddingOption in Base64.PaddingOption.entries) {
+                val configuredBase64 = base64.withPadding(paddingOption)
+                for (size in 0..7) {
+                    val bytes = ByteArray(size) { (it + 1).toByte() }
+                    val actual = encodeWithStream(configuredBase64) { output ->
+                        bytes.forEach { output.write(it.toInt()) }
+                    }
+                    assertEquals(configuredBase64.encode(bytes), actual, "$paddingOption, size: $size")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun withoutPaddingEncodeMimeLineBreaks() {
+        // Trailing bytes encoded right before, at and after a line break
+        for ([codec, lineLength] in listOf(Base64.Mime to 76, Base64.Pem to 64)) {
+            val bytesPerLine = lineLength / 4 * 3
+            for (paddingOption in Base64.PaddingOption.entries) {
+                val configuredBase64 = codec.withPadding(paddingOption)
+                for (size in (bytesPerLine - 2..bytesPerLine + 2) + (2 * bytesPerLine - 2..2 * bytesPerLine + 2)) {
+                    val bytes = ByteArray(size) { (it + 1).toByte() }
+                    val expected = configuredBase64.encode(bytes)
+                    val message = "$codec, $paddingOption, size: $size"
+
+                    assertEquals(expected, encodeWithStream(configuredBase64) { it.write(bytes) }, message)
+                    assertEquals(expected, encodeWithStream(configuredBase64) { output ->
+                        bytes.forEach { output.write(it.toInt()) }
+                    }, message)
+                    assertEquals(expected, encodeWithStream(configuredBase64) { output ->
+                        for (offset in bytes.indices step 2) {
+                            output.write(bytes, offset, minOf(2, size - offset))
+                        }
+                    }, message)
+                }
+            }
+        }
+    }
+
     @Test
     fun nonZeroPadBits() {
         for (base64 in listOf(Base64, Base64.Mime)) {
