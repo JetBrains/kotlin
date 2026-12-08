@@ -9,7 +9,6 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.file.Directory
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileTree
-import org.gradle.api.file.RegularFile
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
@@ -92,11 +91,15 @@ internal constructor(
      * The `package-lock.json` npm writes for the installed packages.
      *
      * Tracked instead of `node_modules`, because it changes whenever the installed packages change.
+     *
+     * Declared as `RegularFileProperty`, not as `Provider<RegularFile>`: Gradle attaches the task as the producer
+     * only to output properties of a `Property` type, so only then the providers derived from it carry the dependency on this task.
+     * Its value cannot be changed.
      */
     @get:OutputFile
-    val lockFileOutput: Provider<RegularFile> = objects.fileProperty()
+    val lockFileOutput: RegularFileProperty = objects.fileProperty()
         .value(sharedNpmProjectDirectory.file(LockCopyTask.PACKAGE_LOCK))
-        .apply { disallowChanges() } // use of fileProperty is necessary to make Gradle to associate task with this file provider
+        .apply { disallowChanges() }
 
     /** The installed `node_modules` directory. */
     @get:Internal
