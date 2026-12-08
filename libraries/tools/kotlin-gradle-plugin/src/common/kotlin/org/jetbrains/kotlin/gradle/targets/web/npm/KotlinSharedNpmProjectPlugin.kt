@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockFileMismatchReport
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockStoreTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
@@ -54,7 +56,8 @@ internal constructor(
 
         // The same name and group as the npm install task of the legacy NodeJsRootPlugin, so existing build scripts and CI keep working.
         // This plugin is normally applied only with Preview, but it is public and can be applied directly.
-        val npmInstallLifecycleTask = if (project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Preview) {
+        val isPreview = project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Preview
+        val npmInstallLifecycleTask = if (isPreview) {
             project.registerTask<DefaultTask>(npmInstallLifecycleTaskName) { task ->
                 task.group = "nodeJs"
                 task.description = "Installs the npm dependencies of the shared npm projects of all platforms"
@@ -63,8 +66,17 @@ internal constructor(
             null
         }
 
+        val upgradePackageLockLifecycleTask = if (isPreview) {
+            project.registerTask<DefaultTask>(upgradePackageLockLifecycleTaskName) { task ->
+                task.group = "nodeJs"
+                task.description = "Updates the stored package-lock.json files of the shared npm projects of all platforms"
+            }
+        } else {
+            null
+        }
+
         KotlinWebPlatformType.entries.forEach { platform ->
-            setupSharedNpmProject(project, platform, npmInstallLifecycleTask)
+            setupSharedNpmProject(project, platform, npmInstallLifecycleTask, upgradePackageLockLifecycleTask)
         }
     }
 
@@ -76,6 +88,7 @@ internal constructor(
         project: Project,
         platform: KotlinWebPlatformType,
         npmInstallLifecycleTask: TaskProvider<DefaultTask>?,
+        upgradePackageLockLifecycleTask: TaskProvider<DefaultTask>?,
     ) {
         val npmDependenciesReportResolver = project.createNpmDependenciesReportResolver(platform)
         addSharedNpmProjectsFromRegistry(
@@ -138,6 +151,57 @@ internal constructor(
         }
 
         npmInstallLifecycleTask?.configure { it.dependsOn(platformNpmInstallTask) }
+
+        setupPackageLockTasks(project, platform, platformNpmInstallTask, upgradePackageLockLifecycleTask)
+    }
+
+    /**
+     * Registers the tasks that keep the stored `package-lock.json` of [platform] in sync with the one npm writes,
+     * like the `storePackageLock` and `upgradePackageLock` tasks of the legacy NodeJsRootPlugin.
+     *
+     * - The store task finalizes the install task: it stores a new lock file, and by default fails when the lock file was changed.
+     * - The upgrade task overwrites the stored lock file. The store task runs after it, so it does not fail on the change.
+     *
+     * The install task restores the stored lock file itself, see [KotlinInstallNpmDependenciesTask.storedLockFile].
+     */
+    private fun setupPackageLockTasks(
+        project: Project,
+        platform: KotlinWebPlatformType,
+        installTask: TaskProvider<KotlinInstallNpmDependenciesTask>,
+        upgradePackageLockLifecycleTask: TaskProvider<DefaultTask>?,
+    ) {
+        val rootDirectoryName = platform.platformName
+        val storedLockFile = installTask.flatMap { it.storedLockFile }
+
+        fun LockStoreTask.configureLockFiles() {
+            // Carries the dependency on the install task, as lockFileOutput is its output property.
+            inputFile.set(installTask.flatMap { it.lockFileOutput })
+            outputDirectory.fileProvider(storedLockFile.map { it.asFile.parentFile })
+            fileName.set(storedLockFile.map { it.asFile.name })
+        }
+
+        val upgradeTask = project.registerTask<LockStoreTask>(upgradePackageLockTaskName(platform)) { task ->
+            task.description = "Updates the stored package-lock.json of the '$rootDirectoryName' shared npm project"
+            task.configureLockFiles()
+            task.lockFileMismatchReport.value(LockFileMismatchReport.NONE).disallowChanges()
+            task.reportNewLockFile.value(false).disallowChanges()
+            task.lockFileAutoReplace.value(true).disallowChanges()
+        }
+
+        val storeTask = project.registerTask<LockStoreTask>(storePackageLockTaskName(platform)) { task ->
+            task.description = "Stores the package-lock.json of the '$rootDirectoryName' shared npm project, " +
+                    "and checks that it matches the stored one"
+            task.configureLockFiles()
+            task.lockFileMismatchReport.convention(LockFileMismatchReport.FAIL)
+            task.reportNewLockFile.convention(false)
+            task.lockFileAutoReplace.convention(false)
+            task.mismatchMessage.convention(LockCopyTask.packageLockMismatchMessage(upgradeTask.name))
+            // When the lock file is upgraded in the same build, the store task must check the upgraded lock file.
+            task.mustRunAfter(upgradeTask)
+        }
+
+        installTask.configure { it.finalizedBy(storeTask) }
+        upgradePackageLockLifecycleTask?.configure { it.dependsOn(upgradeTask) }
     }
 
     internal companion object {
@@ -149,5 +213,14 @@ internal constructor(
 
         internal val npmInstallLifecycleTaskName: String =
             lowerCamelCaseName("kotlin", KotlinNpmInstallTask.BASE_NAME)
+
+        internal fun storePackageLockTaskName(platform: KotlinWebPlatformType): String =
+            lowerCamelCaseName("kotlinStore", platform.platformName, "packageLock")
+
+        internal fun upgradePackageLockTaskName(platform: KotlinWebPlatformType): String =
+            lowerCamelCaseName("kotlinUpgrade", platform.platformName, "packageLock")
+
+        internal val upgradePackageLockLifecycleTaskName: String =
+            lowerCamelCaseName("kotlin", LockCopyTask.UPGRADE_PACKAGE_LOCK_BASE_NAME)
     }
 }

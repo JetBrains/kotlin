@@ -107,9 +107,21 @@ class ProjectIsolationJsIT : KGPBaseTest() {
                 }
             }
 
+            // The lock files were stored after the previous install, which changed the input of the install tasks.
+            build(":kotlinNpmInstall", NODE_JS_TOOLCHAIN_DOWNLOAD) {
+                assertConfigurationCacheReused()
+                assertTasksExecuted(":kotlinInstallJsNpmDependencies", ":kotlinInstallWasmJsNpmDependencies")
+            }
+
             build(":kotlinNpmInstall", NODE_JS_TOOLCHAIN_DOWNLOAD) {
                 assertConfigurationCacheReused()
                 assertTasksUpToDate(installTasks)
+            }
+
+            build(":kotlinUpgradePackageLock", NODE_JS_TOOLCHAIN_DOWNLOAD) {
+                assertTasksExecuted(":kotlinUpgradeJsPackageLock", ":kotlinUpgradeWasmJsPackageLock")
+                // The npm dependencies are unchanged, so the upgraded lock files are identical to the already stored ones.
+                assertTasksUpToDate(":kotlinStoreJsPackageLock", ":kotlinStoreWasmJsPackageLock")
             }
         }
     }
