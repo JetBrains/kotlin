@@ -42,7 +42,7 @@ class IncrementalNativeCompilerRunner(
         messageCollector: MessageCollector,
     ): CompilationMode {
         // TODO KT-92480 Move this check into NativeKlibCompilationOperationImpl.shouldCompileIncrementally
-        if (args.headerKlibPath.isNullOrEmpty()) return CompilationMode.Rebuild(KLIB_HEADER_MODE_IS_NOT_SUPPORTED)
+        if (!args.headerKlibPath.isNullOrEmpty()) return CompilationMode.Rebuild(KLIB_HEADER_MODE_IS_NOT_SUPPORTED)
         return super.calculateSourcesToCompile(caches, changedFiles, args, messageCollector)
     }
 
