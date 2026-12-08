@@ -3,28 +3,28 @@ model {
     id: "compilationUnit"
     parameters {
       compilation_unit_id {
-        value: ":|:|jvm|main"
+        value: ":|jvm|test"
       }
     }
-    name: "main"
+    name: "test"
     platform: PLATFORM_JVM
-    purpose: COMPILATION_PURPOSE_MAIN
+    purpose: COMPILATION_PURPOSE_TEST
     outputs {
-      path: "build/classes/kotlin/main"
+      path: "build/classes/kotlin/test"
       kind: OUTPUT_KIND_CLASSES
     }
     source_roots {
-      path: "src/main/java"
+      path: "src/test/java"
       kind: SOURCE_ROOT_KIND_SOURCE
       is_pure_kotlin: false
     }
     source_roots {
-      path: "src/main/kotlin"
+      path: "src/test/kotlin"
       kind: SOURCE_ROOT_KIND_SOURCE
       is_pure_kotlin: true
     }
     source_roots {
-      path: "src/main/resources"
+      path: "src/test/resources"
       kind: SOURCE_ROOT_KIND_RESOURCE
       is_pure_kotlin: false
     }

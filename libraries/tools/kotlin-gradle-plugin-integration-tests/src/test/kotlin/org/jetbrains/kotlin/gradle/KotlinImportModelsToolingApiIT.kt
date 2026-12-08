@@ -37,7 +37,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 // The main compilation unit id of a single-project root build
-private const val MAIN_UNIT_ID = ":|:|jvm|main"
+private const val MAIN_UNIT_ID = ":|jvm|main"
 
 @MustRunOnChangesInGradle
 class KotlinImportModelsToolingApiIT : KGPBaseTest() {
@@ -64,14 +64,15 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
                         KotlinImportModelRequestImpl("unknownModel", null),
                         KotlinImportModelRequestImpl(null, null),
                         KotlinImportModelRequestImpl(KotlinImportModelIds.BASE, byteArrayOf(0)),
+                        KotlinImportModelRequestImpl(KotlinImportModelIds.BASE, ByteArray(0)),
                         KotlinImportModelRequestImpl(KotlinImportModelIds.COMPILATION_UNIT, null),
                         KotlinImportModelRequestImpl(KotlinImportModelIds.COMPILATION_UNIT, byteArrayOf(-1, -1, -1)),
-                        // Zero-length parameters are absent
+                        // Zero-length parameters on the compilation unit carry nothing, so it answers like absent ones
                         KotlinImportModelRequestImpl(KotlinImportModelIds.COMPILATION_UNIT, ByteArray(0)),
                         KotlinImportModelRequestImpl(
                             KotlinImportModelIds.COMPILATION_UNIT,
                             parameters {
-                                compilationUnitId = compilationUnitId { value = ":|:|jvm|foreignUnit" }
+                                compilationUnitId = compilationUnitId { value = ":|jvm|foreignUnit" }
                             }.toByteArray(),
                         ),
                         KotlinImportModelRequestImpl(KotlinImportModelIds.COMPILATION_UNIT, toleratedParameters),
@@ -95,6 +96,8 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
                     listOf(
                         Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID,
                         Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID,
+                        Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+                        // Zero-length bytes count as parameters, so a parameterless model rejects them too
                         Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
                         Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
                         Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
