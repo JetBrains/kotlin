@@ -276,24 +276,42 @@ private class FirPartialBodyExpressionResolveTransformer(
             val originalContext = resolveSnapshot.dataFlowAnalyzerContext
             val contextSnapshot = originalContext.createSnapshot(firMapper)
 
-            if (declaration is FirFunction) {
-                patchControlFlowGraphReferences(declaration.valueParameters, contextSnapshot.graphMapping)
+            val analyzedElements = buildList {
+                if (declaration is FirFunction) {
+                    addAll(declaration.valueParameters)
+                }
+
+                addAll(block.statements.subList(0, state.analyzedFirStatementCount))
             }
 
-            patchControlFlowGraphReferences(block.statements.subList(0, state.analyzedFirStatementCount), contextSnapshot.graphMapping)
+            val graphMapping = contextSnapshot.graphMapping
+            patchControlFlowGraphReferences(analyzedElements, graphMapping)
 
-            context.dataFlowAnalyzerContext.resetFrom(contextSnapshot.context)
-            dataFlowAnalyzer.resetSmartCastPosition()
+            try {
+                context.dataFlowAnalyzerContext.resetFrom(contextSnapshot.context)
+                dataFlowAnalyzer.resetSmartCastPosition()
 
-            /** No [BodyResolveContext.forBlock] as here we manually restore the tower data context from the snapshot. */
-            val isAnalyzedEntirely = transformStatementsPartially(
-                request, block, data,
-                startIndex = state.analyzedFirStatementCount,
-                performedAnalysesCount = state.performedAnalysesCount
-            )
+                /** No [BodyResolveContext.forBlock] as here we manually restore the tower data context from the snapshot. */
+                val isAnalyzedEntirely = transformStatementsPartially(
+                    request, block, data,
+                    startIndex = state.analyzedFirStatementCount,
+                    performedAnalysesCount = state.performedAnalysesCount
+                )
 
-            if (isAnalyzedEntirely) {
-                dataFlowAnalyzer.exitBlock(block)
+                if (isAnalyzedEntirely) {
+                    dataFlowAnalyzer.exitBlock(block)
+                }
+            } catch (e: Throwable) {
+                /**
+                 * A suspended analysis publishes a state that refers to the graphs of [contextSnapshot], so the references are up to date.
+                 * For a canceled or failed analysis, the state keeper reverts the statements, so their references must be patched back.
+                 */
+                if (e !is PartialBodyAnalysisSuspendedException) {
+                    val inverseGraphMapping = graphMapping.entries.associate { [graph, copy] -> copy to graph }
+                    patchControlFlowGraphReferences(analyzedElements, inverseGraphMapping)
+                }
+
+                throw e
             }
         }
 
@@ -376,7 +394,7 @@ private class FirPartialBodyExpressionResolveTransformer(
     }
 
     /**
-     * Replaces references to stale [ControlFlowGraph]s in already analyzed [FirElement]s to one from the newly created snapshot.
+     * Replaces references to [ControlFlowGraph]s in the already analyzed [FirElement]s according to the [graphMapping].
      * Patching does not require explicit locking as clients must only access the [ControlFlowGraph] nodes through
      * the [LLPartialBodyAnalysisSnapshot].
      */
