@@ -1229,7 +1229,7 @@ abstract class ParameterizedKaptStubConverter<
                 packageFqName,
                 info.visibleAnnotations,
                 info.invisibleAnnotations,
-                emptyList() /* TODO */
+                info.irAnnotations,
             )
 
             val type = stubParameterTypes[index]
