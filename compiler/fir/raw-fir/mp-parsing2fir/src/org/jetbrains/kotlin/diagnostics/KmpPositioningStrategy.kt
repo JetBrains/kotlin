@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.diagnostics
 
-import com.intellij.openapi.util.TextRange
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.syntaxElementTypeSetOf
 import org.jetbrains.kotlin.AbstractKtSourceElement

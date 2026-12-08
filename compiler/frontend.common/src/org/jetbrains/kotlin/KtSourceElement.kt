@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin
 
+import org.jetbrains.kotlin.diagnostics.TextRange
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
 import org.jetbrains.kotlin.syntax.SyntaxId
@@ -37,9 +38,9 @@ class KtOffsetsOnlySourceElement(
 
 object KtMissingSourceElement : AbstractKtSourceElement() {
     override val startOffset: Int
-        get() = -1
+        get() = TextRange.IMPROPER_RANGE.startOffset
     override val endOffset: Int
-        get() = -1
+        get() = TextRange.IMPROPER_RANGE.endOffset
 }
 
 /**

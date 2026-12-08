@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.diagnostics
 
-import com.intellij.openapi.util.TextRange
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.syntaxElementTypeSetOf
 import org.jetbrains.kotlin.KtSourceElement
@@ -494,7 +493,7 @@ object KmpPositioningStrategies : PositioningStrategyRegistry<KmpPositioningStra
         override fun markDiagnostic(diagnostic: KtDiagnosticWithSource): List<TextRange> {
             val (node, tree, startOffset, endOffset) = diagnostic.unwrapSource()
             return if (tree.getType(node) == KotlinSyntaxElementTypes.INTEGER_CONSTANT) {
-                listOf(TextRange.create(endOffset - 1, endOffset))
+                listOf(TextRange(endOffset - 1, endOffset))
             } else {
                 tree.markElement(node, startOffset, endOffset)
             }
@@ -610,7 +609,7 @@ object KmpPositioningStrategies : PositioningStrategyRegistry<KmpPositioningStra
         }
 
         private fun lastSymbol(range: TextRange): TextRange =
-            if (range.isEmpty) range else TextRange.create(range.endOffset - 1, range.endOffset)
+            if (range.isEmpty) range else TextRange(range.endOffset - 1, range.endOffset)
     }.registerAs(PositioningStrategyKinds.DECLARATION_WITH_BODY)
 
     private val COMMAS = object : KmpPositioningStrategy() {
