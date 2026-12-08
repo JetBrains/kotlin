@@ -3672,6 +3672,14 @@ private fun KaDiagnosticConverterBuilder.addConversions72() {
             token,
         )
     }
+    add(FirErrors.BOUNDED_BY_UNION_MULTIPLE_BOUNDS) { firDiagnostic ->
+        BoundedByUnionMultipleBoundsImpl(
+            firDiagnostic.a,
+            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.b),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions73() {

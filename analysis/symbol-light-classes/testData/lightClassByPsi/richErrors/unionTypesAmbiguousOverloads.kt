@@ -8,11 +8,6 @@ error class Foo
 open class Base
 
 class UnionTypesAmbiguousOverloads {
-    fun <T : Comparable<T>> unionAndClassBound(t: T) {}
-
-    // The union is the class bound of the JVM signature, which drops `Base`
-    fun <T> unionAndClassBound(t: T) where T : Base | Foo, T : Base {}
-
     // The overloads have the same erased parameters and differ only in the return type
     fun returnType(p: String | Foo): Int = 0
 
@@ -26,4 +21,4 @@ class UnionTypesAmbiguousOverloads {
     fun anyAndNumberArray(p: Any, a: Array<Number>) {}
 }
 
-// DECLARATIONS_NO_LIGHT_ELEMENTS: UnionTypesAmbiguousOverloads.class[returnType;unionAndClassBound;unionAndStringArray]
+// DECLARATIONS_NO_LIGHT_ELEMENTS: UnionTypesAmbiguousOverloads.class[returnType;unionAndStringArray]

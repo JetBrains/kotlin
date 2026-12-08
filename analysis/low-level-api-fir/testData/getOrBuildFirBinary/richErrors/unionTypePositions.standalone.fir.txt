@@ -27,7 +27,7 @@ public abstract class Positions<T : kotlin.CharSequence | test.Foo> public const
 
     public abstract fun <S : kotlin.Any? | test.Foo> nullableAnyPrimaryBound(): kotlin.Unit
 
-    public abstract fun <S : kotlin.CharSequence | test.Foo> whereBound(): kotlin.Unit where S : kotlin.Comparable<S>
+    public abstract fun <S : kotlin.CharSequence | test.Foo> whereBound(): kotlin.Unit
 
     public abstract fun typeArguments(p: kotlin.collections.List<kotlin.String | test.Foo>): kotlin.collections.Map<in kotlin.String | test.Foo, out kotlin.Int | test.Bar>
 
@@ -58,7 +58,7 @@ public abstract [ResolvedTo(BODY_RESOLVE)] class Positions<[ResolvedTo(BODY_RESO
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] S : R|union(primary=kotlin/Any?, errors=test/Foo)|> nullableAnyPrimaryBound(): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] S : R|union(primary=kotlin/CharSequence, errors=test/Foo)|, R|kotlin/Comparable<S>|> whereBound(): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] S : R|union(primary=kotlin/CharSequence, errors=test/Foo)|> whereBound(): R|kotlin/Unit|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun typeArguments([ResolvedTo(BODY_RESOLVE)] p: R|kotlin/collections/List<union(primary=kotlin/String, errors=test/Foo)>|): R|kotlin/collections/Map<in union(primary=kotlin/String, errors=test/Foo), out union(primary=kotlin/Int, errors=test/Bar)>|
 

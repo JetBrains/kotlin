@@ -8801,6 +8801,16 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface BoundedByUnionMultipleBounds : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<BoundedByUnionMultipleBounds>
+            get() = BoundedByUnionMultipleBounds::class
+
+        public val name: Name
+        public val unionBound: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface OverrideCannotBeStatic : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<OverrideCannotBeStatic>
             get() = OverrideCannotBeStatic::class
