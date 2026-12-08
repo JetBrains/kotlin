@@ -102,8 +102,12 @@ class Fir2IrLazyClass(
         get() = fir.isExternal
         set(_) = mutationNotSupported()
 
-    override var isValue: Boolean
-        get() = fir.isValue
+    override var valueClassKind: IrValueClassKind
+        get() = when {
+            !fir.isValue -> IrValueClassKind.REGULAR
+            fir.isInline -> IrValueClassKind.INLINE
+            else -> IrValueClassKind.FULL
+        }
         set(_) = mutationNotSupported()
 
     override var isExpect: Boolean

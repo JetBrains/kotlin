@@ -294,7 +294,11 @@ object IrTree : AbstractTreeBuilder() {
         +field("isCompanion", boolean)
         +field("isInner", boolean)
         +field("isData", boolean)
-        +field("isValue", boolean)
+        +field("valueClassKind", type(Packages.declarations, "IrValueClassKind")) {
+            kDoc = """
+            Tells whether this class is a regular class, an inline value class, or a full value class.
+            """.trimIndent()
+        }
         +field("isExpect", boolean)
         +field("isFun", boolean)
         +field("hasEnumEntries", boolean) {

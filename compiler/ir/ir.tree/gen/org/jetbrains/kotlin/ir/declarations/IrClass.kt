@@ -36,7 +36,10 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
 
     abstract var isData: Boolean
 
-    abstract var isValue: Boolean
+    /**
+     * Tells whether this class is a regular class, an inline value class, or a full value class.
+     */
+    abstract var valueClassKind: IrValueClassKind
 
     abstract var isExpect: Boolean
 

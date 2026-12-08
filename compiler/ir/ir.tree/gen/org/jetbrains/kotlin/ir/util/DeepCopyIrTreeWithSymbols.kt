@@ -91,7 +91,7 @@ open class DeepCopyIrTreeWithSymbols(
             isCompanion = declaration.isCompanion
             isInner = declaration.isInner
             isData = declaration.isData
-            isValue = declaration.isValue
+            valueClassKind = declaration.valueClassKind
             isExpect = declaration.isExpect
             isFun = declaration.isFun
             hasEnumEntries = declaration.hasEnumEntries

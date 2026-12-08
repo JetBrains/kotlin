@@ -45,6 +45,7 @@ import org.jetbrains.kotlin.ir.validation.*
 import org.jetbrains.kotlin.ir.validation.checkers.IrNestedOffsetRangeChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrAnnotationUsageChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrClassSuperTypesChecker
+import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrClassValueClassRepresentationChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrExpressionBodyInFunctionChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrFieldVisibilityChecker
 import org.jetbrains.kotlin.ir.validation.checkers.expression.IrCallTypeArgumentCountChecker
@@ -522,6 +523,7 @@ private class Fir2IrPipeline(
                     IrTypeParameterScopeChecker,
                     IrVisibilityChecker.Strict,
                     IrClassSuperTypesChecker,
+                    IrClassValueClassRepresentationChecker,
                 )
                 // Annotations nested in annotation arguments are serialized as ordinary constructor calls,
                 // and are deserialized back as IrAnnotation only if they were IrAnnotation in the first place.

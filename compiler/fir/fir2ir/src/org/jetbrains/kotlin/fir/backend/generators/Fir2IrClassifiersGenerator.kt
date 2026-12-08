@@ -99,7 +99,11 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
                 isCompanion = regularClass.isCompanion,
                 isInner = regularClass.isInner,
                 isData = regularClass.isData,
-                isValue = regularClass.isValue,
+                valueClassKind = when {
+                    !regularClass.isValue -> IrValueClassKind.REGULAR
+                    regularClass.isInline -> IrValueClassKind.INLINE
+                    else -> IrValueClassKind.FULL
+                },
                 isExpect = regularClass.isExpect,
                 isFun = regularClass.isFun,
                 hasEnumEntries = regularClass.hasEnumEntries,
@@ -316,7 +320,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
                 isCompanion = false,
                 isInner = false,
                 isData = false,
-                isValue = false,
+                valueClassKind = IrValueClassKind.REGULAR,
                 isExpect = false,
                 isFun = false,
                 hasEnumEntries = false,
