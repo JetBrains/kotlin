@@ -40,7 +40,7 @@ import org.jetbrains.kotlin.name.NativeForwardDeclarationKind
 import org.jetbrains.kotlin.backend.konan.checkers.NativeKlibCheckers
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.languageVersionSettings
-import org.jetbrains.kotlin.fir.processIncrementalCompilationRoundIfNeeded
+import org.jetbrains.kotlin.fir.pipeline.processIncrementalCompilationRoundIfNeeded
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.native.Fir2IrOutput
