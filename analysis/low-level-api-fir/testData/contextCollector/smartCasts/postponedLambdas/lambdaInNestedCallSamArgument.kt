@@ -1,5 +1,3 @@
-// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92096
-
 class Callbacks
 
 fun interface Callback {
