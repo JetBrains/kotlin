@@ -35,6 +35,8 @@ val generateJsParser = tasks.register("generateJsParser", JavaExec::class) {
 
     mainClass.set("org.antlr.v4.Tool")
     classpath = antlrTool
+    // Generate LF line endings on Windows too
+    systemProperty("line.separator", "\n")
 
     // ANTLR 4.13 is compiled for Java 11, so the tool must run on a JDK 11+ launcher
     // regardless of the JVM Gradle itself is running on.
@@ -64,17 +66,6 @@ val generateJsParser = tasks.register("generateJsParser", JavaExec::class) {
 
     outputs.dir(genSourceSet)
         .withPropertyName("generatedParserSources")
-
-    doLast {
-        // Force LF line endings for generated files on Windows, since ANTLR doesn't have a way to force LF line endings before executing
-        outputDir.asFile.walkTopDown()
-            .filter { it.isFile }
-            .forEach { file ->
-                val content = file.readText()
-                val normalizedContent = content.replace("\r\n", "\n").replace("\r", "\n")
-                file.writeText(normalizedContent)
-            }
-    }
 }
 
 sourceSets {
