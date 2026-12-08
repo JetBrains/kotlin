@@ -1,5 +1,3 @@
-// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92162
-
 fun test() {
     var a: Any?
     a = 42
