@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.low.level.api.fir.diagnostics.fir.psi
 import org.jetbrains.kotlin.diagnostics.KtDiagnostic
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithSource
+import org.jetbrains.kotlin.diagnostics.toPlatformTextRange
 
 internal abstract class KaAbstractFirDiagnostic<PSI : PsiElement>(
     private val firDiagnostic: KtDiagnosticWithSource,
@@ -32,7 +33,7 @@ internal abstract class KaAbstractFirDiagnostic<PSI : PsiElement>(
         }
 
     override val textRanges: Collection<TextRange>
-        get() = withValidityAssertion { firDiagnostic.textRanges }
+        get() = withValidityAssertion { firDiagnostic.textRanges.map { it.toPlatformTextRange() } }
 
     @Suppress("UNCHECKED_CAST")
     override val psi: PSI

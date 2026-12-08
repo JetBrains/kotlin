@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.diagnostics
 
 import com.intellij.lang.ASTNode
-import com.intellij.openapi.util.TextRange
 import com.intellij.psi.*
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.TokenSet
@@ -162,7 +161,8 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
     @JvmField
     val CONTEXT_KEYWORD: PsiPositioningStrategy<PsiElement> = object : PsiPositioningStrategy<PsiElement>() {
         override fun mark(element: PsiElement): List<TextRange> =
-            element.descendants().firstIsInstanceOrNull<KtContextParameterList>()?.firstChild?.textRange?.let(::markRange)
+            element.descendants().firstIsInstanceOrNull<KtContextParameterList>()?.firstChild?.textRange
+                ?.let { markRange(it.toKotlinTextRange()) }
                 ?: DEFAULT.mark(element)
     }.registerAs(PositioningStrategyKinds.CONTEXT_KEYWORD)
 
@@ -263,7 +263,7 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
                     return DECLARATION_NAME_WITH_VALIDITY_CHECK.mark(element)
                 }
                 is KtClassInitializer -> {
-                    return markRange(element.initKeyword.textRange)
+                    return markRange(element.initKeyword.textRange.toKotlinTextRange())
                 }
             }
             return super.mark(element)
@@ -470,7 +470,7 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
 
         protected fun markModifier(element: KtModifierListOwner?): List<TextRange>? =
             modifierSet.types.mapNotNull {
-                element?.modifierList?.getModifier(it as KtModifierKeywordToken)?.textRange
+                element?.modifierList?.getModifier(it as KtModifierKeywordToken)?.textRange?.toKotlinTextRange()
             }.takeIf { it.isNotEmpty() }
 
         override fun mark(element: PsiElement): List<TextRange> {
@@ -596,7 +596,7 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
         override fun mark(element: KtDeclarationWithBody): List<TextRange> {
             val lastBracketRange = element.bodyBlockExpression?.lastBracketRange
             return if (lastBracketRange != null)
-                markRange(lastBracketRange)
+                markRange(lastBracketRange.toKotlinTextRange())
             else
                 markElement(element)
         }
@@ -701,7 +701,7 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
             if (element is KtConstantExpression) {
                 if (element.node.elementType == KtNodeTypes.INTEGER_CONSTANT) {
                     val endOffset = element.endOffset
-                    return listOf(TextRange.create(endOffset - 1, endOffset))
+                    return listOf(TextRange(endOffset - 1, endOffset))
                 }
             }
             return markElement(element)
@@ -1203,7 +1203,7 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
                 source.psi as KtElement,
                 typed.a.mapNotNull { it.psi as? KtElement }.toSet(),
                 typed.b.mapNotNull { it.psi as? KtElement }.toSet()
-            )
+            ).map { it.toKotlinTextRange() }
         }
     }.registerAs(PositioningStrategyKinds.UNREACHABLE_CODE)
 
