@@ -245,6 +245,9 @@ extension KotlinBase {
     package static func __createProtocolWrapper<T>(externalRCRef ref: UnsafeMutableRawPointer, conformsTo type: T.Type) -> KotlinBase {
         return __createProtocolWrapper(externalRCRef: ref, conformsTo: { wrapperClass in wrapperClass is T })
     }
+
+    @objc(__kotlinIsDynamicWrapper)
+    package dynamic class var __kotlinIsDynamicWrapper: Bool { false }
 }
 
 extension NSObject {

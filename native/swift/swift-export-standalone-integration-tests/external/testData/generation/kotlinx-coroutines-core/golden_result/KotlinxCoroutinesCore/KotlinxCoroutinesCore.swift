@@ -717,7 +717,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
     }
     open class CloseableCoroutineDispatcher: ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher {
         open func close() -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.CloseableCoroutineDispatcher.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.CloseableCoroutineDispatcher.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_coroutines_CloseableCoroutineDispatcher_close(self.__externalRCRef()); return () }()
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlinx.coroutines.CloseableCoroutineDispatcher.close': a Swift subclass must override it and must not call super.")
@@ -778,7 +778,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
             context: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext,
             block: any ExportedKotlinPackages.kotlinx.coroutines.Runnable
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_coroutines_CoroutineDispatcher_dispatch__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_anyU20ExportedKotlinPackages_kotlinx_coroutines_Runnable__(self.__externalRCRef(), context.__externalRCRef(), block.__externalRCRef()); return () }()
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.dispatch': a Swift subclass must override it and must not call super.")
@@ -789,7 +789,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
             context: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext,
             block: any ExportedKotlinPackages.kotlinx.coroutines.Runnable
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_coroutines_CoroutineDispatcher_dispatchYield__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_anyU20ExportedKotlinPackages_kotlinx_coroutines_Runnable__(self.__externalRCRef(), context.__externalRCRef(), block.__externalRCRef()); return () }()
             } else {
                 return { kotlinx_coroutines_CoroutineDispatcher_dispatchYield__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_anyU20ExportedKotlinPackages_kotlinx_coroutines_Runnable___direct(self.__externalRCRef(), context.__externalRCRef(), block.__externalRCRef()); return () }()
@@ -803,7 +803,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
         open func isDispatchNeeded(
             context: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
         ) -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_coroutines_CoroutineDispatcher_isDispatchNeeded__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext__(self.__externalRCRef(), context.__externalRCRef())
             } else {
                 return kotlinx_coroutines_CoroutineDispatcher_isDispatchNeeded__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext___direct(self.__externalRCRef(), context.__externalRCRef())
@@ -813,7 +813,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
         open func limitedParallelism(
             parallelism: Swift.Int32
         ) -> ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.self || Self.__kotlinIsDynamicWrapper {
                 return ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.__createClassWrapper(externalRCRef: kotlinx_coroutines_CoroutineDispatcher_limitedParallelism__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), parallelism))
             } else {
                 return ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.__createClassWrapper(externalRCRef: kotlinx_coroutines_CoroutineDispatcher_limitedParallelism__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), parallelism))
@@ -1129,7 +1129,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
     open class MainCoroutineDispatcher: ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher {
         open var immediate: ExportedKotlinPackages.kotlinx.coroutines.MainCoroutineDispatcher {
             get {
-                if Self.self == ExportedKotlinPackages.kotlinx.coroutines.MainCoroutineDispatcher.self {
+                if Self.self == ExportedKotlinPackages.kotlinx.coroutines.MainCoroutineDispatcher.self || Self.__kotlinIsDynamicWrapper {
                     return ExportedKotlinPackages.kotlinx.coroutines.MainCoroutineDispatcher.__createClassWrapper(externalRCRef: kotlinx_coroutines_MainCoroutineDispatcher_immediate_get(self.__externalRCRef()))
                 } else {
                     fatalError("Cannot invoke the inherited implementation of abstract property 'ExportedKotlinPackages.kotlinx.coroutines.MainCoroutineDispatcher.immediate': a Swift subclass must override it and must not call super.")
@@ -1140,7 +1140,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
         open override func limitedParallelism(
             parallelism: Swift.Int32
         ) -> ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.MainCoroutineDispatcher.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.MainCoroutineDispatcher.self || Self.__kotlinIsDynamicWrapper {
                 return ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.__createClassWrapper(externalRCRef: kotlinx_coroutines_MainCoroutineDispatcher_limitedParallelism__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), parallelism))
             } else {
                 return ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher.__createClassWrapper(externalRCRef: kotlinx_coroutines_MainCoroutineDispatcher_limitedParallelism__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), parallelism))
@@ -2248,7 +2248,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow {
         open func collectSafely(
             collector: any ExportedKotlinPackages.kotlinx.coroutines.flow.FlowCollector
         ) async throws -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.flow.AbstractFlow.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.flow.AbstractFlow.self || Self.__kotlinIsDynamicWrapper {
                 return try await withKotlinContinuation { continuation, exception, cancellation in
                 let _: Bool = kotlinx_coroutines_flow_AbstractFlow_collectSafely__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_coroutines_flow_FlowCollector__(self.__externalRCRef(), collector.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
             }
@@ -3422,7 +3422,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.`internal` {
         open func collect(
             collector: any ExportedKotlinPackages.kotlinx.coroutines.flow.FlowCollector
         ) async throws -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.ChannelFlow.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.ChannelFlow.self || Self.__kotlinIsDynamicWrapper {
                 return try await withKotlinContinuation { continuation, exception, cancellation in
                 let _: Bool = kotlinx_coroutines_flow_internal_ChannelFlow_collect__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_coroutines_flow_FlowCollector__(self.__externalRCRef(), collector.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
             }
@@ -3434,7 +3434,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.`internal` {
         }
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
         open func dropChannelOperators() -> (any KotlinCoroutineSupport.KotlinTypedFlow<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.ChannelFlow.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.ChannelFlow.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_coroutines_flow_internal_ChannelFlow_dropChannelOperators(self.__externalRCRef()) { case nil: .none; case let res?: KotlinCoroutineSupport._KotlinTypedFlowImpl<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>.create(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.Flow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, KotlinRuntimeSupport._KotlinBridgeable.Type.self); } }()
             } else {
                 return { switch kotlinx_coroutines_flow_internal_ChannelFlow_dropChannelOperators_direct(self.__externalRCRef()) { case nil: .none; case let res?: KotlinCoroutineSupport._KotlinTypedFlowImpl<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>.create(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.Flow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, KotlinRuntimeSupport._KotlinBridgeable.Type.self); } }()
@@ -3446,7 +3446,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.`internal` {
             capacity: Swift.Int32,
             onBufferOverflow: ExportedKotlinPackages.kotlinx.coroutines.channels.BufferOverflow
         ) -> any KotlinCoroutineSupport.KotlinTypedFlow<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>> {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.ChannelFlow.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.ChannelFlow.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinCoroutineSupport._KotlinTypedFlowImpl<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>.create(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_flow_internal_ChannelFlow_fuse__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Swift_Int32_ExportedKotlinPackages_kotlinx_coroutines_channels_BufferOverflow__(self.__externalRCRef(), context.__externalRCRef(), capacity, onBufferOverflow.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.Flow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, KotlinRuntimeSupport._KotlinBridgeable.Type.self)
             } else {
                 return KotlinCoroutineSupport._KotlinTypedFlowImpl<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>.create(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_flow_internal_ChannelFlow_fuse__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Swift_Int32_ExportedKotlinPackages_kotlinx_coroutines_channels_BufferOverflow___direct(self.__externalRCRef(), context.__externalRCRef(), capacity, onBufferOverflow.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.Flow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, KotlinRuntimeSupport._KotlinBridgeable.Type.self)
@@ -3456,7 +3456,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.`internal` {
         open func produceImpl(
             scope: any ExportedKotlinPackages.kotlinx.coroutines.CoroutineScope
         ) -> any ExportedKotlinPackages.kotlinx.coroutines.channels.ReceiveChannel {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.ChannelFlow.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.ChannelFlow.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_flow_internal_ChannelFlow_produceImpl__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_coroutines_CoroutineScope__(self.__externalRCRef(), scope.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.channels.ReceiveChannel.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.channels.ReceiveChannel
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_flow_internal_ChannelFlow_produceImpl__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_coroutines_CoroutineScope___direct(self.__externalRCRef(), scope.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.channels.ReceiveChannel.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.channels.ReceiveChannel
@@ -3551,7 +3551,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.`internal` {
         open override var atomicOp: ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp {
             @_spi(kotlinx$coroutines$InternalCoroutinesApi)
             get {
-                if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.self {
+                if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.self || Self.__kotlinIsDynamicWrapper {
                     return ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.__createClassWrapper(externalRCRef: kotlinx_coroutines_internal_AtomicOp_atomicOp_get(self.__externalRCRef()))
                 } else {
                     return ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.__createClassWrapper(externalRCRef: kotlinx_coroutines_internal_AtomicOp_atomicOp_get_direct(self.__externalRCRef()))
@@ -3563,7 +3563,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.`internal` {
             affected: (any KotlinRuntimeSupport._KotlinBridgeable)?,
             failure: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_coroutines_internal_AtomicOp_complete__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), affected.map { it in it.__externalRCRef() } ?? nil, failure.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.complete': a Swift subclass must override it and must not call super.")
@@ -3579,7 +3579,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.`internal` {
         open func prepare(
             affected: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_coroutines_internal_AtomicOp_prepare__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), affected.map { it in it.__externalRCRef() } ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.prepare': a Swift subclass must override it and must not call super.")
@@ -3612,7 +3612,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.`internal` {
         open override var isRemoved: Swift.Bool {
             @_spi(kotlinx$coroutines$InternalCoroutinesApi)
             get {
-                if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.LockFreeLinkedListHead.self {
+                if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.LockFreeLinkedListHead.self || Self.__kotlinIsDynamicWrapper {
                     return kotlinx_coroutines_internal_LockFreeLinkedListHead_isRemoved_get(self.__externalRCRef())
                 } else {
                     return kotlinx_coroutines_internal_LockFreeLinkedListHead_isRemoved_get_direct(self.__externalRCRef())
@@ -3647,7 +3647,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.`internal` {
         open var isRemoved: Swift.Bool {
             @_spi(kotlinx$coroutines$InternalCoroutinesApi)
             get {
-                if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.LockFreeLinkedListNode.self {
+                if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.LockFreeLinkedListNode.self || Self.__kotlinIsDynamicWrapper {
                     return kotlinx_coroutines_internal_LockFreeLinkedListNode_isRemoved_get(self.__externalRCRef())
                 } else {
                     return kotlinx_coroutines_internal_LockFreeLinkedListNode_isRemoved_get_direct(self.__externalRCRef())
@@ -3696,7 +3696,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.`internal` {
         }
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
         open func remove() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.LockFreeLinkedListNode.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.LockFreeLinkedListNode.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_coroutines_internal_LockFreeLinkedListNode_remove(self.__externalRCRef())
             } else {
                 return kotlinx_coroutines_internal_LockFreeLinkedListNode_remove_direct(self.__externalRCRef())
@@ -3725,7 +3725,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.`internal` {
         open var atomicOp: ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp? {
             @_spi(kotlinx$coroutines$InternalCoroutinesApi)
             get {
-                if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.OpDescriptor.self {
+                if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.OpDescriptor.self || Self.__kotlinIsDynamicWrapper {
                     return { switch kotlinx_coroutines_internal_OpDescriptor_atomicOp_get(self.__externalRCRef()) { case nil: .none; case let res?: ExportedKotlinPackages.kotlinx.coroutines.`internal`.AtomicOp.__createClassWrapper(externalRCRef: res); } }()
                 } else {
                     fatalError("Cannot invoke the inherited implementation of abstract property 'ExportedKotlinPackages.kotlinx.coroutines.`internal`.OpDescriptor.atomicOp': a Swift subclass must override it and must not call super.")
@@ -3735,7 +3735,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.`internal` {
         open func perform(
             affected: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.OpDescriptor.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.coroutines.`internal`.OpDescriptor.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_coroutines_internal_OpDescriptor_perform__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), affected.map { it in it.__externalRCRef() } ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlinx.coroutines.`internal`.OpDescriptor.perform': a Swift subclass must override it and must not call super.")
