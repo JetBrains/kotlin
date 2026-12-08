@@ -27,31 +27,55 @@ public interface CompilationUnitModelOrBuilder extends
       getIdBytes();
 
   /**
+   * <pre>
+   * The request's parameters, echoed back
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
    * @return Whether the parameters field is set.
    */
   boolean hasParameters();
   /**
+   * <pre>
+   * The request's parameters, echoed back
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
    * @return The parameters.
    */
   org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters getParameters();
   /**
+   * <pre>
+   * The request's parameters, echoed back
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;</code>
    */
   org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.ParametersOrBuilder getParametersOrBuilder();
 
   /**
+   * <pre>
+   * The compilation's Gradle name, such as "main" or "test"
+   * </pre>
+   *
    * <code>string name = 3;</code>
    * @return Whether the name field is set.
    */
   boolean hasName();
   /**
+   * <pre>
+   * The compilation's Gradle name, such as "main" or "test"
+   * </pre>
+   *
    * <code>string name = 3;</code>
    * @return The name.
    */
   java.lang.String getName();
   /**
+   * <pre>
+   * The compilation's Gradle name, such as "main" or "test"
+   * </pre>
+   *
    * <code>string name = 3;</code>
    * @return The bytes for name.
    */
@@ -139,17 +163,61 @@ public interface CompilationUnitModelOrBuilder extends
       int index);
 
   /**
+   * <pre>
+   * The compiler version the compilation runs with, absent when the lookup fails
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
    * @return Whether the compilerVersion field is set.
    */
   boolean hasCompilerVersion();
   /**
+   * <pre>
+   * The compiler version the compilation runs with, absent when the lookup fails
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
    * @return The compilerVersion.
    */
   org.jetbrains.kotlin.importmodels.proto.Version getCompilerVersion();
   /**
+   * <pre>
+   * The compiler version the compilation runs with, absent when the lookup fails
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
    */
   org.jetbrains.kotlin.importmodels.proto.VersionOrBuilder getCompilerVersionOrBuilder();
+
+  /**
+   * <pre>
+   * The Gradle name of the target owning the compilation, absent when it has none;
+   * the plain Kotlin/JVM target's name is empty
+   * </pre>
+   *
+   * <code>string target_name = 9;</code>
+   * @return Whether the targetName field is set.
+   */
+  boolean hasTargetName();
+  /**
+   * <pre>
+   * The Gradle name of the target owning the compilation, absent when it has none;
+   * the plain Kotlin/JVM target's name is empty
+   * </pre>
+   *
+   * <code>string target_name = 9;</code>
+   * @return The targetName.
+   */
+  java.lang.String getTargetName();
+  /**
+   * <pre>
+   * The Gradle name of the target owning the compilation, absent when it has none;
+   * the plain Kotlin/JVM target's name is empty
+   * </pre>
+   *
+   * <code>string target_name = 9;</code>
+   * @return The bytes for targetName.
+   */
+  com.google.protobuf.ByteString
+      getTargetNameBytes();
 }

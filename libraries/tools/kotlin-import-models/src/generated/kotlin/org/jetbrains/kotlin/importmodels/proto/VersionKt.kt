@@ -10,6 +10,10 @@ package org.jetbrains.kotlin.importmodels.proto;
 public inline fun version(block: org.jetbrains.kotlin.importmodels.proto.VersionKt.Dsl.() -> kotlin.Unit): org.jetbrains.kotlin.importmodels.proto.Version =
   org.jetbrains.kotlin.importmodels.proto.VersionKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.Version.newBuilder()).apply { block() }._build()
 /**
+ * ```
+ * A Kotlin tooling version: the numeric parts and an optional version suffix
+ * ```
+ *
  * Protobuf type `org.jetbrains.kotlin.importmodels.proto.Version`
  */
 public object VersionKt {

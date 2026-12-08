@@ -10,6 +10,10 @@ package org.jetbrains.kotlin.importmodels.proto;
 public inline fun compilationUnitModel(block: org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.Dsl.() -> kotlin.Unit): org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel =
   org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.newBuilder()).apply { block() }._build()
 /**
+ * ```
+ * One Kotlin compilation: the compiler invocation the project serves as a unit
+ * ```
+ *
  * Protobuf type `org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel`
  */
 public object CompilationUnitModelKt {
@@ -53,6 +57,10 @@ public object CompilationUnitModelKt {
     }
 
     /**
+     * ```
+     * The request's parameters, echoed back
+     * ```
+     *
      * `.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;`
      */
     public var parameters: org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters
@@ -63,12 +71,20 @@ public object CompilationUnitModelKt {
         _builder.parameters = value
       }
     /**
+     * ```
+     * The request's parameters, echoed back
+     * ```
+     *
      * `.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;`
      */
     public fun clearParameters() {
       _builder.clearParameters()
     }
     /**
+     * ```
+     * The request's parameters, echoed back
+     * ```
+     *
      * `.org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters parameters = 2;`
      * @return Whether the parameters field is set.
      */
@@ -79,6 +95,10 @@ public object CompilationUnitModelKt {
       get() = _builder.parametersOrNull
 
     /**
+     * ```
+     * The compilation's Gradle name, such as "main" or "test"
+     * ```
+     *
      * `string name = 3;`
      */
     public var name: kotlin.String
@@ -89,12 +109,20 @@ public object CompilationUnitModelKt {
         _builder.name = value
       }
     /**
+     * ```
+     * The compilation's Gradle name, such as "main" or "test"
+     * ```
+     *
      * `string name = 3;`
      */
     public fun clearName() {
       _builder.clearName()
     }
     /**
+     * ```
+     * The compilation's Gradle name, such as "main" or "test"
+     * ```
+     *
      * `string name = 3;`
      * @return Whether the name field is set.
      */
@@ -309,6 +337,10 @@ public object CompilationUnitModelKt {
 
 
     /**
+     * ```
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * ```
+     *
      * `.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;`
      */
     public var compilerVersion: org.jetbrains.kotlin.importmodels.proto.Version
@@ -319,12 +351,20 @@ public object CompilationUnitModelKt {
         _builder.compilerVersion = value
       }
     /**
+     * ```
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * ```
+     *
      * `.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;`
      */
     public fun clearCompilerVersion() {
       _builder.clearCompilerVersion()
     }
     /**
+     * ```
+     * The compiler version the compilation runs with, absent when the lookup fails
+     * ```
+     *
      * `.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;`
      * @return Whether the compilerVersion field is set.
      */
@@ -333,11 +373,54 @@ public object CompilationUnitModelKt {
     }
     public val CompilationUnitModelKt.Dsl.compilerVersionOrNull: org.jetbrains.kotlin.importmodels.proto.Version?
       get() = _builder.compilerVersionOrNull
+
+    /**
+     * ```
+     * The Gradle name of the target owning the compilation, absent when it has none;
+     * the plain Kotlin/JVM target's name is empty
+     * ```
+     *
+     * `string target_name = 9;`
+     */
+    public var targetName: kotlin.String
+      @JvmName("getTargetName")
+      get() = _builder.targetName
+      @JvmName("setTargetName")
+      set(value) {
+        _builder.targetName = value
+      }
+    /**
+     * ```
+     * The Gradle name of the target owning the compilation, absent when it has none;
+     * the plain Kotlin/JVM target's name is empty
+     * ```
+     *
+     * `string target_name = 9;`
+     */
+    public fun clearTargetName() {
+      _builder.clearTargetName()
+    }
+    /**
+     * ```
+     * The Gradle name of the target owning the compilation, absent when it has none;
+     * the plain Kotlin/JVM target's name is empty
+     * ```
+     *
+     * `string target_name = 9;`
+     * @return Whether the targetName field is set.
+     */
+    public fun hasTargetName(): kotlin.Boolean {
+      return _builder.hasTargetName()
+    }
   }
   @kotlin.jvm.JvmName("-initializeparameters")
   public inline fun parameters(block: org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.ParametersKt.Dsl.() -> kotlin.Unit): org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters =
     org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.ParametersKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters.newBuilder()).apply { block() }._build()
   /**
+   * ```
+   * The parameters of the request that asked for this unit
+   * ```
+   *
    * Protobuf type `org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters`
    */
   public object ParametersKt {
@@ -357,6 +440,10 @@ public object CompilationUnitModelKt {
       internal fun _build(): org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Parameters = _builder.build()
 
       /**
+       * ```
+       * The unit the request names, from the ids ProjectModel lists
+       * ```
+       *
        * `.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;`
        */
       public var compilationUnitId: org.jetbrains.kotlin.importmodels.proto.CompilationUnitId
@@ -367,12 +454,20 @@ public object CompilationUnitModelKt {
           _builder.compilationUnitId = value
         }
       /**
+       * ```
+       * The unit the request names, from the ids ProjectModel lists
+       * ```
+       *
        * `.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;`
        */
       public fun clearCompilationUnitId() {
         _builder.clearCompilationUnitId()
       }
       /**
+       * ```
+       * The unit the request names, from the ids ProjectModel lists
+       * ```
+       *
        * `.org.jetbrains.kotlin.importmodels.proto.CompilationUnitId compilation_unit_id = 1;`
        * @return Whether the compilationUnitId field is set.
        */
@@ -387,6 +482,10 @@ public object CompilationUnitModelKt {
   public inline fun output(block: org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.OutputKt.Dsl.() -> kotlin.Unit): org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Output =
     org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.OutputKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Output.newBuilder()).apply { block() }._build()
   /**
+   * ```
+   * One directory the compilation writes
+   * ```
+   *
    * Protobuf type `org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Output`
    */
   public object OutputKt {
@@ -406,6 +505,10 @@ public object CompilationUnitModelKt {
       internal fun _build(): org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel.Output = _builder.build()
 
       /**
+       * ```
+       * Relative to the project, slash-separated
+       * ```
+       *
        * `string path = 1;`
        */
       public var path: kotlin.String
@@ -416,12 +519,20 @@ public object CompilationUnitModelKt {
           _builder.path = value
         }
       /**
+       * ```
+       * Relative to the project, slash-separated
+       * ```
+       *
        * `string path = 1;`
        */
       public fun clearPath() {
         _builder.clearPath()
       }
       /**
+       * ```
+       * Relative to the project, slash-separated
+       * ```
+       *
        * `string path = 1;`
        * @return Whether the path field is set.
        */

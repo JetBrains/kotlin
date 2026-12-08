@@ -10,6 +10,10 @@ package org.jetbrains.kotlin.importmodels.proto;
 public inline fun sourceRoot(block: org.jetbrains.kotlin.importmodels.proto.SourceRootKt.Dsl.() -> kotlin.Unit): org.jetbrains.kotlin.importmodels.proto.SourceRoot =
   org.jetbrains.kotlin.importmodels.proto.SourceRootKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.SourceRoot.newBuilder()).apply { block() }._build()
 /**
+ * ```
+ * One source root of a compilation
+ * ```
+ *
  * Protobuf type `org.jetbrains.kotlin.importmodels.proto.SourceRoot`
  */
 public object SourceRootKt {
@@ -29,6 +33,10 @@ public object SourceRootKt {
     internal fun _build(): org.jetbrains.kotlin.importmodels.proto.SourceRoot = _builder.build()
 
     /**
+     * ```
+     * Relative to the project, slash-separated
+     * ```
+     *
      * `string path = 1;`
      */
     public var path: kotlin.String
@@ -39,12 +47,20 @@ public object SourceRootKt {
         _builder.path = value
       }
     /**
+     * ```
+     * Relative to the project, slash-separated
+     * ```
+     *
      * `string path = 1;`
      */
     public fun clearPath() {
       _builder.clearPath()
     }
     /**
+     * ```
+     * Relative to the project, slash-separated
+     * ```
+     *
      * `string path = 1;`
      * @return Whether the path field is set.
      */
@@ -84,6 +100,10 @@ public object SourceRootKt {
     }
 
     /**
+     * ```
+     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * ```
+     *
      * `bool is_pure_kotlin = 3;`
      */
     public var isPureKotlin: kotlin.Boolean
@@ -94,12 +114,20 @@ public object SourceRootKt {
         _builder.isPureKotlin = value
       }
     /**
+     * ```
+     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * ```
+     *
      * `bool is_pure_kotlin = 3;`
      */
     public fun clearIsPureKotlin() {
       _builder.clearIsPureKotlin()
     }
     /**
+     * ```
+     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * ```
+     *
      * `bool is_pure_kotlin = 3;`
      * @return Whether the isPureKotlin field is set.
      */
