@@ -63,8 +63,8 @@ class IncrementalCacheJpsTest : BaseJpsTest() {
     @DisplayName("The compiler merges the previous module mapping from the JPS cache and drops its obsolete parts")
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata("basic-multimodule-project/module-1")
-    fun previousModuleMappingIsMerged(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmProject(strategyConfig) {
+    fun previousModuleMappingIsMerged(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmProject(kotlinToolchain, executionPolicy) {
             val module = module("basic-multimodule-project/module-1")
             val mappingFile = "META-INF/${module.moduleName}.kotlin_module"
 

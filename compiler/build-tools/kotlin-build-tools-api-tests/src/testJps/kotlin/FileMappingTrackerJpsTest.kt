@@ -84,9 +84,9 @@ class FileMappingTrackerJpsTest : BaseJpsTest() {
     @DisplayName("A compiler plugin that generates top-level declarations reports the sources it read and what it generated")
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata("sandbox-plugin")
-    fun pluginEventsAreReported(strategyConfig: CompilerExecutionStrategyConfiguration) {
+    fun pluginEventsAreReported(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
         val fixture = "sandbox-plugin"
-        jvmProject(strategyConfig) {
+        jvmProject(kotlinToolchain, executionPolicy) {
             val module = module(fixture)
             val fileMappingTracker = RecordingFileMappingTracker()
             module.compile(compilationConfigAction = { builder ->

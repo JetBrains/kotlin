@@ -109,8 +109,8 @@ class JpsIcConfigurationTest : BaseJpsTest() {
     @DisplayName("A JPS-managed compilation with an error ends with COMPILATION_ERROR and reports the error")
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata("compilation-error")
-    fun compilationErrorIsReported(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmProject(strategyConfig) {
+    fun compilationErrorIsReported(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmProject(kotlinToolchain, executionPolicy) {
             val module = module("compilation-error")
             module.compile(compilationConfigAction = { it.withJpsIc() }) {
                 expectFail()
