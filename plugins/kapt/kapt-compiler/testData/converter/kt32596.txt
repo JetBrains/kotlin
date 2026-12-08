@@ -25,7 +25,7 @@ public abstract @interface Anno {
 
 import kotlin.reflect.KClass;
 
-@ABC()
+@ABC(x = 42)
 /**
  * public final class ErrorMissingAnnotation : kotlin/Any {
  *
@@ -98,7 +98,7 @@ public final class ErrorSomeMissingAnnotations {
 
 import kotlin.reflect.KClass;
 
-@com.example.XYZ()
+@com.example.XYZ(value = "param")
 /**
  * public final class FullyQualifiedMissingAnnotation : kotlin/Any {
  *

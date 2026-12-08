@@ -81,7 +81,7 @@ public final class C {
 
     public final void f(@Generated()
     @org.jetbrains.annotations.NotNull()
-    java.lang.String a, @com.example.Qualified()
+    java.lang.String a, @com.example.Qualified(value = "x")
     int b) {
     }
 
