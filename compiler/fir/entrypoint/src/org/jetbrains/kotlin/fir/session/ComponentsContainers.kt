@@ -256,6 +256,7 @@ fun FirSession.registerResolveComponents(
 @OptIn(SessionConfiguration::class)
 fun FirSession.registerCliCompilerOnlyResolveComponents(diagnosticFactoriesStorage: KtRegisteredDiagnosticFactoriesStorage) {
     register(FirNameConflictsTracker::class, FirNameConflictsTrackerImpl())
+    register(FirAssignmentKeyFactory::class, FirAssignmentKeyFactoryImpl())
 
     // The Analysis API uses `LLCheckersFactory`.
     register(CheckersComponent::class, CheckersComponent())

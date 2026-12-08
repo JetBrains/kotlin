@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirGlobalResolveCompone
 import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirLazyDeclarationResolver
 import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirModuleResolveComponents
 import org.jetbrains.kotlin.analysis.low.level.api.fir.projectStructure.*
+import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.LLFirAssignmentKeyFactory
 import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.LLFirConflictsFromDifferentModuleExtension
 import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.LLFirIdeRegisteredPluginAnnotations
 import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.LLFirLibrarySessionProvider
@@ -40,6 +41,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.symbolProviders.combined.
 import org.jetbrains.kotlin.analysis.low.level.api.fir.symbolProviders.combined.LLCombinedPackageDelegationSymbolProvider
 import org.jetbrains.kotlin.analysis.low.level.api.fir.symbolProviders.combined.LLCombinedSyntheticFunctionSymbolProvider
 import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.fir.FirAssignmentKeyFactory
 import org.jetbrains.kotlin.fir.FirNameConflictsTracker
 import org.jetbrains.kotlin.fir.PrivateSessionConstructor
 import org.jetbrains.kotlin.fir.SessionConfiguration
@@ -725,6 +727,7 @@ internal class LLFirSessionFactory(
 
     private fun LLFirSession.registerSourceLikeComponents(conflictsExtension: LLFirConflictsFromDifferentModuleExtension? = null) {
         register(FirNameConflictsTracker::class, LLNameConflictsTracker(this, conflictsExtension))
+        register(FirAssignmentKeyFactory::class, LLFirAssignmentKeyFactory())
     }
 
     private inline fun LLFirSession.registerPlatformSpecificComponents(
