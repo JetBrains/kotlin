@@ -25,6 +25,10 @@ class JavaRootRegistry {
 
     /**
      * Registers [file] as the root [id], by default the path of the file, and returns the id of the root.
+     *
+     * A root at a location on disk is read through one [VirtualFile]: registering the file of an already registered root returns the
+     * id of that root, and registering another file at the path of a root whose file is already found is an error. Only files without
+     * a location ([JvmRootLocation.VirtualOnly]) may share a path; each of them gets its own id.
      */
     fun register(file: VirtualFile, id: JvmClasspathRootId? = null): JvmClasspathRootId {
         val root = RegisteredRoot(lazyOf(file), lazy { JvmRootLocation.of(file) })
@@ -37,8 +41,15 @@ class JavaRootRegistry {
         var rootsAtPath = 1
         while (true) {
             val registered = roots.putIfAbsent(rootId, root) ?: return rootId
-            val isSameFile = registered.file.isInitialized() && registered.file.value == file
-            if (isSameFile || root.location.value != JvmRootLocation.VirtualOnly) return rootId
+            val registeredFile = if (registered.file.isInitialized()) registered.file.value else null
+            if (registeredFile == file) return rootId
+            if (root.location.value != JvmRootLocation.VirtualOnly) {
+                // A root registered by its location whose file is not looked up yet is not checked, so as not to look it up.
+                check(registeredFile == null) {
+                    "The classpath root '${rootId.id}' is already registered with $registeredFile, which is not $file"
+                }
+                return rootId
+            }
             rootId = JvmClasspathRootId("${pathId.id}$JAR_SEPARATOR#${++rootsAtPath}")
         }
     }
