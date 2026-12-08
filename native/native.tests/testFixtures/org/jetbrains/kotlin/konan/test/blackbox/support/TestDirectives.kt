@@ -197,10 +197,6 @@ object TestDirectives : SimpleDirectivesContainer() {
             Add all available Kotlin/Native platform libs for the Kotlin/Native target in effect to the classpath.
         """.trimIndent()
     )
-
-    val NATIVE_STANDALONE by directive(
-        description = "Forces the Kotlin/Native test to run in a standalone mode (see also TestKind)."
-    )
 }
 
 // mimics class `JVMAssertionsMode`

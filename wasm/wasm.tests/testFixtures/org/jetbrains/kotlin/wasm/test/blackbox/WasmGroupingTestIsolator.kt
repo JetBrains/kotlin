@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.wasm.test.blackbox
 
+import org.jetbrains.kotlin.test.directives.isStandaloneOn
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.directives.AdditionalFilesDirectives
 import org.jetbrains.kotlin.test.directives.AdditionalFilesDirectives.CHECK_STATE_MACHINE
@@ -52,13 +53,12 @@ class WasmGroupingTestIsolator(testServices: TestServices) : GroupingTestIsolato
             CustomKlibCompilerTestDirectives.IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_FIRST_STAGE,
             WasmEnvironmentConfigurationDirectives.WASM_IGNORE_FOR,
             // other isolation reasons
-            WasmEnvironmentConfigurationDirectives.WASM_STANDALONE,
             WasmEnvironmentConfigurationDirectives.RUN_THIRD_PARTY_OPTIMIZER,
             WasmEnvironmentConfigurationDirectives.RUN_UNIT_TESTS,
             JvmEnvironmentConfigurationDirectives.WITH_REFLECT,
             JsEnvironmentConfigurationDirectives.CALL_MAIN,
         )
-        if (isolationDirectives.any { it in moduleStructure.allDirectives })
+        if (isolationDirectives.any { it in moduleStructure.allDirectives } || moduleStructure.allDirectives.isStandaloneOn(TargetBackend.WASM))
             return BatchToken.Isolated
 
         if (moduleStructure.modules.any { module ->

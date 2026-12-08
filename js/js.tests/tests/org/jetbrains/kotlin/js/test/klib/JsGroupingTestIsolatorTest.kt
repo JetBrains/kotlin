@@ -26,6 +26,7 @@ class JsGroupingTestIsolatorTest : AbstractJsCodegenBoxTest() {
 
     private val cases = listOf(
         Case("ignoredOnAnotherBackend", Batch.OF_PLAIN_TEST, "// IGNORE_BACKEND: WASM\n$BOX"),
+        Case("standaloneOnOtherBackends", Batch.OF_PLAIN_TEST, "// STANDALONE: NATIVE, WASM\n$BOX"),
         Case("declarations", Batch.OF_PLAIN_TEST, "package foo\n\nclass A {\n    fun ok() = \"OK\"\n}\n\nfun box() = A().ok()\n"),
 
         Case("withStdlib", Batch.OF_ITS_SETTINGS, "// WITH_STDLIB\n$BOX"),
@@ -38,6 +39,7 @@ class JsGroupingTestIsolatorTest : AbstractJsCodegenBoxTest() {
 
         Case("ignoredOnJs", Batch.ISOLATED, "// IGNORE_BACKEND: JS_IR\n$BOX"),
         Case("ignoredOnAnyBackend", Batch.ISOLATED, "// IGNORE_BACKEND_K2: ANY\n$BOX"),
+        Case("standalone", Batch.ISOLATED, "// STANDALONE: NATIVE, JS_IR\n$BOX"),
         Case("callMain", Batch.ISOLATED, "// CALL_MAIN\n$BOX"),
         Case("splitPerModule", Batch.ISOLATED, "// SPLIT_PER_MODULE\n$BOX"),
         Case("keep", Batch.ISOLATED, "// KEEP: box\n$BOX"),

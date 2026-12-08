@@ -1,4 +1,4 @@
-// NATIVE_STANDALONE
+// STANDALONE: NATIVE
 // DISABLE_NATIVE: optimizationMode=NO
 // DISABLE_NATIVE: optimizationMode=OPT
 

@@ -28,7 +28,6 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.TestDirectives.FILECHECK
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestDirectives.FREE_CINTEROP_ARGS
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestDirectives.FREE_COMPILER_ARGS
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestDirectives.IGNORE_NATIVE
-import org.jetbrains.kotlin.konan.test.blackbox.support.TestDirectives.NATIVE_STANDALONE
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestDirectives.WITH_PLATFORM_LIBS
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestRunCheck
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestRunCheck.*
@@ -43,6 +42,7 @@ import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.getChildrenOfType
 import org.jetbrains.kotlin.resolve.checkers.OptInNames
 import org.jetbrains.kotlin.test.*
+import org.jetbrains.kotlin.test.directives.isStandaloneOn
 import org.jetbrains.kotlin.test.InTextDirectivesUtils.isCompatibleTarget
 import org.jetbrains.kotlin.test.InTextDirectivesUtils.isDirectiveDefined
 import org.jetbrains.kotlin.test.directives.AdditionalFilesDirectives
@@ -63,6 +63,7 @@ import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertTrue
 import org.jetbrains.kotlin.test.services.JUnit5Assertions.fail
 import org.jetbrains.kotlin.test.services.impl.RegisteredDirectivesParser
 import java.io.File
+import org.jetbrains.kotlin.test.TargetBackend
 
 internal open class ExtTestCaseGroupProvider : TestCaseGroupProvider, TestDisposable(parentDisposable = null) {
     private val structureFactory = ExtTestDataFileStructureFactory(parentDisposable = this)
@@ -263,7 +264,7 @@ private class ExtTestDataFile(
      * - test is compiled independently of any other tests
      */
     private fun determineIfStandaloneTest(): Boolean = with(structure) {
-        if (directives.contains(NATIVE_STANDALONE)) return true
+        if (directives.isStandaloneOn(TargetBackend.NATIVE)) return true
         if (directives.contains(FILECHECK_STAGE)) return true
         if (directives.contains(ASSERTIONS_MODE)) return true
         if (isExpectedFailure) return true

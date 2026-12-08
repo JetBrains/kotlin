@@ -1,4 +1,4 @@
-// NATIVE_STANDALONE
+// STANDALONE: NATIVE
 // FREE_COMPILER_ARGS: -Xbinary=sourceInfoType=coresymbolication
 // DISABLE_NATIVE: targetSupportsCoreSymbolication=false
 // DISABLE_NATIVE: optimizationMode=NO

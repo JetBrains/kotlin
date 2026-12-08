@@ -4,7 +4,7 @@
 // ^^^ KT-78707, KT-78998 are fixed in 2.5.0-Beta1
 
 // TARGET_BACKEND: WASM
-// WASM_STANDALONE
+// STANDALONE: WASM
 // ^^^ in non-standalone run, test classes will be placed in a sub-package, so `Throwable.toString()` would give different result
 
 package a

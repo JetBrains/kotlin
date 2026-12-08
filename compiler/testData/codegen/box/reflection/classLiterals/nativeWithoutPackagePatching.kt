@@ -1,5 +1,5 @@
 // TARGET_BACKEND: NATIVE
-// NATIVE_STANDALONE
+// STANDALONE: NATIVE
 
 // Purpose of this test is to check that Kotlin/Native still generates correct
 // package names in reflection information without package patching.
@@ -10,7 +10,7 @@
 // annotations when patching, to instruct the compiler to use the original
 // package name for reflection information.
 //
-// The NATIVE_STANDALONE directive above disables test grouping.
+// The STANDALONE directive above disables test grouping.
 // So this test basically checks that without ReflectionPackageName the compiler
 // can still properly handle reflection information for classes and generates
 // correct package names.
