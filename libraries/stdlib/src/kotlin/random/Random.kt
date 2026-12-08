@@ -276,8 +276,8 @@ public constructor() {
      *
      * The algorithm, period, and entropy source are not a part of the API contract and may differ between Kotlin versions and platforms.
      *
-     * Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
-     * properties is required.
+     * **Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
+     * properties is required.**
      *
      * For security-sensitive purposes, use a cryptographic random number generator provided by the target platform.
      * When particular statistical properties are required, use a PRNG implementation that explicitly documents those properties.
@@ -335,8 +335,8 @@ public constructor() {
  * Two generators with the same seed produce the same sequence of values within the same version of Kotlin runtime.
  * Future versions of Kotlin may change the implementation and therefore produce a different sequence for the same seed.
  *
- * Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
- * properties is required.
+ * **Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
+ * properties is required.**
  *
  * For security-sensitive purposes, use a cryptographic random number generator provided by the target platform.
  * When particular statistical properties are required, use a PRNG implementation that explicitly documents those properties.
@@ -358,8 +358,8 @@ public fun Random(seed: Int): Random = XorWowRandom(seed, seed.shr(31))
  * overload.
  * Future versions of Kotlin may change the implementation and therefore produce a different sequence for the same seed.
  *
- * Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
- * properties is required.
+ * **Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
+ * properties is required.**
  *
  * For security-sensitive purposes, use a cryptographic random number generator provided by the target platform.
  * When particular statistical properties are required, use a PRNG implementation that explicitly documents those properties.
