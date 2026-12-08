@@ -88,13 +88,10 @@ class ReturnTypeBasedReceiverInjector(session: FirSession) : FirExpressionResolu
             }
         if (scopeReceivers.isEmpty()) return scopeReceivers
 
-        // Injected scope receivers land on top of the implicit receiver stack and would make an explicit `this`
-        // resolve to a scope instead of the enclosing receiver (e.g. `this@run` or the enclosing class instance).
-        // To keep `this` pointing at the enclosing receiver, push a value bound to that very receiver back on top.
-        // Column accessors of the scopes are still reachable through tower resolution, so `this.select("a").a` keeps working.
+        // add the outer receiver back on top if it exists, so `this` doesn't change
         val outerReceiver = (containingCallableSymbol as? FirCallableSymbol<*>)?.let { callable ->
             val outerReceiverSymbol = callable.receiverParameterSymbol
-                ?: syntheticDispatchReceiverSymbolOrNull(callable)
+                ?: containingClassDispatchReceiverSymbolOrNull(callable)
                 ?: return@let null
             ImplicitExtensionReceiverValue(
                 boundSymbol = outerReceiverSymbol,
@@ -111,7 +108,7 @@ class ReturnTypeBasedReceiverInjector(session: FirSession) : FirExpressionResolu
     // parameter contained in that class: an explicit `this` then keeps the enclosing instance type and lowers to the
     // class dispatch receiver, just like a regular unqualified `this`. Constructors are skipped, as only inner-class
     // constructors have a dispatch receiver there, and it stands for the outer instance.
-    private fun syntheticDispatchReceiverSymbolOrNull(
+    private fun containingClassDispatchReceiverSymbolOrNull(
         callable: FirCallableSymbol<*>,
     ): FirReceiverParameterSymbol? {
         if (callable is FirConstructorSymbol) return null
