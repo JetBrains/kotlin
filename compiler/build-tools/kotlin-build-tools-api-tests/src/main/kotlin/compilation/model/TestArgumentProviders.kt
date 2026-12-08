@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.jvmScenario
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.wasmScenario
 import org.jetbrains.kotlin.buildtools.tests.compilation.util.btaClassloader
 import org.jetbrains.kotlin.buildtools.tests.compilation.util.isKotlinNativeCompilerAvailable
+import org.jetbrains.kotlin.testFederation.testFederationAllTestsRequested
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.jetbrains.kotlin.tooling.core.toKotlinVersion
 import org.junit.jupiter.api.Named
@@ -184,7 +185,10 @@ fun kotlinToolchains(v2only: Boolean = false): List<Named<() -> KotlinToolchains
 
 fun executionPolicies(): List<Named<(KotlinToolchains) -> ExecutionPolicy>> = buildList {
     add(named("in-process") { kotlinToolchains: KotlinToolchains -> kotlinToolchains.createInProcessExecutionPolicy() })
-    add(named("daemon") { kotlinToolchains: KotlinToolchains -> kotlinToolchains.daemonExecutionPolicy { } })
+    // We do not test the daemon when unless the AllTests subset is requested
+    if (testFederationAllTestsRequested) {
+        add(named("daemon") { kotlinToolchains: KotlinToolchains -> kotlinToolchains.daemonExecutionPolicy { } })
+    }
 }
 
 fun KotlinToolchains.platformScenarios(): List<Named<(KotlinToolchains, ExecutionPolicy) -> ScenarioCreator>> = buildList {

@@ -70,7 +70,7 @@ private fun namedArgumentConfiguration(
 ): List<Arguments> {
     val btaVersions = kotlinToolchains()
     val compilerArguments = wasmCompilerArguments.filter { argumentPredicate(it) }.map {
-        named("[${it.operationKind.displayName}][${it.argumentName}]", it)
+        named("${it.operationKind.displayName}][${it.argumentName}", it)
     }
 
     return btaVersions.flatMap { namedKotlinToolchains ->
@@ -78,10 +78,10 @@ private fun namedArgumentConfiguration(
             val toolchain = namedKotlinToolchains.payload()
             Arguments.of(
                 named(
-                    namedArgumentDescriptor.name,
+                    combineNames(namedArgumentDescriptor.name, namedKotlinToolchains.name),
                     WasmArgumentConfiguration(toolchain, namedArgumentDescriptor.payload)
                 ),
-                named(namedKotlinToolchains.name, toolchain)
+                toolchain
             )
         }
     }

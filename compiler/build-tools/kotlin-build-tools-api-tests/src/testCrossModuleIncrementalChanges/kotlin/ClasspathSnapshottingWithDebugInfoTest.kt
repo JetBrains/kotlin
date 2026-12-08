@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.SnapshotConfig
+import org.jetbrains.kotlin.buildtools.tests.compilation.model.combineNames
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.executionPolicies
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.kotlinToolchains
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.ScenarioModule
@@ -29,7 +30,7 @@ import java.util.stream.Stream
 
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY_GETTER, AnnotationTarget.PROPERTY_SETTER)
 @Retention(AnnotationRetention.RUNTIME)
-@ParameterizedTest()
+@ParameterizedTest(name = "{0}: {displayName}")
 @ArgumentsSource(
     StrategyAgnosticSnapshotterTestArgumentProvider::class
 )
@@ -41,9 +42,12 @@ private class StrategyAgnosticSnapshotterTestArgumentProvider : ArgumentsProvide
             executionPolicies().flatMap { executionPolicyProvider: Named<(KotlinToolchains) -> ExecutionPolicy> ->
                 listOf(ClassSnapshotGranularity.CLASS_LEVEL, ClassSnapshotGranularity.CLASS_MEMBER_LEVEL).flatMap { granularity ->
                     listOf(named("ignore inlined classes", false), named("use inlined classes", true)).map { ignoreInlined ->
-                        val argument1 = named(kotlinToolchainsProvider.name, kotlinToolchainsProvider.payload())
-                        val argument2 = named(executionPolicyProvider.name, executionPolicyProvider.payload(argument1.payload))
-                        Arguments.of(argument1, argument2, granularity, ignoreInlined)
+                        val kotlinToolchainsArg = named(
+                            combineNames(kotlinToolchainsProvider.name, executionPolicyProvider.name, granularity.name, ignoreInlined.name),
+                            kotlinToolchainsProvider.payload()
+                        )
+                        val executionPolicyArg = executionPolicyProvider.payload(kotlinToolchainsArg.payload)
+                        Arguments.of(kotlinToolchainsArg, executionPolicyArg, granularity, ignoreInlined)
                     }
                 }
             }
