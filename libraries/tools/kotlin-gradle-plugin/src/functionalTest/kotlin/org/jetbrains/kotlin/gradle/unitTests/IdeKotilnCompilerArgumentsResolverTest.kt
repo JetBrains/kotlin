@@ -6,12 +6,14 @@
 package org.jetbrains.kotlin.gradle.unitTests
 
 import org.gradle.api.Project
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.compilerRunner.toArgumentStrings
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
+import org.jetbrains.kotlin.gradle.dsl.set
+import org.jetbrains.kotlin.gradle.dsl.toBtaKotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.KotlinPluginLifecycle
@@ -89,7 +91,7 @@ class IdeCompilerArgumentsResolverTest {
     fun `test - explicit api version wins over compilerVersion`() {
         val levels = jvmMainLevels {
             compilerVersion.set("2.4.0")
-            compilerOptions.apiVersion.set(KotlinVersion.KOTLIN_2_3)
+            compilerOptions.apiVersion.set(KotlinVersion.V2_3)
         }
         assertEquals(mapOf("languageVersion" to "2.4", "apiVersion" to "2.3"), levels)
     }
@@ -98,7 +100,7 @@ class IdeCompilerArgumentsResolverTest {
     fun `test - explicit language version wins and caps api version`() {
         val levels = jvmMainLevels {
             compilerVersion.set("2.4.0")
-            compilerOptions.languageVersion.set(KotlinVersion.KOTLIN_2_3)
+            compilerOptions.languageVersion.set(KotlinVersion.V2_3)
         }
         assertEquals(mapOf("languageVersion" to "2.3", "apiVersion" to "2.3"), levels)
     }
@@ -120,13 +122,13 @@ class IdeCompilerArgumentsResolverTest {
         }.evaluate()
 
         val languageVersions = project.multiplatformExtension.targets.associate { target ->
-            target.name to target.compilations.main.compileTaskProvider.get().compilerOptions.languageVersion.orNull
+            target.name to target.compilations.main.compileTaskProvider.get().compilerOptions.languageVersion.orNull?.toBtaKotlinVersion()
         }
         assertEquals(
             mapOf(
-                "metadata" to KotlinVersion.KOTLIN_2_4,
-                "jvm" to KotlinVersion.KOTLIN_2_4,
-                "js" to KotlinVersion.KOTLIN_2_4,
+                "metadata" to KotlinVersion.V2_4,
+                "jvm" to KotlinVersion.V2_4,
+                "js" to KotlinVersion.V2_4,
                 // Native targets are always compiled with the compiler of the plugin's version
                 "linuxX64" to null,
             ),

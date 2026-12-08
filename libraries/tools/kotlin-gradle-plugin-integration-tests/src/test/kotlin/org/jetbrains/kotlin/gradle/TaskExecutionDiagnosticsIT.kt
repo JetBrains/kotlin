@@ -11,7 +11,9 @@ import org.gradle.kotlin.dsl.withType
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
+import org.jetbrains.kotlin.config.LanguageVersion
+import org.jetbrains.kotlin.gradle.dsl.set
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.UnsupportedKotlinArchiveUsage
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity
@@ -41,8 +43,8 @@ class TaskExecutionDiagnosticsIT : KGPBaseTest() {
             buildScriptInjection {
                 project.applyJvm {
                     jvmToolchain(17)
-                    compilerOptions.apiVersion.set(KotlinVersion.KOTLIN_1_8)
-                    compilerOptions.languageVersion.set(KotlinVersion.KOTLIN_1_8)
+                    compilerOptions.apiVersion.set(KotlinVersion.V1_8)
+                    compilerOptions.languageVersion.set(KotlinVersion.V1_8)
                 }
             }
 
@@ -76,7 +78,7 @@ class TaskExecutionDiagnosticsIT : KGPBaseTest() {
             gradleVersion,
             btaVersion = null,
             expectedSeverity = KotlinToolingDiagnosticsSeverity.WARNING,
-            customizedKotlinVersion = KotlinVersion.firstDeprecatedSupported,
+            customizedKotlinVersion = LanguageVersion.firstDeprecatedSupported.toBtaKotlinVersion(),
         )
 
     @DisplayName("KT-79851: emit unsupported language version kotlin-dsl diagnostic, custom compiler via BTA with deprecation")
@@ -106,7 +108,7 @@ class TaskExecutionDiagnosticsIT : KGPBaseTest() {
         gradleVersion: GradleVersion,
         btaVersion: String?,
         expectedSeverity: KotlinToolingDiagnosticsSeverity?,
-        customizedKotlinVersion: KotlinVersion = KotlinVersion.KOTLIN_1_8,
+        customizedKotlinVersion: KotlinVersion = KotlinVersion.V1_8,
     ) {
         val project =
             project("emptyKts", gradleVersion, buildOptions = defaultBuildOptions.copy(runViaBuildToolsApi = btaVersion != null)) {
@@ -150,8 +152,8 @@ class TaskExecutionDiagnosticsIT : KGPBaseTest() {
                 assertNoDiagnostic(KotlinToolingDiagnostics.DeprecatedKotlinVersionKotlinDsl)
             } else {
                 val expectedVersions = """
-                    - API version: ${customizedKotlinVersion.version}
-                    - language version: ${customizedKotlinVersion.version}
+                    - API version: ${customizedKotlinVersion.stringValue}
+                    - language version: ${customizedKotlinVersion.stringValue}
                 """.trimIndent()
                 assertHasDiagnostic(KotlinToolingDiagnostics.DeprecatedKotlinVersionKotlinDsl, expectedVersions, expectedSeverity)
             }
