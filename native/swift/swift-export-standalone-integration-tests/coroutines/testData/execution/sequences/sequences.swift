@@ -344,6 +344,16 @@ func testExplicitCancellation() async {
     #expect(trackedFlow.count == 0)
 }
 
+/// `BarClass : FooClass(), Bar` is internal, and `bar` is one seen as a `Bar`. The class the runtime makes for it
+/// inherits `FooClass`. With `swiftExportDynamicRuntimeExtensions` off, it's an existential instead, which doesn't.
+private func expectBarClassIsFooClass(_ bar: Any?, sourceLocation: SourceLocation = #_sourceLocation) {
+#if KOTLIN_DYNAMIC_RUNTIME_EXTENSIONS
+    #expect(bar is FooClass, sourceLocation: sourceLocation)
+#else
+    #expect(!(bar is FooClass), sourceLocation: sourceLocation)
+#endif
+}
+
 @Test
 @MainActor
 func testElementUpcasting() async throws {
@@ -352,7 +362,7 @@ func testElementUpcasting() async throws {
     #expect(foo is FooClass)
     let bar: Bar? = try await testBarClassAsBar().asAsyncSequence().makeAsyncIterator().next()
     #expect(bar != nil)
-    #expect((bar as? FooClass) == nil)
+    expectBarClassIsFooClass(bar)
     let fooClass: FooClass? = try await testBarClassAsFooClass().asAsyncSequence().makeAsyncIterator().next()
     #expect(fooClass != nil)
 }
@@ -370,11 +380,11 @@ func testStateFlowValueUpcasting() async throws {
 
     let barStateFlow = try await testBarClassAsBarStateFlow()
     var bar: Bar = barStateFlow.value
-    #expect((bar as? FooClass) == nil)
+    expectBarClassIsFooClass(bar)
 
     let barMutableStateFlow = barStateFlow as! KotlinTypedMutableStateFlow<Bar>
     bar = barMutableStateFlow.value
-    #expect((bar as? FooClass) == nil)
+    expectBarClassIsFooClass(bar)
 }
 
 @Test
@@ -383,7 +393,7 @@ func testSharedFlowReplayCacheUpcasting() async throws {
     let fooReplayCache: [Foo] = try await testBarClassAsFooStateFlow().replayCache
     #expect(fooReplayCache[0] is FooClass)
     let barReplayCache: [Bar] = try await testBarClassAsBarStateFlow().replayCache
-    #expect((barReplayCache[0] as? FooClass) == nil)
+    expectBarClassIsFooClass(barReplayCache[0])
 }
 
 func ==<T>(_ lhs: Result<T, any Error>, _ rhs: Result<T, any Error>) -> Bool where T: Equatable {

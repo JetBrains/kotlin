@@ -35,6 +35,7 @@ object NativeRuntimeOverridableConstants {
 
     const val ENABLE_SAFEPOINT_SIGNPOSTS: String = "Kotlin_enableSafepointSignposts"
     const val SWIFT_EXPORT: String = "Kotlin_swiftExport"
+    const val SWIFT_EXPORT_DYNAMIC_RUNTIME_EXTENSIONS: String = "Kotlin_swiftExportDynamicRuntimeExtensions"
     const val LATIN1_STRINGS: String = "Kotlin_latin1Strings"
     const val MMAP_TAG: String = "Kotlin_mmapTag"
 

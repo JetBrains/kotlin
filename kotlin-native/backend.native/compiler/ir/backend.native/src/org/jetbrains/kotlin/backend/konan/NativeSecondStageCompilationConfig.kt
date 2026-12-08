@@ -450,6 +450,10 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         } ?: false
     }
 
+    val swiftExportDynamicRuntimeExtensions by lazy {
+        swiftExport && configuration.get(BinaryOptions.swiftExportDynamicRuntimeExtensions) != false
+    }
+
     // Escape analysis can mark certain objects as non-escaping even if they can't e allocated on stack.
     // When this flag is set to `true`, such objects lifetime will be forced into "global", making them proper escaping heap objects.
     // When set to `false`, the objects will still be allocated on heap, but considered "local" othervise,
