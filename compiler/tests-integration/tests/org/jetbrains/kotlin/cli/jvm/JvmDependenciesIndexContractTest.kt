@@ -65,6 +65,9 @@ abstract class JvmDependenciesIndexContractTestBase {
     /** Registers the roots the tests create; the indexes and root entry factories below read their files through it. */
     protected val rootRegistry = JavaRootRegistry()
 
+    /** One jar file system, so that a jar used as a root twice is one [VirtualFile], as [rootRegistry] requires. */
+    private val jarFileSystem = CoreJarFileSystem()
+
     @BeforeEach
     fun setUpApplication() {
         @OptIn(CoreEnvironmentDeprecation::class)
@@ -118,7 +121,7 @@ abstract class JvmDependenciesIndexContractTestBase {
 
     protected fun Path.asJarRootVirtualFile(): VirtualFile {
         val path = pathForVfs() + JAR_SEPARATOR
-        return checkNotNull(CoreJarFileSystem().findFileByPath(path)) { "not in the VFS: $path" }
+        return checkNotNull(jarFileSystem.findFileByPath(path)) { "not in the VFS: $path" }
     }
 
     protected fun Path.pathForVfs(): String = toAbsolutePath().normalize().toString().replace('\\', '/')

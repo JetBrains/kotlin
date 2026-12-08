@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.cli.jvm.index
 
+import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
 import com.intellij.openapi.vfs.local.CoreLocalFileSystem
 import com.intellij.testFramework.LightVirtualFile
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
@@ -17,7 +18,11 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlin.io.path.createDirectories
+import kotlin.io.path.invariantSeparatorsPathString
+import kotlin.io.path.outputStream
 
 class JavaRootRegistryTest {
     @Test
@@ -101,6 +106,36 @@ class JavaRootRegistryTest {
 
         assertEquals(List(2) { JvmClasspathRootId.of(directory) }, ids)
         assertSame(files.first(), registry.virtualFile(ids.last()))
+    }
+
+    @Test
+    fun testAnotherVirtualFileOfARegisteredRootIsAnError(@TempDir tempDir: Path) {
+        val jar = tempDir.resolve("lib.jar")
+        ZipOutputStream(jar.outputStream()).use { it.putNextEntry(ZipEntry("A.class")) }
+        val [first, second] = List(2) {
+            checkNotNull(CoreJarFileSystem().findFileByPath(jar.invariantSeparatorsPathString + "!/"))
+        }
+        val registry = JavaRootRegistry()
+
+        val id = registry.register(first)
+        val exception = assertThrows<IllegalStateException> { registry.register(second) }
+
+        assertTrue(id.id in exception.message.orEmpty(), exception.message)
+        assertEquals(id, registry.register(first))
+        assertSame(first, registry.virtualFile(id))
+    }
+
+    @Test
+    fun testFileOfRootRegisteredByLocationIsNotLookedUpOnRegistration(@TempDir tempDir: Path) {
+        val directory = tempDir.resolve("classes").createDirectories()
+        val registry = JavaRootRegistry()
+        val id = registry.register(JvmClasspathRootId.of(directory), JvmRootLocation.LocalDirectory(directory)) {
+            error("Must not be looked up")
+        }
+        val file = checkNotNull(CoreLocalFileSystem().findFileByNioFile(directory))
+
+        assertEquals(id, registry.register(file))
+        assertTrue(registry.rootsWithResolvedFiles.isEmpty())
     }
 
     @Test
