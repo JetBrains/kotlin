@@ -760,9 +760,17 @@ object AbstractTypeChecker {
 
         // subType can't be a union type here because it's handled above.
         if (superTypeConstructor.isUnion()) {
-            state.checkSubtypingWithRichErrors(subType, superType)?.let { return it }
-
             val superTypePrimaryType = superTypeConstructor.getPrimaryTypeOfUnion()!!
+
+            // TODO: review
+            // `NonError | RichError` is effectively `Any`
+            if (superTypePrimaryType.typeConstructor().isNonErrorConstructor()
+                && superTypeConstructor.getRichErrorsOfUnion().any { it.typeConstructor().isRichErrorConstructor() }
+            ) {
+                return superTypePrimaryType.isMarkedNullable() || AbstractNullabilityChecker.isSubtypeOfAny(state, subType)
+            }
+
+            state.checkSubtypingWithRichErrors(subType, superType)?.let { return it }
 
             // TODO(KT-89099): if we decide to normalize nullable rich error types before subtyping
             if (!AbstractNullabilityChecker.isSubtypeOfAny(state, subType)) {

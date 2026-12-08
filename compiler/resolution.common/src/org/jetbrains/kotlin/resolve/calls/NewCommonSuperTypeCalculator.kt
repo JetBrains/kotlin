@@ -97,8 +97,6 @@ object NewCommonSuperTypeCalculator {
             return c.createErrorType("CST(${types.joinToString()}", delegatedType = null)
         }
 
-        commonSuperTypeWithRichErrors(types, depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual)?.let { return it }
-
         // i.e. result type also should be marked nullable
         val allNotNull = types.all {
             it.isTypeVariable() || it.isNotNullStubTypeForBuilderInference() || AbstractNullabilityChecker.isSubtypeOfAny(
@@ -110,17 +108,47 @@ object NewCommonSuperTypeCalculator {
 
         val commonSuperType =
             commonSuperTypeForNotNullTypes(notNullTypes, depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual)
-        return if (!allNotNull)
-            refineNullabilityForUndefinedNullability(types, commonSuperType) ?: commonSuperType.withNullability(true)
-        else
-            commonSuperType
+        return if (!allNotNull) makeNullable(types, commonSuperType) else commonSuperType
     }
 
     /**
      * TODO: review
-     * `CST(P1 | E1, P2 | E2, E3, P3) = CST(P1, P2, P3) | E1 | E2 | E3`
+     * For a result with rich errors, only its primary type becomes nullable: `CST(String?, E1) = String? | E1`,
+     * `CST(null, E1) = Nothing? | E1`
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun makeNullable(types: List<RigidTypeMarker>, commonSuperType: RigidTypeMarker): RigidTypeMarker = with(c) {
+        val unionPrimaryType = commonSuperType.typeConstructor().getPrimaryTypeOfUnion()?.lowerBoundIfFlexible()
+        val isRichError = unionPrimaryType == null && supportsRichErrors() && commonSuperType.richErrorDimension() == ERROR
+        if (unionPrimaryType == null && !isRichError) {
+            return refineNullabilityForUndefinedNullability(types, commonSuperType) ?: commonSuperType.withNullability(true)
+        }
+
+        val primaryType = unionPrimaryType ?: nothingType()
+        val richErrors = if (unionPrimaryType != null) commonSuperType.typeConstructor().getRichErrorsOfUnion() else [commonSuperType]
+        val typesWithNonErrorPart = types.mapNotNull {
+            val primaryTypeOfUnion = it.typeConstructor().getPrimaryTypeOfUnion()
+            when {
+                primaryTypeOfUnion != null -> primaryTypeOfUnion.lowerBoundIfFlexible()
+                it.richErrorDimension() == ERROR -> null
+                else -> it
+            }
+        }
+        val nullablePrimaryType =
+            refineNullabilityForUndefinedNullability(typesWithNonErrorPart, primaryType) ?: primaryType.withNullability(true)
+        createUnionType(nullablePrimaryType, richErrors).lowerBoundIfFlexible()
+    }
+
+    /**
+     * TODO: review
+     * Every type is split into its non-error and rich error parts, e.g. for `F : String | E1` they are `String` and `E1`:
      *
-     * @return `null` if there are no rich errors among [types], so the regular algorithm should be used.
+     * `CST(X1, .., Xn) = CST(nonErrorPart(X1), .., nonErrorPart(Xn)) | richErrorParts(X1) | .. | richErrorParts(Xn)`
+     *
+     * The non-error parts are processed by the regular algorithm, while the rich error ones are just gathered and normalized.
+     * If there's only one type with a non-empty non-error part, it's used as is, so `CST(F, E2) = F | E2`.
+     *
+     * @param types not-null types none of which is a subtype of another one
      */
     context(c: TypeSystemCommonSuperTypesContext)
     private fun commonSuperTypeWithRichErrors(
@@ -128,32 +156,152 @@ object NewCommonSuperTypeCalculator {
         depth: Int,
         stateStubTypesEqualToAnything: TypeCheckerState,
         stateStubTypesNotEqual: TypeCheckerState,
-    ): RigidTypeMarker? = with(c) {
-        val primaryTypes = mutableListOf<RigidTypeMarker>()
-        val richErrors = mutableListOf<KotlinTypeMarker>()
+    ): RigidTypeMarker = with(c) {
+        val nonErrorParts = types.map { it.nonErrorPart(mutableSetOf())?.takeUnless { part -> part.isNothing() } }
+        val typesWithNonErrorPart = types.filterIndexed { index, _ -> nonErrorParts[index] != null }
+        val singleTypeWithNonErrorPart = typesWithNonErrorPart.singleOrNull()
 
-        for (type in types) {
-            val typeConstructor = type.typeConstructor()
-            when {
-                typeConstructor.isUnion() -> {
-                    primaryTypes += typeConstructor.getPrimaryTypeOfUnion()!!.lowerBoundIfFlexible()
-                    richErrors += typeConstructor.getRichErrorsOfUnion()
-                }
-                !type.isStubType() && !type.isTypeVariable() && type.richErrorDimension() == ERROR -> {
-                    richErrors += type
-                }
-                else -> primaryTypes += type
+        val primaryType: KotlinTypeMarker
+        val typesWithRichErrors: List<RigidTypeMarker>
+        when {
+            typesWithNonErrorPart.isEmpty() -> {
+                primaryType = nothingType()
+                typesWithRichErrors = types
+            }
+            singleTypeWithNonErrorPart != null -> {
+                val unionPrimaryType = singleTypeWithNonErrorPart.typeConstructor().getPrimaryTypeOfUnion()
+                primaryType = unionPrimaryType ?: singleTypeWithNonErrorPart
+                // TODO: review
+                // A type used as is brings its rich errors itself, unless it's a union, where only the primary type is taken
+                typesWithRichErrors = if (unionPrimaryType != null) types else types.filter { it !== singleTypeWithNonErrorPart }
+            }
+            else -> {
+                primaryType = commonSuperTypeForNotNullTypes(
+                    nonErrorParts.filterNotNull().map { it.makeDefinitelyNotNullOrNotNull() },
+                    depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual,
+                )
+                typesWithRichErrors = types
             }
         }
 
-        if (richErrors.isEmpty()) return null
+        val richErrors = normalizeRichErrors(
+            typesWithRichErrors.flatMap {
+                it.richErrorParts(usePrimaryOfUnion = primaryType !== it.typeConstructor().getPrimaryTypeOfUnion())
+            },
+            stateStubTypesNotEqual,
+        )
+        if (richErrors.isEmpty()) return primaryType.lowerBoundIfFlexible()
+        // TODO: review
+        // `NonError | RichError` is `Any`
+        if (primaryType.typeConstructor().isNonErrorConstructor() && richErrors.any { it.typeConstructor().isRichErrorConstructor() }) {
+            return anyType()
+        }
+        return createUnionType(primaryType, richErrors).lowerBoundIfFlexible()
+    }
 
-        val primaryCommonSuperType = when {
-            primaryTypes.isEmpty() -> nothingType()
-            else -> commonSuperTypeForSimpleTypes(primaryTypes, depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual)
+    /**
+     * TODO: review
+     * `true` for unions, rich error classes, `RichError` itself and types having some of them among their supertypes,
+     * e.g. type parameters with such bounds.
+     *
+     * Types that might hold rich errors only because of being unrestricted (e.g., `T : Any?`) don't count.
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun RigidTypeMarker.mentionsRichErrors(visited: MutableSet<TypeConstructorMarker>): Boolean = with(c) {
+        val typeConstructor = typeConstructor()
+        when {
+            typeConstructor.isUnion() -> true
+            isClassType() -> typeConstructor.isRichErrorClass() || typeConstructor.isRichErrorConstructor()
+            else -> visited.add(typeConstructor)
+                    && typeConstructor.supertypes().any { it.lowerBoundIfFlexible().mentionsRichErrors(visited) }
+        }
+    }
+
+    /**
+     * TODO: review
+     * The part of the type without rich errors, or `null` if it's empty.
+     *
+     * It's trivial for the types that are known to be on one of the sides: `String` => `String`, `E1` => `null`.
+     * For others, it's obtained from the supertypes, where the irrelevant components are filtered out:
+     * `F : String | E1` => `String`, `N : F` => `String`, `T : Any?` => `NonError?`.
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun RigidTypeMarker.nonErrorPart(visited: MutableSet<TypeConstructorMarker>): RigidTypeMarker? = with(c) {
+        val typeConstructor = typeConstructor()
+        typeConstructor.getPrimaryTypeOfUnion()?.let { return it.lowerBoundIfFlexible().nonErrorPart(visited) }
+
+        when (richErrorDimension()) {
+            NON_ERROR -> this@nonErrorPart
+            ERROR -> null
+            MIXED -> when {
+                typeConstructor.isAnyConstructor() -> intersectTypes([this@nonErrorPart, nullableNonErrorType()]).lowerBoundIfFlexible()
+                isClassType() -> this@nonErrorPart
+                else -> {
+                    val supertypes = typeConstructor.supertypes()
+                    if (supertypes.isEmpty() || !visited.add(typeConstructor)) return this@nonErrorPart
+                    val partsOfSupertypes = supertypes.map { it.lowerBoundIfFlexible().nonErrorPart(visited) ?: return null }
+                    intersectTypes(partsOfSupertypes).lowerBoundIfFlexible()
+                }
+            }
+        }
+    }
+
+    /**
+     * TODO: review
+     * The rich errors the type might hold.
+     *
+     * It's trivial for the types that are known to be on one of the sides: `String` => `[]`, `E1` => `[E1]`, `K : RichError` => `[K]`.
+     * For others, they are obtained from the supertypes: `F : String | E1` => `[E1]`, `N : F` => `[E1]`, `T : Any?` => `[RichError]`.
+     *
+     * @param usePrimaryOfUnion `false` if the primary type of the union is already used as is
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun RigidTypeMarker.richErrorParts(
+        usePrimaryOfUnion: Boolean = true,
+        visited: MutableSet<TypeConstructorMarker> = mutableSetOf(),
+    ): List<KotlinTypeMarker> = with(c) {
+        val typeConstructor = typeConstructor()
+        typeConstructor.getPrimaryTypeOfUnion()?.let { primaryType ->
+            val richErrors = typeConstructor.getRichErrorsOfUnion()
+            if (!usePrimaryOfUnion) return richErrors
+            return richErrors + primaryType.lowerBoundIfFlexible().richErrorParts(visited = visited)
         }
 
-        return createUnionType(primaryCommonSuperType, richErrors.distinct()).lowerBoundIfFlexible()
+        when (richErrorDimension()) {
+            NON_ERROR -> emptyList()
+            ERROR -> [this@richErrorParts]
+            MIXED -> when {
+                typeConstructor.isAnyConstructor() -> [richErrorType()]
+                isClassType() -> emptyList()
+                else -> {
+                    if (!visited.add(typeConstructor)) return [richErrorType()]
+                    // TODO: Intersect the rich errors of all the supertypes instead of taking the first restricted ones (KT-68296)
+                    val partsOfSupertypes = typeConstructor.supertypes().map { it.lowerBoundIfFlexible().richErrorParts(visited = visited) }
+                    partsOfSupertypes.firstOrNull { parts -> parts.none { it.typeConstructor().isRichErrorConstructor() } }
+                        ?: [richErrorType()]
+                }
+            }
+        }
+    }
+
+    /**
+     * TODO: review
+     * Leaves the smallest subset of the rich errors, i.e., drops the ones that are covered by the rest: `[L, E1, E2]` => `[E1, E2]`
+     * for `L : E1 | E2`
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun normalizeRichErrors(richErrors: List<KotlinTypeMarker>, stateStubTypesNotEqual: TypeCheckerState): List<KotlinTypeMarker> {
+        val result = richErrors.toMutableList()
+        val iterator = result.iterator()
+        while (iterator.hasNext()) {
+            val richError = iterator.next()
+            val otherRichErrors = result.filter { it !== richError }
+            if (otherRichErrors.isEmpty()) break
+            if (AbstractTypeChecker.isSubtypeOf(stateStubTypesNotEqual, richError, c.createUnionType(c.nothingType(), otherRichErrors))) {
+                iterator.remove()
+            }
+        }
+        return result
     }
 
     context(c: TypeSystemCommonSuperTypesContext)
@@ -281,6 +429,11 @@ object NewCommonSuperTypeCalculator {
 
         val explicitSupertypes = filterSupertypes(uniqueTypes, stateStubTypesNotEqual)
         if (explicitSupertypes.size == 1) return explicitSupertypes.single()
+
+        if (c.supportsRichErrors() && explicitSupertypes.any { it.mentionsRichErrors(mutableSetOf()) }) {
+            return commonSuperTypeWithRichErrors(explicitSupertypes, depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual)
+        }
+
         findErrorTypeInSupertypes(explicitSupertypes, stateStubTypesEqualToAnything)?.let { return it }
 
         c.findCommonIntegerLiteralTypesSuperType(explicitSupertypes)?.let { return it }

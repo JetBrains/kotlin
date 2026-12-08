@@ -22,7 +22,7 @@ fun <K : RichError, L : E1 | E2, M : L, F : String | E1, N : F> errorBounds(k: K
     val a = select(k, e1)
     val b = select(l, e1)
     val c = select(l, e3)
-    val d = <!MULTIPLE_TYPE_PARAMETERS_CAN_HOLD_ERROR!>select<!>(l, m)
+    val d = select(l, m)
     val e = <!MULTIPLE_TYPE_PARAMETERS_CAN_HOLD_ERROR!>select<!>(k, l)
     val g = select(n, e3)
     val h = select(n, f)

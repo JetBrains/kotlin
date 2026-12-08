@@ -43,7 +43,11 @@ object ConeTypeIntersector {
             when (type) {
                 is ConeUnionType -> {
                     primaryTypes += type.primaryType
-                    intersectErrors(type.richErrorTypes)
+                    // TODO: review
+                    // `P | RichError` contains all the errors, so it doesn't restrict the ones from the other types
+                    if (type.richErrorTypes.none { it is ConeClassLikeType && it.classId == StandardClassIds.RichError }) {
+                        intersectErrors(type.richErrorTypes)
+                    }
                 }
                 is ConeClassLikeType if type.classId == StandardClassIds.Any -> primaryTypes += type
                 // TODO: review
@@ -81,8 +85,8 @@ object ConeTypeIntersector {
 
         val primaryType = intersectTypes(context, primaryTypes, upperBoundForApproximation)
         // TODO: review
-        // `commonErrors` is not null here, as there's at least one union among `inputTypes`
-        val errors = commonErrors.orEmpty().mapNotNull { error ->
+        // `commonErrors` is null if none of `inputTypes` restricts the errors
+        val errors = (commonErrors ?: [StandardTypes.RichError]).mapNotNull { error ->
             distributedTypes.fold<ConeKotlinType, ConeKotlinType?>(error) { result, type ->
                 result?.let { intersectRichErrorWith(context, result, type) }
             }

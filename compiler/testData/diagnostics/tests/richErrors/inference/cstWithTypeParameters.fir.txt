@@ -21,14 +21,14 @@ FILE: cstWithTypeParameters.kt
         ^select R|kotlin/TODO|()
     }
     public final fun <F : R|union(primary=kotlin/String, errors=E1)|, G : R|union(primary=kotlin/CharSequence?, errors=E2)|> mixedBounds(f: R|F|, g: R|G|, s: R|kotlin/String|, e3: R|E3|, se3: R|union(primary=kotlin/String, errors=E3)|, c: R|kotlin/Boolean|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any?| = R|/select|<R|kotlin/Any?|>(R|<local>/f|, R|<local>/g|)
-        lval b: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(R|<local>/f|, R|<local>/s|)
+        lval a: R|union(primary=kotlin/CharSequence?, errors=E1 | E2)| = R|/select|<R|union(primary=kotlin/CharSequence?, errors=E1 | E2)|>(R|<local>/f|, R|<local>/g|)
+        lval b: R|union(primary=kotlin/String, errors=E1)| = R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/f|, R|<local>/s|)
         lval d: R|union(primary=F, errors=E3)| = R|/select|<R|union(primary=F, errors=E3)|>(R|<local>/f|, R|<local>/e3|)
-        lval e: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(R|<local>/f|, R|<local>/se3|)
+        lval e: R|union(primary=kotlin/String, errors=E1 | E3)| = R|/select|<R|union(primary=kotlin/String, errors=E1 | E3)|>(R|<local>/f|, R|<local>/se3|)
         lval h: R|union(primary=G, errors=E3)| = R|/select|<R|union(primary=G, errors=E3)|>(R|<local>/g|, R|<local>/e3|)
-        lval i: R|kotlin/Any?| = R|/select|<R|kotlin/Any?|>(R|<local>/g|, R|<local>/s|)
+        lval i: R|union(primary=kotlin/CharSequence?, errors=E2)| = R|/select|<R|union(primary=kotlin/CharSequence?, errors=E2)|>(R|<local>/g|, R|<local>/s|)
         lval j: R|F| = R|/select|<R|F|>(R|<local>/f|, R|<local>/f|)
-        lval k: R|kotlin/Any?| = when () {
+        lval k: R|union(primary=kotlin/CharSequence?, errors=E1 | E2)| = when () {
             R|<local>/c| ->  {
                 R|<local>/f|
             }
@@ -42,7 +42,7 @@ FILE: cstWithTypeParameters.kt
         lval a: R|union(errors=K | E1)| = R|/select|<R|union(errors=K | E1)|>(R|<local>/k|, R|<local>/e1|)
         lval b: R|union(errors=L | E1)| = R|/select|<R|union(errors=L | E1)|>(R|<local>/l|, R|<local>/e1|)
         lval c: R|union(errors=L | E3)| = R|/select|<R|union(errors=L | E3)|>(R|<local>/l|, R|<local>/e3|)
-        lval d: R|union(errors=L | M)| = R|/select|<R|union(errors=L | M)|>(R|<local>/l|, R|<local>/m|)
+        lval d: R|L| = R|/select|<R|L|>(R|<local>/l|, R|<local>/m|)
         lval e: R|union(errors=K | L)| = R|/select|<R|union(errors=K | L)|>(R|<local>/k|, R|<local>/l|)
         lval g: R|union(primary=N, errors=E3)| = R|/select|<R|union(primary=N, errors=E3)|>(R|<local>/n|, R|<local>/e3|)
         lval h: R|F| = R|/select|<R|F|>(R|<local>/n|, R|<local>/f|)

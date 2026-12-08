@@ -765,6 +765,10 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
         return session.languageVersionSettings.supportsFeature(LanguageFeature.ImprovedVarianceInCst)
     }
 
+    override fun supportsRichErrors(): Boolean {
+        return session.languageVersionSettings.supportsFeature(LanguageFeature.RichErrors)
+    }
+
     override val isK2: Boolean
         get() = true
 
