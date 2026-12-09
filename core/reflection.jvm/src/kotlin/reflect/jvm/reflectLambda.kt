@@ -31,6 +31,7 @@ import kotlin.reflect.KFunction
 import kotlin.reflect.jvm.internal.DescriptorKFunction
 import kotlin.reflect.jvm.internal.EmptyContainerForLocal
 import kotlin.reflect.jvm.internal.deserializeToDescriptor
+import kotlin.reflect.jvm.internal.getMetadataAnnotation
 
 /**
  * This is an experimental API. Given a class for a compiled Kotlin lambda or a function expression,
@@ -39,7 +40,7 @@ import kotlin.reflect.jvm.internal.deserializeToDescriptor
  */
 @ExperimentalReflectionOnLambdas
 fun <R> Function<R>.reflect(): KFunction<R>? {
-    val annotation = javaClass.getAnnotation(Metadata::class.java) ?: return null
+    val annotation = javaClass.getMetadataAnnotation() ?: return null
     val data = annotation.data1.takeUnless(Array<String>::isEmpty) ?: return null
     val (nameResolver, proto) = JvmProtoBufUtil.readFunctionDataFrom(data, annotation.data2)
     val metadataVersion = MetadataVersion(

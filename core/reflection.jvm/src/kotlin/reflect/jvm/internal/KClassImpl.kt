@@ -74,7 +74,7 @@ internal class KClassImpl<T : Any>(
     inner class Data : KDeclarationContainerImpl.Data() {
         val kmClass: KmClass? by lazy(PUBLICATION) {
             if (!useK1Implementation && !isComplicatedBuiltinSubclass) {
-                val metadata = jClass.getAnnotation(Metadata::class.java)
+                val metadata = jClass.getMetadataAnnotation()
                 if (metadata != null && classId.outerClassId !in CompanionObjectMapping.classIds) {
                     val metadata = KotlinClassMetadata.readLenient(metadata)
                     (metadata as? KotlinClassMetadata.Class)?.kmClass ?: createEmptyKmClass()
@@ -97,7 +97,7 @@ internal class KClassImpl<T : Any>(
                 }
                 when (descriptor) {
                     is EnumEntrySyntheticClassDescriptor -> {
-                        val metadata = jClass.getAnnotation(Metadata::class.java) ?: return@lazy createEmptyKmClass()
+                        val metadata = jClass.getMetadataAnnotation() ?: return@lazy createEmptyKmClass()
                         (KotlinClassMetadata.readLenient(metadata) as? KotlinClassMetadata.Class)?.kmClass ?: createEmptyKmClass()
                     }
                     is ClassDescriptorImpl -> createEmptyKmClass()
@@ -114,7 +114,7 @@ internal class KClassImpl<T : Any>(
 
             @OptIn(ClassIdBasedLocality::class)
             val descriptor =
-                if (classId.isLocal && jClass.isAnnotationPresent(Metadata::class.java)) {
+                if (classId.isLocal && jClass.isKotlinClassOrPackage) {
                     // If it's a Kotlin local class or anonymous object, deserialize its metadata directly because it cannot be found via
                     // `module.findClassAcrossModuleDependencies`.
                     moduleData.deserialization.deserializeClass(classId)
@@ -228,7 +228,7 @@ internal class KClassImpl<T : Any>(
                 constructorsMetadata.map { kmConstructor ->
                     createUnboundConstructor(kmConstructor, this@KClassImpl) as KFunction<T>
                 } + additionalConstructorsFromMappedJavaClass().map { it as KFunction<T> }
-            } else if (jClass.isAnnotationPresent(Metadata::class.java)) {
+            } else if (jClass.isKotlinClassOrPackage) {
                 // In case of a Kotlin synthetic class, there's no KmClass, and there should be no constructors.
                 emptyList()
             } else if (!jClass.isAnnotation) {

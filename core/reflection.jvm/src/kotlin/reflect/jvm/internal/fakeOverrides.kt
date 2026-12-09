@@ -342,9 +342,6 @@ private fun ReflectKFunction.findOriginalJavaMethod(name: String, desc: String):
 private fun <T> List<T>.alignWithKotlinParameters(isSuspend: Boolean, hasReceiver: Boolean): List<T> =
     subList(if (hasReceiver) 1 else 0, if (isSuspend) size - 1 else size)
 
-internal val Class<*>.isKotlinClassOrPackage: Boolean
-    get() = getAnnotation(Metadata::class.java) != null
-
 internal fun List<KTypeParameter>.substitutedWith(arguments: List<KTypeParameter>): KTypeSubstitutor? {
     if (size != arguments.size) return null
     if (isEmpty()) return KTypeSubstitutor.EMPTY
