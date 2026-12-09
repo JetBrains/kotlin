@@ -6,15 +6,15 @@
 package org.jetbrains.kotlin.kapt.util
 
 import org.jetbrains.kotlin.KtSourceElement
-import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
-import org.jetbrains.kotlin.fir.syntax.forEachChildOfType
-import org.jetbrains.kotlin.fir.syntax.getChild
+import org.jetbrains.kotlin.syntax.SyntaxService
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.syntax.SyntaxIdSet
+import org.jetbrains.kotlin.syntax.forEachChildOfType
+import org.jetbrains.kotlin.syntax.getChild
 
 /** Source ranges of supertypes written as constructor calls, e.g. `Foo()`. */
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 fun KtSourceElement.superTypeCallEntryRanges(): List<IntRange> {
     val superTypeList = getChild(KotlinSyntaxNodeTypeIds.SUPER_TYPE_LIST, depth = 1) ?: return emptyList()
 
@@ -26,7 +26,7 @@ fun KtSourceElement.superTypeCallEntryRanges(): List<IntRange> {
 private val SUPER_TYPE_CALL_ENTRY = SyntaxIdSet.of(KotlinSyntaxNodeTypeIds.SUPER_TYPE_CALL_ENTRY)
 
 /** Full KDoc text attached to this declaration, delimiters included. */
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 fun KtSourceElement.kdocText(): String? {
     val docComment = getChild(KotlinSyntaxTokenIds.DOC_COMMENT, depth = 1)
     // KDoc before modifiers is nested under the modifier list.

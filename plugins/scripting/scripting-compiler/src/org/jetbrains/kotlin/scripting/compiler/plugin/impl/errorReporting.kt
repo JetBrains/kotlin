@@ -225,7 +225,7 @@ fun KtDiagnostic.asScriptDiagnostic(sourceCode: SourceCode): ScriptDiagnostic {
     } else {
         val firstRange = textRanges.first()
         val lastRange = textRanges.last()
-        val codeLocationId = with(context.parseTreeKind) {
+        val codeLocationId = with(context.parseTreeKind.syntaxService) {
             @OptIn(PsiSpecificApi::class)
             (this@asScriptDiagnostic.element as? KtSourceElement)?.psiContainingFilePath ?: sourceCode.locationId.orEmpty()
         }

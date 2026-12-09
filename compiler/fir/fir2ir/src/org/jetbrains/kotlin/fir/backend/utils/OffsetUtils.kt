@@ -18,8 +18,7 @@ import org.jetbrains.kotlin.fir.references.FirReference
 import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularPropertySymbol
-import org.jetbrains.kotlin.fir.syntax.SyntaxIdPredicate
-import org.jetbrains.kotlin.fir.syntax.getChild
+import org.jetbrains.kotlin.syntax.SyntaxIdPredicate
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.ir.IrElement
@@ -28,6 +27,7 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.syntax.KotlinSyntaxIdSets
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.syntax.SyntaxIdSet
+import org.jetbrains.kotlin.syntax.getChild
 
 /**
  * Returns the start offset of the first direct child matching [keywordTokens] (if specified and there is such a child),

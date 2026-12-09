@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.PsiSpecificApi
 
 object PsiSourcesToPathsMapper : SourcesToPathsMapper() {
     override fun getSourceFilePath(sourceElement: KtSourceElement): String? {
-        with(PsiParseTreeKind) {
+        with(PsiSyntaxService) {
             @OptIn(PsiSpecificApi::class)
             return sourceElement.psiContainingFilePath
         }

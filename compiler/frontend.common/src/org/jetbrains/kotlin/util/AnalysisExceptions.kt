@@ -51,7 +51,7 @@ fun Throwable.wrapIntoFileAnalysisExceptionIfNeeded(
     }
     this is SourceCodeAnalysisException -> when {
         fileSource == source -> FileAnalysisException(filePath, cause)
-        !with(parseTreeKind) { source.isInsideFile(fileSource) } -> reportFileMismatch(source, fileSource, parseTreeKind, cause)
+        !with(parseTreeKind.syntaxService) { source.isInsideFile(fileSource) } -> reportFileMismatch(source, fileSource, parseTreeKind, cause)
         else -> FileAnalysisException(filePath, cause, linesMapping(source.startOffset))
     }
     shouldIjPlatformExceptionBeRethrown(this) -> this
@@ -67,8 +67,8 @@ private fun reportFileMismatch(
     parseTreeKind: ParseTreeKind,
     cause: Throwable
 ): Throwable {
-    val actualPath = with(parseTreeKind) { source.psiContainingFilePath }
-    val expectedPath = with(parseTreeKind) { fileSource.psiContainingFilePath }
+    val actualPath = with(parseTreeKind.syntaxService) { source.psiContainingFilePath }
+    val expectedPath = with(parseTreeKind.syntaxService) { fileSource.psiContainingFilePath }
     val comparison = "This:\n\n${source.text.asQuote}\n\n...is not present in"
 
     val expectedFileMessage = if (actualPath != null && expectedPath != null) {

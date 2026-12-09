@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.diagnostics.*
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.analysis.checkers.projectionKindAsString
 import org.jetbrains.kotlin.fir.analysis.checkers.type.FirDynamicUnsupportedChecker
-import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.builder.FirSyntaxErrors
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
@@ -42,7 +41,8 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.asCone
 import org.jetbrains.kotlin.fir.symbols.impl.*
-import org.jetbrains.kotlin.fir.syntax.syntaxComponent
+import org.jetbrains.kotlin.fir.syntax.parseTreeKind
+import org.jetbrains.kotlin.fir.syntax.syntaxService
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
@@ -54,6 +54,7 @@ import org.jetbrains.kotlin.resolve.calls.tower.isSuccess
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.syntax.ParseTreeKind
+import org.jetbrains.kotlin.syntax.getChild
 import org.jetbrains.kotlin.types.EmptyIntersectionTypeKind
 import org.jetbrains.kotlin.types.model.K2Only
 import org.jetbrains.kotlin.util.ArrayLiteralResolution
@@ -237,7 +238,7 @@ private fun ConeInapplicableCandidateError.mapInapplicableCandidateError(
             )
 
             is NonVarargSpread -> FirErrors.NON_VARARG_SPREAD.createOn(
-                with(session.syntaxComponent) { rootCause.argument.source?.getChild(KotlinSyntaxTokenIds.MUL, depth = 1) }!!,
+                with(session.syntaxService) { rootCause.argument.source?.getChild(KotlinSyntaxTokenIds.MUL, depth = 1) }!!,
                 session
             )
             is ArgumentPassedTwice -> FirErrors.ARGUMENT_PASSED_TWICE.createOn(rootCause.argument.source, session)
@@ -801,7 +802,7 @@ private fun inapplicableNullableReceiver(
         // For augmented assignment operations (e.g., `a += b`), the source is the entire binary expression (BINARY_EXPRESSION).
         // TODO, KT-59809: No need to check for source.syntaxId == BINARY_EXPRESSION if we use operator as callee reference source
         //  (see FirExpressionsResolveTransformer.transformAssignmentOperatorStatement)
-        val hasIdentifier = with(session.syntaxComponent) {
+        val hasIdentifier = with(session.syntaxService) {
             val operationSource = if (source.syntaxId == KotlinSyntaxNodeTypeIds.BINARY_EXPRESSION) {
                 source.getChild(KotlinSyntaxNodeTypeIds.OPERATION_REFERENCE)
             } else {
@@ -845,7 +846,7 @@ private fun inapplicableNullableReceiver(
 
 private fun unexpectedTrailingLambdaOnNewLineOrNull(argument: FirExpression, session: FirSession): KtDiagnostic? {
     val argumentSource = argument.source ?: return null
-    val isTrailingLambdaOnNewLine = with(session.syntaxComponent) { argumentSource.isTrailingLambdaOnNewLine() }
+    val isTrailingLambdaOnNewLine = with(session.syntaxService) { argumentSource.isTrailingLambdaOnNewLine() }
     return runIf(isTrailingLambdaOnNewLine) {
         FirErrors.UNEXPECTED_TRAILING_LAMBDA_ON_A_NEW_LINE.createOn(argumentSource, session)
     }
@@ -1207,7 +1208,7 @@ private fun FirSession.toDiagnosticContext(): DiagnosticContext {
         override val containingFile: KtSourceFile? get() = null
 
         override val parseTreeKind: ParseTreeKind
-            get() = session.syntaxComponent.parseTreeKind
+            get() = session.parseTreeKind
 
         override fun isDiagnosticSuppressed(diagnostic: KtDiagnostic): Boolean = false
     }

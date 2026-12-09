@@ -7,7 +7,7 @@ package org.jetbrains.kotlin.kapt.stubs
 
 import com.sun.tools.javac.code.Flags
 import com.sun.tools.javac.util.Context
-import org.jetbrains.kotlin.fir.syntax.syntaxComponent
+import org.jetbrains.kotlin.fir.syntax.syntaxService
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
@@ -110,7 +110,7 @@ class KaptStubDirectConverter(
         }
 
         val session = kaptContext.firSession ?: return
-        val docComment = source.kdocText(syntax = session.syntaxComponent) ?: return
+        val docComment = source.kdocText(syntax = session.syntaxService) ?: return
         appendKDocComment(extractComment(docComment))
     }
 

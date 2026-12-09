@@ -41,8 +41,9 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.RenderingInternals
 import org.jetbrains.kotlin.fir.symbols.lazyDeclarationResolver
-import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
-import org.jetbrains.kotlin.fir.syntax.syntaxComponent
+import org.jetbrains.kotlin.syntax.SyntaxService
+import org.jetbrains.kotlin.fir.syntax.parseTreeKind
+import org.jetbrains.kotlin.fir.syntax.syntaxService
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.utils.ListMultiMap
 import org.jetbrains.kotlin.utils.MultiMap
@@ -218,14 +219,14 @@ class FirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandler(tes
             .groupBy(keySelector = { it.start..it.end }, valueTransform = { it.tag })
             .mapValues { [_, value] -> value.toSet() }
 
-        val syntax = firFile.moduleData.session.syntaxComponent
+        val syntax = firFile.moduleData.session.syntaxService
         val consumer = DebugDiagnosticConsumer(
             syntax, result,
             diagnosedRangesToDiagnosticNames,
             NonSuppressingDiagnosticContext(
                 containingFile = null,
                 languageVersionSettings = LanguageVersionSettingsImpl.DEFAULT,
-                parseTreeKind = firFile.moduleData.session.syntaxComponent.parseTreeKind,
+                parseTreeKind = firFile.moduleData.session.parseTreeKind,
             ),
         )
         val shouldRenderDynamic = DiagnosticsDirectives.MARK_DYNAMIC_CALLS in module.directives
@@ -462,20 +463,20 @@ private fun ConeKotlinType.isFunctionTypeWithDynamicReceiver(session: FirSession
     return hasExplicitDynamicReceiver || hasImplicitDynamicReceiver
 }
 
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 private fun KtSourceElement.parentAsSourceElement(): KtSourceElement? = when (syntaxId) {
     KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION -> with(syntax) { findParentSource(kind) }
     else -> null
 }
 
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 private fun KtSourceElement.operatorSignIfBinary(): KtSourceElement? = when (syntaxId) {
     KotlinSyntaxNodeTypeIds.BINARY_EXPRESSION -> with(syntax) { findOperationReferenceSource(kind) }
     else -> null
 }
 
 private class DebugDiagnosticConsumer(
-    private val syntax: FirSyntaxComponent<*>,
+    private val syntax: SyntaxService<*>,
     private val result: MutableList<KtDiagnostic>,
     private val diagnosedRangesToDiagnosticNames: Map<IntRange, Set<String>>,
     private val diagnosticContext: DiagnosticContext,

@@ -14,16 +14,16 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.isEnabled
-import org.jetbrains.kotlin.fir.syntax.FirModifier
+import org.jetbrains.kotlin.syntax.SourceModifier
 import org.jetbrains.kotlin.fir.types.FirTypeProjection
 import org.jetbrains.kotlin.resolve.Compatibility
 import org.jetbrains.kotlin.resolve.KotlinModifierHelpers.compatibility
 
 context(reporter: DiagnosticReporter, context: CheckerContext)
 internal fun checkCompatibilityType(
-    firstModifier: FirModifier,
-    secondModifier: FirModifier,
-    reportedNodes: MutableSet<FirModifier>,
+    firstModifier: SourceModifier,
+    secondModifier: SourceModifier,
+    reportedNodes: MutableSet<SourceModifier>,
     owner: FirElement?
 ) {
     when (val compatibilityType = compatibility(firstModifier.tokenId, secondModifier.tokenId)) {
@@ -97,7 +97,7 @@ fun checkModifiersCompatibility(typeArgument: FirTypeProjection) {
 
     // general strategy: report no more than one error and any number of warnings
     // therefore, a track of nodes with already reported errors should be kept
-    val reportedNodes = hashSetOf<FirModifier>()
+    val reportedNodes = hashSetOf<SourceModifier>()
 
     val modifiers = modifierList.modifiers
     for ([secondIndex, secondModifier] in modifiers.withIndex()) {

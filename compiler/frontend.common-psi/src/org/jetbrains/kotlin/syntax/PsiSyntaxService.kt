@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.fir.syntax
+package org.jetbrains.kotlin.syntax
 
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiNameIdentifierOwner
@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.KtRealPsiSourceElement
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.KtSourceElementKind
-import org.jetbrains.kotlin.fir.NoMutableState
+import org.jetbrains.kotlin.PsiSpecificApi
 import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.Name
@@ -26,29 +26,18 @@ import org.jetbrains.kotlin.psi.KtPsiUtil.isStatementContainer
 import org.jetbrains.kotlin.psi.psiUtil.allChildren
 import org.jetbrains.kotlin.psi.psiUtil.children
 import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType
-import org.jetbrains.kotlin.psi.psiUtil.getChildOfType
 import org.jetbrains.kotlin.psi.psiUtil.getAssignmentLhsIfUnwrappable
+import org.jetbrains.kotlin.psi.psiUtil.getChildOfType
 import org.jetbrains.kotlin.psi.psiUtil.getExplicitReceiverOfDotQualified
 import org.jetbrains.kotlin.psi.psiUtil.nextLeaf
 import org.jetbrains.kotlin.psi.psiUtil.prevLeaf
 import org.jetbrains.kotlin.psi.psiUtil.startOffsetSkippingComments
-import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
-import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
-import org.jetbrains.kotlin.syntax.ParseTreeKind
-import org.jetbrains.kotlin.syntax.PsiParseTreeKind
-import org.jetbrains.kotlin.syntax.SyntaxId
-import org.jetbrains.kotlin.syntax.elementType
-import org.jetbrains.kotlin.syntax.syntaxId
 import org.jetbrains.kotlin.toKtPsiSourceElement
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
-@NoMutableState
-object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
-    override val parseTreeKind: ParseTreeKind
-        get() = PsiParseTreeKind
-
+object PsiSyntaxService : SyntaxService<KtPsiSourceElement>() {
     override fun KtSourceElement.unwrap(): KtPsiSourceElement {
         return this as? KtPsiSourceElement ?: unwrapError(this@unwrap)
     }
@@ -74,7 +63,7 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
         }
     }
 
-    override fun KtSourceElement.extractModifierList(): FirModifierList? {
+    override fun KtSourceElement.extractModifierList(): SourceModifierList? {
         val source = unwrap()
         // todo this code is buggy. psi for fake declarations (e.g. ImplicitConstructor, EnumGeneratedDeclaration) means a completely different thing
         //  KT-63751
@@ -89,15 +78,15 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
         }
 
         val modifierList = modifierListOwner?.modifierList ?: return null
-        val modifiers = mutableListOf<FirModifier>()
+        val modifiers = mutableListOf<SourceModifier>()
         val annotationSources = mutableListOf<KtSourceElement>()
         for (node in modifierList.node.children()) {
             when (val elementType = node.elementType) {
-                is KtModifierKeywordToken -> modifiers += FirModifier(elementType.tokenId, node.psi.toKtPsiSourceElement())
+                is KtModifierKeywordToken -> modifiers += SourceModifier(elementType.tokenId, node.psi.toKtPsiSourceElement())
                 KtNodeTypes.ANNOTATION_ENTRY -> annotationSources += KtRealPsiSourceElement(node.psi)
             }
         }
-        return FirModifierList(modifiers, annotationSources)
+        return SourceModifierList(modifiers, annotationSources)
     }
 
     override fun KtSourceElement.findContextParameterListSources(): List<KtPsiSourceElement> {
@@ -285,4 +274,12 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
         val affix = getAffix(psi) ?: return null
         return runIf(KtLiteralPrefixAndSuffix.isProhibitedPrefixOrSuffix(affix.node.elementType)) { affix.toKtPsiSourceElement() }
     }
+
+    override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean {
+        return unwrap().psi.containingFile == fileSource.unwrap().psi
+    }
+
+    @PsiSpecificApi
+    override val KtSourceElement.psiContainingFilePath: String?
+        get() = unwrap().psi.containingFile?.virtualFile?.path
 }

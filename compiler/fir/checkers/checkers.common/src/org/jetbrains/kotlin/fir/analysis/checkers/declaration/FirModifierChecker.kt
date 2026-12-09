@@ -30,8 +30,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirScriptSymbol
-import org.jetbrains.kotlin.fir.syntax.FirModifier
-import org.jetbrains.kotlin.fir.syntax.FirModifierList
+import org.jetbrains.kotlin.syntax.SourceModifier
+import org.jetbrains.kotlin.syntax.SourceModifierList
 import org.jetbrains.kotlin.resolve.KotlinModifierHelpers.deprecatedParentTargetMap
 import org.jetbrains.kotlin.resolve.KotlinModifierHelpers.deprecatedTargetPredicateMap
 import org.jetbrains.kotlin.resolve.KotlinModifierHelpers.possibleParentTargetPredicateMap
@@ -59,14 +59,14 @@ object FirModifierChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkModifiers(
-        list: FirModifierList,
+        list: SourceModifierList,
         owner: FirDeclaration,
     ) {
         if (list.modifiers.isEmpty()) return
 
         // general strategy: report no more than one error and any number of warnings
         // therefore, a track of nodes with already reported errors should be kept
-        val reportedNodes = hashSetOf<FirModifier>()
+        val reportedNodes = hashSetOf<SourceModifier>()
 
         val actualTargets = getActualTargetList(owner).defaultTargets
 
@@ -108,7 +108,7 @@ object FirModifierChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkTarget(
         modifierSource: KtSourceElement,
-        modifier: FirModifier,
+        modifier: SourceModifier,
         actualTargets: List<KotlinTarget>,
         parent: FirBasedSymbol<*>?,
     ): Boolean {
@@ -161,7 +161,7 @@ object FirModifierChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkParent(
         modifierSource: KtSourceElement,
-        modifier: FirModifier,
+        modifier: SourceModifier,
         actualParents: List<KotlinTarget>,
         owner: FirDeclaration,
         parent: FirBasedSymbol<*>?,

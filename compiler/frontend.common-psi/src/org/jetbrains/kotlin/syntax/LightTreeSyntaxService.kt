@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.fir.syntax
+package org.jetbrains.kotlin.syntax
 
 import com.intellij.lang.LighterASTNode
 import com.intellij.lang.LighterASTTokenNode
@@ -27,29 +27,17 @@ import org.jetbrains.kotlin.diagnostics.nameIdentifier
 import org.jetbrains.kotlin.diagnostics.selector
 import org.jetbrains.kotlin.diagnostics.userType
 import org.jetbrains.kotlin.diagnostics.valOrVarKeyword
-import org.jetbrains.kotlin.fir.NoMutableState
-import org.jetbrains.kotlin.fir.builder.isUnderscore
 import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
-import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
-import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
-import org.jetbrains.kotlin.syntax.ParseTreeKind
-import org.jetbrains.kotlin.syntax.SyntaxId
-import org.jetbrains.kotlin.syntax.elementType
-import org.jetbrains.kotlin.syntax.syntaxId
 import org.jetbrains.kotlin.toKtLightSourceElement
 import org.jetbrains.kotlin.util.getChildren
 import org.jetbrains.kotlin.util.getPreviousSibling
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
-@NoMutableState
-object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() {
-    override val parseTreeKind: ParseTreeKind
-        get() = LightTreeParseTreeKind
-
+object LightTreeSyntaxService : SyntaxService<KtLightSourceElement>() {
     override fun KtSourceElement.unwrap(): KtLightSourceElement {
         return this as? KtLightSourceElement ?: unwrapError(this@unwrap)
     }
@@ -77,18 +65,18 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         }
     }
 
-    override fun KtSourceElement.extractModifierList(): FirModifierList? {
+    override fun KtSourceElement.extractModifierList(): SourceModifierList? {
         val source = unwrap()
         val tree = source.treeStructure
         val modifierListNode = source.lighterASTNode.getChildren(tree).find { it.tokenType == KtNodeTypes.MODIFIER_LIST }
             ?: return null
         // Keeps the 'padding' of the source element (if its offsets differ from the node's ones) in the modifier sources
         val offsetDelta = source.startOffset - source.lighterASTNode.startOffset
-        val modifiers = mutableListOf<FirModifier>()
+        val modifiers = mutableListOf<SourceModifier>()
         val annotationSources = mutableListOf<KtSourceElement>()
         for (node in modifierListNode.getChildren(tree)) {
             when (val tokenType = node.tokenType) {
-                is KtModifierKeywordToken -> modifiers += FirModifier(
+                is KtModifierKeywordToken -> modifiers += SourceModifier(
                     tokenType.tokenId,
                     node.toKtLightSourceElement(
                         tree,
@@ -99,7 +87,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
                 KtNodeTypes.ANNOTATION_ENTRY -> annotationSources += node.toKtLightSourceElement(tree)
             }
         }
-        return FirModifierList(modifiers, annotationSources)
+        return SourceModifierList(modifiers, annotationSources)
     }
 
     override fun KtSourceElement.findContextParameterListSources(): List<KtLightSourceElement> {
@@ -373,7 +361,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         val source = unwrap()
         val tree = source.treeStructure
         val typeArgumentNode = typeArgument.unwrap().lighterASTNode
-        if (!tree.userType(typeArgumentNode).toString().isUnderscore) return emptyList()
+        if (!tree.userType(typeArgumentNode).toString().all { it == '_' }) return emptyList()
         val annotations = tree.annotations(typeArgumentNode) ?: return emptyList()
         return annotations.map {
             // Keeps 'padding' of parent node in child node
@@ -396,4 +384,11 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
      * See [findProhibitedLiteralPrefixSource].
      */
     override fun KtSourceElement.findProhibitedLiteralSuffixSource(): KtLightSourceElement? = null
+
+    override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean {
+        val source = unwrap()
+        val fileNode = fileSource.unwrap().lighterASTNode
+        val tree = source.treeStructure
+        return generateSequence(tree.getParent(source.lighterASTNode)) { tree.getParent(it) }.any { it == fileNode }
+    }
 }
