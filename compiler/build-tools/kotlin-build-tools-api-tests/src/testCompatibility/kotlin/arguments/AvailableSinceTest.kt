@@ -137,9 +137,9 @@ class AvailableSinceTest : BaseCompilationTest() {
                         @Suppress("DEPRECATION_ERROR")
                         this[JvmCompilationOperation.COMPILER_ARGUMENTS_LOG_LEVEL] = JvmCompilationOperation.CompilerArgumentsLogLevel.DEBUG
                     }
-                    @Suppress("DEPRECATION")
+                    @Suppress("DEPRECATION_ERROR")
                     trySet(JvmCompilationOperation.GENERATE_COMPILER_REF_INDEX.availableSinceVersion) {
-                        @Suppress("DEPRECATION")
+                        @Suppress("DEPRECATION_ERROR")
                         this[JvmCompilationOperation.GENERATE_COMPILER_REF_INDEX] = false
                     }
                 }
