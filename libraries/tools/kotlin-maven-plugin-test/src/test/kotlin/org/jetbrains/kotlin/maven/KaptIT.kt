@@ -276,4 +276,43 @@ class KaptIT : KotlinMavenTestBase() {
             }
         }
     }
+
+    @MavenTest
+    @DisplayName("KT-91878: kapt goals bound by smart defaults are a no-op when no annotation processors are configured")
+    fun testKaptSkippedWhenNoAnnotationProcessorsConfigured(mavenVersion: TestVersions.Maven) {
+        testProject("test-smart-defaults-kapt-without-processors", mavenVersion) {
+            build(
+                "package", "-X",
+                expectedToFail = false
+            ) {
+                assertSmartDefaultsEnabled()
+
+                // the project itself still compiles and its tests pass
+                assertFileExists("target/classes/hello/HelloKt.class")
+                assertFileExists("target/test-classes/hello/HelloTest.class")
+                assertTestsPassed(1)
+
+                assertGoalLogContains("kapt", "Skipping kapt: no annotation processors to run")
+                assertGoalLogContains("test-kapt", "Skipping kapt: no annotation processors to run")
+
+                // the lifecycle-bound kapt goals must not reach the compiler at all
+                assertBuildLogDoesNotContain("[kapt] No annotation processors provided. Skip KAPT processing.")
+
+                // exactly one Kotlin compiler invocation per source set: 'compile' and 'test-compile',
+                // no kapt-related ones
+                assertBuildLogLineCount("Options for KOTLIN DAEMON", 2)
+
+                // no kapt stubs or generated-sources directories are created
+                assertFileDoesNotExist("target/kaptStubs") {
+                    "Kapt stubs directory was created even though no annotation processors are configured"
+                }
+                assertFileDoesNotExist("target/generated-sources/kapt") {
+                    "Kapt generated-sources directory was created even though no annotation processors are configured"
+                }
+                assertFileDoesNotExist("target/generated-sources/kaptKotlin") {
+                    "Kapt Kotlin generated-sources directory was created even though no annotation processors are configured"
+                }
+            }
+        }
+    }
 }

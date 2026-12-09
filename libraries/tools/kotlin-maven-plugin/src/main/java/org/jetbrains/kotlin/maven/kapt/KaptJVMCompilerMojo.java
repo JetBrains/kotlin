@@ -19,6 +19,7 @@ package org.jetbrains.kotlin.maven.kapt;
 import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
 import org.apache.maven.artifact.resolver.ResolutionErrorHandler;
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.compiler.DependencyCoordinate;
 import org.apache.maven.plugins.annotations.*;
 import org.jetbrains.annotations.NotNull;
@@ -135,6 +136,35 @@ public class KaptJVMCompilerMojo extends K2JVMCompileMojo {
         cachedAnnotationProcessingManager = new AnnotationProcessingManager(
                 artifactHandlerManager, session, project, system, resolutionErrorHandler);
         return cachedAnnotationProcessingManager;
+    }
+
+    @Override
+    public void execute() throws MojoExecutionException, MojoFailureException {
+        if (shouldSkipAnnotationProcessing()) {
+            getLog().info("Skipping kapt: no annotation processors to run");
+            return;
+        }
+
+        super.execute();
+    }
+
+    private boolean shouldSkipAnnotationProcessing() {
+        // "stubs"-only mode generates Java stubs without running annotation processing, so it always
+        // has work to do; an unknown aptMode is left to the compiler to report
+        if (!"stubsAndApt".equals(aptMode) && !"apt".equals(aptMode)) return false;
+
+        if (annotationProcessors != null && annotationProcessors.length > 0) return false;
+        if (annotationProcessorPaths != null && !annotationProcessorPaths.isEmpty()) return false;
+
+        if (Boolean.FALSE.equals(includeCompileClasspath)) return true;
+
+        List<String> discoveryClasspath = getAnnotationProcessorDiscoveryClasspath();
+        return discoveryClasspath.stream().map(File::new).noneMatch(this::hasAnnotationProcessors);
+    }
+
+    @NotNull
+    protected List<String> getAnnotationProcessorDiscoveryClasspath() {
+        return classpath;
     }
 
     @NotNull
