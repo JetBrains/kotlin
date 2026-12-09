@@ -47,8 +47,8 @@ class ClasspathShrinkingAfterRebuildFallbackTest : BaseCompilationTest() {
             lib.changeFile("baz.kt") { it.replace("fun baz() = 42", "fun baz(): Long = 42") }
             lib.compile { assertCompiledSources("baz.kt") }
 
-            // `Other` is unchanged, but the snapshot saved by the rebuild misses it, so `useOther.kt` is recompiled
-            app.compile { assertCompiledSources("useOther.kt") }
+            // `Other` is unchanged, so nothing in `app` needs recompilation
+            app.compile { assertNoCompiledSources() }
         }
     }
 }
