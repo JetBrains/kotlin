@@ -6,7 +6,6 @@
 
 package kotlin.reflect.jvm.internal;
 
-import kotlin.Metadata;
 import kotlin.collections.CollectionsKt;
 import kotlin.jvm.internal.*;
 import kotlin.metadata.KmConstructor;
@@ -264,7 +263,7 @@ public class ReflectionFactoryImpl extends ReflectionFactory {
     }
 
     private static boolean isJavaClass(KDeclarationContainerImpl container) {
-        return container.getJClass().getAnnotation(Metadata.class) == null &&
+        return !UtilKt.isKotlinClassOrPackage(container.getJClass()) &&
                !ConvertFromJavaKt.isMappedBuiltin((KClass<?>) container);
     }
 
