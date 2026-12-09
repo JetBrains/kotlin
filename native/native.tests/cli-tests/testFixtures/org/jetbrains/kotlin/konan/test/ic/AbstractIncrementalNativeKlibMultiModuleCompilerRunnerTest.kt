@@ -49,6 +49,7 @@ abstract class AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest :
             outputName = destinationDir.path
             moduleName = testDir.name
             produce = "library"
+            nodefaultlibs = true // The tests compile plain Kotlin, so platform KLIBs are not needed.
             kotlinHome = testRunSettings.get<KotlinNativeHome>().dir.absolutePath
             languageVersion = LanguageVersion.LATEST_STABLE.versionString
         }
