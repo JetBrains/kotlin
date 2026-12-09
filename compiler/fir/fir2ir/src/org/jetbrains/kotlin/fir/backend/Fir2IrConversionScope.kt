@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.extensions.containingReplSnippet
 import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReplSnippetSymbol
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.ir.builders.Scope
@@ -254,6 +255,22 @@ class Fir2IrConversionScope(val configuration: Fir2IrConfiguration) {
     }
 
     fun parent(): IrDeclarationParent? = _parentStack.lastOrNull()
+
+    /**
+     * Checks whether we are currently inside a setter of the given [property],
+     * including any local declaration (e.g., a lambda, a local function, or a local class) within this setter.
+     *
+     * Type parameters of a property are mapped to different IR type parameters in its getter and its setter,
+     * so this information is needed to choose a proper IR type parameter.
+     */
+    fun isInsideSetterOf(property: FirPropertySymbol): Boolean {
+        for (parent in _parentStack.asReversed()) {
+            if (parent !is IrSimpleFunction) continue
+            val accessor = (parent.metadata as? FirMetadataSource.Function)?.fir as? FirPropertyAccessor ?: continue
+            if (accessor.propertySymbol == property) return accessor.isSetter
+        }
+        return false
+    }
 
     fun defaultConversionTypeOrigin(): ConversionTypeOrigin =
         if ((parent() as? IrFunction)?.isSetter == true) ConversionTypeOrigin.SETTER else ConversionTypeOrigin.DEFAULT
