@@ -100,6 +100,7 @@ def build_and_install(target, source_dir: Path, distribution_dir: Path):
     configure_arguments = [
         "./configure",
         f"--prefix={distribution_dir}",
+        "--disable-builddir",
         "--disable-docs",
         "--enable-shared=no",
     ]

@@ -6,7 +6,7 @@ ENV TZ=Etc/UTC
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc-mingw-w64-x86-64 autoconf automake libtool make texinfo file patch curl python3 ca-certificates \
+    gcc-mingw-w64-x86-64 make file patch python3 ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build

@@ -30,17 +30,17 @@ TARGETS = {
     "linux-x86-64": {
         "version": "3.2.1",
         "distribution": "libffi-3.2.1-2-linux-x86-64",
-        "hooks": ["hooks/docker-friendly-configure.sh"],
+        "hooks": [],
     },
     "linux-arm64": {
         "version": "3.2.1",
         "distribution": "libffi-3.2.1-2-linux-arm64",
-        "hooks": ["hooks/docker-friendly-configure.sh"],
+        "hooks": [],
     },
     "mingw-x64": {
         "version": "3.3",
         "distribution": "libffi-3.3-windows-x64-1",
-        "hooks": ["hooks/docker-friendly-configure.sh"],
+        "hooks": [],
         "configure_host": "x86_64-w64-mingw32",
         "archive": "zip",
     },

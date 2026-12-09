@@ -9,7 +9,7 @@ the distribution name and the platform-specific pre-build hooks to run.
 ### Requirements
 * [Python 3](https://www.python.org/)
 * a C toolchain for the target (gcc/clang, mingw-w64 for cross-compiling to Windows)
-* `make`, `tar`, `patch`, `curl`
+* `make`, `tar`, `patch`
 * `autoconf`, `automake` and `libtool`, when the manifest requires regenerating the
   `configure` script (e.g. when sources are fetched as a git tag archive, or when a
   hook edits `configure.ac`)
@@ -27,7 +27,7 @@ To add support for a new platform quirk:
 
 Note that sources fetched as a git tag archive have no pre-generated `configure`
 script: `package.py` regenerates it after running the hooks, and a hook that
-edits `configure.ac` (e.g. `docker-friendly-configure.sh`) regenerates the
+edits `configure.ac` (e.g. `macos-arm64-support.sh`) regenerates the
 `configure` script itself.
 
 ### Usage
@@ -60,13 +60,13 @@ entries in `konan.properties`. Distributions are packed as `.tar.gz`, except for
 Windows, which is packed as `.zip` (the format the Kotlin/Native dependency
 downloader requests on Windows hosts).
 
-| Target         | libffi version | Distribution                   | Archive | Pre-build hooks                     |
-|----------------|----------------|--------------------------------|---------|--------------------------------------|
-| `macos-x64`    | 3.2.1          | `libffi-3.2.1-3-darwin-macos`  | tar.gz  | `hooks/no-ax-enable-builddir.sh`     |
-| `macos-arm64`  | 3.3            | `libffi-3.3-1-macos-arm64`     | tar.gz  | `hooks/macos-arm64-support.sh`       |
-| `linux-x86-64` | 3.2.1          | `libffi-3.2.1-2-linux-x86-64`  | tar.gz  | `hooks/docker-friendly-configure.sh` |
-| `linux-arm64`  | 3.2.1          | `libffi-3.2.1-2-linux-arm64`   | tar.gz  | `hooks/docker-friendly-configure.sh` |
-| `mingw-x64`    | 3.3            | `libffi-3.3-windows-x64-1`      | zip     | `hooks/docker-friendly-configure.sh` |
+| Target         | libffi version | Distribution                   | Archive | Pre-build hooks                |
+|----------------|----------------|--------------------------------|---------|--------------------------------|
+| `macos-x64`    | 3.2.1          | `libffi-3.2.1-3-darwin-macos`  | tar.gz  | —                              |
+| `macos-arm64`  | 3.3            | `libffi-3.3-1-macos-arm64`     | tar.gz  | `hooks/macos-arm64-support.sh` |
+| `linux-x86-64` | 3.2.1          | `libffi-3.2.1-2-linux-x86-64`  | tar.gz  | —                              |
+| `linux-arm64`  | 3.2.1          | `libffi-3.2.1-2-linux-arm64`   | tar.gz  | —                              |
+| `mingw-x64`    | 3.3            | `libffi-3.3-windows-x64-1`     | zip     | —                              |
 
 ### Docker
 
