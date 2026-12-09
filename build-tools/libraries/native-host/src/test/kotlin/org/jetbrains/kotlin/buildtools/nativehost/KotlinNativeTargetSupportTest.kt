@@ -26,7 +26,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-@Isolated("The HostManager comparison modifies system properties")
+@Isolated("Changes the os.name and os.arch system properties")
 @OptIn(DelicateKotlinNativeHostApi::class)
 class KotlinNativeTargetSupportTest {
 
@@ -111,12 +111,12 @@ class KotlinNativeTargetSupportTest {
     @Test
     fun `bundled targets agree with HostManager`() {
         val enabledByHost = HostManager().enabledByHost
-        // Catches a host that only HostManager or only the library has.
+        // Catches a host that only one side has.
         assertEquals(enabledByHost.keys, bundled.supportedHosts.map { bundled.hostTarget(it) }.toSet())
 
         bundled.supportedHosts.forEach { host ->
             val enabled = enabledByHost.getValue(bundled.hostTarget(host)!!)
-            // HostManager has one list for both.
+            // enabledByHost is one list for both.
             assertEquals(enabled, bundled.targets(host, BINARIES), "${host.name} binaries")
             assertEquals(enabled, bundled.targets(host, CINTEROP), "${host.name} cinterop")
             // Whatever a host produces binaries for, it compiles klibs for.

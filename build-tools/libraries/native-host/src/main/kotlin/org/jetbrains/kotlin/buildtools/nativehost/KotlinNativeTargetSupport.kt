@@ -25,14 +25,13 @@ public class KotlinNativeTargetSupport private constructor(
 
     /**
      * The hosts that have a Kotlin/Native distribution, in the order of the [KotlinNativeHostOs] entries.
-     * `host in supportedHosts` tells whether a host is supported. For the current host it is what
-     * `HostManager.hostIsSupported` returns.
+     * `host in supportedHosts` tells whether a host is supported.
      */
     public val supportedHosts: List<KotlinNativeHost> get() = hostTargets.keys.toList()
 
     /**
      * The target whose binaries run directly on the [host], e.g. [KonanTarget.MACOS_ARM64] on an Apple Silicon Mac,
-     * or `null` if the host is not supported. For the current host it is what `HostManager.hostOrNull` returns.
+     * or `null` if the host is not supported.
      */
     public fun hostTarget(host: KotlinNativeHost): KonanTarget? = hostTargets[host]
 
@@ -45,8 +44,6 @@ public class KotlinNativeTargetSupport private constructor(
     /**
      * Whether the [host] supports the [capability] for the [target]. For example, only a macOS host supports
      * [KotlinNativeHostCapability.BINARIES] for [KonanTarget.IOS_ARM64].
-     *
-     * `HostManager().isEnabled(target)` has one answer for all capabilities and throws on an unsupported host.
      */
     public fun supports(host: KotlinNativeHost, target: KonanTarget, capability: KotlinNativeHostCapability): Boolean =
         target in targets(host, capability)
@@ -71,7 +68,7 @@ public class KotlinNativeTargetSupport private constructor(
         @DelicateKotlinNativeHostApi
         public fun bundled(): KotlinNativeTargetSupport = bundled
 
-        // Copied from HostManager.enabledByHost in kotlin-native-utils; KotlinNativeTargetSupportTest checks they agree.
+        // A copy of the Kotlin/Native data in kotlin-native-utils. KotlinNativeTargetSupportTest checks that they agree.
         private val commonTargets: Set<KonanTarget> = setOf(
             KonanTarget.LINUX_X64,
             KonanTarget.LINUX_ARM32_HFP,
