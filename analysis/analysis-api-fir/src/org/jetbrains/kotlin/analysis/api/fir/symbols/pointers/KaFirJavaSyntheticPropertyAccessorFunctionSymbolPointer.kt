@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.api.fir.symbols.pointers
 
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSyntheticJavaPropertySymbol
@@ -44,7 +45,11 @@ internal class KaFirJavaSyntheticPropertyAccessorFunctionSymbolPointer(
             syntheticProperty.setter?.delegate?.symbol ?: return null
         }
 
-        return analysisSession.firSymbolBuilder.functionBuilder.buildNamedFunctionSymbol(functionSymbol)
+        val symbol = analysisSession.firSymbolBuilder.functionBuilder.buildNamedFunctionSymbol(functionSymbol)
+
+        // The property in the scope of the owner can take the accessor of a superclass, which has another owner, or its fake override.
+        // The pointer is created only for an accessor that the owner declares.
+        return symbol.takeIf { it.isMemberOf(owner) && !it.firSymbol.isDeclarationSiteFakeOverride }
     }
 
     override fun pointsToTheSameSymbolAs(other: KaSymbolPointer<KaSymbol>): Boolean {

@@ -13,12 +13,20 @@ import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.FirCallableSignature
 import org.jetbrains.kotlin.analysis.utils.printer.prettyPrint
+import org.jetbrains.kotlin.fir.baseForIntersectionOverride
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
+import org.jetbrains.kotlin.fir.isIntersectionOverride
+import org.jetbrains.kotlin.fir.isSubstitutionOverride
 import org.jetbrains.kotlin.fir.scopes.FirScope
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.SyntheticSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirSyntheticPropertySymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeLookupTag
+import org.jetbrains.kotlin.fir.types.ConeIntersectionType
+import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import java.lang.reflect.Modifier
@@ -81,6 +89,62 @@ internal inline fun <reified D : FirCallableDeclaration> FirScope.findMemberWith
  */
 internal fun KaCallableSymbol.isMemberOf(owner: FirClassSymbol<*>): Boolean =
     firSymbol.containingClassLookupTag() == owner.toLookupTag()
+
+/**
+ * Whether this callable is a fake override in the scope of the class that contains it, e.g., a substitution override in a subclass of a
+ * generic class.
+ *
+ * A fake override of a use site, in the scope of a parameterized type or of an intersection type, is unwrapped to the callable that the
+ * scope of the class has instead.
+ */
+internal val FirCallableSymbol<*>.isDeclarationSiteFakeOverride: Boolean
+    get() {
+        val symbol = unwrapUseSiteSubstitutionOverrides()
+        return when {
+            symbol.isSubstitutionOverride -> true
+            symbol.isIntersectionOverride -> when (symbol.dispatchReceiverType) {
+                // The containing class of an intersection override of a use site is the class of its base
+                is ConeIntersectionType -> symbol.baseForIntersectionOverride?.isDeclarationSiteFakeOverride == true
+                else -> true
+            }
+
+            else -> false
+        }
+    }
+
+/**
+ * Whether this property comes from the synthetic properties scope, and the class that contains it declares neither of its accessors.
+ *
+ * Such a property is contained in that class, but it's the property of a superclass, e.g., `foo` in the scope of `Derived`:
+ *
+ * ```java
+ * public class Base<T> {
+ *     public T getFoo() { return null; }
+ *     public void setFoo(T value) {}
+ * }
+ *
+ * public class Derived extends Base<String> {}
+ * ```
+ *
+ * A property from the member scope of a Java class is the property of that class, whichever accessors it has.
+ */
+internal val FirSyntheticPropertySymbol.isFakeOverride: Boolean
+    get() {
+        if (this !is SyntheticSymbol) return false
+        val getter = getterSymbol?.delegateFunctionSymbol ?: return false
+        val setter = setterSymbol?.delegateFunctionSymbol
+
+        // The class of the getter contains the property
+        val containingClass = getter.containingClassLookupTag() ?: return false
+        return getter.isDeclarationSiteFakeOverride && setter?.isDeclaredIn(containingClass) != true
+    }
+
+/**
+ * Returns whether the class with [classLookupTag] declares this callable. A callable that the class inherits is a
+ * [fake override][isDeclarationSiteFakeOverride] in it or a member of its superclass.
+ */
+private fun FirCallableSymbol<*>.isDeclaredIn(classLookupTag: ConeClassLikeLookupTag): Boolean =
+    containingClassLookupTag() == classLookupTag && !isDeclarationSiteFakeOverride
 
 internal inline fun <reified D : FirCallableDeclaration> Collection<FirCallableSymbol<*>>.findDeclarationWithSignatureBySymbols(
     signature: FirCallableSignature,

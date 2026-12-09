@@ -3,4 +3,4 @@ Initial from Sources of main:
 open fun setFoo(value: kotlin.String)
 
 Restored in Sources of restoreInContextOf:
-override fun setFoo(value: kotlin.String!)
+<NOT RESTORED>

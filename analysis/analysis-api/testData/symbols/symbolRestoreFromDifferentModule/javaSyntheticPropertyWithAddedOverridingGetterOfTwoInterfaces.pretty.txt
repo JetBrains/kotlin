@@ -3,6 +3,4 @@ override val foo: kotlin.String!
   get()
 
 Restored in Sources of restoreInContextOf:
-val foo: kotlin.String!
-  @java.lang.Override
-  get()
+<NOT RESTORED>
