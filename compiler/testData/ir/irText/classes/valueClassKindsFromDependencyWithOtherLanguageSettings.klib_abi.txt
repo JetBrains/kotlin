@@ -1,0 +1,31 @@
+Module: lib
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: false
+// - Show declarations: true
+
+// Library unique name: <lib>
+final value class /InlineValue { // /InlineValue|null[0]
+    final val x // /InlineValue.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /InlineValue.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /InlineValue.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /InlineValue.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /InlineValue.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /InlineValue.toString|toString(){}[0]
+}
+Module: main
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: false
+// - Show declarations: true
+
+// Library unique name: <main>
+final value class /FullValue { // /FullValue|null[0]
+    final val x // /FullValue.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /FullValue.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /FullValue.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /FullValue.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /FullValue.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /FullValue.toString|toString(){}[0]
+}
+final fun /use(/InlineValue, /FullValue) // /use|use(InlineValue;FullValue){}[0]

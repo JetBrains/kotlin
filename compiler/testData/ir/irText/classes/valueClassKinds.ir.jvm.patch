@@ -1,0 +1,11 @@
+--- a/valueClassKinds.ir.txt
++++ b/valueClassKinds.ir.jvm.txt
+@@ -300,6 +300,8 @@
+               receiver: GET_VAR '<this>: <root>.LegacyInline declared in <root>.LegacyInline.toString' type=<root>.LegacyInline origin=null
+             CONST String type=kotlin.String value=")"
+   CLASS CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [value] superTypes:[kotlin.Any]
++    annotations:
++      JvmInline
+     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.OptionalJvmInlineValue
+     PROPERTY name:x visibility:public modality:FINAL [val]
+       FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:private [final]

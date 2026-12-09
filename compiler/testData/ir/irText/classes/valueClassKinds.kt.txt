@@ -1,0 +1,213 @@
+value class FullValue {
+  val x: Int
+    field = x
+    get
+
+  constructor(x: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is FullValue -> return false
+    }
+    val tmp_0: FullValue = other /*as FullValue */
+    when {
+      EQEQ(arg0 = <this>.#x, arg1 = tmp_0.#x).not() -> return false
+    }
+    return true
+  }
+
+  override fun hashCode(): Int {
+    return <this>.#x.hashCode()
+  }
+
+  override fun toString(): String {
+    return "FullValue(" + "x=" + <this>.#x + ")"
+  }
+
+}
+
+value class FullValueWithTwoFields {
+  val x: Int
+    field = x
+    get
+
+  val y: String
+    field = y
+    get
+
+  constructor(x: Int, y: String) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is FullValueWithTwoFields -> return false
+    }
+    val tmp_1: FullValueWithTwoFields = other /*as FullValueWithTwoFields */
+    when {
+      EQEQ(arg0 = <this>.#x, arg1 = tmp_1.#x).not() -> return false
+    }
+    when {
+      EQEQ(arg0 = <this>.#y, arg1 = tmp_1.#y).not() -> return false
+    }
+    return true
+  }
+
+  override fun hashCode(): Int {
+    var result: Int = <this>.#x.hashCode()
+    result = result.times(other = 31).plus(other = <this>.#y.hashCode())
+    return result
+  }
+
+  override fun toString(): String {
+    return "FullValueWithTwoFields(" + "x=" + <this>.#x + ", " + "y=" + <this>.#y + ")"
+  }
+
+}
+
+value class InlineValue {
+  val x: Int
+    field = x
+    get
+
+  constructor(x: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is InlineValue -> return false
+    }
+    val tmp_2: InlineValue = other /*as InlineValue */
+    when {
+      EQEQ(arg0 = <this>.#x, arg1 = tmp_2.#x).not() -> return false
+    }
+    return true
+  }
+
+  override fun hashCode(): Int {
+    return <this>.#x.hashCode()
+  }
+
+  override fun toString(): String {
+    return "InlineValue(" + "x=" + <this>.#x + ")"
+  }
+
+}
+
+value class LegacyInline {
+  val x: Int
+    field = x
+    get
+
+  constructor(x: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is LegacyInline -> return false
+    }
+    val tmp_3: LegacyInline = other /*as LegacyInline */
+    when {
+      EQEQ(arg0 = <this>.#x, arg1 = tmp_3.#x).not() -> return false
+    }
+    return true
+  }
+
+  override fun hashCode(): Int {
+    return <this>.#x.hashCode()
+  }
+
+  override fun toString(): String {
+    return "LegacyInline(" + "x=" + <this>.#x + ")"
+  }
+
+}
+
+value class OptionalJvmInlineValue {
+  val x: Int
+    field = x
+    get
+
+  constructor(x: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is OptionalJvmInlineValue -> return false
+    }
+    val tmp_4: OptionalJvmInlineValue = other /*as OptionalJvmInlineValue */
+    when {
+      EQEQ(arg0 = <this>.#x, arg1 = tmp_4.#x).not() -> return false
+    }
+    return true
+  }
+
+  override fun hashCode(): Int {
+    return <this>.#x.hashCode()
+  }
+
+  override fun toString(): String {
+    return "OptionalJvmInlineValue(" + "x=" + <this>.#x + ")"
+  }
+
+}
+
+class Regular {
+  val x: Int
+    field = x
+    get
+
+  constructor(x: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+value class ValueInline {
+  val x: Int
+    field = x
+    get
+
+  constructor(x: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is ValueInline -> return false
+    }
+    val tmp_5: ValueInline = other /*as ValueInline */
+    when {
+      EQEQ(arg0 = <this>.#x, arg1 = tmp_5.#x).not() -> return false
+    }
+    return true
+  }
+
+  override fun hashCode(): Int {
+    return <this>.#x.hashCode()
+  }
+
+  override fun toString(): String {
+    return "ValueInline(" + "x=" + <this>.#x + ")"
+  }
+
+}

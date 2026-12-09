@@ -1,0 +1,11 @@
+--- a/valueClassKindsFromDependencyWithOtherLanguageSettings.ir.txt
++++ b/valueClassKindsFromDependencyWithOtherLanguageSettings.ir.jklib.txt
+@@ -1,6 +1,8 @@
+ Module: lib
+ FILE fqName:<root> fileName:/lib.kt
+   CLASS CLASS name:InlineValue modality:FINAL visibility:public [value] superTypes:[kotlin.Any]
++    annotations:
++      JvmInline
+     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.InlineValue
+     PROPERTY name:x visibility:public modality:FINAL [val]
+       FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:private [final]
