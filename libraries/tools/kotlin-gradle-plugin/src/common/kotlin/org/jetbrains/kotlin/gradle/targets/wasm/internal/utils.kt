@@ -5,17 +5,10 @@
 
 package org.jetbrains.kotlin.gradle.targets.wasm.internal
 
-import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.js.webTargetVariant
 
 internal val KotlinJsIrTarget.isWasm: Boolean
-    get() = webTargetVariant(
-        jsVariant = false,
-        wasmVariant = true,
-    )
-
-internal val KotlinJsIrCompilation.isWasm: Boolean
     get() = webTargetVariant(
         jsVariant = false,
         wasmVariant = true,

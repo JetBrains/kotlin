@@ -137,7 +137,7 @@ constructor(
     @get:Internal
     internal abstract val npmToolingEnvDir: DirectoryProperty
 
-    private val isWasm = compilation.isWasm
+    private val isWasm = compilation.target.isWasm
 
     @get:Internal
     override val requiredNpmDependencies: Set<RequiredKotlinJsDependency>
