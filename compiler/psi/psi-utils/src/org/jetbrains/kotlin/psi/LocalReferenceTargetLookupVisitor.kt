@@ -34,9 +34,9 @@ fun KtNameReferenceExpression.lookupLocally(): KtNamedDeclaration? {
 
 private val KtElement.nonContainerParent: KtElement?
     get() {
-        var e = parent ?: context
-        while (e != null && (e is KtContainerNode || e is KtCodeFragment)) {
-            e = e.parent ?: e.context
+        var e = parent
+        while (e != null && e is KtContainerNode) {
+            e = e.parent
         }
         return e as? KtElement
     }
@@ -640,7 +640,6 @@ object LookupLocallyInternals {
             is KtIfExpression,
             is KtWhenExpression,
             is KtBlockExpression,
-            is KtExpressionCodeFragment,
             is KtWhenConditionInRange,
             is KtSimpleNameStringTemplateEntry,
             is KtWhenConditionWithExpression,
