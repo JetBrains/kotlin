@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0" type="baseline" client="cli" dependencies="false" name="Lint" variant="all" version="9.4.0">
+
+    <issue
+        id="FilePropertyDetector"
+        message="`Property&lt;File>` is discouraged. Use `RegularFileProperty` or `DirectoryProperty`."
+        errorLine1="    val destinationDirectory: Property&lt;File>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/common/kotlin/org/jetbrains/kotlin/gradle/tasks/IncrementalSyncTask.kt"
+            line="44"
+            column="9"/>
+    </issue>
+
+</issues>

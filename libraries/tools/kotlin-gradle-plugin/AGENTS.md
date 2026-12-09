@@ -72,6 +72,15 @@ End-to-end tests using Gradle TestKit. Located in [`kotlin-gradle-plugin-integra
 - `@ExperimentalKotlinGradlePluginApi` - unstable public API
 - `@InternalKotlinGradlePluginApi` - internal API, no compatibility guarantees
 
+## Android Lint
+
+Android Lint with `androidx.lint:lint-gradle` checks runs as part of `check`; new violations fail the build,
+known ones are in `lint-baseline.xml`. See [android-lint.md](../../../docs/build-tools/gradle/conventions/android-lint.md).
+
+```bash
+./gradlew :kotlin-gradle-plugin:androidLint
+```
+
 ## Conventions
 
 Conventions are located in [docs/build-tools/gradle/guidelines](../../../docs/build-tools/gradle/conventions) directory.
