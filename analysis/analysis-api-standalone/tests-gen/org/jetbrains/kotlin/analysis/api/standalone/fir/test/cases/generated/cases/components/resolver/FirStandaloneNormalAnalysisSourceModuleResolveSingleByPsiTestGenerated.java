@@ -1161,6 +1161,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
   }
 
   @Test
+  @TestMetadata("parameterVsConstructorPropertyConflict.kt")
+  public void testParameterVsConstructorPropertyConflict() {
+    run("parameterVsConstructorPropertyConflict.kt");
+  }
+
+  @Test
   @TestMetadata("PlusAssignByHand.kt")
   public void testPlusAssignByHand() {
     run("PlusAssignByHand.kt");
