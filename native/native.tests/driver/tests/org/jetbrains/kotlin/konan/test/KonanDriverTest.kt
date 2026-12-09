@@ -7,7 +7,9 @@ package org.jetbrains.kotlin.konan.test
 
 import com.intellij.testFramework.TestDataPath
 import org.jetbrains.kotlin.config.nativeBinaryOptions.GCSchedulerType
+import org.jetbrains.kotlin.konan.target.Architecture
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.test.blackbox.AbstractNativeSimpleTest
 import org.jetbrains.kotlin.konan.test.blackbox.generateTestCaseWithSingleModule
 import org.jetbrains.kotlin.konan.test.blackbox.support.*
@@ -93,11 +95,21 @@ class KonanDriverTest : AbstractNativeSimpleTest() {
         // No need to test with different GC schedulers
         Assumptions.assumeFalse(testRunSettings.get<GCScheduler>().scheduler == GCSchedulerType.AGGRESSIVE)
 
+        val isGlobalISelSupported = targets.testTarget.architecture == Architecture.ARM64 &&
+                targets.testTarget != KonanTarget.WATCHOS_ARM64
         compileSimpleFile(listOf("-Xllvm-isel=global", "-Xverbose-phases=ObjectFiles")).let {
-            assertTrue(
-                    it.stderr.contains("-global-isel=true"),
-                    "'-global-isel=true' must be passed to clang with -Xllvm-isel=global.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
-            )
+            if (isGlobalISelSupported) {
+                assertTrue(
+                        it.stderr.contains("-global-isel=true"),
+                        "'-global-isel=true' must be passed to clang with -Xllvm-isel=global.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
+                )
+            } else {
+                assertTrue(
+                        "GlobalISel is not supported for target" in it.stderr &&
+                                "-fast-isel=false" in it.stderr && "-global-isel=false" in it.stderr,
+                        "Unsupported GlobalISel targets must warn and fall back to SelectionDAG.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
+                )
+            }
         }
         compileSimpleFile(listOf("-Xllvm-isel=selection-dag", "-Xverbose-phases=ObjectFiles")).let {
             assertTrue(

@@ -61,7 +61,7 @@ internal class BitcodeCompiler(
                         else -> configurables.clangNooptFlags
                     })
                     addNonEmpty(configurables.currentRelocationMode(context).translateToClangCc1Flag())
-                    config.instructionSelector?.let { addNonEmpty(it.translateToClangFlag()) }
+                    addNonEmpty(config.instructionSelector.translateToClangFlag())
                 }
         val bitcodePath = bitcodeFile.absoluteFile.normalize().path
         val objectPath = objectFile.absoluteFile.normalize().path
