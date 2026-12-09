@@ -391,15 +391,18 @@ object ConeLombokAnnotations {
         fun asGetter(): Getter = Getter(accessLevel = AccessLevel.PUBLIC, annotation = annotation)
 
         fun asRequiredArgsConstructor(classSymbol: FirClassSymbol<*>): RequiredArgsConstructor? {
-            // Only for Java case with existing explicit constructor and without given static name,
-            // @Data does nothing with constructors
-            return runIf(!classSymbol.hasJavaOrigin || !containsExplicitConstructor(classSymbol) || staticConstructor != null) {
-                RequiredArgsConstructor(
-                    accessLevel = AccessLevel.PUBLIC,
-                    staticName = staticConstructor,
-                    annotation = annotation,
-                )
+            if (classSymbol.hasJavaOrigin) {
+                // Only for Java case with existing explicit constructor and without given static name,
+                // @Data does nothing with constructors
+                if (containsExplicitConstructor(classSymbol) && staticConstructor == null) return null
+            } else {
+                if (classSymbol.primaryConstructorParameters()?.all { !it.isVararg } != true) return null
             }
+            return RequiredArgsConstructor(
+                accessLevel = AccessLevel.PUBLIC,
+                staticName = staticConstructor,
+                annotation = annotation,
+            )
         }
 
         fun toEqualsAndHashCode(): EqualsAndHashCode {
