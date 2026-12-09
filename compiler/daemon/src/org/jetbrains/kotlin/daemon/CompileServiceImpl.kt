@@ -1578,9 +1578,9 @@ internal class KotlinToolchainsHolder(classloader: ClassLoader) {
     class BuildSessionHolder(val buildSession: KotlinToolchains.BuildSession)
 }
 
-private const val CALLBACK_BUFFER_SIZE = 128
+internal const val CALLBACK_BUFFER_SIZE = 128
 
-private class BufferingMessageReporter(
+internal class BufferingMessageReporter(
     val callbackChannel: DaemonCallbackChannel,
     val serializationFormat: SerializationFormat,
     val rpcProfiler: Profiler,
