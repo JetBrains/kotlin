@@ -120,11 +120,19 @@ fun collectUseSiteContainers(element: PsiElement, resolutionFacade: LLResolution
 }
 
 /**
+ * Returns the declarations around this element, innermost first, except function type parameters, which aren't declarations in FIR.
+ * With [withSelf], the element itself comes first if it is such a declaration.
+ */
+@KaImplementationDetail
+fun PsiElement.parentDeclarationsWithFir(withSelf: Boolean): Sequence<KtDeclaration> =
+    parentsOfType<KtDeclaration>(withSelf).filterNot { it is KtParameter && it.isFunctionTypeParameter }
+
+/**
  * Returns the FIR declarations that contain this element, outermost first, followed by the FIR declaration of the element
  * itself if it has one.
  */
 internal fun PsiElement.resolveContainingDeclarations(resolutionFacade: LLResolutionFacade): List<FirDeclaration> =
-    parentsOfType<KtDeclaration>()
+    parentDeclarationsWithFir(withSelf = true)
         .map { it.resolveToFirSymbol(resolutionFacade).fir }
         .toList()
         .asReversed()
