@@ -238,6 +238,7 @@ val businessLogicTestSuits = setOf(
     "testBuildSession",
     "testLint",
     "testIcEvents",
+    "testLegacyDaemon",
     "testNative", // smoke tests for Native running even when kotlin.native.enabled == false
 )
 
@@ -371,6 +372,14 @@ testing {
         named<JvmTestSuite>("testDaemonOptions") {
             dependencies {
                 implementation(project(":daemon-common"))
+            }
+        }
+
+        named<JvmTestSuite>("testLegacyDaemon") {
+            targets.all {
+                testTask.configure {
+                    systemProperty("kotlin.buildtools.daemon.legacy.mode", "true")
+                }
             }
         }
 

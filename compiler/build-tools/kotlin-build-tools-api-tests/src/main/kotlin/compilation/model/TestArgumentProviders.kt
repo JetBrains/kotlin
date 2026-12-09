@@ -47,12 +47,7 @@ class BtaV2StrategyAgnosticCompilationTestArgumentProvider : ArgumentsProvider {
                 ), named(
                     "[v2][${kotlinToolchains.getCompilerVersion()}][daemon]",
                     kotlinToolchains to kotlinToolchains.daemonExecutionPolicy {
-                        if (KotlinToolingVersion(kotlinToolchains.getCompilerVersion()) >= KotlinToolingVersion(2, 5, 20, "snapshot")) {
-                            val newUserDir = Path(".").listDirectoryEntries().first { it.isDirectory() }
-                            this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = listOf(
-                                "Duser.dir=${newUserDir.absolute()}"
-                            )
-                        }
+                        configureUserDir(kotlinToolchains)
                     }
                 )
             )
@@ -104,18 +99,7 @@ class DefaultStrategyAgnosticCompilationTestArgumentProvider : ArgumentsProvider
                         ) {
                             namedArgument.payload().let {
                                 it to it.daemonExecutionPolicy {
-                                    if (KotlinToolingVersion(it.getCompilerVersion()) >= KotlinToolingVersion(
-                                            2,
-                                            5,
-                                            20,
-                                            "snapshot"
-                                        )
-                                    ) {
-                                        val newUserDir = Path(".").listDirectoryEntries().first { it.isDirectory() }
-                                        this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = listOf(
-                                            "Duser.dir=${newUserDir.absolute()}"
-                                        )
-                                    }
+                                    configureUserDir(it)
                                 }
                             }
                         }
@@ -295,6 +279,21 @@ class BtaVersionsCompilationTestArgumentProvider : ArgumentsProvider {
 private fun ClassLoader.withoutV2Implementation(): ClassLoader = object : ClassLoader(this) {
     override fun getResources(name: String): Enumeration<URL> =
         if (name == "META-INF/services/${KotlinToolchains::class.java.name}") Collections.emptyEnumeration() else super.getResources(name)
+}
+
+private fun ExecutionPolicy.WithDaemon.Builder.configureUserDir(kotlinToolchains: KotlinToolchains) {
+    if (KotlinToolingVersion(kotlinToolchains.getCompilerVersion()) >= KotlinToolingVersion(
+            2,
+            5,
+            20,
+            "snapshot"
+        ) && System.getProperty("kotlin.buildtools.daemon.legacy.mode")?.toBoolean() != true
+    ) {
+        val newUserDir = Path(".").listDirectoryEntries().first { it.isDirectory() }
+        this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = listOf(
+            "Duser.dir=${newUserDir.absolute()}"
+        )
+    }
 }
 
 typealias ProjectCreator = BaseCompilationTest.(ProjectAction) -> Unit
