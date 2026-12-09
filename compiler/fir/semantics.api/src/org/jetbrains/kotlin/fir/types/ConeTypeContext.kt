@@ -437,7 +437,7 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             is ConeStubType -> MIXED
             is ConeTypeVariableType -> error("Rich error dimension of a type variable is not defined until it's fixed: $type")
             is ConeTypeParameterType -> type.lookupTag.typeParameterSymbol.richErrorDimension(visitedTypeParameters)
-            is ConeErrorType -> MIXED
+            is ConeErrorType -> NON_ERROR
             is ConeClassLikeType -> {
                 val symbol = type.lookupTag.toSymbol(session)
                 when {
