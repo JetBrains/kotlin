@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.gradle
 
 import org.gradle.api.GradleException
+import org.gradle.kotlin.dsl.kotlin
 import org.gradle.tooling.BuildAction
 import org.gradle.tooling.BuildController
 import org.gradle.tooling.UnknownModelException
@@ -18,6 +19,8 @@ import org.jetbrains.kotlin.importmodels.ModelRequest
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitId
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.parameters
+import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
+import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt.parameters as dependenciesParameters
 import org.jetbrains.kotlin.importmodels.proto.Error
 import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.Result
@@ -234,6 +237,58 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
             assertFalse(compilerVersion.hasClassifier())
         }
     }
+
+    @GradleTest
+    @JvmGradlePluginTests
+    fun `an included build's project entry identifies the producing build and project`(gradleVersion: GradleVersion) {
+        modelRetrievalBuildOptions().forEach { buildOptions ->
+            project(projectName = "importModelsJvmIncludedBuild", gradleVersion = gradleVersion, buildOptions = buildOptions) {
+                disableDefaultStdlibDependency()
+                exposeKotlinImportModelRequests()
+                failWhenRealizedUnrelatedTask()
+
+                // Gradle substitutes the module with the included build's `:library` project, so
+                // the entry's own paths identify the producer across the build boundary
+                val projectEntry = serveMainDependencies().classpathEntriesList.single { it.hasProject() }.project
+                assertEquals(":tools", projectEntry.buildPath)
+                assertEquals(":library", projectEntry.projectPath)
+            }
+        }
+    }
+
+    @GradleTest
+    @GradleTestVersions(additionalVersions = [TestVersions.Gradle.G_9_2])
+    @JvmGradlePluginTests
+    fun `keeps the classpath beside a resolution failure whose message getter throws`(gradleVersion: GradleVersion) {
+        // The wrapper's failed selection carries the failure whose message getter throws an NPE
+        // before Gradle 9.6: https://github.com/gradle/gradle/issues/36284
+        // 9.2.1 is additionally pinned as a confirmed-affected version
+        modelRetrievalBuildOptions().forEach { buildOptions ->
+            project(projectName = "empty", gradleVersion = gradleVersion, buildOptions = buildOptions) {
+                plugins { kotlin("jvm") }
+                disableDefaultStdlibDependency()
+                exposeKotlinImportModelRequests()
+                failWhenRealizedUnrelatedTask()
+                buildScriptInjection {
+                    project.dependencies.add("implementation", "androidx.room:room-sqlite-wrapper:2.8.3")
+                    project.dependencies.add("implementation", "androidx.room:room-runtime:2.8.3")
+                }
+
+                val model = serveMainDependencies()
+                // room-runtime resolves as its JVM variant, `room-runtime-jvm`
+                assertContains(
+                    model.classpathEntriesList
+                        .filter { it.hasBinary() && it.binary.hasCoordinates() }
+                        .map { it.binary.coordinates.module },
+                    "room-runtime-jvm",
+                )
+                val unresolved = model.unresolvedDependenciesList.single()
+                assertEquals("androidx.room", unresolved.coordinates.group)
+                assertEquals("room-sqlite-wrapper", unresolved.coordinates.module)
+                assertTrue(unresolved.failureMessage.isNotEmpty())
+            }
+        }
+    }
 }
 
 // Retrieval realizes no task beyond the models' needs: an unrelated task whose
@@ -273,6 +328,24 @@ private fun TestProject.serveUnitsOf(
 )
 
 private fun unitParametersOf(unitId: CompilationUnitId): ByteArray = parameters { compilationUnitId = unitId }.toByteArray()
+
+private fun TestProject.serveMainDependencies(): DependenciesModel {
+    val walk = runBuildAction(
+        KotlinImportModelsBuildAction(
+            probeRequests = listOf(
+                KotlinImportModelRequestImpl(
+                    KotlinImportModelIds.DEPENDENCIES,
+                    dependenciesParameters {
+                        compilationUnitId = compilationUnitId { value = MAIN_UNIT_ID }
+                        scope = DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE
+                        coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+                    }.toByteArray(),
+                ),
+            ),
+        ),
+    )
+    return Result.parseFrom(walk.probeResponses.single().resultBytes).model.unpack(DependenciesModel::class.java)
+}
 
 // The first probe response serves the own unit, the last the foreign one
 private fun assertServesOwnUnitsAndRejectsSibling(
