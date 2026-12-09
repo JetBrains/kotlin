@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.buildtools.tests
 
-import org.jetbrains.kotlin.buildtools.api.BaseCompilationOperation
-import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.tests.SmokeCompilationMetricsTest.Companion.Jvm.daemonMetricNames
@@ -14,6 +12,7 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertCompiledSources
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertOutputs
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.*
+import org.jetbrains.kotlin.buildtools.tests.compilation.util.isNativeImageG1GcEnabled
 import org.jetbrains.kotlin.test.TestMetadata
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -33,11 +32,13 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
         project {
             val module1 = module("basic-multimodule-project/module-1")
 
-            val expectedNames = when (this) {
-                is MetadataProject -> Metadata.nonIncrementalMetricNames
-                is JvmProject -> Jvm.nonIncrementalMetricNames
-                else -> Klib.nonIncrementalMetricNames
-            } + maybeGetDaemonMetricNames()
+            val expectedNames = expectedPolicyMetricNames(
+                when (this) {
+                    is MetadataProject -> Metadata.nonIncrementalMetricNames
+                    is JvmProject -> Jvm.nonIncrementalMetricNames
+                    else -> Klib.nonIncrementalMetricNames
+                }
+            )
 
             module1.compileWithMetrics { metrics ->
                 val allNames = metrics.all().map { it.name }.toSet()
@@ -61,7 +62,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             val module2 = module("basic-multimodule-project/module-2", listOf(module1))
 
             module1.compileWithMetrics { metrics ->
-                val expectedNames = Jvm.nonIncrementalMetricNames + maybeGetDaemonMetricNames()
+                val expectedNames = expectedPolicyMetricNames(Jvm.nonIncrementalMetricNames)
                 val actualNames = metrics.all().map { it.name }.toSet()
                 assertEquals(expectedNames, actualNames) {
                     "Unexpected set of metric names for module1 non-incremental build.\n\nMissing: ${expectedNames - actualNames}\nUnexpected: ${actualNames - expectedNames}"
@@ -69,7 +70,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
                 assertOutputs("FooKt.class", "Bar.class", "BazKt.class")
             }
             module2.compileWithMetrics { metrics ->
-                val expectedNames = Jvm.nonIncrementalMetricNames + maybeGetDaemonMetricNames()
+                val expectedNames = expectedPolicyMetricNames(Jvm.nonIncrementalMetricNames)
                 val actualNames = metrics.all().map { it.name }.toSet()
                 assertEquals(expectedNames, actualNames) {
                     "Unexpected set of metric names for module2 non-incremental build.\n\nMissing: ${expectedNames - actualNames}\nUnexpected: ${actualNames - expectedNames}"
@@ -92,13 +93,13 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             module1.compileIncrementallyWithMetrics(SourcesChanges.ToBeCalculated) { metrics ->
                 val actualNames = metrics.all().map { it.name }.toSet()
                 if (isJvm) {
-                    val expectedNames = Jvm.incrementalRecompilationMetricNames + maybeGetDaemonMetricNames()
+                    val expectedNames = expectedPolicyMetricNames(Jvm.incrementalRecompilationMetricNames)
                     assertEquals(expectedNames, actualNames) {
                         "Unexpected set of metric names for module1 incremental build.\n\nMissing: ${expectedNames - actualNames}\nUnexpected: ${actualNames - expectedNames}"
                     }
                     assertOutputs("FooKt.class", "Bar.class", "BazKt.class")
                 } else {
-                    val expectedNames = Klib.incrementalRecompilationMetricNames + maybeGetDaemonMetricNames()
+                    val expectedNames = expectedPolicyMetricNames(Klib.incrementalRecompilationMetricNames)
                     val klibActualNames = actualNames.withoutNestedPreLoweringMetrics()
                     assertEquals(expectedNames, klibActualNames) {
                         "Unexpected set of metric names for module1 incremental build.\n\nMissing: ${expectedNames - klibActualNames}\nUnexpected: ${klibActualNames - expectedNames}"
@@ -109,13 +110,13 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             module2.compileIncrementallyWithMetrics(SourcesChanges.ToBeCalculated) { metrics ->
                 val actualNames = metrics.all().map { it.name }.toSet()
                 if (isJvm) {
-                    val expectedNames = Jvm.incrementalRecompilationMetricNames + maybeGetDaemonMetricNames()
+                    val expectedNames = expectedPolicyMetricNames(Jvm.incrementalRecompilationMetricNames)
                     assertEquals(expectedNames, actualNames) {
                         "Unexpected set of metric names for module2 incremental build.\n\nMissing: ${expectedNames - actualNames}\nUnexpected: ${actualNames - expectedNames}"
                     }
                     assertOutputs("AKt.class", "BKt.class")
                 } else {
-                    val expectedNames = Klib.incrementalRecompilationMetricNames + maybeGetDaemonMetricNames()
+                    val expectedNames = expectedPolicyMetricNames(Klib.incrementalRecompilationMetricNames)
                     val klibActualNames = actualNames.withoutNestedPreLoweringMetrics()
                     assertEquals(expectedNames, klibActualNames) {
                         "Unexpected set of metric names for module2 incremental build.\n\nMissing: ${expectedNames - klibActualNames}\nUnexpected: ${klibActualNames - expectedNames}"
@@ -163,7 +164,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             val module1 = module("basic-multimodule-project/module-1")
 
             module1.compileIncrementallyWithMetrics(SourcesChanges.ToBeCalculated) { metrics ->
-                val expectedNames = Jvm.incrementalRecompilationMetricNames + maybeGetDaemonMetricNames()
+                val expectedNames = expectedPolicyMetricNames(Jvm.incrementalRecompilationMetricNames)
                 val actualNames = metrics.all().map { it.name }.toSet()
                 assertEquals(expectedNames, actualNames) {
                     "Unexpected set of metric names for module1 incremental build.\n\nMissing: ${expectedNames - actualNames}\nUnexpected: ${actualNames - expectedNames}"
@@ -177,7 +178,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             module1.compileIncrementallyWithMetrics(SourcesChanges.Known(modifiedFiles = listOf(bazKt.toFile()), removedFiles = emptyList())) { metrics ->
                 assertCompiledSources("baz.kt")
 
-                val expectedNames = Jvm.incrementalCompilationMetricNames + maybeGetDaemonMetricNames()
+                val expectedNames = expectedPolicyMetricNames(Jvm.incrementalCompilationMetricNames)
                 val actualNames = metrics.all().map { it.name }.toSet()
                 assertEquals(expectedNames, actualNames) {
                     "Unexpected set of metric names for module1 incremental build.\n\nMissing: ${expectedNames - actualNames}\nUnexpected: ${actualNames - expectedNames}"
@@ -238,7 +239,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
         ) { metrics ->
             assertCompiledSources("useAInAppMain.kt")
 
-            val expectedNames = Klib.crossModuleIncrementalMetricNames + maybeGetDaemonMetricNames()
+            val expectedNames = expectedPolicyMetricNames(Klib.crossModuleIncrementalMetricNames)
             val allNames = metrics.all().map { it.name }.toSet()
             val actualNames = allNames.withoutNestedPreLoweringMetrics()
             assertEquals(expectedNames, actualNames) {
@@ -254,13 +255,18 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
         private const val KLIB_DIRECTORY_SIZE = "KLIB directory cumulative size"
         private const val KLIB_IR_DIRECTORY_SIZE = "$KLIB_DIRECTORY_SIZE/IR (main)"
 
-        object Common {
-            val gcMetricNames = setOf(
-                "PS MarkSweep",
-                "PS Scavenge",
-            )
+        private val jvmGcMetricNames = setOf(
+            "PS MarkSweep",
+            "PS Scavenge",
+        )
 
-            val nonIncrementalMetricNames = gcMetricNames + setOf(
+        private val nativeImageSerialGcMetricNames = setOf(
+            "complete scavenger",
+            "young generation scavenger",
+        )
+
+        object Common {
+            val nonIncrementalMetricNames = setOf(
                 "$SOURCES_ROUND_COMPILER_TIME -> Compiler code analysis",
                 "$SOURCES_ROUND_COMPILER_TIME -> Compiler initialization time",
                 "Total compiler iteration",
@@ -402,8 +408,19 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
         }
     }
 
-    private fun AbstractProject<out BaseCompilationOperation, out BaseCompilationOperation.Builder, out BaseIncrementalCompilationConfiguration.Builder>.maybeGetDaemonMetricNames(): Set<String> =
-        if (this.defaultStrategyConfig is ExecutionPolicy.WithDaemon) daemonMetricNames else emptySet()
+    private fun AbstractProject<*, *, *>.expectedPolicyMetricNames(metricNames: Set<String>): Set<String> =
+        metricNames + getGcMetricNames() + maybeGetDaemonMetricNames()
+
+    private fun AbstractProject<*, *, *>.getGcMetricNames(): Set<String> = when {
+        defaultStrategyConfig !is ExecutionPolicy.NativeImageDaemon -> jvmGcMetricNames
+        // Depending on the GC used during the native image build, the reported metrics may differ
+        // G1 GC (used on CI) does not report any metrics, serial GC (used by default) does
+        isNativeImageG1GcEnabled -> emptySet()
+        else -> nativeImageSerialGcMetricNames
+    }
+
+    private fun AbstractProject<*, *, *>.maybeGetDaemonMetricNames(): Set<String> =
+        if (defaultStrategyConfig.isDaemonBased) daemonMetricNames else emptySet()
 
     private fun Set<String>.withoutNestedPreLoweringMetrics(): Set<String> =
         filterNot { it.startsWith("$IR_PRE_LOWERING -> ") }.toSet()

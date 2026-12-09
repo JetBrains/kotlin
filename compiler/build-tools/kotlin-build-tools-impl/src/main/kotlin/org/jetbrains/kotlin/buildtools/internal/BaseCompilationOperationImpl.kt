@@ -189,6 +189,9 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
             is DaemonExecutionPolicyImpl -> {
                 compileWithDaemon(executionPolicy, kotlinLogger, messageCollector, executionContext)
             }
+            is NativeImageDaemonExecutionPolicyImpl -> {
+                compileWithDaemon(executionPolicy, kotlinLogger, messageCollector, executionContext)
+            }
             else -> {
                 CompilationResult.COMPILATION_ERROR.also {
                     kotlinLogger.error("Unknown execution mode: ${executionPolicy::class.qualifiedName}")
@@ -263,12 +266,18 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
     }
 
     private fun compileWithDaemon(
-        executionPolicy: DaemonExecutionPolicyImpl,
+        executionPolicy: DaemonBasedExecutionPolicy,
         logger: KotlinLogger,
         messageCollector: MessageCollectorWithDiagnosticId,
         executionContext: ExecutionContext,
     ): CompilationResult {
         logger.debug("Compiling using the daemon strategy")
+        if (executionPolicy is NativeImageBasedExecutionPolicy) {
+            executionPolicy.dist.verifyDistLayout()?.let { problem ->
+                logger.error(problem)
+                return CompilationResult.COMPILER_INTERNAL_ERROR
+            }
+        }
         (val daemon = compileService, val sessionId) = executionContext.daemonConnectionRegistry.getCompileServiceSession(
             executionPolicy,
             logger,

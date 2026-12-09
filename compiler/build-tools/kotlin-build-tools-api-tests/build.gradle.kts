@@ -62,6 +62,14 @@ val (nativeStdlibKlib: FileCollection, nativeCompilerClasspath: FileCollection?)
     files(bootstrapNativeDistribution.map { it.stdlib }) to files(bootstrapNativeDistribution.map { it.compilerClasspath })
 }
 
+val isNativeImageDaemonEnabled = kotlinBuildProperties.booleanProperty("kotlin.build.native-image.kotlin-daemon").get()
+val includeNativeImageDaemonPolicy =
+    kotlinBuildProperties.booleanProperty("kotlin.build-tools-api.test.native-image-daemon-policy").get()
+val isNativeImageG1GcEnabled = kotlinBuildProperties.booleanProperty("kotlin.build.native-image.use-g1", false).get()
+check(!includeNativeImageDaemonPolicy || isNativeImageDaemonEnabled) {
+    "kotlin.build-tools-api.test.native-image-daemon-policy=true requires kotlin.build.native-image.kotlin-daemon=true"
+}
+
 class PlatformDefinition(
     val name: String,
     val attributesAction: AttributeContainer.() -> Unit,
@@ -175,6 +183,7 @@ class BuildToolsVersion(val version: KotlinToolingVersion, val isCurrent: Boolea
 val COMPILER_CLASSPATH_PROPERTY = "kotlin.build-tools-api.test.compilerClasspath"
 // Keep the Kotlin/Native properties in sync with the constants in src/main/kotlin/compilation/util/DependencyUtils.kt
 val NATIVE_STDLIB_CLASSPATH_PROPERTY = "kotlin.build-tools-api.test.nativeStdlibClasspath"
+val NATIVE_IMAGE_USES_G1_GC_PROPERTY = "kotlin.build-tools-api.test.nativeImageUsesG1Gc"
 val NATIVE_STDLIB_IS_BOOTSTRAP_PROPERTY = "kotlin.build-tools-api.test.nativeStdlibIsBootstrap"
 
 fun Test.ensureExecutedAgainstExpectedBuildToolsImplVersion(version: BuildToolsVersion) {
@@ -239,6 +248,7 @@ val businessLogicTestSuits = setOf(
     "testLint",
     "testIcEvents",
     "testNative", // smoke tests for Native running even when kotlin.native.enabled == false
+    "testNativeImage",
 )
 
 val buildToolsImplConfigurationsCache = mutableMapOf<String, Configuration>()
@@ -352,6 +362,11 @@ testing {
                     if (isRegular && isKotlinNativeEnabled) {
                         addClasspathProperty(nativeStdlibKlib, NATIVE_STDLIB_CLASSPATH_PROPERTY)
                     }
+                    if (includeNativeImageDaemonPolicy || this@configureSuite.name == "testNativeImage") {
+                        @OptIn(KotlinCompilerDistUsage::class)
+                        withNativeImageDist()
+                        systemProperty(NATIVE_IMAGE_USES_G1_GC_PROPERTY, isNativeImageG1GcEnabled)
+                    }
                 }
             }
         }
@@ -365,6 +380,17 @@ testing {
         named<JvmTestSuite>("testEscapableCharacters") {
             configurations.named(sources.runtimeClasspathConfigurationName) {
                 testSymlinkTransformation.resolveAgainstSymlinkedArtifacts(this)
+            }
+        }
+
+        named<JvmTestSuite>("testNativeImage") {
+            dependencies {
+                implementation(project(":daemon-common"))
+            }
+            targets.all {
+                testTask.configure {
+                    enabled = isNativeImageDaemonEnabled
+                }
             }
         }
 
@@ -481,7 +507,9 @@ testing {
 }
 
 tasks.named("check") {
-    dependsOn(testing.suites.matching { it.name != "testExample" }) // do not run example tests by default
+    // do not run example tests and the native image suite by default:
+    // the native image suite builds a GraalVM native image distribution, which is too expensive for regular runs
+    dependsOn(testing.suites.matching { it.name != "testExample" && it.name != "testNativeImage" })
 }
 
 val checkCompatibilityCoverageTask = checkCompatibilityCoverage(

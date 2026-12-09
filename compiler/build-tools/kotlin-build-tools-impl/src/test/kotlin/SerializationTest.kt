@@ -318,4 +318,19 @@ class SerializationTest {
         assertEquals(jvmSnapshotIc.rootProjectDir, deserializedJvmSnapshotIc.rootProjectDir)
         assertEquals(jvmSnapshotIc.moduleBuildDir, deserializedJvmSnapshotIc.moduleBuildDir)
     }
+
+    @Test
+    @DisplayName("The native image daemon execution policy is serialized correctly")
+    fun nativeImageDaemonExecutionPolicySerialization() {
+        val nativeImageDaemonPolicy = NativeImageDaemonExecutionPolicyImpl(Path("dist")).apply {
+            maxHeapSize = "2g"
+            shutdownDelayMillis = 1000
+            daemonRunDirPath = Path("daemon-run")
+            logsPath = Path("daemon-logs")
+            logsFileSizeLimit = 42
+            logsFileCountLimit = 4
+        }
+        val deserializedDaemonPolicy = serializer.serializeAndDeserialize(nativeImageDaemonPolicy)
+        assertEquals(nativeImageDaemonPolicy, deserializedDaemonPolicy)
+    }
 }
