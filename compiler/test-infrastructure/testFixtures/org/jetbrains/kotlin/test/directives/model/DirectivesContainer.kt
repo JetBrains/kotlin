@@ -44,12 +44,19 @@ abstract class SimpleDirectivesContainerBase<D : Directive> : DirectivesContaine
         }
     }
 
-    protected inner class DirectiveDelegateProvider<T : D>(val directiveConstructor: (String) -> T) {
+    protected inner class DirectiveDelegateProvider<T : D>(
+        private val traits: Set<DirectiveTrait> = emptySet(),
+        val directiveConstructor: (name: String, traits: Set<DirectiveTrait>) -> T,
+    ) {
+        /** Marks the directive with [newTraits] on top of the traits it already has, see [Directive.traits]. */
+        fun withTraits(vararg newTraits: DirectiveTrait): DirectiveDelegateProvider<T> =
+            DirectiveDelegateProvider(traits + newTraits, directiveConstructor)
+
         operator fun provideDelegate(
             thisRef: SimpleDirectivesContainerBase<D>,
             property: KProperty<*>
         ): ReadOnlyProperty<SimpleDirectivesContainerBase<D>, T> {
-            val directive = directiveConstructor(property.name).also { thisRef.registerDirective(it) }
+            val directive = directiveConstructor(property.name, traits).also { thisRef.registerDirective(it) }
             return ReadOnlyProperty { _, _ -> directive }
         }
     }
@@ -60,7 +67,7 @@ abstract class SimpleDirectivesContainer : SimpleDirectivesContainerBase<Directi
         description: String,
         applicability: DirectiveApplicability = DirectiveApplicability.Global
     ): DirectiveDelegateProvider<SimpleDirective> {
-        return DirectiveDelegateProvider { SimpleDirective(it, description, applicability) }
+        return DirectiveDelegateProvider { name, traits -> SimpleDirective(name, description, applicability, traits) }
     }
 
     protected fun stringDirective(
@@ -68,7 +75,7 @@ abstract class SimpleDirectivesContainer : SimpleDirectivesContainerBase<Directi
         applicability: DirectiveApplicability = DirectiveApplicability.Global,
         multiLine: Boolean = false
     ): DirectiveDelegateProvider<StringDirective> {
-        return DirectiveDelegateProvider { StringDirective(it, description, applicability, multiLine) }
+        return DirectiveDelegateProvider { name, traits -> StringDirective(name, description, applicability, multiLine, traits) }
     }
 
     protected inline fun <reified T : Enum<T>> enumDirective(
@@ -78,7 +85,9 @@ abstract class SimpleDirectivesContainer : SimpleDirectivesContainerBase<Directi
     ): DirectiveDelegateProvider<ValueDirective<T>> {
         val possibleValues = enumValues<T>()
         val parser: (String) -> T? = { value -> possibleValues.firstOrNull { it.name == value } ?: additionalParser?.invoke(value) }
-        return DirectiveDelegateProvider { ValueDirective(it, description, applicability, parser, splitValuesOnSpaces = true) }
+        return DirectiveDelegateProvider { name, traits ->
+            ValueDirective(name, description, applicability, parser, splitValuesOnSpaces = true, traits)
+        }
     }
 
     protected fun <T : Any> valueDirective(
@@ -86,7 +95,9 @@ abstract class SimpleDirectivesContainer : SimpleDirectivesContainerBase<Directi
         applicability: DirectiveApplicability = DirectiveApplicability.Global,
         parser: (String) -> T?,
     ): DirectiveDelegateProvider<ValueDirective<T>> {
-        return DirectiveDelegateProvider { ValueDirective(it, description, applicability, parser, splitValuesOnSpaces = true) }
+        return DirectiveDelegateProvider { name, traits ->
+            ValueDirective(name, description, applicability, parser, splitValuesOnSpaces = true, traits)
+        }
     }
 
     @SensitiveDirectiveAPI("Not splitting values of a directive on spaces should be well-thought out, to not introduce confusion with existing directives that do split on spaces")
@@ -96,7 +107,9 @@ abstract class SimpleDirectivesContainer : SimpleDirectivesContainerBase<Directi
         splitValuesOnSpaces: Boolean,
         parser: (String) -> T?,
     ): DirectiveDelegateProvider<ValueDirective<T>> {
-        return DirectiveDelegateProvider { ValueDirective(it, description, applicability, parser, splitValuesOnSpaces) }
+        return DirectiveDelegateProvider { name, traits ->
+            ValueDirective(name, description, applicability, parser, splitValuesOnSpaces, traits)
+        }
     }
 }
 
@@ -106,7 +119,9 @@ abstract class HomogenousValueDirectivesContainer<T : Any> : SimpleDirectivesCon
         applicability: DirectiveApplicability = DirectiveApplicability.Global,
         parser: (String) -> T?,
     ): DirectiveDelegateProvider<ValueDirective<T>> {
-        return DirectiveDelegateProvider { ValueDirective(it, description, applicability, parser, splitValuesOnSpaces = true) }
+        return DirectiveDelegateProvider { name, traits ->
+            ValueDirective(name, description, applicability, parser, splitValuesOnSpaces = true, traits)
+        }
     }
 
     @SensitiveDirectiveAPI("Not splitting values of a directive on spaces should be well-thought out, to not introduce confusion with existing directives that do split on spaces")
@@ -116,7 +131,9 @@ abstract class HomogenousValueDirectivesContainer<T : Any> : SimpleDirectivesCon
         splitValuesOnSpaces: Boolean,
         parser: (String) -> T?,
     ): DirectiveDelegateProvider<ValueDirective<T>> {
-        return DirectiveDelegateProvider { ValueDirective(it, description, applicability, parser, splitValuesOnSpaces) }
+        return DirectiveDelegateProvider { name, traits ->
+            ValueDirective(name, description, applicability, parser, splitValuesOnSpaces, traits)
+        }
     }
 }
 

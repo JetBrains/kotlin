@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.test.directives.KlibAbiDumpDirectives
 import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives
 import org.jetbrains.kotlin.test.directives.getClassifiedDumpFile
 import org.jetbrains.kotlin.test.directives.model.Directive
+import org.jetbrains.kotlin.test.directives.model.DirectiveTrait
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
 import org.jetbrains.kotlin.test.directives.model.SimpleDirective
@@ -47,7 +48,8 @@ import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
  *   `null` for a test runner without a custom compiler, where none of these directives isolates a test.
  * @param isolateMultiModuleTests in a batch, the modules of a test get names of the batch, and its main module is
  *   linked as a library of the launcher module.
- * @param isolateTestsWithDumps a dump would spell the package `BatchingPackageInserter` puts a grouped test into.
+ * @param isolateTestsWithDumps a dump (see [DirectiveTrait.Dump]) would spell the package `BatchingPackageInserter`
+ *   puts a grouped test into.
  * @param isolateTestsWithJsAstChecks a batch would make the checks of `JsAstDirectives` on the JS of the whole batch.
  * @param additionalIgnoreDirectives the ignore directives the test runner has registered in `BlackBoxCodegenSuppressor`
  *   on top of `IGNORE_BACKEND*`: a test that lists a JS backend in one of them is expected to fail.
@@ -141,7 +143,8 @@ class JsGroupingTestIsolator(
 
     /** `FirDumpHandler` dumps not only by the directive, but also whenever the expected dump exists. */
     private fun hasDumps(moduleStructure: TestModuleStructure): Boolean =
-        DUMP_DIRECTIVES.any { it in moduleStructure.allDirectives } || moduleStructure.getClassifiedDumpFile(FIR_DUMP_EXTENSION).exists()
+        moduleStructure.allDirectives.any { DirectiveTrait.Dump in it.traits }
+                || moduleStructure.getClassifiedDumpFile(FIR_DUMP_EXTENSION).exists()
 
     /**
      * A batch links the helpers KLIB of one of its tests only (see `JsInProcessSecondStageFacade`), so all its tests
@@ -301,17 +304,6 @@ class JsGroupingTestIsolator(
         private val FILE_ISOLATION_DIRECTIVES: List<Directive> = listOf(
             JsEnvironmentConfigurationDirectives.RECOMPILE,
             JsEnvironmentConfigurationDirectives.ENTRY_ES_MODULE,
-        )
-
-        private val DUMP_DIRECTIVES: List<Directive> = listOf(
-            CodegenTestDirectives.DUMP_IR,
-            CodegenTestDirectives.DUMP_KT_IR,
-            CodegenTestDirectives.DUMP_IR_AFTER_INLINE,
-            CodegenTestDirectives.DUMP_IR_OF_PREPROCESSED_INLINE_FUNCTIONS,
-            CodegenTestDirectives.DUMP_SOURCE_RANGES_IR,
-            FirDiagnosticsDirectives.FIR_DUMP,
-            FirDiagnosticsDirectives.DUMP_CFG,
-            KlibAbiDumpDirectives.DUMP_KLIB_ABI,
         )
 
         private const val FIR_DUMP_EXTENSION = ".fir.txt"
