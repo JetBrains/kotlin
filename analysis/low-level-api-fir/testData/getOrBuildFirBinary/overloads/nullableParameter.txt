@@ -1,0 +1,8 @@
+KT element: KtNamedFunction
+KT element text:
+@kotlin.jvm.JvmName(name = "overloadNullable")
+public fun overload(p: kotlin.String?): kotlin.Unit { /* compiled code */ }
+FIR element: FirNamedFunctionImpl
+
+FIR element rendered:
+@R|kotlin/jvm/JvmName|(name = String(overloadNullable)) public final [ResolvedTo(BODY_RESOLVE)] fun overload([ResolvedTo(BODY_RESOLVE)] p: R|kotlin/String?|): R|kotlin/Unit|

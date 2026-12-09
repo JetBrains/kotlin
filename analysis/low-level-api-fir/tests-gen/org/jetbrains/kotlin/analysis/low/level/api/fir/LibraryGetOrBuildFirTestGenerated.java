@@ -1479,6 +1479,68 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Nested
+  @TestMetadata("analysis/low-level-api-fir/testData/getOrBuildFirBinary/overloads")
+  @TestDataPath("$PROJECT_ROOT")
+  public class Overloads {
+    private void run(String fileName) {
+      runTest("analysis/low-level-api-fir/testData/getOrBuildFirBinary/overloads/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInOverloads() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/getOrBuildFirBinary/overloads"), Pattern.compile("^(.+)\\.kt$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("firstErrorTypeParameter.kt")
+    public void testFirstErrorTypeParameter() {
+      run("firstErrorTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("nonNullParameter.kt")
+    public void testNonNullParameter() {
+      run("nonNullParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("nonSuspendFunctionTypeParameter.kt")
+    public void testNonSuspendFunctionTypeParameter() {
+      run("nonSuspendFunctionTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("nullableParameter.kt")
+    public void testNullableParameter() {
+      run("nullableParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("primaryTypeParameter.kt")
+    public void testPrimaryTypeParameter() {
+      run("primaryTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("secondErrorTypeParameter.kt")
+    public void testSecondErrorTypeParameter() {
+      run("secondErrorTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("suspendFunctionTypeParameter.kt")
+    public void testSuspendFunctionTypeParameter() {
+      run("suspendFunctionTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeParameter.kt")
+    public void testUnionTypeParameter() {
+      run("unionTypeParameter.kt");
+    }
+  }
+
+  @Nested
   @TestMetadata("analysis/low-level-api-fir/testData/getOrBuildFirBinary/publishedApi")
   @TestDataPath("$PROJECT_ROOT")
   public class PublishedApi {
