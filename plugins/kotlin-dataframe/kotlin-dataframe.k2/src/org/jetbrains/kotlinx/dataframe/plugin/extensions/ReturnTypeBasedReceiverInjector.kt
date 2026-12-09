@@ -127,7 +127,8 @@ class ReturnTypeBasedReceiverInjector(session: FirSession) : FirExpressionResolu
                 coneType = dispatchReceiverType
             }
         }
-        receiverParameter.captureValueInAnalyze = !isBodyResolve
+        // captureValueInAnalyze stays default (true) for the debugger. Known limitation: a `this` in an inline lambda
+        // argument up the execution stack resolves to the body-resolve parameter, which can't be captured
         return receiverParameter.symbol
     }
 }
