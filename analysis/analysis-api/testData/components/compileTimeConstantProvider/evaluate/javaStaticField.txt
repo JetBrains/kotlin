@@ -1,5 +1,11 @@
 expression: Build.VERSION_CODES.CUPCAKE
+
 constant: NOT_EVALUATED
 constantValueKind: NOT_EVALUATED
 constantValueSource: NOT_EVALUATED
 constantValueSourceText: NOT_EVALUATED
+
+annotationValue: NOT_EVALUATED
+annotationValueKind: NOT_EVALUATED
+annotationValueSource: NOT_EVALUATED
+annotationValueSourceText: NOT_EVALUATED

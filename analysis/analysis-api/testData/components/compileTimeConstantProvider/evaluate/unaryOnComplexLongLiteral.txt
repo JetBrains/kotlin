@@ -1,5 +1,11 @@
 expression: -(l1@ +(@Anno(33) (-(-(+1L)))))
+
 constant: -1
 constantValueKind: LongValue
 constantValueSource: PREFIX_EXPRESSION
 constantValueSourceText: -(l1@ +(@Anno(33) (-(-(+1L)))))
+
+annotationValue: -1
+annotationValueKind: ConstantValue
+annotationValueSource: PREFIX_EXPRESSION
+annotationValueSourceText: -(l1@ +(@Anno(33) (-(-(+1L)))))

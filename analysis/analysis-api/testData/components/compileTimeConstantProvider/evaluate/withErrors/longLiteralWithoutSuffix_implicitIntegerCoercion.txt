@@ -1,5 +1,11 @@
 expression: 2147483648
+
 constant: 2147483648
 constantValueKind: LongValue
 constantValueSource: INTEGER_CONSTANT
 constantValueSourceText: 2147483648
+
+annotationValue: 2147483648
+annotationValueKind: ConstantValue
+annotationValueSource: INTEGER_CONSTANT
+annotationValueSourceText: 2147483648

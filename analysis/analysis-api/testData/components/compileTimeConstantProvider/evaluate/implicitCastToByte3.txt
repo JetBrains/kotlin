@@ -1,5 +1,11 @@
 expression: -(+(-1))
+
 constant: 1
 constantValueKind: ByteValue
 constantValueSource: PREFIX_EXPRESSION
 constantValueSourceText: -(+(-1))
+
+annotationValue: 1
+annotationValueKind: ConstantValue
+annotationValueSource: PREFIX_EXPRESSION
+annotationValueSourceText: -(+(-1))

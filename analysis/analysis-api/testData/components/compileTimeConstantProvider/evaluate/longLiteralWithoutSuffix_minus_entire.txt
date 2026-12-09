@@ -1,5 +1,11 @@
 expression: -2147483648
+
 constant: -2147483648
 constantValueKind: IntValue
 constantValueSource: PREFIX_EXPRESSION
 constantValueSourceText: -2147483648
+
+annotationValue: -2147483648
+annotationValueKind: ConstantValue
+annotationValueSource: PREFIX_EXPRESSION
+annotationValueSourceText: -2147483648

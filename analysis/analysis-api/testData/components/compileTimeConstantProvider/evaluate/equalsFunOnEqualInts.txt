@@ -1,5 +1,11 @@
 expression: 1.equals(1)
+
 constant: true
 constantValueKind: BooleanValue
 constantValueSource: DOT_QUALIFIED_EXPRESSION
 constantValueSourceText: 1.equals(1)
+
+annotationValue: true
+annotationValueKind: ConstantValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: 1.equals(1)

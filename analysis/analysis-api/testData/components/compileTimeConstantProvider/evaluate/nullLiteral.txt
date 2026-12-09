@@ -1,5 +1,11 @@
 expression: null
+
 constant: null
 constantValueKind: NullValue
 constantValueSource: NULL
 constantValueSourceText: null
+
+annotationValue: null
+annotationValueKind: ConstantValue
+annotationValueSource: NULL
+annotationValueSourceText: null

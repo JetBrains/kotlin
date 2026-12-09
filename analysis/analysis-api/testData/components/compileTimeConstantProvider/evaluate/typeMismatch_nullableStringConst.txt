@@ -1,5 +1,11 @@
 expression: STRING
+
 constant: null
 constantValueKind: NullValue
 constantValueSource: REFERENCE_EXPRESSION
 constantValueSourceText: STRING
+
+annotationValue: null
+annotationValueKind: ConstantValue
+annotationValueSource: REFERENCE_EXPRESSION
+annotationValueSourceText: STRING

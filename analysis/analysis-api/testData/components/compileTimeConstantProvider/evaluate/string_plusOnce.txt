@@ -1,5 +1,11 @@
 expression: "nananananananana " + "batman"
+
 constant: "nananananananana batman"
 constantValueKind: StringValue
 constantValueSource: BINARY_EXPRESSION
 constantValueSourceText: "nananananananana " + "batman"
+
+annotationValue: "nananananananana batman"
+annotationValueKind: ConstantValue
+annotationValueSource: BINARY_EXPRESSION
+annotationValueSourceText: "nananananananana " + "batman"

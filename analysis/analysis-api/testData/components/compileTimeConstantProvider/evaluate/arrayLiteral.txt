@@ -1,5 +1,11 @@
 expression: [1, 2, 3]
+
 constant: NOT_EVALUATED
 constantValueKind: NOT_EVALUATED
 constantValueSource: NOT_EVALUATED
 constantValueSourceText: NOT_EVALUATED
+
+annotationValue: [1, 2, 3]
+annotationValueKind: ArrayValue
+annotationValueSource: COLLECTION_LITERAL_EXPRESSION
+annotationValueSourceText: [1, 2, 3]

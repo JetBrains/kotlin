@@ -1,5 +1,11 @@
 expression: 1u
+
 constant: 1u
 constantValueKind: UIntValue
 constantValueSource: INTEGER_CONSTANT
 constantValueSourceText: 1u
+
+annotationValue: 1u
+annotationValueKind: ConstantValue
+annotationValueSource: INTEGER_CONSTANT
+annotationValueSourceText: 1u

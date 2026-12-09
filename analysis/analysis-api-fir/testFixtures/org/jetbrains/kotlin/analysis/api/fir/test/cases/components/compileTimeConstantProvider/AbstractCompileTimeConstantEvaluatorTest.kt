@@ -5,8 +5,10 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compileTimeConstantProvider
 
+import org.jetbrains.kotlin.analysis.api.annotations.renderAsSourceCode
 import org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
 import org.jetbrains.kotlin.analysis.api.evaluation.evaluate
+import org.jetbrains.kotlin.analysis.api.evaluation.evaluateAsAnnotationValue
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.renderApiClassNameOf
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
@@ -16,10 +18,17 @@ import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtValueArgument
+import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
+import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
 
 abstract class AbstractCompileTimeConstantEvaluatorTest : AbstractAnalysisApiBasedTest() {
+    override fun configureTest(builder: TestConfigurationBuilder) {
+        super.configureTest(builder)
+        builder.useDirectives(Directives)
+    }
+
     override fun doTestByMainFile(mainFile: KtFile, mainModule: KtTestModule, testServices: TestServices) {
         val markerProvider = testServices.expressionMarkerProvider
         val elementToPreresolve = markerProvider.getBottommostElementOfTypeAtCaretOrNull<KtElement>(mainFile, "preresolve")
@@ -37,19 +46,48 @@ abstract class AbstractCompileTimeConstantEvaluatorTest : AbstractAnalysisApiBas
             else -> null
         } ?: testServices.assertions.fail { "Unsupported expression: $element" }
 
-        val constantValue = executeOnPooledThreadInReadAction {
-            copyAwareAnalyzeForTest(expression) { it.evaluate() }
-        }
+        val isAnnotationValueExceptionExpected = Directives.ANNOTATION_VALUE_EXCEPTION in mainModule.testModule.directives
 
-        val actual = buildString {
-            appendLine("expression: ${expression.text}")
-            appendLine("constant: ${constantValue?.render() ?: "NOT_EVALUATED"}")
+        val actual = executeOnPooledThreadInReadAction {
+            copyAwareAnalyzeForTest(expression) { expressionToEvaluate ->
+                val constantValue = expressionToEvaluate.evaluate()
 
-            appendLine("constantValueKind: ${constantValue?.let { renderApiClassNameOf(it) } ?: "NOT_EVALUATED"}")
-            appendLine("constantValueSource: ${constantValue?.sourcePsi ?: "NOT_EVALUATED"}")
-            appendLine("constantValueSourceText: ${constantValue?.sourcePsi?.text ?: "NOT_EVALUATED"}")
+                buildString {
+                    appendLine("expression: ${expression.text}")
+                    appendLine()
+
+                    appendLine("constant: ${constantValue?.render() ?: "NOT_EVALUATED"}")
+                    appendLine("constantValueKind: ${constantValue?.let(::renderApiClassNameOf) ?: "NOT_EVALUATED"}")
+                    appendLine("constantValueSource: ${constantValue?.sourcePsi ?: "NOT_EVALUATED"}")
+                    appendLine("constantValueSourceText: ${constantValue?.sourcePsi?.text ?: "NOT_EVALUATED"}")
+                    appendLine()
+
+                    val annotationValue = try {
+                        expressionToEvaluate.evaluateAsAnnotationValue()
+                    } catch (e: Exception) {
+                        if (!isAnnotationValueExceptionExpected) throw e
+                        appendLine("annotationValueException: ${e::class.simpleName}")
+                        return@buildString
+                    }
+
+                    testServices.assertions.assertFalse(isAnnotationValueExceptionExpected) {
+                        "`evaluateAsAnnotationValue` throws no exception: remove ${Directives.ANNOTATION_VALUE_EXCEPTION.name}"
+                    }
+
+                    appendLine("annotationValue: ${annotationValue?.renderAsSourceCode() ?: "NOT_EVALUATED"}")
+                    appendLine("annotationValueKind: ${annotationValue?.let(::renderApiClassNameOf) ?: "NOT_EVALUATED"}")
+                    appendLine("annotationValueSource: ${annotationValue?.sourcePsi ?: "NOT_EVALUATED"}")
+                    appendLine("annotationValueSourceText: ${annotationValue?.sourcePsi?.text ?: "NOT_EVALUATED"}")
+                }
+            }
         }
 
         testServices.assertions.assertEqualsToTestOutputFile(actual)
+    }
+
+    object Directives : SimpleDirectivesContainer() {
+        val ANNOTATION_VALUE_EXCEPTION by directive(
+            "`evaluateAsAnnotationValue` throws an exception, which the test renders instead of the annotation value"
+        )
     }
 }

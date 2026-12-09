@@ -1,5 +1,11 @@
 expression: Something.VALUE
+
 constant: 5
 constantValueKind: IntValue
 constantValueSource: DOT_QUALIFIED_EXPRESSION
 constantValueSourceText: Something.VALUE
+
+annotationValue: 5
+annotationValueKind: ConstantValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: Something.VALUE

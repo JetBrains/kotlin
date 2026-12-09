@@ -1,5 +1,11 @@
 expression: 4294967296u
+
 constant: 4294967296uL
 constantValueKind: ULongValue
 constantValueSource: INTEGER_CONSTANT
 constantValueSourceText: 4294967296u
+
+annotationValue: 4294967296uL
+annotationValueKind: ConstantValue
+annotationValueSource: INTEGER_CONSTANT
+annotationValueSourceText: 4294967296u
