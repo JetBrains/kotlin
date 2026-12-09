@@ -1,0 +1,11 @@
+KT element: KtParameter
+FIR element: null
+FIR source kind: null
+
+FIR element rendered:
+null
+
+FIR FILE:
+FILE: [ResolvedTo(IMPORTS)] namedContextParameterInFunctionType.kt
+    public final [ResolvedTo(BODY_RESOLVE)] val p: R|context(kotlin/Int) () -> kotlin/Unit|
+        public [ResolvedTo(BODY_RESOLVE)] get(): R|context(kotlin/Int) () -> kotlin/Unit|

@@ -77,6 +77,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("contextReceiversOnClass.kt")
+  public void testContextReceiversOnClass() {
+    run("contextReceiversOnClass.kt");
+  }
+
+  @Test
   @TestMetadata("dataClass.kt")
   public void testDataClass() {
     run("dataClass.kt");
@@ -1157,6 +1163,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
     @TestMetadata("parameterAnnotation.kt")
     public void testParameterAnnotation() {
       run("parameterAnnotation.kt");
+    }
+
+    @Test
+    @TestMetadata("parameterNameInAngleBrackets.kt")
+    public void testParameterNameInAngleBrackets() {
+      run("parameterNameInAngleBrackets.kt");
     }
 
     @Test

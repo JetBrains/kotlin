@@ -2488,6 +2488,12 @@ public class CompiledJvmStubsTestGenerated extends AbstractCompiledJvmStubsTest 
     }
 
     @Test
+    @TestMetadata("labelInDeclarationContext.kt")
+    public void testLabelInDeclarationContext() {
+      run("labelInDeclarationContext.kt");
+    }
+
+    @Test
     @TestMetadata("labelInFunctionTypeContext.kt")
     public void testLabelInFunctionTypeContext() {
       run("labelInFunctionTypeContext.kt");

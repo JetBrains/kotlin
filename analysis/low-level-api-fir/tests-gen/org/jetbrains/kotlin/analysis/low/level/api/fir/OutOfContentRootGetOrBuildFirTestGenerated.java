@@ -2290,6 +2290,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     }
 
     @Test
+    @TestMetadata("danglingContextInFunctionTypeNamedContextParameter.kt")
+    public void testDanglingContextInFunctionTypeNamedContextParameter() {
+      run("danglingContextInFunctionTypeNamedContextParameter.kt");
+    }
+
+    @Test
     @TestMetadata("danglingContextInFunctionTypeNullable.kt")
     public void testDanglingContextInFunctionTypeNullable() {
       run("danglingContextInFunctionTypeNullable.kt");
@@ -2311,6 +2317,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     @TestMetadata("danglingContextInFunctionTypeNullableLambdaParameter.kt")
     public void testDanglingContextInFunctionTypeNullableLambdaParameter() {
       run("danglingContextInFunctionTypeNullableLambdaParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypeNullableNamedContextParameter.kt")
+    public void testDanglingContextInFunctionTypeNullableNamedContextParameter() {
+      run("danglingContextInFunctionTypeNullableNamedContextParameter.kt");
     }
 
     @Test
@@ -2647,6 +2659,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     @TestMetadata("missedTypeArgumentsInAnnotationCall.kt")
     public void testMissedTypeArgumentsInAnnotationCall() {
       run("missedTypeArgumentsInAnnotationCall.kt");
+    }
+
+    @Test
+    @TestMetadata("namedContextParameterInFunctionType.kt")
+    public void testNamedContextParameterInFunctionType() {
+      run("namedContextParameterInFunctionType.kt");
     }
 
     @Test
