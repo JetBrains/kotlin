@@ -126,16 +126,8 @@ internal abstract class KotlinKProperty<out V>(
                 return kmProperty.annotations.map { it.toAnnotation(container.jClass.safeClassLoader) }
             }
 
-            val syntheticMethod = kmProperty.syntheticMethodForAnnotations ?: return emptyList()
-            val container = originalContainer
-            val specialAnnotationContainer = container
-                .takeIf { (it as? MemberContainer<*>)?.classKind == ClassKind.INTERFACE }
-                ?.jClass?.classes?.firstOrNull { it.simpleName == JvmAbi.DEFAULT_IMPLS_CLASS_NAME }
-                ?.kotlin as KDeclarationContainerImpl?
-            val annotationMethod =
-                specialAnnotationContainer?.findMethodBySignature(syntheticMethod.name, syntheticMethod.descriptor)
-                    ?: container.findMethodBySignature(syntheticMethod.name, syntheticMethod.descriptor)
-            val annotations = annotationMethod?.annotations?.toList()
+            if (kmProperty.syntheticMethodForAnnotations == null) return emptyList()
+            val annotations = findSyntheticMethodForAnnotations()?.annotations?.toList()
                 ?: throw KotlinReflectionInternalError("No synthetic method found: $this")
             return annotations.unwrapKotlinRepeatableAnnotations()
         }
@@ -260,6 +252,17 @@ internal abstract class KotlinKProperty<out V>(
         ReflectionObjectRenderer.renderProperty(this)
 }
 
+private fun KotlinKProperty<*>.findSyntheticMethodForAnnotations(): Method? {
+    val (name, descriptor) = kmProperty.syntheticMethodForAnnotations ?: return null
+    val container = originalContainer
+    val specialAnnotationContainer = container
+        .takeIf { (it as? MemberContainer<*>)?.classKind == ClassKind.INTERFACE }
+        ?.jClass?.classes?.firstOrNull { it.simpleName == JvmAbi.DEFAULT_IMPLS_CLASS_NAME }
+        ?.kotlin as KDeclarationContainerImpl?
+    return specialAnnotationContainer?.findMethodBySignature(name, descriptor)
+        ?: container.findMethodBySignature(name, descriptor)
+}
+
 internal val KotlinKProperty.Accessor<*, *>.boundReceiver: Any?
     get() = property.boundReceiver
 
@@ -268,10 +271,13 @@ internal fun KotlinKProperty.Accessor<*, *>.computeCallerForAccessor(isGetter: B
     if (property.isLocalDelegated) return ThrowingCaller
     val kmProperty = property.kmProperty
 
-    fun isJvmStaticProperty(): Boolean =
-        container is KClassImpl<*> && kmProperty.annotations.any {
+    fun isJvmStaticProperty(): Boolean {
+        if (container !is KClassImpl<*>) return false
+        return kmProperty.annotations.any {
             it.className == JvmStandardClassIds.Annotations.JvmStatic.asString()
-        }
+        } || (kmProperty.annotations.isEmpty() && kmProperty.hasAnnotationsInBytecode &&
+                property.findSyntheticMethodForAnnotations()?.isAnnotationPresent(JvmStatic::class.java) == true)
+    }
 
     fun isNotNullProperty(): Boolean =
         !property.returnType.isNullableType()
