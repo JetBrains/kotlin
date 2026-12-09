@@ -6,6 +6,8 @@
 
 package org.jetbrains.kotlin.ir.declarations
 
+import org.jetbrains.kotlin.CompilerVersionOfApiDeprecation
+import org.jetbrains.kotlin.DeprecatedCompilerApi
 import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.ir.IrImplementationDetail
 import org.jetbrains.kotlin.ir.declarations.impl.*
@@ -90,6 +92,12 @@ open class IrFactory(
     /**
      * `isValue` has no default value, so that a call without it resolves to the overload with `valueClassKind`.
      */
+    @DeprecatedCompilerApi(
+        CompilerVersionOfApiDeprecation._2_5_20,
+        message = "Pass `valueClassKind` instead of `isValue`: `true` corresponds to `IrValueClassKind.INLINE`. " +
+                "An inline class must also have `valueClassRepresentation`",
+        replaceWith = "createClass(..., valueClassKind = IrValueClassKind.INLINE, ...)",
+    )
     fun createClass(
         startOffset: Int,
         endOffset: Int,

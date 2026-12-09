@@ -108,7 +108,7 @@ fun IrClass.calculateInnerClassAccessFlags(context: JvmBackendContext): Int {
 internal fun IrClass.isCompiledAsValhallaValueClass(languageVersionSettings: LanguageVersionSettings): Boolean {
     val binaryClass = (source as? KotlinJvmBinarySourceElement)?.binaryClass as? FileBasedKotlinClass
         ?: return isKotlinValhallaValueClass(languageVersionSettings)
-    return isValue && binaryClass.isBinaryValhallaValueClass()
+    return valueClassKind != IrValueClassKind.REGULAR && binaryClass.isBinaryValhallaValueClass()
 }
 
 internal val JvmBackendContext.isJvmTargetValhallaCompatible: Boolean

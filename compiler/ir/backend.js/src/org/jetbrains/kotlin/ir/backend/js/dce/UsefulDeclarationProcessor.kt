@@ -69,7 +69,7 @@ abstract class UsefulDeclarationProcessor(
             if (context.configuration.dceUnusedProperties && ignoreFieldWrites && expression is IrSetField) {
                 // keep writes to fields of value classes so that the classes are kept
                 val parent = expression.symbol.owner.parent
-                if (parent !is IrClass || !parent.isValue)
+                if (parent !is IrClass || parent.valueClassKind == IrValueClassKind.REGULAR)
                     return
             }
 
