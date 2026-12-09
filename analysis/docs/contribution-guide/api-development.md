@@ -674,14 +674,16 @@ inline fun KaSession.buildSubstitutor(build: KaSubstitutorBuilder.() -> Unit): K
 
 #### Handle File-Level Declarations Properly
 
-When adding top-level functions or properties, consider the JVM facade name:
+Top-level functions and properties are compiled to a JVM facade class, which is named after their file unless `@file:JvmName` gives
+another name. Either way, the name of the facade class is a part of the binary API: changing it, or moving a published declaration to
+a file with another facade class, breaks the clients that are already compiled.
+
+The files of the Analysis API surface are named after the capability and have no `@file:JvmName`:
 
 ```kotlin
-// File: KaTypeUtils.kt
-@file:JvmName("KaTypes")  // Better than "KaTypeUtilsKt"
-
-fun KaType.isSubtypeOf(other: KaType): Boolean
-val KaType.isNullable: Boolean
+// File: types/typeRelations.kt, the facade class is `TypeRelationsKt`
+context(session: KaSession)
+public fun KaType.isSubtypeOf(supertype: KaType): Boolean
 ```
 
 #### Avoid `Object.clone()`
@@ -793,9 +795,9 @@ so it is accessible within the `analyze` function without polluting the dispatch
 ```kotlin
 // types/typeRelations.kt
 context(session: KaSession)
-public fun KaType.isSubtypeOf(supertype: KaType): Boolean = session.withValidityAssertion {
+public fun KaType.isSubtypeOf(supertype: KaType, errorTypePolicy: KaSubtypingErrorTypePolicy): Boolean {
     @OptIn(KaImplementationDetail::class)
-    internals.typeRelationChecker.isSubtypeOf(this, supertype)
+    return internals.typeRelationChecker.isSubtypeOf(this, supertype, errorTypePolicy)
 }
 ```
 
@@ -803,9 +805,27 @@ public fun KaType.isSubtypeOf(supertype: KaType): Boolean = session.withValidity
 `KaInternals` (`@KaImplementationDetail`), which an endpoint reaches through the module-private `internals` cast.
 Clients only ever see the endpoint; the proxy it delegates to is an implementation detail.
 
-Every top-level endpoint wraps its body in `session.withValidityAssertion { … }`. Performing the
-[lifetime check](#lifetime-management) once at the endpoint keeps it in a single place, so the `KaInternals` proxy implementations don't
-have to repeat it.
+An endpoint only delegates and doesn't check the lifetime itself. The [lifetime check](#lifetime-management) is the job of the
+implementation behind `internals`, which is bound to the session. An endpoint that is expressed through other endpoints or through
+members of lifetime owners doesn't check the lifetime either:
+
+```kotlin
+context(session: KaSession)
+public fun KaType.isSubtypeOf(supertype: KaType): Boolean =
+    isSubtypeOf(supertype, KaSubtypingErrorTypePolicy.STRICT)
+```
+
+The exception is an endpoint that passes the session to something that doesn't check it, such as a pointer. Such an endpoint wraps its
+body in `session.withValidityAssertion { … }`:
+
+```kotlin
+// symbols/pointers/symbolPointers.kt
+context(session: KaSession)
+public fun <S : KaSymbol> KaSymbolPointer<S>.restoreSymbol(): S? = session.withValidityAssertion {
+    @OptIn(KaImplementationDetail::class)
+    restoreSymbol(session)
+}
+```
 
 #### Find the Right Package Before Adding an Endpoint
 
@@ -814,13 +834,13 @@ related capabilities and reuse the existing capability-named file (for example, 
 rather than creating a parallel home for it:
 
 ```kotlin
-// Type inheritance is part of `types` — add it next to the other type-relation endpoints,
-// don't create a new package for it.
+// Type inheritance is part of `types` — add it to `types/typeProvider.kt`, next to the other endpoints
+// that provide types, don't create a new package for it.
 context(session: KaSession)
-public val KaType.directSupertypes: Sequence<KaType>
-    get() = session.withValidityAssertion {
-        internals.typeProvider.directSupertypes(this)
-    }
+public fun KaType.directSupertypes(shouldApproximate: Boolean): Sequence<KaType> {
+    @OptIn(KaImplementationDetail::class)
+    return internals.typeProvider.directSupertypes(this, shouldApproximate)
+}
 ```
 
 > **Retiring the legacy mechanism.** Endpoints used to be members of session component interfaces mixed into `KaSession`, paired with
@@ -1310,7 +1330,8 @@ internal class KaFirNamedClassSymbol(
 ```
 
 For APIs consuming `PsiElement`s, pass them to `entryPointImplementation`, which also checks that they can be analyzed
-in the session:
+in the session. An API that itself answers whether an element can be analyzed (`canBeAnalysed`) doesn't pass the
+element, as the check would throw instead of answering:
 
 ```kotlin
 override fun symbol(file: KtFile): KaFileSymbol = entryPointImplementation(file) {
