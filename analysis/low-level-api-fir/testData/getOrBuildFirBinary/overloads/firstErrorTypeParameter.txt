@@ -1,0 +1,8 @@
+KT element: KtNamedFunction
+KT element text:
+@kotlin.jvm.JvmName(name = "overloadError1")
+public fun overload(p: kotlin.String | Error1): kotlin.Unit { /* compiled code */ }
+FIR element: FirNamedFunctionImpl
+
+FIR element rendered:
+@R|kotlin/jvm/JvmName|(name = String(overloadError1)) public final [ResolvedTo(BODY_RESOLVE)] fun overload([ResolvedTo(BODY_RESOLVE)] p: R|union(primary=kotlin/String, errors=Error1)|): R|kotlin/Unit|
