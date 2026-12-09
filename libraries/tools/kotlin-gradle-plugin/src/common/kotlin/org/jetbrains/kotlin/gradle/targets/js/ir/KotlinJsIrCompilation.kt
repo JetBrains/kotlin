@@ -29,7 +29,6 @@ import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.platform.wasm.WasmTarget
-import java.io.File
 import javax.inject.Inject
 
 open class KotlinJsIrCompilation @Inject internal constructor(
@@ -78,20 +77,15 @@ open class KotlinJsIrCompilation @Inject internal constructor(
  * **Don't forget:** to call [Task.dependsOnNpmTooling] when setting [npmToolingDir] to task property.
  */
 @ObsoleteNpmDependencyModel
-internal fun KotlinJsIrCompilation.npmToolingDir(): Provider<Directory> {
-    val npmToolingDir: Provider<File> = webTargetVariant(
-        jsVariant = { npmProject.dir.map { it.asFile } },
-        wasmVariant = {
-            when (project.webIsolatedProjectsSupport) {
-                WebIsolatedProjectsSupport.Off -> (nodeJsRoot() as WasmNodeJsRootExtension).npmTooling.map { it.dir }
-                // The npm tooling dependencies are dev dependencies of each workspace of the shared npm project.
-                WebIsolatedProjectsSupport.Preview -> sharedNpmWorkspaceDirectory().map { it.asFile }
-            }
-        },
-    )
-
-    return project.objects.directoryProperty().fileProvider(npmToolingDir)
-}
+internal fun KotlinJsIrCompilation.npmToolingDir(): Provider<Directory> =
+    when (project.webIsolatedProjectsSupport) {
+        // The npm tooling dependencies are dev dependencies of each workspace of the shared npm project.
+        WebIsolatedProjectsSupport.Preview -> sharedNpmWorkspaceDirectory()
+        WebIsolatedProjectsSupport.Off -> webTargetVariant(
+            jsVariant = { npmProject.dir },
+            wasmVariant = { project.layout.dir((nodeJsRoot() as WasmNodeJsRootExtension).npmTooling.map { it.dir }) },
+        )
+    }
 
 @ObsoleteNpmDependencyModel
 internal fun Task.dependsOnNpmTooling(compilation: KotlinJsIrCompilation) {
