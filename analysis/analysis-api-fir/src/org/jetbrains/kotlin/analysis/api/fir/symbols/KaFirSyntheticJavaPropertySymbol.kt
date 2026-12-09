@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
 import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirJavaSyntheticPropertySymbolPointer
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.createOwnerPointer
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.isFakeOverride
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
@@ -95,6 +96,7 @@ internal class KaFirSyntheticJavaPropertySymbol(
             ownerPointer = createOwnerPointer(),
             propertyName = name,
             isSynthetic = firSymbol is SyntheticSymbol,
+            isFakeOverride = firSymbol.isFakeOverride,
             originalSymbol = this
         )
     }

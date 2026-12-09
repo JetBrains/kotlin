@@ -4,5 +4,4 @@ open val foo: kotlin.String!
   get()
 
 Restored in Sources of restoreInContextOf:
-override val foo: kotlin.String!
-  get()
+<NOT RESTORED>
