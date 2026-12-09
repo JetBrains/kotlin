@@ -97,7 +97,7 @@ class LookupTrackerTest : BaseCompilationTest() {
 
     @DisplayName("LOOKUP_TRACKER can be set using the deprecated Option")
     @BtaVersionsOnlyCompilationTest
-    @Suppress("DEPRECATION")
+    @Suppress("DEPRECATION_ERROR")
     fun setLookupTrackerDeprecated(toolchain: KotlinToolchains) {
         val jvmOperation = toolchain.jvm.jvmCompilationOperationBuilder(emptyList(), Paths.get(""))
         val lookupTracker = object : CompilerLookupTracker {
