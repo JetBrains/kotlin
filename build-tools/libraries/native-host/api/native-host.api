@@ -1,3 +1,6 @@
+public abstract interface annotation class org/jetbrains/kotlin/buildtools/nativehost/DelicateKotlinNativeHostApi : java/lang/annotation/Annotation {
+}
+
 public abstract interface class org/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost : java/io/Serializable {
 	public static final field Companion Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost$Companion;
 	public static fun current ()Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost;
@@ -24,6 +27,15 @@ public final class org/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostAr
 	public static fun values ()[Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostArchitecture;
 }
 
+public final class org/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability : java/lang/Enum {
+	public static final field BINARIES Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability;
+	public static final field CINTEROP Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability;
+	public static final field KLIBS Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability;
+	public static fun values ()[Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability;
+}
+
 public final class org/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostOs : java/lang/Enum {
 	public static final field FREEBSD Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostOs;
 	public static final field LINUX Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostOs;
@@ -33,5 +45,21 @@ public final class org/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostOs
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostOs;
 	public static fun values ()[Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostOs;
+}
+
+public final class org/jetbrains/kotlin/buildtools/nativehost/KotlinNativeTargetSupport : java/io/Serializable {
+	public static final field Companion Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeTargetSupport$Companion;
+	public static final fun bundled ()Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeTargetSupport;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSupportedHosts ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun hostTarget (Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost;)Lorg/jetbrains/kotlin/konan/target/KonanTarget;
+	public final fun supports (Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost;Lorg/jetbrains/kotlin/konan/target/KonanTarget;Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability;)Z
+	public final fun targets (Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost;Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability;)Ljava/util/Set;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/jetbrains/kotlin/buildtools/nativehost/KotlinNativeTargetSupport$Companion {
+	public final fun bundled ()Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeTargetSupport;
 }
 
