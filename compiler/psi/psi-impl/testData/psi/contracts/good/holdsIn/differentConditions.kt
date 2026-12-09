@@ -1,5 +1,4 @@
 // LANGUAGE: +HoldsInContracts
-// INCONSISTENT_STUB_ROUND_TRIP: KT-91918
 @file:OptIn(ExperimentalContracts::class, ExperimentalExtendedContracts::class)
 // ISSUE: KT-79329
 import kotlin.contracts.*

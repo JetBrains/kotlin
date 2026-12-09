@@ -16,9 +16,9 @@ import org.jetbrains.kotlin.psi.stubs.elements.serializeTypeBean
 enum class KotlinContractEffectType {
     CALLS {
         override fun deserialize(dataStream: StubInputStream): KtCallsEffectDeclaration<KotlinTypeBean, Nothing?> {
-            val declaration = PARAMETER_REFERENCE.deserialize(dataStream)
+            val declaration = deserializeParameterReference(dataStream)
             val range = EventOccurrencesRange.entries[dataStream.readVarInt()]
-            return KtCallsEffectDeclaration(declaration as KtValueParameterReference, range)
+            return KtCallsEffectDeclaration(declaration, range)
         }
     },
     RETURNS {
@@ -39,7 +39,7 @@ enum class KotlinContractEffectType {
     IS_NULL {
         override fun deserialize(dataStream: StubInputStream): KtContractDescriptionElement<KotlinTypeBean, Nothing?> {
             return KtIsNullPredicate(
-                PARAMETER_REFERENCE.deserialize(dataStream) as KtValueParameterReference,
+                deserializeParameterReference(dataStream),
                 dataStream.readBoolean()
             )
         }
@@ -47,7 +47,7 @@ enum class KotlinContractEffectType {
     IS_INSTANCE {
         override fun deserialize(dataStream: StubInputStream): KtContractDescriptionElement<KotlinTypeBean, Nothing?> {
             return KtIsInstancePredicate(
-                PARAMETER_REFERENCE.deserialize(dataStream) as KtValueParameterReference,
+                deserializeParameterReference(dataStream),
                 deserializeTypeBean(dataStream)!!,
                 dataStream.readBoolean()
             )
@@ -101,23 +101,23 @@ enum class KotlinContractEffectType {
     HOLDS_IN {
         override fun deserialize(dataStream: StubInputStream): KtContractDescriptionElement<KotlinTypeBean, Nothing?> {
             val condition = entries[dataStream.readVarInt()].deserialize(dataStream)
-            val declaration = PARAMETER_REFERENCE.deserialize(dataStream)
+            val declaration = deserializeParameterReference(dataStream)
             return KtHoldsInEffectDeclaration(
                 condition as KtBooleanExpression,
-                declaration as KtValueParameterReference,
+                declaration,
             )
         }
     },
     RETURNS_RESULT_OF {
         override fun deserialize(dataStream: StubInputStream): KtContractDescriptionElement<KotlinTypeBean, Nothing?> {
-            val declaration = PARAMETER_REFERENCE.deserialize(dataStream)
-            return KtReturnsResultOfDeclaration(declaration as KtValueParameterReference)
+            val declaration = deserializeParameterReference(dataStream)
+            return KtReturnsResultOfDeclaration(declaration)
         }
     },
     RETURNS_PARAMETER {
         override fun deserialize(dataStream: StubInputStream): KtContractDescriptionElement<KotlinTypeBean, Nothing?> {
-            val declaration = PARAMETER_REFERENCE.deserialize(dataStream)
-            return KtReturnsParameterDeclaration(declaration as KtValueParameterReference)
+            val declaration = deserializeParameterReference(dataStream)
+            return KtReturnsParameterDeclaration(declaration)
         }
     },
     ;
@@ -128,6 +128,10 @@ enum class KotlinContractEffectType {
         const val IGNORE_REFERENCE_PARAMETER_NAME = "<ignore>"
     }
 }
+
+/** Reads a parameter reference written with its kind, so a Boolean parameter reference stays one. */
+private fun deserializeParameterReference(dataStream: StubInputStream): KtValueParameterReference<KotlinTypeBean, Nothing?> =
+    KotlinContractEffectType.entries[dataStream.readVarInt()].deserialize(dataStream) as KtValueParameterReference
 
 internal class KotlinContractSerializationVisitor(val dataStream: StubOutputStream) :
     KtContractDescriptionVisitor<Unit, Nothing?, KotlinTypeBean, Nothing?>() {
@@ -155,7 +159,7 @@ internal class KotlinContractSerializationVisitor(val dataStream: StubOutputStre
     ) {
         dataStream.writeVarInt(KotlinContractEffectType.HOLDS_IN.ordinal)
         holdsInEffect.argumentsCondition.accept(this, data)
-        dataStream.writeVarInt(holdsInEffect.valueParameterReference.parameterIndex)
+        holdsInEffect.valueParameterReference.accept(this, data)
     }
 
     override fun visitReturnsEffectDeclaration(returnsEffect: KtReturnsEffectDeclaration<KotlinTypeBean, Nothing?>, data: Nothing?) {
@@ -165,7 +169,7 @@ internal class KotlinContractSerializationVisitor(val dataStream: StubOutputStre
 
     override fun visitCallsEffectDeclaration(callsEffect: KtCallsEffectDeclaration<KotlinTypeBean, Nothing?>, data: Nothing?) {
         dataStream.writeVarInt(KotlinContractEffectType.CALLS.ordinal)
-        dataStream.writeVarInt(callsEffect.valueParameterReference.parameterIndex)
+        callsEffect.valueParameterReference.accept(this, data)
         dataStream.writeVarInt(callsEffect.kind.ordinal)
     }
 
@@ -174,7 +178,7 @@ internal class KotlinContractSerializationVisitor(val dataStream: StubOutputStre
         data: Nothing?,
     ) {
         dataStream.writeVarInt(KotlinContractEffectType.RETURNS_RESULT_OF.ordinal)
-        dataStream.writeVarInt(returnsResultOfEffect.valueParameterReference.parameterIndex)
+        returnsResultOfEffect.valueParameterReference.accept(this, data)
     }
 
     override fun visitReturnsParameterEffectDeclaration(
@@ -182,7 +186,7 @@ internal class KotlinContractSerializationVisitor(val dataStream: StubOutputStre
         data: Nothing?,
     ) {
         dataStream.writeVarInt(KotlinContractEffectType.RETURNS_PARAMETER.ordinal)
-        dataStream.writeVarInt(returnsParameterEffect.valueParameterReference.parameterIndex)
+        returnsParameterEffect.valueParameterReference.accept(this, data)
     }
 
     override fun visitLogicalBinaryOperationContractExpression(
@@ -202,14 +206,14 @@ internal class KotlinContractSerializationVisitor(val dataStream: StubOutputStre
 
     override fun visitIsInstancePredicate(isInstancePredicate: KtIsInstancePredicate<KotlinTypeBean, Nothing?>, data: Nothing?) {
         dataStream.writeVarInt(KotlinContractEffectType.IS_INSTANCE.ordinal)
-        dataStream.writeVarInt(isInstancePredicate.arg.parameterIndex)
+        isInstancePredicate.arg.accept(this, data)
         serializeTypeBean(dataStream, isInstancePredicate.type)
         dataStream.writeBoolean(isInstancePredicate.isNegated)
     }
 
     override fun visitIsNullPredicate(isNullPredicate: KtIsNullPredicate<KotlinTypeBean, Nothing?>, data: Nothing?) {
         dataStream.writeVarInt(KotlinContractEffectType.IS_NULL.ordinal)
-        dataStream.writeVarInt(isNullPredicate.arg.parameterIndex)
+        isNullPredicate.arg.accept(this, data)
         dataStream.writeBoolean(isNullPredicate.isNegated)
     }
 

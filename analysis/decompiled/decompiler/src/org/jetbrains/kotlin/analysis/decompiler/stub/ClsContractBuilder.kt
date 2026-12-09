@@ -36,7 +36,11 @@ class ClsContractBuilder(private val c: ClsStubBuilderContext, private val typeS
             else -> owner.contextParameters[valueParameterIndex - owner.valueParameterCount].type(c.typeTable)
         }
 
-        return if (type?.hasClassName() == true && c.nameResolver.getClassId(type.className) == StandardClassIds.Boolean) {
+        val isBoolean = type?.hasClassName() == true &&
+                !type.nullable &&
+                c.nameResolver.getClassId(type.className) == StandardClassIds.Boolean
+
+        return if (isBoolean) {
             KtBooleanValueParameterReference(valueParameterIndex, name = IGNORE_REFERENCE_PARAMETER_NAME)
         } else {
             KtValueParameterReference(valueParameterIndex, name = IGNORE_REFERENCE_PARAMETER_NAME)
