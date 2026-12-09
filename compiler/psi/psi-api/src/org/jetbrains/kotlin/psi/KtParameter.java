@@ -271,10 +271,24 @@ public class KtParameter extends KtNamedDeclarationStub<KotlinParameterStub> imp
      *   fun foo(lambdaArgument: (functionTypeParameter: T, ...) -> R) { ... }
      * }</pre>
      *
-     * @return {@code true} if this {@link KtParameter} is a parameter of a function type.
+     * @return {@code true} if this {@link KtParameter} is a parameter of a function type. This also holds for the parameters of a dangling
+     * context parameter list, as {@code s} in {@code context(s: String) Int}: such a list starts an incomplete function type.
+     *
+     * @see KtTypeReference#getDanglingContextParameterList()
      */
     public boolean isFunctionTypeParameter() {
-        return checkParentOfParentType(KtFunctionType.class);
+        PsiElement parent = getParent();
+        if (parent == null) {
+            return false;
+        }
+
+        PsiElement grandparent = parent.getParent();
+        if (grandparent instanceof KtFunctionType) {
+            return true;
+        }
+
+        return parent instanceof KtContextParameterList &&
+               (grandparent instanceof KtTypeReference || grandparent instanceof KtNullableType);
     }
 
     /** Always {@code null}: a parameter does not itself take value parameters. */
