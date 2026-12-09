@@ -262,7 +262,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
 
     private fun ConeKotlinType.renderTypeAsKotlinType(): String {
         val rendered = when (this) {
-            is ConeClassLikeType -> renderClassType(lookupTag.classId.asFqNameString(), typeArguments.map { it.renderTypeAsKotlinType() })
+            is ConeClassLikeType -> renderClassType(lookupTag.classId.asFqNameString(), renderTypeArguments())
             is ConeTypeVariableType -> typeConstructor.name.asString()
             is ConeLookupTagBasedType -> lookupTag.name.asString()
             is ConeDefinitelyNotNullType -> renderIntersectionType(original.renderTypeAsKotlinType(), StandardClassIds.Any.asFqNameString())
@@ -282,6 +282,22 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             else -> errorWithFirSpecificEntries("Type should not be present in Kotlin declaration", coneType = this)
         }
         return rendered.withNullability(isMarkedNullable)
+    }
+
+    /**
+     * The decompiler writes a suspend function type with a star-projected return type, as `MySuspendAlias<*>` for
+     * `typealias MySuspendAlias<T> = suspend () -> T`, as a function type with the return type `kotlin.Any?`. A function type can't have
+     * star projections, so if a parameter type is star-projected as well, the decompiler writes the `SuspendFunctionN` type as is.
+     */
+    private fun ConeClassLikeType.renderTypeArguments(): List<String> {
+        val renderedTypeArguments = typeArguments.map { it.renderTypeAsKotlinType() }
+        val parameterTypeArguments = typeArguments.dropLast(1)
+        val hasOnlyStarProjectedReturnType = typeArguments.lastOrNull() == ConeStarProjection &&
+                parameterTypeArguments.none { it == ConeStarProjection }
+        val isSuspendFunctionType = lookupTag.classId == FunctionTypeKind.SuspendFunction.numberedClassId(parameterTypeArguments.size)
+        if (!hasOnlyStarProjectedReturnType || !isSuspendFunctionType) return renderedTypeArguments
+
+        return renderedTypeArguments.dropLast(1) + StandardClassIds.Any.asFqNameString().withNullability(isNullable = true)
     }
 
     private fun ConeTypeProjection.renderTypeAsKotlinType(): String = when (this) {
