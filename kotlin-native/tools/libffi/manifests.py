@@ -13,27 +13,29 @@ SOURCES = {
     },
 }
 
-# Supported build targets. `distribution` must match `libffiDir.*` in
-# `konan.properties`, and must be listed in `predefinedLibffiVersions`.
 TARGETS = {
     "macos-arm64": {
         "version": "3.3",
-        "distribution": "libffi-3.3-1-macos-arm64",
+        "arch": "aarch64",
+        "os": "macos",
         "hooks": ["hooks/macos-arm64-support.sh"],
     },
     "linux-x86-64": {
         "version": "3.2.1",
-        "distribution": "libffi-3.2.1-2-linux-x86-64",
+        "arch": "x86_64",
+        "os": "linux",
         "hooks": [],
     },
     "linux-arm64": {
         "version": "3.2.1",
-        "distribution": "libffi-3.2.1-2-linux-arm64",
+        "arch": "aarch64",
+        "os": "linux",
         "hooks": [],
     },
     "mingw-x64": {
         "version": "3.3",
-        "distribution": "libffi-3.3-windows-x64-1",
+        "arch": "x86_64",
+        "os": "windows",
         "hooks": [],
         "configure_host": "x86_64-w64-mingw32",
         "archive": "zip",

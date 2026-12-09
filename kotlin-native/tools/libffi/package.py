@@ -151,6 +151,10 @@ def create_checksum_file(input_path: Path) -> Path:
     return checksum_path
 
 
+def distribution_name(target, build_number: str) -> str:
+    return f"libffi-{target['version']}-{target['arch']}-{target['os']}-{build_number}"
+
+
 def build_distribution(target, args):
     work_dir = Path(args.work_dir) if args.work_dir else Path(tempfile.mkdtemp(prefix="libffi-build-"))
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -164,7 +168,7 @@ def build_distribution(target, args):
         # script; hooks that edit `configure.ac` regenerate it themselves.
         if not (source_dir / "configure").is_file():
             regenerate_configure(source_dir)
-        distribution_dir = work_dir / target["distribution"]
+        distribution_dir = work_dir / distribution_name(target, args.build_number)
         build_and_install(target, source_dir, distribution_dir)
         normalize_install(target, distribution_dir)
         sanity_check(distribution_dir)
@@ -186,6 +190,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Build libffi distribution for Kotlin/Native")
     parser.add_argument("--target", type=str, default=None,
                         help="Target to build for (see --list-targets); detected from the host by default")
+    parser.add_argument("--build-number", type=str, default="local",
+                        help="Build number appended to the distribution name (e.g. TeamCity build number)")
     parser.add_argument("--list-targets", action="store_true",
                         help="List all targets from the manifest and exit")
     parser.add_argument("--output-dir", type=str, default=".",
@@ -204,14 +210,16 @@ def main():
     args = parser.parse_args()
     if args.list_targets:
         for target_name, target in manifests.TARGETS.items():
-            print(f"{target_name}: libffi {target['version']} -> {target['distribution']} ({target.get('archive', 'tar.gz')})")
+            dist = distribution_name(target, args.build_number)
+            print(f"{target_name}: libffi {target['version']} -> {dist} ({target.get('archive', 'tar.gz')})")
         return
     target_name = args.target if args.target is not None else detect_host_target()
     target = manifests.TARGETS.get(target_name)
     if target is None:
         available = ", ".join(manifests.TARGETS)
         sys.exit(f"Unknown target: {target_name}. Available targets: {available}")
-    print(f"Building libffi {target['version']} for {target_name} as {target['distribution']}")
+    dist = distribution_name(target, args.build_number)
+    print(f"Building libffi {target['version']} for {target_name} as {dist}")
     build_distribution(target, args)
 
 
