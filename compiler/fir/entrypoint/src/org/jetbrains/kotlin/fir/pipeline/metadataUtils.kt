@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.util.metadataVersion
 fun buildKlibMetadata(
     configuration: CompilerConfiguration,
     firResult: AllModulesFrontendOutput,
+    produceHeaderKlib: Boolean = false,
 ): SerializedMetadata {
     val metadataVersion = configuration.metadataVersion()
     val fragments = mutableMapOf<String, MutableList<ByteArray>>()
@@ -41,6 +42,7 @@ fun buildKlibMetadata(
                     additionalMetadataProvider = null
                 ),
                 languageVersionSettings,
+                produceHeaderKlib = produceHeaderKlib,
             )
             fragments.getOrPut(firFile.packageFqName.asString()) { mutableListOf() }
                 .add(packageFragment.toByteArray())
