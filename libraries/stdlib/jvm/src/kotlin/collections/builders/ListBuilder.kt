@@ -32,6 +32,8 @@ internal class ListBuilder<E>(initialCapacity: Int = 10) : MutableList<E>, Rando
         else
             throw NotSerializableException("The list cannot be serialized while it is being built.")
 
+    private fun readObject(input: ObjectInputStream): Unit = throwReadObjectNotSupported()
+
     override val size: Int
         get() = length
 
