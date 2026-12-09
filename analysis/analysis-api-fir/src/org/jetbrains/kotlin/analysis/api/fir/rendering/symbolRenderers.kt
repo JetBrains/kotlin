@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.analysis.api.fir.rendering
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.rendering.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
+import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolModality
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.analysis.api.utils.getApiKClassOf
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
@@ -303,12 +305,25 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
     private fun modalityModifier(symbol: KaDeclarationSymbol): KtModifierKeywordToken? {
         if (!shouldRenderModality(symbol)) return null
 
-        return when (symbol.modality) {
+        val modality = symbol.modality
+        if (modality == implicitModality(symbol)) return null
+
+        return when (modality) {
             KaSymbolModality.ABSTRACT -> KtTokens.ABSTRACT_KEYWORD
             KaSymbolModality.OPEN -> KtTokens.OPEN_KEYWORD
             KaSymbolModality.SEALED -> KtTokens.SEALED_KEYWORD
-            KaSymbolModality.FINAL -> null
+            KaSymbolModality.FINAL -> KtTokens.FINAL_KEYWORD
         }
+    }
+
+    private fun implicitModality(symbol: KaDeclarationSymbol): KaSymbolModality {
+        val isOverride = when (symbol) {
+            is KaNamedFunctionSymbol -> symbol.isOverride
+            is KaPropertySymbol -> symbol.isOverride
+            else -> false
+        }
+
+        return if (isOverride) KaSymbolModality.OPEN else KaSymbolModality.FINAL
     }
 
     /**
@@ -316,7 +331,7 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
      *  - only plain classes carry an explicit modality; objects, enums, and annotation classes have an implicit one;
      *  - an interface is implicitly `abstract`, so only `sealed` is rendered for it;
      *  - interface members are implicitly `abstract`/`open`, so their modality is never rendered;
-     *  - `open` is redundant when the containing class is `final` (a final class or object cannot be inherited from).
+     *  - `open` and `final` are redundant when the members of the containing class cannot be overridden anyway.
      */
     context(session: KaSession)
     private fun shouldRenderModality(symbol: KaDeclarationSymbol): Boolean {
@@ -332,16 +347,18 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
             return true
         }
 
-        val containingClass = symbol.containingDeclaration as? KaClassSymbol
-        if (containingClass?.classKind == KaClassKind.INTERFACE) {
+        val containingClass = symbol.containingDeclaration as? KaClassSymbol ?: return true
+        if (containingClass.classKind == KaClassKind.INTERFACE) {
             return false
         }
 
-        if (symbol.modality == KaSymbolModality.OPEN && containingClass?.modality == KaSymbolModality.FINAL) {
-            return false
+        return when (symbol.modality) {
+            KaSymbolModality.OPEN, KaSymbolModality.FINAL -> {
+                // Individual enum entries can override methods of the enum class itself
+                containingClass.modality != FINAL || containingClass.classKind == ENUM_CLASS
+            }
+            KaSymbolModality.ABSTRACT, KaSymbolModality.SEALED -> true
         }
-
-        return true
     }
 
     /**
