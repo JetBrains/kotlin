@@ -1,36 +1,36 @@
 @Target(allowedTargets = [AnnotationTarget.CONSTRUCTOR])
 annotation class Ctor
 
-actual class Primary
+actual class Primary actual constructor()
 
-actual class PrimaryWithProperty(val x: Int)
+actual class PrimaryWithProperty actual constructor(val x: Int)
 
-actual class PrimaryWithVisibility internal constructor(x: Int)
+actual class PrimaryWithVisibility internal actual constructor(x: Int)
 
-actual class PrimaryWithAnnotation @Ctor constructor(x: Int)
+actual class PrimaryWithAnnotation @Ctor actual constructor(x: Int)
 
 actual class NonActualPrimary(x: Int)
 
 actual class Secondary {
-  constructor(s: String)
+  actual constructor(s: String)
 
-  internal constructor(i: Int)
+  internal actual constructor(i: Int)
 
   @Ctor
-  constructor(l: Long)
+  actual constructor(l: Long)
 
   constructor(b: Boolean)
 }
 
-actual class PrimaryAndSecondary(x: Int) {
-  constructor()
+actual class PrimaryAndSecondary actual constructor(x: Int) {
+  actual constructor()
 }
 
 actual class Outer {
-  actual class Nested
+  actual class Nested actual constructor()
 
   actual inner class Inner {
-    constructor(s: String)
+    actual constructor(s: String)
   }
 }
 

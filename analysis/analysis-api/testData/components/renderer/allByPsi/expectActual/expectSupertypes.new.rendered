@@ -22,10 +22,10 @@ expect interface ExpectInterface : Interface
 
 actual class Actual : Base()
 
-actual class ActualWithPrimary(x: Int) : Base(), Interface
+actual class ActualWithPrimary actual constructor(x: Int) : Base(), Interface
 
 actual class ActualWithSecondary : Base() {
-  constructor()
+  actual constructor()
 }
 
 actual object ActualObject : Base()
