@@ -242,8 +242,7 @@ private inline fun <T> List<T>.splitIntoRuns(key: (T) -> Boolean): List<List<T>>
 private object PrimaryConstructorRenderer : KaPieceRenderer<KaConstructorSymbol>(KaPiece.PrimaryConstructor) {
     context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
     override fun render(value: KaConstructorSymbol, next: () -> Unit): Boolean {
-        // The `constructor` keyword is rendered when the primary constructor carries its own annotations, or a custom visibility.
-        val hasConstructorKeyword = value.annotations.isNotEmpty() || visibilityModifier(value) != null
+        val hasConstructorKeyword = value.annotations.isNotEmpty() || visibilityModifier(value) != null || hasActualModifier(value)
         if (hasConstructorKeyword) {
             output.space()
             render(value to null, KaPiece.Annotations)
