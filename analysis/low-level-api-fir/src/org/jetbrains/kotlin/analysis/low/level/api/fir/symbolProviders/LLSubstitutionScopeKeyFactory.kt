@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeLookupTag
 import org.jetbrains.kotlin.fir.types.ConeFlexibleType
+import org.jetbrains.kotlin.fir.types.ConeIntersectionType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeUnionType
 import org.jetbrains.kotlin.fir.types.classLikeLookupTagIfAny
@@ -176,24 +177,34 @@ class LLSubstitutionScopeKeyFactory(private val session: LLFirSession) : Substit
     }
 
     /**
-     * Calls [action] for each type nested in [this] type with its position: the type arguments, or the components of a union type,
-     * which has no type arguments of its own.
+     * Calls [action] for each type nested in [this] type with its position: the type arguments, or the components of a union or
+     * an intersection type, which have no type arguments of their own.
+     *
+     * The components of an intersection type are visited in their order, which [ConeIntersectionType] equality takes into account,
+     * so equal intersection types have equal components at each position.
      *
      * The annotations and type arguments of a flexible type are those of its lower bound, so a non-trivial upper bound, which may carry
      * other annotations, is a nested type of its own at [UPPER_BOUND_INDEX].
      * The upper bound of a trivial flexible type is a nullable copy of the lower bound, so it adds nothing.
      */
     private inline fun ConeKotlinType.forEachNestedType(action: (index: Int, type: ConeKotlinType) -> Unit) {
-        val unionType = lowerBoundIfFlexible() as? ConeUnionType
-        if (unionType != null) {
-            action(0, unionType.primaryType)
-            for ([index, errorType] in unionType.richErrorTypes.withIndex()) {
-                action(index + 1, errorType)
+        when (val rigidType = lowerBoundIfFlexible()) {
+            is ConeUnionType -> {
+                action(0, rigidType.primaryType)
+                for ([index, errorType] in rigidType.richErrorTypes.withIndex()) {
+                    action(index + 1, errorType)
+                }
             }
-        } else {
-            for ([index, typeArgument] in typeArguments.withIndex()) {
-                val type = typeArgument.type ?: continue
-                action(index, type)
+            is ConeIntersectionType -> {
+                for ([index, intersectedType] in rigidType.intersectedTypes.withIndex()) {
+                    action(index, intersectedType)
+                }
+            }
+            else -> {
+                for ([index, typeArgument] in typeArguments.withIndex()) {
+                    val type = typeArgument.type ?: continue
+                    action(index, type)
+                }
             }
         }
 
@@ -293,13 +304,13 @@ class LLSubstitutionScopeKeyFactory(private val session: LLFirSession) : Substit
     private companion object {
         /**
          * The value of unused path slots, in [Stack] and in [ShallowTypeArgumentAnnotation].
-         * Differs from all type argument indices.
+         * Differs from all type argument and component indices, which are non-negative.
          */
         const val UNUSED_SLOT_INDEX = -1
 
         /**
          * The position of the upper bound of a non-trivial flexible type among its nested types.
-         * Differs from all type argument indices and from [UNUSED_SLOT_INDEX].
+         * Differs from all type argument and component indices and from [UNUSED_SLOT_INDEX].
          */
         const val UPPER_BOUND_INDEX = -2
     }

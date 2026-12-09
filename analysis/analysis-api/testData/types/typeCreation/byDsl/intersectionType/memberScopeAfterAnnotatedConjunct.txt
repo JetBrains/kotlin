@@ -5,10 +5,7 @@ KaIntersectionType:
   conjuncts: [
     KaUsualClassType:
       abbreviation: null
-      annotations: [
-        Anno()
-          psi: null
-      ]
+      annotations: []
       classId: I
       qualifiers: [
         KaResolvedClassTypeQualifier:
@@ -45,4 +42,4 @@ KaIntersectionType:
   isRaw: false
 
 Rendered type:
-@Anno I & J
+I & J
