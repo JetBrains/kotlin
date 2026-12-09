@@ -119,7 +119,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -146,7 +145,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/NativeCache///PointingToDeclaration/": {
@@ -227,7 +225,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -254,7 +251,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/NativeCounter///PointingToDeclaration/": {

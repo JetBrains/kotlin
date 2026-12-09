@@ -46,7 +46,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -73,7 +72,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/Shared/Shared/#kotlin.Int/PointingToDeclaration/": {
@@ -118,7 +116,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -145,7 +142,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/Shared///PointingToDeclaration/": {
@@ -295,7 +291,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -322,7 +317,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/Shared/Shared/#kotlin.Int/PointingToDeclaration/": {
@@ -367,7 +361,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -394,7 +387,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/Shared///PointingToDeclaration/": {

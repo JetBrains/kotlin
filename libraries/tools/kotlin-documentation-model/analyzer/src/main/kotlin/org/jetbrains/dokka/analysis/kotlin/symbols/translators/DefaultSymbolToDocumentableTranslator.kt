@@ -682,6 +682,10 @@ internal class DokkaSymbolVisitor(
             )
         }
 
+        // The accessor of a Java synthetic property is the Java method itself
+        val javaAccessorSymbol = (propertySymbol as? KaSyntheticJavaPropertySymbol)
+            ?.let { if (isGetter) it.javaGetterSymbol else it.javaSetterSymbol }
+
         return DFunction(
             dri = dri,
             name = name,
@@ -696,7 +700,7 @@ internal class DokkaSymbolVisitor(
                 )
             },
             expectPresentInSet = null,
-            sources = getSource(propertyAccessorSymbol),
+            sources = javaAccessorSymbol?.let { getSource(it) } ?: getSource(propertyAccessorSymbol),
             visibility = getDokkaVisibility(propertyAccessorSymbol, isJavaContext).toSourceSetDependent(),
             generics = generics,
             documentation = getAccessorSymbolDocumentation(propertyAccessorSymbol)?.toSourceSetDependent() ?: emptyMap(),
@@ -707,7 +711,8 @@ internal class DokkaSymbolVisitor(
             extra = PropertyContainer.withAll(
                 propertyAccessorSymbol.additionalExtras()?.toSourceSetDependent()?.toAdditionalModifiers(),
                 inheritedFrom?.let { InheritedMember(it.toSourceSetDependent()) },
-                getDokkaAnnotationsFrom(propertyAccessorSymbol)?.toSourceSetDependent()?.toAnnotations()
+                getDokkaAnnotationsFrom(propertyAccessorSymbol)?.toSourceSetDependent()?.toAnnotations(),
+                javaAccessorSymbol?.let { getCheckedExceptions(it) },
             )
         )
     }
@@ -1192,7 +1197,8 @@ internal class DokkaSymbolVisitor(
     private fun KaPropertyAccessorSymbol.additionalExtras() = listOfNotNull(
         ExtraModifiers.KotlinOnlyModifiers.Inline.takeIf { isInline },
 //ExtraModifiers.JavaOnlyModifiers.Static.takeIf { isJvmStaticInObjectOrClassOrInterface() },
-        ExtraModifiers.KotlinOnlyModifiers.Override.takeIf { isOverride }
+        ExtraModifiers.KotlinOnlyModifiers.Override.takeIf { isOverride },
+        ExtraModifiers.KotlinOnlyModifiers.External.takeIf { isExternal },
     ).toSet().takeUnless { it.isEmpty() }
 
 

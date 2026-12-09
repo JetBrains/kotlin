@@ -15,6 +15,11 @@ class OldClass @Deprecated("Use factory") constructor() {
 class NewClass
 @Deprecated("Use String")
 typealias OldAlias = String
+enum class Versions {
+    @Deprecated("Use NEW")
+    OLD,
+    NEW,
+}
 fun plain() {}
 
 // FILE: sample/OldJava.java
@@ -25,4 +30,9 @@ public class OldJava {
     /** @deprecated Use another method. */
     public void oldMethod() {}
     public void plain() {}
+
+    private int size;
+    /** @deprecated Use another property. */
+    @Deprecated
+    public int getSize() { return size; }
 }
