@@ -111,7 +111,7 @@ class KotlinNativeTargetSupportTest {
     @Test
     fun `bundled targets agree with HostManager`() {
         val enabledByHost = HostManager().enabledByHost
-        // Fails on a host that only one of the two knows.
+        // Catches a host that only HostManager or only the library has.
         assertEquals(enabledByHost.keys, bundled.supportedHosts.map { bundled.hostTarget(it) }.toSet())
 
         bundled.supportedHosts.forEach { host ->
