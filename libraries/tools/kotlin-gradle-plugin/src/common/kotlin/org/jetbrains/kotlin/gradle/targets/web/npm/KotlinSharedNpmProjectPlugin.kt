@@ -3,19 +3,24 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(ExperimentalNodeJsToolchainDsl::class)
+
 package org.jetbrains.kotlin.gradle.targets.web.npm
 
 import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.Configuration
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.plugins.BasePlugin
+import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApiKind.REQUIRES_KNOWLEDGE
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
+import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
@@ -79,7 +84,6 @@ internal constructor(
     /**
      * Sets up the consumer side of the shared-npm-project flow on the root project for [platform].
      */
-    @OptIn(ExperimentalNodeJsToolchainDsl::class)
     private fun setupSharedNpmProject(
         project: Project,
         platform: KotlinWebPlatformType,
@@ -95,6 +99,54 @@ internal constructor(
 
         val rootDirectoryName = platform.platformName
 
+        val setupSharedNpmProjectTask: TaskProvider<KotlinSetupSharedNpmProjectTask> =
+            registerSharedNpmProjectSetupTask(
+                project = project,
+                platform = platform,
+                rootDirectoryName = rootDirectoryName,
+                npmDependenciesReportResolver = npmDependenciesReportResolver,
+            )
+
+        val nodeJsRequest = project.requestDefaultNodeJs()
+
+        // The same locations as the lock files of the legacy NodeJsRootPlugin and WasmNodeJsRootPlugin,
+        // so the lock files users have committed keep working.
+        val storedLockFilePath = when (platform) {
+            KotlinWebPlatformType.JS -> "${LockCopyTask.KOTLIN_JS_STORE}/${LockCopyTask.PACKAGE_LOCK}"
+            KotlinWebPlatformType.WasmJS -> "${LockCopyTask.KOTLIN_JS_STORE}/wasm/${LockCopyTask.PACKAGE_LOCK}"
+        }
+
+        val platformNpmInstallTask: TaskProvider<KotlinInstallNpmDependenciesTask> =
+            registerSharedNpmInstallTask(
+                project = project,
+                platform = platform,
+                rootDirectoryName = rootDirectoryName,
+                setupSharedNpmProjectTask = setupSharedNpmProjectTask,
+                storedLockFilePath = storedLockFilePath,
+                nodeJsRequest = nodeJsRequest,
+            )
+
+        npmInstallLifecycleTask?.configure { it.dependsOn(platformNpmInstallTask) }
+
+        setupPackageLockTasks(project, platform, platformNpmInstallTask, upgradePackageLockLifecycleTask)
+
+        createSharedNpmProjectElements(
+            project = project,
+            platform = platform,
+            installDirectory = platformNpmInstallTask.flatMap { it.sharedNpmProjectDirectory },
+            lockFile = platformNpmInstallTask.flatMap { it.lockFileOutput },
+            npmInstallTask = platformNpmInstallTask,
+        )
+
+        project.registerAsCollectorProject(platform)
+    }
+
+    private fun registerSharedNpmProjectSetupTask(
+        project: Project,
+        platform: KotlinWebPlatformType,
+        rootDirectoryName: String,
+        npmDependenciesReportResolver: Configuration,
+    ): TaskProvider<KotlinSetupSharedNpmProjectTask> {
         val setupSharedNpmProjectTask = project.registerTask<KotlinSetupSharedNpmProjectTask>(
             setupSharedNpmProjectTaskName(platform)
         ) { task ->
@@ -110,15 +162,17 @@ internal constructor(
             task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
             task.setupKotlinToolingDiagnosticsParameters(project)
         }
+        return setupSharedNpmProjectTask
+    }
 
-        val nodeJsRequest = project.requestDefaultNodeJs()
-        // The same locations as the lock files of the legacy NodeJsRootPlugin and WasmNodeJsRootPlugin,
-        // so the lock files users have committed keep working.
-        val storedLockFilePath = when (platform) {
-            KotlinWebPlatformType.JS -> "${LockCopyTask.KOTLIN_JS_STORE}/${LockCopyTask.PACKAGE_LOCK}"
-            KotlinWebPlatformType.WasmJS -> "${LockCopyTask.KOTLIN_JS_STORE}/wasm/${LockCopyTask.PACKAGE_LOCK}"
-        }
-
+    private fun registerSharedNpmInstallTask(
+        project: Project,
+        platform: KotlinWebPlatformType,
+        rootDirectoryName: String,
+        setupSharedNpmProjectTask: TaskProvider<KotlinSetupSharedNpmProjectTask>,
+        storedLockFilePath: String,
+        nodeJsRequest: Provider<NodeJsRequest>,
+    ): TaskProvider<KotlinInstallNpmDependenciesTask> {
         val platformNpmInstallTask: TaskProvider<KotlinInstallNpmDependenciesTask> = project.registerTask<KotlinInstallNpmDependenciesTask>(
             installNpmDependenciesTaskName(platform)
         ) { task ->
@@ -147,19 +201,7 @@ internal constructor(
             task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
             task.setupKotlinToolingDiagnosticsParameters(project)
         }
-
-        npmInstallLifecycleTask?.configure { it.dependsOn(platformNpmInstallTask) }
-
-        setupPackageLockTasks(project, platform, platformNpmInstallTask, upgradePackageLockLifecycleTask)
-
-        createSharedNpmProjectElements(
-            project = project,
-            platform = platform,
-            installDirectory = platformNpmInstallTask.flatMap { it.sharedNpmProjectDirectory },
-            lockFile = platformNpmInstallTask.flatMap { it.lockFileOutput },
-            npmInstallTask = platformNpmInstallTask,
-        )
-        project.registerAsCollectorProject(platform)
+        return platformNpmInstallTask
     }
 
     /**
