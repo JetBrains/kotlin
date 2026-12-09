@@ -49,7 +49,7 @@ abstract class AbstractSymbolRestoreFromDifferentModuleTest : AbstractAnalysisAp
         }
 
         val actualDebug = prettyPrint {
-            appendLine("Inital from ${declarationModule.moduleDescription}:")
+            appendLine("Initial from ${declarationModule.moduleDescription}:")
             appendLine(debugRendered)
             appendLine()
             appendLine("Restored in ${restoreAtModule.moduleDescription}:")
@@ -58,7 +58,7 @@ abstract class AbstractSymbolRestoreFromDifferentModuleTest : AbstractAnalysisAp
         testServices.assertions.assertEqualsToTestOutputFile(actualDebug)
 
         val actualPretty = prettyPrint {
-            appendLine("Inital from ${declarationModule.moduleDescription}:")
+            appendLine("Initial from ${declarationModule.moduleDescription}:")
             appendLine(prettyRendered)
             appendLine()
             appendLine("Restored in ${restoreAtModule.moduleDescription}:")
