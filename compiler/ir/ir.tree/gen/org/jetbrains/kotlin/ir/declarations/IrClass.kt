@@ -8,6 +8,8 @@
 
 package org.jetbrains.kotlin.ir.declarations
 
+import org.jetbrains.kotlin.CompilerVersionOfApiDeprecation
+import org.jetbrains.kotlin.DeprecatedCompilerApi
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.SourceElement
@@ -81,6 +83,13 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
      */
     abstract var sealedSubclasses: List<IrClassSymbol>
 
+    @DeprecatedCompilerApi(
+        CompilerVersionOfApiDeprecation._2_5_20,
+        message = "Use `valueClassKind` instead: setting `isValue` to `true` corresponds to " +
+                "`IrValueClassKind.INLINE` for a regular class. " +
+                "An inline class must also have `valueClassRepresentation`",
+        replaceWith = "valueClassKind != IrValueClassKind.NON_VALUE",
+    )
     var isValue: Boolean
         get() = valueClassKind != IrValueClassKind.NON_VALUE
         set(value) {

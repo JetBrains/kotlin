@@ -108,7 +108,7 @@ private val IrSymbol.declarationKind: DeclarationKind
                 owner.isData -> DATA_CLASS
                 owner.isAnonymousObject -> ANONYMOUS_OBJECT
                 owner.isInner -> INNER_CLASS
-                owner.isValue -> VALUE_CLASS
+                owner.valueClassKind != IrValueClassKind.NON_VALUE -> VALUE_CLASS
                 else -> CLASS
             }
             ClassKind.INTERFACE -> if (owner.isFun) FUN_INTERFACE else INTERFACE

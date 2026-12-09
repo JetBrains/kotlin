@@ -1400,7 +1400,7 @@ val IrFunction.isValueClassTypedEquals: Boolean
         return name == OperatorNameConventions.EQUALS
                 && (returnType.isBoolean() || returnType.isNothing())
                 && (nonDispatchParameters.getOrNull(0)?.type == enclosingClassStartProjection)
-                && (parentClass.isValue)
+                && (parentClass.valueClassKind != IrValueClassKind.NON_VALUE)
     }
 
 /**

@@ -232,7 +232,7 @@ internal class ClassMemberGenerator(
             ?: return null
         return buildList {
             // if (this === other) return true — only for non-value classes
-            if ((parent as? IrClass)?.isValue == false) {
+            if ((parent as? IrClass)?.valueClassKind == IrValueClassKind.NON_VALUE) {
                 val eqeqeqCall = IrCallImplWithShape(
                     startOffset, endOffset, builtins.booleanType, builtins.eqeqeqSymbol,
                     typeArgumentsCount = 0, valueArgumentsCount = 2, contextParameterCount = 0,

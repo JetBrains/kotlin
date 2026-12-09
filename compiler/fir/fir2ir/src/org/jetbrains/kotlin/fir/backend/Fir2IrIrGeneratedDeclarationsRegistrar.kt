@@ -395,7 +395,7 @@ class Fir2IrIrGeneratedDeclarationsRegistrar(private val components: Fir2IrCompo
                 isCompanion = irClass.isCompanion
                 isData = irClass.isData
                 isInline = irClass.valueClassKind == IrValueClassKind.INLINE
-                isValue = irClass.isValue
+                isValue = irClass.valueClassKind != IrValueClassKind.NON_VALUE
                 isFun = irClass.isFun
                 isExternal = irClass.isExternal
             }

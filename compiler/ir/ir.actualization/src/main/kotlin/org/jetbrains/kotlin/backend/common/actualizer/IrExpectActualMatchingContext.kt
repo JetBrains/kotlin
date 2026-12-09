@@ -123,7 +123,7 @@ internal abstract class IrExpectActualMatchingContext(
     override val RegularClassSymbolMarker.isInner: Boolean
         get() = asIr().isInner
     override val RegularClassSymbolMarker.isValue: Boolean
-        get() = asIr().let { it.isValue || it.isJavaValueClass }
+        get() = asIr().let { it.valueClassKind != IrValueClassKind.NON_VALUE || it.isJavaValueClass }
 
     override val RegularClassSymbolMarker.isInline: Boolean
         get() = asIr().valueClassKind == IrValueClassKind.INLINE

@@ -338,11 +338,20 @@ object IrTree : AbstractTreeBuilder() {
             """.trimIndent()
         }
 
+        addImport(ArbitraryImportable("org.jetbrains.kotlin", "DeprecatedCompilerApi"))
+        addImport(ArbitraryImportable("org.jetbrains.kotlin", "CompilerVersionOfApiDeprecation"))
         generationCallback = {
             // Not an extension, to keep source and binary compatibility with the compiler plugins that use the former `isValue` field.
             printlnMultiLine(
                 """
 
+                @DeprecatedCompilerApi(
+                    CompilerVersionOfApiDeprecation._2_5_20,
+                    message = "Use `valueClassKind` instead: setting `isValue` to `true` corresponds to " +
+                            "`IrValueClassKind.INLINE` for a regular class. " +
+                            "An inline class must also have `valueClassRepresentation`",
+                    replaceWith = "valueClassKind != IrValueClassKind.NON_VALUE",
+                )
                 var isValue: Boolean
                     get() = valueClassKind != IrValueClassKind.NON_VALUE
                     set(value) {

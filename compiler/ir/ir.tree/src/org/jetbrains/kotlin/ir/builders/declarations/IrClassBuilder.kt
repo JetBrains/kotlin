@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.ir.builders.declarations
 
+import org.jetbrains.kotlin.CompilerVersionOfApiDeprecation
+import org.jetbrains.kotlin.DeprecatedCompilerApi
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.declarations.IrClass
@@ -24,6 +26,12 @@ class IrClassBuilder : IrDeclarationBuilder() {
     var isFun: Boolean = false
     var hasEnumEntries: Boolean = false
 
+    @DeprecatedCompilerApi(
+        CompilerVersionOfApiDeprecation._2_5_20,
+        message = "Set `valueClassKind` instead: `true` corresponds to `IrValueClassKind.INLINE` for a regular class. " +
+                "An inline class must also have `valueClassRepresentation`",
+        replaceWith = "valueClassKind = IrValueClassKind.INLINE",
+    )
     var isValue: Boolean
         get() = valueClassKind != IrValueClassKind.NON_VALUE
         set(value) {

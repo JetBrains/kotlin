@@ -98,7 +98,7 @@ class LenientModeMissingActualDeclarationProvider(
             return null
         }
 
-        if (owner.isValue) return null
+        if (owner.valueClassKind != IrValueClassKind.NON_VALUE) return null
         if (owner.superClass.let { it != null && it != builtins.anyClass }) return null
 
         val symbol = IrClassSymbolImpl()

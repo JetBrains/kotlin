@@ -839,7 +839,7 @@ private fun IrClass.renderClassFlags(renderer: FlagsRenderer) =
         "inner".takeIf { isInner },
         "data".takeIf { isData },
         "external".takeIf { isExternal },
-        "value".takeIf { isValue },
+        "value".takeIf { valueClassKind != IrValueClassKind.NON_VALUE },
         "expect".takeIf { isExpect },
         "fun".takeIf { isFun },
         "error".takeIf { isError },

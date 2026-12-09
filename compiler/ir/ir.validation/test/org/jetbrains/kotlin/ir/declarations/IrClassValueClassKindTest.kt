@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.ir.declarations
 
+import org.jetbrains.kotlin.DeprecatedCompilerApi
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.FullValueClassRepresentation
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 
+@OptIn(DeprecatedCompilerApi::class)
 class IrClassValueClassKindTest {
     private val inlineRepresentation: ValueClassRepresentation<IrSimpleType> =
         InlineClassRepresentation(Name.identifier("value"), TestIrBuiltins.intType as IrSimpleType)
