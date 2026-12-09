@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirFile
-import org.jetbrains.kotlin.fir.syntax.syntaxComponent
+import org.jetbrains.kotlin.fir.syntax.parseTreeKind
 import org.jetbrains.kotlin.scripting.resolve.InvalidScriptResolverAnnotation
 import org.jetbrains.kotlin.scripting.resolve.resolvedImportScripts
 import org.jetbrains.kotlin.syntax.PsiParseTreeKind
@@ -49,7 +49,7 @@ internal typealias AnnotationResolutionSessionProvider = (SourceCode, ScriptComp
  * or a non-PSI one, see [convertScriptToFir].
  */
 internal fun SourceCode.convertToFirViaSessionParseTree(session: FirSession, diagnosticsReporter: BaseDiagnosticsCollector): FirFile =
-    if (session.syntaxComponent.parseTreeKind is PsiParseTreeKind) {
+    if (session.parseTreeKind is PsiParseTreeKind) {
         convertToFirViaPsi(session, diagnosticsReporter)
     } else {
         convertScriptToFir(session, diagnosticsReporter)

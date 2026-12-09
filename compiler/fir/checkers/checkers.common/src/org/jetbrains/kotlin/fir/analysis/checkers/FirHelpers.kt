@@ -22,7 +22,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.RecursionType.ViaTypeParameter
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.context.findClosest
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
-import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
@@ -45,8 +44,8 @@ import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.symbols.resolvedControlFlowGraphReference
-import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
-import org.jetbrains.kotlin.fir.syntax.syntaxComponent
+import org.jetbrains.kotlin.syntax.SyntaxService
+import org.jetbrains.kotlin.fir.syntax.syntaxService
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
@@ -56,6 +55,7 @@ import org.jetbrains.kotlin.resolve.AnnotationTargetListForDeprecation
 import org.jetbrains.kotlin.resolve.AnnotationTargetLists
 import org.jetbrains.kotlin.syntax.KotlinSyntaxIdSets
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
+import org.jetbrains.kotlin.syntax.getChild
 import org.jetbrains.kotlin.types.AbstractTypeChecker
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.types.TypeApproximatorConfiguration
@@ -315,7 +315,7 @@ val FirFunctionCall.isIterator: Boolean
 fun ConeKotlinType.isSubtypeOfThrowable(session: FirSession): Boolean =
     session.builtinTypes.throwableType.coneType.isSupertypeOf(session.typeContext, this.fullyExpandedType(session))
 
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 val FirValueParameter.hasValOrVar: Boolean
     get() {
         val source = this.source ?: return false
@@ -782,7 +782,7 @@ fun getActualTargetList(container: FirAnnotationContainer, session: FirSession):
         }
         is FirValueParameter -> {
             when {
-                with(session.syntaxComponent) { annotated.hasValOrVar } -> TargetLists.T_VALUE_PARAMETER_WITH_VAL
+                with(session.syntaxService) { annotated.hasValOrVar } -> TargetLists.T_VALUE_PARAMETER_WITH_VAL
                 else -> TargetLists.T_VALUE_PARAMETER_WITHOUT_VAL
             }
         }

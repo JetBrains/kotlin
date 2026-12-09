@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.fir.analysis.checkers.expression
 
-import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
+import org.jetbrains.kotlin.syntax.SyntaxService
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
@@ -15,8 +15,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.isExplicit
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
-import org.jetbrains.kotlin.fir.syntax.forEachChildOfType
-import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.declarations.InlineStatus
 import org.jetbrains.kotlin.fir.declarations.isRestrictSuspensionReceiver
 import org.jetbrains.kotlin.fir.declarations.utils.isInline
@@ -32,6 +30,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.syntax.SyntaxIdSet
+import org.jetbrains.kotlin.syntax.forEachChildOfType
+import org.jetbrains.kotlin.syntax.getChild
 
 object FirSuspendCallChecker : FirQualifiedAccessExpressionChecker(MppCheckerKind.Common) {
     private val VALUE_ARGUMENT_TYPES = SyntaxIdSet.of(KotlinSyntaxNodeTypeIds.VALUE_ARGUMENT)
@@ -109,7 +109,7 @@ object FirSuspendCallChecker : FirQualifiedAccessExpressionChecker(MppCheckerKin
         }
     }
 
-    context(syntax: FirSyntaxComponent<*>)
+    context(syntax: SyntaxService<*>)
     private fun FirQualifiedAccessExpression.formOfSuspendModifierForLambdaOrFun(): SuspendCallArgumentKind? {
         if (this !is FirFunctionCall) return null
         val reference = this.calleeReference
@@ -260,7 +260,7 @@ object FirSuspendCallChecker : FirQualifiedAccessExpressionChecker(MppCheckerKin
      * an implicit invoke call on a receiver of an extension function type
      * such that the receiver argument is passed as a value argument.
      */
-    context(syntax: FirSyntaxComponent<*>)
+    context(syntax: SyntaxService<*>)
     private fun isCaseMissedByK1(expression: FirFunctionCall): Boolean {
         val isInvokeFromExtensionFunctionType = expression is FirImplicitInvokeCall
                 && expression.explicitReceiver?.resolvedType?.isExtensionFunctionType == true

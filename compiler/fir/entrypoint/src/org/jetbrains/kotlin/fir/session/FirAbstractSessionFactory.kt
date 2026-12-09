@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.fir.deserialization.ModuleDataProvider
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirSwitchableExtensionDeclarationsSymbolProvider
 import org.jetbrains.kotlin.fir.java.FirCliSession
-import org.jetbrains.kotlin.fir.pipeline.registerSyntaxComponent
 import org.jetbrains.kotlin.fir.resolve.inference.FirInferenceLogger
 import org.jetbrains.kotlin.fir.resolve.providers.DEPENDENCIES_SYMBOL_PROVIDER_QUALIFIED_KEY
 import org.jetbrains.kotlin.fir.resolve.providers.FirProvider
@@ -22,6 +21,7 @@ import org.jetbrains.kotlin.fir.resolve.providers.FirSymbolProvider
 import org.jetbrains.kotlin.fir.resolve.providers.impl.*
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.FirKotlinScopeProvider
+import org.jetbrains.kotlin.fir.syntax.FirParseTreeKindProvider
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.syntax.NoParseTreeKind
 import org.jetbrains.kotlin.utils.addIfNotNull
@@ -274,7 +274,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
             registerCliCompilerOnlyResolveComponents(
                 configuration.diagnosticFactoriesStorage ?: error("diagnosticFactoriesStorage is not registered in the configuration"),
             )
-            registerSyntaxComponent(configuration.parseTreeKind)
+            register(FirParseTreeKindProvider::class, FirParseTreeKindProvider(configuration.parseTreeKind))
 
             registerSourceSessionComponents(context)
 

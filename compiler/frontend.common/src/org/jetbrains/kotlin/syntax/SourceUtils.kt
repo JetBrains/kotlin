@@ -3,21 +3,19 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.fir.syntax
+package org.jetbrains.kotlin.syntax
 
 import org.jetbrains.kotlin.KtSourceElement
-import org.jetbrains.kotlin.syntax.SyntaxId
-import org.jetbrains.kotlin.syntax.SyntaxIdSet
 
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 fun KtSourceElement.getChild(type: SyntaxId, index: Int = 0, depth: Int = -1, reverse: Boolean = false): KtSourceElement? =
     getChildMatching(index, depth, reverse) { it == type }
 
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 fun KtSourceElement.getChild(types: SyntaxIdSet, index: Int = 0, depth: Int = -1, reverse: Boolean = false): KtSourceElement? =
     getChildMatching(index, depth, reverse) { it in types }
 
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 private fun KtSourceElement.getChildMatching(
     index: Int,
     depth: Int,
@@ -45,7 +43,7 @@ private fun KtSourceElement.getChildMatching(
  * Iterates recursively over all children up to the given [depth] or indefinitely if [depth] is -1.
  * [processChild] is invoked for each child having a type in the [types] set.
  */
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 fun KtSourceElement.forEachChildOfType(
     types: SyntaxIdSet,
     depth: Int,

@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.fir.analysis.checkers.declaration
 
-import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
+import org.jetbrains.kotlin.syntax.SyntaxService
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.KtSourceElement
@@ -17,11 +17,11 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
-import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.companionBlocks
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousObject
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.isDisabled
+import org.jetbrains.kotlin.syntax.getChild
 
 object FirCompanionBlockChecker : FirClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -58,7 +58,7 @@ object FirCompanionBlockChecker : FirClassChecker(MppCheckerKind.Common) {
         }
     }
 
-    context(syntax: FirSyntaxComponent<*>)
+    context(syntax: SyntaxService<*>)
     private fun KtSourceElement.companionModifierSource(): KtSourceElement? {
         return getChild(KotlinSyntaxNodeTypeIds.MODIFIER_LIST)?.getChild(KotlinSyntaxTokenIds.COMPANION_MODIFIER)
     }

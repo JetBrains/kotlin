@@ -10,8 +10,6 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
-import org.jetbrains.kotlin.fir.syntax.forEachChildOfType
-import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.fir.types.FirFunctionTypeRef
 import org.jetbrains.kotlin.fir.types.FirTypeRef
@@ -19,6 +17,8 @@ import org.jetbrains.kotlin.fir.types.FirUnresolvedTypeRef
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.syntax.SyntaxIdSet
+import org.jetbrains.kotlin.syntax.forEachChildOfType
+import org.jetbrains.kotlin.syntax.getChild
 
 object FirSuspendModifierChecker : FirTypeRefChecker(MppCheckerKind.Common) {
     private val suspendTokenElementSet = SyntaxIdSet.of(KotlinSyntaxTokenIds.SUSPEND_MODIFIER)

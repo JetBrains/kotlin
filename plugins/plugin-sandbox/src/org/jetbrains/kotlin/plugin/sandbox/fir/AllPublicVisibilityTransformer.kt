@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.syntax.syntaxComponent
+import org.jetbrains.kotlin.fir.syntax.syntaxService
 import org.jetbrains.kotlin.fir.types.classLikeLookupTagIfAny
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.name.ClassId
@@ -44,7 +44,7 @@ class AllPublicVisibilityTransformer(session: FirSession) : FirStatusTransformer
         val owners = session.predicateBasedProvider.getOwnersOfDeclaration(declaration) ?: emptyList()
         val visibility = findVisibility(declaration, owners) ?: return status
 
-        val explicitVisibility = declaration.source?.let { with(session.syntaxComponent) { it.extractModifierList() } }?.visibility
+        val explicitVisibility = declaration.source?.let { with(session.syntaxService) { it.extractModifierList() } }?.visibility
         return when (explicitVisibility) {
             null -> status.copyWithNewDefaults(visibility = visibility, defaultVisibility = visibility)
             else -> status.copyWithNewDefaults(defaultVisibility = visibility)

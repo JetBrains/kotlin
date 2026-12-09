@@ -3,18 +3,12 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.fir.syntax
+package org.jetbrains.kotlin.syntax
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.KtSourceElementKind
-import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.FirSessionComponent
-import org.jetbrains.kotlin.fir.NoMutableState
-import org.jetbrains.kotlin.fir.SessionHolder
-import org.jetbrains.kotlin.fir.utils.exceptions.withSourceEntry
+import org.jetbrains.kotlin.PsiSpecificApi
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.syntax.ParseTreeKind
-import org.jetbrains.kotlin.syntax.SyntaxId
 import org.jetbrains.kotlin.utils.addToStdlib.butIf
 import org.jetbrains.kotlin.utils.addToStdlib.popLast
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
@@ -28,28 +22,22 @@ fun interface SyntaxIdPredicate {
 }
 
 /**
- * Provides syntax-specific services for the source elements of a [org.jetbrains.kotlin.fir.FirSession].
+ * The operations on source elements that have to look into their parse tree.
+ * Each parse tree (PSI, LightTree, KMP) has its own implementation, which is provided by [ParseTreeKind.syntaxService].
  *
- * There is one implementation per [ParseTreeKind]; it must match the kind of source elements produced by the raw FIR builder
- * used for the session's sources.
- * The implementation is registered only for source sessions (in the CLI, it's selected by [org.jetbrains.kotlin.cli.parseTreeKind]);
- * the Analysis API always uses the PSI-based implementation.
- *
- * @param T The type of source elements of the parse tree. The functions accept any [KtSourceElement] for convenience of the callers
- * that work with [FirSyntaxComponent] regardless of the parse tree, but they [unwrap] it to [T] and return source elements of [T].
+ * The source elements returned by the operations are specific to the parse tree ([T]), but the receivers are not,
+ * so the code that uses the service doesn't depend on the parse tree. Every implementation checks with [unwrap]
+ * that the passed element is based on its parse tree.
  */
-@NoMutableState
-abstract class FirSyntaxComponent<out T : KtSourceElement> : FirSessionComponent {
-    abstract val parseTreeKind: ParseTreeKind
-
+abstract class SyntaxService<T : KtSourceElement> {
     abstract fun KtSourceElement.unwrap(): T
 
     protected fun unwrapError(actualSourceElement: KtSourceElement): Nothing {
         errorWithAttachment(
             "${this::class.simpleName} can't process ${actualSourceElement::class.simpleName}. " +
-                    "The session's parse tree kind must match the raw FIR builder that produced its sources."
+                    "The parse tree kind of the compilation must match the one of its sources."
         ) {
-            withSourceEntry("source", actualSourceElement)
+            withEntry("source", actualSourceElement) { it.getElementTextInContextForDebug() }
             withEntry("sourceKind", actualSourceElement.kind::class.simpleName)
         }
     }
@@ -107,7 +95,7 @@ abstract class FirSyntaxComponent<out T : KtSourceElement> : FirSessionComponent
         }
     }
 
-    abstract fun KtSourceElement.extractModifierList(): FirModifierList?
+    abstract fun KtSourceElement.extractModifierList(): SourceModifierList?
 
     abstract fun KtSourceElement.findContextParameterListSources(): List<T>
 
@@ -194,7 +182,7 @@ abstract class FirSyntaxComponent<out T : KtSourceElement> : FirSessionComponent
      * ```
      *
      * We have to go down to source level, since this cannot be checked only by FIR element. This is because in FIR all enum entries
-     * with constructor calls have a fake [org.jetbrains.kotlin.fir.declarations.FirEnumEntry.initializer] with an anonymous object,
+     * with constructor calls have a fake `FirEnumEntry.initializer` with an anonymous object,
      * regardless of whether the entry had body originally.
      */
     abstract fun KtSourceElement.hasEnumEntryBody(): Boolean
@@ -230,7 +218,7 @@ abstract class FirSyntaxComponent<out T : KtSourceElement> : FirSessionComponent
     /**
      * Invokes [process] for each `is` or binary expression that is the condition expression or the range of a `when` branch.
      * The receiver is a `when` expression with a subject, and [process] gets the condition expression and its operation,
-     * which is either [org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds.IS_EXPRESSION] or the ID of the operator token of the binary
+     * which is either [KotlinSyntaxNodeTypeIds.IS_EXPRESSION] or the ID of the operator token of the binary
      * expression.
      *
      * Parenthesized conditions are skipped:
@@ -275,9 +263,17 @@ abstract class FirSyntaxComponent<out T : KtSourceElement> : FirSessionComponent
      * See [findProhibitedLiteralPrefixSource].
      */
     abstract fun KtSourceElement.findProhibitedLiteralSuffixSource(): T?
+
+    /**
+     * Returns whether the element belongs to the file with the [fileSource] source.
+     * Both the element and [fileSource] must be based on the parse tree of this service.
+     */
+    abstract fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean
+
+    /**
+     * The path of the PSI file that contains the element, or `null` if the element isn't based on PSI.
+     */
+    @PsiSpecificApi
+    open val KtSourceElement.psiContainingFilePath: String?
+        get() = null
 }
-
-val FirSession.syntaxComponent: FirSyntaxComponent<*> by FirSession.Companion.sessionComponentAccessor()
-
-context(sessionHolder: SessionHolder)
-inline fun <R> withSyntax(block: FirSyntaxComponent<*>.() -> R): R = sessionHolder.session.syntaxComponent.block()

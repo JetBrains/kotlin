@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.fir.syntax.withSyntax
  * [org.jetbrains.kotlin.KtLiteralPrefixAndSuffix].
  *
  * Only the trees whose parser doesn't report this on its own provide the sources here,
- * see [org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent.findProhibitedLiteralPrefixSource].
+ * see [org.jetbrains.kotlin.syntax.SyntaxService.findProhibitedLiteralPrefixSource].
  */
 object FirPrefixAndSuffixSyntaxChecker : FirBasicExpressionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)

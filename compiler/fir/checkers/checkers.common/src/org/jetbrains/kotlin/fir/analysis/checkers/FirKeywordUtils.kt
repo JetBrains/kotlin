@@ -13,20 +13,20 @@ import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.SessionHolder
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.syntax.FirModifier
-import org.jetbrains.kotlin.fir.syntax.FirModifierList
-import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
+import org.jetbrains.kotlin.syntax.SourceModifier
+import org.jetbrains.kotlin.syntax.SourceModifierList
+import org.jetbrains.kotlin.syntax.SyntaxService
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.syntax.SyntaxId
 
-operator fun FirModifierList?.contains(tokenId: SyntaxId): Boolean = this?.contains(tokenId) == true
+operator fun SourceModifierList?.contains(tokenId: SyntaxId): Boolean = this?.contains(tokenId) == true
 
 /**
  * The visibility declared by the first visibility modifier in this list, or `null` if there is none.
  */
-val FirModifierList.visibility: Visibility?
+val SourceModifierList.visibility: Visibility?
     get() = modifiers.firstNotNullOfOrNull {
         when (it.tokenId) {
             KotlinSyntaxTokenIds.PUBLIC_MODIFIER -> Visibilities.Public
@@ -38,20 +38,20 @@ val FirModifierList.visibility: Visibility?
     }
 
 context(sessionHolder: SessionHolder)
-val FirModifier.tokenName: String
+val SourceModifier.tokenName: String
     get() = withSyntax { tokenId.name }
 
 context(sessionHolder: SessionHolder)
-fun KtSourceElement?.extractModifierList(): FirModifierList? = this?.let { withSyntax { it.extractModifierList() } }
+fun KtSourceElement?.extractModifierList(): SourceModifierList? = this?.let { withSyntax { it.extractModifierList() } }
 
 context(sessionHolder: SessionHolder)
-fun FirElement.extractModifierList(): FirModifierList? = when {
+fun FirElement.extractModifierList(): SourceModifierList? = when {
     source?.kind is KtFakeSourceElementKind.DelegatedPropertyAccessor && source?.syntaxId != KotlinSyntaxNodeTypeIds.PROPERTY_ACCESSOR -> null
     else -> source.extractModifierList()
 }
 
 context(sessionHolder: SessionHolder)
-fun FirElement.getModifier(tokenId: SyntaxId): FirModifier? = extractModifierList()?.get(tokenId)
+fun FirElement.getModifier(tokenId: SyntaxId): SourceModifier? = extractModifierList()?.get(tokenId)
 
 context(sessionHolder: SessionHolder)
 fun FirElement.hasModifier(tokenId: SyntaxId): Boolean = tokenId in extractModifierList()
@@ -65,7 +65,7 @@ internal enum class ValOrVarKeyword(val keyword: String) {
     VAR("var")
 }
 
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 internal val KtSourceElement?.valOrVarKeyword: ValOrVarKeyword?
     get() = when (with(syntax) { this@valOrVarKeyword?.findValOrVarKeywordSource() }?.syntaxId) {
         KotlinSyntaxTokenIds.VAL_KEYWORD -> ValOrVarKeyword.VAL
@@ -76,5 +76,5 @@ internal val KtSourceElement?.valOrVarKeyword: ValOrVarKeyword?
 /**
  * Returns whether the element (e.g., a parameter) has the `val` or `var` keyword among its direct children.
  */
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 fun KtSourceElement.hasValOrVar(): Boolean = valOrVarKeyword != null

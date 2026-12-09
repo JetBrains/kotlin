@@ -3,19 +3,16 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.fir.syntax
+package org.jetbrains.kotlin.syntax
 
 import com.intellij.platform.syntax.syntaxElementTypeSetOf
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.KtSourceElementKind
-import org.jetbrains.kotlin.fir.NoMutableState
 import org.jetbrains.kotlin.fir.builder.isUnderscore
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.syntax.*
-import org.jetbrains.kotlin.syntax.KmpSourceElement
 import org.jetbrains.kotlin.syntax.KmpTreeUtils.collectDescendantsOfType
 import org.jetbrains.kotlin.syntax.KmpTreeUtils.getAssignmentLhsIfUnwrappable
 import org.jetbrains.kotlin.syntax.KmpTreeUtils.getModifierList
@@ -23,14 +20,8 @@ import org.jetbrains.kotlin.syntax.KmpTreeUtils.nameIdentifier
 import org.jetbrains.kotlin.syntax.KmpTreeUtils.selector
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
-/**
- * Must not depend on the IntelliJ platform.
- */
-@NoMutableState
-object FirKmpSyntaxComponent : FirSyntaxComponent<KmpSourceElement>() {
-    override val parseTreeKind: ParseTreeKind
-        get() = KmpParseTreeKind
-
+/** Must not depend on the IntelliJ platform. */
+object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
     override fun KtSourceElement.unwrap(): KmpSourceElement {
         return this as? KmpSourceElement ?: unwrapError(this)
     }
@@ -54,16 +45,16 @@ object FirKmpSyntaxComponent : FirSyntaxComponent<KmpSourceElement>() {
         }
     }
 
-    override fun KtSourceElement.extractModifierList(): FirModifierList? {
+    override fun KtSourceElement.extractModifierList(): SourceModifierList? {
         val (node, tree, startOffset) = unwrap()
         val modifierListNode = tree.findChildByType(node, KotlinSyntaxElementTypes.MODIFIER_LIST) ?: return null
         // Keeps the 'padding' of the source element (if its offsets differ from the node's ones) in the modifier sources
         val offsetDelta = startOffset - tree.getStartOffset(node)
-        val modifiers = mutableListOf<FirModifier>()
+        val modifiers = mutableListOf<SourceModifier>()
         val annotationSources = mutableListOf<KtSourceElement>()
         for (node in tree.getChildren(modifierListNode)) {
             when (val tokenType = tree.getType(node)) {
-                in KotlinSyntaxElementTypes.MODIFIERS -> modifiers += FirModifier(
+                in KotlinSyntaxElementTypes.MODIFIERS -> modifiers += SourceModifier(
                     tokenType.syntaxId,
                     KmpSourceElement(
                         node,
@@ -75,7 +66,7 @@ object FirKmpSyntaxComponent : FirSyntaxComponent<KmpSourceElement>() {
                 KotlinSyntaxElementTypes.ANNOTATION_ENTRY -> annotationSources += KmpSourceElement(node, tree)
             }
         }
-        return FirModifierList(modifiers, annotationSources)
+        return SourceModifierList(modifiers, annotationSources)
     }
 
     override fun KtSourceElement.findContextParameterListSources(): List<KmpSourceElement> {
@@ -412,4 +403,12 @@ object FirKmpSyntaxComponent : FirSyntaxComponent<KmpSourceElement>() {
     override fun KtSourceElement.findProhibitedLiteralPrefixSource(): KmpSourceElement? = null
 
     override fun KtSourceElement.findProhibitedLiteralSuffixSource(): KmpSourceElement? = null
+
+    /**
+     * A tree is built for a single file, so all its nodes (including the file node, which is the root) belong to that file.
+     * The check relies on a file having exactly one tree, which holds as long as files are parsed eagerly.
+     */
+    override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean {
+        return unwrap().tree === fileSource.unwrap().tree
+    }
 }

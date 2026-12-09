@@ -7,10 +7,10 @@ package org.jetbrains.kotlin.fir.analysis
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.declarations.FirImport
-import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
-import org.jetbrains.kotlin.fir.syntax.getChild
+import org.jetbrains.kotlin.syntax.SyntaxService
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.SyntaxIdSet
+import org.jetbrains.kotlin.syntax.getChild
 
 private val IMPORT_PARENT_TOKEN_TYPES =
     SyntaxIdSet.of(KotlinSyntaxNodeTypeIds.DOT_QUALIFIED_EXPRESSION, KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION)
@@ -18,7 +18,7 @@ private val IMPORT_PARENT_TOKEN_TYPES =
 /**
  * Returns a source element for the import segment that is [indexFromLast]th from last.
  */
-context(syntax: FirSyntaxComponent<*>)
+context(syntax: SyntaxService<*>)
 fun FirImport.getSourceForImportSegment(indexFromLast: Int): KtSourceElement? {
     var segmentSource: KtSourceElement = source ?: return null
 
@@ -29,11 +29,3 @@ fun FirImport.getSourceForImportSegment(indexFromLast: Int): KtSourceElement? {
     return segmentSource.takeIf { it.syntaxId == KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION }
         ?: segmentSource.getChild(KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION, depth = 1, reverse = true)
 }
-
-/**
- * Looks for the source element of the last segment
- * of `importedFqName`.
- */
-context(syntax: FirSyntaxComponent<*>)
-fun FirImport.getLastImportedFqNameSegmentSource(): KtSourceElement? =
-    source?.getChild(KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION, reverse = true)

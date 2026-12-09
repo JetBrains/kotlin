@@ -40,8 +40,7 @@ abstract class KmpPositioningStrategy : PositioningStrategy() {
     }
 
     /**
-     * Reports that the strategy got a source element of another parse tree,
-     * similarly to `FirSyntaxComponent.unwrapError`.
+     * Reports that the strategy got a source element of another parse tree.
      */
     private fun unwrapError(actualSourceElement: AbstractKtSourceElement, diagnosticName: String?): Nothing {
         errorWithAttachment(

@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.fir.declarations.impl.FirPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
-import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
+import org.jetbrains.kotlin.syntax.SyntaxService
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.fir.types.FirTypeRef
 
@@ -70,7 +70,7 @@ object FirExpectConsistencyChecker : FirBasicDeclarationChecker(MppCheckerKind.C
         }
     }
 
-    context(syntax: FirSyntaxComponent<*>)
+    context(syntax: SyntaxService<*>)
     private fun getConstructorProhibitedPropertyParameters(
         declaration: FirMemberDeclaration,
         containingClass: FirClassSymbol<*>?,
