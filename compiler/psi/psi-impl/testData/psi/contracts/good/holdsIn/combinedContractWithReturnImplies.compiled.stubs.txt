@@ -5,8 +5,8 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CombinedContractWithReturnIm
   IMPORT_LIST
   FUNCTION[fqName=holdsInAndReturnImplies, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=holdsInAndReturnImplies]
     contract: [
-      effect:param(0) HoldsIn(param(1))
-      effect:Returns(WILDCARD) -> param(0)
+      effect:bparam(0) HoldsIn(param(1))
+      effect:Returns(WILDCARD) -> bparam(0)
     ]
     origin: Facade(className=CombinedContractWithReturnImpliesKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public inline]

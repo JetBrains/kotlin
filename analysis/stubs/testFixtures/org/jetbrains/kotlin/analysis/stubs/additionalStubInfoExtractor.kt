@@ -279,13 +279,32 @@ class KotlinContractRenderer(
         binaryLogicExpression: KtBinaryLogicExpression<KotlinTypeBean, Nothing?>,
         data: Nothing?,
     ) {
-        binaryLogicExpression.left.accept(this, data)
+        appendLogicOperand(binaryLogicExpression.left)
         printer.append(" ${binaryLogicExpression.kind.token} ")
-        binaryLogicExpression.right.accept(this, data)
+        appendLogicOperand(binaryLogicExpression.right)
     }
 
     override fun visitLogicalNot(logicalNot: KtLogicalNot<KotlinTypeBean, Nothing?>, data: Nothing?) {
-        logicalNot.arg.accept(this, data)
+        printer.append("!")
+        when (val arg = logicalNot.arg) {
+            is KtValueParameterReference<*, *>, is KtConstantReference<*, *> -> arg.accept(this, data)
+            else -> appendInParentheses(arg)
+        }
+    }
+
+    /** Nested logical operations are parenthesized, so the dump shows how they are grouped. */
+    private fun appendLogicOperand(operand: KtBooleanExpression<KotlinTypeBean, Nothing?>) {
+        if (operand is KtBinaryLogicExpression) {
+            appendInParentheses(operand)
+        } else {
+            operand.accept(this, null)
+        }
+    }
+
+    private fun appendInParentheses(element: KtContractDescriptionElement<KotlinTypeBean, Nothing?>) {
+        printer.append("(")
+        element.accept(this, null)
+        printer.append(")")
     }
 
     override fun visitIsInstancePredicate(isInstancePredicate: KtIsInstancePredicate<KotlinTypeBean, Nothing?>, data: Nothing?) {
@@ -309,6 +328,13 @@ class KotlinContractRenderer(
         data: Nothing?,
     ) {
         printer.append("param(").append(valueParameterReference.parameterIndex.toString()).append(")")
+    }
+
+    override fun visitBooleanValueParameterReference(
+        booleanValueParameterReference: KtBooleanValueParameterReference<KotlinTypeBean, Nothing?>,
+        data: Nothing?,
+    ) {
+        printer.append("bparam(").append(booleanValueParameterReference.parameterIndex.toString()).append(")")
     }
 
 

@@ -1,4 +1,6 @@
 KtFile: booleanParameterArguments.kt
+  PsiComment(EOL_COMMENT)('// INCONSISTENT_STUB_ROUND_TRIP: KT-91918')
+  PsiWhiteSpace('\n')
   FILE_ANNOTATION_LIST
     ANNOTATION_ENTRY
       PsiElement(AT)('@')
