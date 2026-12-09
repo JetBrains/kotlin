@@ -198,7 +198,7 @@ abstract class CompilerOutputTestBase : AbstractNativeSimpleTest() {
                     "The compiler output wrongly mentions compiler caches:\n```\n$output\n```\n"
                 }
             }
-            CacheMode.WithIncrementalCache -> {
+            is CacheMode.WithIncrementalCache -> {
                 assertContains(
                     output,
                     """

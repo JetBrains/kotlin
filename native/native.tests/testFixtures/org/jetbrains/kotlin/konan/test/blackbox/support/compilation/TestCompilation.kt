@@ -344,6 +344,10 @@ abstract class SourceBasedCompilation<A : TestCompilationArtifact>(
         val icCacheDir = expectedArtifact.logFile.resolveSibling("${expectedArtifact.logFile.nameWithoutExtension}.ic-cache")
         icCacheDir.mkdirs()
         add("-Xenable-incremental-compilation", "-Xic-cache-dir=${icCacheDir.absolutePath}")
+
+        // The same  KGP does: libraries from the Gradle dependency caches (e.g. Maven dependencies of the compiler plugin tests)
+        // are external, so they get monolithic caches. Any other library, including the ones built by the tests, is subject to IC.
+        add(cacheMode.externalLibrariesRoots) { root -> "-Xauto-cache-from=${root.path}" }
     }
 
     private fun applyK2MPPArgs(argsBuilder: ArgsBuilder): Unit = with(argsBuilder) {
