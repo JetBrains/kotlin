@@ -74,7 +74,7 @@ gradle.taskGraph.whenReady { graph ->
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="Build and package LLVM with local compiler plugins on macOS arm64.",
+        description="Build PGO-optimized LLVM distributions on macOS arm64.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument("--training-repo", required=True, help="Git remote of the training project")
