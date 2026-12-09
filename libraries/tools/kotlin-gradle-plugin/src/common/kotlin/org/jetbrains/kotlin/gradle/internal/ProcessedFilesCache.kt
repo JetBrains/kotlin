@@ -11,6 +11,7 @@ import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
 import org.gradle.internal.hash.FileHasher
 import org.jetbrains.kotlin.gradle.targets.js.internal.toHex
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import java.io.File
 
 /**
@@ -23,6 +24,7 @@ import java.io.File
  *
  * @param version When updating logic in `compute`, `version` should be increased to invalidate cache
  */
+@ObsoleteNpmDependencyModel
 internal open class ProcessedFilesCache(
     val fileHasher: FileHasher,
     val projectDir: File,
