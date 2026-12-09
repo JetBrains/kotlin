@@ -3,20 +3,13 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:OptIn(ExperimentalSerializationApi::class)
-
 package org.jetbrains.kotlin.gradle.unitTests
 
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.Uklib
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.UklibFragment
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.UklibModule
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.serialization.serializeToZipArchive
 
 import org.w3c.dom.Document
 import java.io.ByteArrayOutputStream
@@ -93,7 +86,6 @@ class GradleMetadataComponent(
     sealed class MockVariantType {
         object EmptyJar : MockVariantType()
         object MetadataJar : MockVariantType()
-        internal data class UklibArchive(val fragments: (temporaryDirectory: File) -> Set<UklibFragment>) : MockVariantType()
     }
 
     @Serializable
@@ -195,22 +187,10 @@ private class MockRepository(
                 error("Trying to overwrite mock file: $mockFile")
             }
             when (file.type) {
-                GradleMetadataComponent.MockVariantType.EmptyJar -> ZipOutputStream(FileOutputStream(mockFile)).use {  }
+                GradleMetadataComponent.MockVariantType.EmptyJar -> ZipOutputStream(FileOutputStream(mockFile)).use { }
                 GradleMetadataComponent.MockVariantType.MetadataJar -> ZipOutputStream(FileOutputStream(mockFile)).use {
                     it.putNextEntry(ZipEntry("META-INF/kotlin-project-structure-metadata.json"))
                     it.closeEntry()
-                }
-                is GradleMetadataComponent.MockVariantType.UklibArchive -> {
-                    val temporaryDirectory = root.resolve("tmp")
-                    Uklib(
-                        module = UklibModule(
-                            fragments = file.type.fragments(temporaryDirectory)
-                        ),
-                        manifestVersion = Uklib.MAXIMUM_COMPATIBLE_UMANIFEST_VERSION,
-                    ).serializeToZipArchive(
-                        mockFile,
-                        temporaryDirectory,
-                    )
                 }
             }
         }

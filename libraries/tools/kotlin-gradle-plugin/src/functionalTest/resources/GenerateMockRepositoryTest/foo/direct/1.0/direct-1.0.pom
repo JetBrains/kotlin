@@ -5,7 +5,7 @@
   <groupId>foo</groupId>
   <artifactId>direct</artifactId>
   <version>1.0</version>
-  <packaging>uklib</packaging>
+  <packaging>jar</packaging>
   <dependencies>
     <dependency>
       <groupId>foo</groupId>
