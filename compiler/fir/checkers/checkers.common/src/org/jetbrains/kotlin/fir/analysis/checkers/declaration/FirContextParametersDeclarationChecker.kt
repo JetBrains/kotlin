@@ -20,8 +20,11 @@ import org.jetbrains.kotlin.fir.declarations.utils.isOperator
 import org.jetbrains.kotlin.fir.declarations.utils.nameOrSpecialName
 import org.jetbrains.kotlin.fir.isEnabled
 import org.jetbrains.kotlin.fir.symbols.impl.FirLocalPropertySymbol
+import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.syntax.withSyntax
+import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.resolve.KotlinModifierHelpers.allowedInContextParameters
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
 object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCheckerKind.Platform) {
@@ -85,12 +88,21 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
             return
         }
 
-        if (contextParametersEnabled) {
+        // Functions and properties need names for their context parameters even with context parameters disabled, as non-local ones
+        // write them to the metadata, unlike classes and constructors
+        if (contextParametersEnabled || declaration is FirNamedFunction || declaration is FirProperty) {
             for (parameter in contextParameters) {
-                if (parameter.isLegacyContextReceiver()) {
+                // The parser reports a missing name before a colon, as in `context(: String)`
+                if (parameter.name == SpecialNames.NO_NAME_PROVIDED &&
+                    withSyntax { parameter.source?.getChild(KotlinSyntaxTokenIds.COLON, depth = 1) } == null
+                ) {
                     reporter.reportOn(parameter.source, FirErrors.CONTEXT_PARAMETER_WITHOUT_NAME)
                 }
+            }
+        }
 
+        if (contextParametersEnabled) {
+            for (parameter in contextParameters) {
                 parameter.source?.extractModifierList()?.modifiers?.forEach { modifier ->
                     if (modifier.tokenId !in allowedInContextParameters) {
                         reporter.reportOn(modifier.source, FirErrors.WRONG_MODIFIER_TARGET, modifier.tokenName, "context parameter")

@@ -627,7 +627,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
         return buildValueParameter {
             this.moduleData = c.moduleData
             this.origin = origin
-            this.name = SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
+            this.name = SpecialNames.NO_NAME_PROVIDED
             this.symbol = FirValueParameterSymbol()
             this.returnTypeRef = typeRef
             this.containingDeclarationSymbol = containingDeclarationSymbol

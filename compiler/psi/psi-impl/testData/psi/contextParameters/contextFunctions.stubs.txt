@@ -32,7 +32,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextKt]]
         TYPE_REFERENCE
           FUNCTION_TYPE
             CONTEXT_PARAMETER_LIST
-              CONTEXT_RECEIVER[label=null]
+              VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
@@ -62,11 +62,11 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextKt]]
         TYPE_REFERENCE
           FUNCTION_TYPE
             CONTEXT_PARAMETER_LIST
-              CONTEXT_RECEIVER[label=null]
+              VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=A]
-              CONTEXT_RECEIVER[label=null]
+              VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=B]

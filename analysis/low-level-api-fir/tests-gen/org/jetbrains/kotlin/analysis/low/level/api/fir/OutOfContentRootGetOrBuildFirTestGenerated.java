@@ -2944,6 +2944,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     }
 
     @Test
+    @TestMetadata("functionalTypeContextParameter.kt")
+    public void testFunctionalTypeContextParameter() {
+      run("functionalTypeContextParameter.kt");
+    }
+
+    @Test
     @TestMetadata("functionalTypeInsideAlias.kt")
     public void testFunctionalTypeInsideAlias() {
       run("functionalTypeInsideAlias.kt");
