@@ -13,9 +13,9 @@ expect class ExpectWithSecondary : Base {
 expect object ExpectObject : Base
 
 expect class ExpectOuter {
-  expect class Nested : Base
+  class Nested : Base
 
-  expect companion object : Base
+  companion object : Base
 }
 
 expect interface ExpectInterface : Interface

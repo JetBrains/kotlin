@@ -14,11 +14,11 @@ expect class Secondary {
 
   internal constructor(i: Int)
 
-  expect fun member()
+  fun member()
 }
 
 expect class NoConstructors
 
 expect class Outer {
-  expect class Nested(x: Int)
+  class Nested(x: Int)
 }
