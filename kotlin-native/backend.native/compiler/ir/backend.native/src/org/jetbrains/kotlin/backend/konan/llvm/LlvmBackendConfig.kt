@@ -49,11 +49,16 @@ data class LLvmBackendConfig(
         val instructionSelector: LlvmInstructionSelector,
 )
 
+/**
+ * In Kotlin/Native we only have three tiers of compilation optimizations: no args, debug (`-g`) and optimize (`-opt`).
+ * When `-opt` is passed, then we optimize aggresively the code. In debug mode (`-g`) we do not apply any of them.
+ * For any other cases, that is, when no flags are passed, we perform light optimizations (equivalent to `-O1`).
+ */
 private val NativeBackendPhaseContext.llvmCodeGenOptLevel: LLVMCodeGenOptLevel
     get() = when {
         shouldOptimize() -> LLVMCodeGenOptLevel.LLVMCodeGenLevelAggressive
         shouldContainDebugInfo() -> LLVMCodeGenOptLevel.LLVMCodeGenLevelNone
-        else -> LLVMCodeGenOptLevel.LLVMCodeGenLevelDefault
+        else -> LLVMCodeGenOptLevel.LLVMCodeGenLevelLess
     }
 
 private val NativeBackendPhaseContext.llvmOptimizationLevel: LlvmOptimizationLevel

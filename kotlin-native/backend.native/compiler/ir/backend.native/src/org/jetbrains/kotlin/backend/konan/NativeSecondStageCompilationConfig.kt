@@ -840,10 +840,10 @@ private fun RelocationModeFlags.Mode.toLLVMRelocMode() = when (this) {
 }
 
 /**
- * GlobalISel is only supported on 64-bit AArch64 targets (excluding ILP32 ABIs such as `arm64_32` on `watchos_arm64`).
+ * Must stay in sync with `isGlobalISelSupported` in `CAPIExtensions.cpp`.
  */
-internal fun isGlobalISelSupported(target: KonanTarget, targetTriple: TargetTriple): Boolean =
-        target.architecture == Architecture.ARM64 && targetTriple.architecture != "arm64_32"
+internal fun KonanTarget.isGlobalISelSupportedWith(targetTriple: TargetTriple): Boolean =
+        architecture == Architecture.ARM64 && targetTriple.architecture != "arm64_32"
 
 internal fun resolveInstructionSelector(
         requestedSelector: LlvmInstructionSelector?,
@@ -857,7 +857,7 @@ internal fun resolveInstructionSelector(
                 LlvmInstructionSelector.fromStringOrNull(selectorName)
                         ?: error("Unknown 'llvmInstructionSelector' value in konan.properties for target $target: $selectorName")
             } ?: error("Instruction selector cannot be null")
-    if (selector == LlvmInstructionSelector.GLOBAL_ISEL && !isGlobalISelSupported(target, targetTriple)) {
+    if (selector == LlvmInstructionSelector.GLOBAL_ISEL && !target.isGlobalISelSupportedWith(targetTriple)) {
         onWarning("GlobalISel is not supported for target '$target'. Falling back to SelectionDAG.")
         return LlvmInstructionSelector.SELECTION_DAG
     }
