@@ -349,6 +349,27 @@ object AbstractTypeChecker {
         return isSubtypeOfForSingleClassifierType(preparedSubType.lowerBoundIfFlexible(), preparedSuperType.upperBoundIfFlexible())
     }
 
+    /**
+     * TODO: review
+     * `X <: P | X & RichError | ..` => `X <: P | RichError`: the rich errors of `X` are covered by its own rich error part,
+     * so only its non-error part is left to check
+     */
+    context(state: TypeCheckerState, c: TypeSystemContext)
+    private fun isSubtypeOfUnionWithOwnRichErrorPart(subType: RigidTypeMarker, superType: RigidTypeMarker): Boolean {
+        if (subType.isClassType()) return false
+        val superTypeConstructor = superType.typeConstructor()
+        val hasOwnRichErrorPart = superTypeConstructor.getRichErrorsOfUnion().any { richError ->
+            val richErrorConstructor = richError.typeConstructor()
+            if (!richErrorConstructor.isIntersection()) return@any false
+            val components = richErrorConstructor.supertypes()
+            components.any { it.typeConstructor().isRichErrorConstructor() }
+                    && components.all { it.typeConstructor().isRichErrorConstructor() || isSubtypeOf(state, subType, it) }
+        }
+        if (!hasOwnRichErrorPart) return false
+        val primaryTypeOrRichError = superTypeConstructor.getPrimaryTypeOfUnion()!!.orRichError() ?: return false
+        return isSubtypeOf(state, subType, primaryTypeOrRichError)
+    }
+
     context(state: TypeCheckerState, c: TypeSystemContext)
     private fun isSubtypeOfUnionBySupertypes(subType: RigidTypeMarker, superType: RigidTypeMarker): Boolean {
         // TODO: review
@@ -779,11 +800,13 @@ object AbstractTypeChecker {
                 val notNullSubType = subType.makeDefinitelyNotNullOrNotNull()
                 return isSubtypeOf(state, notNullSubType, superTypePrimaryType) ||
                         superTypeConstructor.getRichErrorsOfUnion().any { isSubtypeOf(state, notNullSubType, it) } ||
+                        isSubtypeOfUnionWithOwnRichErrorPart(notNullSubType, superType) ||
                         isSubtypeOfUnionBySupertypes(notNullSubType, superType)
             }
 
             return isSubtypeOf(state, subType, superTypePrimaryType) ||
                     superTypeConstructor.getRichErrorsOfUnion().any { isSubtypeOf(state, subType, it) } ||
+                    isSubtypeOfUnionWithOwnRichErrorPart(subType, superType) ||
                     isSubtypeOfUnionBySupertypes(subType, superType)
         }
 

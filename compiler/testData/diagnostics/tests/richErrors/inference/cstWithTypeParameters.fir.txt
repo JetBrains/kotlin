@@ -21,14 +21,14 @@ FILE: cstWithTypeParameters.kt
         ^select R|kotlin/TODO|()
     }
     public final fun <F : R|union(primary=kotlin/String, errors=E1)|, G : R|union(primary=kotlin/CharSequence?, errors=E2)|> mixedBounds(f: R|F|, g: R|G|, s: R|kotlin/String|, e3: R|E3|, se3: R|union(primary=kotlin/String, errors=E3)|, c: R|kotlin/Boolean|): R|kotlin/Unit| {
-        lval a: R|union(primary=kotlin/CharSequence?, errors=E1 | E2)| = R|/select|<R|union(primary=kotlin/CharSequence?, errors=E1 | E2)|>(R|<local>/f|, R|<local>/g|)
-        lval b: R|union(primary=kotlin/String, errors=E1)| = R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/f|, R|<local>/s|)
+        lval a: R|union(primary=kotlin/CharSequence?, errors=it(F & kotlin/RichError) | it(G & Any & kotlin/RichError))| = R|/select|<R|union(primary=kotlin/CharSequence?, errors=it(F & kotlin/RichError) | it(G & Any & kotlin/RichError))|>(R|<local>/f|, R|<local>/g|)
+        lval b: R|union(primary=kotlin/String, errors=it(F & kotlin/RichError))| = R|/select|<R|union(primary=kotlin/String, errors=it(F & kotlin/RichError))|>(R|<local>/f|, R|<local>/s|)
         lval d: R|union(primary=F, errors=E3)| = R|/select|<R|union(primary=F, errors=E3)|>(R|<local>/f|, R|<local>/e3|)
-        lval e: R|union(primary=kotlin/String, errors=E1 | E3)| = R|/select|<R|union(primary=kotlin/String, errors=E1 | E3)|>(R|<local>/f|, R|<local>/se3|)
+        lval e: R|union(primary=kotlin/String, errors=it(F & kotlin/RichError) | E3)| = R|/select|<R|union(primary=kotlin/String, errors=it(F & kotlin/RichError) | E3)|>(R|<local>/f|, R|<local>/se3|)
         lval h: R|union(primary=G, errors=E3)| = R|/select|<R|union(primary=G, errors=E3)|>(R|<local>/g|, R|<local>/e3|)
-        lval i: R|union(primary=kotlin/CharSequence?, errors=E2)| = R|/select|<R|union(primary=kotlin/CharSequence?, errors=E2)|>(R|<local>/g|, R|<local>/s|)
+        lval i: R|union(primary=kotlin/CharSequence?, errors=it(G & Any & kotlin/RichError))| = R|/select|<R|union(primary=kotlin/CharSequence?, errors=it(G & Any & kotlin/RichError))|>(R|<local>/g|, R|<local>/s|)
         lval j: R|F| = R|/select|<R|F|>(R|<local>/f|, R|<local>/f|)
-        lval k: R|union(primary=kotlin/CharSequence?, errors=E1 | E2)| = when () {
+        lval k: R|union(primary=kotlin/CharSequence?, errors=it(F & kotlin/RichError) | it(G & Any & kotlin/RichError))| = when () {
             R|<local>/c| ->  {
                 R|<local>/f|
             }
@@ -51,7 +51,7 @@ FILE: cstWithTypeParameters.kt
     }
     public final fun <T, U : R|kotlin/Any|, V : R|kotlin/CharSequence|> regularBounds(t: R|T|, u: R|U|, v: R|V|, e1: R|E1|, se1: R|union(primary=kotlin/String, errors=E1)|, s: R|kotlin/String|): R|kotlin/Unit| {
         lval a: R|union(primary=T, errors=E1)| = R|/select|<R|union(primary=T, errors=E1)|>(R|<local>/t|, R|<local>/e1|)
-        lval b: R|kotlin/Any?| = R|/select|<R|kotlin/Any?|>(R|<local>/t|, R|<local>/se1|)
+        lval b: R|union(primary=kotlin/NonError?, errors=it(T & Any & kotlin/RichError) | E1)| = R|/select|<R|union(primary=kotlin/NonError?, errors=it(T & Any & kotlin/RichError) | E1)|>(R|<local>/t|, R|<local>/se1|)
         lval c: R|union(primary=U, errors=E1)| = R|/select|<R|union(primary=U, errors=E1)|>(R|<local>/u|, R|<local>/e1|)
         lval d: R|union(primary=V, errors=E1)| = R|/select|<R|union(primary=V, errors=E1)|>(R|<local>/v|, R|<local>/e1|)
         lval e: R|union(primary=kotlin/CharSequence, errors=E1)| = R|/select|<R|union(primary=kotlin/CharSequence, errors=E1)|>(R|<local>/v|, R|<local>/se1|)
