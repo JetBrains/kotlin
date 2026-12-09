@@ -6,7 +6,7 @@ sealed class SealedPrivateConstructor private constructor(val x: Int)
 
 sealed class SealedProtectedConstructor(val x: Int)
 
-interface SealedInterface
+sealed interface SealedInterface
 
 enum class Enum {
   FIRST
