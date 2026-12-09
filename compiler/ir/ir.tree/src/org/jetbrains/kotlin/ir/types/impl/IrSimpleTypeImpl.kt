@@ -160,6 +160,30 @@ fun irRichErrorType(
     )
 }
 
+fun irRichErrorTypeFlattening(
+    anyClassifier: IrClassifierSymbol,
+    errorUnionElementsToFlatten: List<IrSimpleType>,
+    annotations: List<IrAnnotation>,
+): IrSimpleType {
+    require(errorUnionElementsToFlatten.size > 1)
+    val errorUnionElements = errorUnionElementsToFlatten
+        .flatMapIndexedTo(LinkedHashSet()) { index, type ->
+            if (type.errorUnionElements.isEmpty()) {
+                sequenceOf(type)
+            } else if (index == 0) {
+                type.errorUnionElements.asSequence()
+            } else {
+                // When substituting for error variant, the primary type must be Nothing, skip it
+                type.errorUnionElements.asSequence().drop(1)
+            }
+        }
+    return IrSimpleTypeRichErrorImpl(
+        anyClassifier,
+        errorUnionElements.toList().compactIfPossible(),
+        annotations,
+    )
+}
+
 class IrSimpleTypeBuilder {
     var kotlinType: KotlinType? = null
     var classifier: IrClassifierSymbol? = null
