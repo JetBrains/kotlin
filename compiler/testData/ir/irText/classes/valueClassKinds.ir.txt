@@ -167,7 +167,7 @@ FILE fqName:<root> fileName:/valueClassKinds.kt
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:y type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
               receiver: GET_VAR '<this>: <root>.FullValueWithTwoFields declared in <root>.FullValueWithTwoFields.toString' type=<root>.FullValueWithTwoFields origin=null
             CONST String type=kotlin.String value=")"
-  CLASS CLASS name:InlineValue modality:FINAL visibility:public [value] superTypes:[kotlin.Any]
+  CLASS CLASS name:InlineValue modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.InlineValue
     PROPERTY name:x visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:private [final]
@@ -184,7 +184,7 @@ FILE fqName:<root> fileName:/valueClassKinds.kt
       VALUE_PARAMETER kind:Regular name:x index:0 type:kotlin.Int
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:InlineValue modality:FINAL visibility:public [value] superTypes:[kotlin.Any]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:InlineValue modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]' type=kotlin.Unit
     FUN GENERATED_INLINE_CLASS_MEMBER name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.InlineValue
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -233,7 +233,7 @@ FILE fqName:<root> fileName:/valueClassKinds.kt
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: <root>.InlineValue declared in <root>.InlineValue.toString' type=<root>.InlineValue origin=null
             CONST String type=kotlin.String value=")"
-  CLASS CLASS name:LegacyInline modality:FINAL visibility:public [value] superTypes:[kotlin.Any]
+  CLASS CLASS name:LegacyInline modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.LegacyInline
     PROPERTY name:x visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:private [final]
@@ -250,7 +250,7 @@ FILE fqName:<root> fileName:/valueClassKinds.kt
       VALUE_PARAMETER kind:Regular name:x index:0 type:kotlin.Int
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:LegacyInline modality:FINAL visibility:public [value] superTypes:[kotlin.Any]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:LegacyInline modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]' type=kotlin.Unit
     FUN GENERATED_INLINE_CLASS_MEMBER name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.LegacyInline
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -299,7 +299,7 @@ FILE fqName:<root> fileName:/valueClassKinds.kt
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: <root>.LegacyInline declared in <root>.LegacyInline.toString' type=<root>.LegacyInline origin=null
             CONST String type=kotlin.String value=")"
-  CLASS CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [value] superTypes:[kotlin.Any]
+  CLASS CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.OptionalJvmInlineValue
     PROPERTY name:x visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:private [final]
@@ -316,7 +316,7 @@ FILE fqName:<root> fileName:/valueClassKinds.kt
       VALUE_PARAMETER kind:Regular name:x index:0 type:kotlin.Int
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [value] superTypes:[kotlin.Any]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]' type=kotlin.Unit
     FUN GENERATED_INLINE_CLASS_MEMBER name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.OptionalJvmInlineValue
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -396,7 +396,7 @@ FILE fqName:<root> fileName:/valueClassKinds.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
-  CLASS CLASS name:ValueInline modality:FINAL visibility:public [value] superTypes:[kotlin.Any]
+  CLASS CLASS name:ValueInline modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.ValueInline
     PROPERTY name:x visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:private [final]
@@ -413,7 +413,7 @@ FILE fqName:<root> fileName:/valueClassKinds.kt
       VALUE_PARAMETER kind:Regular name:x index:0 type:kotlin.Int
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:ValueInline modality:FINAL visibility:public [value] superTypes:[kotlin.Any]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:ValueInline modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]' type=kotlin.Unit
     FUN GENERATED_INLINE_CLASS_MEMBER name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ValueInline
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
