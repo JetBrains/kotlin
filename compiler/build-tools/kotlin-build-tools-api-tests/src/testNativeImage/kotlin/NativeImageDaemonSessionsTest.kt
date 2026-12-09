@@ -63,6 +63,36 @@ class NativeImageDaemonSessionsTest : BaseCompilationTest() {
         }
     }
 
+    @Test
+    @DisplayName("Daemon is chosen by max heap size")
+    @TestMetadata("basic-multimodule-project/module-1")
+    fun testMaxHeapSpawnsANewSession() {
+        val kotlinToolchains = KotlinToolchains.loadImplementation(btaClassloader)
+
+        runSingleShotNativeImageDaemonTest(kotlinToolchains, nativeImageDistPath) { daemonPolicy, _ ->
+            jvmProject(kotlinToolchains to daemonPolicy) {
+                val module = module("basic-multimodule-project/module-1")
+                val heap1g = daemonPolicy.withMaxHeap("1g")
+                val heap3g = daemonPolicy.withMaxHeap("3g")
+
+                module.compile(strategyConfig = heap3g) {
+                    assertNativeImageDaemonConnectionWasCreated(true)
+                }
+
+                module.compile(strategyConfig = heap1g) {
+                    assertNativeImageDaemonConnectionWasCreated(true)
+                }
+
+                module.compile(strategyConfig = heap3g) {
+                    assertNativeImageDaemonConnectionWasCreated(false)
+                }
+            }
+        }
+    }
+
+    private fun ExecutionPolicy.NativeImageDaemon.withMaxHeap(heapSize: String): ExecutionPolicy.NativeImageDaemon =
+        toBuilder().apply { this[ExecutionPolicy.NativeImageDaemon.MAX_HEAP_SIZE] = heapSize }.build()
+
     private fun CompilationOutcome.assertNativeImageDaemonConnectionWasCreated(wasCreated: Boolean) {
         assertLogContainsSubstringExactlyTimes(LogLevel.DEBUG, "successfully leased a compile session", if (wasCreated) 1 else 0)
     }
