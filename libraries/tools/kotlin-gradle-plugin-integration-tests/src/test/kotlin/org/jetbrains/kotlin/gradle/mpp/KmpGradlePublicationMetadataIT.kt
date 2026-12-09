@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.gradle.mpp
 
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
@@ -30,17 +31,20 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
 
     override val defaultBuildOptions: BuildOptions = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
-    // FIXME: Test standard publication with Android - KT-76700
-
-    @GradleTest
-    fun `standard kmp publication`(version: GradleVersion) {
+    @GradleAndroidTest
+    fun `standard kmp publication`(
+        version: GradleVersion,
+        androidVersion: String,
+    ) {
         val producer = kmpProducer(
             version,
             withJvm = true,
+            androidVersion = androidVersion,
         ).publish()
         assertEquals(
             GradleMetadata(
-                variants = rootSubcomponentVariants + standardKmpPublicationMetadataVariants + jvmSubcomponentVariants,
+                variants = rootSubcomponentVariants + standardKmpPublicationMetadataVariants
+                        + jvmSubcomponentVariants + kmpAndroidLibraryVariants(androidVersion),
             ).prettyPrinted,
             producer.rootComponent.gradleMetadata.inputStream().use {
                 json.decodeFromStream<GradleMetadata>(it).prettyPrinted
@@ -51,12 +55,29 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
     private fun kmpProducer(
         version: GradleVersion,
         withJvm: Boolean,
+        androidVersion: String? = null,
     ) = project(
         "empty",
         version,
+        buildOptions = defaultBuildOptions.copy(
+            androidVersion = androidVersion,
+            enableLegacyAgpDsl = false,
+        ),
     ).apply {
+        if (androidVersion != null) {
+            addAgpToBuildScriptCompilationClasspath(androidVersion)
+        }
         addKgpToBuildScriptCompilationClasspath()
         buildScriptInjection {
+            if (androidVersion != null) {
+                project.plugins.apply("com.android.kotlin.multiplatform.library")
+                project.applyMultiplatform {
+                    targets.withType(KotlinMultiplatformAndroidLibraryTarget::class.java).configureEach { target ->
+                        target.compileSdk = 34
+                        target.namespace = "foo"
+                    }
+                }
+            }
             project.applyMultiplatform {
                 iosArm64()
                 // fixme: KT-89587 Clean up tests after iosX64 target deprecation
@@ -464,3 +485,61 @@ private val jvmSubcomponentVariants = mutableSetOf(
         name = "jvmSourcesElements-published",
     ),
 )
+
+private fun kmpAndroidLibraryVariants(androidVersion: String): Set<Variant> {
+    // AGP declares its KMP library target with the "jvm" platform type before 9.0 and with "androidJvm" since 9.0
+    val agpVersion = TestVersions.AgpCompatibilityMatrix.fromVersion(androidVersion)
+    val platformType = when {
+        agpVersion >= TestVersions.AgpCompatibilityMatrix.AGP_90 -> "androidJvm"
+        else -> "jvm"
+    }
+    return mutableSetOf(
+        Variant(
+            attributes = mutableMapOf(
+                "org.gradle.category" to "library",
+                "org.gradle.jvm.environment" to "android",
+                "org.gradle.libraryelements" to "aar",
+                "org.gradle.usage" to "java-api",
+                "org.jetbrains.kotlin.platform.type" to platformType,
+            ),
+            availableAt = ComponentPointer(
+                url = "../../empty-android/1.0/empty-android-1.0.module",
+            ),
+            files = mutableListOf(
+            ),
+            name = "androidApiElements-published",
+        ),
+        Variant(
+            attributes = mutableMapOf(
+                "org.gradle.category" to "library",
+                "org.gradle.jvm.environment" to "android",
+                "org.gradle.libraryelements" to "aar",
+                "org.gradle.usage" to "java-runtime",
+                "org.jetbrains.kotlin.platform.type" to platformType,
+            ),
+            availableAt = ComponentPointer(
+                url = "../../empty-android/1.0/empty-android-1.0.module",
+            ),
+            files = mutableListOf(
+            ),
+            name = "androidRuntimeElements-published",
+        ),
+        Variant(
+            attributes = mutableMapOf(
+                "org.gradle.category" to "documentation",
+                "org.gradle.dependency.bundling" to "external",
+                "org.gradle.docstype" to "sources",
+                "org.gradle.jvm.environment" to "android",
+                "org.gradle.libraryelements" to "jar",
+                "org.gradle.usage" to "java-runtime",
+                "org.jetbrains.kotlin.platform.type" to platformType,
+            ),
+            availableAt = ComponentPointer(
+                url = "../../empty-android/1.0/empty-android-1.0.module",
+            ),
+            files = mutableListOf(
+            ),
+            name = "androidSourcesElements-published",
+        ),
+    )
+}
