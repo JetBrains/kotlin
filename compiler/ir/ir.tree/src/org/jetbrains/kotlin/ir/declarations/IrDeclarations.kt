@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.ir.declarations
 
 import org.jetbrains.kotlin.CompilerVersionOfApiDeprecation
+import org.jetbrains.kotlin.DeprecatedCompilerApi
 import org.jetbrains.kotlin.DeprecatedForRemovalCompilerApi
 import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
@@ -51,6 +52,11 @@ val IrClass.isInlineClass: Boolean
 val IrClass.inlineClassRepresentation: InlineClassRepresentation<IrSimpleType>?
     get() = valueClassRepresentation as? InlineClassRepresentation<IrSimpleType>
 
+@DeprecatedCompilerApi(
+    CompilerVersionOfApiDeprecation._2_5_20,
+    message = "Use `valueClassKind` instead",
+    replaceWith = "valueClassKind == IrValueClassKind.FULL",
+)
 val IrClass.isFullValueClass: Boolean
     get() = valueClassKind == IrValueClassKind.FULL
 
