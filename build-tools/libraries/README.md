@@ -44,7 +44,7 @@ the API dump.
 
 | Module | What it does |
 |--------|--------------|
-| [`native-host`](native-host) | Describes the build host: its OS and architecture |
+| [`native-host`](native-host) | Describes the build host (OS, architecture) and what a Kotlin/Native version supports on it: the host target and the targets it compiles klibs, runs cinterop and produces binaries for |
 
 How to add one, what it may depend on and how to test it: see [AGENTS.md](AGENTS.md).
 The rules the AI review checks for every library are in [library-rules.md](library-rules.md).
