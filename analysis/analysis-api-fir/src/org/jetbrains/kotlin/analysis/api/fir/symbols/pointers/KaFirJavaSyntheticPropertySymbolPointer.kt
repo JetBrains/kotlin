@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSyntheticJavaPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
+import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.synthetic.FirSyntheticProperty
 import org.jetbrains.kotlin.fir.resolve.calls.FirSyntheticPropertiesScope
 import org.jetbrains.kotlin.fir.resolve.defaultType
@@ -38,8 +39,15 @@ internal class KaFirJavaSyntheticPropertySymbolPointer(
 
         val symbol = analysisSession.firSymbolBuilder.variableBuilder.buildSyntheticJavaPropertySymbol(syntheticProperty.symbol)
 
-        // The scope of the owner also has the properties of its superclasses, which have other owners or are fake overrides
-        return symbol.takeIf { it.isMemberOf(owner) && syntheticProperty.symbol.isFakeOverride == isFakeOverride }
+        // The setter of the scope, not `javaSetterSymbol`: the builder unwraps a substitution override that keeps the signature
+        val setterClass = syntheticProperty.symbol.setterSymbol?.delegateFunctionSymbol?.containingClassLookupTag()
+
+        // The scope of the owner also has the properties of its superclasses, which have other owners or are fake overrides.
+        // The owner is the class of the property or, if the setter comes from a subclass of it, the class of the setter.
+        return symbol.takeIf {
+            (it.isMemberOf(owner) || setterClass == owner.toLookupTag()) &&
+                    syntheticProperty.symbol.isFakeOverrideIn(owner) == isFakeOverride
+        }
     }
 
     context(analysisSession: KaFirSession)
