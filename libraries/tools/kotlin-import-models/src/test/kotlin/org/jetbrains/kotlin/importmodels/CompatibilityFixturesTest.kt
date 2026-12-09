@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.importmodels
 
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
+import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.Error
 import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.Result
@@ -32,6 +33,14 @@ class CompatibilityFixturesTest {
     fun `reads compilation unit parameters`() {
         val parameters = CompilationUnitModel.Parameters.parseFrom(fixture("compilation-unit-parameters.bin"))
         assertEquals(":|:|jvm|main", parameters.compilationUnitId.value)
+    }
+
+    @Test
+    fun `reads dependencies parameters`() {
+        val parameters = DependenciesModel.Parameters.parseFrom(fixture("dependencies-parameters.bin"))
+        assertEquals(":|:|jvm|main", parameters.compilationUnitId.value)
+        assertEquals(DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE, parameters.scope)
+        assertEquals(DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL, parameters.coverage)
     }
 
     @Test

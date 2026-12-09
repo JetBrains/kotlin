@@ -1,0 +1,39 @@
+model {
+  [type.googleapis.com/org.jetbrains.kotlin.importmodels.proto.DependenciesModel] {
+    id: "dependencies"
+    parameters {
+      compilation_unit_id {
+        value: ":|jvm|deploy"
+      }
+      scope: DEPENDENCY_SCOPE_COMPILE
+      coverage: DEPENDENCY_COVERAGE_ALL
+    }
+    artifact_roots: "<ARTIFACT_ROOTS>"
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "com.google.guava"
+          module: "guava"
+          version: "12.0"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "<ARTIFACT>"
+        }
+      }
+    }
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "com.google.code.findbugs"
+          module: "jsr305"
+          version: "1.3.9"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "<ARTIFACT>"
+        }
+      }
+    }
+  }
+}

@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.gradle.testbase.assertExpectedImportModelsPresentInD
 import org.jetbrains.kotlin.gradle.testbase.assertHasDiagnostic
 import org.jetbrains.kotlin.gradle.testbase.assertTasksExecuted
 import org.jetbrains.kotlin.gradle.testbase.build
+import org.jetbrains.kotlin.gradle.testbase.disableDefaultStdlibDependency
 import org.jetbrains.kotlin.gradle.testbase.generateImportModelsSources
 import org.jetbrains.kotlin.gradle.testbase.project
 import org.jetbrains.kotlin.gradle.plugin.importmodel.importModelRequestFileKey
@@ -51,6 +52,7 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
             gradleVersion = gradleVersion,
             buildOptions = defaultBuildOptions.copy(generateCompilerRefIndex = false),
         ) {
+            disableDefaultStdlibDependency()
             build(DUMP_TASK, DUMP_TASK_ARGUMENT) {
                 assertTasksExecuted(":$DUMP_TASK")
                 // The dump needs nothing else built
@@ -76,6 +78,7 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
     @GradleTest
     fun `dump covers generated sources and test fixtures`(gradleVersion: GradleVersion) {
         project(projectName = "importModelsJvmProject", gradleVersion = gradleVersion) {
+            disableDefaultStdlibDependency()
             generateImportModelsSources()
             build(DUMP_TASK, DUMP_TASK_ARGUMENT) {
                 // The dump needs nothing else built, the generator included

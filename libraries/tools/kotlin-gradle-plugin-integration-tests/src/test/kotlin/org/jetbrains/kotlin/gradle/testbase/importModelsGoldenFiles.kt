@@ -6,8 +6,10 @@
 package org.jetbrains.kotlin.gradle.testbase
 
 import org.jetbrains.kotlin.importmodels.internal.protobuf.com.google.protobuf.Any
+import org.jetbrains.kotlin.importmodels.proto.ArtifactPath
 import org.jetbrains.kotlin.importmodels.proto.BaseModel
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
+import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.Result
 import org.jetbrains.kotlin.importmodels.proto.version
@@ -214,6 +216,9 @@ private fun normalizeResult(result: Result): Result = when {
     result.model.`is`(CompilationUnitModel::class.java) -> resultModel {
         model = Any.pack(normalizeCompilationUnitModel(result.model.unpack(CompilationUnitModel::class.java)))
     }
+    result.model.`is`(DependenciesModel::class.java) -> resultModel {
+        model = Any.pack(normalizeDependenciesModel(result.model.unpack(DependenciesModel::class.java)))
+    }
     else -> result
 }
 
@@ -242,9 +247,40 @@ private fun normalizeCompilationUnitModel(model: CompilationUnitModel): Compilat
     return builder.build()
 }
 
+private fun normalizeDependenciesModel(model: DependenciesModel): DependenciesModel {
+    val builder = DependenciesModel.newBuilder(model)
+        .clearArtifactRoots()
+        .clearClasspathEntries()
+    // Artifact paths vary across machines, so the comparison replaces them with placeholders.
+    // Adding a placeholder to an empty root list would invent a root
+    if (model.artifactRootsCount > 0) {
+        builder.addArtifactRoots("<ARTIFACT_ROOTS>")
+    }
+    val placeholderArtifactPath = ArtifactPath.newBuilder().setRootIndex(0).setRelativePath("<ARTIFACT>").build()
+    // The entries keep their order: classpath order is part of the model's contract
+    model.classpathEntriesList.forEach { entry ->
+        val artifactPath = when {
+            entry.hasBinary() && entry.binary.hasArtifactPath() -> entry.binary.artifactPath
+            entry.hasProject() && entry.project.hasArtifactPath() -> entry.project.artifactPath
+            else -> error("Classpath entry carries no artifact path: $entry")
+        }
+        // An unusable artifact reference is a malformed model: fail rather than repair it
+        require(artifactPath.rootIndex in model.artifactRootsList.indices) {
+            "Classpath entry names artifact root ${artifactPath.rootIndex} outside the ${model.artifactRootsList.size} roots: $entry"
+        }
+        builder.addClasspathEntries(
+            DependenciesModel.ClasspathEntry.newBuilder(entry).apply {
+                if (hasBinary()) binaryBuilder.artifactPath = placeholderArtifactPath
+                if (hasProject()) projectBuilder.artifactPath = placeholderArtifactPath
+            }
+        )
+    }
+    return builder.build()
+}
+
 /**
- * Asserts the model of a served [response] answers its request's parameters: the compilation-unit
- * model echoes them, and a model without parameters serves only a request that carries none.
+ * Asserts the model of a served [response] answers its request's parameters: the parameterized
+ * models echo them, and a model without parameters serves only a request that carries none.
  */
 internal fun assertImportModelParametersEchoed(response: KotlinImportModelResponse) {
     val result = Result.parseFrom(response.resultBytes)
@@ -252,6 +288,12 @@ internal fun assertImportModelParametersEchoed(response: KotlinImportModelRespon
     if (result.model.`is`(CompilationUnitModel::class.java)) {
         val echoedParameters = result.model.unpack(CompilationUnitModel::class.java).parameters
         val requestedParameters = CompilationUnitModel.Parameters.parseFrom(requireNotNull(response.request.parameters))
+        assertEquals(requestedParameters, echoedParameters)
+        return
+    }
+    if (result.model.`is`(DependenciesModel::class.java)) {
+        val echoedParameters = result.model.unpack(DependenciesModel::class.java).parameters
+        val requestedParameters = DependenciesModel.Parameters.parseFrom(requireNotNull(response.request.parameters))
         assertEquals(requestedParameters, echoedParameters)
         return
     }
