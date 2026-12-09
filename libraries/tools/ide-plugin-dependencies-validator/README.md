@@ -38,10 +38,17 @@ The tool checks on all projects defined in `projectsDependingOnStableStdlib`.
 
 ## Running Checks
 
-`gradle :tools:ide-plugin-dependencies-validator:checkIdeDependenciesConfiguration` task runs the check. It consists of two subtasks:
+The `gradle :tools:ide-plugin-dependencies-validator:checkIdeDependenciesConfiguration` task checks the build configuration of projects,
+and the `gradle :tools:ide-plugin-dependencies-validator:run` task checks Kotlin source files for experimental annotation usages.
 
-* `gradle :tools:ide-plugin-dependencies-validator:checkIdeDependenciesConfiguration` task checks the build configuration of projects.
-* `gradle :tools:ide-plugin-dependencies-validator:run` task checks Kotlin source files inside the project for experimental annotations
-  usages.
+All information the validator needs from other projects is exchanged through Gradle configurations, which is required for
+Gradle Isolated Projects compatibility:
 
-
+* Every project from `projectsDependingOnStableStdlib` applies the `ide-plugin-dependency-validation-convention`
+  and publishes a report with the compiler options of its Kotlin/JVM compile tasks via the `ideDependencyReportElements`
+  configuration (written by its `generateIdeDependencyReport` task) and its source directories via the
+  `ideDependencySourcesElements` configuration. `:kotlin-stdlib` publishes its project directory via the
+  `kotlinStdlibDirElements` configuration.
+* The validator resolves those artifacts via its `ideDependencyReports`, `ideDependencySources` and `kotlinStdlibDir`
+  configurations. See `ide-plugin-dependency-validation-convention.gradle.kts` for the publishing side
+  (and `libraries/stdlib/build.gradle.kts` for the `kotlinStdlibDirElements` configuration).

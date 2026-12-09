@@ -2,6 +2,7 @@ description = "Kotlin Build Report Common"
 
 plugins {
     id("common-configuration")
+    id("ide-plugin-dependency-validation-convention")
     kotlin("jvm")
     id("gradle-plugin-compiler-dependency-configuration")
 }

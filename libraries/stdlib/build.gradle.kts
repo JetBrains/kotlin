@@ -1,3 +1,4 @@
+import org.gradle.api.attributes.Usage
 import org.gradle.jvm.tasks.Jar
 import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
@@ -44,6 +45,16 @@ plugins {
 }
 
 description = "Kotlin Standard Library"
+
+// The IDE plugin dependencies validator (`:tools:ide-plugin-dependencies-validator`) resolves this configuration to
+// get the Kotlin stdlib project directory: its `run` task scans the directory to check that the list of
+// experimental stdlib annotations (`ExperimentalAnnotations.txt`) is up to date.
+val kotlinStdlibDirElements = configurations.consumable("kotlinStdlibDirElements") {
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class, "kotlin-stdlib-dir"))
+    }
+}
+artifacts.add(kotlinStdlibDirElements.name, projectDir)
 
 fun KotlinCommonCompilerOptions.mainCompilationOptions() {
     // Use this to override language and API versions for stdlib compared to the version used to build the whole Kotlin

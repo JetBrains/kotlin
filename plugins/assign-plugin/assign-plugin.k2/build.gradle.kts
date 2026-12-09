@@ -2,6 +2,7 @@ description = "Kotlin Assignment Compiler Plugin (K2)"
 
 plugins {
     id("common-configuration")
+    id("ide-plugin-dependency-validation-convention")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
 }

@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     id("common-configuration")
+    id("ide-plugin-dependency-validation-convention")
     id("com.autonomousapps.dependency-analysis")
     kotlin("multiplatform")
     id("generated-sources")
