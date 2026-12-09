@@ -46,6 +46,7 @@ import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
 import org.jetbrains.kotlin.ir.backend.jklib.JKlibModuleSerializer
 import org.jetbrains.kotlin.ir.backend.jvm.serialization.JvmIrMangler
+import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.library.KlibFormat
 import org.jetbrains.kotlin.library.KotlinAbiVersion
 import org.jetbrains.kotlin.library.KotlinLibraryVersioning
@@ -59,7 +60,6 @@ import org.jetbrains.kotlin.library.writer.includeMetadata
 import org.jetbrains.kotlin.metadata.deserialization.BinaryVersion
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
 import org.jetbrains.kotlin.metadata.jvm.deserialization.JvmProtoBufUtil
-import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.metadataVersion
 import org.jetbrains.kotlin.utils.KotlinPaths
@@ -405,32 +405,10 @@ object JKlibMetadataSerializationPhase : PipelinePhase<JKlibFrontendPipelineArti
 ) {
     override fun executePhase(input: JKlibFrontendPipelineArtifact): JKlibSerializationArtifact {
         val configuration = input.configuration
-        val diagnosticsReporter = configuration.diagnosticsCollector
         val destination = Path(configuration.jklibOutputDestination ?: "result.klib").absolute()
 
         val rawModuleName = configuration.moduleName ?: JvmProtoBufUtil.DEFAULT_MODULE_NAME
-        val moduleName = Name.special("<$rawModuleName>").asString()
-
-        val serializerOutput = serializeModuleIntoKlib(
-            moduleName = moduleName,
-            irModuleFragment = null,
-            configuration = configuration,
-            diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
-                diagnosticsReporter.deduplicating(),
-                configuration.languageVersionSettings,
-                configuration.parseTreeKind,
-            ),
-            cleanFiles = emptyList(),
-            dependencies = emptyList(),
-            createModuleSerializer = { error("createModuleSerializer should not be called for metadata-only serialization") },
-            metadataSerializer = Fir2KlibMetadataSerializer(
-                configuration,
-                input.frontendOutput.outputs,
-                fir2IrActualizedResult = null,
-                exportKDoc = false,
-                produceHeaderKlib = true,
-            ),
-        )
+        val serializedMetadata = buildKlibMetadata(configuration, input.frontendOutput, produceHeaderKlib = true)
 
         val versions = KotlinLibraryVersioning(
             abiVersion = KotlinAbiVersion.CURRENT,
@@ -453,9 +431,7 @@ object JKlibMetadataSerializationPhase : PipelinePhase<JKlibFrontendPipelineArti
                 }
                 metadataFlags(configuration.languageVersionSettings)
             }
-            includeMetadata(serializerOutput.serializedMetadata)
-            // serializedIr is null for metadata-only serialization; includeIr(null) is a no-op.
-            includeIr(serializerOutput.serializedIr)
+            includeMetadata(serializedMetadata)
         }.writeTo(destination)
 
         return JKlibSerializationArtifact(

@@ -5,10 +5,11 @@
 
 package org.jetbrains.kotlin.native.pipeline
 
+import org.jetbrains.kotlin.backend.common.serialization.SerializerOutput
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
 import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
-import org.jetbrains.kotlin.native.firSerializerBase
+import org.jetbrains.kotlin.fir.pipeline.buildKlibMetadata
 
 object NativeMetadataSerializationPipelinePhase : PipelinePhase<NativeFrontendArtifact, NativeSerializationArtifact>(
     name = "NativeMetadataSerializationPhase",
@@ -18,9 +19,13 @@ object NativeMetadataSerializationPipelinePhase : PipelinePhase<NativeFrontendAr
     override fun executePhase(input: NativeFrontendArtifact): NativeSerializationArtifact {
         val (frontendOutput, configuration, phaseContext) = input
 
-        val serializerOutput = phaseContext.firSerializerBase(configuration, frontendOutput, fir2IrOutput = null)
+        val serializedMetadata = buildKlibMetadata(configuration, frontendOutput)
         return NativeSerializationArtifact(
-            serializerOutput = serializerOutput,
+            serializerOutput = SerializerOutput(
+                serializedMetadata = serializedMetadata,
+                serializedIr = null,
+                neededLibraries = emptyList(),
+            ),
             configuration = configuration,
             phaseContext = phaseContext,
         )
