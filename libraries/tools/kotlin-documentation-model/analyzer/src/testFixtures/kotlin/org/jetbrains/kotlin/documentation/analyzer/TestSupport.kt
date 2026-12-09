@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.codegen.forTestCompile.TestCompilePaths
 import org.jetbrains.kotlin.documentation.KdJson
 import java.io.File
-import java.nio.file.Files
 import org.junit.jupiter.api.Assumptions.assumeTrue
 
 internal val json = Json(from = KdJson) {
@@ -19,8 +18,6 @@ internal val json = Json(from = KdJson) {
     @OptIn(ExperimentalSerializationApi::class)
     prettyPrintIndent = "  "
 }
-
-internal fun createTempSourceRoot(): File = Files.createTempDirectory("kdm-analyzer-test").toFile()
 
 /**
  * The built stdlib artifact for [platform], read from the `kotlin.*` system properties that the
