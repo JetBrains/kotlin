@@ -7,7 +7,6 @@
 
 package org.jetbrains.kotlin.analysis.api.symbols
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.components.KaSessionComponentImplementationDetail
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.name.ClassId
@@ -366,26 +365,6 @@ public interface KaSymbolProvider : KaLifetimeOwner {
         level = DeprecationLevel.WARNING,
     )
     public val KtScript.symbol: KaScriptSymbol
-
-    /**
-     * Represents [KtContextReceiver] as a [KaContextParameterSymbol].
-     *
-     * This is a temporary API for simplicity during the transition from context receivers to context parameters.
-     *
-     * **Note**: context receivers inside [KtFunctionType] are not supported.
-     */
-    @Deprecated(
-        message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.symbol' from the context-parameter API instead.",
-        replaceWith = ReplaceWith(
-            expression = "this.symbol",
-            imports = [
-                "org.jetbrains.kotlin.analysis.api.symbols.symbol",
-            ]
-        ),
-        level = DeprecationLevel.WARNING,
-    )
-    @KaExperimentalApi
-    public val KtContextReceiver.symbol: KaContextParameterSymbol
 
     /**
      * Returns a [KaPackageSymbol] corresponding to the given [fqName] if that package exists and is visible from the current use site, or
