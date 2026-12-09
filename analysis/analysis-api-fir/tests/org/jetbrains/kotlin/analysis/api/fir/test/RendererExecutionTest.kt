@@ -71,6 +71,24 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
     }
 
     @Test
+    fun primaryConstructorKeyword(mainFile: KtFile) {
+        analyze(mainFile) {
+            // Drops everything which makes a primary constructor need the `constructor` keyword.
+            val renderer = KaRenderer.default.copy {
+                set(KaRenderingOption.Annotations) { _ -> emptyList() }
+                set(KaRenderingOption.Modifiers) { _, modifiers ->
+                    modifiers.filterNot { it == KtTokens.ACTUAL_KEYWORD || it == KtTokens.PRIVATE_KEYWORD }
+                }
+            }
+
+            assertEquals("class Actual constructor()", renderer.renderToString(mainFile.declaration("Actual").symbol))
+            assertEquals("class Private constructor(x: Int)", renderer.renderToString(mainFile.declaration("Private").symbol))
+            assertEquals("class Annotated constructor()", renderer.renderToString(mainFile.declaration("Annotated").symbol))
+            assertEquals("class Kept internal constructor()", renderer.renderToString(mainFile.declaration("Kept").symbol))
+        }
+    }
+
+    @Test
     fun typeTransformation(mainFile: KtFile) {
         analyze(mainFile) {
             val renderer = KaRenderer.default.copy {
