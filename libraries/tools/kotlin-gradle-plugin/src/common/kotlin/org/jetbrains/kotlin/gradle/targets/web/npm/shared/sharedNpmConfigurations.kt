@@ -137,7 +137,7 @@ internal fun createSharedNpmProjectElements(
         setInvisibleIfSupported()
         description = "The install directory of the installed '${platform.platformName}' shared npm project."
         project.sharedNpmProjectAttributes(attributes, platform, SHARED_NPM_INSTALL_DIRECTORY_USAGE)
-        // Location only, without `builtBy`: see `sharedNpmInstallDirectory`.
+        // Location only, without `builtBy`: see `sharedNpmProjectDirectory`.
         outgoing.artifact(installDirectory)
     }
 }
@@ -189,7 +189,7 @@ private fun maybeCreateSharedNpmProjectResolver(
 }
 
 /**
- * Location only. It carries no task dependency, so tasks that read it must also take [sharedNpmLockFile] as an input.
+ * Location only. It carries no task dependency, so tasks that read it must also take [sharedNpmProjectPackageLock] as an input.
  *
  * It cannot carry the task dependency: other tasks use locations inside it before the install runs,
  * for example as their output directory, and Gradle forbids querying a provider made from resolved artifacts
@@ -197,7 +197,7 @@ private fun maybeCreateSharedNpmProjectResolver(
  *
  * Fails when queried if no project provides the shared npm project.
  */
-internal fun Project.sharedNpmInstallDirectory(platform: KotlinWebPlatformType): Provider<Directory> {
+internal fun Project.sharedNpmProjectDirectory(platform: KotlinWebPlatformType): Provider<Directory> {
     val projectPath = path
     val installDirectories = maybeCreateSharedNpmInstallDirectoryResolver(platform).incoming.files
     return layout.dir(installDirectories.elements.map { dirs ->
@@ -209,7 +209,7 @@ internal fun Project.sharedNpmInstallDirectory(platform: KotlinWebPlatformType):
 /**
  * Tasks track it instead of `node_modules`. It carries the task dependency on the install.
  */
-internal fun Project.sharedNpmLockFile(platform: KotlinWebPlatformType): FileCollection =
+internal fun Project.sharedNpmProjectPackageLock(platform: KotlinWebPlatformType): FileCollection =
     maybeCreateSharedNpmLockFileResolver(platform).incoming.files
 
 /**

@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.gradle.targets.wasm.internal.isWasm
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmInstallDirectory
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmProjectDirectory
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmWorkspaceDirectory
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.checkWebIsolatedProjectsSupportOff
@@ -133,12 +133,12 @@ internal fun KotlinJsIrCompilation.npmVersions(): NpmVersions =
 /**
  * The npm project whose `node_modules` holds this compilation's npm dependencies.
  *
- * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmInstallDirectory] and [nodeJsRoot] is not accessed.
+ * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmProjectDirectory] and [nodeJsRoot] is not accessed.
  */
 internal fun KotlinJsIrCompilation.npmRootPackageDirectory(): Provider<Directory> =
     when (project.webIsolatedProjectsSupport) {
         WebIsolatedProjectsSupport.Off -> nodeJsRoot().rootPackageDirectory
-        WebIsolatedProjectsSupport.Preview -> project.sharedNpmInstallDirectory(
+        WebIsolatedProjectsSupport.Preview -> project.sharedNpmProjectDirectory(
             checkNotNull(target.webPlatformType) { "$this does not use npm" }
         )
     }

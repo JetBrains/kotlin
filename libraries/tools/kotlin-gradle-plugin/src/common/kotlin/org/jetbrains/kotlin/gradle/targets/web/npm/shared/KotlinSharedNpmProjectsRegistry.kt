@@ -324,7 +324,7 @@ internal fun Project.registerAsCollectorProject(platform: KotlinWebPlatformType)
 }
 
 /**
- * Without the registry [sharedNpmProject] stays empty, so [sharedNpmInstallDirectory] fails when queried.
+ * Without the registry [sharedNpmProject] stays empty, so [sharedNpmProjectDirectory] fails when queried.
  */
 internal fun addCollectorProjectFromRegistry(
     project: Project,

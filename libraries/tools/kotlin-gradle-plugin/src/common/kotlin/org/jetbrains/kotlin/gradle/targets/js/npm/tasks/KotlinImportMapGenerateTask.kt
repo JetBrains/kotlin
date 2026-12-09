@@ -23,7 +23,7 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules.Companion.JS
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.isCurrentHostOsWindows
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmLockFile
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmProjectPackageLock
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
@@ -262,12 +262,12 @@ internal fun KotlinJsIrCompilation.locateOrRegisterImportMapGenerateTask(): Task
  * Task input to use in place of `node_modules`.
  * It changes when the installed dependencies change and carries the task dependency on the install.
  *
- * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmLockFile].
+ * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmProjectPackageLock].
  */
 internal fun KotlinJsIrCompilation.npmInstallArtifacts(): FileCollection =
     when (project.webIsolatedProjectsSupport) {
         WebIsolatedProjectsSupport.Off -> project.files(nodeJsRoot().npmInstallTaskProvider.map { it.additionalFiles })
-        WebIsolatedProjectsSupport.Preview -> project.sharedNpmLockFile(
+        WebIsolatedProjectsSupport.Preview -> project.sharedNpmProjectPackageLock(
             checkNotNull(target.webPlatformType) { "$this does not use npm" }
         )
     }

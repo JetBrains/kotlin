@@ -66,9 +66,9 @@ class SharedNpmProjectConsumerTest {
         installTask(platform).lockFileOutput.get().asFile
 
     private fun assertNoSharedNpmProject(lib: Project) {
-        assertEquals(emptySet(), lib.sharedNpmLockFile(KotlinWebPlatformType.JS).files)
+        assertEquals(emptySet(), lib.sharedNpmProjectPackageLock(KotlinWebPlatformType.JS).files)
         val failure = assertFailsWithChainedCause<IllegalStateException> {
-            lib.sharedNpmInstallDirectory(KotlinWebPlatformType.JS).get()
+            lib.sharedNpmProjectDirectory(KotlinWebPlatformType.JS).get()
         }
         assertContains(failure.message.orEmpty(), "Expected one 'js' shared npm project for ${lib.path}, but found 0")
     }
@@ -97,8 +97,8 @@ class SharedNpmProjectConsumerTest {
         }
 
         KotlinWebPlatformType.entries.forEach { platform ->
-            assertEquals(root.expectedInstallDirectory(platform), lib.sharedNpmInstallDirectory(platform).get().asFile)
-            assertEquals(listOf(root.expectedLockFile(platform)), lib.sharedNpmLockFile(platform).files.toList())
+            assertEquals(root.expectedInstallDirectory(platform), lib.sharedNpmProjectDirectory(platform).get().asFile)
+            assertEquals(listOf(root.expectedLockFile(platform)), lib.sharedNpmProjectPackageLock(platform).files.toList())
         }
     }
 
@@ -109,7 +109,7 @@ class SharedNpmProjectConsumerTest {
 
         assertEquals(
             setOf(root.installTask(KotlinWebPlatformType.JS)),
-            lib.sharedNpmLockFile(KotlinWebPlatformType.JS).buildDependencies.getDependencies(null),
+            lib.sharedNpmProjectPackageLock(KotlinWebPlatformType.JS).buildDependencies.getDependencies(null),
         )
     }
 
@@ -172,7 +172,7 @@ class SharedNpmProjectConsumerTest {
 
         assertEquals(
             manager.expectedInstallDirectory(KotlinWebPlatformType.JS),
-            lib.sharedNpmInstallDirectory(KotlinWebPlatformType.JS).get().asFile,
+            lib.sharedNpmProjectDirectory(KotlinWebPlatformType.JS).get().asFile,
         )
     }
 
@@ -185,7 +185,7 @@ class SharedNpmProjectConsumerTest {
 
         assertEquals(
             root.expectedInstallDirectory(KotlinWebPlatformType.JS),
-            root.sharedNpmInstallDirectory(KotlinWebPlatformType.JS).get().asFile,
+            root.sharedNpmProjectDirectory(KotlinWebPlatformType.JS).get().asFile,
         )
     }
 
@@ -193,7 +193,7 @@ class SharedNpmProjectConsumerTest {
     fun `resolving the installed shared npm project does not stop collecting projects`() {
         root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
         val early = kotlinProject("early") { js { nodejs() } }
-        early.sharedNpmInstallDirectory(KotlinWebPlatformType.JS).get()
+        early.sharedNpmProjectDirectory(KotlinWebPlatformType.JS).get()
 
         val late = kotlinProject("late") { js { nodejs() } }
 

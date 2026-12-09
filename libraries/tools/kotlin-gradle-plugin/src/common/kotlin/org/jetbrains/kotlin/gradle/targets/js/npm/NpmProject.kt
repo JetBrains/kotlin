@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinPackageJsonTask
 import org.jetbrains.kotlin.gradle.targets.js.webTargetVariant
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmInstallDirectory
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmProjectDirectory
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmWorkspaceDirectory
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
@@ -86,7 +86,7 @@ open class NpmProject(@Transient val compilation: KotlinJsIrCompilation) : Seria
     val nodeModulesDir: Provider<Directory> = when (compilation.project.webIsolatedProjectsSupport) {
         WebIsolatedProjectsSupport.Off -> nodeJsRoot.rootPackageDirectory
         WebIsolatedProjectsSupport.Preview -> compilation.sharedNpmProvider("node_modules directory") {
-            project.sharedNpmInstallDirectory(checkNotNull(target.webPlatformType))
+            project.sharedNpmProjectDirectory(checkNotNull(target.webPlatformType))
         }
     }.map { it.dir(NODE_MODULES) }
 

@@ -92,7 +92,7 @@ internal val KotlinJsIrTarget.webPlatformType: KotlinWebPlatformType?
 internal fun KotlinJsIrCompilation.sharedNpmWorkspaceDirectory(): Provider<Directory> {
     val platform = target.webPlatformType
         ?: return project.provider { error("$this does not use npm, so it has no npm workspace") }
-    return project.sharedNpmInstallDirectory(platform).zip(outputModuleName) { installDirectory, moduleName ->
+    return project.sharedNpmProjectDirectory(platform).zip(outputModuleName) { installDirectory, moduleName ->
         installDirectory.dir("$SHARED_NPM_PACKAGES_DIRECTORY/$moduleName")
     }
 }
@@ -105,7 +105,7 @@ private val KotlinJsIrCompilation.npmDependenciesReportTaskName: String
  * The lock file also carries their task dependency on the install.
  */
 private fun Project.useSharedNpmLockFile(target: KotlinJsIrTarget, platform: KotlinWebPlatformType) {
-    val lockFile = sharedNpmLockFile(platform)
+    val lockFile = sharedNpmProjectPackageLock(platform)
     tasks.withType<RequiresNpmDependenciesTask>().configureEach { task ->
         if (task.compilation.target == target) {
             task.npmDependenciesLockFiles.from(lockFile)
