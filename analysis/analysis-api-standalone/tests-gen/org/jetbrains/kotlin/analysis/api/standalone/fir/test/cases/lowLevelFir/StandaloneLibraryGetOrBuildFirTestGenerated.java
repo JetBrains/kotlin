@@ -425,6 +425,48 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("starProjectedFunctionTypeAlias.kt")
+  public void testStarProjectedFunctionTypeAlias() {
+    run("starProjectedFunctionTypeAlias.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedKFunctionType.kt")
+  public void testStarProjectedKFunctionType() {
+    run("starProjectedKFunctionType.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedKSuspendFunctionType.kt")
+  public void testStarProjectedKSuspendFunctionType() {
+    run("starProjectedKSuspendFunctionType.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedSuspendFunctionTypeAlias.kt")
+  public void testStarProjectedSuspendFunctionTypeAlias() {
+    run("starProjectedSuspendFunctionTypeAlias.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedSuspendFunctionTypeAliasParameter.kt")
+  public void testStarProjectedSuspendFunctionTypeAliasParameter() {
+    run("starProjectedSuspendFunctionTypeAliasParameter.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedSuspendFunctionTypeAliasParameterAndReturnType.kt")
+  public void testStarProjectedSuspendFunctionTypeAliasParameterAndReturnType() {
+    run("starProjectedSuspendFunctionTypeAliasParameterAndReturnType.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedSuspendFunctionTypeAliasReceiverAndReturnType.kt")
+  public void testStarProjectedSuspendFunctionTypeAliasReceiverAndReturnType() {
+    run("starProjectedSuspendFunctionTypeAliasReceiverAndReturnType.kt");
+  }
+
+  @Test
   @TestMetadata("topLevelFunction.kt")
   public void testTopLevelFunction() {
     run("topLevelFunction.kt");

@@ -1,0 +1,9 @@
+KT element: KtProperty
+KT element text:
+public val starProjectedReturnType: suspend () -> kotlin.Any? /* from: test.MySuspendAlias<*> */ /* compiled code */
+    public final get() { /* compiled code */ }
+FIR element: FirPropertyImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val starProjectedReturnType: R|{test/MySuspendAlias<*>=} suspend () -> kotlin/Any?|
+    public [ResolvedTo(BODY_RESOLVE)] get(): R|{test/MySuspendAlias<*>=} suspend () -> kotlin/Any?|
