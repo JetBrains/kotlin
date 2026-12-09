@@ -74,6 +74,3 @@ private fun IrType.withNullabilityOfSubstitutedUnderlyingType(type: IrType, klas
         else -> makeNullable()
     }
 }
-
-private val IrClass.inlineClassRepresentation
-    get() = inlineClassRepresentation()
