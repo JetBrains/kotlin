@@ -1,7 +1,7 @@
 @Target(allowedTargets = [AnnotationTarget.CONSTRUCTOR])
 annotation class Ctor
 
-expect class Primary
+expect class Primary()
 
 expect class PrimaryWithParameter(x: Int)
 
