@@ -768,6 +768,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeCreatorDslTestGenerated ext
     }
 
     @Test
+    @TestMetadata("memberScopeAfterAnnotatedConjunct.kt")
+    public void testMemberScopeAfterAnnotatedConjunct() {
+      run("memberScopeAfterAnnotatedConjunct.kt");
+    }
+
+    @Test
     @TestMetadata("singleConjunct.kt")
     public void testSingleConjunct() {
       run("singleConjunct.kt");

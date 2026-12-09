@@ -1,0 +1,4 @@
+Box<ft<it(J & @R|A|()  I), it(@R|B|()  J? & I?)>>
+Bounds of type argument #0: it(J & @R|A|()  I) .. it(@R|B|()  J? & I?)
+
+No annotations

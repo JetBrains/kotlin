@@ -34,6 +34,12 @@ public class SourceTypeArgumentAnnotationCollectionTestGenerated extends Abstrac
   }
 
   @Test
+  @TestMetadata("flexibleIntersectionTypeArgument.kt")
+  public void testFlexibleIntersectionTypeArgument() {
+    run("flexibleIntersectionTypeArgument.kt");
+  }
+
+  @Test
   @TestMetadata("flexibleTypeArgumentBothBounds.kt")
   public void testFlexibleTypeArgumentBothBounds() {
     run("flexibleTypeArgumentBothBounds.kt");
@@ -49,6 +55,12 @@ public class SourceTypeArgumentAnnotationCollectionTestGenerated extends Abstrac
   @TestMetadata("flexibleTypeArgumentFromJavaCollection.kt")
   public void testFlexibleTypeArgumentFromJavaCollection() {
     run("flexibleTypeArgumentFromJavaCollection.kt");
+  }
+
+  @Test
+  @TestMetadata("flexibleTypeArgumentIntersectionBounds.kt")
+  public void testFlexibleTypeArgumentIntersectionBounds() {
+    run("flexibleTypeArgumentIntersectionBounds.kt");
   }
 
   @Test
@@ -79,6 +91,24 @@ public class SourceTypeArgumentAnnotationCollectionTestGenerated extends Abstrac
   @TestMetadata("inapplicableAnnotation.kt")
   public void testInapplicableAnnotation() {
     run("inapplicableAnnotation.kt");
+  }
+
+  @Test
+  @TestMetadata("intersectionTypeArgument.kt")
+  public void testIntersectionTypeArgument() {
+    run("intersectionTypeArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("intersectionTypeArgumentNested.kt")
+  public void testIntersectionTypeArgumentNested() {
+    run("intersectionTypeArgumentNested.kt");
+  }
+
+  @Test
+  @TestMetadata("intersectionTypeArgumentSmartCastComponent.kt")
+  public void testIntersectionTypeArgumentSmartCastComponent() {
+    run("intersectionTypeArgumentSmartCastComponent.kt");
   }
 
   @Test
