@@ -10,6 +10,7 @@ package org.jetbrains.kotlin.gradle.plugin
 import org.gradle.api.Action
 import org.gradle.api.Named
 import org.gradle.api.file.FileCollection
+import org.gradle.api.file.RegularFileProperty
 
 /**
  * # C interoperability settings
@@ -65,7 +66,7 @@ interface CInteropSettings : Named {
          *         compilations.getByName("main") {
          *             cinterops {
          *                 val cinterop by creating {
-         *                     defFile(project.file("custom.def"))
+         *                     definitionFile.set(project.file("custom.def"))
          *                     includeDirs {
          *                         allHeaders(project.file("src/main/headersDir1"), project.file("src/main/headersDir2"))
          *                     }
@@ -99,7 +100,7 @@ interface CInteropSettings : Named {
          *         compilations.getByName("main") {
          *             cinterops {
          *                 val cinterop by creating {
-         *                     defFile(project.file("custom.def"))
+         *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
          *                     includeDirs {
          *                         allHeaders(listOf(project.file("src/main/headersDir1"), project.file("src/main/headersDir2")))
          *                     }
@@ -133,7 +134,7 @@ interface CInteropSettings : Named {
          *         compilations.getByName("main") {
          *             cinterops {
          *                 val cinterop by creating {
-         *                     defFile(project.file("custom.def"))
+         *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
          *                     includeDirs {
          *                         headerFilterOnly(project.file("include/libs"))
          *                     }
@@ -166,7 +167,7 @@ interface CInteropSettings : Named {
          *         compilations.getByName("main") {
          *             cinterops {
          *                 val cinterop by creating {
-         *                     defFile(project.file("custom.def"))
+         *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
          *                     includeDirs {
          *                         headerFilterOnly(listOf(project.file("include/libs")))
          *                     }
@@ -193,8 +194,8 @@ interface CInteropSettings : Named {
     var dependencyFiles: FileCollection
 
     /**
-     * Specifies the path to the `.def` file that declares bindings for the C libraries.
-     * This function serves as a setter for the `.def` file path and is equivalent to passing `-def` to the cinterop tool.
+     * The `.def` file that declares bindings for the C libraries.
+     * Setting this property is equivalent to passing `-def` to the cinterop tool.
      *
      * #### Usage example
      *
@@ -205,17 +206,22 @@ interface CInteropSettings : Named {
      * kotlin {
      *     linuxX64 {
      *         compilations.getByName("main").cinterops.create("customCinterop") {
-     *             defFile(project.file("custom.def"))
+     *             definitionFile.set(layout.projectDirectory.file("custom.def"))
      *         }
      *     }
-     *}
-     *```
+     * }
+     * ```
      *
      * In the example, the `custom.def` file located in the project directory is set as the `.def` file.
      *
-     * @param file The path to the `.def` file to be used for C interoperability.
      * **Default value:** `src/nativeInterop/cinterop/{name_of_the_cinterop}.def`
      */
+    val definitionFile: RegularFileProperty
+
+    /**
+     * Replaced with [definitionFile].
+     */
+    @Deprecated("Deprecated to avoid untyped argument. Use the `definitionFile` property instead. Scheduled for removal in Kotlin 2.7.")
     fun defFile(file: Any)
 
     /**
@@ -226,14 +232,14 @@ interface CInteropSettings : Named {
      *
      * ```kotlin
      * //build.gradle.kts
-     *kotlin {
+     * kotlin {
      *    linuxX64 {
      *        compilations.getByName("main").cinterops.create("customCinterop") {
-     *            defFile(project.file("custom.def"))
+     *            definitionFile.set(layout.projectDirectory.file("custom.def"))
      *            packageName = "com.test.cinterop"
      *        }
      *    }
-     *}
+     * }
      * ```
      *
      * In the example, the com.test.cinterop package contains all the declarations collected from headers by the cinterop tool.
@@ -255,7 +261,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom. def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     header(project.file("custom.h"))
      *                 }
      *             }
@@ -280,7 +286,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom. def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     headers(project.file("custom.h"))
      *                 }
      *             }
@@ -306,7 +312,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom. def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     headers(listOf(project.file("custom.h")))
      *                 }
      *             }
@@ -334,7 +340,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom.def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     includeDirs(project.file("include/libs"))
      *                 }
      *             }
@@ -364,7 +370,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom.def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     includeDirs(Action { allHeaders(project.file("include/libs")) })
      *                 }
      *             }
@@ -394,7 +400,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom.def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     includeDirs { allHeaders(project.file("include/libs")) }
      *                 }
      *             }
@@ -422,7 +428,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom.def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     compilerOpts("-Ipath/to/headers")
      *                 }
      *             }
@@ -448,7 +454,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom.def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     compilerOpts(listOf("-Ipath/to/headers"))
      *                 }
      *             }
@@ -474,7 +480,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom. def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     linkerOpts("-lNativeBase64")
      *                 }
      *             }
@@ -499,7 +505,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom. def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     linkerOpts(listOf("-lNativeBase64"))
      *                 }
      *             }
@@ -524,7 +530,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom. def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     extraOpts("-nopack")
      *                 }
      *             }
@@ -548,7 +554,7 @@ interface CInteropSettings : Named {
      *         compilations.getByName("main") {
      *             cinterops {
      *                 val cinterop by creating {
-     *                     defFile(project.file("custom. def"))
+     *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     extraOpts(listOf("-nopack"))
      *                 }
      *             }
