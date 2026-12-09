@@ -20,10 +20,7 @@ KaFlexibleType:
     isRaw: false
   upperBound: KaUsualClassType:
     abbreviation: null
-    annotations: [
-      Anno()
-        psi: null
-    ]
+    annotations: []
     classId: kotlin/String
     qualifiers: [
       KaResolvedClassTypeQualifier:
