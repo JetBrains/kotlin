@@ -668,38 +668,14 @@ internal class StubBasedFirMemberDeserializer(
         setSpecialFlags(modifierListOwner.modifierList)
     }
 
-    /**
-     * Loads a legacy context receiver from a context parameter without a name.
-     */
-    private fun loadLegacyContextReceiver(parameter: KtParameter, containingDeclarationSymbol: FirBasedSymbol<*>): FirValueParameter {
-        return buildValueParameter {
-            this.source = KtRealPsiSourceElement(parameter)
-            this.moduleData = c.moduleData
-            this.origin = initialOrigin
-            this.name = SpecialNames.NO_NAME_PROVIDED
-            this.symbol = FirValueParameterSymbol()
-            this.returnTypeRef = parameter.typeReference?.toTypeRef(c) ?: errorWithAttachment("KtParameter doesn't have type") {
-                withPsiEntry("parameter", parameter)
-                withFirSymbolEntry("functionSymbol", containingDeclarationSymbol)
-            }
-            this.containingDeclarationSymbol = containingDeclarationSymbol
-            this.valueParameterKind = FirValueParameterKind.LegacyContextReceiver
-            this.resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
-        }
-    }
-
     private fun loadContextParameter(
         parameter: KtParameter,
         containingDeclarationSymbol: FirCallableSymbol<*>,
-    ): FirValueParameter = if (parameter.name != null) {
-        loadValueParameter(
-            parameter = parameter,
-            containingSymbol = containingDeclarationSymbol,
-            kind = FirValueParameterKind.ContextParameter,
-        )
-    } else {
-        loadLegacyContextReceiver(parameter, containingDeclarationSymbol)
-    }
+    ): FirValueParameter = loadValueParameter(
+        parameter = parameter,
+        containingSymbol = containingDeclarationSymbol,
+        kind = FirValueParameterKind.ContextParameter,
+    )
 
     internal fun createContextReceiversForClass(
         classOrObject: KtClassOrObject,

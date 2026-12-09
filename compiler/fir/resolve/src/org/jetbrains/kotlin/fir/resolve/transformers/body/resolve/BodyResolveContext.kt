@@ -319,11 +319,7 @@ class BodyResolveContext(
         type: ConeKotlinType?,
         f: () -> T
     ): T = withTowerDataCleanup {
-        val contextParameters = owner.contextParameters.mapNotNull { receiver ->
-            runIf(!receiver.isLegacyContextReceiver()) {
-                ImplicitContextParameterValue(receiver.symbol, receiver.returnTypeRef.coneType)
-            }
-        }
+        val contextParameters = owner.contextParameters.map { ImplicitContextParameterValue(it.symbol, it.returnTypeRef.coneType) }
 
         replaceTowerDataContext(towerDataContext.addContextGroups(contextParameters))
 
