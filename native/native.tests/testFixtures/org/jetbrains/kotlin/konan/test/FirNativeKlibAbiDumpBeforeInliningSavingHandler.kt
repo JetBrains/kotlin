@@ -102,17 +102,14 @@ class FirNativeKlibAbiDumpBeforeInliningSavingHandler(
         serializeModuleIntoKlib(
             moduleName = irModuleFragment.name.asString(),
             irModuleFragment,
+            moduleSerializer = KonanIrModuleSerializer(
+                settings = IrSerializationSettings(configuration),
+                diagnosticReporter = diagnosticReporter,
+                irBuiltIns = inputArtifact.result.irBuiltIns,
+            ),
             configuration,
-            diagnosticReporter,
             cleanFiles = emptyList(),
             usedLibrariesForManifest,
-            createModuleSerializer = { irDiagnosticReporter ->
-                KonanIrModuleSerializer(
-                    settings = IrSerializationSettings(configuration),
-                    diagnosticReporter = irDiagnosticReporter,
-                    irBuiltIns = inputArtifact.result.irBuiltIns,
-                )
-            },
             metadataSerializer = Fir2KlibMetadataSerializer(
                 configuration,
                 inputArtifact.fir2IrOutput.frontendOutput.outputs,

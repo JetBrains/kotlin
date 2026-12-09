@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.backend.common.serialization.metadata.KlibSingleFile
 import org.jetbrains.kotlin.backend.common.serializeSignaturesIndex
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.incremental.js.IncrementalResultsConsumer
-import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.library.*
@@ -120,12 +119,11 @@ private fun IncrementalResultsConsumer.processCompiledFileData(
  *
  * @param moduleName The name of the module being serialized to be written into the KLIB header.
  * @param irModuleFragment The IR to be serialized into the KLIB being produced.
+ * @param moduleSerializer Backend-specific instance of [IrModuleSerializer].
  * @param configuration Used to determine certain serialization parameters and enable/disable serialization diagnostics.
- * @param diagnosticReporter Used for reporting serialization-time diagnostics, for example, about clashing IR signatures.
  * @param cleanFiles In the case of incremental compilation, the list of files that were not changed and therefore don't need to be
  *     serialized again.
  * @param dependencies The list of KLIBs that the KLIB being produced depends on.
- * @param createModuleSerializer Used for creating a backend-specific instance of [IrModuleSerializer].
  * @param metadataSerializer Something capable of serializing the metadata of the source files. See the corresponding interface KDoc.
  * @param icConsumer Used only for incremental compilation.
  * Each dirty file is processed by IC consumer to store it for the next compilation round.
@@ -133,17 +131,14 @@ private fun IncrementalResultsConsumer.processCompiledFileData(
 fun <SourceFile> serializeModuleIntoKlib(
     moduleName: String,
     irModuleFragment: IrModuleFragment,
+    moduleSerializer: IrModuleSerializer<*>,
     configuration: CompilerConfiguration,
-    diagnosticReporter: IrDiagnosticReporter,
     cleanFiles: List<KotlinFileSerializedData>,
     dependencies: List<KotlinLibrary>,
-    createModuleSerializer: (irDiagnosticReporter: IrDiagnosticReporter) -> IrModuleSerializer<*>,
     metadataSerializer: KlibSingleFileMetadataSerializer<SourceFile>,
     icConsumer: IncrementalResultsConsumer? = null,
 ): SerializerOutput {
-    val serializedIrFromDirtySources = createModuleSerializer(
-        diagnosticReporter,
-    ).serializedIrModule(irModuleFragment)
+    val serializedIrFromDirtySources = moduleSerializer.serializedIrModule(irModuleFragment)
 
     val globalImportedSignatures: MutableSet<IdSignature> =
         serializedIrFromDirtySources.flatMapTo(mutableSetOf()) { it.importedSignatures }

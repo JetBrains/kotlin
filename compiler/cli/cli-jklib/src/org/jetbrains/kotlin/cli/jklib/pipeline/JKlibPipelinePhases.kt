@@ -42,7 +42,6 @@ import org.jetbrains.kotlin.fir.backend.jvm.FirJvmVisibilityConverter
 import org.jetbrains.kotlin.fir.backend.jvm.JvmFir2IrExtensions
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.pipeline.*
-import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
 import org.jetbrains.kotlin.ir.backend.jklib.JKlibModuleSerializer
 import org.jetbrains.kotlin.ir.backend.jvm.serialization.JvmIrMangler
@@ -341,20 +340,22 @@ object JKlibKlibSerializationPhase : PipelinePhase<JKlibFir2IrPipelineArtifact, 
         val diagnosticsReporter = configuration.diagnosticsCollector
         val destination = Path(configuration.jklibOutputDestination ?: "result.klib").absolute()
 
+        val diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
+            diagnosticsReporter.deduplicating(),
+            configuration.languageVersionSettings,
+            configuration.parseTreeKind,
+        )
         val serializerOutput = serializeModuleIntoKlib(
             moduleName = fir2IrResult.irModuleFragment.name.asString(),
             irModuleFragment = fir2IrResult.irModuleFragment,
-            configuration = configuration,
-            diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
-                diagnosticsReporter.deduplicating(),
-                configuration.languageVersionSettings,
-                configuration.parseTreeKind,
+            moduleSerializer = JKlibModuleSerializer(
+                IrSerializationSettings(configuration),
+                diagnosticReporter,
+                fir2IrResult.irBuiltIns
             ),
+            configuration = configuration,
             cleanFiles = emptyList(),
             dependencies = emptyList(),
-            createModuleSerializer = { irDiagnosticReporter: IrDiagnosticReporter ->
-                JKlibModuleSerializer(IrSerializationSettings(configuration), irDiagnosticReporter, fir2IrResult.irBuiltIns)
-            },
             metadataSerializer = Fir2KlibMetadataSerializer(
                 configuration,
                 input.frontendOutput.outputs,

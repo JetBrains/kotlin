@@ -56,24 +56,23 @@ internal fun NativeFirstStagePhaseContext.firSerializerBase(
         fir2IrOutput.fir2irActualizedResult,
         produceHeaderKlib = produceHeaderKlib,
     )
+
+    val moduleSerializer = KonanIrModuleSerializer(
+        settings = IrSerializationSettings(
+            configuration = configuration,
+            publicAbiOnly = produceHeaderKlib,
+        ),
+        diagnosticReporter = irDiagnosticReporter,
+        irBuiltIns = fir2IrOutput.fir2irActualizedResult.irBuiltIns,
+    )
     return serializeModuleIntoKlib(
         moduleName = irModuleFragment.name.asString(),
         irModuleFragment = irModuleFragment,
+        moduleSerializer = moduleSerializer,
         configuration = configuration,
-        diagnosticReporter = irDiagnosticReporter,
         metadataSerializer = fir2KlibMetadataSerializer,
         cleanFiles = configuration.incrementalDataProvider?.getSerializedData(fir2KlibMetadataSerializer.sourceFiles) ?: emptyList(),
         dependencies = usedLibraries,
-        createModuleSerializer = { irDiagnosticReporter ->
-            KonanIrModuleSerializer(
-                settings = IrSerializationSettings(
-                    configuration = configuration,
-                    publicAbiOnly = produceHeaderKlib,
-                ),
-                diagnosticReporter = irDiagnosticReporter,
-                irBuiltIns = fir2IrOutput.fir2irActualizedResult.irBuiltIns,
-            )
-        },
         icConsumer = configuration.incrementalResultsConsumer.takeIf { !produceHeaderKlib },
     )
 }

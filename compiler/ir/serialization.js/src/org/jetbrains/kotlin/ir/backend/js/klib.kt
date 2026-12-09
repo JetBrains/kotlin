@@ -260,17 +260,14 @@ fun serializeModuleIntoKlib(
         serializeModuleIntoKlib(
             moduleName = moduleFragment.name.asString(),
             irModuleFragment = moduleFragment,
+            moduleSerializer = JsIrModuleSerializer(
+                settings = IrSerializationSettings(configuration),
+                diagnosticReporter,
+                irBuiltIns,
+            ),
             configuration = configuration,
-            diagnosticReporter = diagnosticReporter,
             cleanFiles = cleanFiles,
             dependencies = emptyList(),
-            createModuleSerializer = { irDiagnosticReporter ->
-                JsIrModuleSerializer(
-                    settings = IrSerializationSettings(configuration),
-                    irDiagnosticReporter,
-                    irBuiltIns,
-                )
-            },
             metadataSerializer = metadataSerializer,
             icConsumer = incrementalResultsConsumer,
         )
