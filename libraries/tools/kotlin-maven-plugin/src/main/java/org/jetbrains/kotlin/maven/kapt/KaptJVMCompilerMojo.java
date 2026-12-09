@@ -161,18 +161,11 @@ public class KaptJVMCompilerMojo extends K2JVMCompileMojo {
         // has work to do; an unknown aptMode is left to the compiler to report
         if (!"stubsAndApt".equals(aptMode) && !"apt".equals(aptMode)) return false;
 
-        if (annotationProcessors != null && annotationProcessors.length > 0) return false;
-        if (annotationProcessorPaths != null && !annotationProcessorPaths.isEmpty()) return false;
-
-        if (Boolean.FALSE.equals(includeCompileClasspath)) return true;
-
-        List<String> discoveryClasspath = getAnnotationProcessorDiscoveryClasspath();
-        return discoveryClasspath.stream().map(File::new).noneMatch(this::hasAnnotationProcessors);
-    }
-
-    @NotNull
-    protected List<String> getAnnotationProcessorDiscoveryClasspath() {
-        return classpath;
+        // Kapt skips all annotation processing when the annotation processor classpath is empty
+        // (FirKaptAnalysisHandlerExtension.checkOptions): neither compile-classpath discovery nor
+        // explicit <annotationProcessors> run on top of an empty <annotationProcessorPaths>, so
+        // there is nothing to do
+        return annotationProcessorPaths == null || annotationProcessorPaths.isEmpty();
     }
 
     @NotNull

@@ -79,12 +79,6 @@ public class KaptTestJvmCompilerMojo extends KaptJVMCompilerMojo {
         }
     }
 
-    @NotNull
-    @Override
-    protected List<String> getAnnotationProcessorDiscoveryClasspath() {
-        return testClasspath;
-    }
-
     @Override
     protected void configureSpecificCompilerArguments(@NotNull K2JVMCompilerArguments arguments, @NotNull List<File> sourceRoots) throws MojoExecutionException {
         classpath = testClasspath;
