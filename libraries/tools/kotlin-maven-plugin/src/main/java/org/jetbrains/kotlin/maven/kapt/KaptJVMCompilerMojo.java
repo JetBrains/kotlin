@@ -142,10 +142,18 @@ public class KaptJVMCompilerMojo extends K2JVMCompileMojo {
     public void execute() throws MojoExecutionException, MojoFailureException {
         if (shouldSkipAnnotationProcessing()) {
             getLog().info("Skipping kapt: no annotation processors to run");
+            dropStaleAnnotationProcessingOutputs();
             return;
         }
 
         super.execute();
+    }
+
+    private void dropStaleAnnotationProcessingOutputs() {
+        String sourceSetName = getSourceSetName();
+        deleteRecursivelySafe(getGeneratedSourcesDirectory(project, sourceSetName));
+        deleteRecursivelySafe(getGeneratedKotlinSourcesDirectory(project, sourceSetName));
+        deleteRecursivelySafe(getStubsDirectory(project, sourceSetName));
     }
 
     private boolean shouldSkipAnnotationProcessing() {

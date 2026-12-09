@@ -315,4 +315,82 @@ class KaptIT : KotlinMavenTestBase() {
             }
         }
     }
+
+    @MavenTest
+    @DisplayName("KT-91878: kapt drops stale generated sources when the last processor is removed (rebuild without clean)")
+    fun testKaptDropsStaleGeneratedSourcesWhenProcessorsRemoved(mavenVersion: TestVersions.Maven) {
+        testProject("test-kapt-generateKotlinCode", mavenVersion) {
+            build(
+                "package",
+                expectedToFail = false
+            ) {
+                assertFileExists("app/target/generated-sources/kaptKotlin/compile/MyClass.kt")
+            }
+
+            modifyPomXml("app/pom.xml") {
+                val kaptConfiguration = findKotlinPlugin().findExecution("kapt").getOrCreateChild("configuration")
+                kaptConfiguration.removeChildren("annotationProcessors")
+                kaptConfiguration.removeChildren("annotationProcessorPaths")
+            }
+
+            build(
+                "package", "-Dkapt.include.compile.classpath=false",
+                expectedToFail = false
+            ) {
+                assertBuildLogContains("[INFO] Skipping kapt: no annotation processors to run")
+                assertFileDoesNotExist("app/target/generated-sources/kaptKotlin/compile/MyClass.kt") {
+                    "Stale KAPT-generated source survived a rebuild without processors"
+                }
+                assertFileDoesNotExist("app/target/generated-sources/kaptKotlin/compile")
+                assertFileDoesNotExist("app/target/kaptStubs/compile")
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("KT-91878: kapt is not skipped when processors are available only via compile classpath discovery")
+    fun testKaptRunsProcessorDiscoveredFromCompileClasspath(mavenVersion: TestVersions.Maven) {
+        testProject("test-kapt-include-compile-classpath-disabled", mavenVersion) {
+            modifyPomXml("app/pom.xml") {
+                val kaptConfiguration = findKotlinPlugin().findExecution("kapt").getOrCreateChild("configuration")
+                kaptConfiguration.removeChildren("annotationProcessorPaths")
+            }
+
+            build(
+                "package", "-X",
+                expectedToFail = false
+            ) {
+                assertBuildLogDoesNotContain("Skipping kapt: no annotation processors to run")
+                assertBuildLogContains("[INFO] [kapt] Kapt is enabled.")
+                assertBuildLogContains("[INFO] [kapt] Annotation processors:")
+                assertBuildLogContains("[WARNING] Annotation processors discovery from compile classpath is deprecated.")
+                // both service-registered processors (compile dependencies) are discovered and generate
+                // their Kotlin extension files
+                assertFileExists("app/target/generated-sources/kaptKotlin/compile/MyClass.kt")
+                assertFileExists("app/target/generated-sources/kaptKotlin/compile/anotherMyClass.kt")
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("KT-91878: test-kapt is not skipped when a processor is available only as a test-scoped dependency")
+    fun testKaptDiscoversTestScopedProcessorForTestSources(mavenVersion: TestVersions.Maven) {
+        testProject("test-kapt-test-scoped-processor", mavenVersion) {
+            build(
+                "package", "-X",
+                expectedToFail = false
+            ) {
+                // the main kapt goal is skipped: the processor is not on the compile classpath
+                assertGoalLogContains("kapt", "Skipping kapt: no annotation processors to run")
+                // test-kapt discovers the processor on the test classpath and runs it
+                assertGoalLogContains("test-kapt", "[INFO] [kapt] Kapt is enabled.")
+                assertFileExists(
+                    "app/target/generated-sources/kaptKotlin/test/AnnotatedTest.kt"
+                ) { "KAPT-generated Kotlin extension file for the test source set was not found" }
+                assertFileDoesNotExist("app/target/generated-sources/kaptKotlin/compile")
+                assertFileExists("app/target/classes/app/MainKt.class")
+                assertTestsPassed(1)
+            }
+        }
+    }
 }
