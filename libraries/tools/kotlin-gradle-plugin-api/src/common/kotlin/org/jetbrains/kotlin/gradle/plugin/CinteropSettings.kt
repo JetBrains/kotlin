@@ -32,7 +32,7 @@ import org.gradle.api.file.RegularFileProperty
  *     linuxX64() {
  *         compilations.getByName("main") {
  *             cinterops {
- *                 val cinteropForLinuxX64 by creating {
+ *                 register("cinteropForLinuxX64") {
  *                      // Configure the CInteropSettings here
  *                 }
  *             }
@@ -65,7 +65,7 @@ interface CInteropSettings : Named {
          *     linuxX64() {
          *         compilations.getByName("main") {
          *             cinterops {
-         *                 val cinterop by creating {
+         *                 register("cinterop") {
          *                     definitionFile.set(project.file("custom.def"))
          *                     includeDirs {
          *                         allHeaders(project.file("src/main/headersDir1"), project.file("src/main/headersDir2"))
@@ -99,7 +99,7 @@ interface CInteropSettings : Named {
          *     linuxX64() {
          *         compilations.getByName("main") {
          *             cinterops {
-         *                 val cinterop by creating {
+         *                 register("cinterop") {
          *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
          *                     includeDirs {
          *                         allHeaders(listOf(project.file("src/main/headersDir1"), project.file("src/main/headersDir2")))
@@ -133,7 +133,7 @@ interface CInteropSettings : Named {
          *     linuxX64() {
          *         compilations.getByName("main") {
          *             cinterops {
-         *                 val cinterop by creating {
+         *                 register("cinterop") {
          *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
          *                     includeDirs {
          *                         headerFilterOnly(project.file("include/libs"))
@@ -166,7 +166,7 @@ interface CInteropSettings : Named {
          *     linuxX64() {
          *         compilations.getByName("main") {
          *             cinterops {
-         *                 val cinterop by creating {
+         *                 register("cinterop") {
          *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
          *                     includeDirs {
          *                         headerFilterOnly(listOf(project.file("include/libs")))
@@ -260,7 +260,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     header(project.file("custom.h"))
      *                 }
@@ -285,7 +285,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     headers(project.file("custom.h"))
      *                 }
@@ -311,7 +311,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     headers(listOf(project.file("custom.h")))
      *                 }
@@ -339,7 +339,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     includeDirs(project.file("include/libs"))
      *                 }
@@ -369,7 +369,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     includeDirs(Action { allHeaders(project.file("include/libs")) })
      *                 }
@@ -399,7 +399,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     includeDirs { allHeaders(project.file("include/libs")) }
      *                 }
@@ -427,7 +427,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     compilerOpts("-Ipath/to/headers")
      *                 }
@@ -453,7 +453,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     compilerOpts(listOf("-Ipath/to/headers"))
      *                 }
@@ -479,7 +479,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     linkerOpts("-lNativeBase64")
      *                 }
@@ -504,7 +504,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     linkerOpts(listOf("-lNativeBase64"))
      *                 }
@@ -529,7 +529,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     extraOpts("-nopack")
      *                 }
@@ -553,7 +553,7 @@ interface CInteropSettings : Named {
      *     linuxX64() {
      *         compilations.getByName("main") {
      *             cinterops {
-     *                 val cinterop by creating {
+     *                 register("cinterop") {
      *                     definitionFile.set(layout.projectDirectory.file("custom.def"))
      *                     extraOpts(listOf("-nopack"))
      *                 }
