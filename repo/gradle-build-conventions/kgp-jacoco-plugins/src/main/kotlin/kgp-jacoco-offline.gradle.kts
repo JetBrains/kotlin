@@ -31,21 +31,36 @@ tasks.withType<Test>().configureEach {
         inputs.files(jacocoAgentRuntimeResolver).withNormalizer(ClasspathNormalizer::class)
         outputs.upToDateWhen { jacocoDestFile.get().asFile.exists() }
 
-        // The test JVM itself also loads offline-instrumented KGP classes,
-        // so it needs the JaCoCo offline runtime too.
-        jvmArgumentProviders.add(CommandLineArgumentProvider {
+        val jacocoJvmArgs = jacocoRuntimeJar.zip(jacocoDestFile) { runtimeJar, destFile ->
             listOf(
-                "-Xbootclasspath/a:${jacocoRuntimeJar.get().absolutePath}",
-                "-Djacoco-agent.destfile=${jacocoDestFile.get().asFile.absolutePath}",
+                "-Xbootclasspath/a:${runtimeJar.absolutePath}",
+                "-Djacoco-agent.destfile=${destFile.asFile.absolutePath}",
                 "-Djacoco-agent.append=true",
                 "-Djacoco-agent.output=file",
             )
-        })
+        }
+
+        // The test JVM itself also loads offline-instrumented KGP classes,
+        // so it needs the JaCoCo offline runtime too.
+        jvmArgumentProviders.add(CommandLineArgumentProvider { jacocoJvmArgs.get() })
 
         doFirst {
             // pass values to set up the classpath for integration tests to use offline instrumentation
             systemProperty("jacocoRuntimeJar", jacocoRuntimeJar.get().absolutePath)
             systemProperty("jacocoDestFile", jacocoDestFile.get().asFile.absolutePath)
+
+            // Gradle builds started by `xcodebuild` or `pod install` get no JVM arguments from the tests,
+            // but they inherit the environment of the test JVM, and every JVM reads options from `JAVA_TOOL_OPTIONS`.
+            // Process-isolated Gradle workers start with an empty environment, so this does not reach them:
+            // for them the runtime is embedded into the instrumented jars, see `kgp-jacoco-instrumenter`.
+            val jacocoToolOptions = jacocoJvmArgs.get()
+            check(jacocoToolOptions.none { option -> option.any(Char::isWhitespace) }) {
+                "JAVA_TOOL_OPTIONS is split on whitespace, so the paths in it must not contain any: $jacocoToolOptions"
+            }
+            environment(
+                "JAVA_TOOL_OPTIONS",
+                (listOfNotNull(environment["JAVA_TOOL_OPTIONS"]) + jacocoToolOptions).joinToString(" "),
+            )
 
             // Overwrite value from kgp-it/build.gradle.kts to take up less space
             // With test coverage, we run all KGP integration tests.

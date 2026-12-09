@@ -10,6 +10,7 @@ import org.gradle.kotlin.dsl.withType
 
 val versionCatalog = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
 val jacocoCliDependency = versionCatalog.findLibrary("jacoco-cli").get()
+val jacocoAgentDependency = versionCatalog.findLibrary("jacoco-agent").get()
 
 val jacocoCli = configurations.dependencyScope("jacocoCli")
 val jacocoCliClasspath = configurations.resolvable("jacocoCliClasspath") {
@@ -19,8 +20,18 @@ val jacocoCliClasspath = configurations.resolvable("jacocoCliClasspath") {
     }
 }
 
+// The JaCoCo offline runtime that is embedded into the instrumented jars.
+val jacocoOfflineRuntime = configurations.dependencyScope("jacocoOfflineRuntime")
+val jacocoOfflineRuntimeClasspath = configurations.resolvable("jacocoOfflineRuntimeClasspath") {
+    extendsFrom(jacocoOfflineRuntime.get())
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+    }
+}
+
 dependencies {
     jacocoCli(jacocoCliDependency.get())
+    jacocoOfflineRuntime(jacocoAgentDependency.get()) { artifact { classifier = "runtime" } }
 }
 
 // Final published jars: 'jar'/'embeddableJar' (main variant in kgp-api/kgp) plus the per-Gradle-version
@@ -35,6 +46,10 @@ if (kotlinBuildProperties.kgpTestCoverageEnabled.get()) {
         .configureEach {
             val jacocoCliFiles = jacocoCliClasspath.get().incoming.files
             inputs.files(jacocoCliFiles)
+                .withNormalizer(ClasspathNormalizer::class)
+
+            val jacocoOfflineRuntimeFiles = jacocoOfflineRuntimeClasspath.get().incoming.files
+            inputs.files(jacocoOfflineRuntimeFiles)
                 .withNormalizer(ClasspathNormalizer::class)
 
             val execOps = serviceOf<ExecOperations>()
@@ -60,8 +75,11 @@ if (kotlinBuildProperties.kgpTestCoverageEnabled.get()) {
                     )
                 }
 
+                val instrumentedJar = jacocoInstrumentOutputDir.resolve(archiveFileName)
+                embedJacocoOfflineRuntime(instrumentedJar, jacocoOfflineRuntimeFiles.singleFile)
+
                 fs.copy {
-                    from(jacocoInstrumentOutputDir.resolve(archiveFileName))
+                    from(instrumentedJar)
                     into(destinationDirectory)
                 }
             }

@@ -45,6 +45,8 @@ dependencies {
 
 apiValidation {
     nonPublicMarkers += "org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi"
+    // With test coverage enabled, the jar also contains the JaCoCo offline runtime, see `kgp-jacoco-instrumenter`
+    ignoredPackages += "org.jacoco.agent.rt"
 }
 
 tasks {

@@ -12,6 +12,31 @@ import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.kotlin.dsl.named
+import java.io.File
+import java.nio.file.FileSystems
+import java.nio.file.Files
+
+/**
+ * Copies the JaCoCo offline runtime (`org.jacoco.agent.rt`) from [runtimeJar] into [instrumentedJar].
+ *
+ * Every instrumented class calls this runtime. With the runtime in the same jar, any JVM that loads
+ * an instrumented class can also load the runtime, including JVMs that get no JaCoCo JVM arguments,
+ * such as process-isolated Gradle workers. A JVM that has the runtime on its boot classpath keeps using that copy.
+ *
+ * Must run after the instrumentation: the runtime itself must not be instrumented.
+ */
+fun embedJacocoOfflineRuntime(instrumentedJar: File, runtimeJar: File) {
+    FileSystems.newFileSystem(instrumentedJar.toPath()).use { target ->
+        FileSystems.newFileSystem(runtimeJar.toPath()).use { source ->
+            Files.walk(source.getPath("org/jacoco/agent/rt")).use { entries ->
+                entries.forEach { entry ->
+                    val targetEntry = target.getPath(entry.toString())
+                    if (Files.isDirectory(entry)) Files.createDirectories(targetEntry) else Files.copy(entry, targetEntry)
+                }
+            }
+        }
+    }
+}
 
 /**
  * Registers a consumable outgoing configuration that exposes JaCoCo `.exec` files to
