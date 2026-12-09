@@ -73,5 +73,5 @@ external class ExternalImplicitPrimary : ExternalBase, Interface
 external object ExternalObject : ExternalBase
 
 external class ExternalOuter {
-  external class Nested : ExternalBase
+  class Nested : ExternalBase
 }
