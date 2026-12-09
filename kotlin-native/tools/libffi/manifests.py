@@ -16,12 +16,6 @@ SOURCES = {
 # Supported build targets. `distribution` must match `libffiDir.*` in
 # `konan.properties`, and must be listed in `predefinedLibffiVersions`.
 TARGETS = {
-    "macos-x64": {
-        "version": "3.2.1",
-        "distribution": "libffi-3.2.1-3-darwin-macos",
-        "hooks": ["hooks/no-ax-enable-builddir.sh"],
-        "configure_host": "x86_64-apple-darwin",
-    },
     "macos-arm64": {
         "version": "3.3",
         "distribution": "libffi-3.3-1-macos-arm64",
