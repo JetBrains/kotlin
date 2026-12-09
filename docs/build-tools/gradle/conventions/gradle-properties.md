@@ -15,7 +15,8 @@ Instead, experimental features are managed through tooling diagnostics and DSL O
     - Corresponding DSL elements should be annotated with `@ExperimentalKotlinGradleApi` and follow the standard deprecation lifecycle.
 4. Case Convention – Kotlin plugins should use a lower camel case approach for the property name following the namespace.
 Example: `kotlin.enableKmpCInteropCommonization`
-5. Namespace Strategy - besides the `kotlin.internal.*` namespace, only platform-specific namespaces are allowed:
+5. Namespace Strategy - besides the `kotlin.internal.*` namespace, only platform-specific namespaces or root namespace are allowed:
+    - `kotlin.*`
     - `kotlin.native.*`
     - `kotlin.jvm.*`
     - `kotlin.js.*`
