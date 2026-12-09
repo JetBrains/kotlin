@@ -23,7 +23,7 @@ import org.jetbrains.kotlin.cli.reportInfo
 import org.jetbrains.kotlin.cli.reportLog
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.diagnostics.KtSourcelessDiagnosticFactory
-import org.jetbrains.kotlin.fir.pipeline.kmpParserParseTreeKind
+import org.jetbrains.kotlin.fir.pipeline.kmpParseTreeKind
 import org.jetbrains.kotlin.metadata.deserialization.BinaryVersion
 import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
 import org.jetbrains.kotlin.types.AbstractTypeChecker
@@ -89,7 +89,7 @@ fun CompilerConfiguration.setupCommonArguments(
     checkRedundantArguments(arguments)
 
     put(CommonConfigurationKeys.USE_FIR, languageVersionSettings.languageVersion.usesK2)
-    put(FrontendConfigurationKeys.PARSE_TREE_KIND, if (arguments.useKmpParser) kmpParserParseTreeKind else LightTreeParseTreeKind)
+    put(FrontendConfigurationKeys.PARSE_TREE_KIND, if (arguments.useKmpParser) kmpParseTreeKind else LightTreeParseTreeKind)
 
     buildHmppModuleStructure(arguments)?.let { put(CommonConfigurationKeys.HMPP_MODULE_STRUCTURE, it) }
 

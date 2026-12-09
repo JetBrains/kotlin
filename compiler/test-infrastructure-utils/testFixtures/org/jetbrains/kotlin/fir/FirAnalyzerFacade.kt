@@ -37,20 +37,15 @@ class FirAnalyzerFacade(
 
     private fun buildRawFir() {
         if (firFiles != null) return
-        firFiles = when (parser) {
-            FirParser.KmpTree -> {
-                session.buildFirViaLightTree(
-                    lightTreeFiles, diagnosticReporterForLightTree, useMultiplatformParsing = true, reportFilesAndLines = null
-                )
-            }
-            FirParser.LightTree -> {
-                session.buildFirViaLightTree(
-                    lightTreeFiles, diagnosticReporterForLightTree, useMultiplatformParsing = false, reportFilesAndLines = null
-                )
-            }
-            FirParser.Psi -> {
-                session.buildFirFromKtFiles(ktFiles)
-            }
+        firFiles = if (parser == FirParser.Psi) {
+            session.buildFirFromKtFiles(ktFiles)
+        } else {
+            session.buildFirViaNonPsiTree(
+                lightTreeFiles,
+                diagnosticReporterForLightTree,
+                isKmpTree = parser == FirParser.KmpTree,
+                reportFilesAndLines = null
+            )
         }
     }
 
