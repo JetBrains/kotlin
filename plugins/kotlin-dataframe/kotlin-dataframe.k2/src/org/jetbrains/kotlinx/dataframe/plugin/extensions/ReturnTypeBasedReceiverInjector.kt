@@ -123,7 +123,7 @@ class ReturnTypeBasedReceiverInjector(session: FirSession) : FirExpressionResolu
             moduleData = session.moduleData
             origin = FirDeclarationOrigin.Plugin(DataFramePlugin)
             symbol = FirReceiverParameterSymbol()
-            // for debugger, we return callable
+            // for evaluate expression, we return callable
             containingDeclarationSymbol = if (isContextCollection) callable else containingClass
             typeRef = buildResolvedTypeRef {
                 coneType = dispatchReceiverType
