@@ -196,7 +196,9 @@ abstract class IrTreeSymbolsVisitor : IrTypeVisitorVoid(), SymbolVisitor {
     }
 
     override fun visitAnnotation(expression: IrAnnotation) {
-        visitReferencedClass(expression, expression.classSymbol)
+        if (expression.symbol.isBound) {
+            visitReferencedClass(expression, expression.classSymbol)
+        }
         visitConstructorCall(expression)
     }
 
