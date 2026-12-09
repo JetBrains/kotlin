@@ -6,8 +6,11 @@
 package org.jetbrains.kotlin.analysis.api.fir.test.cases.types.typeCreation
 
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.scopes.scope
+import org.jetbrains.kotlin.analysis.api.types.KaIntersectionType
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
 
 @Suppress("UNUSED")
 class IntersectionTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, KaType>) :
@@ -120,5 +123,43 @@ class IntersectionTypeCreatorDslTestCases(session: KaSession, caretToType: Map<S
             }
             conjunct(type)
         }
+    }
+
+    /**
+     * Returns the return type of `Box.get()` from the scope of `Box<I & J>`,
+     * built after the scope of `Box<@Anno I & J>`.
+     */
+    fun testMemberScopeAfterAnnotatedConjunct(): KaType? {
+        val boxSymbol = getClassLikeSymbolByCaret("box")
+        val iSymbol = getClassLikeSymbolByCaret("i")
+        val jSymbol = getClassLikeSymbolByCaret("j")
+        val annotationClassId = ClassId.fromString("Anno")
+
+        fun boxOf(firstConjunct: KaType): KaType {
+            val typeArgument = typeCreator.intersectionType {
+                conjunct(firstConjunct)
+                conjunct(typeCreator.classType(jSymbol))
+            }
+
+            return typeCreator.classType(boxSymbol) {
+                invariantTypeArgument(typeArgument)
+            }
+        }
+
+        fun KaType.getReturnType(): KaType? {
+            val scope = context(session) { scope } ?: return null
+            return scope.getCallableSignatures(Name.identifier("get")).single().returnType
+        }
+
+        val annotatedConjunct = typeCreator.classType(iSymbol) {
+            annotation(annotationClassId)
+        }
+
+        val annotatedReturnType = boxOf(annotatedConjunct).getReturnType() ?: return null
+        check((annotatedReturnType as KaIntersectionType).conjuncts.any { annotationClassId in it.annotations }) {
+            "The conjunct annotation is lost in the first scope"
+        }
+
+        return boxOf(typeCreator.classType(iSymbol)).getReturnType()
     }
 }
