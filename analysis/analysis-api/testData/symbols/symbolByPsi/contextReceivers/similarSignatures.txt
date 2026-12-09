@@ -107,7 +107,7 @@ KaNamedFunctionSymbol:
   ]
   contextReceivers: [
     KaContextReceiver:
-      label: <no name provided>
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []
@@ -190,7 +190,7 @@ KaNamedFunctionSymbol:
   ]
   contextReceivers: [
     KaContextReceiver:
-      label: <no name provided>
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []
@@ -304,13 +304,13 @@ KaNamedFunctionSymbol:
   ]
   contextReceivers: [
     KaContextReceiver:
-      label: <no name provided>
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []
         type: A
     KaContextReceiver:
-      label: <no name provided>
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []
@@ -424,13 +424,13 @@ KaNamedFunctionSymbol:
   ]
   contextReceivers: [
     KaContextReceiver:
-      label: <no name provided>
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []
         type: B
     KaContextReceiver:
-      label: <no name provided>
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []

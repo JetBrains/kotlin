@@ -1,2 +1,2 @@
-context(`<no name provided>`@kotlin.String, `<unused var>`@kotlin.Int)
+context(kotlin.String, `<unused var>`@kotlin.Int)
 fun foo()

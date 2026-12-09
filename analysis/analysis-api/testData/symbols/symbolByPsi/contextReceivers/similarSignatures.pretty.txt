@@ -1,13 +1,13 @@
-context(`<no name provided>`@A)
+context(A)
 fun tooo()
 
-context(`<no name provided>`@B)
+context(B)
 fun tooo()
 
-context(`<no name provided>`@A, `<no name provided>`@B)
+context(A, B)
 fun tooo()
 
-context(`<no name provided>`@B, `<no name provided>`@A)
+context(B, A)
 fun tooo()
 
 class A
