@@ -9,13 +9,13 @@ import java.io.Serializable
 import java.util.Locale
 
 /**
- * The machine the build runs on, as the JVM reports it: its [os] and [architecture].
+ * A machine that runs builds, described by its [os] and [architecture].
  *
  * Nothing here throws. `HostManager` from `kotlin-native-utils` throws on a host without a Kotlin/Native
  * distribution, such as Linux ARM64. What Kotlin/Native supports on a host depends on the Kotlin/Native version,
  * see [KotlinNativeTargetSupport].
  *
- * Hosts are equal if their [os] and [architecture] are equal.
+ * Hosts are equal if their [os] and [architecture] are equal. [name] is not compared.
  *
  * Get instances from [current] or [of].
  */
@@ -33,8 +33,8 @@ public sealed interface KotlinNativeHost : Serializable {
      * On hosts with a Kotlin/Native distribution it is the classifier of `kotlin-native-prebuilt`.
      *
      * Don't parse the name. An `UNKNOWN` OS or architecture is named by its `os.name` or `os.arch` value in lower
-     * case, with anything other than `a-z`, `0-9` and `_` replaced by `_`. The part is `unknown` if that value is
-     * empty or the host was created with [of].
+     * case, where each run of characters other than `a-z`, `0-9` and `_` becomes one `_`. The part is `unknown` if
+     * that value is empty or the host was created with [of].
      */
     public val name: String
 
