@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.CompareDistributionSignatures
 import org.jetbrains.kotlin.nativeDistribution.InvalidateStaleCaches
 import org.jetbrains.kotlin.nativeDistribution.LLVMDistributionKind
 import org.jetbrains.kotlin.nativeDistribution.LLVMDistributionSourceKt
+import org.jetbrains.kotlin.nativeDistribution.LibffiDistributionSourceKt
 import org.jetbrains.kotlin.nativeDistribution.NativeDistributionKt
 import org.jetbrains.kotlin.nativeDistribution.NativeDistribution
 import org.jetbrains.kotlin.nativeDistribution.NativeProtoDistributionKt
@@ -296,6 +297,7 @@ tasks.register("distKonanProperties", PrepareKonanProperties) {
     compilerVersion = kotlinBuildProperties.kotlinVersion.get()
     llvmVariants.put(HostManager.host, LLVMDistributionKind.ESSENTIALS)
     llvmProperties.set(LLVMDistributionSourceKt.getAsProperties(LLVMDistributionSourceKt.getLlvmDistributionSource(project)))
+    libffiProperties.set(LibffiDistributionSourceKt.getAsProperties(LibffiDistributionSourceKt.getLibffiDistributionSource(project)))
 }
 
 tasks.register("crossDistRuntime") {

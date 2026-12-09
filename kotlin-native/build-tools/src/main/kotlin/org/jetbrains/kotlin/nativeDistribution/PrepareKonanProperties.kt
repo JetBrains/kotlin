@@ -56,6 +56,12 @@ open class PrepareKonanProperties @Inject constructor(
     @get:Input
     val llvmProperties: MapProperty<String, String> = objectFactory.mapProperty(String::class.java, String::class.java)
 
+    /**
+     * libffi version to update in `konan.properties`
+     */
+    @get:Input
+    val libffiProperties: MapProperty<String, String> = objectFactory.mapProperty(String::class.java, String::class.java)
+
     @TaskAction
     fun prepare() {
         val output = output.get()
@@ -74,9 +80,15 @@ open class PrepareKonanProperties @Inject constructor(
         val llvmPropertiesString = llvmProperties.get().entries.sortedBy { it.key }.joinToString(separator = "\n") {
             "${it.key}=${it.value}"
         }
+        val libffiPropertiesString = libffiProperties.get().entries.sortedBy { it.key }.joinToString(separator = "\n") {
+            "${it.key}=${it.value}"
+        }
         output.asFile.appendText("""
             |# LLVM Version configuration:
             |$llvmPropertiesString
+            |# libffi Version configuration:
+            |$libffiPropertiesString
+            |
         """.trimMargin())
     }
 }

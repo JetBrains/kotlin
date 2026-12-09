@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.PlatformManager
 import org.jetbrains.kotlin.nativeDistribution.asNativeDistribution
 import org.jetbrains.kotlin.nativeDistribution.asProperties
+import org.jetbrains.kotlin.nativeDistribution.libffiDistributionSource
 import org.jetbrains.kotlin.nativeDistribution.llvmDistributionSource
 import org.jetbrains.kotlin.nativeDistribution.nativeProtoDistribution
 import java.util.Properties
@@ -51,12 +52,12 @@ open class PlatformManagerProvider @Inject constructor(
             root.asFile.canonicalPath == project.nativeProtoDistribution.root.asFile.canonicalPath
         }.getOrDefault(false)
         if (isNativeProtoDistribution) {
-            // For proto distribution, we must patch the llvm distribution.
-            val llvmOverride = project.llvmDistributionSource.asProperties
+            // For proto distribution, we must patch the llvm and libffi distributions
+            val distributionOverrides = project.llvmDistributionSource.asProperties + project.libffiDistributionSource.asProperties
             if (project.isWholeXcodeProvisioningEnabled()) {
-                llvmOverride + ("useProvisionedXcode" to "true")
+                distributionOverrides + ("useProvisionedXcode" to "true")
             } else {
-                llvmOverride
+                distributionOverrides
             }
         } else if (project.isWholeXcodeProvisioningEnabled()) {
             val protoKonanProperties = Properties().apply {
