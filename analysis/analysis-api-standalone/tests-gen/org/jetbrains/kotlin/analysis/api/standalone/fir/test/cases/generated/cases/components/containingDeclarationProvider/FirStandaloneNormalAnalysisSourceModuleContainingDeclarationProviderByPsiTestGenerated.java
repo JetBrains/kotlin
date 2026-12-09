@@ -164,6 +164,12 @@ public class FirStandaloneNormalAnalysisSourceModuleContainingDeclarationProvide
   }
 
   @Test
+  @TestMetadata("functionTypeParameters.kt")
+  public void testFunctionTypeParameters() {
+    run("functionTypeParameters.kt");
+  }
+
+  @Test
   @TestMetadata("functions.kt")
   public void testFunctions() {
     run("functions.kt");
