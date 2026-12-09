@@ -28,6 +28,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "message",
@@ -47,10 +48,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -84,6 +85,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "value",
@@ -103,10 +105,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -156,6 +158,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "values",
@@ -191,10 +194,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -228,6 +231,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "a",
@@ -247,6 +251,7 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             },
             {
@@ -267,10 +272,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -307,7 +312,7 @@
             "annotations": []
           },
           "typeParameters": [],
-          "extensionReceiverParameter": null,
+          "extensionReceiver": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -407,7 +412,7 @@
             "annotations": []
           },
           "typeParameters": [],
-          "extensionReceiverParameter": null,
+          "extensionReceiver": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "INTERNAL",
@@ -441,6 +446,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "other",
@@ -460,10 +466,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -501,8 +507,8 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -540,8 +546,8 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",

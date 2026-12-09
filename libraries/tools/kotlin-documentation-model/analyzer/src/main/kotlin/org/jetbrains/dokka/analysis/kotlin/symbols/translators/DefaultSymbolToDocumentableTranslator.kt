@@ -723,7 +723,10 @@ internal class DokkaSymbolVisitor(
         val isExpect = constructorSymbol.isExpect
         val isActual = constructorSymbol.isActual
 
-        val generics = constructorSymbol.typeParameters.mapIndexed { index, symbol ->
+        // The type parameters of a constructor include those of its class; keep only its own ones (Java generic constructors).
+        val generics = constructorSymbol.typeParameters.filter {
+            it.containingSymbol == constructorSymbol
+        }.mapIndexed { index, symbol ->
             visitVariantTypeParameter(
                 index,
                 symbol,
