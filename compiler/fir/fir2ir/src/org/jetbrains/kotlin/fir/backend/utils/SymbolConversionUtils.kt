@@ -46,20 +46,17 @@ enum class ConversionTypeOrigin(val forSetter: Boolean) {
 }
 
 context(c: Fir2IrComponents)
-fun FirClassifierSymbol<*>.toIrSymbol(
-    typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT,
-    handleAnnotations: ((List<FirAnnotation>) -> Unit)? = null
-): IrClassifierSymbol = with(c) {
+fun FirClassifierSymbol<*>.toIrSymbol(handleAnnotations: ((List<FirAnnotation>) -> Unit)? = null): IrClassifierSymbol = with(c) {
     when (val symbol = this@toIrSymbol) {
         is FirTypeParameterSymbol -> {
-            classifierStorage.getIrTypeParameterSymbol(symbol, typeOrigin)
+            classifierStorage.getIrTypeParameterSymbol(symbol)
         }
 
         is FirTypeAliasSymbol -> {
             handleAnnotations?.invoke(symbol.fir.expandedTypeRef.annotations)
             when (val expandedType = symbol.fir.expandedTypeRef.coneType) {
                 is ConeClassLikeType -> expandedType.lookupTag.toSymbol()
-                    ?.toIrSymbol(typeOrigin, handleAnnotations)
+                    ?.toIrSymbol(handleAnnotations)
                     ?: classifierStorage.getIrClassForNotFoundClass(expandedType.lookupTag).symbol
                 // Union types are erased to `Any`, see `Fir2IrTypeConverter`
                 is ConeUnionType -> builtins.anyClass

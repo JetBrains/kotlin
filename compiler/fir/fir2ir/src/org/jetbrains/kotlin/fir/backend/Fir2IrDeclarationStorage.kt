@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.fileClasses.JvmFileClassUtil
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.backend.generators.isExternalParent
-import org.jetbrains.kotlin.fir.backend.utils.ConversionTypeOrigin
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.synthetic.FirSyntheticProperty
 import org.jetbrains.kotlin.fir.declarations.utils.*
@@ -999,7 +998,6 @@ class Fir2IrDeclarationStorage(
     fun createAndCacheParameter(
         valueParameter: FirValueParameter,
         useStubForDefaultValueStub: Boolean = true,
-        typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT,
         skipDefaultParameter: Boolean = false,
         // Use this parameter if you want to insert the actual default value instead of the stub (overrides useStubForDefaultValueStub parameter).
         // This parameter is intended to be used for default values of annotation parameters where they are needed and
@@ -1010,7 +1008,6 @@ class Fir2IrDeclarationStorage(
         return callablesGenerator.createIrParameter(
             valueParameter,
             useStubForDefaultValueStub,
-            typeOrigin,
             skipDefaultParameter,
             forcedDefaultValueConversion
         ).also {

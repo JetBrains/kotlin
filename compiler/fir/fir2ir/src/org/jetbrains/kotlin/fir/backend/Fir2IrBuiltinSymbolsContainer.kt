@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.backend
 
 import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.builtins.UnsignedType
-import org.jetbrains.kotlin.fir.backend.utils.ConversionTypeOrigin
 import org.jetbrains.kotlin.fir.backend.utils.toIrSymbol
 import org.jetbrains.kotlin.fir.backend.utils.unsubstitutedScope
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
@@ -144,7 +143,7 @@ class Fir2IrBuiltinSymbolsContainer(
         val firSymbol =
             session.symbolProvider.getClassLikeSymbolByClassId(classId) as? FirRegularClassSymbol
                 ?: return null
-        val irSymbol = firSymbol.toIrSymbol(ConversionTypeOrigin.DEFAULT) as? IrClassSymbol ?: return null
+        val irSymbol = firSymbol.toIrSymbol() as? IrClassSymbol ?: return null
         val firConstructorSymbol = firSymbol.unsubstitutedScope().getDeclaredConstructors().singleOrNull() ?: return null
         val constructorSymbol = declarationStorage.getIrConstructorSymbol(firConstructorSymbol)
 

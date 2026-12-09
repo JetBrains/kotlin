@@ -572,7 +572,7 @@ class AdapterGenerator(
         argument: FirFunctionTypeConversionExpression,
     ): IrExpression {
         val samFirType = argument.resolvedType.let { it.removeExternalProjections(session.typeContext) ?: it }
-        val samType = samFirType.toIrType(ConversionTypeOrigin.DEFAULT)
+        val samType = samFirType.toIrType()
 
         // Make sure the converted IrType owner indeed has a single abstract method, since FunctionReferenceLowering relies on it.
         return IrTypeOperatorCallImpl(

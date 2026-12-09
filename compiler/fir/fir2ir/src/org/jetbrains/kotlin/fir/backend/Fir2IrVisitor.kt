@@ -2016,7 +2016,7 @@ class Fir2IrVisitor(
             }
         val irClassReferenceSymbol = when (argument) {
             is FirResolvedReifiedParameterReference -> {
-                classifierStorage.getIrTypeParameterSymbol(argument.symbol, ConversionTypeOrigin.DEFAULT)
+                classifierStorage.getIrTypeParameterSymbol(argument.symbol)
             }
             is FirResolvedQualifier -> {
                 when (val symbol = argument.qualifierSymbol) {

@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.lazy
 
 import org.jetbrains.kotlin.descriptors.DescriptorVisibility
 import org.jetbrains.kotlin.descriptors.Modality
-import org.jetbrains.kotlin.descriptors.PropertyDescriptor
 import org.jetbrains.kotlin.descriptors.isAnnotationClass
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.backend.PropertySymbols
@@ -27,7 +26,6 @@ import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.resultOrNull
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.ObsoleteDescriptorBasedAPI
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
@@ -258,12 +256,11 @@ class Fir2IrLazyProperty(
                 accessor.fir.contextParametersForFunctionOrContainingProperty(),
                 accessor,
                 this@buildList,
-                typeOrigin,
             )
 
             fir.receiverParameter?.takeUnless { fir.isCompanionExtension }?.let {
                 this += accessor.declareThisReceiverParameter(
-                    thisType = it.typeRef.toIrType(typeOrigin),
+                    thisType = it.typeRef.toIrType(),
                     thisOrigin = accessor.origin,
                     explicitReceiver = it,
                     kind = IrParameterKind.ExtensionReceiver,
@@ -275,7 +272,6 @@ class Fir2IrLazyProperty(
                 this += callablesGenerator.createDefaultSetterParameter(
                     accessor.startOffset, accessor.endOffset,
                     (valueParameter?.returnTypeRef ?: accessor.fir.returnTypeRef).toIrType(
-                        typeOrigin
                     ),
                     parent = accessor,
                     firValueParameter = valueParameter,

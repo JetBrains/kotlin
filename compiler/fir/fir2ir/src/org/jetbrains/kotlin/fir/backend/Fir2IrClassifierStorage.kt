@@ -133,22 +133,17 @@ class Fir2IrClassifierStorage(
             typeParameterCache[typeParameter]
     }
 
-    fun getIrTypeParameterSymbol(
-        firTypeParameterSymbol: FirTypeParameterSymbol,
-        typeOrigin: ConversionTypeOrigin
-    ): IrTypeParameterSymbol {
+    fun getIrTypeParameterSymbol(firTypeParameterSymbol: FirTypeParameterSymbol): IrTypeParameterSymbol {
         val firTypeParameter = firTypeParameterSymbol.fir
         val containingDeclarationSymbol = firTypeParameter.containingDeclarationSymbol
 
         // Inside a setter (or some local declaration of it), a reference to a type parameter of the corresponding property
         // should be mapped to the setter's type parameter, even if the default type origin was requested (see KT-89583)
-        @Suppress("NAME_SHADOWING")
-        val typeOrigin = when {
-            typeOrigin.forSetter -> typeOrigin
-            containingDeclarationSymbol is FirPropertySymbol && conversionScope.isInsideSetterOf(containingDeclarationSymbol) ->
+        val typeOrigin =
+            if (containingDeclarationSymbol is FirPropertySymbol && conversionScope.isInsideSetterOf(containingDeclarationSymbol))
                 ConversionTypeOrigin.SETTER
-            else -> typeOrigin
-        }
+            else
+                ConversionTypeOrigin.DEFAULT
 
         fun getCachedIrTypeParameterIfAny(): IrTypeParameterSymbol? {
             return getCachedIrTypeParameter(firTypeParameter, typeOrigin)?.symbol
@@ -158,10 +153,10 @@ class Fir2IrClassifierStorage(
         getCachedIrTypeParameterIfAny()?.let { return it }
 
         if (c.configuration.allowNonCachedDeclarations) {
-            when (val containerSymbol = containingDeclarationSymbol) {
-                is FirRegularClassSymbol -> getIrClassSymbol(containerSymbol)
-                is FirNamedFunctionSymbol -> declarationStorage.getIrFunctionSymbol(containerSymbol)
-                is FirPropertySymbol -> declarationStorage.getIrPropertySymbol(containerSymbol)
+            when (containingDeclarationSymbol) {
+                is FirRegularClassSymbol -> getIrClassSymbol(containingDeclarationSymbol)
+                is FirNamedFunctionSymbol -> declarationStorage.getIrFunctionSymbol(containingDeclarationSymbol)
+                is FirPropertySymbol -> declarationStorage.getIrPropertySymbol(containingDeclarationSymbol)
             }
             getCachedIrTypeParameterIfAny()?.let { return it }
         }

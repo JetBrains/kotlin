@@ -72,7 +72,7 @@ internal fun IrDeclarationParent.declareThisReceiverParameter(
 context(c: Fir2IrComponents)
 internal fun IrClass.setThisReceiver(typeParameters: List<FirTypeParameterRef>) {
     val typeArguments = typeParameters.map {
-        val typeParameter = c.classifierStorage.getIrTypeParameterSymbol(it.symbol, ConversionTypeOrigin.DEFAULT)
+        val typeParameter = c.classifierStorage.getIrTypeParameterSymbol(it.symbol)
         IrSimpleTypeImpl(typeParameter, hasQuestionMark = false, emptyList(), emptyList())
     }
     thisReceiver = declareThisReceiverParameter(

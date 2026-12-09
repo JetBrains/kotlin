@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.backend
 
-import org.jetbrains.kotlin.fir.backend.utils.ConversionTypeOrigin
 import org.jetbrains.kotlin.fir.backend.utils.toIrSymbol
 import org.jetbrains.kotlin.fir.declarations.getAnnotationsByClassId
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
@@ -80,11 +79,11 @@ class Fir2IrTypeConverter(
     private val capturedTypeCache = mutableMapOf<ConeCapturedType, IrType>()
     private val errorTypeForCapturedTypeStub by lazy { createErrorType() }
 
-    fun FirTypeRef.toIrType(typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT): IrType {
+    fun FirTypeRef.toIrType(): IrType {
         capturedTypeCache.clear()
         return when (this) {
             !is FirResolvedTypeRef -> createErrorType()
-            !is FirImplicitBuiltinTypeRef -> coneType.toIrType(typeOrigin, annotations)
+            !is FirImplicitBuiltinTypeRef -> coneType.toIrType(annotations)
             is FirImplicitNothingTypeRef -> builtins.nothingType
             is FirImplicitUnitTypeRef -> builtins.unitType
             is FirImplicitBooleanTypeRef -> builtins.booleanType
@@ -93,12 +92,11 @@ class Fir2IrTypeConverter(
             is FirImplicitIntTypeRef -> builtins.intType
             is FirImplicitNullableAnyTypeRef -> builtins.anyNType
             is FirImplicitNullableNothingTypeRef -> builtins.nothingNType
-            else -> coneType.toIrType(typeOrigin, annotations)
+            else -> coneType.toIrType(annotations)
         }
     }
 
     fun ConeKotlinType.toIrType(
-        typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT,
         annotations: List<FirAnnotation> = emptyList(),
         hasFlexibleNullability: Boolean = false,
         hasFlexibleMutability: Boolean = false,
@@ -120,7 +118,7 @@ class Fir2IrTypeConverter(
                     getBuiltInClassSymbol(type.classId)
                         ?: type.lookupTag.toSymbol()?.let { firSymbol ->
                             approximateTypeForLocalClassIfNeeded(firSymbol)?.let { return it }
-                            firSymbol.toIrSymbol(typeOrigin) {
+                            firSymbol.toIrSymbol {
                                 typeAnnotations += with(annotationGenerator) { it.toIrAnnotations() }
                             }
                         }
@@ -177,7 +175,7 @@ class Fir2IrTypeConverter(
                 IrSimpleTypeImpl(
                     irSymbol,
                     hasQuestionMark = approximatedType.isMarkedNullable,
-                    arguments = approximatedType.typeArguments.map { it.toIrTypeArgument(typeOrigin) },
+                    arguments = approximatedType.typeArguments.map { it.toIrTypeArgument() },
                     annotations = typeAnnotations
                 )
             }
@@ -185,7 +183,6 @@ class Fir2IrTypeConverter(
                 // Upper bound has star projections here, so we take lower one
                 // (some reflection tests rely on this)
                 type.lowerBound.withNullabilityOf(type.upperBound, session.typeContext).toIrType(
-                    typeOrigin,
                     annotations,
                     hasFlexibleNullability = type.lowerBound.isMarkedNullable != type.upperBound.isMarkedNullable,
                     hasFlexibleMutability = type.isMutabilityFlexible(),
@@ -208,7 +205,6 @@ class Fir2IrTypeConverter(
                     intermediate.withNullability(upper.isMarkedNullable)
                         .withAttributes(type.attributes)
                         .toIrType(
-                            typeOrigin,
                             annotations,
                             hasFlexibleNullability = lower.isMarkedNullable != upper.isMarkedNullable,
                             hasFlexibleMutability = type.isMutabilityFlexible(),
@@ -217,7 +213,6 @@ class Fir2IrTypeConverter(
                         )
                 } else {
                     upper.toIrType(
-                        typeOrigin,
                         annotations,
                         hasFlexibleNullability = type.lowerBound.isMarkedNullable != type.upperBound.isMarkedNullable,
                         hasFlexibleMutability = type.isMutabilityFlexible(),
@@ -231,7 +226,6 @@ class Fir2IrTypeConverter(
                 if (cached == null) {
                     capturedTypeCache[type] = errorTypeForCapturedTypeStub
                     val irType = type.approximateForIrOrSelf().toIrType(
-                        typeOrigin,
                         annotations,
                         hasFlexibleNullability = hasFlexibleNullability,
                         hasFlexibleMutability = hasFlexibleMutability,
@@ -247,11 +241,11 @@ class Fir2IrTypeConverter(
                 }
             }
             is ConeDefinitelyNotNullType -> {
-                type.original.toIrType(typeOrigin).makeNotNull()
+                type.original.toIrType().makeNotNull()
             }
             is ConeIntersectionType -> {
                 val approximated = type.approximateForIrOrNull()!!
-                approximated.toIrType(typeOrigin)
+                approximated.toIrType()
             }
             is ConeUnionType -> {
                 val errorUnionElements = (sequenceOf(type.primaryType) + type.richErrorTypes.asSequence())
@@ -297,9 +291,9 @@ class Fir2IrTypeConverter(
                 CommonFlexibleTypeBoundsChecker.getBaseBoundFqNameByMutability(upperFqName)
     }
 
-    private fun ConeTypeProjection.toIrTypeArgument(typeOrigin: ConversionTypeOrigin): IrTypeArgument {
+    private fun ConeTypeProjection.toIrTypeArgument(): IrTypeArgument {
         fun toIrTypeArgument(type: ConeKotlinType, variance: Variance): IrTypeProjection {
-            val irType = type.toIrType(typeOrigin)
+            val irType = type.toIrType()
             return makeTypeProjection(irType, variance)
         }
 
@@ -314,7 +308,7 @@ class Fir2IrTypeConverter(
                     // We can return * early here to avoid recursive type conversions.
                     IrStarProjectionImpl
                 } else {
-                    val irType = toIrType(typeOrigin)
+                    val irType = toIrType()
                     makeTypeProjection(irType, Variance.INVARIANT)
                 }
             }
@@ -377,26 +371,23 @@ class Fir2IrTypeConverter(
     }
 }
 
-fun FirTypeRef.toIrType(
-    typeConverter: Fir2IrTypeConverter,
-    typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT
-): IrType {
+fun FirTypeRef.toIrType(typeConverter: Fir2IrTypeConverter): IrType {
     return with(typeConverter) {
-        toIrType(typeOrigin)
+        toIrType()
     }
 }
 
 context(c: Fir2IrComponents)
-fun FirTypeRef.toIrType(typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT): IrType {
+fun FirTypeRef.toIrType(): IrType {
     return with(c.typeConverter) {
-        toIrType(typeOrigin)
+        toIrType()
     }
 }
 
 context(c: Fir2IrComponents)
-fun ConeKotlinType.toIrType(typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT): IrType {
+fun ConeKotlinType.toIrType(): IrType {
     return with(c.typeConverter) {
-        toIrType(typeOrigin)
+        toIrType()
     }
 }
 

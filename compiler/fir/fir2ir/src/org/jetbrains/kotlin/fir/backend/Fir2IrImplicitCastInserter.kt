@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.fir.backend
 
 import org.jetbrains.kotlin.DeprecatedCompilerApi
-import org.jetbrains.kotlin.fir.backend.utils.ConversionTypeOrigin
 import org.jetbrains.kotlin.fir.backend.utils.implicitCast
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
@@ -19,10 +18,9 @@ import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.types.model.isDynamic
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 
-class Fir2IrImplicitCastInserter(c: Fir2IrComponents, private val conversionScope: Fir2IrConversionScope) : Fir2IrComponents by c {
+class Fir2IrImplicitCastInserter(c: Fir2IrComponents) : Fir2IrComponents by c {
 
     /**
      * This functions processes the following casts:
@@ -56,7 +54,7 @@ class Fir2IrImplicitCastInserter(c: Fir2IrComponents, private val conversionScop
             expandedValueType is ConeDynamicType -> {
                 // No fall through because `isEnhancedOrFlexibleMarkedNullable` returns true for `dynamic`.
                 if (expandedExpectedType !is ConeDynamicType && !expandedExpectedType.isNullableAny) {
-                    generateImplicitCast(this, expandedExpectedType.toIrType(conversionScope.defaultConversionTypeOrigin()))
+                    generateImplicitCast(this, expandedExpectedType.toIrType())
                 } else {
                     this
                 }
@@ -145,7 +143,7 @@ class Fir2IrImplicitCastInserter(c: Fir2IrComponents, private val conversionScop
 
         return argumentTypeLowerBound.intersectedTypes
             .firstOrNull { it.isSubtypeOf(approximatedExpectedType) }
-            ?.let { generateImplicitCast(this, it.toIrType(conversionScope.defaultConversionTypeOrigin())) }
+            ?.let { generateImplicitCast(this, it.toIrType()) }
             ?: this
     }
 
@@ -162,14 +160,12 @@ class Fir2IrImplicitCastInserter(c: Fir2IrComponents, private val conversionScop
 
         return applyIf(!argumentTypeWithoutNullableNothing.isSubtypeOf(expectedType.approximateForIrOrSelf())) {
             check(argumentTypeLowerBound.isNothingOrNullableNothing) { "Expected argument type to be Nothing or Nothing?" }
-            generateImplicitCast(this, argumentTypeLowerBound.toIrType(conversionScope.defaultConversionTypeOrigin()))
+            generateImplicitCast(this, argumentTypeLowerBound.toIrType())
         }
     }
 
-    fun implicitCastOrExpression(
-        original: IrExpression, castType: ConeKotlinType, typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT
-    ): IrExpression {
-        return implicitCastOrExpression(original, castType.toIrType(typeOrigin))
+    fun implicitCastOrExpression(original: IrExpression, castType: ConeKotlinType): IrExpression {
+        return implicitCastOrExpression(original, castType.toIrType())
     }
 
     companion object {

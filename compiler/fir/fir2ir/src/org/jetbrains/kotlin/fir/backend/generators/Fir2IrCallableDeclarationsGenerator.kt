@@ -618,10 +618,9 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
         contextParameters: List<FirValueParameter>,
         parent: IrFunction,
         result: MutableList<IrValueParameter>,
-        typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT,
     ) {
         contextParameters.mapTo(result) { contextReceiver ->
-            this.declarationStorage.createAndCacheParameter(contextReceiver, typeOrigin = typeOrigin).apply {
+            this.declarationStorage.createAndCacheParameter(contextReceiver).apply {
                 this.parent = parent
             }
         }
@@ -669,12 +668,10 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                 }
             }
 
-            val typeOrigin = if (forSetter) ConversionTypeOrigin.SETTER else ConversionTypeOrigin.DEFAULT
-
             // context parameters
             function
                 ?.contextParametersForFunctionOrContainingProperty()
-                ?.let { addContextParametersTo(it, parent, this, typeOrigin) }
+                ?.let { addContextParametersTo(it, parent, this) }
 
             // extension receiver
             if (function?.isCompanionExtension != true && parentProperty?.isCompanionExtension != true) {
@@ -689,7 +686,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                             Name.identifier($$"$this$$$suffix")
                         } ?: SpecialNames.THIS
                         declareThisReceiverParameter(
-                            thisType = receiver.typeRef.toIrType(typeOrigin),
+                            thisType = receiver.typeRef.toIrType(),
                             thisOrigin = IrDeclarationOrigin.DEFINED,
                             startOffset = startOffset,
                             endOffset = endOffset,
@@ -705,14 +702,13 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
             // value parameters
             if (function is FirDefaultPropertySetter || (forSetter && function == null)) {
                 val valueParameter = function?.valueParameters?.first()
-                val type = (valueParameter?.returnTypeRef ?: parentProperty!!.returnTypeRef).toIrType(ConversionTypeOrigin.SETTER)
+                val type = (valueParameter?.returnTypeRef ?: parentProperty!!.returnTypeRef).toIrType()
                 this += createDefaultSetterParameter(startOffset, endOffset, type, parent = this@declareParameters, valueParameter)
             } else {
                 function?.valueParameters?.mapIndexedTo(this) { index, valueParameter ->
                     declarationStorage.createAndCacheParameter(
                         valueParameter,
                         useStubForDefaultValueStub = function !is FirConstructor || containingClass?.classId != StandardClassIds.Enum,
-                        typeOrigin,
                         skipDefaultParameter = isFakeOverride || origin == IrDeclarationOrigin.DELEGATED_MEMBER,
                         forcedDefaultValueConversion = containingClass?.isAnnotationClass == true
                     ).apply {
@@ -726,7 +722,6 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
     internal fun createIrParameter(
         valueParameter: FirValueParameter,
         useStubForDefaultValueStub: Boolean = true,
-        typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT,
         skipDefaultParameter: Boolean = false,
         // Use this parameter if you want to insert the actual default value instead of the stub (overrides useStubForDefaultValueStub parameter).
         // This parameter is intended to be used for default values of annotation parameters where they are needed and
@@ -737,7 +732,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
     ): IrValueParameter = convertCatching(valueParameter) {
         valueParameter.lazyResolveToPhase(FirResolvePhase.BODY_RESOLVE)
         val origin = valueParameter.computeIrOrigin(predefinedOrigin)
-        val type = valueParameter.returnTypeRef.toIrType(typeOrigin)
+        val type = valueParameter.returnTypeRef.toIrType()
         val irParameter = valueParameter.convertWithOffsets { startOffset, endOffset ->
             IrFactoryImpl.createValueParameter(
                 startOffset = startOffset,
@@ -747,7 +742,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                 type = type,
                 isAssignable = valueParameter.containingDeclarationSymbol.fir.let { it is FirCallableDeclaration && it.shouldParametersBeAssignable(c) },
                 symbol = IrValueParameterSymbolImpl(),
-                varargElementType = valueParameter.varargElementType?.toIrType(typeOrigin),
+                varargElementType = valueParameter.varargElementType?.toIrType(),
                 isCrossinline = valueParameter.isCrossinline,
                 isNoinline = valueParameter.isNoinline,
                 isHidden = false,
