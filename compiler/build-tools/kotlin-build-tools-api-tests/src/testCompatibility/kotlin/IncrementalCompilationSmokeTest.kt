@@ -5,8 +5,11 @@
 
 package org.jetbrains.kotlin.buildtools.tests
 
+import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
+import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments.Companion.VERBOSE
+import org.jetbrains.kotlin.buildtools.api.daemonExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation
 import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertCompiledSources
@@ -20,12 +23,22 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.util.unwrap
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunAlways
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
+import org.junit.jupiter.api.Assertions.assertArrayEquals
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import java.nio.file.Path
+import kotlin.io.path.Path
+import kotlin.io.path.absolute
+import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.io.path.readBytes
 import kotlin.io.path.walk
 import kotlin.io.path.writeText
 
@@ -94,6 +107,100 @@ class IncrementalCompilationSmokeTest : BaseCompilationTest() {
                 assertCompiledSources(expectedCompiledSources)
             }
         }
+    }
+
+    @DisplayName("IC caches produced with InProcess policy match IC caches produced with Daemon policy")
+    @BtaV2PlatformAgnosticCompilationTest
+    @TestMetadata("js-ic-basic")
+    fun inProcessAndDaemonIcCachesMatch(projectCreator: ProjectWithPolicyCreator, toolchains: KotlinToolchains) {
+        assumeTrue(KotlinToolingVersion(toolchains.getCompilerVersion()) >= KotlinToolingVersion(2, 5, 20, "snapshot"))
+
+        fun collectCaches(cachesDir: Path): Map<String, ByteArray> {
+            if (!cachesDir.exists()) return emptyMap()
+            return cachesDir.walk()
+                .filter { it.isRegularFile() }
+                .associate { cachesDir.relativize(it).toString() to it.readBytes() }
+        }
+
+        fun executeScenario(policy: ExecutionPolicy): Pair<Map<String, ByteArray>, Map<String, ByteArray>> {
+            var libCaches: Map<String, ByteArray> = emptyMap()
+            var appCaches: Map<String, ByteArray> = emptyMap()
+            projectCreator(policy) {
+                assumeFalse(this is MetadataProject || this is NativeProject)
+                val libModule = module("js-ic-basic-lib")
+                val appModule = module("js-ic-basic-app", dependencies = listOf(libModule))
+
+                val libSources = libModule.sourcesDirectory.walk().filter { it.name.endsWith(".kt") }.toList()
+
+                libModule.compileIncrementally(SourcesChanges.ToBeCalculated)
+                appModule.compileIncrementally(SourcesChanges.ToBeCalculated)
+
+                val modifiedFile = libSources.find { file -> file.name == "A.kt" } ?: error("No A.kt file in test project")
+                modifiedFile.writeText(
+                    """
+                        class A {
+                            val x = "a"
+                        }
+                    """.trimIndent()
+                )
+
+                libModule.compileIncrementally(SourcesChanges.ToBeCalculated) {
+                    val expectedCompiledSources = setOf("A.kt", "useAInLibMain.kt")
+                    assertCompiledSources(expectedCompiledSources)
+                }
+                appModule.compileIncrementally(SourcesChanges.Known(libModule.outputDirectory.walk().map(Path::toFile).toList(), emptyList())) {
+                    val expectedCompiledSources = setOf("useAInAppMain.kt")
+                    assertCompiledSources(expectedCompiledSources)
+                }
+
+                libCaches = collectCaches(libModule.icCachesDir)
+                appCaches = collectCaches(appModule.icCachesDir)
+            }
+            return libCaches to appCaches
+        }
+
+        fun assertCachesMatch(
+            inProcessCaches: Map<String, ByteArray>,
+            daemonCaches: Map<String, ByteArray>,
+            moduleDescription: String,
+        ) {
+            assertTrue(inProcessCaches.isNotEmpty(), "Expected $moduleDescription IC caches to not be empty")
+            assertEquals(inProcessCaches.keys, daemonCaches.keys, "Mismatch in cache files for $moduleDescription")
+            for (key in inProcessCaches.keys) {
+                // 'last-build.bin' and 'build-history.bin' store build timestamps and therefore differ between separate runs
+                if (key.endsWith("last-build.bin") || key.endsWith("build-history.bin")) {
+                    assertEquals(
+                        inProcessCaches[key]?.size,
+                        daemonCaches[key]?.size,
+                        "Mismatch in size of $moduleDescription cache file $key",
+                    )
+                    continue
+                }
+                assertArrayEquals(
+                    inProcessCaches[key],
+                    daemonCaches[key],
+                    "Mismatch in $moduleDescription cache file $key",
+                )
+            }
+        }
+
+        val inProcessPolicy = toolchains.createInProcessExecutionPolicy()
+        (val inProcessLibCaches = first, val inProcessAppCaches = second) = executeScenario(inProcessPolicy)
+
+        workingDirectory.listDirectoryEntries().forEach {
+            it.toFile().deleteRecursively()
+        }
+
+        val daemonPolicy = toolchains.daemonExecutionPolicy {
+            val newUserDir = Path(".").listDirectoryEntries().first { it.isDirectory() }
+            this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = listOf(
+                "Duser.dir=${newUserDir.absolute()}"
+            )
+        }
+        (val daemonLibCaches = first, val daemonAppCaches = second) = executeScenario(daemonPolicy)
+
+        assertCachesMatch(inProcessLibCaches, daemonLibCaches, "libModule")
+        assertCachesMatch(inProcessAppCaches, daemonAppCaches, "appModule")
     }
 
     @DisplayName("Basic IC setup works for Wasm project")
