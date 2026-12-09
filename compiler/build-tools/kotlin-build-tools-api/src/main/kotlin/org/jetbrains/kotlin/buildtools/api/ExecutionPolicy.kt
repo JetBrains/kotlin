@@ -244,6 +244,16 @@ public sealed interface ExecutionPolicy {
             public val SHUTDOWN_DELAY_MILLIS: Option<Long?> = Option("SHUTDOWN_DELAY_MILLIS", KotlinReleaseVersion(2, 5, 20))
 
             /**
+             * The maximum heap size of the native image daemon process in the `-Xmx` format, for example, `"512m"` or `"4g"`.
+             *
+             * If not set, the maximum heap size of the current JVM process is used.
+             *
+             * @since 2.5.20
+             */
+            @JvmField
+            public val MAX_HEAP_SIZE: Option<String?> = Option("MAX_HEAP_SIZE", KotlinReleaseVersion(2, 5, 20))
+
+            /**
              * Specify a custom path for daemon runtime files.
              *
              * This is mainly useful for tests,

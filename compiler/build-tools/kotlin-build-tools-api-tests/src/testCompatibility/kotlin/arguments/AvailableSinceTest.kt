@@ -513,6 +513,9 @@ class AvailableSinceTest : BaseCompilationTest() {
                     trySet(ExecutionPolicy.NativeImageDaemon.SHUTDOWN_DELAY_MILLIS.availableSinceVersion) {
                         this[ExecutionPolicy.NativeImageDaemon.SHUTDOWN_DELAY_MILLIS] = null
                     }
+                    trySet(ExecutionPolicy.NativeImageDaemon.MAX_HEAP_SIZE.availableSinceVersion) {
+                        this[ExecutionPolicy.NativeImageDaemon.MAX_HEAP_SIZE] = null
+                    }
                     trySet(ExecutionPolicy.NativeImageDaemon.DAEMON_RUN_DIR_PATH.availableSinceVersion) {
                         this[ExecutionPolicy.NativeImageDaemon.DAEMON_RUN_DIR_PATH] = Path("")
                     }
