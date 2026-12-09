@@ -1,0 +1,7 @@
+compiler/testData/cli/jvm/danglingContextInFunctionType.kt:1:8: error: syntax error: Incomplete code.
+val p: context(Int) Int = 1
+       ^^^^^^^^^^^^^^^^
+compiler/testData/cli/jvm/danglingContextInFunctionType.kt:1:24: error: syntax error: Function type expected.
+val p: context(Int) Int = 1
+                       ^
+COMPILATION_ERROR

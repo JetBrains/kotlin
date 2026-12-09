@@ -1793,6 +1793,12 @@ public class CliTestGenerated extends AbstractCliTest {
     }
 
     @Test
+    @TestMetadata("danglingContextInFunctionType.args")
+    public void testDanglingContextInFunctionType() {
+      run("danglingContextInFunctionType.args");
+    }
+
+    @Test
     @TestMetadata("dfaWarningExampleK2_22.args")
     public void testDfaWarningExampleK2_22() {
       run("dfaWarningExampleK2_22.args");
@@ -1988,6 +1994,12 @@ public class CliTestGenerated extends AbstractCliTest {
     @TestMetadata("kotlinDirect.args")
     public void testKotlinDirect() {
       run("kotlinDirect.args");
+    }
+
+    @Test
+    @TestMetadata("kotlinDirectDanglingContextInFunctionType.args")
+    public void testKotlinDirectDanglingContextInFunctionType() {
+      run("kotlinDirectDanglingContextInFunctionType.args");
     }
 
     @Test
