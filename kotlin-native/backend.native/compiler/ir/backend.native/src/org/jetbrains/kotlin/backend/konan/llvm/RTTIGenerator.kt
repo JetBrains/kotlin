@@ -700,10 +700,6 @@ private fun ContextUtils.interfaceTableRecords(className: String, slots: List<In
             )
         }
 
-/**
- * The vtable to put into the lookup table of [className] for the interface of [entry]: the global this
- * compilation emitted for it, or a reference to the one the cache holding the class did.
- */
 private fun ContextUtils.interfaceVTable(className: String, entry: InterfaceTableEntry): ConstPointer {
     // An interface with no methods of its own has no vtable to point at, and no call can ever reach for one.
     if (entry.vtableSize == 0) return llvm.nullPointer
@@ -711,11 +707,17 @@ private fun ContextUtils.interfaceVTable(className: String, entry: InterfaceTabl
 
     staticData.getGlobal(symbolName)?.let { return it.pointer }
 
-    val imported = importGlobal(symbolName, LLVMArrayType(llvm.pointerType, entry.vtableSize)!!)
-    // The hierarchy is assembled from every cache that was loaded, but the linker is given only the
-    // ones the program depends on, so the symbol may remain undefined; a weak reference resolves to null then.
-    LLVMSetLinkage(imported, LLVMLinkage.LLVMExternalWeakLinkage)
-    return constPointer(imported)
+    // The vtable is defined by the compilation holding the class, which is not necessarily linked into this binary.
+    // So a weak definition of zeroes stands in for the vtable: the real one preempts it wherever its module does get linked, and only
+    // zeroes remain where no object of the class can exist anyway.
+    val vtableType = LLVMArrayType(llvm.pointerType, entry.vtableSize)!!
+    val placeholder = staticData.getOrCreateGlobal(vtableType, symbolName, isExported = true)
+    placeholder.setInitializer(ConstArray(llvm.pointerType, List(entry.vtableSize) { llvm.nullPointer }))
+    placeholder.setConstant(true)
+    LLVMSetLinkage(placeholder.llvmGlobal, LLVMLinkage.LLVMWeakAnyLinkage)
+    llvm.usedGlobals += placeholder.llvmGlobal
+    hideGlobalHierarchySymbol(symbolName)
+    return placeholder.pointer
 }
 
 /**
