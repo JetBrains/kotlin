@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.codegen.state
 
-import org.jetbrains.kotlin.descriptors.ValueClassBackendAgnosticApi
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.inlineClassRepresentation
 import org.jetbrains.kotlin.ir.types.*
@@ -19,7 +18,6 @@ abstract class KotlinTypeMapper {
     companion object {
         @JvmStatic
         fun mapUnderlyingTypeOfInlineClassType(irType: IrType, typeMapper: KotlinTypeMapperBase): Type {
-            @OptIn(ValueClassBackendAgnosticApi::class)
             val underlyingType = irType.classOrNull?.owner?.let {
                 getInlineClassUnderlyingType(it)
             } ?: throw IllegalStateException("There should be underlying type for inline class type: $irType")
@@ -77,6 +75,5 @@ private fun IrType.withNullabilityOfSubstitutedUnderlyingType(type: IrType, klas
     }
 }
 
-@OptIn(ValueClassBackendAgnosticApi::class)
 private val IrClass.inlineClassRepresentation
     get() = inlineClassRepresentation()
