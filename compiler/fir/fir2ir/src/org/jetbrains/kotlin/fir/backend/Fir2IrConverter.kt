@@ -240,9 +240,9 @@ class Fir2IrConverter(
             (irClass.valueClassKind != IrValueClassKind.REGULAR || irClass.isData || klass.isRichError)
         ) {
             declarationStorage.withScope(irConstructor.symbol) {
-                allDeclarations += when (irClass.valueClassRepresentation) {
-                    is InlineClassRepresentation -> dataClassMembersGenerator.generateInlineClassMembers(klass, irClass)
-                    is FullValueClassRepresentation if irClass.modality != Modality.ABSTRACT && irClass.modality != Modality.SEALED ->
+                allDeclarations += when (irClass.valueClassKind) {
+                    IrValueClassKind.INLINE -> dataClassMembersGenerator.generateInlineClassMembers(klass, irClass)
+                    IrValueClassKind.FULL if irClass.modality != Modality.ABSTRACT && irClass.modality != Modality.SEALED ->
                         dataClassMembersGenerator.generateFullValueClassMembers(klass, irClass)
                     else if irClass.isData -> dataClassMembersGenerator.generateDataClassMembers(klass, irClass)
                     else if klass.isRichError -> dataClassMembersGenerator.generateRichErrorClassMembers(klass, irClass)
