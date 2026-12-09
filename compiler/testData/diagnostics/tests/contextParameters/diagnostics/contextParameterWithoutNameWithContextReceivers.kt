@@ -1,13 +1,13 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-87288
 // LANGUAGE: +ContextReceivers, -ContextParameters
 
 class A
 
-context(A)
+context(<!CONTEXT_PARAMETER_WITHOUT_NAME!>A<!>)
 fun function() {}
 
-context(A)
+context(<!CONTEXT_PARAMETER_WITHOUT_NAME!>A<!>)
 val property: Int get() = 0
 
 context(A)

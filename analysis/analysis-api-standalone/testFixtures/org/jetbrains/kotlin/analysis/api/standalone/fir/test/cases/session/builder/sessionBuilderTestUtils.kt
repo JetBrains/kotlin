@@ -76,7 +76,10 @@ internal fun compileCommonKlib(kLibSourcesRoot: Path, outputParentDirectory: Pat
     return testKlib
 }
 
-internal fun compileToJar(sourceRoot: Path, outputParentDirectory: Path): Path {
+internal fun compileToJar(sourceRoot: Path, outputParentDirectory: Path): Path =
+    compileToJar(sourceRoot, outputParentDirectory, additionalArguments = emptyList())
+
+internal fun compileToJar(sourceRoot: Path, outputParentDirectory: Path, additionalArguments: List<String>): Path {
     val ktFiles = Files.walk(sourceRoot).use { paths -> paths.asSequence().filter { it.extension == "kt" }.toList() }
     val testJar = createTempDirectory(outputParentDirectory, "testLibrary").resolve("library.jar")
 
@@ -84,6 +87,7 @@ internal fun compileToJar(sourceRoot: Path, outputParentDirectory: Path): Path {
         ktFiles.mapTo(this) { it.absolutePathString() }
         add("-d")
         add(testJar.absolutePathString())
+        addAll(additionalArguments)
     }
     MockLibraryUtil.runJvmCompiler(arguments)
 

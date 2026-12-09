@@ -65,6 +65,9 @@ import java.util.List;
  * fun foo() {}
  * }</pre>
  *
+ * <p>A parameter that is declared only by its type, as in {@code (Int) -> Unit}, {@code context(String) () -> Unit} or the erroneous
+ * {@code context(String) fun foo() {}}, has no name, so {@link #getName()} returns {@code null}.
+ *
  * @see #isLoopParameter()
  * @see #isCatchParameter()
  * @see #isLambdaParameter()
@@ -271,8 +274,9 @@ public class KtParameter extends KtNamedDeclarationStub<KotlinParameterStub> imp
      *   fun foo(lambdaArgument: (functionTypeParameter: T, ...) -> R) { ... }
      * }</pre>
      *
-     * @return {@code true} if this {@link KtParameter} is a parameter of a function type. This also holds for the parameters of a dangling
-     * context parameter list, as {@code s} in {@code context(s: String) Int}: such a list starts an incomplete function type.
+     * @return {@code true} if this {@link KtParameter} is a parameter of a function type, including its context parameters, as
+     * {@code String} in {@code context(String) () -> Unit}. This also holds for the parameters of a dangling context parameter list, as
+     * {@code String} in {@code context(String) Int}: such a list starts an incomplete function type.
      *
      * @see KtTypeReference#getDanglingContextParameterList()
      */
