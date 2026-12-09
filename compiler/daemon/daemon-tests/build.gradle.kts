@@ -15,6 +15,9 @@ dependencies {
     testImplementation(libs.junit.jupiter.api)
     testImplementation(testFixtures(project(":compiler:tests-integration")))
     testImplementation(intellijCore())
+    testImplementation(libs.kotlinx.serialization.core)
+    testImplementation(libs.kotlinx.serialization.protobuf)
+    testRuntimeOnly(project(":compiler:build-tools:kotlin-build-tools-impl"))
     testRuntimeOnly(libs.junit.jupiter.engine)
 }
 
@@ -34,4 +37,14 @@ projectTests {
 
     testData(project(":compiler:tests-integration").isolated, "testData/integration/smoke/")
     testData(project(":plugins:scripting:scripting-tests").isolated, "testData/cli/smoke/")
+}
+
+tasks.named<org.jetbrains.kotlin.gradle.tasks.AbstractKotlinCompile<*>>("compileTestKotlin").configure {
+    friendPaths.from(
+        configurations.named("testCompileClasspath").map { configuration ->
+            configuration.incoming.artifacts.artifacts.filter { artifact ->
+                (artifact.id.componentIdentifier as? ProjectComponentIdentifier)?.projectPath == ":kotlin-daemon"
+            }.map { it.file }
+        }
+    )
 }
