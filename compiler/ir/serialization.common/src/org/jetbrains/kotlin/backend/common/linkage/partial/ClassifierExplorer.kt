@@ -204,11 +204,13 @@ internal class ClassifierExplorer(
                     ClassKind.INTERFACE,
                     ClassKind.ENUM_CLASS,
                     ClassKind.ANNOTATION_CLASS -> true
-                    else -> isInlineClass || isFullValueClass && !superClass.isFullValueClass || when (superClass.kind) {
-                        ClassKind.ENUM_CLASS -> kind != ClassKind.ENUM_ENTRY
-                        ClassKind.CLASS -> superClass.modality == Modality.FINAL
-                        else -> true
-                    }
+                    else -> isInlineClass ||
+                            valueClassKind == IrValueClassKind.FULL && superClass.valueClassKind != IrValueClassKind.FULL ||
+                            when (superClass.kind) {
+                                ClassKind.ENUM_CLASS -> kind != ClassKind.ENUM_ENTRY
+                                ClassKind.CLASS -> superClass.modality == Modality.FINAL
+                                else -> true
+                            }
                 }
 
                 if (isInvalidInheritance)

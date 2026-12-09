@@ -103,7 +103,8 @@ internal class ClassMemberGenerator(
             // assigned before `super()` even when it extends `Any`. Non-Valhalla backends (e.g. JS/ES6, where `this` may not be
             // used before `super()`) keep the plain order for `Any`-extending value classes.
             @OptIn(UnsafeDuringIrConstructionAPI::class)
-            if (!configuration.skipBodies && irPrimaryConstructor != null && irClass.isFullValueClass && irClass.isFinalClass &&
+            if (!configuration.skipBodies && irPrimaryConstructor != null &&
+                irClass.valueClassKind == IrValueClassKind.FULL && irClass.isFinalClass &&
                 (irClass.superClass != null || irClass.isValhallaFullValueClass())
             ) {
                 moveFieldFromParameterInitsBeforeSuperCall(irPrimaryConstructor, irClass)
@@ -393,7 +394,8 @@ internal class ClassMemberGenerator(
     // enables full value classes. The mode is JVM-only, so this is `false` on other backends. Inline value classes are handled
     // separately in JvmInlineClassLowering.
     private fun IrClass.isValhallaFullValueClass(): Boolean =
-        isFullValueClass && valueClassRepresentation.isKotlinValhallaValueClass(configuration.languageVersionSettings)
+        valueClassKind == IrValueClassKind.FULL &&
+                valueClassRepresentation.isKotlinValhallaValueClass(configuration.languageVersionSettings)
 
     private fun moveFieldFromParameterInitsBeforeSuperCall(irConstructor: IrConstructor, irClass: IrClass) {
         val body = irConstructor.body ?: return
