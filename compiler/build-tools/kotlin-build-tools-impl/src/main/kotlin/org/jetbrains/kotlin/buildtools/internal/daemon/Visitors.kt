@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.buildtools.api.trackers.BuildMetricsCollector
 import org.jetbrains.kotlin.buildtools.api.trackers.CompilerLookupTracker
 import org.jetbrains.kotlin.buildtools.api.trackers.IcEventCollector
 import org.jetbrains.kotlin.buildtools.internal.KotlinLoggerMessageCollectorAdapter
-import org.jetbrains.kotlin.buildtools.internal.LogLevel
 import org.jetbrains.kotlin.daemon.common.serialization.Message
 import org.jetbrains.kotlin.daemon.common.serialization.MessageVisitor
 import java.io.ByteArrayInputStream
@@ -47,8 +46,6 @@ internal class LogLineVisitor(private val logger: KotlinLogger) : MessageVisitor
         else -> false
     }
 
-    override val supportedMessageTypes: Set<Class<out Message>>
-        get() = setOf(Message.Logger.LogLine::class.java)
 }
 
 internal class MetricsCollectorVisitor(private val metricsCollector: BuildMetricsCollector) : MessageVisitor {
@@ -61,8 +58,6 @@ internal class MetricsCollectorVisitor(private val metricsCollector: BuildMetric
         else -> false
     }
 
-    override val supportedMessageTypes: Set<Class<out Message>>
-        get() = setOf(Message.CollectMetricMessage::class.java)
 }
 
 internal class CompilerMessageVisitor(private val logger: KotlinLoggerMessageCollectorAdapter) : MessageVisitor {
@@ -79,8 +74,6 @@ internal class CompilerMessageVisitor(private val logger: KotlinLoggerMessageCol
         else -> false
     }
 
-    override val supportedMessageTypes: Set<Class<out Message>>
-        get() = setOf(Message.CompilerMessage.Report::class.java, Message.CompilerMessage.Clear::class.java)
 }
 
 internal class LookupMessageVisitor(private val lookupTracker: CompilerLookupTracker) : MessageVisitor {
@@ -97,8 +90,6 @@ internal class LookupMessageVisitor(private val lookupTracker: CompilerLookupTra
         else -> false
     }
 
-    override val supportedMessageTypes: Set<Class<out Message>>
-        get() = setOf(Message.LookupTracker.Record::class.java, Message.LookupTracker.Clear::class.java)
 }
 
 internal class IcEventVisitor(private val icEventCollector: IcEventCollector) : MessageVisitor {
@@ -110,8 +101,6 @@ internal class IcEventVisitor(private val icEventCollector: IcEventCollector) : 
         else -> false
     }
 
-    override val supportedMessageTypes: Set<Class<out Message>>
-        get() = setOf(Message.IcEventCollector.CollectEvents::class.java)
 }
 
 @OptIn(InternalBuildToolsApi::class)
@@ -137,13 +126,6 @@ internal class FileMappingVisitor(private val tracker: CompilerFileMappingTracke
         else -> false
     }
 
-    override val supportedMessageTypes: Set<Class<out Message>>
-        get() = setOf(
-            Message.FileMappingTracker.RecordOutputFileGeneratedForPlugin::class.java,
-            Message.FileMappingTracker.RecordSourceFileGeneratedForPlugin::class.java,
-            Message.FileMappingTracker.RecordSourceFilesToOutputFileMapping::class.java,
-            Message.FileMappingTracker.RecordSourceReferencedByCompilerPlugin::class.java
-        )
 }
 
 @OptIn(InternalBuildToolsApi::class)
@@ -157,8 +139,6 @@ internal class EnumWhenVisitor(private val tracker: CompilerEnumWhenTracker) : M
         else -> false
     }
 
-    override val supportedMessageTypes: Set<Class<out Message>>
-        get() = setOf(Message.EnumWhenTracker.Report::class.java)
 }
 
 @OptIn(InternalBuildToolsApi::class)
@@ -172,8 +152,6 @@ internal class ImportVisitor(private val tracker: CompilerImportTracker) : Messa
         else -> false
     }
 
-    override val supportedMessageTypes: Set<Class<out Message>>
-        get() = setOf(Message.ImportTracker.Report::class.java)
 }
 
 @OptIn(InternalBuildToolsApi::class)
@@ -187,6 +165,4 @@ internal class InlineConstVisitor(private val tracker: CompilerInlineConstTracke
         else -> false
     }
 
-    override val supportedMessageTypes: Set<Class<out Message>>
-        get() = setOf(Message.InlineConstTracker.Report::class.java)
 }

@@ -7,5 +7,4 @@ package org.jetbrains.kotlin.daemon.common.serialization
 
 interface MessageVisitor {
     fun accept(message: Message): Boolean
-    val supportedMessageTypes: Set<Class<out Message>>
 }
