@@ -425,6 +425,18 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("soleAnnotatedNullableAnyBound.kt")
+  public void testSoleAnnotatedNullableAnyBound() {
+    run("soleAnnotatedNullableAnyBound.kt");
+  }
+
+  @Test
+  @TestMetadata("soleNullableAnyBound.kt")
+  public void testSoleNullableAnyBound() {
+    run("soleNullableAnyBound.kt");
+  }
+
+  @Test
   @TestMetadata("starProjectedFunctionTypeAlias.kt")
   public void testStarProjectedFunctionTypeAlias() {
     run("starProjectedFunctionTypeAlias.kt");
