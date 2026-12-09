@@ -438,13 +438,13 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
                 set(KaRenderingOption.LinkSymbols, true)
             }
 
-            assertEquals("T{T} & Any", renderer.renderWithLinks(returnType, KaPiece.Type))
+            assertEquals("T{T} & Any{kotlin.Any}", renderer.renderWithLinks(returnType, KaPiece.Type))
 
             val qualifyingRenderer = renderer.copy {
                 set(KaRenderingOption.ClassTypeQualification, KaClassTypeQualification.FULLY_QUALIFIED)
             }
 
-            assertEquals("T{T} & Any", qualifyingRenderer.renderWithLinks(returnType, KaPiece.Type))
+            assertEquals("T{T} & kotlin{kotlin}.Any{kotlin.Any}", qualifyingRenderer.renderWithLinks(returnType, KaPiece.Type))
         }
     }
 

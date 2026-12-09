@@ -275,7 +275,7 @@ private object DefinitelyNotNullTypeRenderer : KaPieceRenderer<KaDefinitelyNotNu
         // The original type carries the same annotations, so it renders them.
         render(value.original, KaPiece.Type)
         output.space().punctuation("&").space()
-        output.append("Any", KaTextAttribute.Identifier)
+        render(StandardClassIds.Any, KaPiece.ClassName)
         return true
     }
 }
