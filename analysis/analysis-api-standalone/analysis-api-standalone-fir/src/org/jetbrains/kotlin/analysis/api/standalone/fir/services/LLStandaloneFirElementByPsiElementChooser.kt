@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.realPsi
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.fir.types.impl.FirImplicitNullableAnyTypeRef
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -120,13 +119,23 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             boundsByName[candidateTypeParameter.name]?.forEach {
                 candidateBounds.addIfNotNull(it.boundTypeReference)
             }
-            val expectedBounds = expectedTypeParameter.symbol.resolvedBounds.filter { it !is FirImplicitNullableAnyTypeRef }
+            val expectedBounds = expectedTypeParameter.symbol.resolvedBounds.withoutSoleDefaultBound()
             if (candidateBounds.size != expectedBounds.size) return false
             expectedBounds.forEachZipped(candidateBounds) { expectedBound, candidateBound ->
                 if (!areSameTypes(candidateBound, expectedBound)) return false
             }
         }
         return true
+    }
+
+    /**
+     * The decompiler omits a sole bound `Any?` without type annotations, because it's the default bound. It writes such a bound only if
+     * more bounds follow it. This covers both the implicit default bound, which the deserializers add to a type parameter without bounds,
+     * as in `fun <T> f()`, and an explicit one, which is serialized, as in `fun <T : Any?> f()`.
+     */
+    private fun List<FirResolvedTypeRef>.withoutSoleDefaultBound(): List<FirResolvedTypeRef> {
+        val bound = singleOrNull()?.coneType ?: return this
+        return if (bound.isNullableAny && bound.customAnnotations.isEmpty()) emptyList() else this
     }
 
     private fun valueParametersMatch(psiFunction: KtCallableDeclaration, firFunction: FirFunction): Boolean {
