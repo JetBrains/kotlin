@@ -41,6 +41,12 @@ public class SourceLikeResolveCandidatesFirTreeConsistencyTestGenerated extends 
   }
 
   @Test
+  @TestMetadata("annotationArgumentCallInValueParameterOfFunctionType.kt")
+  public void testAnnotationArgumentCallInValueParameterOfFunctionType() {
+    run("annotationArgumentCallInValueParameterOfFunctionType.kt");
+  }
+
+  @Test
   @TestMetadata("annotationEntry.kt")
   public void testAnnotationEntry() {
     run("annotationEntry.kt");

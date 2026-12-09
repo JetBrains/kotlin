@@ -63,6 +63,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
   }
 
   @Test
+  @TestMetadata("annotationArgumentCallInValueParameterOfFunctionType.kt")
+  public void testAnnotationArgumentCallInValueParameterOfFunctionType() {
+    run("annotationArgumentCallInValueParameterOfFunctionType.kt");
+  }
+
+  @Test
   @TestMetadata("annotationEntry.kt")
   public void testAnnotationEntry() {
     run("annotationEntry.kt");
