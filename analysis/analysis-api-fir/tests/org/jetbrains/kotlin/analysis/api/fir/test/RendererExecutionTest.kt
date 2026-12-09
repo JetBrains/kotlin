@@ -484,18 +484,18 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
             val localClass = PsiTreeUtil.findChildrenOfType(mainFile, KtClass::class.java).single { it.name == "LocalSecondaryOnly" }
             assertEquals(
                 """
-                class LocalSecondaryOnly : Base() {
+                class LocalSecondaryOnly : Base {
                     constructor()
                 }
                 """.trimIndent(),
                 KaRenderer.default.renderToString(localClass.symbol),
             )
 
-            // A supertype which is rendered on its own has no class to take the constructor call from, so it keeps the parentheses.
-            val supertype = (mainFile.declaration("SecondaryOnly").symbol as KaClassSymbol).superTypes.single()
+            // A supertype which is rendered on its own comes with its class, so it is rendered as in the class header.
+            val secondaryOnlyClass = mainFile.declaration("SecondaryOnly").symbol as KaClassSymbol
             val output = KaRenderingOutput.plainString()
-            KaRenderer.default.render(supertype, KaPiece.Supertype, output)
-            assertEquals("Base()", output.toString())
+            KaRenderer.default.render(secondaryOnlyClass.superTypes.single() to secondaryOnlyClass, KaPiece.Supertype, output)
+            assertEquals("Base", output.toString())
         }
     }
 
