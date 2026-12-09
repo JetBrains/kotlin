@@ -16,6 +16,15 @@ open class KtConstantReference<Type, Diagnostic>(val name: String) : KtContractD
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitConstantDescriptor(this, data)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || other.javaClass != javaClass) return false
+        other as KtConstantReference<*, *>
+        return name == other.name
+    }
+
+    override fun hashCode(): Int = name.hashCode()
 }
 
 class KtBooleanConstantReference<Type, Diagnostic>(name: String) : KtConstantReference<Type, Diagnostic>(name),
@@ -30,6 +39,11 @@ class KtErroneousConstantReference<Type, Diagnostic>(val diagnostic: Diagnostic)
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitErroneousConstantReference(this, data)
+
+    override fun equals(other: Any?): Boolean =
+        super.equals(other) && diagnostic == (other as KtErroneousConstantReference<*, *>).diagnostic
+
+    override fun hashCode(): Int = 31 * super.hashCode() + diagnostic.hashCode()
 }
 
 /**
@@ -53,6 +67,15 @@ open class KtValueParameterReference<Type, Diagnostic>(val parameterIndex: Int, 
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitValueParameterReference(this, data)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || other.javaClass != javaClass) return false
+        other as KtValueParameterReference<*, *>
+        return parameterIndex == other.parameterIndex && name == other.name
+    }
+
+    override fun hashCode(): Int = 31 * parameterIndex + name.hashCode()
 }
 
 class KtBooleanValueParameterReference<Type, Diagnostic>(parameterIndex: Int, name: String) : KtValueParameterReference<Type, Diagnostic>(parameterIndex, name),
@@ -67,4 +90,9 @@ class KtErroneousValueParameterReference<Type, Diagnostic>(val diagnostic: Diagn
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitErroneousValueParameterReference(this, data)
+
+    override fun equals(other: Any?): Boolean =
+        super.equals(other) && diagnostic == (other as KtErroneousValueParameterReference<*, *>).diagnostic
+
+    override fun hashCode(): Int = 31 * super.hashCode() + diagnostic.hashCode()
 }
