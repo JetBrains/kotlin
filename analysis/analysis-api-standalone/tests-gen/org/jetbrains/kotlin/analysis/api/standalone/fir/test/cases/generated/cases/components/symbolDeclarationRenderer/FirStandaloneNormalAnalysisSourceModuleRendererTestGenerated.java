@@ -174,6 +174,18 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     }
 
     @Test
+    @TestMetadata("externalClassMembers.kt")
+    public void testExternalClassMembers() {
+      run("externalClassMembers.kt");
+    }
+
+    @Test
+    @TestMetadata("externalJvmFunctions.kt")
+    public void testExternalJvmFunctions() {
+      run("externalJvmFunctions.kt");
+    }
+
+    @Test
     @TestMetadata("finalOverride.kt")
     public void testFinalOverride() {
       run("finalOverride.kt");
