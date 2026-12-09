@@ -130,13 +130,7 @@ internal constructor(
 
         setupPackageLockTasks(project, platform, platformNpmInstallTask, upgradePackageLockLifecycleTask)
 
-        createSharedNpmProjectElements(
-            project = project,
-            platform = platform,
-            installDirectory = platformNpmInstallTask.flatMap { it.sharedNpmProjectDirectory },
-            lockFile = platformNpmInstallTask.flatMap { it.lockFileOutput },
-            npmInstallTask = platformNpmInstallTask,
-        )
+        setupSharedNpmProjectConsumableConfigurations(platform, project, platformNpmInstallTask)
 
         project.registerAsCollectorProject(platform)
     }
