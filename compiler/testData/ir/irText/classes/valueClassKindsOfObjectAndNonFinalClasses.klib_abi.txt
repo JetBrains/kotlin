@@ -1,0 +1,31 @@
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: false
+// - Show declarations: true
+
+// Library unique name: <main>
+abstract value class /AbstractValue { // /AbstractValue|null[0]
+    constructor <init>() // /AbstractValue.<init>|<init>(){}[0]
+}
+final value class /FromAbstractValue : /AbstractValue { // /FromAbstractValue|null[0]
+    final val x // /FromAbstractValue.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /FromAbstractValue.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /FromAbstractValue.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /FromAbstractValue.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /FromAbstractValue.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /FromAbstractValue.toString|toString(){}[0]
+}
+final value class /FromSealedValue : /SealedValue { // /FromSealedValue|null[0]
+    final val y // /FromSealedValue.y|{}y[0]
+        final fun <get-y>(): kotlin/Int // /FromSealedValue.y.<get-y>|<get-y>(){}[0]
+    constructor <init>(kotlin/Int) // /FromSealedValue.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /FromSealedValue.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /FromSealedValue.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /FromSealedValue.toString|toString(){}[0]
+}
+sealed value class /SealedValue // /SealedValue|null[0]
+final value object /ValueObject { // /ValueObject|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /ValueObject.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /ValueObject.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /ValueObject.toString|toString(){}[0]
+}

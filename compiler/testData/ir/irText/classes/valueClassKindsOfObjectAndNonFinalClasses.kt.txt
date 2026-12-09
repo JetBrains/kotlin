@@ -1,0 +1,106 @@
+abstract value class AbstractValue {
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+value class FromAbstractValue : AbstractValue {
+  constructor(x: Int) /* primary */ {
+    <this>.#x = x
+    super/*AbstractValue*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is FromAbstractValue -> return false
+    }
+    val tmp_0: FromAbstractValue = other /*as FromAbstractValue */
+    when {
+      EQEQ(arg0 = <this>.#x, arg1 = tmp_0.#x).not() -> return false
+    }
+    return true
+  }
+
+  override fun hashCode(): Int {
+    return <this>.#x.hashCode()
+  }
+
+  override fun toString(): String {
+    return "FromAbstractValue(" + "x=" + <this>.#x + ")"
+  }
+
+  val x: Int
+    get
+
+}
+
+value class FromSealedValue : SealedValue {
+  constructor(y: Int) /* primary */ {
+    <this>.#y = y
+    super/*SealedValue*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is FromSealedValue -> return false
+    }
+    val tmp_1: FromSealedValue = other /*as FromSealedValue */
+    when {
+      EQEQ(arg0 = <this>.#y, arg1 = tmp_1.#y).not() -> return false
+    }
+    return true
+  }
+
+  override fun hashCode(): Int {
+    return <this>.#y.hashCode()
+  }
+
+  override fun toString(): String {
+    return "FromSealedValue(" + "y=" + <this>.#y + ")"
+  }
+
+  val y: Int
+    get
+
+}
+
+sealed value class SealedValue {
+  protected constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+value object ValueObject {
+  private constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is ValueObject -> return false
+    }
+    val tmp_2: ValueObject = other /*as ValueObject */
+    return true
+  }
+
+  override fun hashCode(): Int {
+    return 111882224
+  }
+
+  override fun toString(): String {
+    return "ValueObject"
+  }
+
+}
