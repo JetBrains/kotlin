@@ -100,7 +100,7 @@ class KotlinKarma internal constructor(
     override val settingsState: String
         get() = "KotlinKarma($config)"
 
-    internal val isWasm: Boolean = compilation.isWasm
+    internal val isWasm: Boolean = compilation.target.isWasm
 
     internal val npmToolingDir: Provider<Directory> =
         compilation.npmToolingDir()

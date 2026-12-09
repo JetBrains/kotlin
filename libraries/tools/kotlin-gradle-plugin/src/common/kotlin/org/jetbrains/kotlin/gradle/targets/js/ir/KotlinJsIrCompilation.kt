@@ -97,7 +97,7 @@ internal fun Task.dependsOnNpmTooling(compilation: KotlinJsIrCompilation) {
         task.dependsOn(nodeJsRoot.npmInstallTaskProvider)
         task.dependsOn(nodeJsRoot.packageManagerExtension.map { it.postInstallTasks })
 
-        if (isWasm) {
+        if (target.isWasm) {
             task.dependsOn((nodeJsRoot as WasmNodeJsRootExtension).toolingInstallTaskProvider)
         }
     }

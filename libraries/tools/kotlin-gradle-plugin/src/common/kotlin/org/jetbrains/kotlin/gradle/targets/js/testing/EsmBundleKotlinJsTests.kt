@@ -49,7 +49,7 @@ internal abstract class EsmBundleKotlinJsTests @Inject constructor(
     private val fs: FileSystemOperations,
 ) : DefaultTask(), RequiresNpmDependenciesTask {
 
-    private val isWasm = compilation.isWasm
+    private val isWasm = compilation.target.isWasm
 
     /**
      * Directory where kotlin js/wasmsj linker produced binaries with tests in ESM format.
