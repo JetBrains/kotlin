@@ -5,25 +5,21 @@
 
 package org.jetbrains.kotlin.gradle.targets.js.ir
 
-import org.gradle.api.tasks.Exec
+import org.gradle.api.Action
+import org.gradle.api.DefaultTask
 import org.gradle.api.tasks.TaskProvider
-import org.jetbrains.kotlin.gradle.tasks.locateTask
-import org.jetbrains.kotlin.gradle.tasks.registerTask
-import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 
 class GenericJsEnvironmentConfigurator(subTarget: KotlinJsIrSubTarget) :
-    JsEnvironmentConfigurator<Exec>(subTarget) {
+    JsEnvironmentConfigurator<DefaultTask>(subTarget) {
 
-    override fun configureBinaryRun(binary: JsIrBinary): TaskProvider<Exec> {
-        val binaryRunName = subTarget.disambiguateCamelCased(
-            binary.mode.name.toLowerCaseAsciiOnly(),
-            "run"
-        )
+    override fun setupRun(compilation: KotlinJsIrCompilation) {
+    }
 
-        val locateTask = project.locateTask<Exec>(binaryRunName)
-        if (locateTask != null) return locateTask
+    override fun configureRun(body: Action<DefaultTask>) {
+    }
 
-        return project.registerTask(binaryRunName)
+    override fun configureBinaryRun(binary: JsIrBinary): TaskProvider<DefaultTask> {
+        throw UnsupportedOperationException("Cannot configure binary run for a generic target")
     }
 
 }
