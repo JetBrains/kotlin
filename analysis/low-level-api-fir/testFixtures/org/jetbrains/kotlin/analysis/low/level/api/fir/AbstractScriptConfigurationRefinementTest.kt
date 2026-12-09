@@ -28,6 +28,7 @@ import kotlin.script.experimental.api.collectedAnnotations
 import kotlin.script.experimental.api.defaultImports
 import kotlin.script.experimental.api.dependencies
 import kotlin.script.experimental.api.with
+import kotlin.script.experimental.host.StringScriptSource
 import kotlin.script.experimental.jvm.JvmDependency
 import kotlin.test.assertTrue
 
@@ -36,7 +37,8 @@ import kotlin.test.assertTrue
  * - via the legacy PSI-based entry points ([getScriptCollectedData] and [refineScriptCompilationConfiguration]) currently used in IJ,
  *   without any FIR session and with the classpath of the script definition passed in the configuration;
  * - in the session of the script module, via `FirScriptDefinitionProviderService`, where the annotations are resolved on top of the
- *   libraries of the script module.
+ *   libraries of the script module;
+ * - in the same session, for a non-PSI source of the same script.
  */
 abstract class AbstractScriptConfigurationRefinementTest : AbstractAnalysisApiBasedTest() {
 
@@ -58,6 +60,17 @@ abstract class AbstractScriptConfigurationRefinementTest : AbstractAnalysisApiBa
             resolutionFacade.useSiteFirSession.scriptDefinitionProviderService?.getRefinedConfiguration(KtFileScriptSource(mainFile))
         }
 
+        // The same script as a non-PSI source (e.g., a script imported by another one), refined in the PSI-based session
+        val renderedNonPsiSourceRefinementInSession = try {
+            val nonPsiSource = StringScriptSource(mainFile.text, mainFile.name)
+            val result = withResolutionFacade(mainFile) { resolutionFacade ->
+                resolutionFacade.useSiteFirSession.scriptDefinitionProviderService?.getRefinedConfiguration(nonPsiSource)
+            }
+            renderRefinementResult(result)
+        } catch (e: Exception) {
+            "status: exception\n${e::class.simpleName}: ${e.message}"
+        }
+
         val actual = buildString {
             appendLine("-- collected annotations --")
             if (collectedAnnotations.isEmpty()) {
@@ -71,6 +84,9 @@ abstract class AbstractScriptConfigurationRefinementTest : AbstractAnalysisApiBa
             appendLine()
             appendLine("-- refinement in the script session --")
             appendLine(renderRefinementResult(refinedInSession))
+            appendLine()
+            appendLine("-- refinement of a non-PSI source in the script session --")
+            appendLine(renderedNonPsiSourceRefinementInSession)
         }
 
         testServices.assertions.assertEqualsToTestOutputFile(actual)
