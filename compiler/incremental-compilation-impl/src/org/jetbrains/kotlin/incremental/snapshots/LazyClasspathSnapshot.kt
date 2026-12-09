@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.incremental.classpathDiff.*
 import org.jetbrains.kotlin.incremental.classpathDiff.ClasspathSnapshotShrinker.shrinkClasspath
 import org.jetbrains.kotlin.incremental.storage.ListExternalizer
 import org.jetbrains.kotlin.incremental.storage.loadFromFile
+import java.lang.ref.WeakReference
 
 /**
  * There are 2 steps where we need to load the current classpath snapshot and shrink it:
@@ -27,7 +28,7 @@ internal class LazyClasspathSnapshot(
     private val reporter: ClasspathSnapshotBuildReporter
 ) {
     private var currentClasspathSnapshot: List<AccessibleClassSnapshot>? = null
-    private var computedShrunkClasspathAgainstPreviousLookups: List<AccessibleClassSnapshot>? = null
+    private var computedShrunkClasspathAgainstPreviousLookups: Pair<WeakReference<LookupStorage>, List<AccessibleClassSnapshot>>? = null
     private var savedShrunkClasspathSnapshot: List<AccessibleClassSnapshot>? = null
 
     fun getCurrentClasspathSnapshot(metricToReportIfComputing: LazySnapshotLoadingMetrics): List<AccessibleClassSnapshot> {
@@ -53,8 +54,8 @@ internal class LazyClasspathSnapshot(
 
     fun getComputedShrunkClasspathAgainstPreviousLookups(lookupStorage: LookupStorage, metricToReportIfComputing: LazySnapshotLoadingMetrics): List<AccessibleClassSnapshot> {
         val stored = computedShrunkClasspathAgainstPreviousLookups
-        if (stored != null) {
-            return stored
+        if (stored != null && stored.first.get() === lookupStorage) {
+            return stored.second
         }
 
         val computed = reporter.measure(metricToReportIfComputing.calculateShrunkClasspathTag) {
@@ -70,7 +71,7 @@ internal class LazyClasspathSnapshot(
                 currentClasspathSnapshot!!, lookupStorage, metricsReporter
             )
         }
-        computedShrunkClasspathAgainstPreviousLookups = computed
+        computedShrunkClasspathAgainstPreviousLookups = WeakReference(lookupStorage) to computed
         return computed
     }
 
