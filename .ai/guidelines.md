@@ -37,6 +37,17 @@ Running the root `./gradlew generateTests` separately is only needed for modules
 When adding, changing, or proofreading compiler diagnostic messages (errors and warnings),
 follow the [Diagnostic Message Style Guide](../docs/diagnostic_message_style_guide.md).
 
+## Code Rules
+
+`code-rules.md` files hold rules for the code in their directory and its subdirectories;
+the AI code review (`repo/auto-code-review`) checks changes against them.
+A rule applies to the files that match its `Applies to:` patterns (`.gitignore` syntax, relative to the directory
+of the `code-rules.md`). `@path` lines at the top of a file include the rules from another file
+(`@/path` is relative to the repository root).
+
+Before changing or creating a file, read the `code-rules.md` files in its directory and in every parent directory
+up to the repository root, including the files they include, and follow the rules that apply to the file.
+
 ## Areas
 
 **BEFORE running tests, modifying, or investigating code — identify the area and READ its docs.**
