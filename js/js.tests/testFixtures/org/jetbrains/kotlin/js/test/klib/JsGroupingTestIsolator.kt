@@ -63,7 +63,7 @@ class JsGroupingTestIsolator(
     private val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>> = emptyList(),
 ) : GroupingTestIsolator(testServices, affectsFileGenerators = true) {
     override val directiveContainers: List<DirectivesContainer>
-        get() = listOfNotNull(
+        get() = listOf(
             ConfigurationDirectives,
             JsEnvironmentConfigurationDirectives,
             CodegenTestDirectives,
@@ -71,7 +71,7 @@ class JsGroupingTestIsolator(
             CustomKlibCompilerTestDirectives,
             FirDiagnosticsDirectives,
             KlibAbiDumpDirectives,
-            JsAstDirectives.takeIf { isolateTestsWithJsAstChecks },
+            JsAstDirectives,
         )
 
     override fun computeBatchToken(moduleStructure: TestModuleStructure): BatchToken {
