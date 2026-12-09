@@ -34,12 +34,12 @@ object KtResolveExtensionTestSupport {
         val RESOLVE_EXTENSION_PACKAGE by valueDirective(
             "Package name for resolve extension or resolve extension file",
             DirectiveApplicability.Any,
-            ::FqName,
+            parser = ::FqName,
         )
         val RESOLVE_EXTENSION_SHADOWED by valueDirective(
             "File name regex(es) to shadow in resolve extension",
             DirectiveApplicability.Module,
-            ::Regex,
+            parser = ::Regex,
         )
 
         val RESOLVE_EXTENSION_FILE by directive(

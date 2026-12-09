@@ -14,12 +14,14 @@ import org.jetbrains.kotlin.library.abi.AbiSignatureVersion
 import org.jetbrains.kotlin.library.abi.ExperimentalLibraryAbiReader
 import org.jetbrains.kotlin.library.abi.impl.AbiSignatureVersions
 import org.jetbrains.kotlin.test.backend.handlers.KlibAbiDumpHandler.Companion.DEFAULT_ABI_SIGNATURE_VERSION
+import org.jetbrains.kotlin.test.directives.model.DirectiveTrait
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 
 @OptIn(ExperimentalLibraryAbiReader::class)
 object KlibAbiDumpDirectives : SimpleDirectivesContainer() {
     val DUMP_KLIB_ABI by enumDirective<KlibAbiDumpMode>(
-        description = "Enable dumping ABI of the KLIB library with a specific mode"
+        description = "Enable dumping ABI of the KLIB library with a specific mode",
+        traits = setOf(DirectiveTrait.Dump),
     )
 
     val KLIB_ABI_DUMP_EXCLUDED_PACKAGES by valueDirective<AbiCompoundName>(
