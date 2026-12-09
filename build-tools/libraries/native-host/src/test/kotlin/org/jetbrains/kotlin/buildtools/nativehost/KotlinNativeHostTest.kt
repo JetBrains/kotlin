@@ -24,7 +24,7 @@ import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
 import kotlin.test.assertEquals
 
-@Isolated("The HostManager comparison modifies system properties")
+@Isolated("Changes the os.name and os.arch system properties")
 class KotlinNativeHostTest {
 
     class Expected(
@@ -91,8 +91,8 @@ class KotlinNativeHostTest {
     fun `name agrees with HostManager`(osName: String, osArch: String, @Suppress("UNUSED_PARAMETER") expected: Expected) {
         withSystemProperties(osName, osArch) {
             val host = KotlinNativeHost.current()
-            // HostManager keeps the case of an unknown `os.name`, the library lowercases it.
-            // HostManager also keeps the raw `os.arch` of 32-bit x86 (`i386`, `i686`), the library names them all `x86`.
+            // platformName() keeps the case of an unknown `os.name`, the library lowercases it.
+            // It also keeps the raw `os.arch` of 32-bit x86 (`i386`, `i686`), the library names them all `x86`.
             val platformName = HostManager.platformName().lowercase()
             assertEquals(if (host.architecture == X86) platformName.replace(osArch, "x86") else platformName, host.name)
         }

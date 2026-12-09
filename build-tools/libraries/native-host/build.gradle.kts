@@ -12,9 +12,9 @@ dependencies {
     api(project(":native:kotlin-konan-targets"))
 
     testImplementation(libs.junit.jupiter.params)
-    // HostManager, which the tests compare the library with
+    // The tests compare the library with the Kotlin/Native data in this module
     testImplementation(project(":native:kotlin-native-utils"))
-    // @MustRunOnChangesInNative for the tests that compare with HostManager
+    // @MustRunOnChangesInNative for those tests
     testImplementation(project(":repo:test-runtime"))
 }
 

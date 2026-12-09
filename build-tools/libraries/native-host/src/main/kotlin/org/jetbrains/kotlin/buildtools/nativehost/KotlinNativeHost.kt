@@ -11,9 +11,8 @@ import java.util.Locale
 /**
  * A machine that runs builds, described by its [os] and [architecture].
  *
- * Nothing here throws. `HostManager` from `kotlin-native-utils` throws on a host without a Kotlin/Native
- * distribution, such as Linux ARM64. What Kotlin/Native supports on a host depends on the Kotlin/Native version,
- * see [KotlinNativeTargetSupport].
+ * Nothing here throws, not even on a host without a Kotlin/Native distribution, such as Linux ARM64. What
+ * Kotlin/Native supports on a host depends on the Kotlin/Native version, see [KotlinNativeTargetSupport].
  *
  * Hosts are equal if their [os] and [architecture] are equal. [name] is not compared.
  *
