@@ -1,0 +1,25 @@
+@Target(allowedTargets = [kotlin.annotation.AnnotationTarget.CONSTRUCTOR])
+annotation class Ctor
+
+expect class Primary expect constructor
+
+expect class PrimaryWithParameter expect constructor(x: Int)
+
+expect class PrimaryWithVisibility internal expect constructor(x: Int)
+
+expect class PrimaryWithAnnotation @Ctor
+expect constructor(x: Int)
+
+expect class Secondary {
+  expect constructor(s: String)
+
+  internal expect constructor(i: Int)
+
+  expect fun member()
+}
+
+expect class NoConstructors
+
+expect class Outer {
+  expect class Nested expect constructor(x: Int)
+}

@@ -1,0 +1,5 @@
+open class Derived : lib.Base() {
+  open override fun openFunction()
+
+  override fun function()
+}
