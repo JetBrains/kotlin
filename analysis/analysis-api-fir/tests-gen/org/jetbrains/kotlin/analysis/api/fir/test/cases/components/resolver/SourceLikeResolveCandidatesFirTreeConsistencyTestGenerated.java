@@ -2984,6 +2984,12 @@ public class SourceLikeResolveCandidatesFirTreeConsistencyTestGenerated extends 
     }
 
     @Test
+    @TestMetadata("annotationArgumentCallInContextParameterOfFunctionType.kt")
+    public void testAnnotationArgumentCallInContextParameterOfFunctionType() {
+      run("annotationArgumentCallInContextParameterOfFunctionType.kt");
+    }
+
+    @Test
     @TestMetadata("callableReferenceOnFunctionWithContextParameters.kt")
     public void testCallableReferenceOnFunctionWithContextParameters() {
       run("callableReferenceOnFunctionWithContextParameters.kt");
@@ -7477,6 +7483,12 @@ public class SourceLikeResolveCandidatesFirTreeConsistencyTestGenerated extends 
     @TestMetadata("ambiguousWithInferredTypeParameters.kt")
     public void testAmbiguousWithInferredTypeParameters() {
       run("ambiguousWithInferredTypeParameters.kt");
+    }
+
+    @Test
+    @TestMetadata("annotationArgumentCallInDanglingContextParameterList.kt")
+    public void testAnnotationArgumentCallInDanglingContextParameterList() {
+      run("annotationArgumentCallInDanglingContextParameterList.kt");
     }
 
     @Test

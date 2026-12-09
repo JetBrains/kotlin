@@ -50,6 +50,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleCodeFragmentCollectDiagnosticsT
   }
 
   @Test
+  @TestMetadata("contextInContextParameterOfFunctionType.kt")
+  public void testContextInContextParameterOfFunctionType() {
+    run("contextInContextParameterOfFunctionType.kt");
+  }
+
+  @Test
+  @TestMetadata("contextInDanglingContextParameterList.kt")
+  public void testContextInDanglingContextParameterList() {
+    run("contextInDanglingContextParameterList.kt");
+  }
+
+  @Test
   @TestMetadata("evalJvm.kt")
   public void testEvalJvm() {
     run("evalJvm.kt");

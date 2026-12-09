@@ -1,0 +1,9 @@
+class A
+
+class B
+
+context(A@A, B@B)
+fun withContextReceivers()
+
+context(b@B, A@A)
+fun withMixedContextList()

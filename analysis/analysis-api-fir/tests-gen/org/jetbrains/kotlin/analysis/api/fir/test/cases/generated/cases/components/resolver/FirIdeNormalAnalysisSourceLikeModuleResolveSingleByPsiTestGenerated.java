@@ -3006,6 +3006,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleResolveSingleByPsiTestGenerated
     }
 
     @Test
+    @TestMetadata("annotationArgumentCallInContextParameterOfFunctionType.kt")
+    public void testAnnotationArgumentCallInContextParameterOfFunctionType() {
+      run("annotationArgumentCallInContextParameterOfFunctionType.kt");
+    }
+
+    @Test
     @TestMetadata("callableReferenceOnFunctionWithContextParameters.kt")
     public void testCallableReferenceOnFunctionWithContextParameters() {
       run("callableReferenceOnFunctionWithContextParameters.kt");
@@ -7499,6 +7505,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleResolveSingleByPsiTestGenerated
     @TestMetadata("ambiguousWithInferredTypeParameters.kt")
     public void testAmbiguousWithInferredTypeParameters() {
       run("ambiguousWithInferredTypeParameters.kt");
+    }
+
+    @Test
+    @TestMetadata("annotationArgumentCallInDanglingContextParameterList.kt")
+    public void testAnnotationArgumentCallInDanglingContextParameterList() {
+      run("annotationArgumentCallInDanglingContextParameterList.kt");
     }
 
     @Test
