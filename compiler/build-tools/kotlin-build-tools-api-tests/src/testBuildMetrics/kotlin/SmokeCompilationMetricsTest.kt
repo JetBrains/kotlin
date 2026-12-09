@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.model.*
 import org.jetbrains.kotlin.test.TestMetadata
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.DisplayName
 import java.nio.file.Path
 import kotlin.io.path.readText
@@ -36,6 +35,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             val expectedNames = when (this) {
                 is MetadataProject -> Metadata.nonIncrementalMetricNames
                 is JvmProject -> Jvm.nonIncrementalMetricNames
+                is NativeProject -> Native.nonIncrementalMetricNames
                 else -> Klib.nonIncrementalMetricNames
             } + maybeGetDaemonMetricNames()
 
@@ -84,7 +84,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
     @TestMetadata("basic-multimodule-project/module-1")
     fun testIncrementalCompilationMetrics(project: ProjectCreator) {
         project {
-            assumeFalse(this is MetadataProject)
+            assumeIncrementalCompilationSupported()
             val isJvm = this is JvmProject
             val module1 = module("basic-multimodule-project/module-1")
             val module2 = module("basic-multimodule-project/module-2", listOf(module1))
@@ -253,6 +253,8 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
         private const val IR_PRE_LOWERING = "$SOURCES_ROUND_COMPILER_TIME -> Compiler IR pre-lowering"
         private const val KLIB_DIRECTORY_SIZE = "KLIB directory cumulative size"
         private const val KLIB_IR_DIRECTORY_SIZE = "$KLIB_DIRECTORY_SIZE/IR (main)"
+        private const val KLIB_FILE_SIZE = "KLIB file cumulative size"
+        private const val KLIB_IR_FILE_SIZE = "$KLIB_FILE_SIZE/IR (main)"
 
         object Common {
             val gcMetricNames = setOf(
@@ -365,12 +367,14 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
                 "$KLIB_DIRECTORY_SIZE -> $KLIB_IR_DIRECTORY_SIZE -> $KLIB_IR_DIRECTORY_SIZE/IR types",
             )
 
-            val nonIncrementalMetricNames = Common.nonIncrementalMetricNames + directorySizeMetricNames + setOf(
+            val compilerPhaseMetricNames = setOf(
                 "$SOURCES_ROUND_COMPILER_TIME -> Compiler translation to IR",
                 IR_PRE_LOWERING,
                 "$SOURCES_ROUND_COMPILER_TIME -> Compiler IR Serialization",
                 "$SOURCES_ROUND_COMPILER_TIME -> Compiler Klib writing",
             )
+
+            val nonIncrementalMetricNames = Common.nonIncrementalMetricNames + directorySizeMetricNames + compilerPhaseMetricNames
 
             val incrementalMetricNames = Common.incrementalMetricNames + nonIncrementalMetricNames + setOf(
                 "Run compilation -> Write history file",
@@ -392,6 +396,28 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             val nonIncrementalMetricNames = Common.nonIncrementalMetricNames + Klib.metadataDirectorySizeMetricNames + setOf(
                 "$SOURCES_ROUND_COMPILER_TIME -> Compiler Klib metadata writing",
             )
+        }
+
+        object Native {
+            val fileSizeMetricNames = setOf(
+                KLIB_FILE_SIZE,
+                "$KLIB_FILE_SIZE -> $KLIB_FILE_SIZE/Manifest file",
+                "$KLIB_FILE_SIZE -> $KLIB_FILE_SIZE/Metadata",
+                "$KLIB_FILE_SIZE -> $KLIB_FILE_SIZE/Resources",
+                "$KLIB_FILE_SIZE -> $KLIB_FILE_SIZE/Indices",
+                "$KLIB_FILE_SIZE -> $KLIB_FILE_SIZE/Native-specific binary data",
+                "$KLIB_FILE_SIZE -> $KLIB_IR_FILE_SIZE",
+                "$KLIB_FILE_SIZE -> $KLIB_IR_FILE_SIZE -> $KLIB_IR_FILE_SIZE/IR bodies",
+                "$KLIB_FILE_SIZE -> $KLIB_IR_FILE_SIZE -> $KLIB_IR_FILE_SIZE/IR declarations",
+                "$KLIB_FILE_SIZE -> $KLIB_IR_FILE_SIZE -> $KLIB_IR_FILE_SIZE/IR file entries",
+                "$KLIB_FILE_SIZE -> $KLIB_IR_FILE_SIZE -> $KLIB_IR_FILE_SIZE/IR files",
+                "$KLIB_FILE_SIZE -> $KLIB_IR_FILE_SIZE -> $KLIB_IR_FILE_SIZE/IR signatures",
+                "$KLIB_FILE_SIZE -> $KLIB_IR_FILE_SIZE -> $KLIB_IR_FILE_SIZE/IR signatures (debug info)",
+                "$KLIB_FILE_SIZE -> $KLIB_IR_FILE_SIZE -> $KLIB_IR_FILE_SIZE/IR strings",
+                "$KLIB_FILE_SIZE -> $KLIB_IR_FILE_SIZE -> $KLIB_IR_FILE_SIZE/IR types",
+            )
+
+            val nonIncrementalMetricNames = Common.nonIncrementalMetricNames + fileSizeMetricNames + Klib.compilerPhaseMetricNames
         }
 
         init {
