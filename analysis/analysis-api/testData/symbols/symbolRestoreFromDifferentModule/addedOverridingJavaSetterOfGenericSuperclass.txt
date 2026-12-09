@@ -70,11 +70,8 @@ KaNamedFunctionSymbol:
 
 Restored in Sources of restoreInContextOf:
 KaNamedFunctionSymbol:
-  anchorPsi: PsiMethodImpl
-  annotations: [
-    java/lang/Override()
-      psi: null
-  ]
+  anchorPsi: PsiClassImpl
+  annotations: []
   callableId: /Derived.setFoo
   contextParameters: []
   contextReceivers: []
@@ -89,14 +86,14 @@ KaNamedFunctionSymbol:
   isInfix: false
   isInline: false
   isOperator: false
-  isOverride: false
+  isOverride: true
   isStatic: false
   isSuspend: false
   isTailRec: false
   location: CLASS
   modality: OPEN
   name: setFoo
-  origin: JAVA_SOURCE
+  origin: SUBSTITUTION_OVERRIDE
   psi: PsiMethodImpl
   realPsi: null
   receiverParameter: null
@@ -107,7 +104,7 @@ KaNamedFunctionSymbol:
   typeParameters: []
   valueParameters: [
     KaValueParameterSymbol:
-      anchorPsi: PsiParameterImpl
+      anchorPsi: PsiClassImpl
       annotations: []
       callableId: null
       contextParameters: []
@@ -128,9 +125,9 @@ KaNamedFunctionSymbol:
       location: LOCAL
       modality: FINAL
       name: value
-      origin: JAVA_SOURCE
+      origin: SUBSTITUTION_OVERRIDE
       primaryConstructorProperty: null
-      psi: PsiParameterImpl
+      psi: PsiClassImpl
       realPsi: null
       receiverParameter: null
       returnType: KaFlexibleType:

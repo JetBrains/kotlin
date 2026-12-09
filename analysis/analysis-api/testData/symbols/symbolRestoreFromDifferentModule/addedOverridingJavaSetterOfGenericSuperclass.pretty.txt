@@ -2,5 +2,4 @@ Initial from Sources of main:
 override fun setFoo(value: kotlin.String!)
 
 Restored in Sources of restoreInContextOf:
-@java.lang.Override
-open fun setFoo(value: kotlin.String!)
+override fun setFoo(value: kotlin.String!)

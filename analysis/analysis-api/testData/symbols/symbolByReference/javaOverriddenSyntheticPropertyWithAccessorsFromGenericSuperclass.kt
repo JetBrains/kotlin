@@ -1,6 +1,4 @@
 // ISSUE: KT-92424
-// DO_NOT_REQUIRE_SYMBOL_RESTORATION
-// DO_NOT_REQUIRE_NON_PSI_SYMBOL_RESTORATION
 // The accessors are substitution overrides in 'Derived', whose scope hides them behind the property
 // FILE: main.kt
 interface I {
