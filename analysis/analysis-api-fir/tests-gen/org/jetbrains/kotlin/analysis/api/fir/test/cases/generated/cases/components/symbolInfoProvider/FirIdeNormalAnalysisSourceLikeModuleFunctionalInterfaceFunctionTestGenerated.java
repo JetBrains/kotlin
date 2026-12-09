@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.symbolInfoProvider.AbstractFunctionalInterfaceFunctionTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.symbolInfoProvider.AbstractFunctionalInterfaceFunctionTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Test;
 
@@ -71,6 +71,54 @@ public class FirIdeNormalAnalysisSourceLikeModuleFunctionalInterfaceFunctionTest
   @TestMetadata("javaSamInterface.kt")
   public void testJavaSamInterface() {
     run("javaSamInterface.kt");
+  }
+
+  @Test
+  @TestMetadata("localFunInterface.kt")
+  public void testLocalFunInterface() {
+    run("localFunInterface.kt");
+  }
+
+  @Test
+  @TestMetadata("localFunInterfaceInLambda.kt")
+  public void testLocalFunInterfaceInLambda() {
+    run("localFunInterfaceInLambda.kt");
+  }
+
+  @Test
+  @TestMetadata("localFunInterfaceInLocalClass.kt")
+  public void testLocalFunInterfaceInLocalClass() {
+    run("localFunInterfaceInLocalClass.kt");
+  }
+
+  @Test
+  @TestMetadata("localFunInterfaceInMemberFunction.kt")
+  public void testLocalFunInterfaceInMemberFunction() {
+    run("localFunInterfaceInMemberFunction.kt");
+  }
+
+  @Test
+  @TestMetadata("localFunInterfaceInScript.kts")
+  public void testLocalFunInterfaceInScript() {
+    run("localFunInterfaceInScript.kts");
+  }
+
+  @Test
+  @TestMetadata("localFunInterfaceWithTypeParameters.kt")
+  public void testLocalFunInterfaceWithTypeParameters() {
+    run("localFunInterfaceWithTypeParameters.kt");
+  }
+
+  @Test
+  @TestMetadata("localTypeAliasToFunInterface.kt")
+  public void testLocalTypeAliasToFunInterface() {
+    run("localTypeAliasToFunInterface.kt");
+  }
+
+  @Test
+  @TestMetadata("localTypeAliasToLocalFunInterface.kt")
+  public void testLocalTypeAliasToLocalFunInterface() {
+    run("localTypeAliasToLocalFunInterface.kt");
   }
 
   @Test

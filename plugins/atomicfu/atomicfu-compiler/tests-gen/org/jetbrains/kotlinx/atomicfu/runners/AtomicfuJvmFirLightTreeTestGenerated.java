@@ -200,6 +200,12 @@ public class AtomicfuJvmFirLightTreeTestGenerated extends AbstractAtomicfuJvmFir
     }
 
     @Test
+    @TestMetadata("LoopWithInlineScopesNumbers.kt")
+    public void testLoopWithInlineScopesNumbers() {
+      run("LoopWithInlineScopesNumbers.kt");
+    }
+
+    @Test
     @TestMetadata("MultiInitTest.kt")
     public void testMultiInitTest() {
       run("MultiInitTest.kt");
@@ -227,6 +233,12 @@ public class AtomicfuJvmFirLightTreeTestGenerated extends AbstractAtomicfuJvmFir
     @TestMetadata("UncheckedCastTest.kt")
     public void testUncheckedCastTest() {
       run("UncheckedCastTest.kt");
+    }
+
+    @Test
+    @TestMetadata("UsageInExtensions.kt")
+    public void testUsageInExtensions() {
+      run("UsageInExtensions.kt");
     }
   }
 
@@ -265,6 +277,12 @@ public class AtomicfuJvmFirLightTreeTestGenerated extends AbstractAtomicfuJvmFir
     @TestMetadata("CompanionFunctions.kt")
     public void testCompanionFunctions() {
       run("CompanionFunctions.kt");
+    }
+
+    @Test
+    @TestMetadata("CompanionLoopingFunctions.kt")
+    public void testCompanionLoopingFunctions() {
+      run("CompanionLoopingFunctions.kt");
     }
 
     @Test
@@ -311,6 +329,12 @@ public class AtomicfuJvmFirLightTreeTestGenerated extends AbstractAtomicfuJvmFir
     @Test
     public void testAllFilesPresentInDelegated() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/atomicfu/atomicfu-compiler/testData/box/delegated"), Pattern.compile("^(.+)\\.kt$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("DelegatedPropertiesAdvancedTest.kt")
+    public void testDelegatedPropertiesAdvancedTest() {
+      run("DelegatedPropertiesAdvancedTest.kt");
     }
 
     @Test

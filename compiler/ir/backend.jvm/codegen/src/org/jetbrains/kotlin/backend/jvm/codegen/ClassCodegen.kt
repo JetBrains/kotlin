@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.backend.jvm.codegen
 
-import com.intellij.util.ArrayUtil
 import org.jetbrains.kotlin.backend.common.lower.ANNOTATION_IMPLEMENTATION
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.codegen.AnnotationCodegen.Companion.annotationClass
@@ -149,10 +148,7 @@ class ClassCodegen private constructor(
         generated = true
 
         // Generate PermittedSubclasses attribute for sealed class.
-        if (config.languageVersionSettings.supportsFeature(LanguageFeature.JvmPermittedSubclassesAttributeForSealed) &&
-            irClass.modality == Modality.SEALED &&
-            config.target >= JvmTarget.JVM_17
-        ) {
+        if (irClass.modality == Modality.SEALED && config.target >= JvmTarget.JVM_17) {
             generatePermittedSubclasses()
         }
 
@@ -187,7 +183,6 @@ class ClassCodegen private constructor(
 
         visitor.visitSMAP(
             smap,
-            !config.languageVersionSettings.supportsFeature(LanguageFeature.CorrectSourceMappingSyntax),
             parentFunction != null && parentFunction.isInline,
             config.shouldValidateBytecode
         )
@@ -228,8 +223,9 @@ class ClassCodegen private constructor(
             owner != null && namedClass == owner -> false
             // Neither is an abstract value class (matches javac): only concrete value classes can be flattened or scalarized.
             namedClass?.modality == Modality.ABSTRACT || namedClass?.modality == Modality.SEALED -> false
-            // A Kotlin value class compiled as a Valhalla value class
-            namedClass?.isKotlinValhallaValueClass(config.languageVersionSettings) == true -> true
+            // A Kotlin value class compiled as a Valhalla value class, or of a library expected to be recompiled like this compilation.
+            namedClass?.isCompiledAsValhallaValueClass(config.languageVersionSettings) == true ||
+                    namedClass?.isKotlinValhallaValueClass(config.languageVersionSettings) == true -> true
             // A Kotlin value class compiled as an identity class because of its superclass becomes a value class once its superclass is
             // recompiled, so it is listed just the same, like a class annotated with `@WillBecomeValue`.
             namedClass?.isKotlinValueClassCompiledAsIdentityClassBySuperclass(config.languageVersionSettings) == true -> true
@@ -248,7 +244,7 @@ class ClassCodegen private constructor(
     private fun IrType.classNamedBy(descriptor: String): IrClass? {
         val erasure = (this as? IrSimpleType)?.erasedUpperBound ?: return null
         if (descriptor == typeMapper.mapClass(erasure).descriptor) return erasure
-        return InlineClassAbi.unboxType(eraseIfTypeParameter())?.classNamedBy(descriptor)
+        return InlineClassAbi.unboxType(eraseIfTypeParameter(), substituteTypeArguments = false)?.classNamedBy(descriptor)
     }
 
     private fun collectLoadableMethodDescriptors(method: IrFunction, methodDescriptor: String) {
@@ -383,7 +379,7 @@ class ClassCodegen private constructor(
             if (metadata != null) {
                 metadataSerializer.serialize(metadata)?.let { [proto, stringTable] ->
                     AsmUtil.writeAnnotationData(
-                        av, JvmProtoBufUtil.writeData(proto, stringTable), ArrayUtil.toStringArray(stringTable.strings),
+                        av, JvmProtoBufUtil.writeData(proto, stringTable), stringTable.strings.toTypedArray(),
                     )
                 }
             }
@@ -449,7 +445,7 @@ class ClassCodegen private constructor(
                 flags and (Opcodes.ACC_SYNTHETIC or Opcodes.ACC_ENUM) == 0 &&
                 (field.origin != IrDeclarationOrigin.FIELD_FOR_OBJECT_INSTANCE || !irClass.isSyntheticSingleton)
             ) {
-                annotationCodegen.generateNullabilityAnnotation(field)
+                annotationCodegen.generateNullabilityAnnotation(field, fieldType)
             }
             annotationCodegen.generateTypeAnnotations(field.type, TypeAnnotationPosition.FieldType(field))
         }
@@ -652,7 +648,7 @@ private fun IrClass.getFlags(languageVersionSettings: LanguageVersionSettings): 
     origin.flags or
             getVisibilityAccessFlagForClass() or
             (if (isAnnotatedWithDeprecated) Opcodes.ACC_DEPRECATED else 0) or
-            getSynthAccessFlag(languageVersionSettings) or
+            getSynthAccessFlag() or
             when {
                 isAnnotationClass -> Opcodes.ACC_ANNOTATION or Opcodes.ACC_INTERFACE or Opcodes.ACC_ABSTRACT
                 isInterface -> Opcodes.ACC_INTERFACE or Opcodes.ACC_ABSTRACT
@@ -661,12 +657,10 @@ private fun IrClass.getFlags(languageVersionSettings: LanguageVersionSettings): 
                 else -> Opcodes.ACC_SUPER or modality.flags
             }.let { if (isKotlinValhallaValueClass(languageVersionSettings)) it and ACC_IDENTITY.inv() else it }
 
-private fun IrClass.getSynthAccessFlag(languageVersionSettings: LanguageVersionSettings): Int {
+private fun IrClass.getSynthAccessFlag(): Int {
     if (hasAnnotation(JVM_SYNTHETIC_ANNOTATION_FQ_NAME))
         return Opcodes.ACC_SYNTHETIC
-    if (origin == IrDeclarationOrigin.GENERATED_SAM_IMPLEMENTATION &&
-        languageVersionSettings.supportsFeature(LanguageFeature.SamWrapperClassesAreSynthetic)
-    )
+    if (origin == IrDeclarationOrigin.GENERATED_SAM_IMPLEMENTATION)
         return Opcodes.ACC_SYNTHETIC
     return 0
 }
@@ -681,12 +675,11 @@ private fun IrField.computeFieldFlags(context: JvmBackendContext, languageVersio
             (if (hasAnnotation(VOLATILE_ANNOTATION_FQ_NAME)) Opcodes.ACC_VOLATILE else 0) or
             (if (hasAnnotation(TRANSIENT_ANNOTATION_FQ_NAME)) Opcodes.ACC_TRANSIENT else 0) or
             (if (hasAnnotation(JVM_SYNTHETIC_ANNOTATION_FQ_NAME) ||
-                isPrivateCompanionFieldInInterface(languageVersionSettings)
+                isPrivateCompanionFieldInInterface()
             ) Opcodes.ACC_SYNTHETIC else 0)
 
-private fun IrField.isPrivateCompanionFieldInInterface(languageVersionSettings: LanguageVersionSettings): Boolean =
+private fun IrField.isPrivateCompanionFieldInInterface(): Boolean =
     origin == IrDeclarationOrigin.FIELD_FOR_OBJECT_INSTANCE &&
-            languageVersionSettings.supportsFeature(LanguageFeature.ProperVisibilityForCompanionObjectInstanceField) &&
             parentAsClass.isJvmInterface &&
             DescriptorVisibilities.isPrivate(parentAsClass.companionObject()!!.visibility)
 

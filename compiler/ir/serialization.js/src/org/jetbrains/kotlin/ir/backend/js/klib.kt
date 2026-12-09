@@ -5,23 +5,21 @@
 
 package org.jetbrains.kotlin.ir.backend.js
 
-import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.backend.common.*
-import org.jetbrains.kotlin.backend.common.linkage.partial.partialLinkageConfig
 import org.jetbrains.kotlin.backend.common.serialization.*
 import org.jetbrains.kotlin.backend.common.serialization.metadata.KlibSingleFileMetadataSerializer
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.KotlinCompilerVersion
+import org.jetbrains.kotlin.config.incrementalResultsConsumer
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.descriptors.ModuleDescriptor
-import org.jetbrains.kotlin.incremental.js.IncrementalDataProvider
 import org.jetbrains.kotlin.ir.*
 import org.jetbrains.kotlin.ir.backend.js.lower.serialization.ir.JsIrLinker
 import org.jetbrains.kotlin.ir.backend.js.lower.serialization.ir.JsIrModuleSerializer
 import org.jetbrains.kotlin.ir.declarations.IrFactory
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.util.ExternalDependenciesGenerator
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.js.config.JSConfigurationKeys
 import org.jetbrains.kotlin.library.*
@@ -31,7 +29,6 @@ import org.jetbrains.kotlin.library.writer.KlibWriter
 import org.jetbrains.kotlin.library.writer.includeIr
 import org.jetbrains.kotlin.library.writer.includeMetadata
 import org.jetbrains.kotlin.platform.wasm.WasmTarget
-import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.util.PerformanceManager
 import org.jetbrains.kotlin.util.PhaseType
 import org.jetbrains.kotlin.util.metadataVersion
@@ -61,13 +58,17 @@ private fun deserializeDependencies(
 ): IrModuleDependencies {
     val dependencies = klibs.all.map { klib: KotlinLibrary ->
         val descriptor: ModuleDescriptor = mapping(klib)
-        when {
-            klibs.included == null -> irLinker.deserializeIrModuleHeader(descriptor, klib, { DeserializationStrategy.EXPLICITLY_EXPORTED })
-            filesToLoad != null && klib == klibs.included -> irLinker.deserializeDirtyFiles(descriptor, klib, filesToLoad)
-            filesToLoad != null && klib != klibs.included -> irLinker.deserializeHeadersWithInlineBodies(descriptor, klib)
-            klib == klibs.included -> irLinker.deserializeIrModuleHeader(descriptor, klib, { DeserializationStrategy.ALL })
-            else -> irLinker.deserializeIrModuleHeader(descriptor, klib, { DeserializationStrategy.EXPLICITLY_EXPORTED })
+        val deserializationStrategy: DeserializationStrategyResolver = when {
+            klibs.included == null -> DeserializationStrategy.EXPLICITLY_EXPORTED
+            filesToLoad != null && klib == klibs.included -> { filePath: String ->
+                if (filePath in filesToLoad) DeserializationStrategy.ALL else DeserializationStrategy.WITH_INLINE_BODIES
+            }
+            filesToLoad != null && klib != klibs.included -> DeserializationStrategy.WITH_INLINE_BODIES
+            klib == klibs.included -> DeserializationStrategy.ALL
+            else -> DeserializationStrategy.EXPLICITLY_EXPORTED
         }
+
+        irLinker.createAndRegisterModuleDeserializer(descriptor, klib, deserializationStrategy).moduleFragment
     }
 
     return IrModuleDependencies(
@@ -86,7 +87,7 @@ fun loadIr(
 
     val mainModuleLib = modulesStructure.klibs.included
         ?: error("No module with ${modulesStructure.mainModulePath} found")
-    val friendModules = mapOf(mainModuleLib.uniqueName to modulesStructure.klibs.friends.map { it.uniqueName })
+    val friendModules = mapOf(mainModuleLib to modulesStructure.klibs.friends)
 
     return getIrModuleInfoForKlib(
         klibs = modulesStructure.klibs,
@@ -106,16 +107,16 @@ fun loadIrForSingleModule(
 
     val mainModuleLib = modulesStructure.klibs.included
         ?: error("No module with ${modulesStructure.mainModulePath} found")
-    val friendModules = mapOf(mainModuleLib.uniqueName to modulesStructure.klibs.friends.map { it.uniqueName })
+    val friendModules = mapOf(mainModuleLib to modulesStructure.klibs.friends)
     val irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
         configuration.diagnosticsCollector,
         configuration.languageVersionSettings,
+        configuration.parseTreeKind,
     )
 
     val irLinker = JsIrLinker(
         configuration = configuration,
         symbolTable = symbolTable,
-        partialLinkageConfig = configuration.partialLinkageConfig,
         irDiagnosticReporter = irDiagnosticReporter,
         friendModules = friendModules
     )
@@ -124,11 +125,10 @@ fun loadIrForSingleModule(
     var mainFragment: IrModuleFragment? = null
     val deserializedFragments = modulesStructure.klibs.all.map { klib ->
         val moduleDescriptor = modulesStructure.getModuleDescriptor(klib)
-        val fragment = if (klib == modulesStructure.klibs.included) {
-            irLinker.deserializeFullModule(moduleDescriptor, klib)
-        } else {
-            irLinker.deserializeHeadersWithInlineBodies(moduleDescriptor, klib)
-        }
+        val deserializationStrategy =
+            if (klib == modulesStructure.klibs.included) DeserializationStrategy.ALL else DeserializationStrategy.WITH_INLINE_BODIES
+
+        val fragment = irLinker.createAndRegisterModuleDeserializer(moduleDescriptor, klib, deserializationStrategy).moduleFragment
 
         if (klib == modulesStructure.klibs.included) {
             mainFragment = fragment
@@ -143,11 +143,13 @@ fun loadIrForSingleModule(
     check(mainFragment != null)
     check(stdlibFragment != null)
 
+    irLinker.finalizeInitialization()
+
     @OptIn(InternalSymbolFinderAPI::class)
     val irBuiltIns = IrBuiltInsForLinker(irLinker, configuration.languageVersionSettings)
 
-    ExternalDependenciesGenerator(symbolTable, listOf(irLinker)).generateUnboundSymbolsAsDependencies()
-    irLinker.postProcess(irBuiltIns, inOrAfterLinkageStep = true)
+    irLinker.drainDeserializationQueue()
+    irLinker.finalizeIrLinkage(irBuiltIns)
 
     val isStdlibCompilation = mainFragment == stdlibFragment
 
@@ -185,7 +187,7 @@ fun loadIrForSingleModule(
 @OptIn(ObsoleteDescriptorBasedAPI::class)
 private fun getIrModuleInfoForKlib(
     klibs: LoadedKlibs,
-    friendModules: Map<String, List<String>>,
+    friendModules: Map<KotlinLibrary, Collection<KotlinLibrary>>,
     configuration: CompilerConfiguration,
     symbolTable: SymbolTable,
     mapping: (KotlinLibrary) -> ModuleDescriptor,
@@ -193,12 +195,12 @@ private fun getIrModuleInfoForKlib(
     val irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
         configuration.diagnosticsCollector,
         configuration.languageVersionSettings,
+        configuration.parseTreeKind,
     )
 
     val irLinker = JsIrLinker(
         configuration = configuration,
         symbolTable = symbolTable,
-        partialLinkageConfig = configuration.partialLinkageConfig,
         irDiagnosticReporter = irDiagnosticReporter,
         friendModules = friendModules
     )
@@ -211,11 +213,13 @@ private fun getIrModuleInfoForKlib(
         mapping = mapping
     )
 
+    irLinker.finalizeInitialization()
+
     @OptIn(InternalSymbolFinderAPI::class)
     val irBuiltIns = IrBuiltInsForLinker(irLinker, configuration.languageVersionSettings)
 
-    ExternalDependenciesGenerator(symbolTable, listOf(irLinker)).generateUnboundSymbolsAsDependencies()
-    irLinker.postProcess(irBuiltIns, inOrAfterLinkageStep = true)
+    irLinker.drainDeserializationQueue()
+    irLinker.finalizeIrLinkage(irBuiltIns)
 
     return IrModuleInfo(
         module = moduleDependencies.allDependencies.single { it.kotlinLibrary == klibs.included },
@@ -236,19 +240,6 @@ private fun String.parseSerializedIrFileFingerprints(): List<SerializedIrFileFin
     return split(FILE_FINGERPRINTS_SEPARATOR).mapNotNull(SerializedIrFileFingerprint::fromString)
 }
 
-private typealias ProcessFun = (
-    sourceFile: File,
-    fileData: ByteArray,
-    types: ByteArray,
-    signatures: ByteArray,
-    strings: ByteArray,
-    declarations: ByteArray,
-    bodies: ByteArray,
-    fqn: ByteArray,
-    debugInfo: ByteArray?,
-    fileEntries: ByteArray?
-) -> Unit
-
 fun serializeModuleIntoKlib(
     moduleName: String,
     configuration: CompilerConfiguration,
@@ -264,7 +255,7 @@ fun serializeModuleIntoKlib(
     wasmTarget: WasmTarget? = null,
     performanceManager: PerformanceManager? = null
 ) {
-    val incrementalResultsConsumer = configuration.get(JSConfigurationKeys.INCREMENTAL_RESULTS_CONSUMER)
+    val incrementalResultsConsumer = configuration.incrementalResultsConsumer
     val serializerOutput = performanceManager.tryMeasurePhaseTime(PhaseType.IrSerialization) {
         serializeModuleIntoKlib(
             moduleName = moduleFragment.name.asString(),
@@ -302,6 +293,7 @@ fun serializeModuleIntoKlib(
                     compiledFile.irData!!.processIrFile(ioFile, icConsumer::processIrFile)
                     compiledFile.irInlineData?.processIrFile(ioFile, icConsumer::processIrInlineFile)
                     icConsumer.processIrInlineIds(ioFile, inlineIds)
+                    compiledFile.signatureIndex?.let { icConsumer.processSignatureIndex(ioFile, it) }
                 }
             },
         )
@@ -351,76 +343,8 @@ fun serializeModuleIntoKlib(
 const val KLIB_PROPERTY_SERIALIZED_IR_FILE_FINGERPRINTS = "serializedIrFileFingerprints"
 const val KLIB_PROPERTY_SERIALIZED_KLIB_FINGERPRINT = "serializedKlibFingerprint"
 
-fun <SourceFile> shouldGoToNextIcRound(
-    compilerConfiguration: CompilerConfiguration,
-    createMetadataSerializer: () -> KlibSingleFileMetadataSerializer<SourceFile>,
-): Boolean {
-    val nextRoundChecker = compilerConfiguration.get(JSConfigurationKeys.INCREMENTAL_NEXT_ROUND_CHECKER) ?: return false
-    createMetadataSerializer().run {
-        forEachFile { _, ioFile, sourceFile, _, _ ->
-            val protoBuf = serializeSingleFileMetadata(sourceFile)
-            // to minimize the number of IC rounds, we should inspect all proto for changes first,
-            // then go to the next round if needed, with all new dirty files
-            nextRoundChecker.checkProtoChanges(ioFile, protoBuf.toByteArray())
-        }
-    }
-    return nextRoundChecker.shouldGoToNextRound()
-}
-
 private fun List<IrModuleFragment>.getUniqueNameForEachFragment(): Map<IrModuleFragment, String> {
     return this.mapNotNull { moduleFragment ->
         moduleFragment.kotlinLibrary?.jsOutputName?.let { moduleFragment to it }
     }.toMap()
 }
-
-fun IncrementalDataProvider.getSerializedData(nonCompiledSources: Set<File>): List<KotlinFileSerializedData> {
-    val compiledIrFiles = serializedIrFiles
-    val compiledIrInlineFiles = serializedIrInlineFiles
-    val compiledMetaFiles = compiledPackageParts
-
-    assert(compiledIrFiles.size == compiledMetaFiles.size)
-
-    val storage = mutableListOf<KotlinFileSerializedData>()
-
-    for (f in compiledIrFiles.keys) {
-        if (f in nonCompiledSources) continue
-
-        val irData = compiledIrFiles[f] ?: error("No Ir Data found for file $f")
-        val metaFile = compiledMetaFiles[f] ?: error("No Meta Data found for file $f")
-        val irFile = with(irData) {
-            SerializedIrFile(
-                fileData,
-                String(fqn),
-                f.path.replace('\\', '/'),
-                types,
-                signatures,
-                strings,
-                bodies,
-                declarations,
-                debugInfo,
-                fileEntries,
-            )
-        }
-        val irInlineFile = compiledIrInlineFiles[f]?.run {
-            SerializedIrFile(
-                fileData,
-                String(fqn),
-                f.path.replace('\\', '/'),
-                types,
-                signatures,
-                strings,
-                bodies,
-                declarations,
-                debugInfo,
-                fileEntries,
-            )
-        }
-        storage.add(KotlinFileSerializedData(metaFile.metadata, irFile, irInlineFile))
-    }
-    return storage
-}
-
-
-@JvmName("getSerializedDataByPsiFiles")
-fun IncrementalDataProvider.getSerializedData(newSources: List<KtFile>): List<KotlinFileSerializedData> =
-    getSerializedData(newSources.mapNotNullTo(mutableSetOf()) { KtPsiSourceFile(it).toIoFileOrNull() })

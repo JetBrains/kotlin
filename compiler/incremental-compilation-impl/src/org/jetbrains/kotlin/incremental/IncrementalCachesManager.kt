@@ -20,7 +20,6 @@ import com.google.common.io.Closer
 import org.jetbrains.kotlin.compilerRunner.OutputItemsCollectorImpl
 import org.jetbrains.kotlin.incremental.components.SubtypeTracker
 import org.jetbrains.kotlin.incremental.storage.BasicMapsOwner
-import org.jetbrains.kotlin.serialization.SerializerExtensionProtocol
 import java.io.Closeable
 import java.io.File
 
@@ -47,10 +46,15 @@ abstract class IncrementalCachesManager<PlatformCache : AbstractIncrementalCache
     val compilerPluginFilesCache: CompilerPluginFilesCache = CompilerPluginFilesCache(compilerPluginFilesCacheDir, icContext).apply { registerCache() }
     abstract val platformCache: PlatformCache
 
+    init {
+        icContext.compilerGeneratedSyntheticSources.addAll(compilerPluginFilesCache.getSourceFilesGeneratedByPlugins())
+    }
+
     open fun recordCompilerPluginFilesCaches(outputItemsCollector: OutputItemsCollectorImpl) {
         compilerPluginFilesCache.let {
             it.recordSourceFilesReferencedByPlugins(outputItemsCollector.sourcesReferencedByCompilerPlugin)
             it.recordOutputFilesGeneratedByPlugins(outputItemsCollector.outputsFileGeneratedForPlugin)
+            it.recordSourceFilesGeneratedByPlugins(outputItemsCollector.sourceFileGeneratedForPlugin)
         }
     }
 
@@ -85,16 +89,15 @@ open class IncrementalJvmCachesManager(
     ).apply { registerCache() }
 }
 
-class IncrementalJsCachesManager(
-    icContext: IncrementalCompilationContext,
-    serializerProtocol: SerializerExtensionProtocol,
-    cachesRootDir: File,
-) : IncrementalCachesManager<IncrementalJsCache>(icContext, cachesRootDir) {
-    private val jsCacheFile = File(cachesRootDir, "js").apply { mkdirs() }
-    override val platformCache = IncrementalJsCache(jsCacheFile, icContext, serializerProtocol).apply { registerCache() }
+enum class KlibCachePlatform {
+    JS, Wasm, Native
+}
 
-    override fun recordCompilerPluginFilesCaches(outputItemsCollector: OutputItemsCollectorImpl) {
-        super.recordCompilerPluginFilesCaches(outputItemsCollector)
-        compilerPluginFilesCache.recordSourceFilesGeneratedByPlugins(outputItemsCollector.sourceFileGeneratedForPlugin)
-    }
+class IncrementalKlibCachesManager(
+    icContext: IncrementalCompilationContext,
+    cachesRootDir: File,
+    targetPlatform: KlibCachePlatform,
+) : IncrementalCachesManager<IncrementalKlibCache>(icContext, cachesRootDir) {
+    private val klibCacheFile = File(cachesRootDir, targetPlatform.name.lowercase()).apply { mkdirs() }
+    override val platformCache = IncrementalKlibCache(klibCacheFile, icContext).apply { registerCache() }
 }

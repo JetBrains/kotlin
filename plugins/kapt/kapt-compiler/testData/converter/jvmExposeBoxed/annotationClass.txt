@@ -17,8 +17,6 @@
  */
 @kotlin.Metadata()
 public final class Annotated {
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String id = null;
 
     @kotlin.jvm.JvmExposeBoxed(jvmName = "")
     public Annotated(@org.jetbrains.annotations.NotNull()
@@ -33,8 +31,10 @@ public final class Annotated {
     @kotlin.jvm.JvmExposeBoxed(jvmName = "")
     @org.jetbrains.annotations.NotNull()
     public final Id getId() {
-        return null;
+        throw null;
     }
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String id = null;
 }
 
 ////////////////////
@@ -75,8 +75,6 @@ public final class Annotated {
  */
 @kotlin.Metadata()
 public final class Id {
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String value = null;
 
     @kotlin.jvm.JvmExposeBoxed(jvmName = "")
     public Id(@org.jetbrains.annotations.NotNull()
@@ -86,22 +84,24 @@ public final class Id {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getValue() {
-        return null;
+        throw null;
     }
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String value = null;
 
     @java.lang.Override()
     public boolean equals(java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }
 

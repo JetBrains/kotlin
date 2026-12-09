@@ -5,47 +5,32 @@
 
 package org.jetbrains.kotlin.fir.analysis.checkers.syntax
 
-import com.intellij.psi.PsiElement
-import org.jetbrains.kotlin.*
+import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
+import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirBasicExpressionChecker
 import org.jetbrains.kotlin.fir.builder.FirSyntaxErrors
 import org.jetbrains.kotlin.fir.expressions.FirStatement
-import org.jetbrains.kotlin.psi.KtExpression
-import org.jetbrains.kotlin.psi.KtImplementationDetail
-import org.jetbrains.kotlin.psi.psiUtil.nextLeaf
-import org.jetbrains.kotlin.psi.psiUtil.prevLeaf
+import org.jetbrains.kotlin.fir.syntax.withSyntax
 
 /**
  * Reports a literal glued to an identifier, a number or a keyword, as in `a foo"bar"` or `1in a`, see
- * [KtLiteralPrefixAndSuffix].
+ * [org.jetbrains.kotlin.KtLiteralPrefixAndSuffix].
  *
- * Only the PSI tree is handled here. Under the light tree the same check is part of
- * `KotlinLightParser.checkOrReportSyntaxErrors`, which already walks the whole tree in document order right after
- * parsing, whereas this checker only gets the literal and reaches its neighbours with [prevLeaf] / [nextLeaf], which
- * climb the tree back up once per literal (KT-88399). Their cost is unclear, but the PSI path is not
- * performance-critical, so it is acceptable here.
+ * Only the trees whose parser doesn't report this on its own provide the sources here,
+ * see [org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent.findProhibitedLiteralPrefixSource].
  */
-@OptIn(KtImplementationDetail::class)
-object FirPrefixAndSuffixSyntaxChecker : FirExpressionSyntaxChecker<FirStatement, KtExpression>() {
-    override fun isApplicable(element: FirStatement, source: KtSourceElement): Boolean =
-        source is KtPsiSourceElement &&
-                source.kind !is KtFakeSourceElementKind &&
-                source.elementType in KtLiteralPrefixAndSuffix.relevantLiteralTypes
-
+object FirPrefixAndSuffixSyntaxChecker : FirBasicExpressionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    override fun checkPsi(element: FirStatement, source: KtPsiSourceElement, psi: KtExpression) {
-        fun check(affix: PsiElement, prefix: Boolean) {
-            if (KtLiteralPrefixAndSuffix.isProhibitedPrefixOrSuffix(affix.node.elementType)) {
-                reporter.reportOn(
-                    affix.toKtPsiSourceElement(),
-                    if (prefix) FirSyntaxErrors.TRAILING_WHITESPACE_REQUIRED else FirSyntaxErrors.LEADING_WHITESPACE_REQUIRED
-                )
-            }
-        }
+    override fun check(expression: FirStatement) {
+        val source = expression.source ?: return
+        if (source.kind is KtFakeSourceElementKind) return
 
-        psi.prevLeaf()?.let { check(it, prefix = true) }
-        psi.nextLeaf()?.let { check(it, prefix = false) }
+        withSyntax {
+            source.findProhibitedLiteralPrefixSource()?.let { reporter.reportOn(it, FirSyntaxErrors.TRAILING_WHITESPACE_REQUIRED) }
+            source.findProhibitedLiteralSuffixSource()?.let { reporter.reportOn(it, FirSyntaxErrors.LEADING_WHITESPACE_REQUIRED) }
+        }
     }
 }

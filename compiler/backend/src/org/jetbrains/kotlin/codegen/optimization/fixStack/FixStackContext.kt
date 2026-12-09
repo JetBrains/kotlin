@@ -16,13 +16,12 @@
 
 package org.jetbrains.kotlin.codegen.optimization.fixStack
 
-import com.intellij.util.SmartList
-import com.intellij.util.containers.Stack
 import org.jetbrains.kotlin.codegen.InsnSequence
 import org.jetbrains.kotlin.codegen.inline.isAfterInlineMarker
 import org.jetbrains.kotlin.codegen.inline.isBeforeInlineMarker
 import org.jetbrains.kotlin.codegen.pseudoInsns.PseudoInsn
 import org.jetbrains.kotlin.codegen.pseudoInsns.parsePseudoInsnOrNull
+import org.jetbrains.kotlin.utils.SmartList
 import org.jetbrains.org.objectweb.asm.Opcodes
 import org.jetbrains.org.objectweb.asm.tree.AbstractInsnNode
 import org.jetbrains.org.objectweb.asm.tree.JumpInsnNode
@@ -46,7 +45,7 @@ internal class FixStackContext(val methodNode: MethodNode) {
             restoreStackMarkersForSaveMarker.getOrPut(save) { SmartList() }.add(restore)
         }
 
-        val inlineMarkersStack = Stack<AbstractInsnNode>()
+        val inlineMarkersStack = ArrayDeque<AbstractInsnNode>()
 
         InsnSequence(methodNode.instructions).forEach { insnNode ->
             val pseudoInsn = parsePseudoInsnOrNull(insnNode)
@@ -58,11 +57,11 @@ internal class FixStackContext(val methodNode: MethodNode) {
                 pseudoInsn == PseudoInsn.FAKE_ALWAYS_FALSE_IFEQ ->
                     visitFakeAlwaysFalseIfeq(insnNode)
                 isBeforeInlineMarker(insnNode) -> {
-                    inlineMarkersStack.push(insnNode)
+                    inlineMarkersStack.addLast(insnNode)
                 }
                 isAfterInlineMarker(insnNode) -> {
                     assert(inlineMarkersStack.isNotEmpty()) { "Mismatching after inline method marker at ${indexOf(insnNode)}" }
-                    openingInlineMethodMarker[insnNode] = inlineMarkersStack.pop()
+                    openingInlineMethodMarker[insnNode] = inlineMarkersStack.removeLast()
                 }
             }
         }

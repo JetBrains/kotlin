@@ -91,6 +91,26 @@ public interface JsCompilerLinkingArguments : JsCompilerArguments,
         JsCompilerLinkingArgument("X_ES_CLASSES", KotlinReleaseVersion(1, 8, 20))
 
     /**
+     * Variables in generated JavaScript code are declared with 'let' or 'const' keywords instead of 'var'
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_ES_CONST_LET: JsCompilerLinkingArgument<Boolean> =
+        JsCompilerLinkingArgument("X_ES_CONST_LET", KotlinReleaseVersion(2, 5, 20))
+
+    /**
+     * Compile functions with default arguments using the ES2015 default parameter syntax. Enabled by default in case of ES2015 target usage
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_ES_DEFAULT_PARAMETERS: JsCompilerLinkingArgument<Boolean?> =
+        JsCompilerLinkingArgument("X_ES_DEFAULT_PARAMETERS", KotlinReleaseVersion(2, 5, 20))
+
+    /**
      * Enable ES2015 generator functions usage inside the compiled code. Enabled by default in case of ES2015 target usage
      *
      * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
@@ -169,6 +189,16 @@ public interface JsCompilerLinkingArguments : JsCompilerArguments,
     @ExperimentalCompilerArgument
     public val X_IR_MINIMIZED_MEMBER_NAMES: JsCompilerLinkingArgument<Boolean> =
         JsCompilerLinkingArgument("X_IR_MINIMIZED_MEMBER_NAMES", KotlinReleaseVersion(1, 7, 0))
+
+    /**
+     * Generate one .js file per class and per top-level declaration set.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_IR_PER_CLASS: JsCompilerLinkingArgument<Boolean> =
+        JsCompilerLinkingArgument("X_IR_PER_CLASS", KotlinReleaseVersion(2, 5, 20))
 
     /**
      * Generate one .js file per source file.

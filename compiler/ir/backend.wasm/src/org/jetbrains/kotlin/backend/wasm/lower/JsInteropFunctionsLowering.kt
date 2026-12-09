@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.ir.util.isNullable
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.OperatorNameConventions
+import org.jetbrains.kotlin.wasm.WasmSpecialExportNames.CALL_FUNCTION_PREFIX
 
 val JS_EXPORT_ADAPTER by IrDeclarationOriginImpl.Regular
 val KOTLIN_TO_JS_CLOSURE_ORIGIN by IrDeclarationOriginImpl.Regular
@@ -453,7 +454,7 @@ class JsInteropFunctionsLowering(val context: WasmBackendContext) : DeclarationT
         // `undefined` is adapted to `null`, any other value is received as a nullable JS reference and checked for `null` if needed.
         if (kind == JsValueKind.OPTIONAL_PARAMETER) {
             val adapter = makeNullable().jsToKotlinAdapterIfNeeded(JsValueKind.PARAMETER)!!
-            return UndefinedOrAdapter(if (isNullable()) adapter else CombineAdapter(CheckNotNullNoAdapter(this), adapter))
+            return if (isNullable()) adapter else CombineAdapter(CheckNotNullNoAdapter(this), adapter)
         }
 
         val notNullType = makeNotNull()
@@ -529,7 +530,7 @@ class JsInteropFunctionsLowering(val context: WasmBackendContext) : DeclarationT
 
     private fun createKotlinClosureCaller(info: FunctionTypeInfo): IrSimpleFunction {
         val result = context.irFactory.buildFun {
-            name = Name.identifier("$CALL_FUNCTION${info.signatureString}")
+            name = Name.identifier("$CALL_FUNCTION_PREFIX${info.signatureString}")
             returnType = info.adaptedResultType
             origin = KOTLIN_TO_JS_CLOSURE_ORIGIN
         }
@@ -918,27 +919,6 @@ class JsInteropFunctionsLowering(val context: WasmBackendContext) : DeclarationT
     }
 
     /**
-     * Effectively `if (value === undefined) null else adapter(value)`
-     */
-    inner class UndefinedOrAdapter(
-        private val adapter: InteropTypeAdapter
-    ) : InteropTypeAdapter {
-        override val fromType: IrType = adapter.fromType.makeNullable()
-        override val toType: IrType = adapter.toType.makeNullable()
-        override fun adapt(expression: IrExpression, builder: IrBuilderWithScope): IrExpression {
-            return builder.irComposite {
-                val tmp = irTemporary(expression)
-                +irIfThenElse(
-                    type = toType,
-                    condition = irCall(adapters.jsIsUndefinedAdapter).also { it.arguments[0] = irGet(tmp) },
-                    thenPart = irNull(toType),
-                    elsePart = irImplicitCast(adapter.adapt(irGet(tmp), builder), toType)
-                )
-            }
-        }
-    }
-
-    /**
      * Effectively `adapter(value!!)`
      */
     inner class CheckNotNullAndAdapter(
@@ -1022,7 +1002,6 @@ class JsInteropFunctionsLowering(val context: WasmBackendContext) : DeclarationT
     }
 
     companion object {
-        const val CALL_FUNCTION = "__callFunction_"
         val JS_CALL_INTEROP_FUNCTION by IrDeclarationOriginImpl.Synthetic
     }
 }

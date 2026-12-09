@@ -12,12 +12,15 @@ import org.jetbrains.kotlin.backend.konan.ir.externalSymbolOrThrow
 import org.jetbrains.kotlin.backend.konan.ir.isAbstract
 import org.jetbrains.kotlin.backend.konan.ir.isUnit
 import org.jetbrains.kotlin.backend.konan.serialization.AbstractKonanIrMangler
+import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrField
+import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.path
+import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.objcinterop.isExternalObjCClass
 import org.jetbrains.kotlin.ir.objcinterop.isKotlinObjCClass
 import org.jetbrains.kotlin.ir.util.file
@@ -27,8 +30,12 @@ import org.jetbrains.kotlin.ir.util.getConstArgument
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.util.parentClassOrNull
 import org.jetbrains.kotlin.ir.util.render
+import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
+import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.uniqueName
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
 // This file describes the ABI for Kotlin descriptors of exported declarations.
@@ -39,6 +46,7 @@ object KonanBinaryInterface {
 
     internal const val MANGLE_FUN_PREFIX = "kfun"
     internal const val MANGLE_CLASS_PREFIX = "kclass"
+    internal const val MANGLE_CLASS_BODY_PREFIX = "kclassbody"
     internal const val MANGLE_FIELD_PREFIX = "kfield"
 
     private val mangler = object : AbstractKonanIrMangler(withReturnType = true, allowOutOfScopeTypeParameters = true) {}
@@ -58,9 +66,13 @@ object KonanBinaryInterface {
 
     val IrClass.typeInfoSymbolName: String get() = typeInfoSymbolNameImpl(null)
 
+    val IrClass.classBodyTypeName: String get() = classBodyTypeNameImpl(null)
+
     fun IrFunction.privateSymbolName(containerName: String): String = funSymbolNameImpl(containerName)
 
     fun IrClass.privateTypeInfoSymbolName(containerName: String): String = typeInfoSymbolNameImpl(containerName)
+
+    fun IrClass.privateClassBodyTypeName(containerName: String): String = classBodyTypeNameImpl(containerName)
 
     fun isExported(declaration: IrDeclaration) = exportChecker.run {
         check(declaration, SpecialDeclarationType.REGULAR) || declaration.isPlatformSpecificExported()
@@ -99,6 +111,11 @@ object KonanBinaryInterface {
     private fun IrClass.typeInfoSymbolNameImpl(containerName: String?): String {
         val fqName = fqNameForIrSerialization.toString()
         return withPrefix(MANGLE_CLASS_PREFIX, containerName?.plus(".$fqName") ?: fqName)
+    }
+
+    private fun IrClass.classBodyTypeNameImpl(containerName: String?): String {
+        val fqName = fqNameForIrSerialization.toString()
+        return withPrefix(MANGLE_CLASS_BODY_PREFIX, containerName?.plus(".$fqName") ?: fqName)
     }
 }
 
@@ -147,6 +164,72 @@ fun IrField.computeSymbolName() = with(KonanBinaryInterface) { symbolName }.repl
 fun IrClass.computeTypeInfoSymbolName() = with(KonanBinaryInterface) { typeInfoSymbolName }.replaceSpecialSymbols()
 
 fun IrClass.computePrivateTypeInfoSymbolName(containerName: String) = with(KonanBinaryInterface) { privateTypeInfoSymbolName(containerName) }.replaceSpecialSymbols()
+
+fun IrClass.computeClassBodyTypeName() = with(KonanBinaryInterface) { classBodyTypeName }.replaceSpecialSymbols()
+
+fun IrClass.computePrivateClassBodyTypeName(containerName: String) = with(KonanBinaryInterface) { privateClassBodyTypeName(containerName) }.replaceSpecialSymbols()
+
+/**
+ * The name identifying [this] class in every compilation that sees it.
+ * It is the key the class hierarchy pieces of the separate compilations are stitched together by.
+ */
+internal fun IrClass.crossModuleName(): String =
+        cachedCrossModuleName ?: computeCrossModuleName().also { cachedCrossModuleName = it }
+
+private var IrClass.cachedCrossModuleName: String? by irAttribute(copyByDefault = false)
+
+/**
+ * A qualified name alone only identifies a class that is exported: a private, local or anonymous one can carry
+ * the same qualified name in another file, so a non-exported class is prefixed with its file path, the same way
+ * [KonanBinaryInterface.privateTypeInfoSymbolName] does it.
+ * That is still not enough to tell apart the classes the lowerings generate, so a homonym of another class of the
+ * same file gets its [homonymIndex] appended.
+ */
+private fun IrClass.computeCrossModuleName(): String {
+    // A qualified name alone only identifies a class that is exported.
+    // A private, local or anonymous class can carry the same qualified name in another file,
+    // so a non-exported class is prefixed with its file path, the same way [KonanBinaryInterface.privateTypeInfoSymbolName] does it.
+    val fqName = fqNameForIrSerialization.toString()
+    if (isExported) return fqName.replaceSpecialSymbols()
+    // That is still not enough to tell apart the classes the lowerings generate, so a homonym of another class of the
+    // same file gets its [homonymIndex] appended.
+    val index = homonymIndex.takeIf { it != 0 }?.let { "#$it" } ?: ""
+    return "${file.path}.$fqName$index".replaceSpecialSymbols()
+}
+
+/**
+ * The position of [this] class among the classes of its file carrying the same qualified name, zero if it is
+ * the only one.
+ * Classes with clashing names may be generated by some lowerings e.g. the SAM conversion.
+ */
+private val IrClass.homonymIndex: Int
+    get() {
+        val file = file
+        val homonyms = (file.homonymClasses ?: file.computeHomonymClasses().also { file.homonymClasses = it })
+        return homonyms[this] ?: 0
+    }
+
+private var IrFile.homonymClasses: Map<IrClass, Int>? by irAttribute(copyByDefault = false)
+
+private fun IrFile.computeHomonymClasses(): Map<IrClass, Int> {
+    val classesByName = mutableMapOf<FqName, MutableList<IrClass>>()
+    acceptVoid(object : IrVisitorVoid() {
+        override fun visitElement(element: IrElement) {
+            element.acceptChildrenVoid(this)
+        }
+
+        override fun visitClass(declaration: IrClass) {
+            classesByName.getOrPut(declaration.fqNameForIrSerialization) { mutableListOf() }.add(declaration)
+            super.visitClass(declaration)
+        }
+    })
+    val indices = mutableMapOf<IrClass, Int>()
+    for (classesWithSameName in classesByName.values) {
+        if (classesWithSameName.size == 1) continue
+        classesWithSameName.forEachIndexed { index, irClass -> indices[irClass] = index }
+    }
+    return indices
+}
 
 /**
  * Delegates to different naming strategies depending on whether the function is exported or not.

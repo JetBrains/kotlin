@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.resolver.AbstractResolveSingleByPsiTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.resolver.AbstractResolveSingleByPsiTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -43,6 +43,18 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
 
   private void run(String fileName) {
     runTest("analysis/analysis-api/testData/components/resolver/singleByPsi/" + fileName);
+  }
+
+  @Test
+  @TestMetadata("actualAndExpectClassDefaultValueInLibrarySource.kt")
+  public void testActualAndExpectClassDefaultValueInLibrarySource() {
+    run("actualAndExpectClassDefaultValueInLibrarySource.kt");
+  }
+
+  @Test
+  @TestMetadata("actualAndExpectClassInLibrarySource.kt")
+  public void testActualAndExpectClassInLibrarySource() {
+    run("actualAndExpectClassInLibrarySource.kt");
   }
 
   @Test
@@ -510,6 +522,24 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
   @TestMetadata("EqualsOperatorNoInfix.kt")
   public void testEqualsOperatorNoInfix() {
     run("EqualsOperatorNoInfix.kt");
+  }
+
+  @Test
+  @TestMetadata("expectAndActualClassInLibrarySource.kt")
+  public void testExpectAndActualClassInLibrarySource() {
+    run("expectAndActualClassInLibrarySource.kt");
+  }
+
+  @Test
+  @TestMetadata("expectAndActualNestedClassInLibrarySource.kt")
+  public void testExpectAndActualNestedClassInLibrarySource() {
+    run("expectAndActualNestedClassInLibrarySource.kt");
+  }
+
+  @Test
+  @TestMetadata("expectClassAndActualTypeAliasInLibrarySource.kt")
+  public void testExpectClassAndActualTypeAliasInLibrarySource() {
+    run("expectClassAndActualTypeAliasInLibrarySource.kt");
   }
 
   @Test
@@ -1104,6 +1134,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
   @TestMetadata("prefixUnaryOperatorWithArrayAccessConvention_complexDispatcher.kt")
   public void testPrefixUnaryOperatorWithArrayAccessConvention_complexDispatcher() {
     run("prefixUnaryOperatorWithArrayAccessConvention_complexDispatcher.kt");
+  }
+
+  @Test
+  @TestMetadata("privateTopLevelPropertyClashInLibrarySource.kt")
+  public void testPrivateTopLevelPropertyClashInLibrarySource() {
+    run("privateTopLevelPropertyClashInLibrarySource.kt");
   }
 
   @Test
@@ -1728,9 +1764,183 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
     }
 
     @Test
+    @TestMetadata("getGenericAndExtension.kt")
+    public void testGetGenericAndExtension() {
+      run("getGenericAndExtension.kt");
+    }
+
+    @Test
     @TestMetadata("getOperator.kt")
     public void testGetOperator() {
       run("getOperator.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignContextGet.kt")
+    public void testPlusAssignContextGet() {
+      run("plusAssignContextGet.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignContextGet_base.kt")
+    public void testPlusAssignContextGet_base() {
+      run("plusAssignContextGet_base.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignGenericGet.kt")
+    public void testPlusAssignGenericGet() {
+      run("plusAssignGenericGet.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignGenericGet_base.kt")
+    public void testPlusAssignGenericGet_base() {
+      run("plusAssignGenericGet_base.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignGenericPlus.kt")
+    public void testPlusAssignGenericPlus() {
+      run("plusAssignGenericPlus.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignGenericPlus_base.kt")
+    public void testPlusAssignGenericPlus_base() {
+      run("plusAssignGenericPlus_base.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignSamIndex.kt")
+    public void testPlusAssignSamIndex() {
+      run("plusAssignSamIndex.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignSamIndex_base.kt")
+    public void testPlusAssignSamIndex_base() {
+      run("plusAssignSamIndex_base.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignTwoIndices.kt")
+    public void testPlusAssignTwoIndices() {
+      run("plusAssignTwoIndices.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignTwoIndices_base.kt")
+    public void testPlusAssignTwoIndices_base() {
+      run("plusAssignTwoIndices_base.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignVarargGetOverloads.kt")
+    public void testPlusAssignVarargGetOverloads() {
+      run("plusAssignVarargGetOverloads.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignVarargGetOverloads_base.kt")
+    public void testPlusAssignVarargGetOverloads_base() {
+      run("plusAssignVarargGetOverloads_base.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignVarargIndices.kt")
+    public void testPlusAssignVarargIndices() {
+      run("plusAssignVarargIndices.kt");
+    }
+
+    @Test
+    @TestMetadata("plusAssignVarargIndices_base.kt")
+    public void testPlusAssignVarargIndices_base() {
+      run("plusAssignVarargIndices_base.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncGenericGet.kt")
+    public void testPostfixIncGenericGet() {
+      run("postfixIncGenericGet.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncGenericGetAndExtension.kt")
+    public void testPostfixIncGenericGetAndExtension() {
+      run("postfixIncGenericGetAndExtension.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncGenericGetAndExtension_base.kt")
+    public void testPostfixIncGenericGetAndExtension_base() {
+      run("postfixIncGenericGetAndExtension_base.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncGenericGet_base.kt")
+    public void testPostfixIncGenericGet_base() {
+      run("postfixIncGenericGet_base.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncGetOverloads.kt")
+    public void testPostfixIncGetOverloads() {
+      run("postfixIncGetOverloads.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncGetOverloads_base.kt")
+    public void testPostfixIncGetOverloads_base() {
+      run("postfixIncGetOverloads_base.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncSamIndex.kt")
+    public void testPostfixIncSamIndex() {
+      run("postfixIncSamIndex.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncSamIndex_base.kt")
+    public void testPostfixIncSamIndex_base() {
+      run("postfixIncSamIndex_base.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncSmartCastIndex.kt")
+    public void testPostfixIncSmartCastIndex() {
+      run("postfixIncSmartCastIndex.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncSmartCastIndex_base.kt")
+    public void testPostfixIncSmartCastIndex_base() {
+      run("postfixIncSmartCastIndex_base.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncTwoIndices.kt")
+    public void testPostfixIncTwoIndices() {
+      run("postfixIncTwoIndices.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncTwoIndices_base.kt")
+    public void testPostfixIncTwoIndices_base() {
+      run("postfixIncTwoIndices_base.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncVarargIndices.kt")
+    public void testPostfixIncVarargIndices() {
+      run("postfixIncVarargIndices.kt");
+    }
+
+    @Test
+    @TestMetadata("postfixIncVarargIndices_base.kt")
+    public void testPostfixIncVarargIndices_base() {
+      run("postfixIncVarargIndices_base.kt");
     }
 
     @Test
@@ -1768,6 +1978,150 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
       @TestMetadata("getFunction.kt")
       public void testGetFunction() {
         run("getFunction.kt");
+      }
+
+      @Test
+      @TestMetadata("plusAssignInapplicableGetAndPlus.kt")
+      public void testPlusAssignInapplicableGetAndPlus() {
+        run("plusAssignInapplicableGetAndPlus.kt");
+      }
+
+      @Test
+      @TestMetadata("plusAssignInapplicableGetAndPlus_base.kt")
+      public void testPlusAssignInapplicableGetAndPlus_base() {
+        run("plusAssignInapplicableGetAndPlus_base.kt");
+      }
+
+      @Test
+      @TestMetadata("plusAssignInapplicablePlus.kt")
+      public void testPlusAssignInapplicablePlus() {
+        run("plusAssignInapplicablePlus.kt");
+      }
+
+      @Test
+      @TestMetadata("plusAssignInapplicablePlus_base.kt")
+      public void testPlusAssignInapplicablePlus_base() {
+        run("plusAssignInapplicablePlus_base.kt");
+      }
+
+      @Test
+      @TestMetadata("plusAssignInapplicableSet.kt")
+      public void testPlusAssignInapplicableSet() {
+        run("plusAssignInapplicableSet.kt");
+      }
+
+      @Test
+      @TestMetadata("plusAssignInapplicableSet_base.kt")
+      public void testPlusAssignInapplicableSet_base() {
+        run("plusAssignInapplicableSet_base.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncInapplicableGet.kt")
+      public void testPostfixIncInapplicableGet() {
+        run("postfixIncInapplicableGet.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncInapplicableGetAndOperation.kt")
+      public void testPostfixIncInapplicableGetAndOperation() {
+        run("postfixIncInapplicableGetAndOperation.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncInapplicableGetAndOperation_base.kt")
+      public void testPostfixIncInapplicableGetAndOperation_base() {
+        run("postfixIncInapplicableGetAndOperation_base.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncInapplicableGetAndSet.kt")
+      public void testPostfixIncInapplicableGetAndSet() {
+        run("postfixIncInapplicableGetAndSet.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncInapplicableGetAndSet_base.kt")
+      public void testPostfixIncInapplicableGetAndSet_base() {
+        run("postfixIncInapplicableGetAndSet_base.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncInapplicableGetOperationAndSet.kt")
+      public void testPostfixIncInapplicableGetOperationAndSet() {
+        run("postfixIncInapplicableGetOperationAndSet.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncInapplicableGetOperationAndSet_base.kt")
+      public void testPostfixIncInapplicableGetOperationAndSet_base() {
+        run("postfixIncInapplicableGetOperationAndSet_base.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncInapplicableGet_base.kt")
+      public void testPostfixIncInapplicableGet_base() {
+        run("postfixIncInapplicableGet_base.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncInapplicableSet.kt")
+      public void testPostfixIncInapplicableSet() {
+        run("postfixIncInapplicableSet.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncInapplicableSet_base.kt")
+      public void testPostfixIncInapplicableSet_base() {
+        run("postfixIncInapplicableSet_base.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncNoneApplicableSet.kt")
+      public void testPostfixIncNoneApplicableSet() {
+        run("postfixIncNoneApplicableSet.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncNoneApplicableSet_base.kt")
+      public void testPostfixIncNoneApplicableSet_base() {
+        run("postfixIncNoneApplicableSet_base.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncSetOverloads.kt")
+      public void testPostfixIncSetOverloads() {
+        run("postfixIncSetOverloads.kt");
+      }
+
+      @Test
+      @TestMetadata("postfixIncSetOverloads_base.kt")
+      public void testPostfixIncSetOverloads_base() {
+        run("postfixIncSetOverloads_base.kt");
+      }
+
+      @Test
+      @TestMetadata("prefixIncInapplicableSet.kt")
+      public void testPrefixIncInapplicableSet() {
+        run("prefixIncInapplicableSet.kt");
+      }
+
+      @Test
+      @TestMetadata("prefixIncInapplicableSet_base.kt")
+      public void testPrefixIncInapplicableSet_base() {
+        run("prefixIncInapplicableSet_base.kt");
+      }
+
+      @Test
+      @TestMetadata("prefixIncUnresolvedReceiver.kt")
+      public void testPrefixIncUnresolvedReceiver() {
+        run("prefixIncUnresolvedReceiver.kt");
+      }
+
+      @Test
+      @TestMetadata("prefixIncUnresolvedReceiver_base.kt")
+      public void testPrefixIncUnresolvedReceiver_base() {
+        run("prefixIncUnresolvedReceiver_base.kt");
       }
 
       @Test
@@ -2158,6 +2512,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
       @TestMetadata("ContextFunctionCall.kt")
       public void testContextFunctionCall() {
         run("ContextFunctionCall.kt");
+      }
+
+      @Test
+      @TestMetadata("ExpectAndActualClassInLibrarySource.kt")
+      public void testExpectAndActualClassInLibrarySource() {
+        run("ExpectAndActualClassInLibrarySource.kt");
       }
 
       @Test
@@ -6427,6 +6787,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
       run("TypeAliasRHS.kt");
     }
 
+    @Test
+    @TestMetadata("TypeAliasToPrimitiveInVarargPosition.kt")
+    public void testTypeAliasToPrimitiveInVarargPosition() {
+      run("TypeAliasToPrimitiveInVarargPosition.kt");
+    }
+
     @Nested
     @TestMetadata("analysis/analysis-api/testData/components/resolver/singleByPsi/typeAlias/missingDependency")
     @TestDataPath("$PROJECT_ROOT")
@@ -6750,6 +7116,18 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
       @Test
       public void testAllFilesPresentInFunctionCall() {
         KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/resolver/singleByPsi/typeArgument/functionCall"), Pattern.compile("^(.+)\\.(kt)$"), null, true, "withTestCompilerPluginEnabled");
+      }
+
+      @Test
+      @TestMetadata("memberGenericAndExtensionExplicitTypeArgument.kt")
+      public void testMemberGenericAndExtensionExplicitTypeArgument() {
+        run("memberGenericAndExtensionExplicitTypeArgument.kt");
+      }
+
+      @Test
+      @TestMetadata("memberGenericAndExtensionInferredTypeArgument.kt")
+      public void testMemberGenericAndExtensionInferredTypeArgument() {
+        run("memberGenericAndExtensionInferredTypeArgument.kt");
       }
 
       @Test
@@ -7841,6 +8219,18 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
     @TestMetadata("variableWithInvokeFunctionCall_extensionReceiver.kt")
     public void testVariableWithInvokeFunctionCall_extensionReceiver() {
       run("variableWithInvokeFunctionCall_extensionReceiver.kt");
+    }
+
+    @Test
+    @TestMetadata("whereClauseAnnotation.kt")
+    public void testWhereClauseAnnotation() {
+      run("whereClauseAnnotation.kt");
+    }
+
+    @Test
+    @TestMetadata("whereClauseAnnotationOnUndeclaredName.kt")
+    public void testWhereClauseAnnotationOnUndeclaredName() {
+      run("whereClauseAnnotationOnUndeclaredName.kt");
     }
 
     @Test

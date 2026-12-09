@@ -232,7 +232,8 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
 
         val toFreshVariables = substitutorByMap(freshTypeVariables.associate { it.typeParameterSymbol to it.defaultType }, context.session)
             .let {
-                val typeAliasConstructorSubstitutor = (declaration as? FirConstructor)?.typeAliasConstructorInfo?.substitutor
+                /** See [org.jetbrains.kotlin.fir.resolve.FirSamResolver.buildSamConstructorForTypeAlias] */
+                val typeAliasConstructorSubstitutor = (declaration as? FirFunction)?.typeAliasConstructorInfo?.substitutor
                 if (typeAliasConstructorSubstitutor != null) {
                     ChainedSubstitutor(typeAliasConstructorSubstitutor, it)
                 } else {
@@ -264,7 +265,8 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
         toFreshVariables: ConeSubstitutor,
         freshTypeVariables: List<ConeTypeParameterBasedTypeVariable>,
     ): List<Pair<ConeKotlinType, ConeKotlinType>> {
-        val typeAliasConstructorInfo = (declaration as? FirConstructor)?.typeAliasConstructorInfo
+        val typeAliasConstructorInfo = (declaration as? FirFunction)?.typeAliasConstructorInfo
+            ?.takeIf { declaration is FirConstructor || LanguageFeature.ProperlyUnwrapTypealiasedSamConstructorsWhenBuildingFreshVariables.isEnabled() }
         val isTypealiasConstructor = typeAliasConstructorInfo != null
 
         val [typeArgumentsForConstraining, typeParametersForConstraining] = when {

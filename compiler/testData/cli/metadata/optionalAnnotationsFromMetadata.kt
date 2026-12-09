@@ -1,10 +1,11 @@
+@file:OptIn(kotlin.js.ExperimentalJsExport::class)
+
 import kotlin.math.*
 import kotlin.js.*
 import kotlin.Result.Companion.success
 
-fun f(x: Int) = abs(x)
-
 @JsName("test")
-public class C
+@JsExport
+fun f(x: Int) = abs(x)
 
 fun g() = success(true)

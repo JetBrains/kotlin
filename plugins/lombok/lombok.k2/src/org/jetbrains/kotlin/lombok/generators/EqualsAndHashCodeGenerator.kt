@@ -14,7 +14,9 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.utils.isStatic
+import org.jetbrains.kotlin.fir.declarations.utils.isValue
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
@@ -33,6 +35,7 @@ import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.lombok.generators.kotlin.findAnnotationOnPropertyOrField
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
@@ -144,6 +147,9 @@ class EqualsAndHashCodeGenerator(session: FirSession) : FirDeclarationGeneration
         // The checker reports the partial-override error or the "both already exist" warning.
         if (hasUserDeclaredEqualsOrHashCode(declaredScope)) return null
 
+        // The same is true for value classes, as equals/hashCode are reserved for them
+        if (classSymbol.isValue) return null
+
         // A user-declared `canEqual` is called by `equals` as is: generating one on top would clash with it on the JVM.
         val hasUserDeclaredCanEqual = hasUserDeclaredCanEqual(declaredScope)
 
@@ -179,6 +185,7 @@ class EqualsAndHashCodeGenerator(session: FirSession) : FirDeclarationGeneration
             visibility = Visibilities.Public,
             modality = Modality.OPEN,
             isOverride = true,
+            isOperator = true,
             key = key,
         )
         val hashCodeSymbol = createJavaOrKotlinMemberFunction(
@@ -258,6 +265,10 @@ class EqualsAndHashCodeGenerator(session: FirSession) : FirDeclarationGeneration
                 val propertyName = property.name
 
                 if (property.findAnnotationOnPropertyOrField(LombokNames.EQUALS_AND_HASH_CODE_EXCLUDE_ID) != null) {
+                    return@processAllProperties
+                }
+
+                if (property.backingFieldSymbol?.hasAnnotation(StandardClassIds.Annotations.Transient, session) == true) {
                     return@processAllProperties
                 }
 

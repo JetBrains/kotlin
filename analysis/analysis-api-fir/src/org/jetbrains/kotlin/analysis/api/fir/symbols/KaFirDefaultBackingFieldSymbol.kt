@@ -9,16 +9,18 @@ import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForDeclaration
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaBaseEmptyAnnotationList
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaBaseBackingFieldSymbolPointer
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirEmptyAnnotationList
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirBackingFieldSymbolPointer
 import org.jetbrains.kotlin.analysis.api.symbols.KaBackingFieldSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaKotlinPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.fir.symbols.impl.FirBackingFieldSymbol
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
 internal class KaFirDefaultBackingFieldSymbol(
@@ -26,7 +28,7 @@ internal class KaFirDefaultBackingFieldSymbol(
     private val backingOwningProperty: KaFirKotlinPropertySymbol<*>,
 ) : KaBackingFieldSymbol(), KaFirSymbol<FirBackingFieldSymbol> {
     override val psi: PsiElement?
-        get() = withValidityAssertion { null }
+        get() = entryPointImplementation { null }
 
     override val firSymbol: FirBackingFieldSymbol
         get() {
@@ -36,32 +38,35 @@ internal class KaFirDefaultBackingFieldSymbol(
                 }
         }
 
+    override val name: Name
+        get() = entryPointImplementation { StandardNames.BACKING_FIELD }
+
     override val owningProperty: KaKotlinPropertySymbol
-        get() = withValidityAssertion { backingOwningProperty }
+        get() = entryPointImplementation { backingOwningProperty }
 
     override val isNotDefault: Boolean
-        get() = withValidityAssertion { false }
+        get() = entryPointImplementation { false }
 
     override val origin: KaSymbolOrigin
-        get() = withValidityAssertion { KaSymbolOrigin.PROPERTY_BACKING_FIELD }
+        get() = entryPointImplementation { KaSymbolOrigin.PROPERTY_BACKING_FIELD }
 
     override val isVal: Boolean
-        get() = withValidityAssertion { backingOwningProperty.isVal }
+        get() = entryPointImplementation { backingOwningProperty.isVal }
 
     override val returnType: KaType
-        get() = withValidityAssertion { backingOwningProperty.returnType }
+        get() = entryPointImplementation { backingOwningProperty.returnType }
 
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (backingOwningProperty.mayHaveBackingFieldAnnotation()) {
-                KaFirAnnotationListForDeclaration.create(firSymbol, builder)
+                KaFirAnnotationListForDeclaration.create(firSymbol)
             } else {
-                KaBaseEmptyAnnotationList(builder.token)
+                KaFirEmptyAnnotationList(analysisSession.token)
             }
         }
 
-    override fun createPointer(): KaSymbolPointer<KaBackingFieldSymbol> = withValidityAssertion {
-        KaBaseBackingFieldSymbolPointer(backingOwningProperty.createPointer(), this)
+    override fun createPointer(): KaSymbolPointer<KaBackingFieldSymbol> = entryPointImplementation {
+        KaFirBackingFieldSymbolPointer(backingOwningProperty.createPointer(), this)
     }
 
     override fun equals(other: Any?): Boolean {

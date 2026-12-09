@@ -8,7 +8,9 @@ package org.jetbrains.kotlin.gradle.plugin.diagnostics
 import org.gradle.api.logging.Logger
 import org.gradle.api.logging.Logging
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.problems.Problem
 import org.gradle.api.problems.ProblemId
+import org.gradle.api.problems.ProblemReporter
 import org.gradle.api.problems.ProblemSpec
 import org.gradle.api.problems.Problems
 import org.jetbrains.kotlin.buildtools.api.CompilerMessageRenderer
@@ -17,13 +19,21 @@ import org.jetbrains.kotlin.gradle.tasks.CompilationErrorException
 import org.jetbrains.kotlin.gradle.utils.newInstance
 import javax.inject.Inject
 
+internal data class CompilerDiagnostic(
+    val severity: CompilerMessageRenderer.Severity,
+    val message: String,
+    val location: CompilerMessageRenderer.SourceLocation?,
+    val diagnosticId: String?,
+)
+
 internal interface CompilerDiagnosticsProblemsReporter {
-    fun reportCompilerMessage(
-        severity: CompilerMessageRenderer.Severity,
-        message: String,
-        location: CompilerMessageRenderer.SourceLocation?,
-        diagnosticId: String?,
-    )
+    /**
+     * Reports all [diagnostics] of a single compilation to the Gradle Problems API.
+     *
+     * Diagnostics are reported as a batch, so an implementation that fails the build on errors
+     * still reports every diagnostic before throwing.
+     */
+    fun reportCompilerMessages(diagnostics: Collection<CompilerDiagnostic>)
 
     interface Factory : VariantImplementationFactories.VariantImplementationFactory {
         fun getInstance(objects: ObjectFactory): CompilerDiagnosticsProblemsReporter
@@ -35,43 +45,41 @@ internal abstract class DefaultCompilerDiagnosticsProblemsReporter @Inject const
 ) : CompilerDiagnosticsProblemsReporter {
     private val logger: Logger = Logging.getLogger(this.javaClass)
 
-    override fun reportCompilerMessage(
-        severity: CompilerMessageRenderer.Severity,
-        message: String,
-        location: CompilerMessageRenderer.SourceLocation?,
-        diagnosticId: String?,
-    ) {
-        val diagnosticGroup = severity.toDiagnosticGroup()
-        val problemId = ProblemId.create(
-            severity.resolvedProblemId(diagnosticId),
-            severity.resolvedDisplayName(diagnosticId),
-            diagnosticGroup.toProblemGroup(),
-        )
-
-        fun ProblemSpec.populateSpec() = contextualLabel(severity.toDisplayName())
-            .details(message)
-            .applySourceLocation(location)
-            .additionalData(KotlinCompilerDiagnosticAdditionalData::class.java) { data ->
-                data.severity.value(severity).finalizeValue()
-            }
-
+    override fun reportCompilerMessages(diagnostics: Collection<CompilerDiagnostic>) {
         try {
-            when (severity) {
-                // It is expected that error messages are coming within task action, and it is ok to throw failing the build
-                // Anyway compilation task will fail
-                CompilerMessageRenderer.Severity.ERROR -> problems.reporter
-                    .throwing(CompilationErrorException(message), problemId) {
-                        it.populateSpec()
-                    }
-                CompilerMessageRenderer.Severity.WARNING -> problems.reporter.report(problemId) {
-                    it.populateSpec()
-                }
-                else -> Unit
+            val reporter = problems.reporter
+            diagnostics
+                .filter { it.severity == CompilerMessageRenderer.Severity.WARNING }
+                .forEach { diagnostic -> reporter.report(diagnostic.problemId()) { it.populateSpec(diagnostic) } }
+
+            val errors = diagnostics.filter { it.severity == CompilerMessageRenderer.Severity.ERROR }
+            if (errors.isNotEmpty()) {
+                // All errors are reported via a single 'throwing' call, as it throws and would otherwise drop the rest (KT-89618)
+                throw reporter.throwing(
+                    CompilationErrorException(compilationErrorMessage(errors)),
+                    errors.map { reporter.createProblem(it) }
+                )
             }
         } catch (e: NoSuchMethodError) {
             logger.error("Can't invoke reporter method:", e)
         }
     }
+
+    private fun ProblemReporter.createProblem(diagnostic: CompilerDiagnostic): Problem =
+        create(diagnostic.problemId()) { it.populateSpec(diagnostic) }
+
+    private fun CompilerDiagnostic.problemId(): ProblemId = createProblemId(
+        severity.resolvedProblemId(diagnosticId),
+        severity.resolvedDisplayName(diagnosticId),
+        severity.toDiagnosticGroup().toProblemGroup(),
+    )
+
+    private fun ProblemSpec.populateSpec(diagnostic: CompilerDiagnostic) = contextualLabel(diagnostic.severity.toDisplayName())
+        .details(diagnostic.message)
+        .applySourceLocation(diagnostic.location)
+        .additionalData(KotlinCompilerDiagnosticAdditionalData::class.java) { data ->
+            data.severity.value(diagnostic.severity).finalizeValue()
+        }
 
     class Factory : CompilerDiagnosticsProblemsReporter.Factory {
         override fun getInstance(objects: ObjectFactory): CompilerDiagnosticsProblemsReporter {
@@ -80,13 +88,12 @@ internal abstract class DefaultCompilerDiagnosticsProblemsReporter @Inject const
     }
 }
 
+internal fun compilationErrorMessage(errors: List<CompilerDiagnostic>): String =
+    errors.singleOrNull()?.message
+        ?: errors.joinToString(separator = "\n", prefix = "Multiple Kotlin compilation errors:\n") { it.message }
+
 internal abstract class NoOpCompilerDiagnosticsProblemsReporter : CompilerDiagnosticsProblemsReporter {
-    override fun reportCompilerMessage(
-        severity: CompilerMessageRenderer.Severity,
-        message: String,
-        location: CompilerMessageRenderer.SourceLocation?,
-        diagnosticId: String?,
-    ) {
+    override fun reportCompilerMessages(diagnostics: Collection<CompilerDiagnostic>) {
     }
 
     class Factory : CompilerDiagnosticsProblemsReporter.Factory {

@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.backend.konan.serialization
 import org.jetbrains.kotlin.backend.common.linkage.issues.checkNoUnboundSymbols
 import org.jetbrains.kotlin.ir.util.parents
 import org.jetbrains.kotlin.backend.common.serialization.*
-import org.jetbrains.kotlin.backend.common.serialization.encodings.BinaryNameAndType
 import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.backend.common.serialization.proto.IdSignature as ProtoIdSignature
 import org.jetbrains.kotlin.backend.konan.*
@@ -34,42 +33,42 @@ import org.jetbrains.kotlin.name.FqName
 import java.io.Reader
 import java.io.Writer
 import java.util.Properties
-import kotlin.collections.set
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrDeclaration as ProtoDeclaration
-import org.jetbrains.kotlin.backend.common.serialization.proto.IrField as ProtoField
+import org.jetbrains.kotlin.backend.common.serialization.proto.IrClass as ProtoClass
+import org.jetbrains.kotlin.backend.common.serialization.proto.IrFunction as ProtoFunction
+import org.jetbrains.kotlin.backend.common.serialization.proto.IrProperty as ProtoProperty
 
 private const val INVALID_INDEX = -1
 
 internal class InlineFunctionSerializer(private val deserializer: KonanPartialModuleDeserializer) {
     fun buildInlineFunctionReference(irFunction: IrFunction): SerializedInlineFunctionReference {
-        val signature = irFunction.symbol.signature
-                ?: error("No signature for ${irFunction.render()}")
-        val topLevelSignature = signature.topLevelSignature()
-        val fileDeserializationState: FileDeserializationState = deserializer.getFileDeserializationState(topLevelSignature)
-        val declarationIndex = fileDeserializationState.fileDeserializer.reversedSignatureIndex[topLevelSignature]
-                ?: error("No declaration for ${topLevelSignature.render()}")
-        val fileReader = fileDeserializationState.fileReader
-        val symbolDeserializer = fileDeserializationState.fileDeserializer.symbolDeserializer
-        val protoDeclaration = fileReader.declaration(declarationIndex)
+        val inlineFunctionSignature = irFunction.symbol.signature ?: error("No signature for ${irFunction.render()}")
 
         val outerClasses: List<IrClass> = (irFunction.parent as? IrClass)?.getOuterClasses(takeOnlyInner = false) ?: emptyList()
         require((outerClasses.getOrNull(0)?.parent ?: irFunction.parent) is IrFile) {
             "Local inline functions are not supported: ${irFunction.render()}"
         }
 
-        val protoFunction = if (outerClasses.isEmpty()) {
+        val [protoFunction: ProtoFunction, declaringFile: IrFile] = if (outerClasses.isEmpty()) {
             val irProperty = (irFunction as? IrSimpleFunction)?.correspondingPropertySymbol?.owner
-            if (irProperty == null)
-                protoDeclaration.irFunction
-            else protoDeclaration.irProperty.findAccessor(irProperty, irFunction)
+            if (irProperty == null) {
+                loadFunction(inlineFunctionSignature.topLevelSignature())
+            } else {
+                val [protoProperty, file] = loadProperty(inlineFunctionSignature.topLevelSignature())
+                protoProperty.findAccessor(irProperty, irFunction) to file
+            }
         } else {
-            var protoClass = protoDeclaration.irClass
+            var [protoClass, fileDeserializationState] = loadClass(inlineFunctionSignature.topLevelSignature())
+
+            val fileReader = fileDeserializationState.fileReader
+            val symbolDeserializer = fileDeserializationState.declarationDeserializer.symbolDeserializer
+
             outerClasses.indices.forEach { classIndex ->
                 if (classIndex < outerClasses.size - 1) {
                     protoClass = protoClass.findClass(outerClasses[classIndex + 1], fileReader, symbolDeserializer)
                 }
             }
-            protoClass.findInlineFunction(irFunction, fileReader, symbolDeserializer)
+            protoClass.findInlineFunction(irFunction, fileReader, symbolDeserializer) to fileDeserializationState.file
         }
 
         val functionSignature = BinarySymbolData.decode(protoFunction.base.base.symbol).signatureId
@@ -79,11 +78,34 @@ internal class InlineFunctionSerializer(private val deserializer: KonanPartialMo
         }
 
         return SerializedInlineFunctionReference(
-                SerializedFileReference(fileDeserializationState.file),
+                SerializedFileReference(declaringFile),
                 functionSignature, protoFunction.base.body,
                 irFunction.startOffset, irFunction.endOffset,
                 defaultValues.toIntArray()
         )
+    }
+
+    private fun loadFunction(topLevelSignature: IdSignature): Pair<ProtoFunction, IrFile> {
+        val [protoDeclaration, fileDeserializationState] = loadDeclaration(topLevelSignature and FUNCTION_SYMBOL)
+        return protoDeclaration.irFunction to fileDeserializationState.file
+    }
+
+    private fun loadProperty(topLevelSignature: IdSignature): Pair<ProtoProperty, IrFile> {
+        val [protoDeclaration, fileDeserializationState] = loadDeclaration(topLevelSignature and PROPERTY_SYMBOL)
+        return protoDeclaration.irProperty to fileDeserializationState.file
+    }
+
+    private fun loadClass(topLevelSignature: IdSignature): Pair<ProtoClass, FileDeserializationState> {
+        val [protoDeclaration, fileDeserializationState] = loadDeclaration(topLevelSignature and CLASS_SYMBOL)
+        return protoDeclaration.irClass to fileDeserializationState
+    }
+
+    private fun loadDeclaration(signatureAndKind: SignatureAndKind): Pair<ProtoDeclaration, FileDeserializationState> {
+        val fileDeserializationState: FileDeserializationState = deserializer.getFileDeserializationState(signatureAndKind.signature)
+        val declarationIndex = fileDeserializationState.fileDeserializer.topLevelDeclarationIndex[signatureAndKind]
+                ?: error("No declaration for $signatureAndKind")
+
+        return fileDeserializationState.fileReader.declaration(declarationIndex) to fileDeserializationState
     }
 }
 
@@ -143,10 +165,7 @@ internal class InlineFunctionDeserializer(
         linker.partialLinkageSupport.enqueueDeclaration(function)
         linker.partialLinkageSupport.generateStubsAndPatchUsages(irBuiltIns, linker.symbolTable)
 
-        linker.checkNoUnboundSymbols(
-                linker.symbolTable,
-                "after deserializing lazy-IR function ${function.name.asString()} in inline functions lowering"
-        )
+        linker.checkNoUnboundSymbols("after deserializing lazy-IR function ${function.name.asString()} in inline functions lowering")
     }
 }
 
@@ -164,67 +183,28 @@ internal class CachedEagerInitializedFiles(
     }
 }
 
-internal fun buildSerializedClassFields(
+internal fun buildSerializedClassInfo(
         irClass: IrClass,
-        fields: List<ClassLayoutBuilder.FieldInfo>,
+        fields: List<ClassLayoutBuilder.FieldInfo>?,
+        initFlags: SerializedClassInfo.ClassInitFlags,
         deserializer: KonanPartialModuleDeserializer
-): SerializedClassFields {
+): SerializedClassInfo {
     val signature = irClass.symbol.signature
             ?: error("No signature for ${irClass.render()}")
-    val topLevelSignature = signature.topLevelSignature()
-    val fileDeserializationState = deserializer.getFileDeserializationState(topLevelSignature)
-    val fileDeserializer = with(deserializer) { fileDeserializationState.fileDeserializer }
-    val declarationIndex = fileDeserializer.reversedSignatureIndex[topLevelSignature]
-            ?: error("No declaration for ${topLevelSignature.render()}")
-    val fileReader = fileDeserializationState.fileReader
-    val symbolDeserializer = fileDeserializer.symbolDeserializer
-    val protoDeclaration = fileReader.declaration(declarationIndex)
+    val fileDeserializationState = deserializer.getFileDeserializationState(signature.topLevelSignature())
 
     val outerClasses = irClass.getOuterClasses(takeOnlyInner = false)
     require(outerClasses.first().parent is IrFile) { "Local classes are not supported: ${irClass.render()}" }
 
-    var protoClass = protoDeclaration.irClass
-    val protoClasses = mutableListOf(protoClass)
-    for (classIndex in outerClasses.indices) {
-        if (classIndex < outerClasses.size - 1) {
-            protoClass = protoClass.findClass(outerClasses[classIndex + 1], fileReader, symbolDeserializer)
-            protoClasses += protoClass
-        }
-    }
-
-    val protoFields = mutableListOf<ProtoField>()
-    for (i in 0 until protoClass.declarationCount) {
-        val declaration = protoClass.getDeclaration(i)
-        if (declaration.declaratorCase == ProtoDeclaration.DeclaratorCase.IR_FIELD)
-            protoFields.add(declaration.irField)
-        else if (declaration.declaratorCase == ProtoDeclaration.DeclaratorCase.IR_PROPERTY) {
-            val protoProperty = declaration.irProperty
-            if (protoProperty.hasBackingField())
-                protoFields.add(protoProperty.backingField)
-        }
-    }
-    val protoFieldsMap = mutableMapOf<String, ProtoField>()
-    protoFields.forEach {
-        val nameAndType = BinaryNameAndType.decode(it.nameType)
-        val name = fileReader.string(nameAndType.nameIndex)
-        val prev = protoFieldsMap[name]
-        if (prev != null)
-            error("Class ${irClass.render()} has two fields with same name '$name'")
-        protoFieldsMap[name] = it
-    }
-
-    val outerThisIndex = fields.indexOfFirst { it.irField?.origin == IrDeclarationOrigin.FIELD_FOR_OUTER_THIS }
-    return SerializedClassFields(
+    val outerThisIndex = fields?.indexOfFirst { it.irField?.origin == IrDeclarationOrigin.FIELD_FOR_OUTER_THIS } ?: INVALID_INDEX
+    return SerializedClassInfo(
             SerializedFileReference(fileDeserializationState.file),
             signature,
+            initFlags,
             outerThisIndex,
-            Array(fields.size) {
-                val field = fields[it]
-                if (it == outerThisIndex) {
+            fields?.mapIndexed { index, field ->
+                if (index == outerThisIndex) {
                     require(irClass.isInner) { "Expected an inner class: ${irClass.render()}" }
-                    require(protoClasses.size > 1) { "An inner class must have at least one outer class" }
-                    val outerProtoClass = protoClasses[protoClasses.size - 2]
-                    val nameAndType = BinaryNameAndType.decode(outerProtoClass.thisReceiver.nameType)
 
                     SerializedClassFieldInfo(
                             name = "",
@@ -245,10 +225,11 @@ internal fun buildSerializedClassFields(
                             field.alignment
                     )
                 }
-            })
+            }?.toTypedArray()
+    )
 }
 
-internal class ClassFieldsDeserializer(
+internal class ClassInfoDeserializer(
         private val cachedLibraries: CachedLibraries,
         private val builtIns: IrBuiltIns,
         private val deserializer: KonanPartialModuleDeserializer,
@@ -256,10 +237,7 @@ internal class ClassFieldsDeserializer(
     private val lock = Any()
 
     fun deserializeClassFields(irClass: IrClass, outerThisFieldInfo: ClassLayoutBuilder.FieldInfo?): List<ClassLayoutBuilder.FieldInfo> = synchronized(lock) {
-        val signature = irClass.symbol.signature
-                ?: error("No signature for ${irClass.render()}")
-        val serializedClassFields = classesFields[signature]
-                ?: error("No class fields for ${irClass.render()}, sig = ${signature.render()}")
+        val serializedClassInfo = getClassInfo(irClass)
 
         check(irClass.getPackageFragment() !is IrExternalPackageFragment) {
             "Unexpected external package fragment: ${irClass.render()}"
@@ -267,15 +245,13 @@ internal class ClassFieldsDeserializer(
 
         fun getByClassId(classId: ClassId): IrClassSymbol {
             val classIdSig = getPublicSignature(classId.packageFqName, classId.relativeClassName.asString())
-            return deserializer.linker.deserializeOrReturnUnboundIrSymbolIfPartialLinkageEnabled(
-                    classIdSig,
-                    BinarySymbolData.SymbolKind.CLASS_SYMBOL,
-                    deserializer
-            ) as IrClassSymbol
+            return deserializer.linker.getSymbolAndPutIntoQueue(classIdSig, BinarySymbolData.SymbolKind.CLASS_SYMBOL) as IrClassSymbol?
+                    ?: error("Failed to deserialize class: $classId")
         }
 
-        return serializedClassFields.fields.mapIndexed { index, field ->
-            if (index == serializedClassFields.outerThisIndex) {
+        val fields = serializedClassInfo.fields ?: error("No fields for ${irClass.render()}")
+        return fields.mapIndexed { index, field ->
+            if (index == serializedClassInfo.outerThisIndex) {
                 require(irClass.isInner) { "Expected an inner class: ${irClass.render()}" }
                 require(outerThisFieldInfo != null) { "For an inner class ${irClass.render()} there should be <outer this> field" }
                 outerThisFieldInfo.also {
@@ -308,10 +284,19 @@ internal class ClassFieldsDeserializer(
         }
     }
 
-    private val classesFields by lazy {
+    fun getInitFlags(irClass: IrClass): SerializedClassInfo.ClassInitFlags = getClassInfo(irClass).initFlags
+
+    private fun getClassInfo(irClass: IrClass): SerializedClassInfo {
+        val signature = irClass.symbol.signature
+                ?: error("No signature for ${irClass.render()}")
+        return classInfos[signature]
+                ?: error("No class info for ${irClass.render()}, sig = ${signature.render()}")
+    }
+
+    private val classInfos by lazy {
         val cache = cachedLibraries.getLibraryCache(deserializer.klib, allowIncomplete = true)
                 ?: error("No cache for ${deserializer.klib.path}")
-        cache.serializedClassFields.associateBy {
+        cache.serializedClassInfos.associateBy {
             it.classSignature
         }
     }
@@ -384,10 +369,16 @@ class SerializedClassFieldInfo(val name: String, val binaryType: Int, val flags:
     }
 }
 
-class SerializedClassFields(
+class SerializedClassInfo(
         file: SerializedFileReference, val classSignature: IdSignature,
-        val outerThisIndex: Int, val fields: Array<SerializedClassFieldInfo>
-) : FileAwareSerializedData(file)
+        val initFlags: ClassInitFlags,
+        val outerThisIndex: Int,
+        val fields: Array<SerializedClassFieldInfo>?, // `null` for interfaces
+) : FileAwareSerializedData(file) {
+    class ClassInitFlags(val hasGlobalInit: Boolean, val hasThreadLocalInit: Boolean) {
+        val hasAnyInit: Boolean get() = hasGlobalInit || hasThreadLocalInit
+    }
+}
 
 internal abstract class IdSignatureAwareSerializer<T : FileAwareSerializedData> {
     protected abstract fun signatureOf(item: T): IdSignature
@@ -481,24 +472,32 @@ private fun signaturesOnlyLibraryFile(
     override fun debugInfo(index: Int): String = deserializeString(index)
 }
 
-internal object ClassFieldsSerializer : IdSignatureAwareSerializer<SerializedClassFields>() {
-    override fun signatureOf(item: SerializedClassFields) = item.classSignature
+internal object ClassInfoSerializer : IdSignatureAwareSerializer<SerializedClassInfo>() {
+    private const val FLAG_HAS_GLOBAL_INIT = 1
+    private const val FLAG_HAS_THREAD_LOCAL_INIT = 2
+    private const val NO_FIELDS = -1
 
-    override fun writeStrings(item: SerializedClassFields, builder: StringTableBuilder) {
+    override fun signatureOf(item: SerializedClassInfo) = item.classSignature
+
+    override fun writeStrings(item: SerializedClassInfo, builder: StringTableBuilder) {
         super.writeStrings(item, builder)
 
         with(builder) {
-            item.fields.forEach { +it.name }
+            item.fields?.forEach { +it.name }
         }
     }
 
-    override fun extraPayloadSize(item: SerializedClassFields): Int =
-            Int.SIZE_BYTES * (2 + item.fields.size * 4)
+    override fun extraPayloadSize(item: SerializedClassInfo): Int =
+            Int.SIZE_BYTES * (3 + (item.fields?.size ?: 0) * 4)
 
-    override fun ByteArrayStream.writeExtraPayload(stringTable: StringTable, item: SerializedClassFields) {
+    override fun ByteArrayStream.writeExtraPayload(stringTable: StringTable, item: SerializedClassInfo) {
+        var flags = 0
+        if (item.initFlags.hasGlobalInit) flags = flags or FLAG_HAS_GLOBAL_INIT
+        if (item.initFlags.hasThreadLocalInit) flags = flags or FLAG_HAS_THREAD_LOCAL_INIT
+        writeInt(flags)
         writeInt(item.outerThisIndex)
-        writeInt(item.fields.size)
-        item.fields.forEach { field ->
+        writeInt(item.fields?.size ?: NO_FIELDS)
+        item.fields?.forEach { field ->
             writeInt(stringTable.indices[field.name]!!)
             writeInt(field.binaryType)
             writeInt(field.flags)
@@ -510,17 +509,22 @@ internal object ClassFieldsSerializer : IdSignatureAwareSerializer<SerializedCla
             stringTable: Array<String>,
             file: SerializedFileReference,
             signature: IdSignature,
-    ): SerializedClassFields {
+    ): SerializedClassInfo {
+        val flags = readInt()
+        val initFlags = SerializedClassInfo.ClassInitFlags(
+                hasGlobalInit = flags and FLAG_HAS_GLOBAL_INIT != 0,
+                hasThreadLocalInit = flags and FLAG_HAS_THREAD_LOCAL_INIT != 0,
+        )
         val outerThisIndex = readInt()
         val fieldsCount = readInt()
-        val fields = Array(fieldsCount) {
+        val fields = if (fieldsCount == NO_FIELDS) null else Array(fieldsCount) {
             val name = stringTable[readInt()]
             val binaryType = readInt()
-            val flags = readInt()
+            val fieldFlags = readInt()
             val alignment = readInt()
-            SerializedClassFieldInfo(name, binaryType, flags, alignment)
+            SerializedClassFieldInfo(name, binaryType, fieldFlags, alignment)
         }
-        return SerializedClassFields(file, signature, outerThisIndex, fields)
+        return SerializedClassInfo(file, signature, initFlags, outerThisIndex, fields)
     }
 }
 
@@ -625,28 +629,28 @@ internal object ObjCAdapterSerializer {
     }
 }
 
-class SerializedTrivialGetter(
+class SerializedRawValGetter(
         file: SerializedFileReference, val getterSignature: IdSignature
 ) : FileAwareSerializedData(file)
 
-internal object TrivialGettersSerializer : IdSignatureAwareSerializer<SerializedTrivialGetter>() {
-    override fun signatureOf(item: SerializedTrivialGetter) = item.getterSignature
+internal object RawValGettersSerializer : IdSignatureAwareSerializer<SerializedRawValGetter>() {
+    override fun signatureOf(item: SerializedRawValGetter) = item.getterSignature
 
     override fun ByteArrayStream.readItem(
             stringTable: Array<String>,
             file: SerializedFileReference,
             signature: IdSignature,
-    ): SerializedTrivialGetter = SerializedTrivialGetter(file, signature)
+    ): SerializedRawValGetter = SerializedRawValGetter(file, signature)
 }
 
-internal class TrivialGettersDeserializer(
+internal class RawValGetterDeserializer(
         val cachedLibraries: CachedLibraries,
         val deserializer: KonanPartialModuleDeserializer,
 ) {
-    val trivialGetterSignatures: Set<IdSignature> by lazy {
+    val rawValGetterSignatures: Set<IdSignature> by lazy {
         val cache = cachedLibraries.getLibraryCache(deserializer.klib, allowIncomplete = true)
                 ?: error("No cache for ${deserializer.klib.path}")
-        cache.serializedTrivialGetters.mapTo(hashSetOf()) { it.getterSignature }
+        cache.serializedRawValGetters.mapTo(hashSetOf()) { it.getterSignature }
     }
 }
 
@@ -725,3 +729,71 @@ object CacheMetadataSerializer {
         }
     }
 }
+
+/**
+ * A single class or interface of the hierarchy piece a compilation contributes to its cache.
+ * - Every compilation records its own classes, the final compilation stitches the hierarchy together.
+ * - Classes are identified by their `className`
+ * - External ObjC classes and protocols are never recorded, and never expected to be present in the hierarchy.
+ *   GHA should handle them separately.
+ * - `superClassName == null` means "the parent in the hierarchy is `Any`, or there is no parent":
+ *   - `Any` itself
+ *   - direct children of `Any`
+ *   - Kotlin <: ObjC classes - in the absence of external ObjC classes hierarchy numbering sees this case just as "children of Any""
+ */
+data class SerializedClassHierarchyRecord(
+        val className: String,
+        val isInterface: Boolean,
+        /** `null` for interfaces and for the direct children of `Any`: `Any` is never recorded as a superclass. */
+        val superClassName: String?,
+        val interfaceNames: List<String>,
+        /** The number of methods in the vtable of this interface; zero for a class. */
+        val interfaceVTableSize: Int,
+        val hasInterfaceLookupTable: Boolean,
+)
+
+internal object ClassHierarchySerializer {
+    fun serialize(records: List<SerializedClassHierarchyRecord>): ByteArray {
+        val stringTable = buildStringTable {
+            records.forEach { record ->
+                +record.className
+                record.superClassName?.let { +it }
+                record.interfaceNames.forEach { +it }
+            }
+        }
+        val size = stringTable.sizeBytes + records.sumOf { Int.SIZE_BYTES * (6 + it.interfaceNames.size) }
+        val stream = ByteArrayStream(ByteArray(size))
+        stringTable.serialize(stream)
+        records.forEach { record ->
+            stream.writeInt(stringTable.indices[record.className]!!)
+            stream.writeInt(if (record.isInterface) 1 else 0)
+            stream.writeInt(record.superClassName?.let { stringTable.indices[it]!! } ?: INVALID_INDEX)
+            stream.writeIntArray(record.interfaceNames.map { stringTable.indices[it]!! }.toIntArray())
+            stream.writeInt(record.interfaceVTableSize)
+            stream.writeInt(if (record.hasInterfaceLookupTable) 1 else 0)
+        }
+        return stream.buf
+    }
+
+    fun deserializeTo(data: ByteArray, result: MutableList<SerializedClassHierarchyRecord>) {
+        val stream = ByteArrayStream(data)
+        val stringTable = StringTable.deserialize(stream)
+        while (stream.hasData()) {
+            val className = stringTable[stream.readInt()]
+            val isInterface = stream.readInt() != 0
+            val superClassIndex = stream.readInt()
+            val interfaceNames = stream.readIntArray().map { stringTable[it] }
+            val interfaceVTableSize = stream.readInt()
+            val hasInterfaceLookupTable = stream.readInt() != 0
+            result.add(SerializedClassHierarchyRecord(
+                    className = className,
+                    isInterface = isInterface,
+                    superClassName = if (superClassIndex == INVALID_INDEX) null else stringTable[superClassIndex],
+                    interfaceNames = interfaceNames,
+                    interfaceVTableSize = interfaceVTableSize,
+                    hasInterfaceLookupTable = hasInterfaceLookupTable,
+            ))
+        }
+    }
+}
+

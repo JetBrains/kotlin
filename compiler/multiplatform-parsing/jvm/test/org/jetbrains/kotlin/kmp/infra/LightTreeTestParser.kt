@@ -11,19 +11,19 @@ import com.intellij.openapi.Disposable
 import com.intellij.util.diff.FlyweightCapableTreeStructure
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.create
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.lexer.KotlinLexer
 import org.jetbrains.kotlin.parsing.KotlinLightParser
 import org.jetbrains.kotlin.parsing.KotlinParserDefinition
+import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
 import org.jetbrains.kotlin.util.getChildren
 
 // Normally LightTree eagerly parses blocks and lambdas but ignores KDoc
 class LightTreeTestParser(disposable: Disposable) : AbstractTestParser<LighterASTNode>(ParseMode.NoKDoc) {
     init {
         @OptIn(CoreEnvironmentDeprecation::class)
-        KotlinCoreEnvironment.createForTests(disposable, CompilerConfiguration.create(), EnvironmentConfigFiles.JVM_CONFIG_FILES)
+        KotlinCoreEnvironment.create(disposable, CompilerConfiguration.create(parseTreeKind = LightTreeParseTreeKind))
     }
 
     private val builderFactoryInstance: PsiBuilderFactory = PsiBuilderFactory.getInstance()

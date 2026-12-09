@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.backend.jvm.ir.isInlineClass
 import org.jetbrains.kotlin.backend.jvm.unboxInlineClass
 import org.jetbrains.kotlin.codegen.ClassBuilder
 import org.jetbrains.kotlin.codegen.coroutines.CoroutineTransformerMethodVisitor
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.ir.at
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrBlockBody
@@ -36,9 +35,6 @@ internal fun MethodNode.acceptWithStateMachine(
     obtainContinuationClassBuilder: () -> ClassBuilder,
 ) {
     val context = classCodegen.context
-    val languageVersionSettings = context.config.languageVersionSettings
-    assert(languageVersionSettings.supportsFeature(LanguageFeature.ReleaseCoroutines)) { "Experimental coroutines are unsupported in JVM_IR backend" }
-
     val lineNumber = if (irFunction.startOffset >= 0) {
         // if it suspend function like `suspend fun foo(...)`
         irFunction.file.fileEntry.getLineNumber(irFunction.startOffset) + 1
@@ -90,7 +86,7 @@ internal fun IrFunction.originalReturnTypeOfSuspendFunctionReturningUnboxedInlin
     if (this !is IrSimpleFunction || !isSuspend) return null
     // Unlike `suspendFunctionOriginal()`, this also maps `$default` stubs to the original function.
     val original = attributeOwnerId as IrSimpleFunction
-    val unboxedReturnType = InlineClassAbi.unboxType(original.returnType) ?: return null
+    val unboxedReturnType = InlineClassAbi.unboxType(original.returnType, substituteTypeArguments = false) ?: return null
     // 1. Can't unbox into a primitive, since suspend functions have to return a reference type.
     // 2. Force boxing if the function overrides function with different type modulo nullability ignoring type parameters
     if (unboxedReturnType.isPrimitiveType() || original.overridesReturningDifferentType(original.returnType)) return null

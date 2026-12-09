@@ -1,10 +1,12 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.objcexport
 
+import org.jetbrains.kotlin.analysis.api.scopes.staticDeclaredMemberScope
+import org.jetbrains.kotlin.analysis.api.scopes.staticMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaEnumEntrySymbol
@@ -24,11 +26,11 @@ internal fun ObjCExportContext.translateEnumMembers(symbol: KaClassSymbol): List
 
 private fun ObjCExportContext.getEnumEntries(symbol: KaClassSymbol): List<ObjCProperty> {
 
-    val staticMembers = with(analysisSession) { symbol.staticDeclaredMemberScope }.callables.toList()
+    val staticMembers = context(analysisSession) { symbol.staticDeclaredMemberScope }.callables.toList()
     return staticMembers.filterIsInstance<KaEnumEntrySymbol>().map { entry ->
 
-        val entryName = getEnumEntryName(entry, false, mangleObjCName = true)
-        val swiftName = getEnumEntryName(entry, true, mangleObjCName = true)
+        val entryName = getEnumEntryName(entry, false, canMangleNames = true)
+        val swiftName = getEnumEntryName(entry, true, canMangleNames = true)
         ObjCProperty(
             name = entryName,
             comment = null,
@@ -44,7 +46,7 @@ private fun ObjCExportContext.getEnumEntries(symbol: KaClassSymbol): List<ObjCPr
  * [org.jetbrains.kotlin.backend.konan.objcexport.ObjCExportTranslatorImpl.buildEnumValuesMethod]
  */
 private fun ObjCExportContext.getEnumValuesMethod(symbol: KaClassSymbol): ObjCMethod {
-    val valuesFunctionSymbol = with(analysisSession) { symbol.staticMemberScope }.callables(Name.identifier("values")).firstOrNull()
+    val valuesFunctionSymbol = context(analysisSession) { symbol.staticMemberScope }.callables(Name.identifier("values")).firstOrNull()
     val returnType = valuesFunctionSymbol?.returnType
     return ObjCMethod(
         comment = null,
@@ -61,7 +63,7 @@ private fun ObjCExportContext.getEnumValuesMethod(symbol: KaClassSymbol): ObjCMe
  * [org.jetbrains.kotlin.backend.konan.objcexport.ObjCExportTranslatorImpl.buildEnumEntriesProperty]
  */
 private fun ObjCExportContext.getEnumEntriesProperty(symbol: KaClassSymbol): ObjCProperty {
-    val entriesSymbol = with(analysisSession) { symbol.staticMemberScope }.callables(Name.identifier("entries")).firstOrNull()
+    val entriesSymbol = context(analysisSession) { symbol.staticMemberScope }.callables(Name.identifier("entries")).firstOrNull()
 
     val returnType = entriesSymbol?.returnType
     return ObjCProperty(
@@ -88,14 +90,14 @@ internal fun ObjCExportContext.getNSEnumEntrySwiftName(symbol: KaEnumEntrySymbol
 private fun ObjCExportContext.getNSEnumEntryBaseName(symbol: KaEnumEntrySymbol, forSwift: Boolean): String {
     val objCEnumEntryNameAnnotation = symbol.resolveObjCEnumEntryNameAnnotation()
     val name = (if (forSwift) objCEnumEntryNameAnnotation?.swiftName?.ifEmpty { null } else null) ?: objCEnumEntryNameAnnotation?.objCName
-    return name?.ifEmpty { null } ?: getEnumEntryName(symbol, forSwift, mangleObjCName = false)
+    return name?.ifEmpty { null } ?: getEnumEntryName(symbol, forSwift, canMangleNames = false)
 }
 
 /**
  * See K1 implementation as [org.jetbrains.kotlin.backend.konan.objcexport.ObjCExportNamerImpl.getEnumEntryName]
  */
-internal fun ObjCExportContext.getEnumEntryName(symbol: KaEnumEntrySymbol, forSwift: Boolean, mangleObjCName: Boolean): String {
-    val name = getObjCPropertyName(symbol, mangleObjCName) {
+internal fun ObjCExportContext.getEnumEntryName(symbol: KaEnumEntrySymbol, forSwift: Boolean, canMangleNames: Boolean): String {
+    val name = getObjCPropertyName(symbol, canMangleNames) {
         it.split('_').mapIndexed { index, s ->
             // This is the transformation block that'd run if the @ObjCName annotation was not present.
             // If present, we'd use the user provided name as-is.
@@ -114,6 +116,10 @@ internal fun ObjCExportContext.getEnumEntryName(symbol: KaEnumEntrySymbol, forSw
     }
 
     return if (name in objCSpecialNames) name.handleSpecialNames("the")
-    else if (name.isReservedPropertyName) name + "_"
+    // canMangleNames is set to false if we're fetching name(s) for NS closed enum entries.
+    // Their ObjC names are prefixed with the NS closed enum name, and their corresponding
+    // Swift names can be of reserved names, as they don't cause any compilation errors.
+    // Either way, mangling them becomes unnecessary.
+    else if (canMangleNames && name.isReservedPropertyName) name + "_"
     else name
 }

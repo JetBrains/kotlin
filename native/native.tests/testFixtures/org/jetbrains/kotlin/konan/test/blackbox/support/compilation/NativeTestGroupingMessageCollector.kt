@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.konan.test.blackbox.support.compilation
 
-import com.intellij.openapi.util.text.StringUtil.substringAfter
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.cli.common.messages.GroupingMessageCollector
@@ -41,8 +40,8 @@ internal class NativeTestGroupingMessageCollector(
             ) {
                 isProducingStaticCache = true
             } else {
-                includedLibraryName = includedLibraryName ?: substringAfter(arg, "-Xinclude=")
-                cachedLibraryName = cachedLibraryName ?: substringAfter(arg, "-Xadd-cache=")
+                includedLibraryName = includedLibraryName ?: arg.substringAfterOrNull("-Xinclude=")
+                cachedLibraryName = cachedLibraryName ?: arg.substringAfterOrNull("-Xadd-cache=")
             }
 
             if (isProducingStaticCache && includedLibraryName != null && cachedLibraryName != null)
@@ -76,6 +75,7 @@ internal class NativeTestGroupingMessageCollector(
                     || isK1LanguageVersionWarning(message)
                     || isArgumentPassedMultipleTimesWarning(message)
                     || isOutdatedRuntimeJdkWarning(message)
+                    || isDuplicatedSignatureInDependenciesWarning(message)
                 -> {
                 // These warnings are known and should not be reported as errors.
                 severity
@@ -87,7 +87,7 @@ internal class NativeTestGroupingMessageCollector(
         }
 
     private fun isPreReleaseBinariesWarning(message: String): Boolean {
-        val languageFeatures = substringAfter(message, PRE_RELEASE_WARNING_PREFIX)
+        val languageFeatures = message.substringAfterOrNull(PRE_RELEASE_WARNING_PREFIX)
             ?.split(", ")
             ?.takeIf(Collection<String>::isNotEmpty)
             ?: return false
@@ -96,7 +96,7 @@ internal class NativeTestGroupingMessageCollector(
     }
 
     private fun isUnsafeCompilerArgumentsWarning(message: String): Boolean {
-        val languageFeatures = substringAfter(message, UNSAFE_COMPILER_ARGS_WARNING_PREFIX)
+        val languageFeatures = message.substringAfterOrNull(UNSAFE_COMPILER_ARGS_WARNING_PREFIX)
             ?.lineSequence()
             ?.takeWhile(String::isNotBlank)
             ?.map { parseLanguageFeatureArg(it) ?: "<non-parsable command line argument>" }
@@ -108,7 +108,7 @@ internal class NativeTestGroupingMessageCollector(
     }
 
     private fun isLibraryIncludedMoreThanOnceWarning(message: String): Boolean {
-        val libraryPath = substringAfter(message, LIBRARY_INCLUDED_MORE_THAN_ONCE_WARNING_PREFIX)
+        val libraryPath = message.substringAfterOrNull(LIBRARY_INCLUDED_MORE_THAN_ONCE_WARNING_PREFIX)
             ?.takeIf(String::isNotBlank)
             ?: return false
 
@@ -132,6 +132,8 @@ internal class NativeTestGroupingMessageCollector(
 
     private fun isOutdatedRuntimeJdkWarning(message: String): Boolean = message.matches(OUTDATED_RUNTIME_JDK_WARNING_REGEX)
 
+    private fun isDuplicatedSignatureInDependenciesWarning(message: String): Boolean = message.matches(DUPLICATED_SIGNATURE_IN_DEPENDENCIES_WARNING_REGEX)
+
     override fun hasErrors() = hasWarningsWithRaisedSeverity || super.hasErrors()
 
     companion object {
@@ -147,8 +149,14 @@ internal class NativeTestGroupingMessageCollector(
         private val PARTIAL_LINKAGE_WARNING_REGEX = Regex("^<[^<>]+>( @ (?:(?!: ).)+)?: .*")
         private val ARGUMENT_PASSED_MULTIPLE_TIMES_WARNING_REGEX = Regex("Argument '.*' is passed multiple times: .*")
         private val OUTDATED_RUNTIME_JDK_WARNING_REGEX = """Running Kotlin compiler using JDK \d+ will not be supported in future versions of Kotlin.*""".toRegex()
+        private val DUPLICATED_SIGNATURE_IN_DEPENDENCIES_WARNING_REGEX = """Libraries .* declare \d+ top-level declarations? with the same signatures?: .*""".toRegex()
 
         private fun parseLanguageFeatureArg(arg: String): String? =
-            substringAfter(arg, "-XXLanguage:-") ?: substringAfter(arg, "-XXLanguage:+")
+            arg.substringAfterOrNull("-XXLanguage:-") ?: arg.substringAfterOrNull("-XXLanguage:+")
+
+        private fun String.substringAfterOrNull(prefix: String): String? {
+            if (isEmpty()) return null
+            return substringAfter(prefix, missingDelimiterValue = "").takeIf { it.isNotEmpty() }
+        }
     }
 }

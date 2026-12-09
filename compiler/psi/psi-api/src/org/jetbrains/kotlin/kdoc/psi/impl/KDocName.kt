@@ -39,6 +39,7 @@ class KDocName : KtElementImpl, KtResolvable {
      *
      * @throws IllegalStateException if this name is not contained in a [KDocSection].
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun getContainingSection(): KDocSection {
         val kdoc = getStrictParentOfType<KDocSection>()
         return kdoc ?: throw IllegalStateException("KDocName must be inside a KDocSection")

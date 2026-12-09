@@ -8,10 +8,10 @@ package org.jetbrains.kotlin.fir.analysis.cfa.util
 import org.jetbrains.kotlin.contracts.description.MarkedEventOccurrencesRange
 import org.jetbrains.kotlin.contracts.description.canBeRevisited
 import org.jetbrains.kotlin.fir.FirElement
-import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
+import org.jetbrains.kotlin.fir.declarations.FirControlFlowGraphOwner
+import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.expressions.*
-import org.jetbrains.kotlin.fir.expressions.calleeReference
-import org.jetbrains.kotlin.fir.expressions.dispatchReceiver
 import org.jetbrains.kotlin.fir.references.FirReference
 import org.jetbrains.kotlin.fir.references.toResolvedPropertySymbol
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.*
@@ -20,9 +20,9 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirLocalPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
-import org.jetbrains.kotlin.fir.util.SetMultimap
-import org.jetbrains.kotlin.fir.util.setMultimapOf
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
+import org.jetbrains.kotlin.utils.SetMultiMap
+import org.jetbrains.kotlin.utils.setMultiMapOf
 
 class PropertyInitializationInfoData(
     override val properties: Set<FirVariableSymbol<*>>,
@@ -31,7 +31,7 @@ class PropertyInitializationInfoData(
     override val graph: ControlFlowGraph,
 ) : VariableInitializationInfoData() {
     private val data by lazy(LazyThreadSafetyMode.NONE) {
-        val declaredVariablesInLoop = setMultimapOf<FirStatement, FirVariableSymbol<*>>().apply {
+        val declaredVariablesInLoop = setMultiMapOf<FirStatement, FirVariableSymbol<*>>().apply {
             val collectorData = PropertyDeclarationCollector.Data(repeatable = null, container = graph)
             graph.declaration?.accept(PropertyDeclarationCollector(this), collectorData)
         }
@@ -46,7 +46,7 @@ class PropertyInitializationInfoData(
 class PropertyInitializationInfoCollector(
     private val localProperties: Set<FirVariableSymbol<*>>,
     private val expectedReceiver: FirBasedSymbol<*>? = null,
-    private val declaredVariablesInLoop: SetMultimap<FirStatement, FirVariableSymbol<*>>,
+    private val declaredVariablesInLoop: SetMultiMap<FirStatement, FirVariableSymbol<*>>,
 ) : EventCollectingControlFlowGraphVisitor<VariableInitializationEvent>() {
     // When looking for initializations of member properties, skip subgraphs of member functions;
     // all properties are assumed to be initialized there.
@@ -148,7 +148,7 @@ class PropertyInitializationInfoCollector(
 }
 
 private class PropertyDeclarationCollector(
-    val declaredVariablesInLoop: SetMultimap<FirStatement, FirVariableSymbol<*>>,
+    val declaredVariablesInLoop: SetMultiMap<FirStatement, FirVariableSymbol<*>>,
 ) : FirVisitor<Unit, PropertyDeclarationCollector.Data>() {
     data class Data(val repeatable: FirStatement? = null, val container: ControlFlowGraph)
 

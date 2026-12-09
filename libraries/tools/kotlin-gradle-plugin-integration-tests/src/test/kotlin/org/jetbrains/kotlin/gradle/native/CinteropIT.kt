@@ -5,11 +5,16 @@
 
 package org.jetbrains.kotlin.gradle.native
 
+import org.gradle.kotlin.dsl.kotlin
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.gradle.util.runProcess
+import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInNative
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import java.nio.file.Path
@@ -17,12 +22,16 @@ import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createFile
 import kotlin.io.path.deleteIfExists
+import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 
 @NativeGradlePluginTests
+@MustRunOnChangesInGradle
 class CinteropIT : KGPBaseTest() {
 
+    @TestMetadata("cinterop-kt-53191")
     @GradleTest
+    @MustRunOnChangesInNative
     fun `rerun cinterop after a header changing`(gradleVersion: GradleVersion) {
         nativeProject("cinterop-kt-53191", gradleVersion = gradleVersion) {
             val headerFile = projectPath.resolve("native_lib/nlib.h").toFile()
@@ -47,8 +56,10 @@ class CinteropIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-fmodules")
     @GradleTest
     @OsCondition(supportedOn = [OS.MAC], enabledOnCI = [OS.MAC])
+    @MustRunOnChangesInNative
     fun `cinterop gives hint about -fmodules`(gradleVersion: GradleVersion) {
         nativeProject("cinterop-fmodules", gradleVersion = gradleVersion) {
             val defFile = projectPath.resolve("native_lib/nlib.def").toFile()
@@ -64,12 +75,13 @@ class CinteropIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-with-def-creation-task")
     @DisplayName("KT-62795: checking that we can pass def file to cinterop task as a output file property from another task")
     @GradleTest
     fun cinteropWithDefFileFromTaskOutput(gradleVersion: GradleVersion) {
         nativeProject("cinterop-with-def-creation-task", gradleVersion = gradleVersion) {
 
-            val defFilePath = projectPath.resolve("def/cinterop.def").toFile().absoluteFile.absolutePath
+            val defFilePath = projectPath.toRealPath().resolve("def/cinterop.def").toString()
 
             build(":assemble") {
                 assertTasksExecuted(":createDefFileTask")
@@ -85,11 +97,13 @@ class CinteropIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-with-header")
     @DisplayName("KT-62800: passing header to cinterop instead of passing def file")
     @GradleTest
+    @MustRunOnChangesInNative
     fun cinteropWithExplicitPassingHeader(gradleVersion: GradleVersion) {
         nativeProject("cinterop-with-header", gradleVersion = gradleVersion) {
-            val dummyHeaderPath = projectPath.resolve("libs").resolve("include").resolve("dummy.h").toFile().absolutePath
+            val dummyHeaderPath = projectPath.toRealPath().resolve("libs/include/dummy.h").toString()
             build(":assemble") {
                 assertTasksExecuted(":cinteropCinteropNative")
                 extractNativeTasksCommandLineArgumentsFromOutput(":cinteropCinteropNative", toolName = NativeToolKind.C_INTEROP) {
@@ -102,6 +116,7 @@ class CinteropIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("KT-45559-cinterop-header-UTD-checks")
     @DisplayName("KT-45559: cinterop checks headers content for up-to-date checks")
     @GradleTest
     fun cinteropHeadersContentUTDChecks(gradleVersion: GradleVersion) {
@@ -130,6 +145,77 @@ class CinteropIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("KT-92210: cinterop reruns when the .apinotes file of an imported module changes")
+    @GradleTest
+    @OsCondition(supportedOn = [OS.MAC], enabledOnCI = [OS.MAC])
+    @MustRunOnChangesInNative
+    fun cinteropApiNotesUTDChecks(gradleVersion: GradleVersion) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            buildScriptInjection {
+                val projectDir = project.layout.projectDirectory
+                val defFile = projectDir.file("SwiftNameLib.def")
+                // cinterop doesn't find module headers through a relative -I
+                defFile.asFile.writeText(
+                    """
+                    language = Objective-C
+                    modules = SwiftNameLib
+                    apiNotesSwiftName = true
+                    compilerOpts = -I${projectDir.dir("include").asFile.path}
+                    """.trimIndent()
+                )
+                project.applyMultiplatform {
+                    macosArm64().compilations.getByName("main").cinterops.create("SwiftNameLib") {
+                        it.definitionFile.set(defFile)
+                    }
+                }
+            }
+
+            val includeDir = projectPath.resolve("include").createDirectories()
+            includeDir.resolve("module.modulemap").writeText(
+                """
+                module SwiftNameLib {
+                    header "SwiftNameLib.h"
+                }
+                """.trimIndent()
+            )
+            includeDir.resolve("SwiftNameLib.h").writeText(
+                """
+                #import <Foundation/Foundation.h>
+
+                @interface NotesOnly : NSObject
+                @end
+                """.trimIndent()
+            )
+            val apiNotes = includeDir.resolve("SwiftNameLib.apinotes")
+            apiNotes.writeText(
+                """
+                Name: SwiftNameLib
+                Classes:
+                - Name: NotesOnly
+                  SwiftName: OldSwiftName
+                """.trimIndent()
+            )
+
+            val cinteropTask = ":cinteropSwiftNameLibMacosArm64"
+            build(cinteropTask) {
+                assertTasksExecuted(cinteropTask)
+            }
+
+            apiNotes.replaceText("OldSwiftName", "NewSwiftName")
+            build(cinteropTask) {
+                assertTasksExecuted(cinteropTask)
+            }
+
+            build(cinteropTask) {
+                assertTasksUpToDate(cinteropTask)
+            }
+        }
+    }
+
+    @TestMetadata("KT-89558-cinterop-static-libraries-UTD-checks")
     @DisplayName("KT-89558: cinterop checks content of embedded static libraries for up-to-date checks")
     @GradleTest
     fun cinteropStaticLibrariesUTDChecks(gradleVersion: GradleVersion) {
@@ -185,6 +271,7 @@ class CinteropIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("KT-89558-cinterop-static-library-UTD-checks")
     @DisplayName("KT-89558: link task re-runs when the static library passed in linkerOpts is rebuilt")
     @OsCondition(supportedOn = [OS.LINUX, OS.MAC], enabledOnCI = [OS.LINUX]) // disabled for Windows because it requires Unix cc and ar
     @GradleTest
@@ -209,6 +296,7 @@ class CinteropIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("KT-89558-cinterop-static-library-UTD-checks")
     @DisplayName("KT-89558: track a static library created after link task initialization")
     @OsCondition(supportedOn = [OS.LINUX, OS.MAC], enabledOnCI = [OS.LINUX]) // requires Unix cc and ar
     @GradleTest
@@ -263,6 +351,7 @@ class CinteropIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-with-header")
     @DisplayName("KT-62800: validation fails if neither definitionFile nor packageName was specified")
     @GradleTest
     fun cinteropWithoutDefinitionFileAndPackageName(gradleVersion: GradleVersion) {
@@ -280,11 +369,12 @@ class CinteropIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-with-header")
     @DisplayName("KT-62800: check that optional .def file in cinterop works well with configuration cache")
     @GradleTest
     fun cinteropWithOptionalDefFileAndConfigurationCache(gradleVersion: GradleVersion) {
         nativeProject("cinterop-with-header", gradleVersion = gradleVersion) {
-            val dummyHeaderPath = projectPath.resolve("libs").resolve("include").resolve("dummy.h").toFile().absolutePath
+            val dummyHeaderPath = projectPath.toRealPath().resolve("libs/include/dummy.h").toString()
             // first build with non-existing .def file and configuration cache enabled
             build(":assemble") {
                 assertTasksExecuted(":cinteropCinteropNative")
@@ -311,7 +401,7 @@ class CinteropIT : KGPBaseTest() {
                     assertCommandLineArgumentsContainSequentially("-header", dummyHeaderPath)
                     assertCommandLineArgumentsContainSequentially("-Ilibs/include")
                     assertCommandLineArgumentsContainSequentially("-pkg", "cinterop")
-                    assertCommandLineArgumentsContainSequentially("-def", cinteropDefFile.toFile().absolutePath)
+                    assertCommandLineArgumentsContainSequentially("-def", cinteropDefFile.toRealPath().toString())
                 }
             }
         }

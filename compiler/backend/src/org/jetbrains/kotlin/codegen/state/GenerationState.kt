@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.codegen.state
 
-import com.intellij.openapi.project.Project
 import org.jetbrains.kotlin.backend.jvm.extensions.ClassGeneratorAdapter
 import org.jetbrains.kotlin.backend.jvm.extensions.ClassGeneratorExtension
 import org.jetbrains.kotlin.backend.jvm.extensions.DelegatingClassBuilderAdapter
@@ -14,28 +13,25 @@ import org.jetbrains.kotlin.codegen.extensions.ClassFileFactoryFinalizerExtensio
 import org.jetbrains.kotlin.codegen.inline.GlobalInlineContext
 import org.jetbrains.kotlin.codegen.inline.InlineCache
 import org.jetbrains.kotlin.codegen.optimization.OptimizationClassBuilderFactory
+import org.jetbrains.kotlin.codegen.optimization.boxing.InlineClassUnboxer
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.incrementalCompilationComponents
 import org.jetbrains.kotlin.config.moduleName
-import org.jetbrains.kotlin.descriptors.DeclarationDescriptor
-import org.jetbrains.kotlin.descriptors.ModuleDescriptor
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCache
 import org.jetbrains.kotlin.modules.TargetId
-import org.jetbrains.kotlin.types.KotlinType
-import org.jetbrains.org.objectweb.asm.Type
 
 class GenerationState(
-    val project: Project,
-    val module: ModuleDescriptor,
+    val virtualFileFinder: VirtualFileFinder,
     configuration: CompilerConfiguration,
     builderFactory: ClassBuilderFactory = ClassBuilderFactories.BINARIES,
     val targetId: TargetId? = null,
-    moduleName: String? = configuration.moduleName,
+    val moduleName: String = configuration.moduleName ?: error("No module name specified"),
     val jvmBackendClassResolver: JvmBackendClassResolver,
     diagnosticReporter: DiagnosticReporter? = null,
     compiledCodeProvider: CompiledCodeProvider = CompiledCodeProvider.Empty
@@ -50,15 +46,11 @@ class GenerationState(
     val inlineCache: InlineCache = InlineCache(compiledCodeProvider)
 
     val incrementalCacheForThisTarget: IncrementalCache? = configuration.incrementalCompilationComponents?.let { components ->
-        val targetId = targetId
-            ?: moduleName?.let {
-                // hack for Gradle IC, Gradle does not use build.xml file, so there is no way to pass target id
-                TargetId(it, "java-production")
-            } ?: error("Target ID should be specified for incremental compilation")
+        // hack for Gradle IC, Gradle does not use build.xml file, so there is no way to pass target id
+        val targetId = targetId ?: TargetId(moduleName, "java-production")
         components.getIncrementalCache(targetId)
     }
 
-    val moduleName: String = moduleName ?: ModuleNameUtil.getModuleName(module)
     val classBuilderMode: ClassBuilderMode = builderFactory.classBuilderMode
 
     val globalInlineContext: GlobalInlineContext = GlobalInlineContext()
@@ -84,13 +76,11 @@ class GenerationState(
         configuration.getCompilerExtensions(ClassFileFactoryFinalizerExtension),
     )
 
-    lateinit var mapInlineClass: (IrClass) -> Type
+    lateinit var inlineClassUnboxer: InlineClassUnboxer
 
     lateinit var reportDuplicateClassNameError: (IrClass, String, IrClass) -> Unit
 
     lateinit var isDeclarationGeneratedForCompilerPlugin: (IrDeclaration) -> Boolean
-
-    val newFragmentCaptureParameters: MutableList<Triple<String, KotlinType, DeclarationDescriptor>> = mutableListOf()
 
     @AllowedOnlyInTestsAPI
     fun replaceConfigurationAndDiagnosticReporter(newConfiguration: CompilerConfiguration, newDiagnosticReporter: DiagnosticReporter) {

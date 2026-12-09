@@ -1,0 +1,25 @@
+KT element: KtClass
+KT element text:
+public abstract class AnyBounds<H : kotlin.Any?, A : @test.TypeAnno kotlin.Any?> public constructor() where H : kotlin.Comparable<H> {
+    public abstract fun <T : kotlin.Any?> nullableAnyBoundBeforeInterface(t: T): kotlin.Unit where T : kotlin.Comparable<T>
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public abstract [ResolvedTo(BODY_RESOLVE)] class AnyBounds<[ResolvedTo(BODY_RESOLVE)] H : R|kotlin/Comparable<H>|, [ResolvedTo(BODY_RESOLVE)] A> : R|kotlin/Any| {
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T : R|kotlin/Comparable<T>|> nullableAnyBoundBeforeInterface([ResolvedTo(BODY_RESOLVE)] t: R|T|): R|kotlin/Unit|
+
+    public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=AnyBounds] constructor<[ResolvedTo(BODY_RESOLVE)] H : R|kotlin/Comparable<H>|, [ResolvedTo(BODY_RESOLVE)] A>(): R|test/AnyBounds<H, A>|
+
+}
+
+TYPE REFERENCES:
+kotlin.Any? -> R|kotlin/Any?|
+@test.TypeAnno kotlin.Any? -> R|@R|test/TypeAnno|()  kotlin/Any?|
+kotlin.Comparable<H> -> R|kotlin/Comparable<H>|
+H -> R|H|
+kotlin.Any? -> R|kotlin/Any?|
+T -> R|T|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.Comparable<T> -> R|kotlin/Comparable<T>|
+T -> R|T|

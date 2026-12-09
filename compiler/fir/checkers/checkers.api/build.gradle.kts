@@ -16,7 +16,6 @@ dependencies {
     implementation(project(":compiler:psi:psi-frontend-utils"))
 
     compileOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
-    compileOnly(intellijCore())
 }
 
 sourceSets {

@@ -12,7 +12,6 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.plugins.BasePlugin
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.*
-import org.gradle.internal.extensions.core.serviceOf
 import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
@@ -35,6 +34,7 @@ import org.jetbrains.kotlin.gradle.tasks.FatFrameworkTask
 import org.jetbrains.kotlin.gradle.tasks.dependsOn
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
 import org.jetbrains.kotlin.gradle.tasks.registerTask
+import org.jetbrains.kotlin.gradle.utils.getExecOperations
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import org.jetbrains.kotlin.gradle.utils.mapToFile
@@ -133,6 +133,7 @@ private fun Project.registerAssembleAppleFrameworkTask(framework: Framework, env
 private fun Project.registerSymbolicLinkTask(
     frameworkCopyTaskName: String,
     builtProductsDir: Provider<File>,
+    indexBuiltProductsDirs: List<File>,
 ): TaskProvider<SymbolicLinkToFrameworkTask> {
     return locateOrRegisterTask<SymbolicLinkToFrameworkTask>(
         lowerCamelCaseName(
@@ -140,8 +141,11 @@ private fun Project.registerSymbolicLinkTask(
             frameworkCopyTaskName
         )
     ) {
-        it.enabled = kotlinPropertiesProvider.appleCreateSymbolicLinkToFrameworkInBuiltProductsDir
+        it.enabled = kotlinPropertiesProvider.createSymbolicLinkToFrameworkInBuiltProductsDir
         it.builtProductsDirectory.set(builtProductsDir)
+        it.indexBuiltProductsDirectories.set(
+            if (kotlinPropertiesProvider.createSymbolicLinkToFrameworkForXcodeIndexing) indexBuiltProductsDirs else emptyList()
+        )
     }
 }
 
@@ -186,7 +190,7 @@ private fun fireEnvException(frameworkTaskName: String, envBuildType: NativeBuil
     } else {
         throw IllegalStateException(
             "Please run the $frameworkTaskName task from Xcode " +
-                    "('SDK_NAME', 'CONFIGURATION', 'TARGET_BUILD_DIR', 'ARCHS' and 'FRAMEWORKS_FOLDER_PATH' not provided)" +
+                    "('PLATFORM_NAME', 'CONFIGURATION', 'TARGET_BUILD_DIR', 'ARCHS' and 'FRAMEWORKS_FOLDER_PATH' not provided)" +
                     "\n$environment"
         )
     }
@@ -308,7 +312,8 @@ internal fun Project.registerEmbedAndSignAppleFrameworkTask(framework: Framework
 
     val symbolicLinkTask = registerSymbolicLinkTask(
         frameworkCopyTaskName = assembleTask.taskProvider.name,
-        builtProductsDir = builtProductsDir
+        builtProductsDir = builtProductsDir,
+        indexBuiltProductsDirs = environment.indexBuiltProductsDirs,
     )
     symbolicLinkTask.dependsOn(createBuildSystemDirectory)
     symbolicLinkTask.configure { task ->
@@ -578,7 +583,7 @@ private fun Project.checkSyntheticImportProjectIsCorrectlyIntegrated(
     ) { task ->
         task.group = BasePlugin.BUILD_GROUP
         task.description = "Check that the synthetic linkage project is correctly integrated into the Xcode project"
-        val execOps = project.serviceOf<ExecOperations>()
+        val execOps = project.getExecOperations()
         val gradleProjectPath = project.path
         val rootProjectDir = rootProject.projectDir
         val collector = project.kotlinToolingDiagnosticsCollectorProvider

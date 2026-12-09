@@ -157,6 +157,18 @@ private fun IndentedTextBuilder.appendValueClassRepresentation(representation: K
 }
 
 private fun IndentedTextBuilder.appendTypeInfo(typeBean: KotlinTypeBean) {
+    if (typeBean is KotlinRigidTypeBean) {
+        for (annotation in typeBean.annotations) {
+            append("@").append(annotation.classId.asFqNameString())
+            if (annotation.arguments.isNotEmpty()) {
+                appendCollection(annotation.arguments.entries, prefix = "(", postfix = ")") { [name, value] ->
+                    append(name.asString()).append(" = ").append(value.toString())
+                }
+            }
+            append(" ")
+        }
+    }
+
     when (typeBean) {
         is KotlinClassTypeBean -> {
             append(typeBean.classId.asFqNameString())
@@ -199,6 +211,23 @@ private fun IndentedTextBuilder.appendTypeInfo(typeBean: KotlinTypeBean) {
             appendTypeInfo(typeBean.lowerBound)
             append(" .. ")
             appendTypeInfo(typeBean.upperBound)
+        }
+
+        is KotlinUnionTypeBean -> {
+            append("(")
+            appendTypeInfo(typeBean.primaryType)
+            for (errorType in typeBean.errorTypes) {
+                append(" | ")
+                appendTypeInfo(errorType)
+            }
+            append(")")
+
+            val abbreviatedType = typeBean.abbreviatedType
+            if (abbreviatedType != null) {
+                append(" (abbreviatedType: ")
+                appendTypeInfo(abbreviatedType)
+                append(")")
+            }
         }
     }
 }
@@ -261,7 +290,9 @@ class KotlinContractRenderer(
 
     override fun visitIsInstancePredicate(isInstancePredicate: KtIsInstancePredicate<KotlinTypeBean, Nothing?>, data: Nothing?) {
         isInstancePredicate.arg.accept(this, data)
-        printer.append(" ${if (isInstancePredicate.isNegated) "!" else ""}is ${isInstancePredicate.type}")
+        // Beans are rendered as data classes, without the empty annotation lists that say nothing
+        val type = isInstancePredicate.type.toString().replace(", annotations=[]", "")
+        printer.append(" ${if (isInstancePredicate.isNegated) "!" else ""}is $type")
     }
 
     override fun visitIsNullPredicate(isNullPredicate: KtIsNullPredicate<KotlinTypeBean, Nothing?>, data: Nothing?) {

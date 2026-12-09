@@ -11,8 +11,11 @@ import org.gradle.kotlin.dsl.support.serviceOf
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.internal.DefaultGradleRunner
+import org.gradle.tooling.BuildAction
 import org.gradle.tooling.GradleConnector
+import org.gradle.tooling.ProjectConnection
 import org.gradle.tooling.events.ProgressEvent
+import org.gradle.tooling.events.task.TaskFinishEvent
 import org.gradle.tooling.provider.model.ToolingModelBuilder
 import org.gradle.tooling.provider.model.ToolingModelBuilderRegistry
 import org.gradle.util.GradleVersion
@@ -21,6 +24,7 @@ import org.jetbrains.kotlin.cli.common.isWindows
 import org.jetbrains.kotlin.gradle.report.BuildReportType
 import org.jetbrains.kotlin.gradle.util.isTeamCityRun
 import org.jetbrains.kotlin.gradle.util.runProcess
+import org.jetbrains.kotlin.gradle.utils.normalizedAbsolutePath
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.presetName
 import org.jetbrains.kotlin.test.util.KtTestUtil
@@ -37,6 +41,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.io.path.*
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
 import kotlin.time.Duration
@@ -84,7 +89,7 @@ fun KGPBaseTest.project(
     )
     projectPath.addDefaultSettingsToSettingsGradle(
         dependencyManagement,
-        localRepoDir,
+        useLocalRepository = localRepoDir != null,
         compilerVersion,
     )
     projectPath.enableCacheRedirector()
@@ -116,7 +121,7 @@ fun KGPBaseTest.project(
         counter = KGPBaseTest.counter.get(),
     )
     addHeapDumpOptions.ifTrue { testProject.addHeapDumpOptions() }
-    localRepoDir?.let { testProject.configureLocalRepository(localRepoDir) }
+    localRepoDir?.let { testProject.useLocalRepository(localRepoDir) }
     if (buildJdk != null) testProject.setupNonDefaultJdk(buildJdk)
 
     val result = runCatching {
@@ -286,8 +291,10 @@ private fun TestProject.buildWithAction(
 
         val connectSubprocessVMToDebugger =
             runWithDebug && (environmentVariables.overridingEnvironmentVariablesInstantiationBacktrace != null || buildOptions.continuousBuild == true)
+        assertBuildScriptsDoNotReferenceTestTempDirectories()
+        writePathReferencesToGradleProperties()
         val allBuildArguments = commonBuildSetup(
-            buildArguments = buildArguments,
+            buildArguments = buildArguments + pathReferenceArguments,
             buildOptions = buildOptions,
             enableBuildCacheDebug = enableBuildCacheDebug,
             enableBuildScan = enableBuildScan,
@@ -323,17 +330,16 @@ private fun TestProject.buildWithAction(
             }
             if (enableBuildScan) buildResult.printBuildScanUrl()
             assertions(buildResult)
-            buildResult.additionalAssertions(buildOptions)
         }
     }
 }
 
-fun getGradleUserHome(): File {
-    return testKitDir.toAbsolutePath().toFile().normalize().absoluteFile
+fun getGradleUserHome(): Path {
+    return testKitDir.toAbsolutePath().normalize()
 }
 
 
-private class KotlinTestModelBuilder<T>(
+internal class KotlinTestModelBuilder<T>(
     val name: String,
     val builder: (Project) -> T,
 ) : ToolingModelBuilder {
@@ -378,7 +384,7 @@ fun <T> TestProject.buildModel(
 ): T {
     Assumptions.assumeFalse(isWindows, "Building model is not working on Windows KT-84353")
     val buildParams = commonBuildSetup(
-        buildArguments = emptyList(), // it is actually task names, but for build model they passed separately
+        buildArguments = pathReferenceArguments, // task names are passed separately for build model
         buildOptions = buildOptions,
         enableBuildCacheDebug = enableBuildCacheDebug,
         enableBuildScan = enableBuildScan,
@@ -392,29 +398,90 @@ fun <T> TestProject.buildModel(
         kotlinDaemonDebugPort = kotlinDaemonDebugPort
     )
 
-    val connector = GradleConnector.newConnector()
-        .forProjectDirectory(gradleRunner.projectDir)
-        .useDistribution(gradleDistributionUri(gradleVersion))
-
     buildScriptInjection {
         val registry = project.serviceOf<ToolingModelBuilderRegistry>()
         val builder = KotlinTestModelBuilder(modelClass.name, builder)
         registry.register(builder)
     }
 
-    try {
-        val connection = connector.connect()
+    assertBuildScriptsDoNotReferenceTestTempDirectories()
+    writePathReferencesToGradleProperties()
+    return withToolingConnection { connection ->
         val modelBuilder = connection.model(modelClass)
-        val model = modelBuilder
+        modelBuilder
             .applyIf(progressListener != null) { addProgressListener(progressListener) }
             .forTasks(tasks.toList())
             .withArguments(buildParams)
-            .setEnvironmentVariables(environmentVariables.environmentalVariables)
+            .apply {
+                environmentVariables.resolve()?.let { setEnvironmentVariables(it) }
+            }
             .get()
-        return model
+    }
+}
+
+/**
+ * Opens a Tooling API connection to the test project, closes it after [use] returns,
+ * and shares the distribution selection between the tooling helpers.
+ */
+private fun <T> TestProject.withToolingConnection(
+    use: (ProjectConnection) -> T,
+): T {
+    // TODO KT-92153 share the connection's Gradle user home with the TestKit dir
+    val connector = GradleConnector.newConnector()
+        .forProjectDirectory(gradleRunner.projectDir)
+        .useDistribution(gradleDistributionUri(gradleVersion))
+    try {
+        return use(connector.connect())
     } finally {
         connector.disconnect()
     }
+}
+
+internal fun assumeBuildActionsSupported() {
+    Assumptions.assumeFalse(isWindows, "Running build actions is not working on Windows KT-84353")
+}
+
+/**
+ * Runs a [BuildAction] against a real Tooling API connection to the project,
+ * the way an IDE requests models; no task is requested, so the action observes
+ * the configured project only, and the run fails when a task executes anyway.
+ * The connection is closed before returning.
+ */
+fun <T> TestProject.runBuildAction(
+    action: BuildAction<T>,
+    buildOptions: BuildOptions = this.buildOptions,
+): T {
+    assumeBuildActionsSupported()
+    val executedTaskNames = mutableListOf<String>()
+    val taskProgress: (ProgressEvent) -> Unit = { event ->
+        if (event is TaskFinishEvent) executedTaskNames += event.descriptor.name
+    }
+    val buildParams = commonBuildSetup(
+        buildArguments = pathReferenceArguments, // the request travels in the action; the arguments carry the path references
+        buildOptions = buildOptions,
+        enableBuildCacheDebug = false,
+        enableBuildScan = enableBuildScan,
+        enableOfflineMode = enableOfflineMode,
+        enableGradleDaemonMemoryLimitInMb = enableGradleDaemonMemoryLimitInMb,
+        enableKotlinDaemonMemoryLimitInMb = enableKotlinDaemonMemoryLimitInMb,
+        kotlinDaemonIdleTimeout = kotlinDaemonIdleTimeout,
+        addHeapDumpOptions = addHeapDumpOptions,
+        connectSubprocessVMToDebugger = enableGradleDebug.toBooleanFlag(),
+        gradleVersion = gradleVersion,
+        kotlinDaemonDebugPort = kotlinDaemonDebugPort,
+    )
+    assertBuildScriptsDoNotReferenceTestTempDirectories()
+    writePathReferencesToGradleProperties()
+    val result = withToolingConnection { connection ->
+        // TODO KT-92152 pass the project's environment variables to the action run, like buildModel does
+        connection.action(action)
+            .addProgressListener(taskProgress)
+            .withArguments(buildParams)
+            .run()
+    }
+    // Retrieval observes the configured project: no task executes, not even the build's defaults
+    assertEquals(emptyList<String>(), executedTaskNames)
+    return result
 }
 
 private fun validateDebuggingSocketIsListeningForTestsWithEnv(
@@ -457,10 +524,6 @@ private fun validateDebuggingSocketIsListeningForTestsWithEnv(
     )
 }
 
-private fun BuildResult.additionalAssertions(buildOptions: BuildOptions) {
-    // no-op
-}
-
 private fun TestProject.ensureKotlinCompilerArgumentsPluginAppliedCorrectly(buildOptions: BuildOptions) {
     if (this.buildOptions.languageVersion != null || this.buildOptions.languageApiVersion != null) return // plugin is applied
     // plugin's not applied
@@ -472,13 +535,13 @@ private fun TestProject.ensureKotlinCompilerArgumentsPluginAppliedCorrectly(buil
 fun TestProject.enableLocalBuildCache(
     buildCacheLocation: Path,
 ) {
-    val settingsFile = if (Files.exists(settingsGradle)) settingsGradle else settingsGradleKts
+    val settingsFile = if (settingsGradle.exists()) settingsGradle else settingsGradleKts
 
     settingsFile.append(
         """
         buildCache {
             local {
-                directory = "${buildCacheLocation.toUri()}"
+                directory = ${rebindPathReference("test_local_build_cache", buildCacheLocation)}
             }
         }
         """.trimIndent()
@@ -630,6 +693,62 @@ class TestProject(
 ) : GradleProject(projectName, projectPath, counter) {
     fun subProject(name: String) = GradleProject(name, projectPath.resolve(name), counter)
 
+    private val gradlePropertyPaths = mutableMapOf<String, Path>()
+
+    /**
+     * Passes [path] to every build of this project as the Gradle property [name] and returns a script expression that reads it.
+     *
+     * The expression is valid in Groovy and Kotlin scripts, also inside a double-quoted string template as `"${'$'}{expression}"`.
+     * Unlike the path itself, it keeps the script text identical across tests, so Gradle reuses its compiled script cache.
+     */
+    fun pathReference(name: String, path: Path): String {
+        val absolutePath = path.absolute().normalize()
+        val boundPath = gradlePropertyPaths.getOrPut(name) { absolutePath }
+        check(boundPath == absolutePath) { "Gradle property '$name' is already bound to $boundPath, can't bind it to $absolutePath" }
+        return gradlePropertyReference(name)
+    }
+
+    /** Like [pathReference], but replaces an earlier binding of [name]. */
+    internal fun rebindPathReference(name: String, path: Path): String {
+        gradlePropertyPaths[name] = path.absolute().normalize()
+        return gradlePropertyReference(name)
+    }
+
+    /**
+     * `-P` arguments for the [pathReference] bindings.
+     * Unlike `gradle.properties`, they also reach buildSrc and included builds.
+     */
+    internal val pathReferenceArguments: List<String>
+        get() = gradlePropertyPaths.map { (name, path) -> "-P$name=$path" }
+
+    /**
+     * Writes the [pathReference] bindings to `gradle.properties`, so the project also builds outside TestKit,
+     * e.g. when a kept test directory is re-run by hand or by xcodebuild.
+     */
+    internal fun writePathReferencesToGradleProperties() {
+        val existingLines = if (gradleProperties.exists()) gradleProperties.readLines().toSet() else emptySet()
+        val missingLines = gradlePropertyPaths
+            .map { (name, path) -> "$name=${path.invariantSeparatorsPathString}" }
+            .filter { it !in existingLines }
+        if (missingLines.isNotEmpty()) {
+            gradleProperties.appendText(missingLines.joinToString(separator = "\n", prefix = "\n", postfix = "\n"))
+        }
+    }
+
+    /** Build script expression for the local repository passed to `project(localRepoDir = ...)`. */
+    val localRepositoryReference: String
+        get() {
+            check(LOCAL_REPOSITORY_GRADLE_PROPERTY in gradlePropertyPaths) {
+                "Pass localRepoDir to project() to use the local repository"
+            }
+            return gradlePropertyReference(LOCAL_REPOSITORY_GRADLE_PROPERTY)
+        }
+
+    internal fun useLocalRepository(localRepoDir: Path) {
+        pathReference(LOCAL_REPOSITORY_GRADLE_PROPERTY, localRepoDir)
+        replaceLocalRepositoryPlaceholder()
+    }
+
     /**
      * Includes another project as a submodule in the current project.
      *
@@ -665,7 +784,10 @@ class TestProject(
             """.trimIndent()
         )
 
-        localRepoDir?.let { subProject(newSubmoduleName).configureLocalRepository(localRepoDir) }
+        localRepoDir?.let {
+            pathReference(LOCAL_REPOSITORY_GRADLE_PROPERTY, localRepoDir)
+            subProject(newSubmoduleName).replaceLocalRepositoryPlaceholder()
+        }
         subProject(newSubmoduleName).configure()
     }
 
@@ -743,38 +865,40 @@ private fun commonBuildSetup(
         joinToString(separator = " ")
     }
 
-    return buildOptions.toArguments(gradleVersion) +
-            buildArguments +
-            jdkToolchainConfiguration(gradleVersion) +
-            listOfNotNull(
-                // Disable automatic download of android SDK.
-                // It should be downloaded in dependencies/android-sdk to enable caching and prevent sdk installation failures.
-                "-Pandroid.builder.sdkDownload=false",
-                // Decreasing Gradle daemon idle timeout to 1 min from default 3 hours.
-                // This should help with OOM on CI when agents do not have enough free memory available.
-                "-Dorg.gradle.daemon.idletimeout=60000",
+    return buildList {
+        addAll(buildOptions.toArguments(gradleVersion))
+        addAll(buildArguments)
+        addAll(jdkToolchainConfiguration(gradleVersion))
+        // Disable automatic download of android SDK.
+        // It should be downloaded in dependencies/android-sdk to enable caching and prevent sdk installation failures.
+        add("-Pandroid.builder.sdkDownload=false")
+        // Decreasing Gradle daemon idle timeout to 1 min from default 3 hours.
+        // This should help with OOM on CI when agents do not have enough free memory available.
+        add("-Dorg.gradle.daemon.idletimeout=60000")
 
-                // Decrease lifetime of Kotlin daemon
-                kotlinDaemonIdleTimeout?.let {
-                    "-Dkotlin.daemon.options=\"autoshutdownIdleSeconds=${it.inWholeSeconds}\""
-                },
-                if (gradleJvmOptions.isNotEmpty()) {
-                    "-Dorg.gradle.jvmargs=${gradleJvmOptions.joinToJvmArgsString()}"
-                } else null,
-                if (enableBuildCacheDebug) "-Dorg.gradle.caching.debug=true" else null,
-                if (enableBuildScan) "--scan" else null,
-                if (enableOfflineMode) "--offline" else null,
-                if (kotlinDaemonJvmArgs.isNotEmpty()) {
-                    // do not enclose as KGP transforms arguments like "-Xmx1024m" to -"-Xmx1024m": KT-72870
-                    "-Pkotlin.daemon.jvmargs=${kotlinDaemonJvmArgs.joinToJvmArgsString(enclose = false)}"
-                } else null,
-                // Configure a non-default directory to be able to track Kotlin daemons started from the tests
-                // Useful for the tests like KGPDaemonsBaseTest
-                if (buildOptions.customKotlinDaemonRunFilesDirectory != null) {
-                    @Suppress("DEPRECATION")
-                    "-D${CompilerSystemProperties.COMPILE_DAEMON_CUSTOM_RUN_FILES_PATH_FOR_TESTS.property}=${buildOptions.customKotlinDaemonRunFilesDirectory.absolutePath}"
-                } else null,
+        // Decrease lifetime of Kotlin daemon
+        if (kotlinDaemonIdleTimeout != null) {
+            add("-Dkotlin.daemon.options=\"autoshutdownIdleSeconds=${kotlinDaemonIdleTimeout.inWholeSeconds}\"")
+        }
+        if (gradleJvmOptions.isNotEmpty()) {
+            add("-Dorg.gradle.jvmargs=${gradleJvmOptions.joinToJvmArgsString()}")
+        }
+        if (enableBuildCacheDebug) add("-Dorg.gradle.caching.debug=true")
+        if (enableBuildScan) add("--scan")
+        if (enableOfflineMode) add("--offline")
+        if (kotlinDaemonJvmArgs.isNotEmpty()) {
+            // do not enclose as KGP transforms arguments like "-Xmx1024m" to -"-Xmx1024m": KT-72870
+            add("-Pkotlin.daemon.jvmargs=${kotlinDaemonJvmArgs.joinToJvmArgsString(enclose = false)}")
+        }
+        // Configure a non-default directory to be able to track Kotlin daemons started from the tests
+        // Useful for the tests like KGPDaemonsBaseTest
+        if (buildOptions.customKotlinDaemonRunFilesDirectory != null) {
+            add(
+                "-D${CompilerSystemProperties.COMPILE_DAEMON_CUSTOM_RUN_FILES_PATH_FOR_TESTS.property}=" +
+                        buildOptions.customKotlinDaemonRunFilesDirectory.normalizedAbsolutePath().toString()
             )
+        }
+    }
 }
 
 // Required toolchains should be pre-installed via repo. Tests should not download any JDKs
@@ -903,7 +1027,12 @@ internal val testKitDir: Path get() = Path("./build/testKitCache")
  */
 internal val kgpTestInfraWorkingDirectory: Path get() = Path("./build/kgpTestInfra")
 
-private val hashAlphabet: List<Char> = ('a'..'z') + ('A'..'Z') + ('0'..'9')
+private val hashAlphabet: List<Char> = buildList {
+    addAll('a'..'z')
+    addAll('A'..'Z')
+    addAll('0'..'9')
+}
+
 private fun randomHash(length: Int = 15): String {
     return List(length) { hashAlphabet.random() }.joinToString("")
 }
@@ -915,7 +1044,7 @@ private fun setupProjectFromTestResources(
     optionalSubDir: String,
 ): Path {
     val testProjectPath = projectName.testProjectPath
-    assertTrue("Test project doesn't exists") { Files.exists(testProjectPath) }
+    assertTrue("Test project doesn't exists") { testProjectPath.exists() }
     assertTrue("Test project path isn't a directory") { Files.isDirectory(testProjectPath) }
 
     return tempDir
@@ -932,7 +1061,7 @@ private val String.testProjectPath: Path get() = Paths.get("src", "test", "resou
 
 internal fun Path.addDefaultSettingsToSettingsGradle(
     dependencyManagement: DependencyManagement = DependencyManagement.DefaultDependencyManagement(),
-    localRepo: Path? = null,
+    useLocalRepository: Boolean = false,
     overrideCompilerVersion: String? = null,
 ) {
     addPluginManagementToSettings()
@@ -940,7 +1069,7 @@ internal fun Path.addDefaultSettingsToSettingsGradle(
         is DependencyManagement.DefaultDependencyManagement -> {
             addDependencyManagementToSettings(
                 additionalDependencyRepositories = dependencyManagement.additionalRepos,
-                localRepo = localRepo
+                useLocalRepository = useLocalRepository,
             )
         }
         is DependencyManagement.DisabledDependencyManagement -> {}
@@ -952,46 +1081,46 @@ internal fun Path.addDefaultSettingsToSettingsGradle(
 
 private fun Path.addDependencyRepositoriesToBuildScript(
     additionalDependencyRepositories: Set<String>,
-    localRepo: Path? = null,
+    useLocalRepository: Boolean = false,
 ) {
     val buildGradle = resolve("build.gradle")
     val buildGradleKts = resolve("build.gradle.kts")
     val settingsGradle = resolve("settings.gradle")
     val settingsGradleKts = resolve("settings.gradle.kts")
     when {
-        Files.exists(buildGradle) -> buildGradle.modify {
+        buildGradle.exists() -> buildGradle.modify {
             it.insertBlockToBuildScriptAfterPluginsAndImports(
-                getGroovyRepositoryBlock(additionalDependencyRepositories, localRepo).wrapWithAllProjectBlock()
+                getGroovyRepositoryBlock(additionalDependencyRepositories, useLocalRepository).wrapWithAllProjectBlock()
             )
         }
 
-        Files.exists(buildGradleKts) -> buildGradleKts.modify {
+        buildGradleKts.exists() -> buildGradleKts.modify {
             it.insertBlockToBuildScriptAfterPluginsAndImports(
-                getKotlinRepositoryBlock(additionalDependencyRepositories, localRepo).wrapWithAllProjectBlock()
+                getKotlinRepositoryBlock(additionalDependencyRepositories, useLocalRepository).wrapWithAllProjectBlock()
             )
         }
 
-        Files.exists(settingsGradle) -> buildGradle.toFile()
+        settingsGradle.exists() -> buildGradle
             .writeText(
                 getGroovyRepositoryBlock(
                     additionalDependencyRepositories,
-                    localRepo
+                    useLocalRepository
                 ).wrapWithAllProjectBlock()
             )
 
-        Files.exists(settingsGradleKts) -> buildGradleKts.toFile()
+        settingsGradleKts.exists() -> buildGradleKts
             .writeText(
                 getKotlinRepositoryBlock(
                     additionalDependencyRepositories,
-                    localRepo
+                    useLocalRepository
                 ).wrapWithAllProjectBlock()
             )
 
         else -> error("No build-file or settings file found")
     }
 
-    if (Files.exists(resolve("buildSrc"))) {
-        resolve("buildSrc").addDependencyRepositoriesToBuildScript(additionalDependencyRepositories, localRepo)
+    if (resolve("buildSrc").exists()) {
+        resolve("buildSrc").addDependencyRepositoriesToBuildScript(additionalDependencyRepositories, useLocalRepository)
     }
 }
 
@@ -1071,7 +1200,7 @@ internal fun Path.addPluginManagementToSettings() {
     val settingsGradle = resolve("settings.gradle")
     val settingsGradleKts = resolve("settings.gradle.kts")
     when {
-        Files.exists(settingsGradle) -> settingsGradle.modify {
+        settingsGradle.exists() -> settingsGradle.modify {
             if (!it.contains("pluginManagement {")) {
                 """
                 |$DEFAULT_GROOVY_SETTINGS_FILE
@@ -1083,7 +1212,7 @@ internal fun Path.addPluginManagementToSettings() {
             }
         }
 
-        Files.exists(settingsGradleKts) -> settingsGradleKts.modify {
+        settingsGradleKts.exists() -> settingsGradleKts.modify {
             if (!it.contains("pluginManagement {")) {
                 """
                 |$DEFAULT_KOTLIN_SETTINGS_FILE
@@ -1095,13 +1224,13 @@ internal fun Path.addPluginManagementToSettings() {
             }
         }
 
-        Files.exists(buildGradle) -> settingsGradle.toFile().writeText(DEFAULT_GROOVY_SETTINGS_FILE)
-        Files.exists(buildGradleKts) -> settingsGradleKts.toFile().writeText(DEFAULT_KOTLIN_SETTINGS_FILE)
+        buildGradle.exists() -> settingsGradle.writeText(DEFAULT_GROOVY_SETTINGS_FILE)
+        buildGradleKts.exists() -> settingsGradleKts.writeText(DEFAULT_KOTLIN_SETTINGS_FILE)
 
         else -> error("No build-file or settings file found")
     }
 
-    if (Files.exists(resolve("buildSrc"))) {
+    if (resolve("buildSrc").exists()) {
         resolve("buildSrc").addPluginManagementToSettings()
     }
 }
@@ -1113,10 +1242,10 @@ internal fun Path.addCompilerVersionOverrideToSettings(compilerVersion: String) 
     val settingsGradle = resolve("settings.gradle")
     val settingsGradleKts = resolve("settings.gradle.kts")
     when {
-        Files.exists(settingsGradle) -> settingsGradle.append(getGroovyCompilerVersionBlock(compilerVersion))
-        Files.exists(settingsGradleKts) -> settingsGradleKts.append(getKtsCompilerVersionBlock(compilerVersion))
-        Files.exists(buildGradle) ->settingsGradle.writeText(getGroovyCompilerVersionBlock(compilerVersion))
-        Files.exists(buildGradleKts) -> settingsGradleKts.writeText(getKtsCompilerVersionBlock(compilerVersion))
+        settingsGradle.exists() -> settingsGradle.append(getGroovyCompilerVersionBlock(compilerVersion))
+        settingsGradleKts.exists() -> settingsGradleKts.append(getKtsCompilerVersionBlock(compilerVersion))
+        buildGradle.exists() -> settingsGradle.writeText(getGroovyCompilerVersionBlock(compilerVersion))
+        buildGradleKts.exists() -> settingsGradleKts.writeText(getKtsCompilerVersionBlock(compilerVersion))
         else -> error("No build-file or settings file found")
     }
 }
@@ -1149,14 +1278,14 @@ private fun getGroovyCompilerVersionBlock(compilerVersion: String) = """
 internal fun Path.addDependencyManagementToSettings(
     gradleRepositoriesMode: RepositoriesMode = RepositoriesMode.PREFER_SETTINGS,
     additionalDependencyRepositories: Set<String>,
-    localRepo: Path? = null,
+    useLocalRepository: Boolean = false,
 ) {
     val buildGradle = resolve("build.gradle")
     val buildGradleKts = resolve("build.gradle.kts")
     val settingsGradle = resolve("settings.gradle")
     val settingsGradleKts = resolve("settings.gradle.kts")
     when {
-        Files.exists(settingsGradle) -> settingsGradle.modify {
+        settingsGradle.exists() -> settingsGradle.modify {
             if (!it.contains("dependencyManagement {")) {
                 """
                 |$it
@@ -1165,7 +1294,7 @@ internal fun Path.addDependencyManagementToSettings(
                     getGroovyDependencyManagementBlock(
                         gradleRepositoriesMode,
                         additionalDependencyRepositories,
-                        localRepo
+                        useLocalRepository
                     )
                 }
                 """.trimMargin()
@@ -1174,7 +1303,7 @@ internal fun Path.addDependencyManagementToSettings(
             }
         }
 
-        Files.exists(settingsGradleKts) -> settingsGradleKts.modify {
+        settingsGradleKts.exists() -> settingsGradleKts.modify {
             if (!it.contains("dependencyManagement {")) {
                 """
                 |$it
@@ -1183,7 +1312,7 @@ internal fun Path.addDependencyManagementToSettings(
                     getKotlinDependencyManagementBlock(
                         gradleRepositoriesMode,
                         additionalDependencyRepositories,
-                        localRepo
+                        useLocalRepository
                     )
                 }
                 """.trimMargin()
@@ -1192,34 +1321,34 @@ internal fun Path.addDependencyManagementToSettings(
             }
         }
 
-        Files.exists(buildGradle) -> settingsGradle.toFile()
+        buildGradle.exists() -> settingsGradle
             .writeText(
                 getGroovyDependencyManagementBlock(
                     gradleRepositoriesMode,
                     additionalDependencyRepositories,
-                    localRepo
+                    useLocalRepository
                 )
             )
 
-        Files.exists(buildGradleKts) -> settingsGradleKts.toFile()
+        buildGradleKts.exists() -> settingsGradleKts
             .writeText(
                 getKotlinDependencyManagementBlock(
                     gradleRepositoriesMode,
                     additionalDependencyRepositories,
-                    localRepo
+                    useLocalRepository
                 )
             )
 
         else -> error("No build-file or settings file found")
     }
 
-    if (Files.exists(resolve("buildSrc"))) {
-        resolve("buildSrc").addDependencyManagementToSettings(gradleRepositoriesMode, additionalDependencyRepositories, localRepo)
+    if (resolve("buildSrc").exists()) {
+        resolve("buildSrc").addDependencyManagementToSettings(gradleRepositoriesMode, additionalDependencyRepositories, useLocalRepository)
     }
 }
 
 private fun TestProject.agreeToBuildScanService(gradleVersion: GradleVersion) {
-    val settingsFile = if (Files.exists(settingsGradle)) settingsGradle else settingsGradleKts
+    val settingsFile = if (settingsGradle.exists()) settingsGradle else settingsGradleKts
     if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_5)) {
         settingsFile.appendText(
             """
@@ -1264,7 +1393,7 @@ private fun BuildResult.printBuildScanUrl() {
 private fun TestProject.setupNonDefaultJdk(pathToJdk: File) {
     gradleProperties.modify {
         """
-        |org.gradle.java.home=${pathToJdk.absolutePath.normalizePath()}
+        |org.gradle.java.home=${pathToJdk.normalizedAbsolutePath().toString().normalizePath()}
         |
         |$it
         """.trimMargin()
@@ -1292,7 +1421,7 @@ internal fun Path.enableAndroidSdk() {
         .also { if (!it.exists()) it.createFile() }
         .appendText(
             """
-            sdk.dir=${androidSdk.absolutePath.normalizePath()}
+            sdk.dir=${androidSdk.normalizedAbsolutePath().toString().normalizePath()}
             """.trimIndent()
         )
     acceptAndroidSdkLicenses(androidSdk)
@@ -1327,7 +1456,7 @@ internal fun Path.enableCacheRedirector() {
     val settingsGradle = resolve("settings.gradle")
     val settingsGradleKts = resolve("settings.gradle.kts")
     when {
-        Files.exists(settingsGradle) -> settingsGradle.modify {
+        settingsGradle.exists() -> settingsGradle.modify {
             """
             |${it.substringBefore("pluginManagement {")}
             |pluginManagement {
@@ -1335,7 +1464,7 @@ internal fun Path.enableCacheRedirector() {
             |${it.substringAfter("pluginManagement {")}
             """.trimMargin()
         }
-        Files.exists(settingsGradleKts) -> settingsGradleKts.modify {
+        settingsGradleKts.exists() -> settingsGradleKts.modify {
             """
             |${it.substringBefore("pluginManagement {")}
             |pluginManagement {
@@ -1388,11 +1517,15 @@ private fun TestProject.configureSingleNativeTargetInSubFolders(preset: String =
         }
 }
 
-internal fun GradleProject.configureLocalRepository(localRepoDir: Path) {
+/**
+ * Replaces the [LOCAL_REPOSITORY_PLACEHOLDER] in template build scripts with a reference to the [LOCAL_REPOSITORY_GRADLE_PROPERTY].
+ * The placeholder is always used inside a double-quoted string, so the reference is inserted as a string template.
+ */
+internal fun GradleProject.replaceLocalRepositoryPlaceholder() {
     projectPath.walk()
         .filter { it.isRegularFile() && it.name in buildFileNames }
         .forEach { file ->
-            file.modify { it.replace(LOCAL_REPOSITORY_PLACEHOLDER, localRepoDir.absolutePathString().replace("\\", "\\\\")) }
+            file.modify { it.replace(LOCAL_REPOSITORY_PLACEHOLDER, "\${${gradlePropertyReference(LOCAL_REPOSITORY_GRADLE_PROPERTY)}}") }
         }
 }
 
@@ -1491,3 +1624,10 @@ private fun Throwable.backtrace(): String = StringWriter().use {
     PrintWriter(it).use(this::printStackTrace)
     it
 }.toString()
+
+fun TestProject.applyKotlinEcosystemSettingsPlugin() {
+    addEcosystemPluginToBuildScriptCompilationClasspath()
+    settingsBuildScriptInjection {
+        settings.plugins.apply("org.jetbrains.kotlin.ecosystem")
+    }
+}

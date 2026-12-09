@@ -5,11 +5,11 @@
 
 package org.jetbrains.kotlin.cli.plugins
 
-import com.intellij.util.containers.MultiMap
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.argumentAnnotation
 import org.jetbrains.kotlin.compiler.plugin.*
 import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.utils.listMultiMapOf
 
 data class PluginClasspathAndOptions(
     val rawArgument: String,
@@ -57,12 +57,12 @@ fun processCompilerPluginOptions(
     configuration: CompilerConfiguration,
 ) {
     val declaredOptions = processor.pluginOptions.associateBy { it.optionName }
-    val optionsToValues = MultiMap<AbstractCliOption, CliOptionValue>()
+    val optionsToValues = listMultiMapOf<AbstractCliOption, CliOptionValue>()
 
     for (optionValue in pluginOptions) {
         val option = declaredOptions[optionValue.optionName]
             ?: throw CliOptionProcessingException("Unsupported plugin option: $optionValue")
-        optionsToValues.putValue(option, optionValue)
+        optionsToValues.put(option, optionValue)
     }
 
     for (option in processor.pluginOptions) {

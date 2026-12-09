@@ -12,18 +12,14 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.registry.Registry
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KaBuiltinsModuleImpl
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.StandaloneProjectFactory
-import org.jetbrains.kotlin.analysis.decompiler.psi.BuiltinsVirtualFileProvider
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.ktTestModuleStructure
 import org.jetbrains.kotlin.cli.extensionsStorage
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironmentMode
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreProjectEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreProjectEnvironmentBase
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.jetbrains.kotlin.compiler.plugin.registerInProject
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.languageVersionSettings
-import org.jetbrains.kotlin.psi.KtPlatformInterface
 import org.jetbrains.kotlin.test.services.*
 
 abstract class AnalysisApiEnvironmentManager : TestService {
@@ -38,7 +34,7 @@ abstract class AnalysisApiEnvironmentManager : TestService {
         getApplicationEnvironment().application
 
     abstract fun initializeProjectStructure()
-    abstract fun getProjectEnvironment(): KotlinCoreProjectEnvironment
+    abstract fun getProjectEnvironment(): KotlinCoreProjectEnvironmentBase
     abstract fun getApplicationEnvironment(): KotlinCoreApplicationEnvironment
 }
 
@@ -46,26 +42,18 @@ class AnalysisApiEnvironmentManagerImpl(
     override val testServices: TestServices,
     override val testRootDisposable: Disposable,
 ) : AnalysisApiEnvironmentManager() {
-    private val _projectEnvironment: KotlinCoreProjectEnvironment by lazy {
+    private val _projectEnvironment: KotlinCoreProjectEnvironmentBase by lazy {
         StandaloneProjectFactory.createProjectEnvironment(
             testRootDisposable,
-            KotlinCoreApplicationEnvironmentMode.UnitTest,
+            unitTestMode = true
         )
     }
 
-    @OptIn(KtPlatformInterface::class)
     override fun initializeEnvironment() {
         testServices.disposableProvider.registerDisposables(
             projectDisposable = _projectEnvironment.parentDisposable,
             applicationDisposable = _projectEnvironment.environment.parentDisposable,
         )
-        KotlinCoreEnvironment.underApplicationLock {
-            _projectEnvironment.environment.application.apply {
-                if (getServiceIfCreated(BuiltinsVirtualFileProvider::class.java) == null) {
-                    registerService(BuiltinsVirtualFileProvider::class.java, BuiltinsVirtualFileProviderTestImpl())
-                }
-            }
-        }
 
         /**
          * This loading state modification is required to ensure that
@@ -104,7 +92,7 @@ class AnalysisApiEnvironmentManagerImpl(
         testServices.compilerConfigurationProvider.configureProject(project, useSiteModule, useSiteCompilerConfiguration)
     }
 
-    override fun getProjectEnvironment(): KotlinCoreProjectEnvironment =
+    override fun getProjectEnvironment(): KotlinCoreProjectEnvironmentBase =
         _projectEnvironment
 
     override fun getApplicationEnvironment(): KotlinCoreApplicationEnvironment =

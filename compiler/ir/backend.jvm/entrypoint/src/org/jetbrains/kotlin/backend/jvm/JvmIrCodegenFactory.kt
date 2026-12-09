@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.backend.jvm.intrinsics.IrIntrinsicMethods
 import org.jetbrains.kotlin.backend.jvm.ir.getIoFile
 import org.jetbrains.kotlin.backend.jvm.ir.getKtFile
 import org.jetbrains.kotlin.builtins.StandardNames.BUILT_INS_PACKAGE_FQ_NAMES
+import org.jetbrains.kotlin.codegen.ClassFileFactory
 import org.jetbrains.kotlin.codegen.addCompiledPartsAndSort
 import org.jetbrains.kotlin.codegen.loadCompiledModule
 import org.jetbrains.kotlin.codegen.state.AllowedOnlyInTestsAPI
@@ -25,17 +26,13 @@ import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.config.phaser.PhaseConfig
 import org.jetbrains.kotlin.config.phaser.PhaserState
+import org.jetbrains.kotlin.descriptors.DeclarationDescriptor
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.ir.IrBuiltIns
-import org.jetbrains.kotlin.ir.IrProvider
-import org.jetbrains.kotlin.ir.declarations.IrClass
-import org.jetbrains.kotlin.ir.declarations.IrFile
-import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.declarations.MetadataSource
+import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.impl.IrModuleFragmentImpl
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
-import org.jetbrains.kotlin.ir.util.ExternalDependenciesGenerator
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.metadata.jvm.JvmModuleProtoBuf
@@ -43,6 +40,7 @@ import org.jetbrains.kotlin.progress.ProgressIndicatorAndCompilationCanceledStat
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.serialization.SerializableStringTable
 import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerializerProtocol
+import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.util.PerformanceManagerImpl
 import org.jetbrains.kotlin.util.PhaseType
 import org.jetbrains.kotlin.util.UnitStats
@@ -70,7 +68,6 @@ class JvmIrCodegenFactory(
         val irModuleFragment: IrModuleFragment,
         val irBuiltIns: IrBuiltIns,
         val symbolTable: SymbolTable,
-        val irProviders: List<IrProvider>,
         val debuggerExtensions: JvmDebuggerExtensions?,
         val backendExtension: JvmBackendExtension,
         val pluginContext: IrPluginContext?,
@@ -90,6 +87,16 @@ class JvmIrCodegenFactory(
         }
     }
 
+    data class BackendOutput(
+        val classFileFactory: ClassFileFactory,
+        val configuration: CompilerConfiguration,
+        val diagnosticReporter: DiagnosticReporter,
+        val newFragmentCaptureParameters: List<Triple<String, KotlinType, DeclarationDescriptor>>,
+    ) {
+        @Deprecated("Use `classFileFactory` instead.")
+        val factory: ClassFileFactory get() = classFileFactory
+    }
+
     private val CompilerConfiguration.filteredExtensions: List<IrGenerationExtension>
         get() = this.getCompilerExtensions(IrGenerationExtension)
 
@@ -101,19 +108,20 @@ class JvmIrCodegenFactory(
         val moduleChunk = sourceFiles.toSet()
         val wholeModule = wholeBackendInput.irModuleFragment
         val moduleCopy = IrModuleFragmentImpl(wholeModule.descriptor)
+        moduleCopy.copyAttributes(wholeModule)
         wholeModule.files.filterTo(moduleCopy.files) { file ->
             file.getKtFile() in moduleChunk
         }
         return wholeBackendInput.copy(moduleCopy)
     }
 
-    fun generateModule(state: GenerationState, input: BackendInput) {
+    fun generateModule(state: GenerationState, input: BackendInput): BackendOutput {
         val result = invokeLowerings(state, input)
-        invokeCodegen(result)
+        return invokeCodegen(result)
     }
 
     fun invokeLowerings(state: GenerationState, input: BackendInput): CodegenInput {
-        (val irModuleFragment, val irBuiltIns, val symbolTable, val irProviders, val debuggerExtensions, val backendExtension, val irPluginContext = pluginContext) = input
+        (val irModuleFragment, val irBuiltIns, val symbolTable, val debuggerExtensions, val backendExtension, val irPluginContext = pluginContext) = input
 
         val evaluatorData = ideCodegenSettings.evaluatorData
         val context = JvmBackendContext(
@@ -129,9 +137,6 @@ class JvmIrCodegenFactory(
 
         context.enumEntriesIntrinsicMappingsCache = EnumEntriesIntrinsicMappingsCacheImpl(context, generationExtensions)
 
-        /* JvmBackendContext creates new unbound symbols, have to resolve them. */
-        ExternalDependenciesGenerator(symbolTable, irProviders).generateUnboundSymbolsAsDependencies()
-
         context.state.factory.registerSourceFiles(irModuleFragment.files.map(IrFile::getIoFile))
 
         val allBuiltins = irModuleFragment.files.filter { it.isJvmBuiltin }
@@ -145,12 +150,15 @@ class JvmIrCodegenFactory(
         return CodegenInput(state, context, irModuleFragment, allBuiltins, generationExtensions)
     }
 
-    fun invokeCodegen(input: CodegenInput) {
+    fun invokeCodegen(input: CodegenInput): BackendOutput {
         val (state, context, module, allBuiltins, intrinsicExtensions) = input
 
-        fun hasErrors() = (state.diagnosticReporter as? BaseDiagnosticsCollector)?.hasErrors == true
+        fun hasErrors(): Boolean = (state.diagnosticReporter as? BaseDiagnosticsCollector)?.hasErrors == true
 
-        if (hasErrors()) return
+        fun createOutput(): BackendOutput =
+            BackendOutput(state.factory, state.configuration, state.diagnosticReporter, context.newFragmentCaptureParameters)
+
+        if (hasErrors()) return createOutput()
 
         val nThreads = context.configuration.get(CommonConfigurationKeys.PARALLEL_BACKEND_THREADS) ?: 1
         val executor = if (nThreads > 1 && module.files.size > 1) Executors.newFixedThreadPool(nThreads) else null
@@ -162,18 +170,17 @@ class JvmIrCodegenFactory(
         // TODO: consider dividing codegen itself into separate phases (bytecode generation, metadata serialization) to avoid this
         for (generateMultifileFacades in listOf(true, false)) {
             if (executor != null) {
-                val tasks = mutableListOf<CompletableFuture<Void>>()
-                val childrenStats = mutableListOf<UnitStats>()
+                val tasks = mutableListOf<CompletableFuture<UnitStats?>>()
 
                 for (irFile in module.files) {
                     tasks.add(
-                        CompletableFuture.runAsync(
+                        CompletableFuture.supplyAsync(
                             {
                                 val childPerfManager = PerformanceManagerImpl.createChildIfNeeded(perfManager, start = false)
                                 childPerfManager.tryMeasurePhaseTime(PhaseType.Backend) {
                                     generateFile(context, irFile, intrinsicExtensions, generateMultifileFacades)
                                 }
-                                childPerfManager?.let { childrenStats.add(it.unitStats) }
+                                childPerfManager?.unitStats
                             },
                             executor
                         )
@@ -182,7 +189,7 @@ class JvmIrCodegenFactory(
                 CompletableFuture.allOf(*tasks.toTypedArray()).get()
 
                 if (perfManager != null) {
-                    childrenStats.forEach { perfManager.addOtherUnitStats(it) }
+                    tasks.mapNotNull { it.get() }.forEach { perfManager.addOtherUnitStats(it) }
                 }
             } else {
                 perfManager.tryMeasurePhaseTime(PhaseType.Backend) {
@@ -197,7 +204,7 @@ class JvmIrCodegenFactory(
 
         context.enumEntriesIntrinsicMappingsCache.generateMappingsClasses()
 
-        if (hasErrors()) return
+        if (hasErrors()) return createOutput()
 
         generateModuleMetadata(input.context)
         if (state.config.languageVersionSettings.getFlag(JvmAnalysisFlags.outputBuiltinsMetadata)) {
@@ -206,6 +213,8 @@ class JvmIrCodegenFactory(
 
         ProgressIndicatorAndCompilationCanceledStatus.checkCanceled()
         state.factory.done()
+
+        return createOutput()
     }
 
     private fun generateFile(

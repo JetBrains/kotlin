@@ -1,3 +1,4 @@
+// RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 // ISSUE: KT-87683
 
@@ -22,10 +23,11 @@ class UnitReturnType {
     }
 }
 
-// No diagnostic: there is nothing to infer, the builder class name is given explicitly.
+// The builder class name is given explicitly, but function with implicit return type is still dangerous
+// as we can't predict what is done inside
 class ImplicitReturnTypeWithBuilderClassName private constructor(val id: Int) {
     companion object {
-        @Builder(builderClassName = "ExplicitBuilder")
+        <!BUILDER_REQUIRES_EXPLICIT_RETURN_TYPE!>@Builder(builderClassName = "ExplicitBuilder")<!>
         fun create(id: Int) = ImplicitReturnTypeWithBuilderClassName(id)
     }
 }
@@ -61,3 +63,6 @@ class CompanionParameterDefaultIgnored private constructor(val id: Int) {
             CompanionParameterDefaultIgnored(id)
     }
 }
+
+/* GENERATED_FIR_TAGS: classDeclaration, companionObject, functionDeclaration, integerLiteral, objectDeclaration,
+primaryConstructor, propertyDeclaration, stringLiteral */

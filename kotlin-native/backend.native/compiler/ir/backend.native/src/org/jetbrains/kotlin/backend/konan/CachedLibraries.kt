@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.io.canonicalPathString
 import org.jetbrains.kotlin.io.listDirectoryEntriesIfDirectoryExists
-import org.jetbrains.kotlin.konan.config.filesToCache
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.library.KotlinLibrary
@@ -53,7 +52,7 @@ class CachedLibraries(
         implicitCacheDirectories: List<Path>,
         autoCacheDirectory: Path,
         autoCacheableFrom: List<Path>,
-        private val libraryToCache: KotlinLibrary?,
+        private val filesBeingCached: Map<KotlinLibrary, List<String>>,
 ) {
     enum class Kind { DYNAMIC, STATIC, HEADER }
 
@@ -61,18 +60,20 @@ class CachedLibraries(
         val bitcodeDependencies by lazy { computeBitcodeDependencies() }
         val binariesPaths by lazy { computeBinariesPaths() }
         val serializedInlineFunctionBodies by lazy { computeSerializedInlineFunctionBodies() }
-        val serializedClassFields by lazy { computeSerializedClassFields() }
+        val serializedClassInfos by lazy { computeSerializedClassInfos() }
         val serializedEagerInitializedFiles by lazy { computeSerializedEagerInitializedFiles() }
-        val serializedTrivialGetters by lazy { computeSerializedTrivialGetters() }
+        val serializedRawValGetters by lazy { computeSerializedRawValGetters() }
         val serializedObjCAdapters by lazy { computeSerializedObjCAdapters() }
+        val serializedClassHierarchy by lazy { computeSerializedClassHierarchy() }
 
         protected abstract fun computeBitcodeDependencies(): List<DependenciesTracker.UnresolvedDependency>
         protected abstract fun computeBinariesPaths(): List<String>
         protected abstract fun computeSerializedInlineFunctionBodies(): List<SerializedInlineFunctionReference>
-        protected abstract fun computeSerializedClassFields(): List<SerializedClassFields>
+        protected abstract fun computeSerializedClassInfos(): List<SerializedClassInfo>
         protected abstract fun computeSerializedEagerInitializedFiles(): List<SerializedEagerInitializedFile>
-        protected abstract fun computeSerializedTrivialGetters(): List<SerializedTrivialGetter>
+        protected abstract fun computeSerializedRawValGetters(): List<SerializedRawValGetter>
         protected abstract fun computeSerializedObjCAdapters(): List<SerializedObjCAdapter>
+        protected abstract fun computeSerializedClassHierarchy(): List<SerializedClassHierarchyRecord>
 
         protected fun Kind.toCompilerOutputKind(): CompilerOutputKind = when (this) {
             Kind.DYNAMIC -> CompilerOutputKind.DYNAMIC_CACHE
@@ -124,10 +125,10 @@ class CachedLibraries(
                 InlineFunctionBodyReferenceSerializer.deserializeTo(data, it)
             }
 
-            override fun computeSerializedClassFields() = mutableListOf<SerializedClassFields>().also {
+            override fun computeSerializedClassInfos() = mutableListOf<SerializedClassInfo>().also {
                 val directory = Path(path).absolute().parent.parent
-                val data = directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(CLASS_FIELDS_FILE_NAME).readBytes()
-                ClassFieldsSerializer.deserializeTo(data, it)
+                val data = directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(CLASS_INFO_FILE_NAME).readBytes()
+                ClassInfoSerializer.deserializeTo(data, it)
             }
 
             override fun computeSerializedEagerInitializedFiles() = mutableListOf<SerializedEagerInitializedFile>().also {
@@ -136,16 +137,22 @@ class CachedLibraries(
                 EagerInitializedPropertySerializer.deserializeTo(data, it)
             }
 
-            override fun computeSerializedTrivialGetters() = mutableListOf<SerializedTrivialGetter>().also {
+            override fun computeSerializedRawValGetters() = mutableListOf<SerializedRawValGetter>().also {
                 val directory = Path(path).absolute().parent.parent
-                val data = directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(TRIVIAL_GETTERS_FILE_NAME).readBytes()
-                TrivialGettersSerializer.deserializeTo(data, it)
+                val data = directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(RAW_VAL_GETTERS_FILE_NAME).readBytes()
+                RawValGettersSerializer.deserializeTo(data, it)
             }
 
             override fun computeSerializedObjCAdapters() = mutableListOf<SerializedObjCAdapter>().also {
                 val directory = Path(path).absolute().parent.parent
                 val file = directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(OBJC_ADAPTERS_FILE_NAME)
                 ObjCAdapterSerializer.deserializeTo(file.readBytes(), it)
+            }
+
+            override fun computeSerializedClassHierarchy() = mutableListOf<SerializedClassHierarchyRecord>().also {
+                val directory = Path(path).absolute().parent.parent
+                val file = directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(CLASS_HIERARCHY_FILE_NAME)
+                ClassHierarchySerializer.deserializeTo(file.readBytes(), it)
             }
         }
 
@@ -187,10 +194,10 @@ class CachedLibraries(
                 }
             }
 
-            override fun computeSerializedClassFields() = mutableListOf<SerializedClassFields>().also {
+            override fun computeSerializedClassInfos() = mutableListOf<SerializedClassInfo>().also {
                 existingFileDirs.forEach { fileDir ->
-                    val data = fileDir.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(CLASS_FIELDS_FILE_NAME).readBytes()
-                    ClassFieldsSerializer.deserializeTo(data, it)
+                    val data = fileDir.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(CLASS_INFO_FILE_NAME).readBytes()
+                    ClassInfoSerializer.deserializeTo(data, it)
                 }
             }
 
@@ -201,10 +208,10 @@ class CachedLibraries(
                 }
             }
 
-            override fun computeSerializedTrivialGetters() = mutableListOf<SerializedTrivialGetter>().also {
+            override fun computeSerializedRawValGetters() = mutableListOf<SerializedRawValGetter>().also {
                 existingFileDirs.forEach { fileDir ->
-                    val data = fileDir.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(TRIVIAL_GETTERS_FILE_NAME).readBytes()
-                    TrivialGettersSerializer.deserializeTo(data, it)
+                    val data = fileDir.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(RAW_VAL_GETTERS_FILE_NAME).readBytes()
+                    RawValGettersSerializer.deserializeTo(data, it)
                 }
             }
 
@@ -212,6 +219,13 @@ class CachedLibraries(
                 existingFileDirs.forEach { fileDir ->
                     val file = fileDir.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(OBJC_ADAPTERS_FILE_NAME)
                     ObjCAdapterSerializer.deserializeTo(file.readBytes(), it)
+                }
+            }
+
+            override fun computeSerializedClassHierarchy() = mutableListOf<SerializedClassHierarchyRecord>().also {
+                existingFileDirs.forEach { fileDir ->
+                    val file = fileDir.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(CLASS_HIERARCHY_FILE_NAME)
+                    ClassHierarchySerializer.deserializeTo(file.readBytes(), it)
                 }
             }
         }
@@ -239,18 +253,20 @@ class CachedLibraries(
                 // When the per-file cache of a library is being rebuilt in parallel (one fragment per dirty file),
                 // FinalizeCachePhase renames each file dir atomically over the old one, producing a brief window
                 // during which the main dir does not exist. A sibling fragment iterating existingFileDirs to read
-                // ir/{class_fields,inline_bodies,eager_init} would then throw NoSuchFileException. The cached data
+                // ir/{class_info,inline_bodies,eager_init} would then throw NoSuchFileException. The cached data
                 // for those files is stale anyway (the dirty file is loaded as IR), so skip them entirely.
-                val filesToCache = configuration.filesToCache
-                val fileIdsToCache = libraryToCache?.takeIf { it == library }?.getFileFqNames(filesToCache)?.let { fqNames ->
-                    filesToCache.zip(fqNames) { filePath, fqName -> cacheFileId(fqName, filePath) }.toSet()
-                } ?: emptySet()
+                // A batched build may rebuild files of several libraries at once, so each member's files being rebuilt are skipped.
+                val filesToCache = filesBeingCached[library].orEmpty().toSet()
                 val libraryFileDirs = library.getFilesWithFqNames().map { (filePath, fqName) ->
-                    resolve(cacheFileId(fqName, filePath))
+                    filePath to resolve(cacheFileId(fqName, filePath))
                 }
-                Cache.PerFile(target, Kind.STATIC, absolutePathString(),
-                        libraryFileDirs.filterNot { it.name in fileIdsToCache },
-                        complete = cacheDirContents.containsAll(libraryFileDirs.map { it.absolutePathString() }))
+                Cache.PerFile(
+                        target,
+                        Kind.STATIC,
+                        absolutePathString(),
+                        libraryFileDirs.mapNotNull { [filePath, dir] -> dir.takeUnless { filePath in filesToCache } },
+                        complete = cacheDirContents.containsAll(libraryFileDirs.map { [_, dir] -> dir.absolutePathString() }),
+                )
             }
         }
     }
@@ -346,10 +362,11 @@ class CachedLibraries(
         const val METADATA_FILE_NAME = "metadata.properties"
         const val BITCODE_DEPENDENCIES_FILE_NAME = "bitcode_deps"
         const val INLINE_FUNCTION_BODIES_FILE_NAME = "inline_bodies"
-        const val CLASS_FIELDS_FILE_NAME = "class_fields"
+        const val CLASS_INFO_FILE_NAME = "class_info"
         const val EAGER_INITIALIZED_PROPERTIES_FILE_NAME = "eager_init"
-        const val TRIVIAL_GETTERS_FILE_NAME = "trivial_getters"
+        const val RAW_VAL_GETTERS_FILE_NAME = "raw_val_getters"
         const val OBJC_ADAPTERS_FILE_NAME = "objc_adapters"
         const val PARTIAL_LINKAGE_ISSUES_FILE_NAME = "pl_issues"
+        const val CLASS_HIERARCHY_FILE_NAME = "class_hierarchy"
     }
 }

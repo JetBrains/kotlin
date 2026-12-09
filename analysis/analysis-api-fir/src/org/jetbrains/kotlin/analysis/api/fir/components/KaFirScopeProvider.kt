@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.analysis.api.fir.components
 import com.intellij.psi.util.parentOfType
 import org.jetbrains.kotlin.analysis.api.components.*
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.scopes.*
 import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirAnonymousObjectSymbol
 import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirFileSymbol
@@ -16,12 +17,7 @@ import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirScriptSymbol
 import org.jetbrains.kotlin.analysis.api.fir.types.KaFirType
 import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
 import org.jetbrains.kotlin.analysis.api.fir.utils.getAvailableScopesForPosition
-import org.jetbrains.kotlin.analysis.api.impl.base.components.*
-import org.jetbrains.kotlin.analysis.api.impl.base.scopes.KaBaseCompositeScope
-import org.jetbrains.kotlin.analysis.api.impl.base.scopes.KaBaseCompositeTypeScope
-import org.jetbrains.kotlin.analysis.api.impl.base.scopes.KaBaseEmptyScope
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsScopeProvider
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.scopes.KaTypeScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
@@ -31,7 +27,6 @@ import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerS
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirFile
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.ContextCollector
-import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
@@ -47,13 +42,11 @@ import org.jetbrains.kotlin.fir.resolve.scopeSessionKey
 import org.jetbrains.kotlin.fir.scopes.*
 import org.jetbrains.kotlin.fir.scopes.impl.*
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhaseWithCallableMembers
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.isSubtypeOf
 import org.jetbrains.kotlin.kdoc.psi.api.KDoc
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.types.SmartcastStability
@@ -63,7 +56,7 @@ import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
 internal class KaFirScopeProvider(
     override val analysisSessionProvider: () -> KaFirSession
-) : KaBaseSessionComponent<KaFirSession>(), KaInternalsScopeProvider, KaFirSessionComponent {
+) : KaFirSessionComponent(), KaInternalsScopeProvider {
     private fun getScopeSession(): ScopeSession {
         return analysisSession.getScopeSessionFor(analysisSession.firSession)
     }
@@ -78,42 +71,42 @@ internal class KaFirScopeProvider(
     }
 
     override fun memberScope(symbol: KaDeclarationContainerSymbol): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             val firScope = symbol.getFirForScope().unsubstitutedScope(
                 analysisSession.firSession,
                 getScopeSession(),
                 withForcedTypeCalculator = false,
                 memberRequiredPhase = FirResolvePhase.STATUS,
             )
-            return KaFirDelegatingNamesAwareScope(firScope, analysisSession.firSymbolBuilder)
+            return KaFirDelegatingNamesAwareScope(firScope, analysisSession)
         }
 
     override fun combinedMemberScope(symbol: KaDeclarationContainerSymbol): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             asCompositeScope(listOf(memberScope(symbol), staticMemberScope(symbol)))
         }
 
     override fun staticMemberScope(symbol: KaDeclarationContainerSymbol): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             val fir = symbol.getFirForScope()
             val firScope = fir.scopeProvider.getStaticScope(fir, analysisSession.firSession, getScopeSession())
                 ?: return createEmptyScope()
 
-            return KaFirDelegatingNamesAwareScope(firScope, analysisSession.firSymbolBuilder)
+            return KaFirDelegatingNamesAwareScope(firScope, analysisSession)
         }
 
     override fun declaredMemberScope(symbol: KaDeclarationContainerSymbol): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             getDeclaredMemberScope(symbol, DeclaredMemberScopeKind.NON_STATIC)
         }
 
     override fun staticDeclaredMemberScope(symbol: KaDeclarationContainerSymbol): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             getDeclaredMemberScope(symbol, DeclaredMemberScopeKind.STATIC)
         }
 
     override fun combinedDeclaredMemberScope(symbol: KaDeclarationContainerSymbol): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             getDeclaredMemberScope(symbol, DeclaredMemberScopeKind.COMBINED)
         }
 
@@ -138,7 +131,7 @@ internal class KaFirScopeProvider(
             else -> getFirKotlinDeclaredMemberScope(symbol, kind)
         }
 
-        return KaFirDelegatingNamesAwareScope(firScope, analysisSession.firSymbolBuilder)
+        return KaFirDelegatingNamesAwareScope(firScope, analysisSession)
     }
 
     private fun getFirKotlinDeclaredMemberScope(
@@ -211,7 +204,7 @@ internal class KaFirScopeProvider(
     }
 
     override fun delegatedMemberScope(symbol: KaDeclarationContainerSymbol): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             val declaredScope = (declaredMemberScope(symbol) as? KaFirDelegatingNamesAwareScope)?.firScope ?: return createEmptyScope()
 
             val fir = symbol.getFirForScope()
@@ -232,36 +225,36 @@ internal class KaFirScopeProvider(
                 declaredScope,
                 delegateFields
             )
-            return KaFirDelegatedMemberScope(firScope, analysisSession.firSymbolBuilder)
+            return KaFirDelegatedMemberScope(firScope, analysisSession)
         }
 
     override fun fileScope(symbol: KaFileSymbol): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             check(symbol is KaFirFileSymbol) { "KtFirScopeProvider can only work with KtFirFileSymbol, but ${symbol::class} was provided" }
-            return KaFirFileScope(symbol, symbol.builder)
+            return KaFirFileScope(symbol, symbol.analysisSession)
         }
 
     private fun createEmptyScope(): KaScope {
-        return KaBaseEmptyScope(token)
+        return KaFirEmptyScope(token)
     }
 
     override fun packageScope(symbol: KaPackageSymbol): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             createPackageScope(symbol.fqName)
         }
 
-    override fun asCompositeScope(scopes: List<KaScope>): KaScope = withValidityAssertion {
-        return KaBaseCompositeScope.create(scopes, token)
+    override fun asCompositeScope(scopes: List<KaScope>): KaScope = entryPointImplementation {
+        return KaFirCompositeScope.create(scopes, token)
     }
 
     override fun compositeScope(scopeContext: KaScopeContext, filter: (KaScopeKind) -> Boolean): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             val subScopes = scopeContext.scopes.filter { filter(it.kind) }.map { it.scope }
             asCompositeScope(subScopes)
         }
 
     override fun scope(type: KaType): KaTypeScope? =
-        withValidityAssertion {
+        entryPointImplementation {
             check(type is KaFirType) { "KtFirScopeProvider can only work with KtFirType, but ${type::class} was provided" }
             return getFirTypeScope(type)
                 ?.withSyntheticPropertiesScopeOrSelf(type.coneType)
@@ -269,23 +262,23 @@ internal class KaFirScopeProvider(
         }
 
     override fun declarationScope(typeScope: KaTypeScope): KaScope =
-        withValidityAssertion {
+        entryPointImplementation {
             return when (typeScope) {
-                is KaFirDelegatingTypeScope -> KaFirDelegatingNamesAwareScope(typeScope.firScope, analysisSession.firSymbolBuilder)
-                is KaBaseCompositeTypeScope -> KaBaseCompositeScope.create(typeScope.subScopes.map { declarationScope(it) }, token)
+                is KaFirDelegatingTypeScope -> KaFirDelegatingNamesAwareScope(typeScope.firScope, analysisSession)
+                is KaFirCompositeTypeScope -> KaFirCompositeScope.create(typeScope.subScopes.map { declarationScope(it) }, token)
                 else -> unexpectedElementError<KaTypeScope>(typeScope)
             }
         }
 
     override fun syntheticJavaPropertiesScope(type: KaType): KaTypeScope? =
-        withValidityAssertion {
+        entryPointImplementation {
             check(type is KaFirType) { "KtFirScopeProvider can only work with KtFirType, but ${type::class} was provided" }
             val typeScope = getFirTypeScope(type) ?: return null
             return getFirSyntheticPropertiesScope(type.coneType, typeScope)?.let { convertToKtTypeScope(it) }
         }
 
     override fun importingScopeContext(file: KtFile): KaScopeContext =
-        file.withPsiValidityAssertion {
+        entryPointImplementation(file) {
             val firFile = file.getOrBuildFirFile(resolutionFacade)
             val firFileSession = firFile.moduleData.session
             val firImportingScopes = createImportingScopes(
@@ -299,7 +292,7 @@ internal class KaFirScopeProvider(
 
             val ktScopesWithKinds = createScopesWithKind(firImportingScopesIndexed)
 
-            return KaBaseScopeContext(
+            return KaFirScopeContext(
                 scopes = ktScopesWithKinds,
                 implicitValues = emptyList(),
                 possibleSmartCasts = emptyList(),
@@ -308,7 +301,7 @@ internal class KaFirScopeProvider(
         }
 
     // Do not check the file's psi validity as it is not used
-    override fun scopeContext(file: KtFile, position: KtElement): KaScopeContext = withPsiValidityAssertion(position) {
+    override fun scopeContext(file: KtFile, position: KtElement): KaScopeContext = entryPointImplementation(position) {
         val fakeFile = position.containingKtFile
 
         // If the position is in KDoc, we want to pass the owning declaration to the ContextCollector.
@@ -336,7 +329,7 @@ internal class KaFirScopeProvider(
                     val label = with(towerDataContext.implicitValueStorage) { receiver.label() }
                         ?.asString()
                         ?.takeIf(labelsForShadowing::add)
-                    val receiverValue = KaBaseScopeImplicitReceiverValue(
+                    val receiverValue = KaFirScopeImplicitReceiverValue(
                         backingType = firSymbolBuilder.typeBuilder.buildKtType(receiver.type),
                         ownerSymbol = firSymbolBuilder.buildSymbol(receiver.referencedMemberSymbol),
                         scopeIndexInTower = index,
@@ -348,7 +341,7 @@ internal class KaFirScopeProvider(
 
                 val arguments = towerDataElement.contextParameterGroup.orEmpty()
                 for (argument in arguments) {
-                    val argumentValue = KaBaseScopeImplicitArgumentValue(
+                    val argumentValue = KaFirScopeImplicitArgumentValue(
                         backingType = firSymbolBuilder.typeBuilder.buildKtType(argument.type),
                         symbol = firSymbolBuilder.variableBuilder.buildContextParameterSymbol(argument.boundSymbol),
                         scopeIndexInTower = index,
@@ -366,7 +359,7 @@ internal class KaFirScopeProvider(
             availableScopes.map { IndexedValue(index, it) }
         }
 
-        return KaBaseScopeContext(
+        return KaFirScopeContext(
             scopes = createScopesWithKind(firScopes),
             implicitValues = implicitValues,
             possibleSmartCasts = computeSmartCastPossibilities(context),
@@ -374,6 +367,7 @@ internal class KaFirScopeProvider(
         )
     }
 
+    context(analysisSession: KaFirSession)
     private fun computeSmartCastPossibilities(context: ContextCollector.Context): List<KaSmartCastPossibility> {
         return context.smartCasts.mapNotNull { smartCast ->
             val source = computeSmartCastSource(smartCast.realVariable) ?: return@mapNotNull null
@@ -386,7 +380,7 @@ internal class KaFirScopeProvider(
                 return@mapNotNull null
             }
 
-            KaBaseSmartCastPossibility(
+            KaFirSmartCastPossibility(
                 source = source,
                 smartCastTypes = narrowingTypes.map { firSymbolBuilder.typeBuilder.buildKtType(it) },
                 isStable = smartCast.stability == SmartcastStability.STABLE_VALUE
@@ -394,12 +388,13 @@ internal class KaFirScopeProvider(
         }
     }
 
+    context(analysisSession: KaFirSession)
     private fun computeSmartCastSource(realVariable: RealVariable): KaSmartCastSource? {
         val symbol = firSymbolBuilder.buildSymbol(realVariable.symbol) as? KaDeclarationSymbol ?: return null
-        return KaBaseSmartCastSource(
+        return KaFirSmartCastSource(
             symbol = symbol,
-            dispatchReceiver = realVariable.dispatchReceiver?.let(::computeSmartCastSource),
-            extensionReceiver = realVariable.extensionReceiver?.let(::computeSmartCastSource),
+            dispatchReceiver = realVariable.dispatchReceiver?.let { computeSmartCastSource(it) },
+            extensionReceiver = realVariable.extensionReceiver?.let { computeSmartCastSource(it) },
             originalType = firSymbolBuilder.typeBuilder.buildKtType(realVariable.originalType),
         )
     }
@@ -418,11 +413,11 @@ internal class KaFirScopeProvider(
 
     private fun convertToKtScope(firScope: FirScope): KaScope {
         return when (firScope) {
-            is FirAbstractSimpleImportingScope -> KaFirNonStarImportingScope(firScope, analysisSession.firSymbolBuilder)
+            is FirAbstractSimpleImportingScope -> KaFirNonStarImportingScope(firScope, analysisSession)
             is FirAbstractStarImportingScope -> KaFirStarImportingScope(firScope, analysisSession)
             is FirDefaultStarImportingScope -> KaFirDefaultStarImportingScope(firScope, analysisSession)
             is FirPackageMemberScope -> createPackageScope(firScope.fqName)
-            is FirContainingNamesAwareScope -> KaFirDelegatingNamesAwareScope(firScope, analysisSession.firSymbolBuilder)
+            is FirContainingNamesAwareScope -> KaFirDelegatingNamesAwareScope(firScope, analysisSession)
             else -> TODO(firScope::class.toString())
         }
     }
@@ -457,11 +452,12 @@ internal class KaFirScopeProvider(
 
     private fun convertToKtTypeScope(firScope: FirScope): KaTypeScope {
         return when (firScope) {
-            is FirContainingNamesAwareScope -> KaFirDelegatingTypeScope(firScope, analysisSession.firSymbolBuilder)
+            is FirContainingNamesAwareScope -> KaFirDelegatingTypeScope(firScope, analysisSession)
             else -> TODO(firScope::class.toString())
         }
     }
 
+    context(analysisSession: KaFirSession)
     private fun getFirTypeScope(type: KaFirType): FirTypeScope? = type.coneType.scope(
         resolutionFacade.useSiteFirSession,
         getScopeSession(),
@@ -469,6 +465,7 @@ internal class KaFirScopeProvider(
         requiredMembersPhase = FirResolvePhase.STATUS,
     )
 
+    context(analysisSession: KaFirSession)
     private fun getFirSyntheticPropertiesScope(coneType: ConeKotlinType, typeScope: FirTypeScope): FirSyntheticPropertiesScope? =
         FirSyntheticPropertiesScope.createIfSyntheticNamesProviderIsDefined(
             resolutionFacade.useSiteFirSession,
@@ -476,33 +473,10 @@ internal class KaFirScopeProvider(
             typeScope
         )
 
+    context(analysisSession: KaFirSession)
     private fun FirTypeScope.withSyntheticPropertiesScopeOrSelf(coneType: ConeKotlinType): FirTypeScope {
         val syntheticPropertiesScope = getFirSyntheticPropertiesScope(coneType, this) ?: return this
         return FirTypeScopeWithSyntheticProperties(typeScope = this, syntheticPropertiesScope)
-    }
-}
-
-private class FirTypeScopeWithSyntheticProperties(
-    val typeScope: FirTypeScope,
-    val syntheticPropertiesScope: FirSyntheticPropertiesScope,
-) : FirDelegatingTypeScope(typeScope) {
-    override fun getCallableNames(): Set<Name> = typeScope.getCallableNames() + syntheticPropertiesScope.getCallableNames()
-    override fun mayContainName(name: Name): Boolean = typeScope.mayContainName(name) || syntheticPropertiesScope.mayContainName(name)
-
-    override fun processPropertiesByName(name: Name, processor: (FirVariableSymbol<*>) -> Unit) {
-        typeScope.processPropertiesByName(name, processor)
-        syntheticPropertiesScope.processPropertiesByName(name, processor)
-    }
-
-    @DelicateScopeAPI
-    override fun withReplacedSessionOrNull(newSession: FirSession, newScopeSession: ScopeSession): FirTypeScopeWithSyntheticProperties? {
-        val newTypeScope = typeScope.withReplacedSessionOrNull(newSession, newScopeSession)
-        val newSyntheticPropertiesScope = syntheticPropertiesScope.withReplacedSessionOrNull(newSession, newScopeSession)
-        if (newTypeScope == null && newSyntheticPropertiesScope == null) return null
-        return FirTypeScopeWithSyntheticProperties(
-            newTypeScope ?: typeScope,
-            newSyntheticPropertiesScope ?: syntheticPropertiesScope,
-        )
     }
 }
 

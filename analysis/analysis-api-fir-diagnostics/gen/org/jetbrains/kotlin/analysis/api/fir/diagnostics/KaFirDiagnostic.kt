@@ -9,32 +9,27 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import kotlin.reflect.KClass
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationTarget
 import org.jetbrains.kotlin.analysis.api.components.KaWhenMissingCase
+import org.jetbrains.kotlin.analysis.api.contracts.description.KaContractInvocationKind
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnosticWithPsi
+import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaDeprecation
 import org.jetbrains.kotlin.analysis.api.symbols.KaFunctionSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaReturnValueStatus
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolVisibility
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaVariableSymbol
+import org.jetbrains.kotlin.analysis.api.types.KaFunctionTypeFamily
 import org.jetbrains.kotlin.analysis.api.types.KaType
-import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
 import org.jetbrains.kotlin.config.ApiVersion
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.config.MavenComparableVersion
-import org.jetbrains.kotlin.contracts.description.EventOccurrencesRange
-import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.descriptors.EffectiveVisibility
-import org.jetbrains.kotlin.descriptors.RelationToType
-import org.jetbrains.kotlin.descriptors.Visibility
-import org.jetbrains.kotlin.descriptors.annotations.KotlinTarget
-import org.jetbrains.kotlin.fir.FirModuleData
-import org.jetbrains.kotlin.fir.declarations.FirDeprecationInfo
-import org.jetbrains.kotlin.fir.expressions.FirAnnotation
-import org.jetbrains.kotlin.lexer.KtKeywordToken
-import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
-import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement.Version
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -89,12 +84,6 @@ import org.jetbrains.kotlin.psi.KtVariableDeclaration
 import org.jetbrains.kotlin.psi.KtWhenCondition
 import org.jetbrains.kotlin.psi.KtWhenEntry
 import org.jetbrains.kotlin.psi.KtWhenExpression
-import org.jetbrains.kotlin.resolve.ForbiddenNamedArgumentsTarget
-import org.jetbrains.kotlin.resolve.ReturnValueStatus
-import org.jetbrains.kotlin.resolve.multiplatform.ExpectActualAnnotationsIncompatibilityType
-import org.jetbrains.kotlin.resolve.multiplatform.ExpectActualMatchingCompatibility
-import org.jetbrains.kotlin.resolve.multiplatform.ExpectActualMatchingCompatibility.Mismatch
-import org.jetbrains.kotlin.serialization.deserialization.IncompatibleVersionErrorData
 import org.jetbrains.kotlin.types.Variance
 
 /*
@@ -344,7 +333,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ValOrVarOnLoopParameter>
             get() = ValOrVarOnLoopParameter::class
 
-        public val valOrVar: KtKeywordToken
+        public val valOrVar: String
     }
 
     @KaUnstableDiagnosticApi
@@ -353,7 +342,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ValOrVarOnFunParameter>
             get() = ValOrVarOnFunParameter::class
 
-        public val valOrVar: KtKeywordToken
+        public val valOrVar: String
     }
 
     @KaUnstableDiagnosticApi
@@ -362,7 +351,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ValOrVarOnCatchParameter>
             get() = ValOrVarOnCatchParameter::class
 
-        public val valOrVar: KtKeywordToken
+        public val valOrVar: String
     }
 
     @KaUnstableDiagnosticApi
@@ -371,7 +360,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ValOrVarOnSecondaryConstructorParameter>
             get() = ValOrVarOnSecondaryConstructorParameter::class
 
-        public val valOrVar: KtKeywordToken
+        public val valOrVar: String
     }
 
     @KaUnstableDiagnosticApi
@@ -507,7 +496,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = InvisibleReference::class
 
         public val reference: KaSymbol
-        public val visible: Visibility
+        public val visible: KaSymbolVisibility
         public val containingDeclaration: ClassId?
     }
 
@@ -518,7 +507,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = InvisibleReferenceWarning::class
 
         public val reference: KaSymbol
-        public val visible: Visibility
+        public val visible: KaSymbolVisibility
         public val containingDeclaration: ClassId?
     }
 
@@ -529,7 +518,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = InvisibleSetter::class
 
         public val property: KaVariableSymbol
-        public val visibility: Visibility
+        public val visibility: KaSymbolVisibility
         public val callableId: CallableId
     }
 
@@ -1050,7 +1039,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = SealedSupertypeInLocalClass::class
 
         public val declarationType: String
-        public val sealedClassKind: ClassKind
+        public val sealedClassKind: KaClassKind
     }
 
     @KaUnstableDiagnosticApi
@@ -1568,7 +1557,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = OverrideDeprecation::class
 
         public val overridenSymbol: KaSymbol
-        public val deprecationInfo: FirDeprecationInfo
+        public val deprecationInfo: KaDeprecation
     }
 
     @KaUnstableDiagnosticApi
@@ -1618,7 +1607,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = VersionRequirementDeprecationError::class
 
         public val reference: KaSymbol
-        public val version: Version
+        public val version: MavenComparableVersion
         public val currentVersion: String
         public val message: String
     }
@@ -1630,7 +1619,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = VersionRequirementDeprecation::class
 
         public val reference: KaSymbol
-        public val version: Version
+        public val version: MavenComparableVersion
         public val currentVersion: String
         public val message: String
     }
@@ -1665,7 +1654,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = WrongAnnotationTarget::class
 
         public val actualTarget: String
-        public val allowedTargets: List<KotlinTarget>
+        public val allowedTargets: List<KaAnnotationTarget>
     }
 
     @KaUnstableDiagnosticApi
@@ -1675,7 +1664,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = WrongAnnotationTargetWarning::class
 
         public val actualTarget: String
-        public val allowedTargets: List<KotlinTarget>
+        public val allowedTargets: List<KaAnnotationTarget>
     }
 
     @KaUnstableDiagnosticApi
@@ -1686,7 +1675,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
         public val actualTarget: String
         public val useSiteTarget: String
-        public val allowedTargets: List<KotlinTarget>
+        public val allowedTargets: List<KaAnnotationTarget>
     }
 
     @KaUnstableDiagnosticApi
@@ -1929,16 +1918,16 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface JsModuleProhibitedOnVarInModuleFileError : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<JsModuleProhibitedOnVarInModuleFileError>
-            get() = JsModuleProhibitedOnVarInModuleFileError::class
+    public interface InapplicableEagerInitializationError : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InapplicableEagerInitializationError>
+            get() = InapplicableEagerInitializationError::class
     }
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface JsModuleProhibitedOnVarInModuleFileWarning : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<JsModuleProhibitedOnVarInModuleFileWarning>
-            get() = JsModuleProhibitedOnVarInModuleFileWarning::class
+    public interface InapplicableEagerInitializationWarning : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InapplicableEagerInitializationWarning>
+            get() = InapplicableEagerInitializationWarning::class
     }
 
     @KaUnstableDiagnosticApi
@@ -2027,13 +2016,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface JsNameProhibitedForNamedNative : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<JsNameProhibitedForNamedNative>
             get() = JsNameProhibitedForNamedNative::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface JsNameProhibitedForOverride : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<JsNameProhibitedForOverride>
-            get() = JsNameProhibitedForOverride::class
     }
 
     @KaUnstableDiagnosticApi
@@ -2169,16 +2151,30 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface InapplicableEagerInitializationError : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<InapplicableEagerInitializationError>
-            get() = InapplicableEagerInitializationError::class
+    public interface JsQualifierProhibitedOnNonExternalError : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsQualifierProhibitedOnNonExternalError>
+            get() = JsQualifierProhibitedOnNonExternalError::class
     }
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface InapplicableEagerInitializationWarning : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<InapplicableEagerInitializationWarning>
-            get() = InapplicableEagerInitializationWarning::class
+    public interface JsQualifierProhibitedOnNonExternalWarning : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsQualifierProhibitedOnNonExternalWarning>
+            get() = JsQualifierProhibitedOnNonExternalWarning::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsQualifierProhibitedOnNonTopLevelError : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsQualifierProhibitedOnNonTopLevelError>
+            get() = JsQualifierProhibitedOnNonTopLevelError::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsQualifierProhibitedOnNonTopLevelWarning : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsQualifierProhibitedOnNonTopLevelWarning>
+            get() = JsQualifierProhibitedOnNonTopLevelWarning::class
     }
 
     @KaUnstableDiagnosticApi
@@ -2188,6 +2184,31 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = NativeAnnotationsAllowedOnlyOnMemberFun::class
 
         public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsNameProhibitedForOverride : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsNameProhibitedForOverride>
+            get() = JsNameProhibitedForOverride::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsModuleProhibitedOnVarInModuleFileError : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsModuleProhibitedOnVarInModuleFileError>
+            get() = JsModuleProhibitedOnVarInModuleFileError::class
+
+        public val message: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsModuleProhibitedOnVarInModuleFileWarning : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsModuleProhibitedOnVarInModuleFileWarning>
+            get() = JsModuleProhibitedOnVarInModuleFileWarning::class
+
+        public val message: String
     }
 
     @KaUnstableDiagnosticApi
@@ -2432,10 +2453,10 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ExposedTypealiasExpandedType>
             get() = ExposedTypealiasExpandedType::class
 
-        public val elementVisibility: EffectiveVisibility
+        public val elementVisibility: KaSymbolVisibility
         public val restrictingDeclaration: KaClassLikeSymbol
-        public val relationToType: RelationToType
-        public val restrictingVisibility: EffectiveVisibility
+        public val relationToType: KaRelationToType
+        public val restrictingVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2444,10 +2465,10 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ExposedFunctionReturnType>
             get() = ExposedFunctionReturnType::class
 
-        public val elementVisibility: EffectiveVisibility
+        public val elementVisibility: KaSymbolVisibility
         public val restrictingDeclaration: KaClassLikeSymbol
-        public val relationToType: RelationToType
-        public val restrictingVisibility: EffectiveVisibility
+        public val relationToType: KaRelationToType
+        public val restrictingVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2456,10 +2477,10 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ExposedReceiverType>
             get() = ExposedReceiverType::class
 
-        public val elementVisibility: EffectiveVisibility
+        public val elementVisibility: KaSymbolVisibility
         public val restrictingDeclaration: KaClassLikeSymbol
-        public val relationToType: RelationToType
-        public val restrictingVisibility: EffectiveVisibility
+        public val relationToType: KaRelationToType
+        public val restrictingVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2468,10 +2489,10 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ExposedPropertyType>
             get() = ExposedPropertyType::class
 
-        public val elementVisibility: EffectiveVisibility
+        public val elementVisibility: KaSymbolVisibility
         public val restrictingDeclaration: KaClassLikeSymbol
-        public val relationToType: RelationToType
-        public val restrictingVisibility: EffectiveVisibility
+        public val relationToType: KaRelationToType
+        public val restrictingVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2480,10 +2501,10 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ExposedPropertyTypeInConstructorError>
             get() = ExposedPropertyTypeInConstructorError::class
 
-        public val elementVisibility: EffectiveVisibility
+        public val elementVisibility: KaSymbolVisibility
         public val restrictingDeclaration: KaClassLikeSymbol
-        public val relationToType: RelationToType
-        public val restrictingVisibility: EffectiveVisibility
+        public val relationToType: KaRelationToType
+        public val restrictingVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2492,10 +2513,10 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ExposedParameterType>
             get() = ExposedParameterType::class
 
-        public val elementVisibility: EffectiveVisibility
+        public val elementVisibility: KaSymbolVisibility
         public val restrictingDeclaration: KaClassLikeSymbol
-        public val relationToType: RelationToType
-        public val restrictingVisibility: EffectiveVisibility
+        public val relationToType: KaRelationToType
+        public val restrictingVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2504,10 +2525,10 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ExposedSuperInterface>
             get() = ExposedSuperInterface::class
 
-        public val elementVisibility: EffectiveVisibility
+        public val elementVisibility: KaSymbolVisibility
         public val restrictingDeclaration: KaClassLikeSymbol
-        public val relationToType: RelationToType
-        public val restrictingVisibility: EffectiveVisibility
+        public val relationToType: KaRelationToType
+        public val restrictingVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2516,10 +2537,10 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ExposedSuperClass>
             get() = ExposedSuperClass::class
 
-        public val elementVisibility: EffectiveVisibility
+        public val elementVisibility: KaSymbolVisibility
         public val restrictingDeclaration: KaClassLikeSymbol
-        public val relationToType: RelationToType
-        public val restrictingVisibility: EffectiveVisibility
+        public val relationToType: KaRelationToType
+        public val restrictingVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2528,10 +2549,10 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ExposedTypeParameterBound>
             get() = ExposedTypeParameterBound::class
 
-        public val elementVisibility: EffectiveVisibility
+        public val elementVisibility: KaSymbolVisibility
         public val restrictingDeclaration: KaClassLikeSymbol
-        public val relationToType: RelationToType
-        public val restrictingVisibility: EffectiveVisibility
+        public val relationToType: KaRelationToType
+        public val restrictingVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2540,10 +2561,10 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ExposedTypeParameterBoundDeprecationWarning>
             get() = ExposedTypeParameterBoundDeprecationWarning::class
 
-        public val elementVisibility: EffectiveVisibility
+        public val elementVisibility: KaSymbolVisibility
         public val restrictingDeclaration: KaClassLikeSymbol
-        public val relationToType: RelationToType
-        public val restrictingVisibility: EffectiveVisibility
+        public val relationToType: KaRelationToType
+        public val restrictingVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2552,7 +2573,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<RepeatedModifier>
             get() = RepeatedModifier::class
 
-        public val modifier: KtModifierKeywordToken
+        public val modifier: String
     }
 
     @KaUnstableDiagnosticApi
@@ -2561,7 +2582,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<WrongModifierTarget>
             get() = WrongModifierTarget::class
 
-        public val modifier: KtModifierKeywordToken
+        public val modifier: String
         public val target: String
     }
 
@@ -2571,7 +2592,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<WrongModifierContainingDeclaration>
             get() = WrongModifierContainingDeclaration::class
 
-        public val modifier: KtModifierKeywordToken
+        public val modifier: String
         public val target: String
     }
 
@@ -2581,8 +2602,8 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<DeprecatedModifier>
             get() = DeprecatedModifier::class
 
-        public val deprecatedModifier: KtModifierKeywordToken
-        public val actualModifier: KtModifierKeywordToken
+        public val deprecatedModifier: String
+        public val actualModifier: String
     }
 
     @KaUnstableDiagnosticApi
@@ -2591,7 +2612,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<DeprecatedModifierForTarget>
             get() = DeprecatedModifierForTarget::class
 
-        public val deprecatedModifier: KtModifierKeywordToken
+        public val deprecatedModifier: String
         public val target: String
     }
 
@@ -2601,7 +2622,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<DeprecatedModifierContainingDeclaration>
             get() = DeprecatedModifierContainingDeclaration::class
 
-        public val modifier: KtModifierKeywordToken
+        public val modifier: String
         public val target: String
     }
 
@@ -2611,8 +2632,8 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<IncompatibleModifiers>
             get() = IncompatibleModifiers::class
 
-        public val modifier1: KtModifierKeywordToken
-        public val modifier2: KtModifierKeywordToken
+        public val modifier1: String
+        public val modifier2: String
     }
 
     @KaUnstableDiagnosticApi
@@ -2621,8 +2642,8 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<DeprecatedModifierPair>
             get() = DeprecatedModifierPair::class
 
-        public val deprecatedModifier: KtModifierKeywordToken
-        public val conflictingModifier: KtModifierKeywordToken
+        public val deprecatedModifier: String
+        public val conflictingModifier: String
     }
 
     @KaUnstableDiagnosticApi
@@ -2631,8 +2652,8 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<RedundantModifier>
             get() = RedundantModifier::class
 
-        public val redundantModifier: KtModifierKeywordToken
-        public val conflictingModifier: KtModifierKeywordToken
+        public val redundantModifier: String
+        public val conflictingModifier: String
     }
 
     @KaUnstableDiagnosticApi
@@ -2641,7 +2662,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<RedundantModifierForTarget>
             get() = RedundantModifierForTarget::class
 
-        public val redundantModifier: KtModifierKeywordToken
+        public val redundantModifier: String
         public val target: String
     }
 
@@ -2759,7 +2780,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<InconsistentVisibilityInOfOverloads>
             get() = InconsistentVisibilityInOfOverloads::class
 
-        public val mainVisibility: Visibility
+        public val mainVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -2854,8 +2875,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface ValueClassNotFinal : KaFirDiagnostic<KtDeclaration> {
         override val diagnosticClass: KClass<ValueClassNotFinal>
             get() = ValueClassNotFinal::class
-
-        public val prefix: String
     }
 
     @KaUnstableDiagnosticApi
@@ -2944,8 +2963,8 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<ValueClassHasInapplicableParameterType>
             get() = ValueClassHasInapplicableParameterType::class
 
-        public val type: KaType
         public val prefix: String
+        public val type: KaType
     }
 
     @KaUnstableDiagnosticApi
@@ -3075,15 +3094,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = IdentitySensitiveOperationOnWillBecomeValueClass::class
 
         public val type: KaType
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface IdentitySensitiveOperationInsideWillBecomeValueClass : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<IdentitySensitiveOperationInsideWillBecomeValueClass>
-            get() = IdentitySensitiveOperationInsideWillBecomeValueClass::class
-
-        public val type: KaType
+        public val willBecomeValueLikeAnnotation: ClassId
     }
 
     @KaUnstableDiagnosticApi
@@ -3091,6 +3102,13 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface WillBecomeValueClassNotTopLevel : KaFirDiagnostic<KtDeclaration> {
         override val diagnosticClass: KClass<WillBecomeValueClassNotTopLevel>
             get() = WillBecomeValueClassNotTopLevel::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WillBecomeValueClassOpen : KaFirDiagnostic<KtDeclaration> {
+        override val diagnosticClass: KClass<WillBecomeValueClassOpen>
+            get() = WillBecomeValueClassOpen::class
     }
 
     @KaUnstableDiagnosticApi
@@ -3137,6 +3155,15 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WillBecomeValueClassHasInapplicableParameterType : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WillBecomeValueClassHasInapplicableParameterType>
+            get() = WillBecomeValueClassHasInapplicableParameterType::class
+
+        public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface PropertyWithBackingFieldInsideWillBecomeValueClass : KaFirDiagnostic<KtProperty> {
         override val diagnosticClass: KClass<PropertyWithBackingFieldInsideWillBecomeValueClass>
             get() = PropertyWithBackingFieldInsideWillBecomeValueClass::class
@@ -3165,23 +3192,58 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface WillBecomeValueClassCannotBeRecursive : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<WillBecomeValueClassCannotBeRecursive>
-            get() = WillBecomeValueClassCannotBeRecursive::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface WillBecomeValueClassCannotBeRecursiveViaTypeParameters : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<WillBecomeValueClassCannotBeRecursiveViaTypeParameters>
-            get() = WillBecomeValueClassCannotBeRecursiveViaTypeParameters::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface WillBecomeValueClassCannotBeCloneable : KaFirDiagnostic<KtDeclaration> {
         override val diagnosticClass: KClass<WillBecomeValueClassCannotBeCloneable>
             get() = WillBecomeValueClassCannotBeCloneable::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ValueClassWithoutJvmInlineAnnotation : KaFirDiagnostic<KtDeclaration> {
+        override val diagnosticClass: KClass<ValueClassWithoutJvmInlineAnnotation>
+            get() = ValueClassWithoutJvmInlineAnnotation::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InlineValueClassWithoutExplicitInlineError : KaFirDiagnostic<KtDeclaration> {
+        override val diagnosticClass: KClass<InlineValueClassWithoutExplicitInlineError>
+            get() = InlineValueClassWithoutExplicitInlineError::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InlineValueClassWithoutExplicitInlineWarning : KaFirDiagnostic<KtDeclaration> {
+        override val diagnosticClass: KClass<InlineValueClassWithoutExplicitInlineWarning>
+            get() = InlineValueClassWithoutExplicitInlineWarning::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JvmInlineWithoutValueClass : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<JvmInlineWithoutValueClass>
+            get() = JvmInlineWithoutValueClass::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JvmInlineWithoutValueClassWarning : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<JvmInlineWithoutValueClassWarning>
+            get() = JvmInlineWithoutValueClassWarning::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface RedundantJvmInline : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<RedundantJvmInline>
+            get() = RedundantJvmInline::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JvmInlineOnValueObject : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<JvmInlineOnValueObject>
+            get() = JvmInlineOnValueObject::class
     }
 
     @KaUnstableDiagnosticApi
@@ -3191,6 +3253,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = NoneApplicable::class
 
         public val candidates: List<Pair<KaSymbol, List<String>>>
+        public val callSite: PsiElement?
     }
 
     @KaUnstableDiagnosticApi
@@ -3257,6 +3320,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = NoValueForParameter::class
 
         public val violatedParameter: Name
+        public val violatedParameterType: KaType?
     }
 
     @KaUnstableDiagnosticApi
@@ -3297,7 +3361,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<NamedArgumentsNotAllowed>
             get() = NamedArgumentsNotAllowed::class
 
-        public val forbiddenNamedArgumentsTarget: ForbiddenNamedArgumentsTarget
+        public val forbiddenNamedArgumentsTarget: KaForbiddenNamedArgumentsTarget
     }
 
     @KaUnstableDiagnosticApi
@@ -3426,6 +3490,8 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         public val actualType: KaType
         public val expectedType: KaType
         public val isMismatchDueToNullability: Boolean
+        public val declaration: KaSymbol?
+        public val argument: KtExpression
     }
 
     @KaUnstableDiagnosticApi
@@ -3635,7 +3701,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<AmbiguousFunctionTypeKind>
             get() = AmbiguousFunctionTypeKind::class
 
-        public val kinds: List<FunctionTypeKind>
+        public val kinds: List<KaFunctionTypeFamily>
     }
 
     @KaUnstableDiagnosticApi
@@ -3694,15 +3760,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface ContextParametersWithBackingField : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<ContextParametersWithBackingField>
             get() = ContextParametersWithBackingField::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface CallableReferenceToContextualDeclaration : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<CallableReferenceToContextualDeclaration>
-            get() = CallableReferenceToContextualDeclaration::class
-
-        public val symbol: KaCallableSymbol
     }
 
     @KaUnstableDiagnosticApi
@@ -3996,6 +4053,13 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = ConflictingProjectionInTypealiasExpansion::class
 
         public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface IllegalProjectionInTypealiasExpansion : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<IllegalProjectionInTypealiasExpansion>
+            get() = IllegalProjectionInTypealiasExpansion::class
     }
 
     @KaUnstableDiagnosticApi
@@ -4553,15 +4617,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface AtomicRefCallArgumentWithoutConsistentIdentity : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<AtomicRefCallArgumentWithoutConsistentIdentity>
-            get() = AtomicRefCallArgumentWithoutConsistentIdentity::class
-
-        public val argumentType: KaType
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface ExtensionInClassReferenceNotAllowed : KaFirDiagnostic<KtExpression> {
         override val diagnosticClass: KClass<ExtensionInClassReferenceNotAllowed>
             get() = ExtensionInClassReferenceNotAllowed::class
@@ -4707,7 +4762,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<CannotWeakenAccessPrivilege>
             get() = CannotWeakenAccessPrivilege::class
 
-        public val overridingVisibility: Visibility
+        public val overridingVisibility: KaSymbolVisibility
         public val overridden: KaCallableSymbol
         public val containingClassName: Name
     }
@@ -4718,7 +4773,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<CannotWeakenAccessPrivilegeWarning>
             get() = CannotWeakenAccessPrivilegeWarning::class
 
-        public val overridingVisibility: Visibility
+        public val overridingVisibility: KaSymbolVisibility
         public val overridden: KaCallableSymbol
         public val containingClassName: Name
     }
@@ -4729,7 +4784,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<CannotChangeAccessPrivilege>
             get() = CannotChangeAccessPrivilege::class
 
-        public val overridingVisibility: Visibility
+        public val overridingVisibility: KaSymbolVisibility
         public val overridden: KaCallableSymbol
         public val containingClassName: Name
     }
@@ -4740,7 +4795,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<CannotChangeAccessPrivilegeWarning>
             get() = CannotChangeAccessPrivilegeWarning::class
 
-        public val overridingVisibility: Visibility
+        public val overridingVisibility: KaSymbolVisibility
         public val overridden: KaCallableSymbol
         public val containingClassName: Name
     }
@@ -6053,6 +6108,13 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface NonLocalDestructuringDeclaration : KaFirDiagnostic<KtDestructuringDeclaration> {
+        override val diagnosticClass: KClass<NonLocalDestructuringDeclaration>
+            get() = NonLocalDestructuringDeclaration::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface ExpectedDeclarationWithBody : KaFirDiagnostic<KtDeclaration> {
         override val diagnosticClass: KClass<ExpectedDeclarationWithBody>
             get() = ExpectedDeclarationWithBody::class
@@ -6225,7 +6287,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = ActualWithoutExpect::class
 
         public val declaration: KaSymbol
-        public val compatibility: Map<ExpectActualMatchingCompatibility, List<KaSymbol>>
+        public val compatibility: Map<KaExpectActualMatchingCompatibility, List<KaSymbol>>
     }
 
     @KaUnstableDiagnosticApi
@@ -6562,7 +6624,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = AmbiguousExpects::class
 
         public val declaration: KaSymbol
-        public val modules: List<FirModuleData>
+        public val modules: List<KaModule>
     }
 
     @KaUnstableDiagnosticApi
@@ -6572,7 +6634,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = NoActualClassMemberForExpectedClass::class
 
         public val declaration: KaSymbol
-        public val members: List<Pair<KaSymbol, Map<Mismatch, List<KaSymbol>>>>
+        public val members: List<Pair<KaSymbol, Map<KaExpectActualMatchingCompatibility, List<KaSymbol>>>>
     }
 
     @KaUnstableDiagnosticApi
@@ -6628,7 +6690,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         public val expectSymbol: KaSymbol
         public val actualSymbol: KaSymbol
         public val actualAnnotationTargetSourceElement: PsiElement?
-        public val incompatibilityType: ExpectActualAnnotationsIncompatibilityType<FirAnnotation>
+        public val incompatibilityType: KaExpectActualAnnotationsIncompatibilityType
     }
 
     @KaUnstableDiagnosticApi
@@ -6638,9 +6700,9 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = ActualIgnorabilityNotMatchExpect::class
 
         public val expectDeclaration: KaSymbol
-        public val expectIgnorability: ReturnValueStatus
+        public val expectIgnorability: KaReturnValueStatus
         public val actualDeclaration: KaSymbol
-        public val actualIgnorability: ReturnValueStatus
+        public val actualIgnorability: KaReturnValueStatus
     }
 
     @KaUnstableDiagnosticApi
@@ -6763,8 +6825,8 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = WrongInvocationKind::class
 
         public val declaration: KaSymbol
-        public val requiredRange: EventOccurrencesRange
-        public val actualRange: EventOccurrencesRange
+        public val requiredRange: KaContractInvocationKind
+        public val actualRange: KaContractInvocationKind
     }
 
     @KaUnstableDiagnosticApi
@@ -7295,6 +7357,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = NoCompanionObject::class
 
         public val klass: KaClassLikeSymbol
+        public val suggestedConstructor: KaFunctionSymbol?
     }
 
     @KaUnstableDiagnosticApi
@@ -7327,6 +7390,9 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface NoGetMethod : KaFirDiagnostic<KtArrayAccessExpression> {
         override val diagnosticClass: KClass<NoGetMethod>
             get() = NoGetMethod::class
+
+        public val receiver: KtExpression?
+        public val receiverType: KaType
     }
 
     @KaUnstableDiagnosticApi
@@ -7334,6 +7400,9 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface NoSetMethod : KaFirDiagnostic<KtArrayAccessExpression> {
         override val diagnosticClass: KClass<NoSetMethod>
             get() = NoSetMethod::class
+
+        public val receiver: KtExpression?
+        public val receiverType: KaType
     }
 
     @KaUnstableDiagnosticApi
@@ -7355,6 +7424,15 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface NextMissing : KaFirDiagnostic<KtExpression> {
         override val diagnosticClass: KClass<NextMissing>
             get() = NextMissing::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ForLoopOperatorWillBecomeError : KaFirDiagnostic<KtExpression> {
+        override val diagnosticClass: KClass<ForLoopOperatorWillBecomeError>
+            get() = ForLoopOperatorWillBecomeError::class
+
+        public val message: String
     }
 
     @KaUnstableDiagnosticApi
@@ -8067,13 +8145,22 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InlineClassDeprecatedError : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InlineClassDeprecatedError>
+            get() = InlineClassDeprecatedError::class
+
+        public val replacement: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface LessVisibleTypeAccessInInlineError : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<LessVisibleTypeAccessInInlineError>
             get() = LessVisibleTypeAccessInInlineError::class
 
-        public val typeVisibility: EffectiveVisibility
+        public val typeVisibility: KaSymbolVisibility
         public val type: KaType
-        public val inlineVisibility: EffectiveVisibility
+        public val inlineVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -8082,9 +8169,9 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<LessVisibleTypeAccessInInlineWarning>
             get() = LessVisibleTypeAccessInInlineWarning::class
 
-        public val typeVisibility: EffectiveVisibility
+        public val typeVisibility: KaSymbolVisibility
         public val type: KaType
-        public val inlineVisibility: EffectiveVisibility
+        public val inlineVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -8094,9 +8181,9 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = LessVisibleTypeInInlineAccessedSignatureError::class
 
         public val symbol: KaSymbol
-        public val typeVisibility: EffectiveVisibility
+        public val typeVisibility: KaSymbolVisibility
         public val type: KaType
-        public val inlineVisibility: EffectiveVisibility
+        public val inlineVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -8106,9 +8193,9 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = LessVisibleTypeInInlineAccessedSignatureWarning::class
 
         public val symbol: KaSymbol
-        public val typeVisibility: EffectiveVisibility
+        public val typeVisibility: KaSymbolVisibility
         public val type: KaType
-        public val inlineVisibility: EffectiveVisibility
+        public val inlineVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -8118,8 +8205,8 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = CallableReferenceToLessVisibleDeclarationInInlineError::class
 
         public val symbol: KaSymbol
-        public val visibility: EffectiveVisibility
-        public val inlineVisibility: EffectiveVisibility
+        public val visibility: KaSymbolVisibility
+        public val inlineVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -8129,8 +8216,8 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = CallableReferenceToLessVisibleDeclarationInInlineWarning::class
 
         public val symbol: KaSymbol
-        public val visibility: EffectiveVisibility
-        public val inlineVisibility: EffectiveVisibility
+        public val visibility: KaSymbolVisibility
+        public val inlineVisibility: KaSymbolVisibility
     }
 
     @KaUnstableDiagnosticApi
@@ -8307,7 +8394,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<MixingFunctionalKindsInSupertypes>
             get() = MixingFunctionalKindsInSupertypes::class
 
-        public val kinds: List<FunctionTypeKind>
+        public val kinds: List<KaFunctionTypeFamily>
     }
 
     @KaUnstableDiagnosticApi
@@ -8380,7 +8467,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = IncompatibleClass::class
 
         public val presentableString: String
-        public val incompatibility: IncompatibleVersionErrorData<*>
+        public val incompatibility: KaIncompatibleVersionErrorData
     }
 
     @KaUnstableDiagnosticApi
@@ -8526,7 +8613,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<IllegalCompanionBlock>
             get() = IllegalCompanionBlock::class
 
-        public val parent: KaSymbol
+        public val kind: String
     }
 
     @KaUnstableDiagnosticApi
@@ -8560,7 +8647,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<CompanionExtensionReceiverIsObject>
             get() = CompanionExtensionReceiverIsObject::class
 
-        public val type: KaType
+        public val type: KaClassLikeSymbol
     }
 
     @KaUnstableDiagnosticApi
@@ -8569,7 +8656,7 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         override val diagnosticClass: KClass<CompanionExtensionReceiverIsTypeParameter>
             get() = CompanionExtensionReceiverIsTypeParameter::class
 
-        public val type: KaType
+        public val type: KaTypeParameterSymbol
     }
 
     @KaUnstableDiagnosticApi
@@ -8584,6 +8671,32 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface CompanionExtensionNullableReceiver : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<CompanionExtensionNullableReceiver>
             get() = CompanionExtensionNullableReceiver::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface CompanionExtensionUnionReceiver : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<CompanionExtensionUnionReceiver>
+            get() = CompanionExtensionUnionReceiver::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface CompanionExtensionIllegalReceiver : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<CompanionExtensionIllegalReceiver>
+            get() = CompanionExtensionIllegalReceiver::class
+
+        public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface UnresolvedReferenceWrongCompanionReceiver : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<UnresolvedReferenceWrongCompanionReceiver>
+            get() = UnresolvedReferenceWrongCompanionReceiver::class
+
+        public val candidate: KaSymbol
+        public val actualClass: ClassId
     }
 
     @KaUnstableDiagnosticApi
@@ -8665,6 +8778,55 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface NonFinalRichErrorClass : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<NonFinalRichErrorClass>
+            get() = NonFinalRichErrorClass::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ActualTypealiasWithExpectRichError : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<ActualTypealiasWithExpectRichError>
+            get() = ActualTypealiasWithExpectRichError::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface TypealiasToUnionTypeAsQualifier : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<TypealiasToUnionTypeAsQualifier>
+            get() = TypealiasToUnionTypeAsQualifier::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface MergedErrorsInSafeCall : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<MergedErrorsInSafeCall>
+            get() = MergedErrorsInSafeCall::class
+
+        public val receiverType: KaType
+        public val selectorReturnType: KaType
+        public val mergedErrorType: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface DynamicInUnionType : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<DynamicInUnionType>
+            get() = DynamicInUnionType::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface BoundedByUnionMultipleBounds : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<BoundedByUnionMultipleBounds>
+            get() = BoundedByUnionMultipleBounds::class
+
+        public val name: Name
+        public val unionBound: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface OverrideCannotBeStatic : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<OverrideCannotBeStatic>
             get() = OverrideCannotBeStatic::class
@@ -8724,27 +8886,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface FunctionDelegateMemberNameClash : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<FunctionDelegateMemberNameClash>
             get() = FunctionDelegateMemberNameClash::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface ValueClassWithoutJvmInlineAnnotation : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<ValueClassWithoutJvmInlineAnnotation>
-            get() = ValueClassWithoutJvmInlineAnnotation::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface JvmInlineWithoutValueClass : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<JvmInlineWithoutValueClass>
-            get() = JvmInlineWithoutValueClass::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface JvmInlineOnValueObject : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<JvmInlineOnValueObject>
-            get() = JvmInlineOnValueObject::class
     }
 
     @KaUnstableDiagnosticApi
@@ -9547,15 +9688,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface SynchronizedBlockOnJavaValueBasedClass : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<SynchronizedBlockOnJavaValueBasedClass>
-            get() = SynchronizedBlockOnJavaValueBasedClass::class
-
-        public val type: KaType
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface SynchronizedBlockOnValueClassOrPrimitiveError : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<SynchronizedBlockOnValueClassOrPrimitiveError>
             get() = SynchronizedBlockOnValueClassOrPrimitiveError::class
@@ -9744,15 +9876,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface WrongExportedDeclaration : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<WrongExportedDeclaration>
-            get() = WrongExportedDeclaration::class
-
-        public val kind: String
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface NonExportableType : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<NonExportableType>
             get() = NonExportableType::class
@@ -9797,13 +9920,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface NotExportedOrExternalActualDeclarationWhileExpectIsExported : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<NotExportedOrExternalActualDeclarationWhileExpectIsExported>
-            get() = NotExportedOrExternalActualDeclarationWhileExpectIsExported::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface ExposedNotExportedSuperInterfaceError : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<ExposedNotExportedSuperInterfaceError>
             get() = ExposedNotExportedSuperInterfaceError::class
@@ -9839,6 +9955,24 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface WrongJsExportTargetVisibility : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<WrongJsExportTargetVisibility>
             get() = WrongJsExportTargetVisibility::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WrongExportedDeclaration : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WrongExportedDeclaration>
+            get() = WrongExportedDeclaration::class
+
+        public val kind: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface NotExportedOrExternalActualDeclarationWhileExpectIsExported : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<NotExportedOrExternalActualDeclarationWhileExpectIsExported>
+            get() = NotExportedOrExternalActualDeclarationWhileExpectIsExported::class
+
+        public val fixSuggestion: String
     }
 
     @KaUnstableDiagnosticApi
@@ -10135,9 +10269,585 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface NonExternalTypeExtendsExternalType : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<NonExternalTypeExtendsExternalType>
+            get() = NonExternalTypeExtendsExternalType::class
+
+        public val superType: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WrongJsInteropType : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WrongJsInteropType>
+            get() = WrongJsInteropType::class
+
+        public val type: KaType
+        public val place: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface JscodeArgumentNonConstExpression : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<JscodeArgumentNonConstExpression>
             get() = JscodeArgumentNonConstExpression::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JscodeWrongContext : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JscodeWrongContext>
+            get() = JscodeWrongContext::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JscodeUnsupportedFunctionKind : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JscodeUnsupportedFunctionKind>
+            get() = JscodeUnsupportedFunctionKind::class
+
+        public val place: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JscodeInvalidParameterName : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JscodeInvalidParameterName>
+            get() = JscodeInvalidParameterName::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ThrowsListEmpty : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<ThrowsListEmpty>
+            get() = ThrowsListEmpty::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface IncompatibleThrowsOverride : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<IncompatibleThrowsOverride>
+            get() = IncompatibleThrowsOverride::class
+
+        public val containingClass: KaClassLikeSymbol
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface IncompatibleThrowsInherited : KaFirDiagnostic<KtDeclaration> {
+        override val diagnosticClass: KClass<IncompatibleThrowsInherited>
+            get() = IncompatibleThrowsInherited::class
+
+        public val containingClasses: List<KaClassLikeSymbol>
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface MissingExceptionInThrowsOnSuspend : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<MissingExceptionInThrowsOnSuspend>
+            get() = MissingExceptionInThrowsOnSuspend::class
+
+        public val exceptionName: FqName
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InapplicableSharedImmutableProperty : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InapplicableSharedImmutableProperty>
+            get() = InapplicableSharedImmutableProperty::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InapplicableSharedImmutableTopLevel : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InapplicableSharedImmutableTopLevel>
+            get() = InapplicableSharedImmutableTopLevel::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InapplicableThreadLocal : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InapplicableThreadLocal>
+            get() = InapplicableThreadLocal::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InapplicableThreadLocalTopLevel : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InapplicableThreadLocalTopLevel>
+            get() = InapplicableThreadLocalTopLevel::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InvalidCharactersNativeError : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<InvalidCharactersNativeError>
+            get() = InvalidCharactersNativeError::class
+
+        public val message: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface RedundantSwiftRefinement : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<RedundantSwiftRefinement>
+            get() = RedundantSwiftRefinement::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface IncompatibleObjcRefinementOverride : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<IncompatibleObjcRefinementOverride>
+            get() = IncompatibleObjcRefinementOverride::class
+
+        public val declaration: KaSymbol
+        public val containingClasses: List<KaClassLikeSymbol>
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InapplicableObjcName : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InapplicableObjcName>
+            get() = InapplicableObjcName::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InvalidObjcName : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InvalidObjcName>
+            get() = InvalidObjcName::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InvalidObjcNameChars : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InvalidObjcNameChars>
+            get() = InvalidObjcNameChars::class
+
+        public val characters: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InvalidObjcNameFirstChar : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InvalidObjcNameFirstChar>
+            get() = InvalidObjcNameFirstChar::class
+
+        public val characters: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface EmptyObjcName : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<EmptyObjcName>
+            get() = EmptyObjcName::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface IncompatibleObjcNameOverride : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<IncompatibleObjcNameOverride>
+            get() = IncompatibleObjcNameOverride::class
+
+        public val declaration: KaSymbol
+        public val containingClasses: List<KaClassLikeSymbol>
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InapplicableExactObjcName : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InapplicableExactObjcName>
+            get() = InapplicableExactObjcName::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface MissingExactObjcName : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<MissingExactObjcName>
+            get() = MissingExactObjcName::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface NonLiteralObjcNameArg : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<NonLiteralObjcNameArg>
+            get() = NonLiteralObjcNameArg::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InvalidObjcHidesTargets : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InvalidObjcHidesTargets>
+            get() = InvalidObjcHidesTargets::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InvalidRefinesInSwiftTargets : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InvalidRefinesInSwiftTargets>
+            get() = InvalidRefinesInSwiftTargets::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface SubtypeOfHiddenFromObjc : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<SubtypeOfHiddenFromObjc>
+            get() = SubtypeOfHiddenFromObjc::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface CannotCheckForForwardDeclaration : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<CannotCheckForForwardDeclaration>
+            get() = CannotCheckForForwardDeclaration::class
+
+        public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface UncheckedCastToForwardDeclaration : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<UncheckedCastToForwardDeclaration>
+            get() = UncheckedCastToForwardDeclaration::class
+
+        public val sourceType: KaType
+        public val destinationType: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ForwardDeclarationAsReifiedTypeArgument : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<ForwardDeclarationAsReifiedTypeArgument>
+            get() = ForwardDeclarationAsReifiedTypeArgument::class
+
+        public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ForwardDeclarationAsClassLiteral : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<ForwardDeclarationAsClassLiteral>
+            get() = ForwardDeclarationAsClassLiteral::class
+
+        public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface TwoOrLessParametersAreSupportedHere : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<TwoOrLessParametersAreSupportedHere>
+            get() = TwoOrLessParametersAreSupportedHere::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface PropertyMustBeVar : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<PropertyMustBeVar>
+            get() = PropertyMustBeVar::class
+
+        public val annotationName: FqName
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface MustNotHaveExtensionReceiver : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<MustNotHaveExtensionReceiver>
+            get() = MustNotHaveExtensionReceiver::class
+
+        public val annotationKind: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface MustBeObjcObjectType : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<MustBeObjcObjectType>
+            get() = MustBeObjcObjectType::class
+
+        public val annotationName: String
+        public val unexpectedType: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface MustBeUnitType : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<MustBeUnitType>
+            get() = MustBeUnitType::class
+
+        public val annotationKind: String
+        public val unexpectedType: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ConstructorOverridesAlreadyOverriddenObjcInitializer : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<ConstructorOverridesAlreadyOverriddenObjcInitializer>
+            get() = ConstructorOverridesAlreadyOverriddenObjcInitializer::class
+
+        public val annotation: FqName
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ConstructorDoesNotOverrideAnySuperConstructor : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<ConstructorDoesNotOverrideAnySuperConstructor>
+            get() = ConstructorDoesNotOverrideAnySuperConstructor::class
+
+        public val annotation: FqName
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ConstructorMatchesSeveralSuperConstructors : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<ConstructorMatchesSeveralSuperConstructors>
+            get() = ConstructorMatchesSeveralSuperConstructors::class
+
+        public val annotation: FqName
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ConflictingObjcOverloads : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<ConflictingObjcOverloads>
+            get() = ConflictingObjcOverloads::class
+
+        public val conflictingOverloads: List<KaSymbol>
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InapplicableObjcOverride : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<InapplicableObjcOverride>
+            get() = InapplicableObjcOverride::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface NativeSpecificAtomic : KaFirDiagnostic<KtTypeReference> {
+        override val diagnosticClass: KClass<NativeSpecificAtomic>
+            get() = NativeSpecificAtomic::class
+
+        public val name: Name
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface VariadicFunctionPointersAreNotSupported : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<VariadicFunctionPointersAreNotSupported>
+            get() = VariadicFunctionPointersAreNotSupported::class
+
+        public val function: KaSymbol
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface OverridingVariadicObjectiveCMethodsIsNotSupported : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<OverridingVariadicObjectiveCMethodsIsNotSupported>
+            get() = OverridingVariadicObjectiveCMethodsIsNotSupported::class
+
+        public val method: KaSymbol
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface CallableReferencesToVariadicCFunctionsAreNotSupported : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<CallableReferencesToVariadicCFunctionsAreNotSupported>
+            get() = CallableReferencesToVariadicCFunctionsAreNotSupported::class
+
+        public val function: KaSymbol
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface CallableReferencesToVariadicObjectiveCMethodsAreNotSupported : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<CallableReferencesToVariadicObjectiveCMethodsAreNotSupported>
+            get() = CallableReferencesToVariadicObjectiveCMethodsAreNotSupported::class
+
+        public val function: KaSymbol
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface StringAsVariadicObjcParamIsAmbiguous : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<StringAsVariadicObjcParamIsAmbiguous>
+            get() = StringAsVariadicObjcParamIsAmbiguous::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface StringAsCOrObjcVariadicArgument : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<StringAsCOrObjcVariadicArgument>
+            get() = StringAsCOrObjcVariadicArgument::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface VariadicObjcSpreadIsSupportedOnlyForArrayof : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<VariadicObjcSpreadIsSupportedOnlyForArrayof>
+            get() = VariadicObjcSpreadIsSupportedOnlyForArrayof::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface VariadicCSpreadIsSupportedOnlyForArrayof : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<VariadicCSpreadIsSupportedOnlyForArrayof>
+            get() = VariadicCSpreadIsSupportedOnlyForArrayof::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WrongJsFunTarget : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<WrongJsFunTarget>
+            get() = WrongJsFunTarget::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsNameOnPropertyAccessor : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsNameOnPropertyAccessor>
+            get() = JsNameOnPropertyAccessor::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsNameOnConstructor : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsNameOnConstructor>
+            get() = JsNameOnConstructor::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsNameOnNonExternalDeclaration : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsNameOnNonExternalDeclaration>
+            get() = JsNameOnNonExternalDeclaration::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface NestedWasmExport : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<NestedWasmExport>
+            get() = NestedWasmExport::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WasmExportOnExternalDeclaration : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WasmExportOnExternalDeclaration>
+            get() = WasmExportOnExternalDeclaration::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WasmExportUnsupportedFunctionKind : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WasmExportUnsupportedFunctionKind>
+            get() = WasmExportUnsupportedFunctionKind::class
+
+        public val kind: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsAndWasmExportsOnSameDeclaration : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsAndWasmExportsOnSameDeclaration>
+            get() = JsAndWasmExportsOnSameDeclaration::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface NestedWasmImport : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<NestedWasmImport>
+            get() = NestedWasmImport::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WasmImportOnNonExternalDeclaration : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WasmImportOnNonExternalDeclaration>
+            get() = WasmImportOnNonExternalDeclaration::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WasmImportExportParameterDefaultValue : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WasmImportExportParameterDefaultValue>
+            get() = WasmImportExportParameterDefaultValue::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WasmImportExportVarargParameter : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WasmImportExportVarargParameter>
+            get() = WasmImportExportVarargParameter::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WasmImportExportUnsupportedParameterType : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WasmImportExportUnsupportedParameterType>
+            get() = WasmImportExportUnsupportedParameterType::class
+
+        public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WasmImportExportUnsupportedReturnType : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WasmImportExportUnsupportedReturnType>
+            get() = WasmImportExportUnsupportedReturnType::class
+
+        public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ExternalDeclarationWithContextParameters : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<ExternalDeclarationWithContextParameters>
+            get() = ExternalDeclarationWithContextParameters::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ExportDeclarationWithContextParameters : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<ExportDeclarationWithContextParameters>
+            get() = ExportDeclarationWithContextParameters::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface ReservedWordAsJsExportName : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<ReservedWordAsJsExportName>
+            get() = ReservedWordAsJsExportName::class
+
+        public val name: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface InternalWasmExportNameAsJsExportName : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<InternalWasmExportNameAsJsExportName>
+            get() = InternalWasmExportNameAsJsExportName::class
+
+        public val name: String
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WasiExternalNotTopLevelFunction : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WasiExternalNotTopLevelFunction>
+            get() = WasiExternalNotTopLevelFunction::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface WasiExternalFunctionWithoutImport : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<WasiExternalFunctionWithoutImport>
+            get() = WasiExternalFunctionWithoutImport::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface AssociatedObjectInvalidBinding : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<AssociatedObjectInvalidBinding>
+            get() = AssociatedObjectInvalidBinding::class
     }
 
 }

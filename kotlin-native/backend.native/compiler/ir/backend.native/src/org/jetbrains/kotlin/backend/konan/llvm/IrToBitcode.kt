@@ -38,6 +38,7 @@ import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.konan.ForeignExceptionMode
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.Family
+import org.jetbrains.kotlin.konan.target.isCache
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.uniqueName
 import org.jetbrains.kotlin.name.Name
@@ -783,15 +784,8 @@ internal class CodeGeneratorVisitor(
     override fun visitSimpleFunction(declaration: IrSimpleFunction) {
         context.log { "visitFunction                  : ${ir2string(declaration)}" }
 
-        // KT-87777: Cached callers may still reference the trampoline of an inherited method that has become final.
-        // The solution is still building the "trampoline", but its body will directly call the parent's method.
-        val needCacheEntryPoint = context(context.config) {
-            declaration.needsCacheEntryPointForFinalFakeOverride
-        }
-
-        if (declaration.needsVirtualTrampoline || needCacheEntryPoint) {
+        if (declaration.needsVirtualTrampoline)
             buildVirtualFunctionTrampoline(declaration)
-        }
 
         handleStaticInitializer(declaration)
 
@@ -2484,10 +2478,10 @@ internal class CodeGeneratorVisitor(
             function: IrSimpleFunction, args: List<LLVMValueRef>,
             resultLifetime: Lifetime, superClass: IrClass? = null, resultSlot: LLVMValueRef? = null): LLVMValueRef {
         //context.log{"evaluateSimpleFunctionCall : $tmpVariableName = ${ir2string(value)}"}
-        if (superClass == null && function.isOverridable)
-            return callVirtual(function, args, resultLifetime, resultSlot)
+        return if (superClass == null && function.isOverridable)
+            callVirtual(function, args, resultLifetime, resultSlot)
         else
-            return callDirect(function, args, resultLifetime, resultSlot)
+            callDirect(function, args, resultLifetime, resultSlot)
     }
 
     //-------------------------------------------------------------------------//
@@ -2590,6 +2584,12 @@ internal class CodeGeneratorVisitor(
     //-------------------------------------------------------------------------//
 
     fun callDirect(function: IrSimpleFunction, args: List<LLVMValueRef>, resultLifetime: Lifetime, resultSlot: LLVMValueRef?): LLVMValueRef {
+        if (function.isFakeOverride) {
+            // The call binds to the implementation inherited by the class, which is located somewhere
+            // in the superclasses chain. But what is inherited is defined by the class itself
+            // (e.g., it may get its own override later), so the caller must be rebuilt whenever the class changes (KT-91377).
+            generationState.dependenciesTracker.add(function.parentAsClass)
+        }
         val functionDeclarations = codegen.getLlvmFunctionFrom(function.target)
         return call(function, functionDeclarations, args, resultLifetime, resultSlot)
     }
@@ -2838,6 +2838,11 @@ internal class CodeGeneratorVisitor(
                 val cache = context.config.cachedLibraries.getLibraryCache(library)
                         ?: error("Library ${library.path} is expected to be cached")
 
+                // Only a final binary calls the constructors of its cached dependencies (see [appendGlobalCtors]).
+                // Elsewhere, e.g. in a per-file cache, they would be declared for nothing, one per file of each per-file cached
+                // library the current file depends on as a whole: as many as the compiled files times the files of these libraries.
+                if (!context.config.isFinalBinary) return@flatMap emptyList()
+
                 when (cache) {
                     is CachedLibraries.Cache.Monolithic -> listOf(ctorProto(ctorName))
                     is CachedLibraries.Cache.PerFile -> {
@@ -2849,7 +2854,7 @@ internal class CodeGeneratorVisitor(
                                 fileIdProvider.sortedFileIds
                             }
                             is DependenciesTracker.DependencyKind.CertainFiles ->
-                                dependency.kind.files.map { it.name }
+                                dependency.kind.files.map { it.fileId }
                         }
                         files.map { ctorProto(fileCtorName(library.uniqueName, it)) }
                     }

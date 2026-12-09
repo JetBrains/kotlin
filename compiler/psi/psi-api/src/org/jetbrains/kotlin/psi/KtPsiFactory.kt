@@ -9,7 +9,6 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.LocalTimeCounter
@@ -29,7 +28,7 @@ import org.jetbrains.kotlin.utils.checkWithAttachment
 @Deprecated(
     message = "Use 'KtPsiFactory' constructor instead",
     replaceWith = ReplaceWith("KtPsiFactory(project!!, markGenerated)", "org.jetbrains.kotlin.psi.KtPsiFactory"),
-    level = DeprecationLevel.ERROR,
+    level = DeprecationLevel.HIDDEN,
 )
 fun KtPsiFactory(project: Project?, markGenerated: Boolean = true): KtPsiFactory = KtPsiFactory(project!!, markGenerated)
 
@@ -39,7 +38,7 @@ fun KtPsiFactory(project: Project?, markGenerated: Boolean = true): KtPsiFactory
 @Deprecated(
     message = "Use 'KtPsiFactory' constructor instead",
     replaceWith = ReplaceWith("KtPsiFactory(elementForProject.project, markGenerated)", "org.jetbrains.kotlin.psi.KtPsiFactory"),
-    level = DeprecationLevel.ERROR,
+    level = DeprecationLevel.HIDDEN,
 )
 fun KtPsiFactory(elementForProject: PsiElement, markGenerated: Boolean = true): KtPsiFactory =
     KtPsiFactory(elementForProject.project, markGenerated)
@@ -103,17 +102,19 @@ class KtPsiFactory private constructor(
     @Deprecated(
         message = "Use 'KtPsiFactory(project, markGenerated)' or 'KtPsiFactory.contextual(context, markGenerated)' instead",
         replaceWith = ReplaceWith("KtPsiFactory(element.project, markGenerated)", "org.jetbrains.kotlin.psi.KtPsiFactory"),
-        level = DeprecationLevel.ERROR,
+        level = DeprecationLevel.HIDDEN,
     )
     constructor(element: KtElement, markGenerated: Boolean = true) : this(element.project, markGenerated, context = null, eventSystemEnabled = false)
 
     /** Creates a `val` keyword token. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createValKeyword(): PsiElement {
         val property = createProperty("val x = 1")
         return property.valOrVarKeyword
     }
 
     /** Creates a `var` keyword token. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createVarKeyword(): PsiElement {
         val property = createProperty("var x = 1")
         return property.valOrVarKeyword
@@ -151,10 +152,12 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a `this` expression. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createThisExpression() =
         (createExpression("this.x") as KtQualifiedExpression).receiverExpression as KtThisExpression
 
     /** Creates a labeled `this` expression (`this@qualifier`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createThisExpression(@NonNls qualifier: String) =
         (createExpression("this@$qualifier.x") as KtQualifiedExpression).receiverExpression as KtThisExpression
 
@@ -171,6 +174,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a single type argument (projection) from the given [text]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createTypeArgument(@NonNls text: String) = createTypeArguments("<$text>").arguments.first()
 
     /**
@@ -195,17 +199,20 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a function-type receiver (the `T.` in `T.() -> R`) wrapping the given [typeReference]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createFunctionTypeReceiver(typeReference: KtTypeReference): KtFunctionTypeReceiver {
         return (createType("A.() -> B").typeElement as KtFunctionType).receiver!!.apply { this.typeReference.replace(typeReference) }
     }
 
     /** Creates a function-type parameter whose type is the given [typeReference]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createFunctionTypeParameter(typeReference: KtTypeReference): KtParameter {
         return (createType("(A) -> B").typeElement as KtFunctionType).parameters.first()
             .apply { this.typeReference!!.replace(typeReference) }
     }
 
     /** Creates a type alias with the given [name] and [typeParameters], aliasing the given [typeElement]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createTypeAlias(@NonNls name: String, typeParameters: List<String>, typeElement: KtTypeElement): KtTypeAlias {
         return createTypeAlias(name, typeParameters, "X").apply { getTypeReference()!!.replace(createType(typeElement)) }
     }
@@ -217,6 +224,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a `*` (star projection) token. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createStar(): PsiElement {
         return createType("List<*>").findElementAt(5)!!
     }
@@ -227,6 +235,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a dot (`.`) token. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createDot(): PsiElement {
         return createType("T.(X)").findElementAt(1)!!
     }
@@ -237,16 +246,19 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates an equals (`=`) token. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createEQ(): PsiElement {
         return createFunction("fun foo() = foo").equalsToken!!
     }
 
     /** Creates a semicolon token. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createSemicolon(): PsiElement {
         return createProperty("val x: Int;").findElementAt(10)!!
     }
 
     /** Creates a whitespace-then-arrow pair; the returned pair holds the first and last elements of that range. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createWhitespaceAndArrow(): Pair<PsiElement, PsiElement> {
         val functionType = createType("() -> Int").typeElement as KtFunctionType
         return Pair(functionType.findElementAt(2)!!, functionType.findElementAt(3)!!)
@@ -264,11 +276,13 @@ class KtPsiFactory private constructor(
 
     /** Creates a whitespace element containing a single line break. */
     // Remove when all Java usages are rewritten to Kotlin
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createNewLine(): PsiElement {
         return createWhiteSpace("\n ")
     }
 
     /** Creates a whitespace element containing [lineBreaks] line breaks. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createNewLine(lineBreaks: Int): PsiElement {
         return createWhiteSpace("\n".repeat(lineBreaks))
     }
@@ -279,11 +293,13 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates an object declaration from the given [text]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createObject(@NonNls text: String): KtObjectDeclaration {
         return createDeclaration(text)
     }
 
     /** Creates an empty companion object. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createCompanionObject(): KtObjectDeclaration {
         return createCompanionObject("companion object {\n}")
     }
@@ -366,7 +382,7 @@ class KtPsiFactory private constructor(
 
     @Deprecated(
         message = "Call 'createFile()' on a contextual 'KtPsiFactory' instead",
-        level = DeprecationLevel.ERROR,
+        level = DeprecationLevel.HIDDEN,
     )
     fun createAnalyzableFile(@NonNls fileName: String, @NonNls text: String, contextToAnalyzeIn: PsiElement): KtFile {
         val file = doCreateFile(fileName, text)
@@ -376,7 +392,7 @@ class KtPsiFactory private constructor(
 
     @Deprecated(
         message = "Call 'createPhysicalFile() on a contextual 'KtPsiFactory' instead",
-        level = DeprecationLevel.ERROR,
+        level = DeprecationLevel.HIDDEN,
     )
     fun createFileWithLightClassSupport(@NonNls fileName: String, @NonNls text: String, contextToAnalyzeIn: PsiElement): KtFile {
         val file = createPhysicalFile(fileName, text)
@@ -427,6 +443,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a property getter whose body is the given [expression] (a block or a single expression). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createPropertyGetter(expression: KtExpression): KtPropertyAccessor {
         val property = if (expression is KtBlockExpression)
             createProperty("val x get() {\nreturn 1\n}")
@@ -440,6 +457,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a property setter whose body is the given [expression] (a block or a single expression). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createPropertySetter(expression: KtExpression): KtPropertyAccessor {
         val property = if (expression is KtBlockExpression)
             createProperty("val x get() = 1\nset(value) {\n field = value\n }")
@@ -453,6 +471,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a property delegate (`by ...`) whose delegate expression is the given [expression]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createPropertyDelegate(expression: KtExpression): KtPropertyDelegate {
         val property = createProperty("val x by lazy { 1 }")
         val delegate = property.delegate!!
@@ -467,6 +486,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a destructuring lambda parameter from the given [text] (for example, `"(x, y)"`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createDestructuringParameter(@NonNls text: String): KtParameter {
         val dummyFun = createFunction("fun foo() = { $text -> }")
         return (dummyFun.bodyExpression as KtLambdaExpression).functionLiteral.valueParameters.first()
@@ -501,6 +521,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates an operation-reference expression for the given operator [name] (for example, `"+"`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createOperationName(@NonNls name: String): KtSimpleNameExpression {
         return (createExpression("0 $name 0") as KtBinaryExpression).operationReference
     }
@@ -519,9 +540,11 @@ class KtPsiFactory private constructor(
      * Creates an expression from [text] and returns it if it is a callable reference, or `null` if it is another kind of expression.
      * Failure to parse an expression is handled as described by [createExpression].
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createCallableReferenceExpression(@NonNls text: String) = createExpression(text) as? KtCallableReferenceExpression
 
     /** Creates a secondary constructor from the given declaration text [decl]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createSecondaryConstructor(@NonNls decl: String): KtSecondaryConstructor {
         return createClass("class Foo {\n $decl \n}").secondaryConstructors.first()
     }
@@ -536,21 +559,21 @@ class KtPsiFactory private constructor(
         return createClass("$text interface x").modifierList!!
     }
 
-    /** Creates an empty modifier list. */
-    fun createEmptyModifierList() = createModifierList(KtTokens.PRIVATE_KEYWORD).apply { firstChild.delete() }
-
     /** Creates a single modifier keyword token. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createModifier(modifier: KtModifierKeywordToken): PsiElement {
         return createModifierList(modifier.value).getModifier(modifier)!!
     }
 
     /** Creates an annotation entry from the given [text] (for example, `"@Suppress(\"x\")"`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createAnnotationEntry(@NonNls text: String): KtAnnotationEntry {
         val modifierList = createProperty(text + " val x").modifierList
         return modifierList!!.annotationEntries.first()
     }
 
     /** Creates an empty function body block (`{}`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createEmptyBody(): KtBlockExpression {
         return createFunction("fun foo() {}").bodyBlockExpression!!
     }
@@ -561,21 +584,25 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates an empty class body (`{}`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createEmptyClassBody(): KtClassBody {
         return createClass("class A(){}").getBody()!!
     }
 
     /** Creates a value parameter from the given [text] (for example, `"x: Int = 0"`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createParameter(@NonNls text: String): KtParameter {
         return createClass("class A($text)").primaryConstructorParameters.first()
     }
 
     /** Creates a `for`-loop parameter from the given [text]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createLoopParameter(@NonNls text: String): KtParameter {
         return (createExpression("for ($text in list) {}") as KtForExpression).loopParameter!!
     }
 
     /** Creates a parameter list from the given parenthesized [text] (for example, `"(x: Int, y: Int)"`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createParameterList(@NonNls text: String): KtParameterList {
         return createFunction("fun foo$text{}").valueParameterList!!
     }
@@ -584,6 +611,7 @@ class KtPsiFactory private constructor(
     fun createTypeParameterList(@NonNls text: String) = createClass("class Foo$text").typeParameterList!!
 
     /** Creates a single type parameter from the given [text] (for example, `"T : Comparable<T>"`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createTypeParameter(@NonNls text: String) = createTypeParameterList("<$text>").parameters.first()!!
 
     /** Creates the parameter list of a lambda with the given parameter [text], or `null` if the lambda declares none. */
@@ -591,6 +619,7 @@ class KtPsiFactory private constructor(
         createLambdaExpression(text, "0").functionLiteral.valueParameterList
 
     /** Creates the parameter list of a lambda with the given parameter [text]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createLambdaParameterList(@NonNls text: String) = createLambdaParameterListIfAny(text)!!
 
     /** Creates a lambda expression with the given [parameters] and [body] text. */
@@ -605,6 +634,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates an enum entry initializer list holding a single set of constructor arguments. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createEnumEntryInitializerList(): KtInitializerList {
         return createEnumEntry("Entry()").initializerList!!
     }
@@ -624,12 +654,14 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a `when` condition from the given [conditionText] (for example, `"in 1..10"` or `"is String"`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createWhenCondition(@NonNls conditionText: String): KtWhenCondition {
         val whenEntry = createWhenEntry("$conditionText -> {}")
         return whenEntry.conditions[0]
     }
 
     /** Creates a block string-template entry (`${...}`) wrapping the given [expression]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createBlockStringTemplateEntry(expression: KtExpression): KtStringTemplateEntryWithExpression {
         // We don't want reformatting here as it can potentially change something in raw strings
         val stringTemplateExpression = createExpressionByPattern("\"$\${$0}\"", expression, reformat = false) as KtStringTemplateExpression
@@ -642,6 +674,7 @@ class KtPsiFactory private constructor(
      *
      * @throws IllegalStateException if [prefixLength] is not positive
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createMultiDollarBlockStringTemplateEntry(expression: KtExpression, prefixLength: Int): KtStringTemplateEntryWithExpression {
         checkInterpolationPrefixLength(prefixLength)
         // '$' is a special character, the second '$' is necessary for escaping it in the pattern. See createExpressionByPattern
@@ -652,6 +685,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a simple-name string-template entry (`$name`) for the given [name]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createSimpleNameStringTemplateEntry(@NonNls name: String): KtSimpleNameStringTemplateEntry {
         val stringTemplateExpression = createExpression("\"\$$name\"") as KtStringTemplateExpression
         return stringTemplateExpression.entries[0] as KtSimpleNameStringTemplateEntry
@@ -663,6 +697,7 @@ class KtPsiFactory private constructor(
      *
      * @throws IllegalStateException if [prefixLength] is not positive
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createMultiDollarSimpleNameStringTemplateEntry(@NonNls name: String, prefixLength: Int): KtSimpleNameStringTemplateEntry {
         checkInterpolationPrefixLength(prefixLength)
         val prefix = "$".repeat(prefixLength)
@@ -670,6 +705,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a literal (plain text) string-template entry for the given [literal] text. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createLiteralStringTemplateEntry(@NonNls literal: String): KtLiteralStringTemplateEntry {
         val stringTemplateExpression = createExpression("\"$literal\"") as KtStringTemplateExpression
         return stringTemplateExpression.entries[0] as KtLiteralStringTemplateEntry
@@ -711,6 +747,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a `package` directive for the given [fqName], or returns `null` for the root package. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createPackageDirectiveIfNeeded(fqName: FqName): KtPackageDirective? {
         return if (fqName.isRoot) null else createPackageDirective(fqName)
     }
@@ -745,7 +782,7 @@ class KtPsiFactory private constructor(
 
     @Deprecated(
         message = "function is not used in the kotlin plugin/compiler and will be removed soon",
-        level = DeprecationLevel.ERROR,
+        level = DeprecationLevel.HIDDEN,
     )
     fun createImportDirectives(paths: Collection<ImportPath>): List<KtImportDirective> {
         val fileContent = buildString {
@@ -760,6 +797,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a `class` keyword token. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createClassKeyword(): PsiElement = createClass("class A").getClassKeyword()!!
 
     /** Creates a primary constructor from the given [text] (for example, `"constructor(x: Int)"`), defaulting to an empty one. */
@@ -768,11 +806,13 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates an empty primary constructor carrying the given [modifiers]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createPrimaryConstructorWithModifiers(@NonNls modifiers: String?): KtPrimaryConstructor {
         return modifiers?.let { createPrimaryConstructor("$it constructor()") } ?: createPrimaryConstructor()
     }
 
     /** Creates a `constructor` keyword token. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createConstructorKeyword(): PsiElement =
         createClass("class A constructor()").primaryConstructor!!.getConstructorKeyword()!!
 
@@ -795,6 +835,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates an `if` expression with the given [condition], [thenExpr], and optional [elseExpr]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createIf(condition: KtExpression, thenExpr: KtExpression, elseExpr: KtExpression? = null): KtIfExpression {
         return (if (elseExpr != null)
             createExpressionByPattern("if ($0) $1 else $2", condition, thenExpr, elseExpr) as KtIfExpression
@@ -807,6 +848,7 @@ class KtPsiFactory private constructor(
      *
      * @param reformat whether to reformat the created argument
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createArgument(
         expression: KtExpression?,
         name: Name? = null,
@@ -839,6 +881,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a value argument from the given [text] (for example, `"x = 1"` or `"*array"`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createArgument(@NonNls text: String) = createCallArguments("($text)").arguments.first()!!
 
     /** Creates a superclass constructor call entry from the given [text] (for example, `"Base(1)"`). */
@@ -847,11 +890,13 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a plain supertype entry from the given [text] (for example, an interface name `"Runnable"`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createSuperTypeEntry(@NonNls text: String): KtSuperTypeEntry {
         return createClass("class A: $text").superTypeListEntries.first() as KtSuperTypeEntry
     }
 
     /** Creates a constructor delegation call from the given [text] (for example, `"super(1)"` or `"this()"`). */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun creareDelegatedSuperTypeEntry(@NonNls text: String): KtConstructorDelegationCall {
         val colonOrEmpty = if (text.isEmpty()) "" else ": "
         return createClass("class A { constructor()$colonOrEmpty$text {}").secondaryConstructors.first().getDelegationCall()
@@ -1116,6 +1161,7 @@ class KtPsiFactory private constructor(
         }
 
         /** Closes the parameter list (if any) without appending a return type. */
+        @Suppress("unused") // Used in IntelliJ IDEA
         fun noReturnType(): CallableBuilder {
             closeParams()
 
@@ -1135,6 +1181,7 @@ class KtPsiFactory private constructor(
         }
 
         /** Appends a `: super(...)` delegation call with the given [argumentList]. Constructors only. */
+        @Suppress("unused") // Used in IntelliJ IDEA
         fun superDelegation(@NonNls argumentList: String): CallableBuilder {
             assert(state == State.TYPE_CONSTRAINTS && target == Target.CONSTRUCTOR)
 
@@ -1145,6 +1192,7 @@ class KtPsiFactory private constructor(
         }
 
         /** Appends a block body containing the given [body] text (a getter block for a property). */
+        @Suppress("unused") // Used in IntelliJ IDEA
         fun blockBody(@NonNls body: String): CallableBuilder {
             assert(state == State.BODY || state == State.TYPE_CONSTRAINTS)
 
@@ -1155,6 +1203,7 @@ class KtPsiFactory private constructor(
         }
 
         /** Appends an expression-body getter (`get() = expression`). Read-only properties only. */
+        @Suppress("unused") // Used in IntelliJ IDEA
         fun getterExpression(@NonNls expression: String, breakLine: Boolean = true): CallableBuilder {
             assert(target == Target.READ_ONLY_PROPERTY)
             assert(state == State.BODY || state == State.TYPE_CONSTRAINTS)
@@ -1176,6 +1225,7 @@ class KtPsiFactory private constructor(
         }
 
         /** Appends a lazy delegate (`by kotlin.lazy { body }`). Read-only properties only. */
+        @Suppress("unused") // Used in IntelliJ IDEA
         fun lazyBody(@NonNls body: String): CallableBuilder {
             assert(target == Target.READ_ONLY_PROPERTY && (state == State.BODY || state == State.TYPE_CONSTRAINTS))
 
@@ -1199,6 +1249,7 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates a function body block wrapping the given [bodyText]. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createBlock(@NonNls bodyText: String): KtBlockExpression {
         return createFunction("fun foo() {\n$bodyText\n}").bodyBlockExpression!!
     }
@@ -1206,6 +1257,7 @@ class KtPsiFactory private constructor(
     /**
      * Creates a block containing the single given [statement], optionally preceded by [prevComment] and followed by [nextComment].
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun createSingleStatementBlock(
         statement: KtExpression,
         @NonNls prevComment: String? = null,
@@ -1223,41 +1275,5 @@ class KtPsiFactory private constructor(
         val comment = comments.single()
         assert(comment.text == text)
         return comment
-    }
-
-    /**
-     * Wraps the given [expression] in a synthetic single-statement block. If [expression] is already a block, it is returned unchanged.
-     * Intended for internal compiler use.
-     */
-    // special hack used in ControlStructureTypingVisitor
-    // TODO: get rid of it
-    fun wrapInABlockWrapper(expression: KtExpression): KtBlockExpression {
-        if (expression is KtBlockExpression) {
-            return expression
-        }
-        val function = createFunction("fun f() { ${expression.text} }")
-        val block = function.bodyExpression as KtBlockExpression
-        return BlockWrapper(block, expression)
-    }
-
-    @OptIn(KtImplementationDetail::class)
-    private class BlockWrapper(fakeBlockExpression: KtBlockExpression, private val expression: KtExpression) :
-        KtBlockExpression(fakeBlockExpression.text), KtPsiUtil.KtExpressionWrapper {
-
-        override fun getStatements(): List<KtExpression> {
-            return listOf(expression)
-        }
-
-        override fun getBaseExpression(): KtExpression {
-            return expression
-        }
-
-        override fun getParent(): PsiElement = expression.parent
-
-        override fun getPsiOrParent(): KtElement = expression.psiOrParent
-
-        override fun getContainingKtFile() = expression.containingKtFile
-
-        override fun getContainingFile(): PsiFile = expression.containingFile
     }
 }

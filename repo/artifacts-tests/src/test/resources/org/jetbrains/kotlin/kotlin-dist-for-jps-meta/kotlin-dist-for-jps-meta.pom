@@ -140,12 +140,7 @@
     </dependency>
     <dependency>
       <groupId>${project.groupId}</groupId>
-      <artifactId>kotlin-maven-power-assert</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>${project.groupId}</groupId>
-      <artifactId>kotlin-maven-sam-with-receiver</artifactId>
+      <artifactId>kotlin-power-assert-compiler-plugin</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
@@ -155,17 +150,7 @@
     </dependency>
     <dependency>
       <groupId>${project.groupId}</groupId>
-      <artifactId>kotlin-maven-allopen</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>${project.groupId}</groupId>
       <artifactId>kotlin-lombok-compiler-plugin</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>${project.groupId}</groupId>
-      <artifactId>kotlin-maven-lombok</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
@@ -175,17 +160,7 @@
     </dependency>
     <dependency>
       <groupId>${project.groupId}</groupId>
-      <artifactId>kotlin-maven-noarg</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>${project.groupId}</groupId>
       <artifactId>kotlin-assignment-compiler-plugin</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>${project.groupId}</groupId>
-      <artifactId>kotlin-maven-dataframe</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>

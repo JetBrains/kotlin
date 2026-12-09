@@ -1,0 +1,36 @@
+Tower Data Context:
+    Element 0
+        Scope: FirDefaultStarImportingScope
+    Element 1
+        Scope: FirExplicitStarImportingScope
+    Element 2
+        Scope: FirDefaultSimpleImportingScope
+    Element 3
+        Scope: FirDefaultSimpleImportingScope
+    Element 4
+        Scope: FirPackageMemberScope
+    Element 5
+        Scope: FirExplicitSimpleImportingScope
+    Element 6
+        Scope: FirLocalScope
+    Element 7
+        Scope: FirLocalScope
+            Properties:
+                FirLocalPropertySymbol lvar a: R|kotlin/Any?|
+Expression Stability: CAPTURED_VARIABLE
+Smart Casts:
+    FirLocalPropertySymbol lvar a: R|kotlin/Any?|
+    Stability: CAPTURED_VARIABLE
+    Types:
+        kotlin.Int
+
+FILE: [ResolvedTo(IMPORTS)] lambdaInPreviousEqualityOperand.kt
+    public? final? [ResolvedTo(RAW_FIR)] fun takeB([ResolvedTo(RAW_FIR)] b: Boolean): <implicit> { LAZY_BLOCK }
+    public final [ResolvedTo(BODY_RESOLVE)] fun test(): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar a: R|kotlin/Any?|
+        R|<local>/a| = Int(42)
+        R|/takeB|(==([ResolvedTo(BODY_RESOLVE)] fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            R|<local>/a| = Null(null)
+        }
+        , (R|<local>/a|.R|kotlin/Int.plus<Inapplicable(UNSTABLE_SMARTCAST): kotlin/Int.plus>#|(Int(1)) as R|kotlin/Any|)))
+    }

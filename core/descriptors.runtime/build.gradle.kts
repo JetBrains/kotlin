@@ -1,3 +1,6 @@
+import org.jetbrains.kotlin.testFederation.Domain.Jvm
+import org.jetbrains.kotlin.testFederation.testFederation
+
 plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
@@ -7,7 +10,6 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":compiler:frontend.java"))
     implementation(project(":core:deserialization"))
 
     compileOnly(project(":core:util.runtime"))
@@ -15,9 +17,11 @@ dependencies {
     compileOnly(project(":core:descriptors.jvm"))
     compileOnly(project(":core:reflection.common.jvm"))
 
-    testFixturesApi(testFixtures(project(":compiler:tests-common")))
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
+    testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
     testFixturesApi(testFixtures(project(":generators:test-generator")))
+    testFixturesImplementation(project(":core:descriptors"))
+    testFixturesImplementation(project(":core:descriptors.jvm"))
     testFixturesImplementation(project(":core:reflection.common.jvm"))
     testFixturesApi(intellijCore())
 
@@ -43,12 +47,10 @@ projectTests {
     withTestJar()
     withAnnotations()
 
-    testTask(
-        javaLauncher = JdkMajorVersion.JDK_1_8,
-        maxHeapSize = testMaxHeapSizeLarge,
-        // Use Parallel GC because this test runs on JDK 8.
-        garbageCollector = GarbageCollector.Parallel,
-    )
+    testTask(maxHeapSize = testMaxHeapSizeLarge) {
+        testFederation {
+            contractTestsFor(Jvm)
+        }
+    }
     testGenerator("org.jetbrains.kotlin.generators.tests.GenerateRuntimeDescriptorTestsKt", generateTestsInBuildDirectory = true)
 }
-

@@ -12,6 +12,7 @@ import java.io.OutputStream
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.decodingWith
 import kotlin.io.encoding.encodingWith
+import kotlin.random.Random
 import kotlin.test.*
 
 class Base64IOStreamTest {
@@ -396,5 +397,21 @@ class Base64IOStreamTest {
         assertFailsWith<IOException> {
             wrapper.read()
         }
+    }
+
+    @Test
+    fun kt92157() {
+        "AAA=".byteInputStream().decodingWith(Base64).use {
+            val buffer = byteArrayOf(0)
+            val decoded = ArrayList<Byte>()
+            while (it.read(buffer, 0, 1) != -1) {
+                decoded.add(buffer[0])
+            }
+            assertContentEquals(byteArrayOf(0, 0), decoded.toByteArray())
+        }
+
+        val expected = Random(42).nextBytes(16_385)
+        val actual = Base64.encode(expected).byteInputStream().decodingWith(Base64).use { it.readBytes() }
+        assertContentEquals(expected, actual)
     }
 }

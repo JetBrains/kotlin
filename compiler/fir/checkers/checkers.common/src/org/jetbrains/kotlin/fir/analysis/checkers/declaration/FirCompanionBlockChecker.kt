@@ -5,8 +5,11 @@
 
 package org.jetbrains.kotlin.fir.analysis.checkers.declaration
 
-import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
+import org.jetbrains.kotlin.fir.syntax.withSyntax
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
@@ -14,12 +17,11 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
-import org.jetbrains.kotlin.fir.analysis.getChild
+import org.jetbrains.kotlin.fir.syntax.getChild
+import org.jetbrains.kotlin.fir.companionBlocks
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousObject
 import org.jetbrains.kotlin.fir.declarations.FirClass
-import org.jetbrains.kotlin.fir.companionBlocks
 import org.jetbrains.kotlin.fir.isDisabled
-import org.jetbrains.kotlin.lexer.KtTokens
 
 object FirCompanionBlockChecker : FirClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -29,33 +31,36 @@ object FirCompanionBlockChecker : FirClassChecker(MppCheckerKind.Common) {
 
         if (LanguageFeature.CompanionBlocks.isDisabled()) {
             reporter.reportOn(
-                firstCompanionBlock.companionModifierSource(),
+                withSyntax { firstCompanionBlock.companionModifierSource() },
                 FirErrors.UNSUPPORTED_FEATURE,
                 LanguageFeature.CompanionBlocks to context.languageVersionSettings
             )
         }
 
-        if (declaration.classKind == ClassKind.ENUM_ENTRY) {
+        val errorKind = when {
+            declaration.classKind == ClassKind.ENUM_ENTRY -> "enum entry"
+            declaration is FirAnonymousObject -> "anonymous object"
+            declaration.classKind == ClassKind.OBJECT -> "object"
+            declaration.isLocal -> "local class"
+            else -> null
+        }
+
+        if (errorKind != null) {
             reporter.reportOn(
-                firstCompanionBlock.companionModifierSource(),
+                withSyntax { firstCompanionBlock.companionModifierSource() },
                 FirErrors.ILLEGAL_COMPANION_BLOCK,
-                context.containingDeclarations.last(),
-            )
-        } else if (declaration.classKind == ClassKind.OBJECT || declaration is FirAnonymousObject) {
-            reporter.reportOn(
-                firstCompanionBlock.companionModifierSource(),
-                FirErrors.ILLEGAL_COMPANION_BLOCK,
-                declaration.symbol,
+                errorKind,
             )
         }
 
         companionBlocks.nestedCompanionBlocks.forEach {
-            reporter.reportOn(it.companionModifierSource(), FirErrors.COMPANION_BLOCK_NESTED)
+            reporter.reportOn(withSyntax { it.companionModifierSource() }, FirErrors.COMPANION_BLOCK_NESTED)
         }
     }
 
+    context(syntax: FirSyntaxComponent<*>)
     private fun KtSourceElement.companionModifierSource(): KtSourceElement? {
-        return getChild(KtNodeTypes.MODIFIER_LIST)?.getChild(KtTokens.COMPANION_KEYWORD)
+        return getChild(KotlinSyntaxNodeTypeIds.MODIFIER_LIST)?.getChild(KotlinSyntaxTokenIds.COMPANION_MODIFIER)
     }
 }
 

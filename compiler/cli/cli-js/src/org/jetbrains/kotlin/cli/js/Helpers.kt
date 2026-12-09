@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.cli.js
 
 import com.intellij.util.ExceptionUtil
 import org.jetbrains.kotlin.cli.CliDiagnostics
+import org.jetbrains.kotlin.cli.CliDiagnostics.WEB_ARGUMENT_ERROR
 import org.jetbrains.kotlin.cli.common.arguments.CommonJsAndWasmCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JsArgumentConstants
@@ -101,9 +102,29 @@ internal val CompilerConfiguration.platformChecker: KlibPlatformChecker
     get() = if (wasmCompilation) KlibPlatformChecker.Wasm(wasmTarget.alias) else KlibPlatformChecker.JS
 
 internal fun initializeFinalArtifactConfiguration(configuration: CompilerConfiguration, arguments: CommonJsAndWasmCompilerArguments) {
+    val isPerFile = arguments is K2JSCompilerArguments && arguments.irPerFile
+    val isPerClass = arguments is K2JSCompilerArguments && arguments.irPerClass
+
+    if (isPerFile && configuration.moduleKind != ModuleKind.ES) {
+        configuration.report(
+            WEB_ARGUMENT_ERROR,
+            "Per-file compilation can only be used with `-module-kind es` (ECMAScript Modules)."
+        )
+        return
+    }
+
+    if (isPerClass && configuration.moduleKind != ModuleKind.ES) {
+        configuration.report(
+            WEB_ARGUMENT_ERROR,
+            "Per-class compilation can only be used with `-module-kind es` (ECMAScript Modules)."
+        )
+        return
+    }
+
     val artifactConfiguration = WebArtifactConfiguration.fromFlags(
         configuration,
-        isPerFile = arguments is K2JSCompilerArguments && arguments.irPerFile,
+        isPerFile = isPerFile,
+        isPerClass = isPerClass,
         isPerModule = arguments is K2JSCompilerArguments && arguments.irPerModule,
         generateDts = arguments.generateDts,
     ) ?: return

@@ -8,6 +8,9 @@ package org.jetbrains.kotlin.fir.analysis.wasm.checkers
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.*
 import org.jetbrains.kotlin.fir.analysis.wasm.checkers.declaration.*
 import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirJsExportAnnotationChecker
+import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirJsExportedActualMatchExpectChecker
+import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirJsNameOnOverrideChecker
+import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirJsQualifierChecker
 import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirWebCommonExternalPropertyAccessorChecker
 import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirWebCommonNativeInvokeChecker
 
@@ -20,6 +23,7 @@ object WasmBaseDeclarationCheckers : DeclarationCheckers() {
     override val basicDeclarationCheckers: Set<FirBasicDeclarationChecker> = setOf(
         FirWasmImportAnnotationChecker,
         FirWasmExportAnnotationChecker,
+        FirWasmExportDeclarationChecker.Common,
         FirWasmExternalChecker,
     )
 
@@ -37,9 +41,15 @@ object WasmJsDeclarationCheckers : DeclarationCheckers() {
         FirWasmJsInteropTypesChecker,
         FirWasmJsFunAnnotationChecker,
         FirJsExportAnnotationChecker,
+        FirWasmJsExportDeclarationChecker,
+        FirWasmExportDeclarationChecker.WasmJs,
+        FirJsExportedActualMatchExpectChecker,
         FirWasmJsModuleChecker,
+        FirJsQualifierChecker,
         FirWasmExternalFileChecker,
         FirWasmJsAssociatedObjectChecker,
+        FirWasmJsNameChecker,
+        FirJsNameOnOverrideChecker,
     )
 
     override val namedFunctionCheckers: Set<FirNamedFunctionChecker> = setOf(

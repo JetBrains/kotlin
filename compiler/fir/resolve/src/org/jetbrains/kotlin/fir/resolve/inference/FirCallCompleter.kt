@@ -42,6 +42,7 @@ import org.jetbrains.kotlin.fir.resolve.transformers.contracts.FirAbstractContra
 import org.jetbrains.kotlin.fir.resolve.transformers.isArrayConstructorWithLambda
 import org.jetbrains.kotlin.fir.resolve.transformers.transformInlineStatus
 import org.jetbrains.kotlin.fir.resolve.typeFromCallee
+import org.jetbrains.kotlin.fir.scopes.impl.contractOwner
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SyntheticCallableId
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
@@ -307,8 +308,6 @@ class FirCallCompleter(
     /**
      * For synthetic functions (when, try, !!, but **not** elvis), we need to add an equality constraint for the expected type
      * so that some type variables aren't inferred to `Nothing` that appears in one of the branches.
-     *
-     * @See org.jetbrains.kotlin.types.expressions.ControlStructureTypingUtils.createKnownTypeParameterSubstitutorForSpecialCall
      */
     private fun Candidate.isSyntheticFunctionCallThatShouldUseEqualityConstraint(expectedType: ConeKotlinType): Boolean {
         // If we're inside an assignment's RHS, we mustn't add an equality constraint because it might prevent smartcasts.
@@ -422,7 +421,7 @@ class FirCallCompleter(
             isMarkedNullable = functionalType.isMarkedNullable,
             functionalType.attributes
         )
-        csBuilder.addSubtypeConstraint(expectedType, functionalType, ConeArgumentConstraintPosition(atom.anonymousFunction))
+        csBuilder.addSubtypeConstraint(expectedType, functionalType, ConeArgumentConstraintPosition(atom.expression))
         atom.replaceExpectedType(expectedType, returnVariable.defaultType)
         atom.replaceTypeVariableForLambdaReturnType(returnVariable)
     }
@@ -721,8 +720,7 @@ class FirCallCompleter(
         val effects = if (transformer is FirAbstractContractResolveTransformerDispatcher && transformer.insideContractDescription) {
             emptyList()
         } else {
-            // Candidate could be a substitution or intersection fake override; unwrap and get the effects of the base function.
-            function.unwrapFakeOverrides<FirFunction>().symbol.resolvedContractDescription?.effects.orEmpty()
+            function.contractOwner().symbol.resolvedContractDescription?.effects.orEmpty()
         }
 
         val eventOccurencesRangeByParameter = mutableMapOf<FirValueParameter, EventOccurrencesRange>()

@@ -5,20 +5,17 @@
 
 package org.jetbrains.kotlin.kapt.stubs
 
-import com.intellij.openapi.util.text.StringUtil
 import com.sun.tools.javac.code.Flags
 import com.sun.tools.javac.util.Context
+import org.jetbrains.kotlin.fir.syntax.syntaxComponent
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.kapt.KaptContextForStubGeneration
-import org.jetbrains.kotlin.kapt.util.appendList
-import org.jetbrains.kotlin.kapt.util.appendListIfNonEmpty
-import org.jetbrains.kotlin.kapt.util.isAnnotation
-import org.jetbrains.kotlin.kapt.util.isEnum
-import org.jetbrains.kotlin.kapt.util.isInterface
+import org.jetbrains.kotlin.kapt.util.*
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.kapt.util.kdocText
+import org.jetbrains.kotlin.utils.StringUtilsKt
 import org.jetbrains.org.objectweb.asm.Opcodes
 import org.jetbrains.org.objectweb.asm.Type
 import org.jetbrains.org.objectweb.asm.tree.ClassNode
@@ -26,6 +23,9 @@ import org.jetbrains.org.objectweb.asm.tree.FieldNode
 import org.jetbrains.org.objectweb.asm.tree.MethodNode
 import javax.lang.model.element.ElementKind
 import kotlin.math.sign
+
+private fun List<String>.asInlineTypeAnnotations(): String =
+    joinToString(separator = " ")
 
 class KaptStubDirectConverter(
     kaptContext: KaptContextForStubGeneration,
@@ -58,14 +58,14 @@ class KaptStubDirectConverter(
 
     private fun StringBuilder.appendJavaStringLiteral(str: String) {
         append('"')
-        StringUtil.escapeStringCharacters(str.length, str, "\"", this)
+        StringUtilsKt.escapeStringCharacters(str.length, str, "\"", this)
         append('"')
     }
 
     private fun StringBuilder.appendJavaCharLiteral(ch: Char) {
         append('\'')
         val str = ch.toString()
-        StringUtil.escapeStringCharacters(str.length, str, "\'", this)
+        StringUtilsKt.escapeStringCharacters(str.length, str, "\'", this)
         append('\'')
     }
 
@@ -87,6 +87,9 @@ class KaptStubDirectConverter(
         appendModifierIfPresent(Opcodes.ACC_STATIC, "static")
         appendModifierIfPresent(Opcodes.ACC_ABSTRACT, "abstract")
         appendModifierIfPresent(Opcodes.ACC_FINAL, "final")
+        if (kind == ElementKind.CLASS) {
+            appendModifierIfPresent(valueClassFlag, "value")
+        }
         appendModifierIfPresent(Opcodes.ACC_NATIVE, "native")
         appendModifierIfPresent(Opcodes.ACC_SYNCHRONIZED, "synchronized")
         if (kind == ElementKind.FIELD) {
@@ -101,12 +104,13 @@ class KaptStubDirectConverter(
         val origin = kaptContext.origins[node] ?: return
         val source = kaptContext.firSourceOf(origin.declaration) ?: return
 
-        if (origin.declaration is IrConstructor && source.elementType in CLASS_LIKE_ELEMENT_TYPES) {
+        if (origin.declaration is IrConstructor && source.syntaxId in CLASS_LIKE_ELEMENT_TYPES) {
             // Do not copy class KDoc to an implicit constructor.
             return
         }
 
-        val docComment = source.kdocText() ?: return
+        val session = kaptContext.firSession ?: return
+        val docComment = source.kdocText(syntax = session.syntaxComponent) ?: return
         appendKDocComment(extractComment(docComment))
     }
 
@@ -156,7 +160,8 @@ class KaptStubDirectConverter(
         return DirectKaptStub(packageName, simpleName, text, lineMappings.serialize())
     }
 
-    override fun makeTypeParameter(name: String, allBounds: List<String>): String = buildString {
+    override fun makeTypeParameter(name: String, allBounds: List<String>, annotations: List<String>): String = buildString {
+        if (annotations.isNotEmpty()) append(annotations.asInlineTypeAnnotations()).append(' ')
         append(name)
         if (allBounds.isNotEmpty()) {
             allBounds.joinTo(this, prefix = " extends ", separator = " & ")
@@ -210,17 +215,18 @@ class KaptStubDirectConverter(
         genericType: SignatureParser.ClassGenericSignature<String, String>,
         superTypes: ClassSupertypes<String>,
         enumValues: List<String>,
-        sortedConvertedFields: List<String>,
-        sortedConvertedMethods: List<String>,
-        nestedClasses: List<String>,
+        members: List<ClassMember<String>>,
+        recordComponents: List<String>?
     ): String {
         val isEnum = clazz.isEnum()
         val isAnnotation = clazz.isAnnotation()
+        val isRecord = recordComponents != null
 
         val text = buildString {
             appendKDocCommentIfNecessary(clazz)
             append(modifiers)
             val classKindText = when {
+                isRecord -> "record"
                 isEnum -> "enum"
                 isAnnotation -> "@interface"
                 clazz.isInterface() -> "interface"
@@ -231,7 +237,10 @@ class KaptStubDirectConverter(
                 // interface cannot have type parameters or extends clause, but they are allowed (not reported)
                 // during the annotations processing
                 appendTypeArguments(genericType.typeParameters)
-                if (clazz.isInterface()) {
+                if (isRecord) {
+                    appendList(recordComponents, "(", ")")
+                    appendListIfNonEmpty(superTypes.interfaces, " implements ", "") { it }
+                } else if (clazz.isInterface()) {
                     require(superTypes.superClass == null) {
                         "Interface ${clazz.name} has an unexpected superclass in Java text generation"
                     }
@@ -249,17 +258,27 @@ class KaptStubDirectConverter(
                     append(enumValue)
                 append(";\n")
             }
-            for (field in sortedConvertedFields)
-                append(field).append("\n")
-            for (method in sortedConvertedMethods)
-                append(method).append("\n")
-            for (nestedClass in nestedClasses)
-                append(nestedClass).append("\n")
+            for (member in members)
+                append(member.element).append("\n")
             append("}\n")
         }
 
         return text
     }
+
+    override val supportsRecords: Boolean get() = true
+
+    override fun makeRecordComponent(field: FieldNode, modifiers: String, convertedType: String): String =
+        buildString {
+            append(modifiers)
+            append(convertedType)
+            append(' ')
+            append(field.name)
+        }
+
+    override fun makeFieldAssignmentStatement(fieldName: String, parameterName: String): String = "this.$fieldName = $parameterName;"
+
+    override fun makeCast(type: String, expression: String): String = "($type) $expression"
 
     override fun makeSingleImport(fqName: FqName): String = "import ${fqName.asString()};\n"
 
@@ -269,13 +288,7 @@ class KaptStubDirectConverter(
         name: String,
         type: String,
         modifiers: String,
-        isVararg: Boolean,
-    ): String = buildString {
-        append(modifiers)
-        append(if (isVararg) type.removeSuffix("[]") + "..." else type)
-        append(' ')
-        append(name)
-    }
+    ): String = "$modifiers$type $name"
 
     override fun makeBlock(statements: List<String>): String =
         statements.joinToString(separator = "\n") { it }
@@ -285,10 +298,13 @@ class KaptStubDirectConverter(
         args.joinTo(this, separator = ", ", prefix = "(", postfix = ");")
     }
 
-    override fun makeReturn(arg: String): String = "return $arg;"
-    override fun makeTypeApply(type: String, typeArguments: List<String>): String = buildString {
-        append(type)
-        typeArguments.joinTo(this, separator = ", ", prefix = "<", postfix = ">")
+    override fun makeThrow(arg: String): String = "throw $arg;"
+    override fun makeTypeApply(type: String, typeArguments: List<String>): String {
+        if (typeArguments.isEmpty()) return type
+        return buildString {
+            append(type)
+            typeArguments.joinTo(this, separator = ", ", prefix = "<", postfix = ">")
+        }
     }
 
     override fun makePrimitiveType(primitiveTypeSig: Char): String = when (primitiveTypeSig) {
@@ -346,18 +362,67 @@ class KaptStubDirectConverter(
         append('@')
         append(type)
         appendListIfNonEmpty(arguments, "(", ")")
-        append("\n")
     }
 
-    override fun makeArrayType(baseType: String, arrayDimensions: Int) = baseType + "[]".repeat(arrayDimensions)
+    override fun makeArrayType(
+        elementType: String,
+        arrayDimensions: List<List<String>>,
+        isVararg: Boolean,
+    ): String = buildString {
+        append(elementType)
+        val nonVarargDimensions = if (isVararg) arrayDimensions.drop(1) else arrayDimensions
+        for (annotations in nonVarargDimensions) {
+            if (annotations.isNotEmpty()) {
+                append(' ').append(annotations.asInlineTypeAnnotations()).append(' ')
+            }
+            append("[]")
+        }
+        if (isVararg) {
+            val annotations = arrayDimensions.first()
+            if (annotations.isNotEmpty()) {
+                append(' ').append(annotations.asInlineTypeAnnotations()).append(' ')
+            }
+            append("...")
+        }
+    }
 
     override fun makeSimpleName(simpleName: String) = simpleName
 
-    override fun makeSelect(left: String, simpleName: String) = "$left.$simpleName"
+    override fun makeSelect(left: String, simpleName: String): String = "$left.$simpleName"
+
+    override fun makeInnerClassType(
+        outerType: String,
+        innerClassName: String,
+        annotationsOnInnerClassName: List<String>,
+    ): String = if (annotationsOnInnerClassName.isEmpty()) {
+        "$outerType.$innerClassName"
+    } else {
+        "$outerType.${annotationsOnInnerClassName.asInlineTypeAnnotations()} $innerClassName"
+    }
 
     override fun makeType(asmType: Type): String = treeMaker.convertAsmTypeToJavaText(asmType)
 
+    override fun makeAnnotatedType(type: String, annotations: List<String>): String =
+        "${annotations.asInlineTypeAnnotations()} $type"
+
     override fun makeQualifiedName(javaName: String): String = treeMaker.getQualifiedName(javaName)
+
+    override fun makeClassType(internalClassName: String, annotationsOnClassName: List<String>): String {
+        val resolvedName = treeMaker.resolveQualifiedName(internalClassName)
+        if (annotationsOnClassName.isEmpty()) return resolvedName.qualifiedName
+
+        return buildString {
+            if (resolvedName.packageName.isNotEmpty()) {
+                append(resolvedName.packageName)
+                append('.')
+            }
+            for ((name) in resolvedName.classInfo.dropLast(1)) {
+                append(name)
+                append('.')
+            }
+            append(makeAnnotatedType(resolvedName.classInfo.last().name, annotationsOnClassName))
+        }
+    }
 
     override fun makeQualifiedName(fqName: FqName): String = fqName.asString()
 
@@ -408,8 +473,9 @@ class KaptStubDirectConverter(
     override fun makeNullLiteral(): String = "null"
 
     override fun makeModifiers(kind: ElementKind, isEnumField: Boolean, flags: Long, annotations: List<String>): String = buildString {
-        for (annotation in annotations)
-            append(annotation)
+        for (annotation in annotations) {
+            append(annotation).append('\n')
+        }
         if (!isEnumField)
             appendModifiers(flags, kind)
     }

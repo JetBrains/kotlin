@@ -5,8 +5,12 @@
 
 package org.jetbrains.kotlin.gradle
 
+import org.gradle.api.file.RegularFile
+import org.gradle.kotlin.dsl.the
+import org.gradle.kotlin.dsl.withType
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_JS_YARN
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.JsPlatformDisambiguator
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask.Companion.KOTLIN_JS_STORE
@@ -15,14 +19,15 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask.Companion.RESTORE
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask.Companion.STORE_PACKAGE_LOCK_BASE_NAME
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask.Companion.UPGRADE_PACKAGE_LOCK_BASE_NAME
 import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
+import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnLockStoreTask
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
+import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
-import kotlin.io.path.deleteRecursively
-import kotlin.io.path.notExists
-import kotlin.io.path.readText
+import kotlin.io.path.*
 import kotlin.test.assertEquals
 
 class NpmGradlePluginIT : PackageManagerGradlePluginIT() {
@@ -52,6 +57,7 @@ class NpmGradlePluginIT : PackageManagerGradlePluginIT() {
 
     override val mismatchReportMessage: String = LockCopyTask.packageLockMismatchMessage(upgradeTaskName)
 
+    @TestMetadata("kotlin-js-package-lock-project")
     @DisplayName("package-lock is OS independent")
     @GradleTest
     @JsGradlePluginTests
@@ -67,6 +73,7 @@ class NpmGradlePluginIT : PackageManagerGradlePluginIT() {
         }
     }
 
+    @TestMetadata("js-composite-build")
     @GradleTest
     @JsGradlePluginTests
     fun `when transitive npm dependency version changes - expect package json is rebuilt`(
@@ -160,6 +167,7 @@ class YarnGradlePluginIT : PackageManagerGradlePluginIT() {
 
     override val mismatchReportMessage: String = YarnPlugin.yarnLockMismatchMessage(upgradeTaskName)
 
+    @TestMetadata("js-composite-build")
     @DisplayName("js composite build works with lock file persistence")
     @GradleTest
     @JsGradlePluginTests
@@ -187,8 +195,80 @@ class YarnGradlePluginIT : PackageManagerGradlePluginIT() {
             }
         }
     }
+
+    @DisplayName("npm install fails when Yarn exits successfully without creating yarn.lock")
+    @GradleTest
+    @JsGradlePluginTests
+    fun yarnExitWithoutLockFileFailsInstall(gradleVersion: GradleVersion) {
+        project(
+            "kotlin-js-package-lock-project",
+            gradleVersion,
+        ) {
+            useFakeYarnExitingWithoutAction()
+
+            buildAndFail(":kotlinNpmInstall") {
+                assertTasksFailed(":kotlinNpmInstall")
+                assertOutputContains("Yarn finished without errors, but did not create")
+                assertOutputContains("https://kotl.in/issue")
+                assertOutputContains("KT-84662")
+                assertOutputContains("${KOTLIN_JS_YARN}=false")
+            }
+        }
+    }
+
+    @DisplayName("npm install does not require yarn.lock when it is not going to be stored")
+    @GradleTest
+    @JsGradlePluginTests
+    fun yarnExitWithoutLockFileWithoutStoringLockFile(gradleVersion: GradleVersion) {
+        project(
+            "kotlin-js-package-lock-project",
+            gradleVersion,
+        ) {
+            useFakeYarnExitingWithoutAction()
+
+            // The same as using `--no-lockfile` without storing the lock file
+            buildScriptInjection {
+                project.rootProject.tasks.withType<YarnLockStoreTask>().configureEach {
+                    it.inputFile.set(null as RegularFile?)
+                }
+            }
+
+            build(":kotlinNpmInstall") {
+                assertTasksExecuted(":kotlinNpmInstall")
+            }
+        }
+    }
+
+    /**
+     * Fake Yarn which does nothing and exits with 0,
+     * the same as Yarn waiting for `--mutex network` on Node.js 18+
+     */
+    private fun TestProject.useFakeYarnExitingWithoutAction() {
+        val fakeYarn = if (OS.WINDOWS.isCurrentOs) {
+            projectPath.resolve("fake-yarn.cmd").apply {
+                writeText("@exit /b 0\r\n")
+            }
+        } else {
+            projectPath.resolve("fake-yarn").apply {
+                writeText("#!/bin/sh\nexit 0\n")
+                toFile().setExecutable(true)
+            }
+        }
+
+        val fakeYarnAbsolutePath = fakeYarn.absolute().invariantSeparatorsPathString
+
+        buildScriptInjection {
+            project.rootProject.plugins.withType<YarnPlugin> {
+                project.rootProject.the<YarnRootEnvSpec>().apply {
+                    download.set(false)
+                    command.set(fakeYarnAbsolutePath)
+                }
+            }
+        }
+    }
 }
 
+@MustRunOnChangesInGradle
 abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
 
     abstract val yarn: Boolean
@@ -224,6 +304,7 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
             ),
         ).disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
+    @TestMetadata("js-composite-build")
     @DisplayName("js composite build works with lock file persistence")
     @GradleTest
     @JsGradlePluginTests
@@ -258,6 +339,7 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("kotlin-js-package-lock-project")
     @DisplayName("Failing with lock file update")
     @GradleTest
     @JsGradlePluginTests
@@ -512,6 +594,7 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("nodeJsDownload")
     @DisplayName("Lock file persistence")
     @GradleTest
     @JsGradlePluginTests
@@ -539,6 +622,7 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("nodeJsDownload")
     @DisplayName("Package manager ignore scripts")
     @GradleTest
     @JsGradlePluginTests
@@ -594,7 +678,8 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
                         """.trimIndent()
         }
 
-        build("clean")
+        // install scripts only run for packages that are not in node_modules yet
+        projectPath.resolve("build/js").deleteRecursively()
 
         build("assemble", "kotlinNpmInstall") {
             assertDirectoryExists(
@@ -608,6 +693,7 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("kotlin-js-package-lock-project")
     @DisplayName("Change rootPackageJson after its generation")
     @GradleTest
     @JsGradlePluginTests
@@ -660,6 +746,7 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("js-only-npm")
     @DisplayName("Ensure that gradle offline mode passes --offline argument to npm executable")
     @GradleTest
     @JsGradlePluginTests

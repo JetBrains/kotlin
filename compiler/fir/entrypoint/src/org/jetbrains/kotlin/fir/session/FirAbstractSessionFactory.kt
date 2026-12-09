@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.fir.session
 
 import org.jetbrains.kotlin.cli.diagnosticFactoriesStorage
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.checkers.registerCommonCheckers
@@ -13,6 +14,7 @@ import org.jetbrains.kotlin.fir.deserialization.ModuleDataProvider
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirSwitchableExtensionDeclarationsSymbolProvider
 import org.jetbrains.kotlin.fir.java.FirCliSession
+import org.jetbrains.kotlin.fir.pipeline.registerSyntaxComponent
 import org.jetbrains.kotlin.fir.resolve.inference.FirInferenceLogger
 import org.jetbrains.kotlin.fir.resolve.providers.DEPENDENCIES_SYMBOL_PROVIDER_QUALIFIED_KEY
 import org.jetbrains.kotlin.fir.resolve.providers.FirProvider
@@ -21,6 +23,7 @@ import org.jetbrains.kotlin.fir.resolve.providers.impl.*
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.FirKotlinScopeProvider
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.syntax.NoParseTreeKind
 import org.jetbrains.kotlin.utils.addIfNotNull
 
 /**
@@ -112,7 +115,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
         extensionRegistrars: List<FirExtensionRegistrar>
     ): FirSession {
         return FirCliSession(FirSession.Kind.Library).apply session@{
-            registerCliCompilerAndCommonComponents(languageVersionSettings, isFactoryForMetadataCompilation)
+            registerCliCompilerAndCommonComponents(languageVersionSettings, isFactoryForMetadataCompilation, NoParseTreeKind)
             registerLibrarySessionComponents(context)
 
             val kotlinScopeProvider = createKotlinScopeProviderForLibrarySession()
@@ -179,7 +182,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
                 it.bindSession(this)
             }
 
-            registerCliCompilerAndCommonComponents(languageVersionSettings, isFactoryForMetadataCompilation)
+            registerCliCompilerAndCommonComponents(languageVersionSettings, isFactoryForMetadataCompilation, NoParseTreeKind)
             registerLibrarySessionComponents(context)
             register(FirBuiltinSyntheticFunctionInterfaceProvider::class, sharedLibrarySession.syntheticFunctionInterfacesSymbolProvider)
 
@@ -260,8 +263,9 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
             moduleData.bindSession(this@session)
             registerModuleData(moduleData)
             if (configuration.dumpInferenceLogs) register(FirInferenceLogger::class, FirInferenceLogger())
-            registerCliCompilerAndCommonComponents(languageVersionSettings, isFactoryForMetadataCompilation)
+            registerCliCompilerAndCommonComponents(languageVersionSettings, isFactoryForMetadataCompilation, configuration.parseTreeKind)
             registerResolveComponents(
+                configuration.parseTreeKind,
                 configuration.lookupTracker,
                 configuration.enumWhenTracker,
                 configuration.importTracker,
@@ -270,6 +274,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
             registerCliCompilerOnlyResolveComponents(
                 configuration.diagnosticFactoriesStorage ?: error("diagnosticFactoriesStorage is not registered in the configuration"),
             )
+            registerSyntaxComponent(configuration.parseTreeKind)
 
             registerSourceSessionComponents(context)
 
@@ -359,6 +364,8 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
                 DEPENDENCIES_SYMBOL_PROVIDER_QUALIFIED_KEY,
                 FirCachingCompositeSymbolProvider(this, providersListWithoutSources)
             )
+
+            configuration[TEST_ONLY_SESSION_COMPONENT_CALLBACK]?.invoke(this)
         }
     }
 
@@ -560,4 +567,15 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
             else -> FirCachingCompositeSymbolProvider(session, providers)
         }
     }
+
+    companion object {
+        /**
+         * This configuration key is used to provide a way to programmatically register additional session components.
+         *
+         * This key is allowed to be used ONLY in tests.
+         */
+        val TEST_ONLY_SESSION_COMPONENT_CALLBACK: CompilerConfigurationKey<(FirSession) -> Unit> =
+            CompilerConfigurationKey.create("TEST_ONLY_SESSION_COMPONENT_CALLBACK")
+    }
 }
+

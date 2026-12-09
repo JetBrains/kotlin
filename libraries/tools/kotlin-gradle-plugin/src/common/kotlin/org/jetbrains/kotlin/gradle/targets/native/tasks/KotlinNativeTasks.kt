@@ -52,12 +52,14 @@ import org.jetbrains.kotlin.gradle.targets.native.UsesKonanPropertiesBuildServic
 import org.jetbrains.kotlin.gradle.targets.native.tasks.CInteropWorkAction
 import org.jetbrains.kotlin.gradle.targets.native.tasks.CompilerPluginData
 import org.jetbrains.kotlin.gradle.targets.native.tasks.SharedCompilationData
+import org.jetbrains.kotlin.gradle.targets.native.tasks.readHeaderHashes
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.KotlinNativeProvider
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.NoopKotlinNativeProvider
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.UsesKotlinNativeBundleBuildService
 import org.jetbrains.kotlin.gradle.utils.*
 import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeCompilerRunner
 import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeToolRunner
+import org.jetbrains.kotlin.internal.compilerRunner.native.UsesKotlinNativeToolParallelismProbe
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind.*
 import org.jetbrains.kotlin.konan.target.KonanTarget
@@ -67,12 +69,12 @@ import java.io.File
 import java.nio.file.Files
 import java.security.MessageDigest
 import javax.inject.Inject
-import org.jetbrains.kotlin.utils.ResolvedDependencies as KResolvedDependencies
-import org.jetbrains.kotlin.utils.ResolvedDependenciesSupport as KResolvedDependenciesSupport
-import org.jetbrains.kotlin.utils.ResolvedDependency as KResolvedDependency
-import org.jetbrains.kotlin.utils.ResolvedDependencyArtifactPath as KResolvedDependencyArtifactPath
-import org.jetbrains.kotlin.utils.ResolvedDependencyId as KResolvedDependencyId
-import org.jetbrains.kotlin.utils.ResolvedDependencyVersion as KResolvedDependencyVersion
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencies as KResolvedDependencies
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependenciesSupport as KResolvedDependenciesSupport
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependency as KResolvedDependency
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencyArtifactPath as KResolvedDependencyArtifactPath
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencyId as KResolvedDependencyId
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencyVersion as KResolvedDependencyVersion
 
 // region Useful extensions
 internal fun MutableList<String>.addArg(parameter: String, value: String) {
@@ -261,6 +263,7 @@ internal constructor(
     UsesBuildMetricsService,
     UsesBuildFusService,
     UsesKotlinNativeBundleBuildService,
+    UsesKotlinNativeToolParallelismProbe,
     UsesClassLoadersCachingBuildService,
     UsesKonanPropertiesBuildService,
     UsesKotlinToolingDiagnostics {
@@ -495,12 +498,14 @@ internal constructor(
                 buildArguments
             }
 
-            nativeCompilerRunner.runTool(
+            nativeCompilerRunner.runToolWithWorkers(
                 KotlinNativeToolRunner.ToolArguments(
                     shouldRunInProcessMode = !forceDisableRunningInProcess.get(),
                     compilerArgumentsLogLevel = kotlinCompilerArgumentsLogLevel.get(),
                     arguments = buildArguments,
-                )
+                ),
+                taskPath = path,
+                parallelismProbe = kotlinNativeToolParallelismProbe,
             )
         }
 
@@ -725,7 +730,8 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     val konanTarget: KonanTarget = params.konanTarget
 
     @Suppress("unused")
-    @get:Input
+    @get:Internal
+    @Deprecated("Unused property. Scheduled for removal in Kotlin 2.7.0.")
     val libraryVersion = project.version.toString()
 
     @Suppress("unused")
@@ -834,6 +840,16 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     internal val staticLibraryFiles: ConfigurableFileCollection = objectFactory.fileCollection().from({ resolveStaticLibraries() })
+
+    /**
+     * `<Module>.apinotes` files that cinterop reads when the .def file sets `apiNotesSwiftName = true` (KT-92210).
+     * cinterop finds them next to the module headers, which are known only after the run,
+     * so this checks the -I and -F directories from `compilerOpts`.
+     */
+    @get:InputFiles
+    @get:NormalizeLineEndings
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    internal val apiNotesFiles: ConfigurableFileCollection = objectFactory.fileCollection().from({ resolveApiNotesFiles() })
 
     // The cinterop tool runs with the project directory as its working directory.
     private val projectDirectory: Directory = project.layout.projectDirectory
@@ -945,7 +961,7 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
         if (!allHeadersHashesFile.get().asFile.exists()) {
             return false
         }
-        val previousBuildHeaders = JsonUtils.toMap<String, String>(allHeadersHashesFile.get().asFile.readText())
+        val previousBuildHeaders = allHeadersHashesFile.get().asFile.readHeaderHashes()
 
         val currentBuildHeaders = createHeadersHashByPathMap()
 
@@ -969,21 +985,8 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     }
 
     private fun extractHeadersFromDefFile(): Pair<List<String>, List<String>> {
-        val includedDirOption = "-I"
-
-        if (!definitionFile.isPresent || !definitionFile.asFile.get().exists()) {
-            return Pair(emptyList(), emptyList())
-        }
-
-        val defFileConfig = DefFile(definitionFile.asFile.get(), konanTarget).config
-
-        val defFileHeaders = defFileConfig.headers
-
-        val includedDirectories = defFileConfig.compilerOpts
-            .filter { option -> option.startsWith(includedDirOption) }
-            .map { includeOpt -> includeOpt.removePrefix(includedDirOption) }
-
-        return Pair(defFileHeaders, includedDirectories)
+        val defFileConfig = readDefFileConfig() ?: return Pair(emptyList(), emptyList())
+        return Pair(defFileConfig.headers, defFileConfig.compilerOpts.optionPaths("-I"))
     }
 
     private fun collectExistingHeaders(declaredHeaders: List<String>, includedDirectories: List<String>) = objectFactory
@@ -998,7 +1001,7 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     // when it is passed, the first `<libraryPath>/<library>` that exists wins, and a path that is still relative is
     // based on the tool's working directory. Only a regular file is tracked, so an empty segment never adds a directory.
     private fun resolveStaticLibraries(): List<File> {
-        val defFileConfig = definitionFile.orNull?.asFile?.takeIf { it.exists() }?.let { DefFile(it, konanTarget).config }
+        val defFileConfig = readDefFileConfig()
         val staticLibraries = defFileConfig?.staticLibraries.orEmpty() + extraOpts.listOptionValues("-staticLibrary")
         // The tool rejects a repeated -Xproject-dir, so a successful run has at most one.
         val projectDir = extraOpts.optionValues("-Xproject-dir").singleOrNull()
@@ -1018,5 +1021,25 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     // and keeps empty segments.
     private fun List<String>.listOptionValues(option: String): List<String> =
         optionValues(option).flatMap { it.split(',') }
+
+    private fun resolveApiNotesFiles(): List<File> {
+        val defFileConfig = readDefFileConfig()
+        if (defFileConfig == null || !defFileConfig.apiNotesSwiftName) return emptyList()
+
+        // includeDirs are tracked as a whole by allHeadersDirs
+        val options = defFileConfig.compilerOpts + compilerOpts
+        return defFileConfig.modules.flatMap { module ->
+            options.optionPaths("-I").map { "$it/$module.apinotes" } +
+                    options.optionPaths("-F").map { "$it/$module.framework/Headers/$module.apinotes" }
+        }.map { projectDirectory.asFile.resolve(it) }.filter { it.isFile }
+    }
+
+    // Only the `-Idir` form, which is what KGP itself generates
+    private fun List<String>.optionPaths(option: String): List<String> =
+        filter { it.startsWith(option) }.map { it.removePrefix(option) }
+
+    // Null when there is no .def file or it doesn't exist yet
+    private fun readDefFileConfig(): DefFile.DefFileConfig? =
+        definitionFile.orNull?.asFile?.takeIf { it.exists() }?.let { DefFile(it, konanTarget).config }
 
 }

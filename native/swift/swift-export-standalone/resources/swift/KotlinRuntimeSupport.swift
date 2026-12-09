@@ -192,19 +192,19 @@ extension Swift.Array: KotlinRuntimeSupport._KotlinBridgeable {
 
 extension Swift.Set: KotlinRuntimeSupport._KotlinBridgeable {
     public init(__externalRCRefUnsafe ref: UnsafeMutableRawPointer, options: KotlinRuntime.KotlinBaseConstructionOptions) {
-        self = Unmanaged<NSSet>.fromOpaque(KotlinBridgeable_Set_unbox(ref)).takeUnretainedValue() as! Set<Element>
+        self = KotlinBridgeable_Set_unbox(ref) as! Set<Element>
     }
     public func __externalRCRef() -> UnsafeMutableRawPointer {
-        return KotlinBridgeable_Set_box(Unmanaged.passUnretained(self as NSSet).toOpaque())
+        return KotlinBridgeable_Set_box(self)
     }
 }
 
 extension Swift.Dictionary: KotlinRuntimeSupport._KotlinBridgeable {
     public init(__externalRCRefUnsafe ref: UnsafeMutableRawPointer, options: KotlinRuntime.KotlinBaseConstructionOptions) {
-        self = Unmanaged<NSDictionary>.fromOpaque(KotlinBridgeable_Dictionary_unbox(ref)).takeUnretainedValue() as! [Key: Value]
+        self = KotlinBridgeable_Dictionary_unbox(ref) as! [Key: Value]
     }
     public func __externalRCRef() -> UnsafeMutableRawPointer {
-        return KotlinBridgeable_Dictionary_box(Unmanaged.passUnretained(self as NSDictionary).toOpaque())
+        return KotlinBridgeable_Dictionary_box(self)
     }
 }
 
@@ -222,27 +222,23 @@ extension KotlinBase {
     package static func __createBridgeable(externalRCRef ref: UnsafeMutableRawPointer, conformsTo: ((AnyClass?) -> Bool)? = nil) -> any _KotlinBridgeable {
         let tag = KotlinBridgeable_getTypeTag(ref)
         switch tag {
-        case 1:  let v = KotlinBridgeable_String_unbox(ref);  KotlinBridgeable_disposeRef(ref); return v
-        case 2:  let v = KotlinBridgeable_Int8_unbox(ref);    KotlinBridgeable_disposeRef(ref); return v
-        case 3:  let v = KotlinBridgeable_Int16_unbox(ref);   KotlinBridgeable_disposeRef(ref); return v
-        case 4:  let v = KotlinBridgeable_Int32_unbox(ref);   KotlinBridgeable_disposeRef(ref); return v
-        case 5:  let v = KotlinBridgeable_Int64_unbox(ref);   KotlinBridgeable_disposeRef(ref); return v
-        case 6:  let v = KotlinBridgeable_UInt8_unbox(ref);   KotlinBridgeable_disposeRef(ref); return v
-        case 7:  let v = KotlinBridgeable_UInt16_unbox(ref);  KotlinBridgeable_disposeRef(ref); return v
-        case 8:  let v = KotlinBridgeable_UInt32_unbox(ref);  KotlinBridgeable_disposeRef(ref); return v
-        case 9:  let v = KotlinBridgeable_UInt64_unbox(ref);  KotlinBridgeable_disposeRef(ref); return v
-        case 10: let v = KotlinBridgeable_Bool_unbox(ref);    KotlinBridgeable_disposeRef(ref); return v
-        case 11: let v = KotlinBridgeable_Float_unbox(ref);   KotlinBridgeable_disposeRef(ref); return v
-        case 12: let v = KotlinBridgeable_Double_unbox(ref);  KotlinBridgeable_disposeRef(ref); return v
-        case 13: let v: [Any] = KotlinBridgeable_Array_unbox(ref) as! [Any]; KotlinBridgeable_disposeRef(ref); return v
-        case 14:
-            let v = Unmanaged<NSSet>.fromOpaque(KotlinBridgeable_Set_unbox(ref)).takeUnretainedValue() as! Set<AnyHashable>
-            KotlinBridgeable_disposeRef(ref); return v
-        case 15:
-            let v = Unmanaged<NSDictionary>.fromOpaque(KotlinBridgeable_Dictionary_unbox(ref)).takeUnretainedValue() as! [AnyHashable: Any]
-            KotlinBridgeable_disposeRef(ref); return v
-        default:
-            return __createProtocolWrapper(externalRCRef: ref, conformsTo: conformsTo)
+        case 1:  let v = KotlinBridgeable_String_unbox(ref);                             KotlinBridgeable_disposeRef(ref); return v
+        case 2:  let v = KotlinBridgeable_Int8_unbox(ref);                               KotlinBridgeable_disposeRef(ref); return v
+        case 3:  let v = KotlinBridgeable_Int16_unbox(ref);                              KotlinBridgeable_disposeRef(ref); return v
+        case 4:  let v = KotlinBridgeable_Int32_unbox(ref);                              KotlinBridgeable_disposeRef(ref); return v
+        case 5:  let v = KotlinBridgeable_Int64_unbox(ref);                              KotlinBridgeable_disposeRef(ref); return v
+        case 6:  let v = KotlinBridgeable_UInt8_unbox(ref);                              KotlinBridgeable_disposeRef(ref); return v
+        case 7:  let v = KotlinBridgeable_UInt16_unbox(ref);                             KotlinBridgeable_disposeRef(ref); return v
+        case 8:  let v = KotlinBridgeable_UInt32_unbox(ref);                             KotlinBridgeable_disposeRef(ref); return v
+        case 9:  let v = KotlinBridgeable_UInt64_unbox(ref);                             KotlinBridgeable_disposeRef(ref); return v
+        case 10: let v = KotlinBridgeable_Bool_unbox(ref);                               KotlinBridgeable_disposeRef(ref); return v
+        case 11: let v = KotlinBridgeable_Float_unbox(ref);                              KotlinBridgeable_disposeRef(ref); return v
+        case 12: let v = KotlinBridgeable_Double_unbox(ref);                             KotlinBridgeable_disposeRef(ref); return v
+        case 13: let v: [Any] = KotlinBridgeable_Array_unbox(ref) as! [Any];             KotlinBridgeable_disposeRef(ref); return v
+        case 14: let v = KotlinBridgeable_Set_unbox(ref) as! Set<AnyHashable>;           KotlinBridgeable_disposeRef(ref); return v
+        case 15: let v = KotlinBridgeable_Dictionary_unbox(ref) as! [AnyHashable: Any];  KotlinBridgeable_disposeRef(ref); return v
+        case 16: let v = KotlinBridgeable_Char_unbox(ref);                               KotlinBridgeable_disposeRef(ref); return v
+        default: return __createProtocolWrapper(externalRCRef: ref, conformsTo: conformsTo)
         }
     }
 
@@ -269,6 +265,114 @@ extension NSObject {
 
 // MARK: - Link anchor
 
-/// Anchor that keeps this compilation unit in the linked image. Without it this module gets stripped
+/// Anchor that keeps this compilation unit in the linked image. Without it this module gets stripped.
+/// Declared `package` so the symbol stays external: an internal one is hidden in a Release build
+/// (Debug gets `-enable-testing`), and SwiftPM's `ld -r` merge then makes it local, so the Kotlin
+/// binary's reference to it does not link (KT-90738).
 @_cdecl("KotlinRuntimeSupport_linkAnchor")
-func _kotlinRuntimeSupportLinkAnchor() {}
+package func _kotlinRuntimeSupportLinkAnchor() {}
+
+// MARK: - Collections
+
+public protocol CollectionIterator<Element> : Swift.IteratorProtocol {
+    func hasNext() -> Bool
+    func _next() -> Element
+}
+
+public extension CollectionIterator {
+    func next() -> Element? {
+        guard hasNext() else { return .none }
+        return .some(_next())
+    }
+}
+
+public protocol Collection<Element> : Swift.Sequence { }
+
+public protocol List<Element> : Collection, Swift.RandomAccessCollection where Index == Int32 {
+    var size: Int32 { get }
+    func _get(index: Int32) -> Element
+}
+
+public extension List {
+    var startIndex: Int32 { 0 }
+    var endIndex: Int32 { size }
+
+    subscript(position: Int32) -> Element {
+       self._get(index: position)
+    }
+}
+
+public protocol MutableList<Element> : List, Swift.MutableCollection {
+    func _set(index: Int32, element: Element) -> Element
+}
+
+public extension MutableList {
+    subscript(position: Int32) -> Element {
+        get { self._get(index: position) }
+        nonmutating set { self._set(index: position, element: newValue) }
+    }
+}
+
+public struct CollectionIteratorImpl<Element> : CollectionIterator {
+    private let iterator: KotlinRuntime.KotlinBase
+    private let conformsTo: ((AnyClass?) -> Bool)
+
+    package init(
+        collection: KotlinRuntime.KotlinBase,
+        conformsTo: @escaping ((AnyClass?) -> Bool)
+    ) {
+        let externalRCRef = _kotlin_swift_Collection_iterator(collection.__externalRCRef())
+        self.iterator = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: externalRCRef, conformsTo: nil)
+        self.conformsTo = conformsTo
+    }
+
+    public func hasNext() -> Bool {
+        _kotlin_swift_Iterator_hasNext(iterator.__externalRCRef())
+    }
+
+    public func _next() -> Element {
+        return _kotlin_swift_Iterator_next(iterator.__externalRCRef()).flatMap {
+            KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: $0, conformsTo: conformsTo)
+        } as! Element
+    }
+}
+
+public protocol TypedCollection<Element> : Collection {
+    var __rawCollection: KotlinRuntime.KotlinBase { get }
+    var __conformsTo: ((AnyClass?) -> Bool) { get }
+}
+
+public extension TypedCollection {
+    func makeIterator() -> CollectionIteratorImpl<Element> {
+        return CollectionIteratorImpl(collection: __rawCollection, conformsTo: __conformsTo)
+    }
+}
+
+public protocol TypedList<Element> : List, TypedCollection {
+    associatedtype Iterator = IndexingIterator<Self>
+}
+
+public extension TypedList {
+    var size: Int32 {
+        _kotlin_swift_List_size_get(__rawCollection.__externalRCRef())
+    }
+
+    func _get(index: Int32) -> Element {
+        let element = _kotlin_swift_List_get(__rawCollection.__externalRCRef(), index)
+        return element.flatMap {
+            KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: $0, conformsTo: __conformsTo)
+        } as! Element
+    }
+}
+
+public protocol TypedMutableList<Element> : TypedList, MutableList { }
+
+public extension TypedMutableList {
+    func _set(index: Int32, element: Element) -> Element {
+        let element = element as! (any KotlinRuntimeSupport._KotlinBridgeable)?
+        let result = _kotlin_swift_MutableList_set(__rawCollection.__externalRCRef(), index, element?.__externalRCRef())
+        return result.flatMap {
+            KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: $0, conformsTo: __conformsTo)
+        } as! Element
+    }
+}

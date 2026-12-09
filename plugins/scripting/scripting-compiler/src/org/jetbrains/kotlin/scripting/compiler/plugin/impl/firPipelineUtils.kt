@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.fir.backend.utils.extractFirDeclarations
 import org.jetbrains.kotlin.fir.pipeline.AllModulesFrontendOutput
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.util.SymbolTable
+import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.modules.TargetId
 import org.jetbrains.kotlin.util.PhaseType
 import org.jetbrains.kotlin.util.PotentiallyIncorrectPhaseTimeMeasurement
@@ -86,7 +87,7 @@ internal fun generateCodeIfNoErrors(
     environment: ModuleCompilerEnvironment,
     messageCollector: ScriptDiagnosticsMessageCollector,
     renderDiagnosticName: Boolean,
-): ResultWithDiagnostics<Pair<ModuleCompilerIrBackendInput, GenerationState>> {
+): ResultWithDiagnostics<Pair<ModuleCompilerIrBackendInput, JvmIrCodegenFactory.BackendOutput>> {
     val diagnosticsReporter = environment.diagnosticsReporter
 
     fun reportDiagnostics() = diagnosticsReporter.reportToMessageCollector(messageCollector, renderDiagnosticName)
@@ -101,21 +102,20 @@ internal fun generateCodeIfNoErrors(
     val irInput = convertAnalyzedFirToIr(configuration, targetId, frontendOutput, environment)
     if (diagnosticsReporter.hasErrors) return reportedFailure()
 
-    val generationState = generateCodeFromIr(irInput, environment)
+    val backendOutput = generateCodeFromIr(irInput, environment)
     if (diagnosticsReporter.hasErrors) return reportedFailure()
 
     reportDiagnostics()
-    return (irInput to generationState).asSuccess()
+    return (irInput to backendOutput).asSuccess()
 }
 
 @LegacyK2CliPipeline
 internal fun generateCodeFromIr(
     input: ModuleCompilerIrBackendInput,
     environment: ModuleCompilerEnvironment
-): GenerationState {
+): JvmIrCodegenFactory.BackendOutput {
     val generationState = GenerationState(
-        environment.projectEnvironment.project,
-        input.irModuleFragment.descriptor,
+        VirtualFileFinder.getInstance(environment.projectEnvironment.project),
         input.configuration,
         ClassBuilderFactories.BINARIES,
         targetId = input.targetId,
@@ -133,7 +133,6 @@ internal fun generateCodeFromIr(
             input.irModuleFragment,
             input.pluginContext.irBuiltIns,
             input.symbolTable,
-            input.components.irProviders,
             debuggerExtensions = null,
             FirJvmBackendExtension(
                 input.components,
@@ -146,22 +145,21 @@ internal fun generateCodeFromIr(
         codegenFactory.invokeLowerings(generationState, backendInput)
     }
 
-    codegenFactory.invokeCodegen(codegenInput)
+    val output = codegenFactory.invokeCodegen(codegenInput)
 
     // It's allowed to call `tryMeasurePhaseTime` multiple times on the same phase (`Backend`)
     performanceManager.tryMeasurePhaseTime(PhaseType.Backend) {
         if (input.configuration.outputDirectory != null) {
             writeOutputsIfNeeded(
-                environment.projectEnvironment.project,
                 input.configuration,
                 environment.diagnosticsReporter.hasErrors,
-                listOf(generationState),
+                listOf(output),
                 mainClassFqName = null,
             )
         }
     }
 
-    return generationState
+    return output
 }
 
 

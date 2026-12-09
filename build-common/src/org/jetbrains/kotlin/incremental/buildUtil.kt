@@ -25,7 +25,7 @@ import org.jetbrains.kotlin.build.JvmSourceRoot
 import org.jetbrains.kotlin.build.isModuleMappingFile
 import org.jetbrains.kotlin.build.report.ICReporter
 import org.jetbrains.kotlin.build.report.debug
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
 import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
 import org.jetbrains.kotlin.config.Services
 import org.jetbrains.kotlin.incremental.components.LookupTracker
@@ -108,13 +108,12 @@ fun updateIncrementalCache(
     generatedFiles: Iterable<GeneratedFile>,
     cache: IncrementalJvmCache,
     changesCollector: ChangesCollector,
-    javaChangesTracker: JavaClassesTrackerImpl?,
-    jvmMetadataTracker: ICJvmMetadataTrackerImpl?,
+    jvmCommonMetadataTracker: ICJvmCommonMetadataTrackerImpl?,
 ) {
     // Store common-fragment metadata before class files: an `expect` declaration and its `actual` share an FqName,
     // so the platform proto is recorded last.
-    jvmMetadataTracker?.metadataByModule?.forEach { [moduleName, metadata] ->
-        cache.saveMetadataToCache(moduleName, metadata, changesCollector)
+    jvmCommonMetadataTracker?.commonMetadataByModule?.forEach { [moduleName, metadata] ->
+        cache.saveCommonMetadataToCache(moduleName, metadata, changesCollector)
     }
 
     for (generatedFile in generatedFiles) {
@@ -125,10 +124,6 @@ fun updateIncrementalCache(
                 generatedFile.outputFile
             )
         }
-    }
-
-    javaChangesTracker?.javaClassesUpdates?.forEach { (val source, val serializedJavaClass = proto) ->
-        cache.saveJavaClassProto(source, serializedJavaClass, changesCollector)
     }
 
     cache.clearCacheForRemovedClasses(changesCollector)
@@ -218,6 +213,11 @@ fun List<ChangeInfo>.getChangedAndImpactedSymbols(
             }
         }
     }
+    reporter.reportProcessedChanges(
+        dirtyLookupSymbols.map { Pair(it.scope, it.name) },
+        dirtyClassesFqNames.map { it.asString() },
+        sealedParents.map { it.asString() }
+    )
     return DirtyData(dirtyLookupSymbols, dirtyClassesFqNames, sealedParents)
 }
 
@@ -309,7 +309,7 @@ fun withSubtypes(
 fun clearJarCaches() {
     ZipHandler.clearFileAccessorCache()
     @OptIn(CoreEnvironmentDeprecation::class)
-    KotlinCoreEnvironment.applicationEnvironment?.apply {
+    KotlinCoreApplicationEnvironment.instance?.apply {
         (jarFileSystem as? CoreJarFileSystem)?.clearHandlersCache()
         (jrtFileSystem as? CoreJrtFileSystem)?.clearRoots()
         idleCleanup()

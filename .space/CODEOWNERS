@@ -55,7 +55,6 @@
 # USER_OWNER: ilya.gorbunov@jetbrains.com ilya-g
 # USER_OWNER: sergey.shanshin@jetbrains.com shanshin
 # USER_OWNER: filipp.zhinkin@jetbrains.com fzhinkin
-# USER_OWNER: dmitry.nekrasov@jetbrains.com DmitryNekrasov
 # USER_OWNER: nikolai.kasyanov@jetbrains.com nikolaykasyanov
 # USER_OWNER: artem.olkov@jetbrains.com mMaxy
 # USER_OWNER: rick.clephas.external@jetbrains.com rickclephas
@@ -84,6 +83,7 @@
 /.junie/ "Kotlin" "Kotlin Analysis API" "Kotlin Build Infrastructure"
 
 /analysis/ "Kotlin Analysis API"
+/analysis/low-level-api-fir/gen/ "Kotlin Analysis API" "Kotlin Frontend"
 /analysis/analysis-api-fir/gen/ "Kotlin Analysis API" "Kotlin Frontend"
 /analysis/analysis-api-fir-diagnostics/gen/ "Kotlin Analysis API" "Kotlin Frontend"
 
@@ -94,9 +94,9 @@
 /benchmarks/jvm "Kotlin JVM"
 
 /build-common/ "Kotlin Build Tools" "Build Tools API"
+/build-tools/ "Kotlin Build Tools"
 
 /compiler/AGENTS.md "Kotlin Compiler"
-/compiler/CLAUDE.md "Kotlin Compiler"
 /compiler/arguments.common/ "Kotlin Frontend" "Kotlin Build Tools" "Build Tools API"
 /compiler/arguments/ "Kotlin Frontend" "Kotlin Build Tools" "Build Tools API"
 /compiler/arguments/src/org/jetbrains/kotlin/arguments/description/WasmCompilerArguments.kt "Kotlin Wasm"
@@ -108,39 +108,36 @@
 /compiler/build-tools/kotlin-build-statistics/ "Kotlin Build Tools" "Build Tools API"
 /compiler/build-tools/kotlin-build-tools-api/gen/ "Kotlin"
 /compiler/build-tools/kotlin-build-tools-impl/gen/ "Kotlin"
-/compiler/build-tools/kotlin-build-tools-compat/gen/ "Kotlin"
 /compiler/build-tools/kotlin-build-tools-api/api/kotlin-build-tools-api.api "Kotlin"
 /compiler/cli/ "Kotlin Frontend"
 /compiler/cli/cli-jklib/ "JKlib"
 /compiler/cli/cli-js/ "Kotlin JS" "Kotlin Wasm"
 /compiler/cli/cli-native-klib/ "Kotlin Frontend" "Kotlin Common Backend"
-/compiler/cli/cli-base/gen/org/jetbrains/kotlin/cli/common/arguments/K2NativeCompilerArguments.kt "Kotlin Native"
-/compiler/cli/cli-base/gen/org/jetbrains/kotlin/cli/common/arguments/K2NativeCompilerArgumentsCopyGenerated.kt "Kotlin Native"
-/compiler/cli/cli-base/gen/org/jetbrains/kotlin/cli/common/arguments/K2JSCompilerArgumentsToKotlinWasmCompilerArgumentsCopyGenerated.kt "Kotlin JS" "Kotlin Wasm"
-/compiler/cli/cli-base/gen/org/jetbrains/kotlin/cli/common/arguments/K2WasmCompilerArguments.kt "Kotlin Wasm"
-/compiler/cli/cli-base/gen/org/jetbrains/kotlin/cli/common/arguments/K2WasmCompilerArgumentsCopyGenerated.kt "Kotlin Wasm"
-/compiler/cli/cli-base/gen/org/jetbrains/kotlin/cli/common/arguments/KotlinWasmCompilerArguments.kt "Kotlin Wasm"
-/compiler/cli/cli-base/gen/org/jetbrains/kotlin/cli/common/arguments/KotlinWasmCompilerArgumentsCopyGenerated.kt "Kotlin Wasm"
-/compiler/cli/cli-base/gen/org/jetbrains/kotlin/cli/common/arguments/K2JSCompilerArguments.kt "Kotlin JS"
-/compiler/cli/cli-base/gen/org/jetbrains/kotlin/cli/common/arguments/K2JSCompilerArgumentsCopyGenerated.kt "Kotlin JS"
-/compiler/cli/cli-base/src/org/jetbrains/kotlin/cli/common/arguments/K2JKlibCompilerArguments.kt "JKlib"
-/compiler/cli/cli-base/gen/org/jetbrains/kotlin/cli/common/arguments/K2JKlibCompilerArgumentsCopyGenerated.kt "JKlib"
+/compiler/cli/cli-arguments/gen/org/jetbrains/kotlin/cli/common/arguments/K2NativeCompilerArguments.kt "Kotlin Native"
+/compiler/cli/cli-arguments/gen/org/jetbrains/kotlin/cli/common/arguments/K2NativeCompilerArgumentsCopyGenerated.kt "Kotlin Native"
+/compiler/cli/cli-arguments/gen/org/jetbrains/kotlin/cli/common/arguments/K2JSCompilerArgumentsToKotlinWasmCompilerArgumentsCopyGenerated.kt "Kotlin JS" "Kotlin Wasm"
+/compiler/cli/cli-arguments/gen/org/jetbrains/kotlin/cli/common/arguments/K2WasmCompilerArguments.kt "Kotlin Wasm"
+/compiler/cli/cli-arguments/gen/org/jetbrains/kotlin/cli/common/arguments/K2WasmCompilerArgumentsCopyGenerated.kt "Kotlin Wasm"
+/compiler/cli/cli-arguments/gen/org/jetbrains/kotlin/cli/common/arguments/KotlinWasmCompilerArguments.kt "Kotlin Wasm"
+/compiler/cli/cli-arguments/gen/org/jetbrains/kotlin/cli/common/arguments/KotlinWasmCompilerArgumentsCopyGenerated.kt "Kotlin Wasm"
+/compiler/cli/cli-arguments/gen/org/jetbrains/kotlin/cli/common/arguments/K2JSCompilerArguments.kt "Kotlin JS"
+/compiler/cli/cli-arguments/gen/org/jetbrains/kotlin/cli/common/arguments/K2JSCompilerArgumentsCopyGenerated.kt "Kotlin JS"
+/compiler/cli/cli-arguments/src/org/jetbrains/kotlin/cli/common/arguments/K2JKlibCompilerArguments.kt "JKlib"
+/compiler/cli/cli-arguments/gen/org/jetbrains/kotlin/cli/common/arguments/K2JKlibCompilerArgumentsCopyGenerated.kt "JKlib"
 /compiler/compiler.version/ "Kotlin Frontend"
 /compiler/compiler-runner/ "Kotlin Frontend"
 /compiler/compiler-runner-unshaded/ "Build Tools API"
 /compiler/config/ "Kotlin Frontend"
 /compiler/config/configuration-keys-generator/src/org/jetbrains/kotlin/config/keys/generator/WasmConfigurationKeysContainer.kt "Kotlin Wasm"
 /compiler/config.jvm/ "Kotlin JVM"
-/compiler/container/ "Kotlin Frontend"
 /compiler/daemon/ "Build Tools API"
 /compiler/fir/ "Kotlin Frontend"
-/compiler/fir/analysis-tests/legacy-fir-tests/testData/builtIns/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
-/compiler/frontend/ "Kotlin Frontend"
+/compiler/fir/analysis-tests/testData/builtIns/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 /compiler/frontend.common/ "Kotlin Frontend"
 /compiler/frontend.common.jvm/ "Kotlin Frontend"
 /compiler/frontend.common-psi/ "Kotlin Frontend"
-/compiler/frontend.java/ "Kotlin Frontend"
 /compiler/incremental-compilation-impl/ "Build Tools API"
+/compiler/incremental-compilation-klib/ "Build Tools API"
 /compiler/ir/ReadMe.md "Kotlin Common Backend"
 /compiler/ir/code-rules.md "Kotlin Common Backend"
 /compiler/ir/backend.common/ "Kotlin JVM" "Kotlin Native" "Kotlin Wasm" "Kotlin Common Backend" "Kotlin JS"
@@ -149,7 +146,6 @@
 /compiler/ir/backend.native/ "Kotlin Native" "Kotlin Common Backend"
 /compiler/ir/backend.wasm/ "Kotlin Wasm"
 /compiler/ir/ir.actualization/ "Kotlin Frontend" "Kotlin Common Backend"
-/compiler/ir/ir.psi2ir/ "Kotlin JVM"
 /compiler/ir/ir.tree/ "Kotlin Common Backend"
 /compiler/ir/ir.tree/tree-generator "Kotlin Common Backend" sergej.jaskiewicz@jetbrains.com
 /compiler/ir/ir.objcinterop/ "Kotlin Native"
@@ -167,12 +163,10 @@
 /compiler/psi/ "Kotlin Analysis API"
 /compiler/psi/parser/ "Kotlin Frontend"
 /compiler/multiplatform-parsing/ "Kotlin Frontend"
-/compiler/resolution/ "Kotlin Frontend"
 /compiler/resolution.common/ "Kotlin Frontend"
 /compiler/resolution.common.jvm/ "Kotlin Frontend"
 /compiler/resolution.common.js/ "Kotlin Frontend"
 /compiler/serialization.common/ "Kotlin Frontend"
-/compiler/serialization/ "Kotlin Frontend"
 /compiler/test-coverage/ "Kotlin Frontend"
 /compiler/test-infrastructure/ "Kotlin Frontend"
 /compiler/test-infrastructure-utils/ "Kotlin Frontend"
@@ -190,10 +184,12 @@
 /compiler/testData/codegen/box/ "Kotlin Compiler"
 /compiler/testData/codegen/box/size/ zalim.bashorov@jetbrains.com "Kotlin JS"
 /compiler/testData/codegen/boxJvm/ "Kotlin Compiler"
+/compiler/testData/codegen/boxSpec/ "Kotlin Compiler"
 /compiler/testData/codegen/boxInline/ "Kotlin JVM" "Kotlin Native" "Kotlin Wasm" "Kotlin Common Backend" "Kotlin JS"
 /compiler/testData/codegen/boxModernJdk/ "Kotlin JVM"
 /compiler/testData/codegen/boxWasmJsInterop/ "Kotlin Wasm"
 /compiler/testData/codegen/boxWasmWasi/ "Kotlin Wasm"
+/compiler/testData/codegen/wasmIrChecks/ "Kotlin Wasm"
 /compiler/testData/codegen/bytecodeListing/ "Kotlin JVM" "Kotlin Frontend"
 /compiler/testData/codegen/bytecodeText/ "Kotlin JVM" "Kotlin Frontend"
 /compiler/testData/compileJavaAgainstKotlin/ "Kotlin Frontend" "Kotlin JVM"
@@ -219,6 +215,7 @@
 /compiler/tests/ "Kotlin Compiler"
 /compiler/testResources/ "Kotlin Compiler"
 /compiler/tests-common/ "Kotlin Compiler"
+/compiler/jvm.tests "Kotlin Frontend" "Kotlin JVM"
 /compiler/tests-common-new/ "Kotlin Frontend"
 /compiler/tests-common-new/testFixtures/org/jetbrains/kotlin/test/klib/ "Kotlin Common Backend"
 /compiler/tests-common-new/testFixtures/org/jetbrains/kotlin/test/directives/WasmEnvironmentConfigurationDirectives.kt "Kotlin Wasm"
@@ -232,15 +229,13 @@
 
 /compiler/tests-integration/testData/smoke/ "Kotlin Frontend"
 /compiler/tests-integration/testData/javaModules/ "Kotlin JVM"
-/compiler/tests-integration/testData/multiModule/ "Kotlin Frontend"
 # UNKNOWN: /compiler/tests-integration/testData/integration/
 # UNKNOWN: /compiler/tests-integration/testData/launcher/
 # UNKNOWN: /compiler/tests-integration/testData/multiplatform/
 
 /compiler/tests-different-jdk/ "Kotlin JVM"
 /compiler/tests-java8/ "Kotlin JVM"
-/compiler/tests-mutes/ "Kotlin Build Infrastructure" sebastian.sellmair@jetbrains.com
-/compiler/tests-spec/ "Kotlin Frontend"
+/compiler/tests-mutes/ "Kotlin Build Infrastructure"
 /compiler/util/ "Kotlin Frontend"
 /compiler/util-io/ "Kotlin Common Backend"
 /compiler/util-klib/ "Kotlin Common Backend"
@@ -248,16 +243,34 @@
 /compiler/util-klib-metadata/ "Kotlin Common Backend"
 
 /core/names/ "Kotlin Frontend"
+/core/names.jvm/ "Kotlin Frontend" "Kotlin JVM"
 /core/language.model/ "Kotlin Frontend"
+/core/language.syntax/ "Kotlin Frontend"
 /core/language.targets/ "Kotlin Frontend"
 /core/language.targets.jvm/ "Kotlin Frontend" "Kotlin JVM"
+/core/language.targets.js/ "Kotlin Frontend" "Kotlin JS"
+/core/language.targets.wasm/ "Kotlin Frontend" "Kotlin Wasm"
+/core/language.targets.native/ "Kotlin Frontend" "Kotlin Native"
+/core/language.targets.common/ "Kotlin Frontend"
 /core/language.version-settings/ "Kotlin Frontend"
 /core/language.version-settings/src/org/jetbrains/kotlin/config/LanguageVersionSettings.kt "Kotlin Language Evolution"
 /core/names/api/names.api "Kotlin Analysis API"
 /core/names/api/names-api.foreign "Kotlin Analysis API"
+/core/names.jvm/api/names.jvm.api "Kotlin Analysis API"
+/core/names.jvm/api/names-jvm-api.foreign "Kotlin Analysis API"
+/core/error.handling/ "Kotlin Frontend"
+/core/error.handling/api/error.handling.api "Kotlin Analysis API"
+/core/error.handling/api/error-handling-api.foreign "Kotlin Analysis API"
 /core/language.model/api/language-model-api.foreign "Kotlin Analysis API"
+/core/language.syntax/api/language.syntax.api "Kotlin Analysis API"
+/core/language.syntax/api/language.syntax.klib.api "Kotlin Analysis API"
+/core/language.syntax/api/language-syntax-api.foreign "Kotlin Analysis API"
 /core/language.targets/api/language-targets-api.foreign "Kotlin Analysis API"
 /core/language.targets.jvm/api/language-targets-jvm-api.foreign "Kotlin Analysis API"
+/core/language.targets.js/api/language-targets-js-api.foreign "Kotlin Analysis API"
+/core/language.targets.wasm/api/language-targets-wasm-api.foreign "Kotlin Analysis API"
+/core/language.targets.native/api/language-targets-native-api.foreign "Kotlin Analysis API"
+/core/language.targets.common/api/language-targets-common-api.foreign "Kotlin Analysis API"
 /core/language.version-settings/api/language-version-settings-api.foreign "Kotlin Analysis API"
 /core/compiler.common/ "Kotlin Frontend"
 /core/compiler.common.jvm/ "Kotlin Frontend" "Kotlin JVM"
@@ -287,7 +300,7 @@
 /docs/build-tools/ "Kotlin Build Tools"
 
 /generators/ReadMe.md "Kotlin Build Infrastructure"
-/generators/builtins/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
+/generators/builtins/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 /generators/evaluate/ "Kotlin Frontend"
 /generators/main/ "Kotlin Build Infrastructure"
 /generators/nativeInteropRuntime/ "Kotlin Native"
@@ -299,7 +312,7 @@
 /generators/tree-generator-common/ "Kotlin Frontend" "Kotlin Common Backend" sergej.jaskiewicz@jetbrains.com
 /generators/wasm/ "Kotlin Wasm"
 
-/gradle/ "Kotlin Build Infrastructure" sebastian.sellmair@jetbrains.com
+/gradle/ "Kotlin Build Infrastructure"
 
 # UNKNOWN: /idea/
 
@@ -314,8 +327,8 @@
 /kotlin-js-store/ ilya.goncharov@jetbrains.com "Kotlin Build Tools"
 
 /kotlin-native/ "Kotlin Native"
-/kotlin-native/runtime/src/main/kotlin/ "Kotlin Native" vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
-/kotlin-native/runtime/test "Kotlin Native" vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
+/kotlin-native/runtime/src/main/kotlin/ "Kotlin Native" vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
+/kotlin-native/runtime/test "Kotlin Native" vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 /kotlin-native/licenses/ "Kotlin Build Infrastructure"
 /kotlin-native/klib/ "Kotlin Common Backend"
 /kotlin-native/performance "Kotlin Native"
@@ -325,22 +338,23 @@
 /libraries/examples/kotlin-gradle-subplugin-example/ "Kotlin Frontend"
 /libraries/examples/kotlin-java-example/ "Kotlin JVM"
 /libraries/examples/scripting/ "Kotlin Frontend"
-/libraries/kotlin.test/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
+/libraries/kotlin.test/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 /libraries/kotlinx-metadata/ alexander.udalov@jetbrains.com vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com
 /libraries/lib/ "Kotlin Build Infrastructure"
 /libraries/reflect/ vsevolod.tolstopyatov@jetbrains.com filipp.zhinkin@jetbrains.com ilya.gorbunov@jetbrains.com alexander.udalov@jetbrains.com
 /libraries/scripting/ "Kotlin Frontend"
-/libraries/stdlib/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
-/libraries/stdlib/jklib-for-test/ "JKlib" vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
+/libraries/stdlib/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
+/libraries/stdlib/jklib-for-test/ "JKlib" vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 /libraries/stdlib/wasm/builtins/ "Kotlin Wasm"
 /libraries/stdlib/wasm/internal/ "Kotlin Wasm"
+/libraries/stdlib/wasm/test/ "Kotlin Wasm"
 /libraries/stdlib/wasm/src/generated/wasm/internal/ "Kotlin Wasm"
 /libraries/stdlib/wasm/js/internal "Kotlin Wasm"
 
 /libraries/tools/abi-comparator "Kotlin JVM"
 /libraries/tools/analysis-api-based-klib-reader/ "Kotlin Native" "Kotlin JS"
 /libraries/tools/atomicfu/ vsevolod.tolstopyatov@jetbrains.com filipp.zhinkin@jetbrains.com
-/libraries/tools/binary-compatibility-validator/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
+/libraries/tools/binary-compatibility-validator/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 /libraries/tools/binary-compatibility-validator/reference-public-api/kotlin-reflect.txt vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com
 /libraries/tools/abi-validation/ vsevolod.tolstopyatov@jetbrains.com sergey.shanshin@jetbrains.com filipp.zhinkin@jetbrains.com
 /libraries/tools/dukat/ "Kotlin Wasm" "Kotlin JS"
@@ -352,7 +366,7 @@
 /libraries/tools/jdk-api-validator/ vsevolod.tolstopyatov@jetbrains.com filipp.zhinkin@jetbrains.com ilya.gorbunov@jetbrains.com
 /libraries/tools/klib-abi-reader/ "Kotlin Common Backend"
 /libraries/tools/kotlin-allopen/ "Kotlin Build Tools"
-/libraries/tools/kotlin-annotations-jvm/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
+/libraries/tools/kotlin-annotations-jvm/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 /libraries/tools/kotlin-assignment/ "Kotlin Build Tools"
 /libraries/tools/kotlin-bom/ "Kotlin Build Infrastructure"
 /libraries/tools/kotlin-compose-compiler/ "Kotlin Build Tools"
@@ -367,11 +381,13 @@
 /libraries/tools/kotlin-gradle-plugin/src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/KotlinToolingDiagnostics.kt "Kotlin Technical Writing" "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-annotations/ "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-api/ "Kotlin Build Tools"
+/libraries/tools/kotlin-gradle-plugin-arch-test-utils/ "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-dsl-codegen/ "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-idea/ "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-idea-for-compatibility-tests/ "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-idea-browser-debug/ "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-idea-proto/ "Kotlin Build Tools"
+/libraries/tools/kotlin-import-models/ "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-integration-tests/ "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-integration-tests/src/test/kotlin/org/jetbrains/kotlin/gradle/KotlinWasmGradlePluginIT.kt "Kotlin Build Tools" "Kotlin Wasm"
 /libraries/tools/kotlin-gradle-plugin-integration-tests/src/test/resources/testProject/new-mpp-wasm-*/ "Kotlin Build Tools" "Kotlin Wasm"
@@ -383,6 +399,7 @@
 /libraries/tools/kotlin-gradle-plugin-tcs-android/ "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-test-coverage/ "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-statistics/ "Kotlin Build Tools"
+/libraries/tools/kotlin-ic-event-report/ "Build Tools API"
 /libraries/tools/kotlin-lombok/ "Kotlin Build Tools"
 /libraries/tools/kotlin-main-kts/ "Kotlin Frontend"
 /libraries/tools/kotlin-main-kts-test/ "Kotlin Frontend"
@@ -397,14 +414,13 @@
 /libraries/tools/kotlin-maven-dataframe/ "Kotlin Build Tools"
 /libraries/tools/kotlin-osgi-bundle/ "Kotlin Build Tools"
 /libraries/tools/kotlin-noarg/ "Kotlin Build Tools"
-/libraries/tools/kotlin-prepush-hook/ "Kotlin Build Infrastructure"
 /libraries/tools/kotlin-privacy-manifests-plugin/ "Kotlin Build Tools"
 /libraries/tools/kotlin-power-assert/ "Kotlin Build Tools"
 /libraries/tools/kotlin-sam-with-receiver/ "Kotlin Build Tools"
 /libraries/tools/kotlin-serialization/ "Kotlin Build Tools"
 /libraries/tools/kotlin-serialization-unshaded/ "Kotlin Build Tools"
-/libraries/tools/kotlin-stdlib-docs/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
-/libraries/tools/kotlin-stdlib-gen/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
+/libraries/tools/kotlin-stdlib-docs/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
+/libraries/tools/kotlin-stdlib-gen/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 /libraries/tools/kotlin-tooling-core/ "Kotlin Build Tools"
 /libraries/tools/kotlin-tooling-metadata/ "Kotlin Build Tools"
 /libraries/tools/kotlinp/ "Kotlin JVM" "Kotlin Common Backend"
@@ -412,7 +428,7 @@
 /libraries/tools/kotlinp/klib/ "Kotlin Common Backend"
 /libraries/tools/stats-analyser/ "Kotlin Frontend"
 /libraries/tools/maven-archetypes/ "Kotlin Build Tools"
-/libraries/tools/mutability-annotations-compat/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
+/libraries/tools/mutability-annotations-compat/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 /libraries/tools/script-runtime/ "Kotlin Frontend"
 /libraries/tools/required-reason-finder/ "Kotlin Build Tools"
 /libraries/tools/kotlin-dataframe/ "Kotlin Build Tools"
@@ -422,7 +438,7 @@
 /libraries/mvnw "Kotlin Build Infrastructure"
 /libraries/mvnw.cmd "Kotlin Build Infrastructure"
 /libraries/.mvn/ "Kotlin Build Infrastructure"
-/libraries/ReadMe.md vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com dmitry.nekrasov@jetbrains.com nikolai.kasyanov@jetbrains.com
+/libraries/ReadMe.md vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 
 /license/ "Kotlin Build Infrastructure"
 
@@ -441,6 +457,7 @@
 /native/objcexport-header-generator/ "Kotlin Native"
 /native/objcexport-header-generator/impl/analysis-api/ "Kotlin Native"
 /native/swift/ artem.olkov@jetbrains.com gleb.lukianets@jetbrains.com anton.bannykh@jetbrains.com aleksei.glushko@jetbrains.com rick.clephas.external@jetbrains.com
+/native/targets/api/kotlin-konan-targets-api.foreign "Kotlin Analysis API"
 
 /plugins/allopen/ "Kotlin Frontend"
 /plugins/assign-plugin/ "Kotlin Frontend"
@@ -462,7 +479,7 @@
 /plugins/kotlin-dataframe/ "Kotlin for Data Science"
 /plugins/test-plugins/ "Kotlin Frontend"
 
-/prepare/ "Kotlin Build Infrastructure" sebastian.sellmair@jetbrains.com
+/prepare/ "Kotlin Build Infrastructure"
 /prepare/analysis-api/ "Kotlin Analysis API"
 
 /repo/ "Kotlin Build Infrastructure" sebastian.sellmair@jetbrains.com
@@ -471,6 +488,7 @@
 /repo/gradle-build-conventions/kgp-npm-tooling-helper "Kotlin Build Tools"
 /repo/gradle-build-conventions/kgp-build-utils "Kotlin Build Tools"
 /repo/gradle-build-conventions/file-leak-detector-downloader "Kotlin Build Tools"
+/repo/gradle-build-conventions/kotlin-build-tools-library "Kotlin Build Tools"
 
 /resources/ "Kotlin Build Infrastructure"
 
@@ -480,7 +498,7 @@
 
 /test-instrumenter/ "Kotlin Build Infrastructure"
 
-/tests/ "Kotlin" "Kotlin Build Infrastructure"
+/tests/ "Kotlin" "Kotlin Analysis API" "Kotlin Build Infrastructure"
 
 /third-party/ "Kotlin Frontend"
 /third-party/mockJDKs/ "Kotlin Build Infrastructure"
@@ -498,7 +516,6 @@
 /intellij.yaml "Kotlin Build Infrastructure"
 /ReadMe.md "Kotlin Build Infrastructure"
 /SECURITY.md "Kotlin Build Infrastructure"
-/CLAUDE.md "Kotlin Build Infrastructure"
 /AGENTS.md "Kotlin Build Infrastructure"
 /code-rules.md "Kotlin"
 
@@ -519,8 +536,8 @@
 /plugins/noarg/noarg.k2/src/org/jetbrains/kotlin/noarg/fir/KtErrorsNoArg.kt alejandro.serrano.mena@jetbrains.com brian.norman@jetbrains.com ilya.chernikov@jetbrains.com kirill.rakhman@jetbrains.com
 
 # Build files
-**.gradle.kts "Kotlin Build Infrastructure" sebastian.sellmair@jetbrains.com
-**.gradle "Kotlin Build Infrastructure" sebastian.sellmair@jetbrains.com
+**.gradle.kts "Kotlin Build Infrastructure"
+**.gradle "Kotlin Build Infrastructure"
 /libraries/tools/kotlin-gradle-plugin-integration-tests/src/test/resources/**/*.gradle.kts "Kotlin Build Tools"
 /libraries/tools/kotlin-gradle-plugin-integration-tests/src/test/resources/**/*.gradle "Kotlin Build Tools"
 /kotlin-native/backend.native/tests/**.gradle "Kotlin Native"
@@ -529,11 +546,11 @@
 /kotlin-native/performance/**/*.gradle.kts "Kotlin Native"
 /native/native.tests/*.gradle.kts "Kotlin Native"
 /native/swift/**/*.gradle.kts "Kotlin Native"
-.gitignore "Kotlin Build Infrastructure" sebastian.sellmair@jetbrains.com
-gradlew "Kotlin Build Infrastructure" sebastian.sellmair@jetbrains.com
-gradlew.bat "Kotlin Build Infrastructure" sebastian.sellmair@jetbrains.com
+.gitignore "Kotlin Build Infrastructure"
+gradlew "Kotlin Build Infrastructure"
+gradlew.bat "Kotlin Build Infrastructure"
 
-/gradle.properties "Kotlin Build Infrastructure" sebastian.sellmair@jetbrains.com
+/gradle.properties "Kotlin Build Infrastructure"
 
 /.space/CODEOWNERS "Kotlin Build Infrastructure"
 /.editorconfig "Kotlin Build Infrastructure"

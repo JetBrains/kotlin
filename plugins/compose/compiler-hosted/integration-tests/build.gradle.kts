@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.testFederation.testFederation
+
 plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
@@ -49,15 +51,17 @@ dependencies {
     testImplementation(project(":compiler:cli"))
     testImplementation(project(":compiler:cli-base"))
     testImplementation(project(":compiler:cli-jvm"))
+    testImplementation(project(":compiler:frontend.common-psi"))
     testImplementation(project(":compiler:backend.jvm"))
     testImplementation(project(":compiler:fir:fir2ir:jvm-backend"))
     testImplementation(project(":compiler:backend.jvm.entrypoint"))
     testImplementation(project(":compiler:config.jvm"))
-    testImplementation(project(":compiler:frontend"))
     testImplementation(project(":core:descriptors"))
     testImplementation(project(":core:descriptors.jvm"))
     testImplementation(project(":core:deserialization.common.jvm"))
+    testImplementation(project(":core:language.targets.common"))
     testImplementation(project(":core:language.targets.jvm"))
+    testImplementation(testFixtures(project(":compiler:test-infrastructure-utils")))
     testImplementation(intellijCore())
     testImplementation(libs.opentelemetry.api)
     testImplementation(libs.guava)
@@ -100,6 +104,11 @@ dependencies {
 projectTests {
     testTask(maxHeapSize = testMaxHeapSizeSmall) {
         workingDir = rootDir
+
+        testFederation {
+            smokeTests()
+        }
+
         jvmArgs("--add-opens=jdk.jdi/com.sun.tools.jdi=ALL-UNNAMED")
         environment("CI", kotlinBuildProperties.isTeamcityBuild.get())
         if (project.providers.gradleProperty("generate.golden").orElse("false").get().toBooleanStrict()) {

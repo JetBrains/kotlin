@@ -16,7 +16,7 @@
 
 package org.jetbrains.kotlin.cli.jvm.index
 
-import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import java.util.concurrent.locks.ReentrantReadWriteLock
@@ -24,7 +24,7 @@ import kotlin.concurrent.read
 import kotlin.concurrent.write
 
 /**
- * @param shouldOnlyFindFirstClass The index will stop the search in [findClassVirtualFiles] once it finds one result.
+ * @param shouldOnlyFindFirstClass The index will stop the search in [findClassFiles] once it finds one result.
  */
 class JvmDependenciesDynamicCompoundIndex(private val shouldOnlyFindFirstClass: Boolean) : JvmDependenciesIndex {
     private val indices = arrayListOf<JvmDependenciesIndex>()
@@ -50,40 +50,52 @@ class JvmDependenciesDynamicCompoundIndex(private val shouldOnlyFindFirstClass: 
 
     override val version: Int get() = currentVersion
 
-    override fun findClassVirtualFiles(
+    override fun findClassFiles(
         classId: ClassId,
         acceptedExtensions: JavaFileExtensions,
-    ): Collection<VirtualFile> = lock.read {
+    ): Collection<BinaryClassFileHandle> = lock.read {
         if (shouldOnlyFindFirstClass) {
             listOfNotNull(
-                indices.firstNotNullOfOrNull { it.findClassVirtualFiles(classId, acceptedExtensions).firstOrNull() }
+                indices.firstNotNullOfOrNull { it.findClassFiles(classId, acceptedExtensions).firstOrNull() }
             )
         } else {
-            indices.flatMap { it.findClassVirtualFiles(classId, acceptedExtensions) }
+            indices.flatMap { it.findClassFiles(classId, acceptedExtensions) }
         }
     }
 
-    override fun traverseClassVirtualFilesInPackage(
+    override fun findClassFiles(
+        classId: ClassId,
+        acceptedExtensions: JavaFileExtensions,
+        filter: ClassFileFilter,
+    ): Collection<BinaryClassFileHandle> = lock.read {
+        if (shouldOnlyFindFirstClass) {
+            listOfNotNull(
+                indices.firstNotNullOfOrNull { it.findClassFiles(classId, acceptedExtensions, filter).firstOrNull() }
+            )
+        } else {
+            indices.flatMap { it.findClassFiles(classId, acceptedExtensions, filter) }
+        }
+    }
+
+    override fun traverseFilesInPackage(
         packageFqName: FqName,
         acceptedExtensions: JavaFileExtensions,
-        continueSearch: (VirtualFile) -> Boolean
+        continueSearch: (BinaryClassFileHandle) -> Boolean
     ) = lock.read {
-        indices.forEach { it.traverseClassVirtualFilesInPackage(packageFqName, acceptedExtensions, continueSearch) }
+        var stopped = false
+        for (index in indices) {
+            index.traverseFilesInPackage(packageFqName, acceptedExtensions) { file ->
+                continueSearch(file).also { stopped = !it }
+            }
+            if (stopped) break
+        }
     }
 
-    override fun traverseDirectoriesInPackage(
-        packageFqName: FqName,
-        acceptedRootTypes: Set<JavaRoot.RootType>,
-        continueSearch: (VirtualFile, JavaRoot.RootType) -> Boolean
-    ) = lock.read {
-        indices.forEach { it.traverseDirectoriesInPackage(packageFqName, acceptedRootTypes, continueSearch) }
+    override fun hasPackage(packageFqName: FqName, acceptedRootTypes: Set<JavaRoot.RootType>): Boolean = lock.read {
+        indices.any { it.hasPackage(packageFqName, acceptedRootTypes) }
     }
 
-    override fun traverseVirtualFilesInPackage(
-        packageFqName: FqName,
-        acceptedRootTypes: Set<JavaRoot.RootType>,
-        continueSearch: (VirtualFile, JavaRoot.RootType) -> Boolean
-    ) = lock.read {
-        indices.forEach { it.traverseVirtualFilesInPackage(packageFqName, acceptedRootTypes, continueSearch) }
+    override fun findBuiltInsFile(packageFqName: FqName): BinaryClassFileHandle? = lock.read {
+        indices.firstNotNullOfOrNull { it.findBuiltInsFile(packageFqName) }
     }
 }

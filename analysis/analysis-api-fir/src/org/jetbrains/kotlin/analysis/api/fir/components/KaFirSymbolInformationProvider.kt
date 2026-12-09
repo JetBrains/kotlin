@@ -8,19 +8,14 @@ package org.jetbrains.kotlin.analysis.api.fir.components
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationTarget
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirEmptyAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaKlibDecompiledFileAnnotationList
-import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirNamedClassSymbolBase
-import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirPackageSymbol
-import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirPsiJavaClassSymbol
-import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirSymbol
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.symbols.*
+import org.jetbrains.kotlin.analysis.api.fir.utils.asKaType
 import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
 import org.jetbrains.kotlin.analysis.api.fir.utils.withSymbolAttachment
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaBaseEmptyAnnotationList
-import org.jetbrains.kotlin.analysis.api.impl.base.components.KaBaseDeprecation
-import org.jetbrains.kotlin.analysis.api.impl.base.components.KaBaseSymbolInformationProvider
-import org.jetbrains.kotlin.analysis.api.impl.base.components.toKaAnnotationTarget
-import org.jetbrains.kotlin.analysis.api.impl.base.components.toKaLevel
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.internals.KaInternalsSymbolInformationProvider
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -45,12 +40,22 @@ import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
 internal class KaFirSymbolInformationProvider(
     override val analysisSessionProvider: () -> KaFirSession,
-) : KaBaseSymbolInformationProvider<KaFirSession>(), KaFirSessionComponent {
+) : KaFirSessionComponent(), KaInternalsSymbolInformationProvider {
     private companion object {
-        private val OBSOLETE_SYMBOL_DEPRECATION = KaBaseDeprecation(KaDeprecationLevel.HIDDEN, isPropagatedToOverrides = true)
+        private val OBSOLETE_SYMBOL_DEPRECATION = KaFirDeprecation(KaDeprecationLevel.HIDDEN, isPropagatedToOverrides = true)
     }
 
-    override fun deprecation(symbol: KaSymbol): KaDeprecation? = withValidityAssertion {
+    override fun isDeprecated(symbol: KaSymbol): Boolean = entryPointImplementation { deprecation(symbol) != null }
+
+    override fun isInline(symbol: KaKotlinPropertySymbol): Boolean = entryPointImplementation {
+        symbol.getter?.isInline == true && (symbol.isVal || symbol.setter?.isInline == true)
+    }
+
+    override fun applicableAnnotationTargets(symbol: KaClassSymbol): Set<KaAnnotationTarget>? = entryPointImplementation {
+        computeAnnotationApplicableTargets(symbol)?.mapNotNullTo(mutableSetOf()) { it.toKaAnnotationTarget() }
+    }
+
+    override fun deprecation(symbol: KaSymbol): KaDeprecation? = entryPointImplementation {
         if (symbol is KaFirPackageSymbol || symbol is KaReceiverParameterSymbol) return null
         require(symbol is KaFirSymbol<*>) { "${symbol::class}" }
 
@@ -97,7 +102,7 @@ internal class KaFirSymbolInformationProvider(
         }
     }
 
-    override fun canBeOperator(symbol: KaNamedFunctionSymbol): Boolean = withValidityAssertion {
+    override fun canBeOperator(symbol: KaNamedFunctionSymbol): Boolean = entryPointImplementation {
         val functionFir = symbol.firSymbol.fir as? FirNamedFunction ?: return false
         return OperatorFunctionChecks.isOperator(
             functionFir,
@@ -106,7 +111,7 @@ internal class KaFirSymbolInformationProvider(
         ).isSuccess
     }
 
-    override fun equalityBound(symbol: KaNamedFunctionSymbol): KaType? = withValidityAssertion {
+    override fun equalityBound(symbol: KaNamedFunctionSymbol): KaType? = entryPointImplementation {
         val firSymbol = symbol.firSymbol as? FirNamedFunctionSymbol ?: return null
         if (!firSymbol.isEquals(analysisSession.firSession)) return null
         return firSymbol.equalityBoundTypeOfParameter?.asKaType()
@@ -122,26 +127,20 @@ internal class KaFirSymbolInformationProvider(
         return annotationSimpleNames.any { it != null && it in deprecationAnnotationSimpleNames }
     }
 
-    private fun FirDeprecationInfo.toKaDeprecation(): KaDeprecation {
-        return KaBaseDeprecation(deprecationLevel.toKaLevel(), propagatesToOverrides)
-    }
-
-    override fun computeAnnotationApplicableTargets(symbol: KaClassSymbol): Set<KotlinTarget>? {
+    private fun computeAnnotationApplicableTargets(symbol: KaClassSymbol): Set<KotlinTarget>? {
         if (symbol !is KaFirNamedClassSymbolBase<*>) return null
         if (symbol.firSymbol.classKind != ClassKind.ANNOTATION_CLASS) return null
         return symbol.firSymbol.getAllowedAnnotationTargets(analysisSession.firSession)
     }
 
-    override fun importableFqName(symbol: KaSymbol): FqName? = withValidityAssertion {
+    override fun importableFqName(symbol: KaSymbol): FqName? = entryPointImplementation {
         when (symbol) {
             is KaClassLikeSymbol -> symbol.classId?.asSingleFqName()
             is KaConstructorSymbol -> symbol.containingClassId?.takeIf {
-                context(analysisSession) {
-                    when (val containingDeclaration = symbol.containingDeclaration) {
-                        is KaNamedClassSymbol -> !containingDeclaration.isInner
-                        is KaTypeAliasSymbol -> true
-                        else -> false
-                    }
+                when (val containingDeclaration = symbol.containingDeclaration) {
+                    is KaNamedClassSymbol -> !containingDeclaration.isInner
+                    is KaTypeAliasSymbol -> true
+                    else -> false
                 }
             }?.asSingleFqName()
 
@@ -152,13 +151,13 @@ internal class KaFirSymbolInformationProvider(
                     return callableId.asSingleFqName()
                 }
 
-                val containingClass = context(analysisSession) { symbol.containingDeclaration as? KaNamedClassSymbol } ?: return null
+                val containingClass = symbol.containingDeclaration as? KaNamedClassSymbol ?: return null
                 val canBeImported = when (containingClass.classKind) {
                     KaClassKind.CLASS, KaClassKind.ENUM_CLASS, KaClassKind.INTERFACE, KaClassKind.ANNOTATION_CLASS -> symbol.isCompanion
                     KaClassKind.OBJECT, KaClassKind.COMPANION_OBJECT -> true
                     KaClassKind.ANONYMOUS_OBJECT -> errorWithAttachment("Anonymous object is not expected here since it cannot have ClassId") {
-                        withSymbolAttachment("symbol", analysisSession, symbol)
-                        withSymbolAttachment("containingClass", analysisSession, containingClass)
+                        withSymbolAttachment("symbol", symbol)
+                        withSymbolAttachment("containingClass", containingClass)
                     }
                 }
 
@@ -169,27 +168,23 @@ internal class KaFirSymbolInformationProvider(
         }
     }
 
-    override fun defaultAnnotationTargets(symbol: KaSymbol): Set<KaAnnotationTarget>? = withValidityAssertion {
+    override fun defaultAnnotationTargets(symbol: KaSymbol): Set<KaAnnotationTarget>? = entryPointImplementation {
         val firSymbol = symbol.firSymbol.fir as? FirAnnotationContainer ?: return null
         return getActualTargetList(firSymbol, rootModuleSession)
             .defaultTargets
             .mapNotNullTo(mutableSetOf()) { it.toKaAnnotationTarget() }
     }
 
-    override fun returnValueStatus(symbol: KaNamedFunctionSymbol): KaReturnValueStatus = withValidityAssertion {
-        when (symbol.firSymbol.resolvedStatus.returnValueStatus) {
-            ReturnValueStatus.MustUse -> KaReturnValueStatus.MustUse
-            ReturnValueStatus.ExplicitlyIgnorable -> KaReturnValueStatus.ExplicitlyIgnorable
-            ReturnValueStatus.Unspecified -> KaReturnValueStatus.Unspecified
-        }
+    override fun returnValueStatus(symbol: KaNamedFunctionSymbol): KaReturnValueStatus = entryPointImplementation {
+        symbol.firSymbol.resolvedStatus.returnValueStatus.toKaReturnValueStatus()
     }
 
-    override fun containingFileAnnotations(symbol: KaDeclarationSymbol): KaAnnotationList = withValidityAssertion {
+    override fun containingFileAnnotations(symbol: KaDeclarationSymbol): KaAnnotationList = entryPointImplementation {
         if (!symbol.isTopLevel) {
-            return KaBaseEmptyAnnotationList(analysisSession.firSymbolBuilder.token)
+            return KaFirEmptyAnnotationList(analysisSession.token)
         }
 
-        val containingFile = with(analysisSession) { symbol.containingFile }
+        val containingFile = symbol.containingFile
         if (containingFile != null) {
             return containingFile.annotations
         }
@@ -198,6 +193,31 @@ internal class KaFirSymbolInformationProvider(
          * TODO Once KT-85997 is implemented, [org.jetbrains.kotlin.analysis.api.KaSession.containingFile] will be available also
          * for libraries, making this branch (as well as the entire [containingFileAnnotations] endpoint) obsolete.
          */
-        return KaKlibDecompiledFileAnnotationList.create(symbol.firSymbol.klibFileAnnotations, analysisSession.firSymbolBuilder)
+        return KaKlibDecompiledFileAnnotationList.create(symbol.firSymbol.klibFileAnnotations)
     }
+}
+
+internal fun ReturnValueStatus.toKaReturnValueStatus(): KaReturnValueStatus = when (this) {
+    ReturnValueStatus.MustUse -> KaReturnValueStatus.MustUse
+    ReturnValueStatus.ExplicitlyIgnorable -> KaReturnValueStatus.ExplicitlyIgnorable
+    ReturnValueStatus.Unspecified -> KaReturnValueStatus.Unspecified
+}
+
+private fun KotlinTarget.toKaAnnotationTarget(): KaAnnotationTarget? = when (this) {
+    KotlinTarget.CLASS -> KaAnnotationTarget.CLASS
+    KotlinTarget.ANNOTATION_CLASS -> KaAnnotationTarget.ANNOTATION_CLASS
+    KotlinTarget.TYPE_PARAMETER -> KaAnnotationTarget.TYPE_PARAMETER
+    KotlinTarget.PROPERTY -> KaAnnotationTarget.PROPERTY
+    KotlinTarget.FIELD -> KaAnnotationTarget.FIELD
+    KotlinTarget.LOCAL_VARIABLE -> KaAnnotationTarget.LOCAL_VARIABLE
+    KotlinTarget.VALUE_PARAMETER -> KaAnnotationTarget.VALUE_PARAMETER
+    KotlinTarget.CONSTRUCTOR -> KaAnnotationTarget.CONSTRUCTOR
+    KotlinTarget.FUNCTION -> KaAnnotationTarget.FUNCTION
+    KotlinTarget.PROPERTY_GETTER -> KaAnnotationTarget.PROPERTY_GETTER
+    KotlinTarget.PROPERTY_SETTER -> KaAnnotationTarget.PROPERTY_SETTER
+    KotlinTarget.TYPE -> KaAnnotationTarget.TYPE
+    KotlinTarget.EXPRESSION -> KaAnnotationTarget.EXPRESSION
+    KotlinTarget.FILE -> KaAnnotationTarget.FILE
+    KotlinTarget.TYPEALIAS -> KaAnnotationTarget.TYPEALIAS
+    else -> null
 }

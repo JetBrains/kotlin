@@ -5,18 +5,21 @@
 
 package org.jetbrains.kotlin.gradle.android.externalAndroidTarget
 
-import org.gradle.api.logging.LogLevel
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInCompilerPlugins
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.condition.OS
 import kotlin.io.path.listDirectoryEntries
 
 // Used AGP 9.0 as the minimal stable version supported for the android library compose setup.
 @AndroidTestVersions(minVersion = TestVersions.AGP.AGP_90)
 @AndroidGradlePluginTests
+@MustRunOnChangesInGradle
+@MustRunOnChangesInCompilerPlugins
 class ComposeCompilerPluginExternalAndroidTargetIT : KGPBaseTest() {
 
     @GradleAndroidTest
@@ -164,8 +167,7 @@ class ComposeCompilerPluginExternalAndroidTargetIT : KGPBaseTest() {
         taskPaths.forEach { taskPath ->
             assertCompilerArgument(
                 taskPath,
-                "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=${testProject.composeReportsPath.toRealPath()}",
-                logLevel = LogLevel.INFO
+                "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=${testProject.composeReportsPath.toRealPath()}"
             )
         }
     }

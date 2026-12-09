@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryJavaAnnota
 import org.jetbrains.kotlin.load.kotlin.JvmClassFileVersion
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.resolve.jvm.JvmClassFileNameUtils
 import org.jetbrains.kotlin.utils.SmartList
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.exceptions.rethrowIntellijPlatformExceptionIfNeeded
@@ -25,7 +26,7 @@ import java.text.CharacterIterator
 import java.text.StringCharacterIterator
 
 class BinaryJavaClass(
-    override val virtualFile: VirtualFile,
+    val classFile: BinaryClassFileHandle,
     override val fqName: FqName,
     internal val context: ClassifierResolutionContext,
     private val signatureParser: BinaryClassSignatureParser,
@@ -33,6 +34,11 @@ class BinaryJavaClass(
     override val outerClass: JavaClass?,
     classContent: ByteArray? = null
 ) : ClassVisitor(ASM_API_VERSION_FOR_CLASS_READING), VirtualFileBoundJavaClass, BinaryJavaModifierListOwner, MutableJavaAnnotationOwner {
+    /** Used only by the PSI Java view; `null` when [classFile] is not backed by a virtual file. */
+    @OptIn(VirtualFileBasedApi::class)
+    override val virtualFile: VirtualFile?
+        get() = (classFile as? VirtualFileBackedClassFileHandle)?.virtualFile
+
     override val annotations: MutableCollection<JavaAnnotation> = SmartList()
 
     override lateinit var typeParameters: List<JavaTypeParameter>
@@ -115,13 +121,13 @@ class BinaryJavaClass(
 
     init {
         try {
-            ClassReader(classContent ?: virtualFile.contentsToByteArray()).accept(
+            ClassReader(classContent ?: classFile.readBytes()).accept(
                 this,
                 ClassReader.SKIP_CODE or ClassReader.SKIP_FRAMES
             )
         } catch (e: Throwable) {
             rethrowIntellijPlatformExceptionIfNeeded(e)
-            throw IllegalStateException("Could not read class: $virtualFile", e)
+            throw IllegalStateException("Could not read class: ${classFile.pathForDiagnostics}", e)
         }
     }
 
@@ -256,7 +262,10 @@ class BinaryJavaClass(
     fun findInnerClass(name: Name, classFileContent: ByteArray?): JavaClass? {
         val access = ownInnerClassNameToAccess[name] ?: return null
 
-        return virtualFile.parent.findChild("${virtualFile.nameWithoutExtension}$$name.${virtualFile.extension}")?.let {
+        val nestedClassFileName = JvmClassFileNameUtils.fileName(
+            JvmClassFileNameUtils.nestedClassFileNameWithoutExtension(classFile.nameWithoutExtension, name), classFile.extension
+        )
+        return classFile.sibling(nestedClassFileName)?.let {
             BinaryJavaClass(
                 it, fqName.child(name), context.copyForMember(), signatureParser, access, this,
                 classFileContent

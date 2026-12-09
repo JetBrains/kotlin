@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.analysis.api.fir.diagnostics.KT_DIAGNOSTIC_CONVERTER
 import org.jetbrains.kotlin.analysis.api.fir.diagnostics.KaAbstractFirDiagnostic
 import org.jetbrains.kotlin.analysis.api.fir.diagnostics.KaUnstableDiagnosticApi
 import org.jetbrains.kotlin.analysis.api.fir.symbols.*
+import org.jetbrains.kotlin.analysis.api.session.analysisScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolLocation
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolModality
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLDiagnostic
@@ -56,6 +57,7 @@ private val allowedFakeElementKinds: Set<KtFakeSourceElementKind> =
         KtFakeSourceElementKind.SamConstructor,
         KtFakeSourceElementKind.JavaRecordComponentFunction,
         KtFakeSourceElementKind.ReceiverFromType,
+        KtFakeSourceElementKind.DanglingTypeParameter,
     )
 
 @OptIn(SuspiciousFakeSourceCheck::class)
@@ -74,13 +76,29 @@ private fun isAllowedFakeElementKind(kind: KtFakeSourceElementKind): Boolean =
 internal fun FirElement.findPsi(): PsiElement? =
     getAllowedPsi()
 
+context(analysisSession: KaFirSession)
 internal fun KaFirSymbol<*>.findPsi(): PsiElement? {
     if (this is KaFirPsiSymbol<*, *>) {
         backingPsi?.let { return it }
     }
 
-    return firSymbol.findPsi(analysisSession.analysisScope)
+    return firSymbol.findPsi(analysisScope)
 }
+
+/**
+ * Whether the entries of this destructuring declaration are properties rather than local variables:
+ * top-level and member declarations (not allowed, but desugared like script ones) and script top-level declarations.
+ *
+ * Keep in sync with `KtDestructuringDeclarationStubSerializingElementFactory.shouldCreateStub`.
+ */
+@KaImplementationDetail
+val KtDestructuringDeclaration.hasNonLocalEntries: Boolean
+    get() = when (val container = parent) {
+        // The content of an expression code fragment is local, though it is a direct child of the fragment file
+        is KtCodeFragment -> false
+        is KtFile, is KtClassBody -> true
+        else -> container?.parent is KtScript
+    }
 
 @KaImplementationDetail
 fun FirBasedSymbol<*>.findPsi(scope: GlobalSearchScope): PsiElement? {
@@ -215,18 +233,14 @@ internal val KaSymbolModality.isOpenFromInterface: Boolean
     get() = this == KaSymbolModality.OPEN && (callable.containingClassOrObject as? KtClass)?.isInterface() == true
 
 context(analysisSession: KaFirSession)
-internal fun KtDiagnosticWithSource.asKaDiagnostic(): KaDiagnosticWithPsi<*> = asKaDiagnostic(analysisSession)
-
-internal fun KtDiagnosticWithSource.asKaDiagnostic(analysisSession: KaFirSession): KaDiagnosticWithPsi<*> {
+internal fun KtDiagnosticWithSource.asKaDiagnostic(): KaDiagnosticWithPsi<*> {
     @OptIn(KaUnstableDiagnosticApi::class)
-    return KT_DIAGNOSTIC_CONVERTER.convert(analysisSession, this as KtDiagnostic)
+    return KT_DIAGNOSTIC_CONVERTER.convert(this as KtDiagnostic)
 }
 
 context(analysisSession: KaFirSession)
-internal fun LLDiagnostic.asKaDiagnostic(): KaDiagnosticWithPsi<*> = asKaDiagnostic(analysisSession)
-
-internal fun LLDiagnostic.asKaDiagnostic(analysisSession: KaFirSession): KaDiagnosticWithPsi<*> {
-    val result = diagnostic.asKaDiagnostic(analysisSession)
+internal fun LLDiagnostic.asKaDiagnostic(): KaDiagnosticWithPsi<*> {
+    val result = diagnostic.asKaDiagnostic()
 
     // Every 'KaFirDiagnostic' implementation is a 'KaAbstractFirDiagnostic'
     (result as KaAbstractFirDiagnostic<*>).isSuppressed = isSuppressed

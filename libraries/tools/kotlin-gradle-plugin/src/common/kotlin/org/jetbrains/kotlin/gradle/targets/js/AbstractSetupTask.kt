@@ -3,6 +3,7 @@ package org.jetbrains.kotlin.gradle.targets.js
 import org.gradle.api.DefaultTask
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.file.ArchiveOperations
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
@@ -16,6 +17,7 @@ import org.jetbrains.kotlin.gradle.plugin.statistics.UrlRepoConfigurationMetrics
 import org.jetbrains.kotlin.gradle.plugin.statistics.UsesBuildFusService
 import org.jetbrains.kotlin.gradle.targets.js.internal.calculateDirHash
 import org.jetbrains.kotlin.gradle.targets.js.internal.toHex
+import org.jetbrains.kotlin.gradle.targets.web.ObsoleteJsAndWasmToolingProvisioning
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.mapOrNull
 import java.io.File
@@ -23,6 +25,7 @@ import java.net.URI
 import javax.inject.Inject
 
 @DisableCachingByDefault
+@ObsoleteJsAndWasmToolingProvisioning
 abstract class AbstractSetupTask<Env : AbstractEnv, Spec : EnvSpec<Env>>(
     spec: Spec,
 ) : DefaultTask(), UsesBuildFusService {
@@ -68,16 +71,30 @@ abstract class AbstractSetupTask<Env : AbstractEnv, Spec : EnvSpec<Env>>(
     }
 
     @get:OutputDirectory
-    val destinationProvider: RegularFileProperty = project.objects.fileProperty()
+    val destinationDirectory: DirectoryProperty = project.objects.directoryProperty()
         .fileProvider(env.map { it.dir })
         .also {
             it.disallowChanges()
         }
 
+    /**
+     * Replaced by [destinationDirectory].
+     *
+     * This property is incompatible with Gradle 9.10, which no longer supports [OutputDirectory] task properties that return
+     * [RegularFileProperty] instead of [DirectoryProperty].
+     */
+    @Deprecated(
+        "Use destinationDirectory instead. Deprecated to support Gradle 9.10. Scheduled for removal in Kotlin 2.7.",
+        ReplaceWith("destinationDirectory"),
+    )
+    @get:Internal
+    val destinationProvider: RegularFileProperty = project.objects.fileProperty()
+        .fileProvider(destinationDirectory.map { it.asFile })
+
     @get:OutputFile
     val destinationHashFileProvider: RegularFileProperty = project.objects.fileProperty()
         .fileProvider(
-            destinationProvider.locationOnly.map {
+            destinationDirectory.locationOnly.map {
                 val file = it.asFile
                 file.parentFile.resolve("${file.name}.hash")
             }
@@ -121,7 +138,7 @@ abstract class AbstractSetupTask<Env : AbstractEnv, Spec : EnvSpec<Env>>(
         logger.kotlinInfo("Using distribution from '$dist'")
 
         extractWithUpToDate(
-            destinationProvider.getFile(),
+            destinationDirectory.getFile(),
             destinationHashFileProvider.getFile(),
             dist!!,
             fileHasher,
@@ -160,6 +177,7 @@ abstract class AbstractSetupTask<Env : AbstractEnv, Spec : EnvSpec<Env>>(
         val upToDate = isUpToDate(
             destinationHashFile = destinationHashFile,
             destination = destination,
+            dist = dist,
         )
 
         if (upToDate) return
@@ -184,6 +202,7 @@ abstract class AbstractSetupTask<Env : AbstractEnv, Spec : EnvSpec<Env>>(
     private fun isUpToDate(
         destinationHashFile: File,
         destination: File,
+        dist: File,
     ): Boolean {
         fun notUpToDate(reason: String): Boolean {
             logger.info("[$path] ${destination.name} Not up-to-date: $reason")
@@ -224,6 +243,7 @@ abstract class AbstractSetupTask<Env : AbstractEnv, Spec : EnvSpec<Env>>(
 
     abstract fun extract(archive: File)
 
+    @ObsoleteJsAndWasmToolingProvisioning
     companion object {
         const val CACHE_VERSION = "2"
     }

@@ -16,7 +16,6 @@ import com.intellij.psi.impl.source.tree.TreeCopyHandler
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.cli.create
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.name.FqName
@@ -28,6 +27,7 @@ import org.jetbrains.kotlin.psi.psiUtil.getChildrenOfType
 import org.jetbrains.kotlin.psi.psiUtil.nextLeaf
 import org.jetbrains.kotlin.psi.psiUtil.prevLeaf
 import org.jetbrains.kotlin.resolve.ImportPath
+import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.checkTestInfrastructure
 import org.jetbrains.kotlin.test.impl.shouldIsolateTestInGroupingConfiguration
@@ -190,13 +190,12 @@ class BatchingPackageInserter(testServices: TestServices) : ReversibleSourceFile
     }
 
     private fun createPsiFactory(): KtPsiFactory {
-        val configuration = CompilerConfiguration.create()
+        val configuration = CompilerConfiguration.create(parseTreeKind = PsiParseTreeKind) // KT-91411 ?
 
         @OptIn(CoreEnvironmentDeprecation::class)
-        val environment = KotlinCoreEnvironment.createForProduction(
+        val environment = KotlinCoreEnvironment.create(
             projectDisposable = testServices.compilerConfigurationProvider.testRootDisposable,
-            configuration = configuration,
-            configFiles = EnvironmentConfigFiles.METADATA_CONFIG_FILES
+            configuration = configuration
         )
 
         synchronized(lock) {

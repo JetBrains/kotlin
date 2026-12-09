@@ -16,72 +16,106 @@
 
 package org.jetbrains.kotlin.cli.jvm.modules
 
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.psi.PsiJavaModule
-import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.util.io.URLUtil
 import org.jetbrains.kotlin.analyzer.CompilationErrorException
 import org.jetbrains.kotlin.cli.CliDiagnostics
+import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCliJavaFileManagerImpl
+import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntry
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootLocation
+import org.jetbrains.kotlin.cli.jvm.index.isReadableRoot
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
-import org.jetbrains.kotlin.load.java.JavaClassFinder
-import org.jetbrains.kotlin.resolve.jvm.KotlinCliJavaFileManager
+import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
+import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleFinder
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo.FileReadingException
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.invariantSeparatorsPathString
 
+/**
+ * @param javaFileManager Resolves the annotation classes of a `module-info` anywhere on the classpath, lazily: the
+ *  classpath index is built after the modules are, so the lookup must not run while a module is being read. `null` leaves
+ *  the annotation classes unresolved.
+ */
 class CliJavaModuleFinder(
     private val jdkHome: File?,
     private val configuration: CompilerConfiguration,
-    private val javaFileManager: KotlinCliJavaFileManager,
-    project: Project,
-    private val jdkRelease: Int?
+    private val javaFileManager: KotlinCliJavaFileManagerImpl?,
+    private val jdkRelease: Int?,
+    private val rootRegistry: JavaRootRegistry,
+    private val rootEntries: JvmRootEntryFactory = rootRegistry.vfsEntries,
 ) : JavaModuleFinder {
 
-    private val jrtFileSystemRoot = jdkHome?.path?.let { path ->
-        VirtualFileManager.getInstance().getFileSystem(StandardFileSystems.JRT_PROTOCOL)?.findFileByPath(path + URLUtil.JAR_SEPARATOR)
-    }
+    private val jdkRoot: Path? = jdkHome?.path?.let(JvmRootLocation::localPath)?.toAbsoluteRootPath()
 
-    private val modulesRoot = jrtFileSystemRoot?.findChild("modules")
+    private val jrtJdkHome: String? = jdkRoot?.invariantSeparatorsPathString
+
+    private val jrtModulePaths: Map<String, Path> by lazy {
+        val modules = jrtJdkHome?.let(CoreJrtFileSystem::imageRoot)?.resolve("modules")
+        if (modules == null || !Files.isDirectory(modules)) return@lazy emptyMap()
+        try {
+            Files.newDirectoryStream(modules).use { paths -> paths.associateBy { it.fileName.toString() } }
+        } catch (e: IOException) {
+            reportError("Can't list the modules of the JDK image in $modules: ${e.message}")
+            emptyMap()
+        }
+    }
 
     private val userModules = linkedMapOf<String, JavaModule>()
 
-    private val allScope = GlobalSearchScope.allScope(project)
-
-    private val ctSymFile: VirtualFile? by lazy {
+    private val ctSymPath: Path? by lazy {
         if (jdkHome == null) return@lazy reportError("JDK_HOME path is not specified in compiler configuration")
 
-        val jdkRootFile = StandardFileSystems.local().findFileByPath(jdkHome.path)
-            ?: return@lazy reportError("Can't create virtual file for JDK root under ${jdkHome.path}")
+        val jdkRoot = jdkRoot?.takeIf { Files.isDirectory(it) }
+            ?: return@lazy reportError("JDK home is not a directory: ${jdkHome.path}")
 
-        val lib = jdkRootFile.findChild("lib") ?: return@lazy reportError("Can't find `lib` folder under JDK root: ${jdkHome.path}")
+        val lib = jdkRoot.resolve("lib").takeIf { Files.isDirectory(it) }
+            ?: return@lazy reportError("Can't find `lib` folder under JDK root: ${jdkHome.path}")
 
-        val ctSym = lib.findChild("ct.sym")
-            ?: return@lazy reportError(
-                "This JDK does not have the 'ct.sym' file required for the '-Xjdk-release=$jdkRelease' option: ${jdkHome.path}"
-            )
-
-        ctSym
+        lib.resolve("ct.sym").takeIf { Files.isRegularFile(it) }
+            ?: reportError("This JDK does not have the 'ct.sym' file required for the '-Xjdk-release=$jdkRelease' option: ${jdkHome.path}")
     }
 
-    private val ctSymRootFolder: VirtualFile? by lazy {
-        if (ctSymFile != null) {
-            StandardFileSystems.jar()?.findFileByPath(ctSymFile?.path + URLUtil.JAR_SEPARATOR)
-                ?: reportError("Can't open `ct.sym` as jar file, file path: ${ctSymFile?.path} ")
-        } else {
+    /**
+     * The whole `ct.sym` archive as a root, through which its release folders are listed and module signatures read. Its id is the path of
+     * its [VirtualFile], with `!/`, which is not the id of any root on a user's classpath; the roots of the modules have ids of their own
+     * (see [createModuleFromSignature]), although they share this archive.
+     */
+    private val ctSymRoot: JavaRoot? by lazy {
+        val ctSymPath = ctSymPath ?: return@lazy null
+        val ctSymRootPath = ctSymPath.invariantSeparatorsPathString + URLUtil.JAR_SEPARATOR
+        val id = rootRegistry.register(JvmClasspathRootId(ctSymRootPath), JvmRootLocation.ArchiveDirectory(ctSymPath, "")) {
+            StandardFileSystems.jar()?.findFileByPath(ctSymRootPath)
+        }
+        JavaRoot(id, JavaRoot.RootType.BINARY)
+    }
+
+    private val ctSymRootEntry: JvmRootEntry? by lazy {
+        val root = ctSymRoot ?: return@lazy null
+        val entry = try {
+            rootEntries.createRootEntry(root).takeIf { it.isReadableRoot }
+        } catch (_: IOException) {
             null
         }
+        entry ?: reportError("Can't open `ct.sym` as jar file, file path: $ctSymPath ")
     }
 
     private val compilationJdkVersion by lazy {
         // Observe all JDK codes from folder name chars in ct.sym file,
         //  there should be maximal one corresponding to used compilation JDK
-        ctSymRootFolder?.children?.maxOf {
+        ctSymRootEntry?.children?.maxOfOrNull {
             if (it.name == "META-INF") -1
             else it.name.substringBeforeLast("-modules").maxOf { char ->
                 char.toString().toIntOrNull(36) ?: -1
@@ -89,7 +123,7 @@ class CliJavaModuleFinder(
         } ?: -1
     }
 
-    val ctSymModules by lazy {
+    private val ctSymModules by lazy {
         collectModuleRoots()
     }
 
@@ -103,6 +137,29 @@ class CliJavaModuleFinder(
         userModules.putIfAbsent(module.name, module)
     }
 
+    // Copies of modules with the roots given with -Xpatch-module, by name, see patchModule.
+    private val patchedModules = hashMapOf<String, JavaModule>()
+
+    /**
+     * Makes [findModule] and [systemModules] return a copy of the module named [moduleName] with [roots] before its own roots, and returns
+     * the copy. With [hasPatchedSources], the copy is the module of the sources being compiled. Patching a module again replaces the
+     * previous copy.
+     */
+    fun patchModule(moduleName: String, roots: List<JavaModule.Root>, hasPatchedSources: Boolean = false): JavaModule? {
+        val module = findUnpatchedModule(moduleName) ?: return null
+        val moduleRoots = roots + module.moduleRoots
+        val patched = when (module) {
+            is JavaModule.Explicit -> JavaModule.Explicit(
+                module.moduleInfo, moduleRoots, { module.moduleInfoFile }, isSourceModule = hasPatchedSources || module.isSourceModule,
+                module.isJdkModuleFromCtSym,
+            )
+            is JavaModule.Automatic -> JavaModule.Automatic(module.name, moduleRoots, hasPatchedSources)
+            else -> error("Unknown module: $module (${module.javaClass})")
+        }
+        patchedModules[moduleName] = patched
+        return patched
+    }
+
     val allObservableModules: Sequence<JavaModule>
         get() = systemModules + userModules.values
 
@@ -110,48 +167,88 @@ class CliJavaModuleFinder(
     private val systemModulesCache = mutableMapOf<String, JavaModule.Explicit>()
 
     val systemModules: Sequence<JavaModule.Explicit>
-        get() = if (useLastJdkApi) modulesRoot?.children.orEmpty().asSequence().mapNotNull(this::findSystemModule) else
-            ctSymModules.values.asSequence().mapNotNull { findSystemModule(it, true) }
+        get() {
+            val modules = if (useLastJdkApi) jrtModulePaths.values.asSequence().mapNotNull(this::findJrtModule) else
+                ctSymModules.values.asSequence().mapNotNull(this::findCtSymModule)
+            return modules.map { module -> patchedModules[module.name] as? JavaModule.Explicit ?: module }
+        }
 
-    override fun findModule(name: String): JavaModule? =
+    override fun findModule(name: String): JavaModule? = patchedModules[name] ?: findUnpatchedModule(name)
+
+    /**
+     * The module named [name] without the roots given with `-Xpatch-module`.
+     */
+    fun findUnpatchedModule(name: String): JavaModule? =
         when {
-            useLastJdkApi -> modulesRoot?.findChild(name)?.let(this::findSystemModule)
-            else -> ctSymModules[name]?.let { findSystemModule(it, true) }
+            useLastJdkApi -> jrtModulePaths[name]?.let(this::findJrtModule)
+            else -> ctSymModules[name]?.let(this::findCtSymModule)
         } ?: userModules[name]
 
-    private fun findSystemModule(moduleRoot: VirtualFile, useSig: Boolean = false): JavaModule.Explicit? {
-        val file = moduleRoot.findChild(if (useSig) PsiJavaModule.MODULE_INFO_CLASS + ".sig" else PsiJavaModule.MODULE_INFO_CLS_FILE)
-            ?: return null
-        val moduleInfo = try {
-            JavaModuleInfo.read(file) { javaFileManager.findClass(JavaClassFinder.Request(it), allScope) } ?: return null
+    private fun findJrtModule(moduleRoot: Path): JavaModule.Explicit? {
+        // The directory of a module in the image is named after the module.
+        systemModulesCache[moduleRoot.fileName.toString()]?.let { return it }
+        val root = registerJrtModule(moduleRoot)
+        val moduleInfo = readModuleInfo(rootEntries.createRootEntry(root), PsiJavaModule.MODULE_INFO_CLS_FILE, root) ?: return null
+        return systemModulesCache.getOrPut(moduleInfo.moduleName) {
+            JavaModule.Explicit(
+                moduleInfo,
+                listOf(JavaModule.Root(root.id, isBinary = true)),
+                { findFile(root, PsiJavaModule.MODULE_INFO_CLS_FILE) },
+                isSourceModule = false,
+            )
+        }
+    }
+
+    private fun findCtSymModule(folder: CtSymFolder): JavaModule.Explicit? {
+        val ctSymRoot = ctSymRoot ?: return null
+        val moduleInfo = readModuleInfo(folder.entry, MODULE_INFO_SIG_FILE, ctSymRoot) ?: return null
+        return systemModulesCache.getOrPut(moduleInfo.moduleName) {
+            JavaModule.Explicit(
+                moduleInfo,
+                createModuleFromSignature(moduleInfo),
+                { findFile(ctSymRoot, "${folder.pathInArchive}/$MODULE_INFO_SIG_FILE") },
+                isSourceModule = false,
+                isJdkModuleFromCtSym = true,
+            )
+        }
+    }
+
+    private fun readModuleInfo(directory: JvmRootEntry, fileName: String, root: JavaRoot): JavaModuleInfo? {
+        val handle = directory.findChild(fileName)?.toHandle(root) ?: return null
+        return try {
+            readJavaModuleInfo(handle) { javaFileManager?.findClassOnClasspath(it) }
         } catch (e: FileReadingException) {
             reportError(e.message + "\nCaused by: ${e.cause::class.java.name}: ${e.cause.message}")
             throw CompilationErrorException()
         }
+    }
 
-        return systemModulesCache.getOrPut(moduleInfo.moduleName) {
-            JavaModule.Explicit(
-                moduleInfo,
-                when {
-                    useLastJdkApi -> listOf(JavaModule.Root(moduleRoot, isBinary = true, isBinarySignature = useSig))
-                    useSig -> createModuleFromSignature(moduleInfo)
-                    else -> error("Can't find ${moduleRoot.path} module")
-                },
-                file, !useLastJdkApi && useSig
-            )
+    private fun findFile(root: JavaRoot, relativePath: String): VirtualFile =
+        rootRegistry.virtualFile(root).findFileByRelativePath(relativePath)
+            ?: error("Can't find $relativePath in the JDK root '${root.id.id}'")
+
+    /** Registers the JDK module [moduleRoot] with the id and location of its [CoreJrtVirtualFile]. */
+    private fun registerJrtModule(moduleRoot: Path): JavaRoot {
+        // Only called for the modules of jrtModulePaths, which exist only with a JDK home.
+        val path = checkNotNull(jrtJdkHome) + URLUtil.JAR_SEPARATOR + moduleRoot
+        val id = rootRegistry.register(JvmClasspathRootId(path), JvmRootLocation.JrtModule(moduleRoot, path)) {
+            VirtualFileManager.getInstance().getFileSystem(StandardFileSystems.JRT_PROTOCOL)?.findFileByPath(path)
         }
-
+        return JavaRoot(id, JavaRoot.RootType.BINARY)
     }
 
     private fun createModuleFromSignature(moduleInfo: JavaModuleInfo): List<JavaModule.Root> {
-        return listOf(createModuleFromSignature(!isCompilationJDK12OrLater, isCompilationJDK12OrLater, moduleInfo))
+        return listOfNotNull(createModuleFromSignature(!isCompilationJDK12OrLater, isCompilationJDK12OrLater, moduleInfo))
     }
 
     private fun createModuleFromSignature(
         filterPackages: Boolean,
         filterModules: Boolean,
         moduleInfo: JavaModuleInfo
-    ): JavaModule.Root {
+    ): JavaModule.Root? {
+        // The missing `ct.sym` has been reported already.
+        val ctSymPath = ctSymPath ?: return null
+        val ctSymRoot = ctSymRoot ?: return null
         val packageParts =
             if (!filterPackages) emptyMap()
             else hashMapOf<String, Boolean>().also { parts ->
@@ -168,22 +265,31 @@ class CliJavaModuleFinder(
 
         val moduleFolders =
             if (filterModules)
-                listFoldersForRelease.filter { virtualFile -> virtualFile.name == moduleInfo.moduleName }
+                listFoldersForRelease.filter { folder -> folder.name == moduleInfo.moduleName }
             else
                 listFoldersForRelease
 
-        return JavaModule.Root(
+        // Every ct.sym module root reports the same path (`.../ct.sym!//`), so their identity cannot come from the path.
+        val rootId =
+            JvmClasspathRootId("${ctSymPath.invariantSeparatorsPathString}${URLUtil.JAR_SEPARATOR}$jdkRelease/${moduleInfo.moduleName}")
+
+        val location = JvmRootLocation.CtSym(
+            moduleFolders.map { JvmRootLocation.ArchiveDirectory(ctSymPath, it.pathInArchive) },
+            packageParts,
+            skipPackageCheck = !filterPackages,
+        )
+        rootRegistry.register(rootId, location) register@{
+            val ctSymRootFolder = rootRegistry.findVirtualFile(ctSymRoot.id) ?: return@register null
             CtSymDirectoryContainer(
-                ctSymRootFolder ?: ctSymFile,
-                moduleFolders,
+                ctSymRootFolder,
+                moduleFolders.map { ctSymRootFolder.findFileByRelativePath(it.pathInArchive) ?: return@register null },
                 packageParts,
                 "",
                 moduleInfo.moduleName,
                 skipPackageCheck = !filterPackages
-            ),
-            isBinary = true,
-            isBinarySignature = true
-        )
+            )
+        }
+        return JavaModule.Root(rootId, isBinary = true, isBinarySignature = true)
     }
 
     private fun codeFor(release: Int): String = release.toString(36).uppercase()
@@ -192,7 +298,8 @@ class CliJavaModuleFinder(
         !fileName.contains("-") && fileName.contains(codeFor(release)) // skip `*-modules`
 
 
-    val nonModuleRoot: JavaModule.Root by lazy {
+    /** The root of the JDK classes for `-Xjdk-release` below 9, or `null` if `ct.sym` is missing. */
+    val nonModuleRoot: JavaModule.Root? by lazy {
         createModuleFromSignature(
             filterPackages = false,
             filterModules = false,
@@ -200,41 +307,52 @@ class CliJavaModuleFinder(
         )
     }
 
-    private val listFoldersForRelease: List<VirtualFile> by lazy {
-        if (ctSymRootFolder == null) emptyList()
-        else ctSymRootFolder!!.children.filter { matchesRelease(it.name, jdkRelease!!) }.flatMap {
+    private class CtSymFolder(val entry: JvmRootEntry, val pathInArchive: String) {
+        val name: String
+            get() = entry.name
+    }
+
+    private val listFoldersForRelease: List<CtSymFolder> by lazy {
+        val ctSymRootEntry = ctSymRootEntry ?: return@lazy emptyList()
+        ctSymRootEntry.children.filter { matchesRelease(it.name, jdkRelease!!) }.flatMap { releaseFolder ->
             if (isCompilationJDK12OrLater)
-                it.children.toList()
+                releaseFolder.children.map { CtSymFolder(it, "${releaseFolder.name}/${it.name}") }
             else {
-                listOf(it)
+                listOf(CtSymFolder(releaseFolder, releaseFolder.name))
             }
         }.apply {
             if (isEmpty()) reportError("'-Xjdk-release=${jdkRelease}' option is not supported by used JDK: ${jdkHome?.path}")
         }
     }
 
-    private fun collectModuleRoots(): Map<String, VirtualFile> {
-        val result = mutableMapOf<String, VirtualFile>()
+    private fun collectModuleRoots(): Map<String, CtSymFolder> {
+        val result = mutableMapOf<String, CtSymFolder>()
         if (isCompilationJDK12OrLater) {
             listFoldersForRelease.forEach { modulesRoot ->
-                modulesRoot.findChild("module-info.sig")?.let {
+                modulesRoot.entry.findChild(MODULE_INFO_SIG_FILE)?.let {
                     result[modulesRoot.name] = modulesRoot
                 }
             }
         } else {
-            if (this.jdkRelease!! > 8 && ctSymRootFolder != null) {
-                ctSymRootFolder!!.findChild(codeFor(jdkRelease) + if (!isCompilationJDK12OrLater) "-modules" else "")?.apply {
+            val ctSymRootEntry = ctSymRootEntry
+            if (this.jdkRelease!! > 8 && ctSymRootEntry != null) {
+                val modulesFolderName = codeFor(jdkRelease) + "-modules"
+                ctSymRootEntry.findChild(modulesFolderName)?.apply {
                     children.forEach {
-                        result[it.name] = it
+                        result[it.name] = CtSymFolder(it, "$modulesFolderName/${it.name}")
                     }
-                } ?: reportError("Can't find modules signatures in `ct.sym` file for `-Xjdk-release=$jdkRelease` in ${ctSymFile!!.path}")
+                } ?: reportError("Can't find modules signatures in `ct.sym` file for `-Xjdk-release=$jdkRelease` in $ctSymPath")
             }
         }
         return result
     }
 
-    private fun reportError(message: String): VirtualFile? {
+    private fun reportError(message: String): Nothing? {
         configuration.report(CliDiagnostics.JAVA_MODULE_RESOLUTION_ERROR, message)
         return null
+    }
+
+    private companion object {
+        const val MODULE_INFO_SIG_FILE = PsiJavaModule.MODULE_INFO_CLASS + ".sig"
     }
 }

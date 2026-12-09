@@ -24,13 +24,13 @@ public final class C implements I {
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.Integer getValue() {
-        return null;
+        throw null;
     }
 
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public java.lang.Integer foo() {
-        return null;
+        throw null;
     }
 }
 

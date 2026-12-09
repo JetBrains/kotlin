@@ -7,10 +7,12 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":compiler:container"))
     api(project(":compiler:frontend.common"))
     api(project(":core:compiler.common"))
     api(project(":compiler:fir:cones"))
+
+    // TODO: Remove the usages of `FirElement.psi` and `FirElement.realPsi` in the scope of KT-57097
+    implementation(project(":compiler:frontend.common-psi"))
 
     if (kotlinBuildProperties.isInIdeaSync.get()) {
         compileOnly(project("tree-generator")) // Provided, so that IDEA can recognize references to this module in KDoc.

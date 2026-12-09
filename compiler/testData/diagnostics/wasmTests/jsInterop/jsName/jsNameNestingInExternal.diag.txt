@@ -1,0 +1,7 @@
+/jsNameNestingInExternal.kt:17:17: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameNestingInExternal.kt:18:17: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameNestingInExternal.kt:67:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameNestingInExternal.kt:68:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.

@@ -17,9 +17,11 @@ import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.*
+import org.jetbrains.kotlin.fir.declarations.impl.FirCallableDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirClassLikeDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.impl.FirDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.addDeclaration
 import org.jetbrains.kotlin.fir.declarations.utils.componentFunctionSymbol
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
@@ -86,8 +88,14 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
     private val nameBasedDestructuringShortFormEnabled: Boolean =
         baseSession.languageVersionSettings.supportsFeature(LanguageFeature.EnableNameBasedDestructuringShortForm)
 
+    /**
+     * Whether the builder is directly inside a companion block, i.e., a declaration converted at this point is a direct member of the
+     * block.
+     *
+     * It is `false` deeper inside the block, e.g., in the body of a member or in a class declared in the block.
+     */
     protected val isDirectlyInsideCompanionBlock: Boolean
-        get() = context.currentCompanionBlockOwnerOrNull.let { it != null && it == context.containerSymbolIfAny }
+        get() = context.companionBlockContainerSymbolCount == context.containerSymbolCount
 
     abstract fun Node.toFirSourceElement(kind: KtFakeSourceElementKind? = null): KtSourceElement
     abstract val Node.elementType: Type
@@ -158,7 +166,7 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
         }
     }
 
-    protected fun isImplicitlyActual(status: FirDeclarationStatus, classKind: ClassKind): Boolean {
+    protected fun isImplicitlyActual(status: FirClassLikeDeclarationStatus, classKind: ClassKind): Boolean {
         return status.isActual && (status.isInline || status.isValue || classKind == ClassKind.ANNOTATION_CLASS)
     }
 
@@ -213,9 +221,9 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
     /**
      * Builds the container of a top-level or member destructuring declaration outside of scripts.
      *
-     * Such declarations are not allowed, and the parser reports them (KT-58563). Still, they are desugared like script destructuring
-     * declarations, so the entries become regular properties: references to them resolve, and they conflict with other declarations.
-     * The container itself is private and synthetic, so it stays out of member scopes.
+     * Such declarations are not allowed, and the checkers report `NON_LOCAL_DESTRUCTURING_DECLARATION` on the container. Still, they
+     * are desugared like script destructuring declarations, so the entries become regular properties: references to them resolve, and
+     * they conflict with other declarations. The container itself is private and synthetic, so it stays out of member scopes.
      *
      * @param symbol the symbol from [createNonLocalDestructuringDeclarationContainerSymbol],
      *   the [initializer] is expected to be built with it as the container symbol.
@@ -237,7 +245,7 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
             returnTypeRef = implicitType
             isVar = false
             isLocal = context.inLocalContext
-            status = FirDeclarationStatusImpl(Visibilities.Private, Modality.FINAL).apply { isStatic = isCompanionBlockMember }
+            status = FirCallableDeclarationStatusImpl(Visibilities.Private, FINAL).apply { isStatic = isCompanionBlockMember }
             if (!isCompanionBlockMember) {
                 dispatchReceiverType = currentDispatchReceiverType()
             }
@@ -257,7 +265,7 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
                 origin = origin,
                 propertyTypeRef = returnTypeRef,
                 propertySymbol = symbol,
-                status = FirDeclarationStatusImpl(Visibilities.Private, Modality.FINAL).apply { isStatic = isCompanionBlockMember },
+                status = FirCallableDeclarationStatusImpl(Visibilities.Private, Modality.FINAL).apply { isStatic = isCompanionBlockMember },
             )
         }.apply {
             isDestructuringDeclarationContainerVariable = true
@@ -822,8 +830,10 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
         return sourceElement.isChildInParentheses()
     }
 
-    open fun KtSourceElement.isChildInParentheses(): Boolean =
-        treeStructure.getParent(lighterASTNode)?.tokenType == KtNodeTypes.PARENTHESIZED
+    /**
+     * Returns whether the parent of the element is a parenthesized expression.
+     */
+    abstract fun KtSourceElement.isChildInParentheses(): Boolean
 
     /**
      * given:
@@ -1252,7 +1262,7 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
                         .copyWithNewSourceKind(KtFakeSourceElementKind.DataClassGeneratedMembers.ComponentFunction)
 
                     this.name = name
-                    status = FirDeclarationStatusImpl(firProperty.visibility, Modality.FINAL).apply {
+                    status = FirCallableDeclarationStatusImpl(firProperty.visibility, Modality.FINAL).apply {
                         isOperator = true
                     }
                     isLocal = firPrimaryConstructor.isLocal
@@ -1416,7 +1426,7 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
         buildEvalBody: (build: () -> FirBlock) -> FirBlock = { it() },
     ): FirReplSnippet {
         val snippetName = firSnippetName(fileName)
-        val snippetClassName = NameUtils.getSnippetTargetClassName(snippetName)
+        val snippetClassName = ScriptNames.getSnippetTargetClassName(snippetName)
         val classSymbol = FirRegularClassSymbol(ClassId(context.packageFqName, snippetClassName))
 
         val snippetSymbol = FirReplSnippetSymbol(classSymbol)
@@ -1431,7 +1441,7 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
                         moduleData = baseModuleData
                         origin = FirDeclarationOrigin.Synthetic.ReplContainerClass
                         name = snippetClassName
-                        status = FirDeclarationStatusImpl(Visibilities.Public, Modality.FINAL)
+                        status = FirClassLikeDeclarationStatusImpl(Visibilities.Public, FINAL)
                         classKind = ClassKind.OBJECT
                         this.scopeProvider = scopeProvider
                         symbol = classSymbol
@@ -1483,7 +1493,7 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
                             moduleData = baseModuleData
                             origin = FirDeclarationOrigin.Source
                             returnTypeRef = delegatedSelfType
-                            status = FirDeclarationStatusImpl(Visibilities.Public, Modality.FINAL)
+                            status = FirCallableDeclarationStatusImpl(Visibilities.Public, Modality.FINAL)
                             dispatchReceiverType = currentDispatchReceiverType()
                             isLocal = false
                             symbol = constructorSymbol
@@ -1535,7 +1545,7 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
             name = evalSymbol.name
             symbol = evalSymbol
             dispatchReceiverType = currentDispatchReceiverType()
-            status = FirDeclarationStatusImpl(Visibilities.Public, Modality.FINAL)
+            status = FirCallableDeclarationStatusImpl(Visibilities.Public, Modality.FINAL)
             returnTypeRef = ResolvedImplicitTypeRef(implicitUnitType)
             isLocal = false
 
@@ -1678,9 +1688,9 @@ fun <Node : Any> FirRegularClassBuilder.createDataClassCopyFunction(
         // We need to resolve annotations on the data class. It's not possible to do it in the RAW_FIR phase.
         // We will resolve the visibility later in the STATUS phase
         status = if (isFromLibrary) {
-            FirResolvedDeclarationStatusImpl(Visibilities.Unknown, Modality.FINAL, EffectiveVisibility.Unknown)
+            FirResolvedCallableDeclarationStatusImpl(Visibilities.Unknown, FINAL, Unknown)
         } else {
-            FirDeclarationStatusImpl(Visibilities.Unknown, Modality.FINAL)
+            FirCallableDeclarationStatusImpl(Visibilities.Unknown, Modality.FINAL)
         }
         isLocal = firConstructor.isLocal
 

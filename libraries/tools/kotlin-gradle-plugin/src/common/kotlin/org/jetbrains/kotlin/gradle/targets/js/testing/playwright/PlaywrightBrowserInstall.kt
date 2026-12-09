@@ -12,6 +12,7 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Nested
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
@@ -22,7 +23,7 @@ import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.dependsOnNpmTooling
-import org.jetbrains.kotlin.gradle.targets.js.ir.nodeJsRoot
+import org.jetbrains.kotlin.gradle.targets.js.ir.npmVersions
 import org.jetbrains.kotlin.gradle.targets.js.ir.npmToolingDir
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.OsType
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
@@ -50,7 +51,7 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
     internal val nodeExecutable: Provider<String> = nodeJsToolchainService.legacyNodeJsExecutable(objects, compilation)
 
     @OptIn(ExperimentalNodeJsToolchainDsl::class)
-    @get:Input
+    @get:Nested
     internal val nodeJsRequest: Provider<NodeJsRequest> = compilation.project.requestDefaultNodeJs()
 
     @get:Input
@@ -64,7 +65,7 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
     override val requiredNpmDependencies: Set<RequiredKotlinJsDependency>
         get() = if (browsers.get().isNotEmpty()) {
             setOf(
-                compilation.nodeJsRoot().versions.playwright
+                compilation.npmVersions().playwright
             )
         } else emptySet()
 
@@ -73,7 +74,8 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
     internal val npmToolingEnvDir: DirectoryProperty = objects.directoryProperty()
         .value(compilation.npmToolingDir())
         .also {
-            it.finalizeValue()
+            // Not finalized: with Preview, querying it resolves the shared npm project, which must wait until all projects are configured.
+            it.disallowChanges()
             dependsOnNpmTooling(compilation)
         }
 
@@ -101,7 +103,6 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
                     }
                     OsType.MAC -> File(userHome).resolve("Library/Caches/ms-playwright")
                     OsType.LINUX, OsType.FREEBSD -> File(userHome).resolve(".cache/ms-playwright")
-                    else -> throw IllegalStateException("Unsupported OS")
                 }
             }
         }

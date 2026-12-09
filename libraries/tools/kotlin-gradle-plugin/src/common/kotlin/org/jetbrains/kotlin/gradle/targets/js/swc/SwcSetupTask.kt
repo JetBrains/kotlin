@@ -9,12 +9,14 @@ import org.gradle.api.tasks.Internal
 import org.gradle.work.DisableCachingByDefault
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.targets.js.AbstractSetupTask
+import org.jetbrains.kotlin.gradle.targets.web.ObsoleteJsAndWasmToolingProvisioning
 import org.jetbrains.kotlin.gradle.utils.getFile
 import java.io.File
 import javax.inject.Inject
 
 @DisableCachingByDefault
 @InternalKotlinGradlePluginApi
+@ObsoleteJsAndWasmToolingProvisioning
 abstract class SwcSetupTask
 @Inject
 internal constructor(
@@ -38,13 +40,14 @@ internal constructor(
     override fun extract(archive: File) {
         fs.copy {
             it.from(archive)
-            it.into(destinationProvider.getFile())
+            it.into(destinationDirectory.getFile())
         }
 
         File(executable.get()).setExecutable(true)
     }
 
     @InternalKotlinGradlePluginApi
+    @ObsoleteJsAndWasmToolingProvisioning
     companion object {
         const val BASE_NAME: String = "swcSetup"
     }

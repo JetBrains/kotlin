@@ -16,7 +16,13 @@ import org.jetbrains.kotlin.utils.exceptions.ExceptionAttachmentBuilder
 
 private val recursionGuard = ThreadLocal.withInitial { false }
 
-internal fun ExceptionAttachmentBuilder.withSymbolAttachment(name: String, analysisSession: KaSession, symbol: KaSymbol) {
+context(symbolOwner: KaFirSymbol<*>)
+internal fun ExceptionAttachmentBuilder.withSymbolAttachment(name: String, symbol: KaSymbol) {
+    withSymbolAttachment(name, symbol, session = symbolOwner.analysisSession)
+}
+
+context(session: KaSession)
+internal fun ExceptionAttachmentBuilder.withSymbolAttachment(name: String, symbol: KaSymbol) {
     withEntry(name, symbol) { symbol ->
         if (recursionGuard.get()) {
             return@withEntry "Recursion detected"
@@ -24,14 +30,14 @@ internal fun ExceptionAttachmentBuilder.withSymbolAttachment(name: String, analy
 
         recursionGuard.set(true)
         try {
-            KaDebugRenderer(renderExtra = true).render(analysisSession, symbol)
+            KaDebugRenderer(renderExtra = true).render(symbol)
         } finally {
             recursionGuard.set(false)
         }
     }
 
     val psi = symbol.psi
-    val psiModule = psi?.let { context(analysisSession) { it.kaModule } }
+    val psiModule = psi?.kaModule
     withPsiEntry("${name}Psi", psi, psiModule)
 
     if (symbol is KaFirSymbol<*>) {

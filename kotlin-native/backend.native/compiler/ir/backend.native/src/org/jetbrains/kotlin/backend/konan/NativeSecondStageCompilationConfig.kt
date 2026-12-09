@@ -6,9 +6,10 @@
 package org.jetbrains.kotlin.backend.konan
 
 import com.google.common.base.StandardSystemProperty
-import com.intellij.openapi.project.Project
-import org.jetbrains.kotlin.backend.common.linkage.partial.partialLinkageConfig
+import org.jetbrains.kotlin.analyzer.CompilationErrorException
+import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageDiagnostics
 import org.jetbrains.kotlin.backend.konan.ir.BridgesPolicy
+import org.jetbrains.kotlin.backend.konan.library.KlibDAG
 import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder
 import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder.Parameters
 import org.jetbrains.kotlin.backend.konan.library.deserialize
@@ -35,15 +36,12 @@ import org.jetbrains.kotlin.utils.KotlinNativePaths
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
-import java.util.Properties
+import java.util.*
 import kotlin.io.path.Path
 import kotlin.io.path.isDirectory
 import kotlin.io.path.name
 
-class NativeSecondStageCompilationConfig(
-        val project: Project,
-        override val configuration: CompilerConfiguration
-) : NativeCompilationConfig {
+class NativeSecondStageCompilationConfig(override val configuration: CompilerConfiguration) : NativeCompilationConfig {
     /**
      * Determine if we compile for iOS target with Mac ABI (Catalyst).
      * Avoid using this property if possible. Instead, use [TargetTriple.isMacabi] as it is more direct.
@@ -167,7 +165,12 @@ class NativeSecondStageCompilationConfig(
         } ?: 246U // doesn't seem to be used in the wild.
     }
     val packFields: Boolean by lazy {
-        configuration.get(BinaryOptions.packFields) ?: true
+        configuration.get(BinaryOptions.packFields)?.let {
+            if (!it) {
+                configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, "Disabling field packing optimization is deprecated.")
+            }
+            it
+        } ?: true
     }
 
     val runtimeLogsEnabled: Boolean by lazy {
@@ -392,8 +395,24 @@ class NativeSecondStageCompilationConfig(
     internal val produceStaticFramework get() = configuration.staticFramework
 
     override val loadedKlibs = loadNativeKlibs(configuration, target)
-    internal val klibDag = configuration.serializedKlibDag?.deserialize(loadedKlibs.all)
-            ?: KlibDAGBuilder(Parameters(loadedKlibs.all) { it.isExplicitlySpecifiedByUserInCLIArgument }).build()
+
+    internal val klibDag: KlibDAG = run {
+        fun reportDagProblemAndHaltCompilation(message: String): Nothing {
+            configuration.report(PartialLinkageDiagnostics.IR_LINKER_ERROR, message)
+            throw CompilationErrorException(message)
+        }
+
+        configuration.serializedKlibDag?.deserialize(
+                librariesUsedInCurrentCompilation = loadedKlibs.all,
+                onError = ::reportDagProblemAndHaltCompilation,
+        ) ?: KlibDAGBuilder(
+                Parameters(
+                        libraries = loadedKlibs.all,
+                        onWarning = { configuration.report(PartialLinkageDiagnostics.IR_LINKER_WARNING, it) },
+                        onError = ::reportDagProblemAndHaltCompilation,
+                ) { it.isExplicitlySpecifiedByUserInCLIArgument }
+        ).build()
+    }
 
     internal val externalDependenciesFile = configuration.externalDependencies?.let(::Path)
 
@@ -448,7 +467,7 @@ class NativeSecondStageCompilationConfig(
     // KT-69731 Kotlin/Native: handle heap-allocated non-escaping objects with CMS
     val escapeAnalysisPropagateExiledToHeapObjects by lazy {
         val propagateExiledToHeapObjects = configuration.get(BinaryOptions.escapeAnalysisPropagateExiledToHeapObjects)?.also {
-            if (it && gc == GC.CONCURRENT_MARK_AND_SWEEP) {
+            if (!it && gc == GC.CONCURRENT_MARK_AND_SWEEP) {
                 configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, "CMS GC requires escapeAnalysisPropagateExiledToHeapObjects=true")
             }
         } ?: true
@@ -509,8 +528,6 @@ class NativeSecondStageCompilationConfig(
     internal val testDumpFile: Path? = configuration.testDumpOutputPath?.let(::Path)
 
     internal val useDebugInfoInNativeLibs = configuration.get(BinaryOptions.stripDebugInfoFromNativeLibs) == false
-
-    internal val partialLinkageConfig = configuration.partialLinkageConfig
 
     /**
      * Accumulates the partial linkage issues reported during this compilation. When a cache is built, the issues
@@ -725,7 +742,7 @@ class NativeSecondStageCompilationConfig(
     }
 
     internal val cExportUseIrDiscovery: Boolean
-        get() = configuration.get(BinaryOptions.cExportUseIrDiscovery) ?: false
+        get() = configuration.get(BinaryOptions.cExportUseIrDiscovery) ?: true
 
     private val defaultCCallMode get() = CCallMode.IndirectOrDirect
     val cCallMode get() = configuration.get(BinaryOptions.cCallMode) ?: defaultCCallMode

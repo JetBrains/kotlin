@@ -66,7 +66,7 @@ object ClasspathEntrySnapshotExternalizer : DataExternalizer<ClasspathEntrySnaps
 
     override fun read(input: DataInput): ClasspathEntrySnapshot {
         return ClasspathEntrySnapshot(
-            classSnapshots = LinkedHashMapExternalizer(StringExternalizer, ClassSnapshotExternalizer).read(input)
+            classSnapshots = LinkedHashMapExternalizer(StringExternalizer, ClassSnapshotExternalizer).read(input),
         )
     }
 }
@@ -77,8 +77,18 @@ internal object ClassSnapshotExternalizer : DataExternalizer<ClassSnapshot> by D
 )
 
 internal object AccessibleClassSnapshotExternalizer : DataExternalizer<AccessibleClassSnapshot> by DelegateDataExternalizer(
-    types = listOf(KotlinClassSnapshot::class.java, JavaClassSnapshot::class.java),
-    typesExternalizers = listOf(KotlinClassSnapshotExternalizer, JavaClassSnapshotExternalizer)
+    types = listOf(
+        KotlinClassSnapshot::class.java,
+        JavaClassSnapshot::class.java,
+        PackageInfoClassSnapshot::class.java,
+        ModuleInfoClassSnapshot::class.java,
+    ),
+    typesExternalizers = listOf(
+        KotlinClassSnapshotExternalizer,
+        JavaClassSnapshotExternalizer,
+        PackageInfoClassSnapshotExternalizer,
+        ModuleInfoClassSnapshotExternalizer,
+    )
 )
 
 private object KotlinClassSnapshotExternalizer : DataExternalizer<KotlinClassSnapshot> by DelegateDataExternalizer(
@@ -238,6 +248,41 @@ private object JavaClassSnapshotExternalizer : DataExternalizer<JavaClassSnapsho
     }
 }
 
+private object PackageInfoClassSnapshotExternalizer : DataExternalizer<PackageInfoClassSnapshot> {
+
+    override fun save(output: DataOutput, snapshot: PackageInfoClassSnapshot) {
+        ClassIdExternalizer.save(output, snapshot.classId)
+        LongExternalizer.save(output, snapshot.classAbiHash)
+    }
+
+    override fun read(input: DataInput): PackageInfoClassSnapshot {
+        return PackageInfoClassSnapshot(
+            // To reduce memory usage, apply object interning to classId's package name as they are commonly shared
+            classId = ClassIdExternalizerWithInterning.read(input),
+            classAbiHash = LongExternalizer.read(input)
+        )
+    }
+}
+
+private object ModuleInfoClassSnapshotExternalizer : DataExternalizer<ModuleInfoClassSnapshot> {
+
+    override fun save(output: DataOutput, snapshot: ModuleInfoClassSnapshot) {
+        ClassIdExternalizer.save(output, snapshot.classId)
+        LongExternalizer.save(output, snapshot.classAbiHash)
+        SetExternalizer(FqNameExternalizer).save(output, snapshot.packages)
+        ListExternalizer(StringExternalizer).save(output, snapshot.transitiveRequires)
+    }
+
+    override fun read(input: DataInput): ModuleInfoClassSnapshot {
+        return ModuleInfoClassSnapshot(
+            classId = ClassIdExternalizerWithInterning.read(input),
+            classAbiHash = LongExternalizer.read(input),
+            packages = SetExternalizer(FqNameExternalizerWithInterning).read(input),
+            transitiveRequires = ListExternalizer(StringExternalizer).read(input),
+        )
+    }
+}
+
 internal object JavaClassMemberLevelSnapshotExternalizer : DataExternalizer<JavaClassMemberLevelSnapshot> {
 
     override fun save(output: DataOutput, snapshot: JavaClassMemberLevelSnapshot) {
@@ -281,7 +326,8 @@ private object InaccessibleClassSnapshotExternalizer : DataExternalizer<Inaccess
     }
 }
 
-private object ClassIdExternalizerWithInterning : DataExternalizer<ClassId> by ClassIdExternalizer {
+// TODO(KT-92167): Move ClassIdExternalizerWithInterning and FqNameExternalizerWithInterning to libraryDiff/
+internal object ClassIdExternalizerWithInterning : DataExternalizer<ClassId> by ClassIdExternalizer {
 
     override fun read(input: DataInput): ClassId {
         return ClassId(
@@ -294,7 +340,7 @@ private object ClassIdExternalizerWithInterning : DataExternalizer<ClassId> by C
     }
 }
 
-private object FqNameExternalizerWithInterning : DataExternalizer<FqName> by FqNameExternalizer {
+internal object FqNameExternalizerWithInterning : DataExternalizer<FqName> by FqNameExternalizer {
 
     private val fqNameInterner by lazy { Interner.createWeakInterner<FqName>() }
 

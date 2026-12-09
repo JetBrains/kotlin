@@ -5,10 +5,10 @@
 
 package org.jetbrains.kotlin.incremental.js
 
-import org.jetbrains.kotlin.incremental.IncrementalJsCache
+import org.jetbrains.kotlin.incremental.IncrementalKlibCache
 import java.io.File
 
-class IncrementalDataProviderFromCache(private val cache: IncrementalJsCache) : IncrementalDataProvider {
+class IncrementalDataProviderFromCache(private val cache: IncrementalKlibCache) : IncrementalDataProvider {
     override val compiledPackageParts: Map<File, TranslationResultValue>
         get() = cache.nonDirtyPackageParts()
 
@@ -17,4 +17,16 @@ class IncrementalDataProviderFromCache(private val cache: IncrementalJsCache) : 
 
     override val serializedIrInlineFiles: Map<File, IrTranslationResultValue>
         get() = cache.nonDirtyIrInlineParts()
+
+    override val serializedSignatureIndex: Map<File, FileSignatureIndex>
+        get() = cache.nonDirtySignatures()
+}
+
+class KmpIncrementalDataProviderFromCache(
+    private val cache: IncrementalKlibCache,
+) : KmpIncrementalDataProvider, IncrementalDataProvider by IncrementalDataProviderFromCache(cache) {
+
+    override fun commonMetadata(fragmentName: String): Map<File, ByteArray> {
+        return cache.nonDirtyCommonMetadata(fragmentName)
+    }
 }

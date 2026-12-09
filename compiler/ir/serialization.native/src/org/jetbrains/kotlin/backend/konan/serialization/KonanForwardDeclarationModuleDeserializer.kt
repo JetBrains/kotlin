@@ -5,7 +5,10 @@
 
 package org.jetbrains.kotlin.backend.konan.serialization
 
+import org.jetbrains.kotlin.backend.common.serialization.IrLinkerInternalApi
 import org.jetbrains.kotlin.backend.common.serialization.IrModuleDeserializer
+import org.jetbrains.kotlin.backend.common.serialization.SignatureAndKind
+import org.jetbrains.kotlin.backend.common.serialization.TopLevelCallableIdAndKind
 import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
@@ -35,7 +38,7 @@ import org.jetbrains.kotlin.name.NativeForwardDeclarationKind
 internal class KonanForwardDeclarationModuleDeserializer(
     moduleFragment: IrModuleFragment,
     private val linker: KonanIrLinker,
-) : IrModuleDeserializer(moduleFragment, KotlinAbiVersion.Companion.CURRENT) {
+) : IrModuleDeserializer(moduleFragment, KotlinAbiVersion.CURRENT) {
     init {
         require(moduleFragment.name == FORWARD_DECLARATIONS_MODULE_NAME)
     }
@@ -45,21 +48,24 @@ internal class KonanForwardDeclarationModuleDeserializer(
     private val declaredClasses = mutableMapOf<IdSignature.CommonSignature, IrClass?>()
     private val declaredPackageFragments = mutableMapOf<FqName, IrExternalPackageFragment>()
 
-    override fun contains(idSig: IdSignature): Boolean =
-        idSig is IdSignature.CommonSignature && idSig.packageFqName() in NativeForwardDeclarationKind.packageFqNameToKind
+    @IrLinkerInternalApi
+    override fun findAndEnqueueSymbolOrNull(signatureAndKind: SignatureAndKind): IrSymbol? {
+        val [signature, kind] = signatureAndKind
 
-    override fun getDefinedPackageNames(): Set<FqName> =
-        NativeForwardDeclarationKind.entries.map { it.packageFqName }.toSet()
+        if (kind != CLASS_SYMBOL) return null
 
-    override fun tryDeserializeIrSymbol(idSig: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol? {
-        require(symbolKind == BinarySymbolData.SymbolKind.CLASS_SYMBOL) {
-            "Only class could be a Forward declaration $idSig (kind $symbolKind)"
-        }
+        val packageFqName = (signature as? IdSignature.CommonSignature)?.packageFqName() ?: return null
+        if (packageFqName !in contributedPackageNames) return null
 
-        return declaredClasses.computeIfAbsent(idSig as IdSignature.CommonSignature) {
+        return declaredClasses.computeIfAbsent(signature) {
             buildForwardDeclarationClassStub(it)
         }?.symbol
     }
+
+    override fun contains(idSig: IdSignature): Boolean =
+        idSig is IdSignature.CommonSignature && idSig.packageFqName() in contributedPackageNames
+
+    override val contributedPackageNames: Set<FqName> = NativeForwardDeclarationKind.packageFqNameToKind.keys
 
     private fun buildForwardDeclarationClassStub(signature: IdSignature.CommonSignature): IrClass? {
         val kind = NativeForwardDeclarationKind.packageFqNameToKind[signature.packageFqName()] ?: return null
@@ -91,6 +97,8 @@ internal class KonanForwardDeclarationModuleDeserializer(
             kind.superClassId.relativeClassName.asString(),
             null, 0, null
         )
+
+        @OptIn(IrLinkerInternalApi::class)
         val superClassSymbol = linker.deserializeOrReturnUnboundIrSymbolIfPartialLinkageEnabled(
             superClassSignature, BinarySymbolData.SymbolKind.CLASS_SYMBOL, this
         ) as IrClassSymbol
@@ -105,12 +113,18 @@ internal class KonanForwardDeclarationModuleDeserializer(
 
     private fun getOrCreateContainingPackage(packageFqName: FqName): IrExternalPackageFragment {
         return declaredPackageFragments.computeIfAbsent(packageFqName) {
-            val descriptor = EmptyPackageFragmentDescriptor(moduleFragment.descriptor, packageFqName)
-            IrExternalPackageFragmentImpl(IrExternalPackageFragmentSymbolImpl(descriptor), packageFqName, moduleFragment)
+            IrExternalPackageFragmentImpl(IrExternalPackageFragmentSymbolImpl(), packageFqName, moduleFragment)
         }
     }
 
-    override fun deserializedSymbolNotFound(idSig: IdSignature): Nothing = error("No forward declaration found for $idSig")
+    @IrLinkerInternalApi
+    override fun collectAllMatchingSignatures(
+        topLevelCallableId: TopLevelCallableIdAndKind,
+        output: MutableCollection<IdSignature>,
+    ) = Unit
+
+    @IrLinkerInternalApi
+    override fun finalizeInitialization() = Unit
 
     companion object {
         private val FORWARD_DECLARATION_ORIGIN by IrDeclarationOriginImpl.Regular

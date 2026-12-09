@@ -44,6 +44,7 @@ static void injectToRuntime();
 extern "C" KInt Kotlin_hashCode(KRef str);
 extern "C" KBoolean Kotlin_equals(KRef lhs, KRef rhs);
 extern "C" OBJ_GETTER(Kotlin_toString, KRef obj);
+extern "C" KBoolean Kotlin_IsList(KRef obj);
 
 namespace {
 
@@ -284,6 +285,17 @@ static VTableElement nonRecursiveAnyMemberImpl(KRef obj, const KotlinToObjCMetho
         kotlin::CalledFromNativeGuard guard;
         // `ref` holds a strong reference to obj, no need to place obj onto a stack.
         KRef obj = regularRef.ref();
+
+        // ObjC needs a NSArray for List and Swift Export is exporting custom types.
+        // We skip caching these custom types to make sure we don't break ObjC code.
+        // Note: Swift subclasses need the cache (and we can't forward them to Kotlin at this point),
+        // so for now Swift subclasses for List types aren't supported.
+        // TODO: Properly fix issue with conflicting associated objects KT-88831
+        // TODO: Support Swift subclasses for List types KT-88831
+        BOOL isSwiftSubclass = (obj->type_info()->flags_ & TF_OBJC_DYNAMIC) != 0;
+        if (!isSwiftSubclass && Kotlin_IsList(obj)) {
+            shouldCache = NO;
+        }
 
         shouldCache ? AtomicCompareAndSwapAssociatedObject(obj, nullptr, self) : Kotlin_ObjCExport_GetAssociatedObject(obj);
     });

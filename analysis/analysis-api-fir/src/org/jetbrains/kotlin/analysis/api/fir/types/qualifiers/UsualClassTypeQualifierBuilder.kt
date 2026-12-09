@@ -5,34 +5,35 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.types.qualifiers
 
-import org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder
-import org.jetbrains.kotlin.analysis.api.impl.base.types.KaBaseResolvedClassTypeQualifier
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
+import org.jetbrains.kotlin.analysis.api.fir.types.KaFirResolvedClassTypeQualifier
 import org.jetbrains.kotlin.analysis.api.types.KaResolvedClassTypeQualifier
 import org.jetbrains.kotlin.analysis.api.types.KaTypeProjection
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecificEntries
 import org.jetbrains.kotlin.fir.containingClassForLocal
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
+import org.jetbrains.kotlin.fir.declarations.utils.isLocal
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.utils.exceptions.checkWithAttachment
 
 internal object UsualClassTypeQualifierBuilder {
+    context(analysisSession: KaFirSession)
     fun buildQualifiers(
-        coneType: ConeClassLikeTypeImpl,
-        builder: KaSymbolByFirBuilder
+        coneType: ConeClassLikeTypeImpl
     ): List<KaResolvedClassTypeQualifier> {
-        val coneTypeClassSymbol = coneType.lookupTag.toSymbol(builder.rootSession)
+        val coneTypeClassSymbol = coneType.lookupTag.toSymbol(analysisSession.firSession)
             ?: errorWithFirSpecificEntries("ConeClassLikeTypeImpl is not resolved to symbol for on-error type", coneType = coneType) {
-                withEntry("useSiteSession", builder.rootSession) { it.toString() }
+                withEntry("useSiteSession", analysisSession.firSession) { it.toString() }
             }
 
-        val designation = coneTypeClassSymbol.fir.let {
-            if (it.isLocal) collectDesignationPathForLocal(it) else collectDesignationPathForNonLocal(it)
-        }
+        val designation = collectDesignation(coneTypeClassSymbol)
 
         /**
          * Returns a number of own type parameters for [this].
@@ -86,22 +87,28 @@ internal object UsualClassTypeQualifierBuilder {
             if (count == 0 || restTypeArguments.isEmpty()) return emptyList()
             val taken = restTypeArguments.takeLast(count)
             restTypeArguments = restTypeArguments.dropLast(count)
-            return taken.map { builder.typeBuilder.buildTypeProjection(it) }
+            return taken.map { firSymbolBuilder.typeBuilder.buildTypeProjection(it) }
         }
 
         return designation.mapIndexed { index, currentClass ->
-            KaBaseResolvedClassTypeQualifier(
-                builder.classifierBuilder.buildClassifierSymbol(currentClass.symbol),
+            KaFirResolvedClassTypeQualifier(
+                firSymbolBuilder.classifierBuilder.buildClassifierSymbol(currentClass.symbol),
                 takeTypeArguments(ownTypeParametersCountsByDesignation[index]),
             )
         }
     }
 
+    fun collectDesignation(firSymbol: FirClassLikeSymbol<*>) = if (firSymbol.isLocal) {
+        collectDesignationPathForLocal(firSymbol.fir)
+    } else {
+        collectDesignationPathForNonLocal(firSymbol).map { it.fir }
+    }
+
     /**
-     * Returns the chain of containing classes of the non-local [declaration] ordered outermost-first, [declaration] included.
+     * Returns the chain of containing classes of the non-local [symbol] ordered outermost-first, [symbol] included.
      */
-    private fun collectDesignationPathForNonLocal(declaration: FirClassLikeDeclaration): List<FirClassLikeDeclaration> =
-        generateSequence(declaration.symbol) { it.getContainingClassSymbol() }.map { it.fir }.toList().asReversed()
+    private fun collectDesignationPathForNonLocal(symbol: FirClassLikeSymbol<FirClassLikeDeclaration>) =
+        generateSequence(symbol) { it.getContainingClassSymbol() }.toList().asReversed()
 
     private fun FirClassLikeDeclaration.collectForLocal(): List<FirClassLikeDeclaration> {
         require(isLocal)

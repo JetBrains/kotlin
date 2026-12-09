@@ -1,0 +1,38 @@
+FILE: typealiasToUnionForwardReferenceShared.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    @R|kotlin/annotation/Target|(allowedTargets = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|) [evaluated = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|)]) public final annotation class Tag<T> : R|kotlin/Annotation| {
+        public constructor<T>(): R|Tag<T>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public open class Base<T> : R|kotlin/Any| {
+        public constructor<T>(x: R|T|): R|Base<T>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Child : R|Base<union(primary={NTB=} kotlin/String?, errors=E1)>| {
+        public constructor(): R|Child| {
+            super<R|Base<union(primary={NTB=} kotlin/String?, errors=E1)>|>(Null(null))
+        }
+
+    }
+    public abstract interface Delegated<T> : R|kotlin/Any| {
+    }
+    public final class Delegating : R|Delegated<union(primary={NTB=} kotlin/String?, errors=E1)>| {
+        public constructor(impl: R|Delegated<union(primary={NTB=} kotlin/String?, errors=E1)>|): R|Delegating| {
+            super<R|kotlin/Any|>()
+        }
+
+        private final field $$delegate_0: R|Delegated<union(primary={NTB=} kotlin/String?, errors=E1)>| = R|<local>/impl|
+
+    }
+    public final typealias Tagged = R|union(primary={@R|Tag<ERROR CLASS: Non-error component must appear first>|()  TB=} @R|Tag<ERROR CLASS: Non-error component must appear first>|()  kotlin/String, errors=E1)|
+    public final typealias NTB = R|kotlin/String?|
+    public final typealias TB = R|kotlin/String|

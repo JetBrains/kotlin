@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.requireFeatureSupport
 import org.jetbrains.kotlin.fir.analysis.checkers.secondToLastContainer
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.declarations.utils.isDeserializedEnumEntryWithDeprecations
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.languageVersionSettings
@@ -40,6 +41,7 @@ import org.jetbrains.kotlin.fir.types.toRegularClassSymbol
 import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.resolve.deprecation.DeprecationLevelValue
+import org.jetbrains.kotlin.util.OnlyForDefaultLanguageFeatureDisabled
 
 object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -67,7 +69,19 @@ object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) 
                 constructorOnlyDeprecation
             )
         } else {
-            reportApiStatusIfNeeded(source, referencedSymbol, callSite = expression)
+            val migrationLF: LanguageFeature? = when {
+                referencedSymbol.origin == SamConstructor -> ReportDeprecationsOnSamConstructorCalls
+
+                @OptIn(OnlyForDefaultLanguageFeatureDisabled::class)
+                (referencedSymbol as? FirEnumEntrySymbol)?.isDeserializedEnumEntryWithDeprecations == true ->
+                    ReportDeprecationsOnDeserializedEnumEntries
+
+                else -> null
+            }
+            reportApiStatusIfNeeded(
+                source, referencedSymbol, callSite = expression,
+                migrationLF,
+            )
         }
 
         reportCallToDeprecatedOverrideOfHidden(expression, source, referencedSymbol)
@@ -167,11 +181,10 @@ object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) 
         referencedSymbol: FirBasedSymbol<*>,
         callSite: FirElement?,
     ): Boolean = when (referencedSymbol) {
-        is FirConstructorSymbol -> referencedSymbol.typeAliasConstructorInfo?.typeAliasSymbol
+        is FirFunctionSymbol<*> -> referencedSymbol.typeAliasConstructorInfo?.typeAliasSymbol
             ?.let { isTypealiasExpansionOf(it, callSite) }
             ?: false
-        !is FirTypeAliasSymbol -> false
-        else -> referencedSymbol.getOwnDeprecation(context.session, callSite).let {
+        is FirTypeAliasSymbol -> referencedSymbol.getOwnDeprecation(context.session, callSite).let {
             // If 2 deprecations along a typealias "expansion chain"
             // are equivalent (a <= b && a >= b), then getDeprecation()
             // has returned the first of them.
@@ -179,6 +192,7 @@ object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) 
             // from typealiases should come first.
             it == null || it < this
         }
+        else -> false
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -236,7 +250,7 @@ object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) 
                 source,
                 FirErrors.DEPRECATION_ERROR_MIGRATION_PERIOD_WARNING,
                 referencedSymbol,
-                deprecationInfo.getMessage(context.session) ?: "",
+                deprecationInfo.getMessageWithReplacement(),
                 migrationLF,
             )
             return
@@ -246,13 +260,34 @@ object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) 
                 DeprecationLevelValue.ERROR, DeprecationLevelValue.HIDDEN -> FirErrors.DEPRECATION_ERROR
                 DeprecationLevelValue.WARNING -> FirErrors.DEPRECATION
             }
-            reporter.reportOn(source, diagnostic, referencedSymbol, deprecationInfo.getMessage(context.session) ?: "")
+            reporter.reportOn(source, diagnostic, referencedSymbol, deprecationInfo.getMessageWithReplacement())
         } else {
+            // The replacement isn't rendered here because it's applicable to the expanded declaration, not to the typealias.
             val diagnostic = when (deprecationInfo.deprecationLevel) {
                 DeprecationLevelValue.ERROR, DeprecationLevelValue.HIDDEN -> FirErrors.TYPEALIAS_EXPANSION_DEPRECATION_ERROR
                 DeprecationLevelValue.WARNING -> FirErrors.TYPEALIAS_EXPANSION_DEPRECATION
             }
             reporter.reportOn(source, diagnostic, referencedSymbol, referencedSymbol, deprecationInfo.getMessage(context.session) ?: "")
+        }
+    }
+
+    context(context: CheckerContext)
+    private fun FirDeprecationInfo.getMessageWithReplacement(): String {
+        val message = getMessage(context.session)?.trim().orEmpty()
+        val (expression, imports) = getReplaceWith(context.session) ?: return message
+        return buildString {
+            if (message.isNotEmpty()) {
+                append(message)
+                if (!message.endsWith(".")) append(".")
+                append(" ")
+            }
+            append("Replace with '")
+            append(expression)
+            append("'")
+            if (imports.isNotEmpty()) {
+                imports.joinTo(this, prefix = " and import ") { "'$it'" }
+            }
+            append(".")
         }
     }
 
@@ -276,7 +311,11 @@ object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) 
     ): FirDeprecationInfo? {
         val deprecationInfos = listOfNotNull(
             (symbol as? FirConstructorSymbol)
-                ?.classSymbolItIsCalledThrough()
+                ?.classSymbolConstructorIsCalledThrough()
+                ?.getDeprecation(context.session, callSite),
+            (symbol as? FirFunctionSymbol<*>)
+                ?.takeIf { it.origin == SamConstructor }
+                ?.classSymbolConstructorIsCalledThrough()
                 ?.getDeprecation(context.session, callSite),
             symbol.getDeprecation(context.session, callSite),
         )
@@ -284,7 +323,7 @@ object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) 
     }
 
     context(context: CheckerContext)
-    private fun FirConstructorSymbol.classSymbolItIsCalledThrough(): FirClassLikeSymbol<*>? {
+    private fun FirFunctionSymbol<*>.classSymbolConstructorIsCalledThrough(): FirClassLikeSymbol<*>? {
         return typeAliasConstructorInfo?.typeAliasSymbol ?: (resolvedReturnTypeRef.toRegularClassSymbol(context.session))
     }
 }

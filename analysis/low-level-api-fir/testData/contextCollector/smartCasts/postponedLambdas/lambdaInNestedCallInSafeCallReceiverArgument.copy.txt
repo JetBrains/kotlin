@@ -1,0 +1,39 @@
+Tower Data Context:
+    Element 0
+        Scope: FirDefaultStarImportingScope
+    Element 1
+        Scope: FirExplicitStarImportingScope
+    Element 2
+        Scope: FirDefaultSimpleImportingScope
+    Element 3
+        Scope: FirDefaultSimpleImportingScope
+    Element 4
+        Scope: FirPackageMemberScope
+    Element 5
+        Scope: FirExplicitSimpleImportingScope
+    Element 6
+        Scope: FirLocalScope
+    Element 7
+        Scope: FirLocalScope
+            Properties:
+                FirLocalPropertySymbol lvar a: R|kotlin/Any?|
+Expression Stability: STABLE_VALUE
+
+FILE: [ResolvedTo(IMPORTS)] lambdaInNestedCallInSafeCallReceiverArgument.kt
+    public final? [ResolvedTo(RAW_FIR)] class Callbacks : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] constructor(): R|Callbacks| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public? final? inline [ResolvedTo(RAW_FIR)] fun ofOrNull([ResolvedTo(RAW_FIR)] callback: ( () -> Unit )): Callbacks? { LAZY_BLOCK }
+    public? final? [ResolvedTo(RAW_FIR)] fun [ResolvedTo(RAW_FIR)] Callbacks.self(): Callbacks { LAZY_BLOCK }
+    public? final? [ResolvedTo(RAW_FIR)] fun takeN([ResolvedTo(RAW_FIR)] c: Callbacks?, [ResolvedTo(RAW_FIR)] a: Any): <implicit> { LAZY_BLOCK }
+    public final [ResolvedTo(BODY_RESOLVE)] fun test(): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar a: R|kotlin/Any?|
+        R|<local>/a| = Int(42)
+        R|/takeN<Inapplicable(UNSAFE_CALL): /takeN>#|(R|/ofOrNull|([ResolvedTo(BODY_RESOLVE)] ofOrNull@fun <anonymous>(): R|kotlin/Unit| <inline=Inline, kind=UNKNOWN>  {
+            R|<local>/a| = Null(null)
+        }
+        )?.{ $subj$.R|/self|() }, R|<local>/a|)
+    }

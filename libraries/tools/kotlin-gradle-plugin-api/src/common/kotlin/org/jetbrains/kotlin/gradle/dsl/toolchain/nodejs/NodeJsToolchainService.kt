@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs
 
-import org.gradle.api.Task
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
@@ -71,6 +70,7 @@ abstract class NodeJsRequest @Inject internal constructor() {
      * There is intentionally no default value - the default version is defined per use case
      * (for example, resolving npm dependencies, or running tests).
      */
+    @get:Nested
     abstract val version: Property<NodeJsVersion>
 
     /**
@@ -78,10 +78,11 @@ abstract class NodeJsRequest @Inject internal constructor() {
      *
      * Defaults to the platform of the machine running the build.
      */
+    @get:Nested
     abstract val platform: Property<BuildPlatform>
 
     /**
-     * Sets [version] from a raw Node.js version string, for example `24.16.0`.
+     * Sets [version] from a raw Node.js version string, for example `24.22.1`.
      */
     fun version(version: String) {
         this.version.set(NodeJsVersion(version))
@@ -120,7 +121,7 @@ abstract class NodeJsExecutable @Inject internal constructor() {
 }
 
 /**
- * A Node.js version, for example `24.16.0`.
+ * A Node.js version, for example `24.22.1`.
  *
  * @param version the version string. Must not be blank.
  */

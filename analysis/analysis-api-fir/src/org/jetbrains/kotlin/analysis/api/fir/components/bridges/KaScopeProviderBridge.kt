@@ -3,13 +3,15 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.fir.components.bridges
 
 import org.jetbrains.kotlin.analysis.api.components.KaScopeContext
 import org.jetbrains.kotlin.analysis.api.components.KaScopeKind
 import org.jetbrains.kotlin.analysis.api.components.KaScopeProvider
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
-import org.jetbrains.kotlin.analysis.api.impl.base.components.KaBaseSessionComponent
+import org.jetbrains.kotlin.analysis.api.fir.components.KaFirSessionComponent
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsScopeProvider
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.scopes.KaTypeScope
@@ -41,7 +43,7 @@ import org.jetbrains.kotlin.analysis.api.scopes.syntheticJavaPropertiesScope as 
  */
 internal class KaScopeProviderBridge(
     override val analysisSessionProvider: () -> KaFirSession,
-) : KaBaseSessionComponent<KaFirSession>(), KaScopeProvider {
+) : KaFirSessionComponent(), KaScopeProvider {
     private val proxy: KaInternalsScopeProvider
         get() = analysisSession.scopeProvider
 
@@ -73,7 +75,7 @@ internal class KaScopeProviderBridge(
         get() = context(analysisSession) { packageScopeEndpoint }
 
     override fun List<KaScope>.asCompositeScope(): KaScope =
-        context(analysisSession) { asCompositeScopeEndpoint() }
+        asCompositeScopeEndpoint(session = analysisSession)
 
     override val KaType.scope: KaTypeScope?
         get() = context(analysisSession) { scopeEndpoint }

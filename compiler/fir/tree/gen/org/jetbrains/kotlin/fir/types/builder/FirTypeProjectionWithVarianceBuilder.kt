@@ -41,3 +41,15 @@ inline fun buildTypeProjectionWithVariance(init: FirTypeProjectionWithVarianceBu
     }
     return FirTypeProjectionWithVarianceBuilder().apply(init).build()
 }
+
+@OptIn(ExperimentalContracts::class)
+inline fun buildTypeProjectionWithVarianceCopy(original: FirTypeProjectionWithVariance, init: FirTypeProjectionWithVarianceBuilder.() -> Unit): FirTypeProjectionWithVariance {
+    contract {
+        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
+    }
+    val copyBuilder = FirTypeProjectionWithVarianceBuilder()
+    copyBuilder.source = original.source
+    copyBuilder.typeRef = original.typeRef
+    copyBuilder.variance = original.variance
+    return copyBuilder.apply(init).build()
+}

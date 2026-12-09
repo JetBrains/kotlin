@@ -100,6 +100,12 @@ public class KaptToolIntegrationTestGenerated extends AbstractKaptToolIntegratio
   }
 
   @Test
+  @TestMetadata("headerMode")
+  public void testHeaderMode() {
+    runTest("plugins/kapt/kapt-cli/testData/integration/headerMode/");
+  }
+
+  @Test
   @TestMetadata("includeCompileClasspath")
   public void testIncludeCompileClasspath() {
     runTest("plugins/kapt/kapt-cli/testData/integration/includeCompileClasspath/");
@@ -181,6 +187,12 @@ public class KaptToolIntegrationTestGenerated extends AbstractKaptToolIntegratio
   @TestMetadata("stubWriterThreadsJtree")
   public void testStubWriterThreadsJtree() {
     runTest("plugins/kapt/kapt-cli/testData/integration/stubWriterThreadsJtree/");
+  }
+
+  @Test
+  @TestMetadata("valhallaValueClasses")
+  public void testValhallaValueClasses() {
+    runTest("plugins/kapt/kapt-cli/testData/integration/valhallaValueClasses/");
   }
 
   @Test

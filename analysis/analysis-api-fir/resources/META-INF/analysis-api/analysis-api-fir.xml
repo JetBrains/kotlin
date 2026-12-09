@@ -1,24 +1,18 @@
 <idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
+  <!--
+    'analysis-api-syntax-implementation.xml' isn't attached here to allow IntelliJ IDEA add the Kotlin plugin
+    along other plugins that only use 'analysis-api-syntax'.
+  -->
   <xi:include href="/META-INF/analysis-api/analysis-api-platform-interface.xml"/>
   <xi:include href="/META-INF/analysis-api/low-level-api-fir.xml"/>
   <xi:include href="/META-INF/analysis-api/symbol-light-classes.xml"/>
 
   <extensions defaultExtensionNs="com.intellij">
-    <stubElementTypeHolder externalIdPrefix="kotlin." class="org.jetbrains.kotlin.psi.stubs.elements.KtStubElementTypes"/>
     <languageStubDefinition language="kotlin"
                             implementationClass="org.jetbrains.kotlin.psi.stubs.KotlinLanguageStubDefinition"/>
     <stubElementRegistryExtension implementation="org.jetbrains.kotlin.psi.stubs.KotlinStubRegistryExtension"/>
 
     <fileType name="ARCHIVE" extensions="klib"/>
-
-    <fileType name="Kotlin" fieldName="INSTANCE" language="kotlin" extensions="kt;kts"
-              implementationClass="org.jetbrains.kotlin.idea.KotlinFileType"/>
-    <fileType name="KNM" fieldName="INSTANCE" extensions="knm"
-              implementationClass="org.jetbrains.kotlin.analysis.decompiler.konan.KlibMetaFileType"/>
-    <fileType name="kotlin_builtins" fieldName="INSTANCE" extensions="kotlin_builtins;kotlin_metadata"
-              implementationClass="org.jetbrains.kotlin.analysis.decompiler.psi.KotlinBuiltInFileType"/>
-    <fileType name="kotlin_module" fieldName="INSTANCE" extensions="kotlin_module"
-              implementationClass="org.jetbrains.kotlin.idea.KotlinModuleFileType"/>
 
     <fileType.fileViewProviderFactory filetype="KJSM" implementationClass="com.intellij.psi.ClassFileViewProviderFactory"/>
     <filetype.stubBuilder filetype="KJSM" implementationClass="com.intellij.psi.impl.compiled.ClassFileStubBuilder"/>
@@ -54,27 +48,27 @@
 
     <projectService
         serviceInterface="org.jetbrains.kotlin.resolve.jvm.KotlinJavaPsiFacade"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.java.KaBaseKotlinJavaPsiFacade"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.java.KaFirKotlinJavaPsiFacade"
     />
 
     <projectService
         serviceInterface="org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.java.KaBaseJavaModuleResolver"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.java.KaFirJavaModuleResolver"
     />
 
     <projectService
         serviceInterface="org.jetbrains.kotlin.load.java.structure.impl.source.JavaElementSourceFactory"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.java.source.JavaElementSourceWithSmartPointerFactory"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.java.source.JavaElementSourceWithSmartPointerFactory"
     />
 
     <projectService
         serviceInterface="org.jetbrains.kotlin.psi.KotlinReferenceProvidersService"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.references.KotlinReferenceProvidersServiceImpl"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.references.KotlinReferenceProvidersServiceImpl"
     />
 
     <projectService
         serviceInterface="org.jetbrains.kotlin.analysis.api.projectStructure.KaModuleProvider"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.projectStructure.KaBaseModuleProvider"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.projectStructure.KaFirModuleProvider"
     />
 
     <projectService
@@ -84,32 +78,32 @@
 
     <applicationService
         serviceInterface="org.jetbrains.kotlin.analysis.api.permissions.KaAnalysisPermissionRegistry"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.permissions.KaBaseAnalysisPermissionRegistry"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.permissions.KaFirAnalysisPermissionRegistry"
     />
 
     <projectService
         serviceInterface="org.jetbrains.kotlin.analysis.api.platform.permissions.KaAnalysisPermissionChecker"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.permissions.KaBaseAnalysisPermissionChecker"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.permissions.KaFirAnalysisPermissionChecker"
     />
 
     <projectService
         serviceInterface="org.jetbrains.kotlin.analysis.api.platform.projectStructure.KaResolutionScopeProvider"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.projectStructure.KaBaseResolutionScopeProvider"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.projectStructure.KaFirResolutionScopeProvider"
     />
 
     <projectService
         serviceInterface="org.jetbrains.kotlin.analysis.api.platform.lifetime.KaLifetimeTracker"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.lifetime.KaBaseLifetimeTracker"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.lifetime.KaFirLifetimeTracker"
     />
 
     <projectService
         serviceInterface="org.jetbrains.kotlin.analysis.api.platform.projectStructure.KaContentScopeProvider"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.projectStructure.KaBaseContentScopeProvider"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.projectStructure.KaFirContentScopeProvider"
     />
 
     <projectService
         serviceInterface="org.jetbrains.kotlin.analysis.api.platform.projectStructure.KaGlobalSearchScopeMerger"
-        serviceImplementation="org.jetbrains.kotlin.analysis.api.impl.base.projectStructure.KotlinOptimizingGlobalSearchScopeMerger"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.projectStructure.KotlinOptimizingGlobalSearchScopeMerger"
     />
 
     <applicationService serviceImplementation="org.jetbrains.kotlin.analysis.decompiled.light.classes.origin.KotlinDeclarationInCompiledFileSearcher" />
@@ -166,6 +160,11 @@
         serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.rendering.KaInternalsRendererProviderImpl"
     />
 
+    <applicationService
+        serviceInterface="org.jetbrains.kotlin.analysis.api.internals.KaInternalsObsoleteRendererImplementationProvider"
+        serviceImplementation="org.jetbrains.kotlin.analysis.api.fir.renderer.KaInternalsObsoleteRendererImplementationProviderImpl"
+    />
+
     <registryKey
         defaultValue="true"
         description="Enable automatic dangling file resolution mode calculation"
@@ -196,17 +195,17 @@
   </extensions>
 
   <extensions defaultExtensionNs="org.jetbrains.kotlin">
-    <kotlinContentScopeRefiner implementation="org.jetbrains.kotlin.analysis.api.impl.base.projectStructure.KaResolveExtensionToContentScopeRefinerBridge"/>
+    <kotlinContentScopeRefiner implementation="org.jetbrains.kotlin.analysis.api.fir.projectStructure.KaResolveExtensionToContentScopeRefinerBridge"/>
     <kotlinGlobalSearchScopeMergeStrategy
-        implementation="org.jetbrains.kotlin.analysis.api.impl.base.projectStructure.KotlinUnionScopeMergeStrategy"
+        implementation="org.jetbrains.kotlin.analysis.api.fir.projectStructure.KotlinUnionScopeMergeStrategy"
         order="first"/>
 
     <!-- We merge intersection scopes right after flattening union scopes. This allows the merger to profit from nested union scopes being
          flattened (which may contain intersection scopes), while also cutting down on the number of scopes passed to later mergers. -->
     <kotlinGlobalSearchScopeMergeStrategy
-        implementation="org.jetbrains.kotlin.analysis.api.impl.base.projectStructure.KotlinIntersectionScopeMergeStrategy"
+        implementation="org.jetbrains.kotlin.analysis.api.fir.projectStructure.KotlinIntersectionScopeMergeStrategy"
         order="first"/>
-    <kotlinGlobalSearchScopeMergeStrategy implementation="org.jetbrains.kotlin.analysis.api.impl.base.projectStructure.KotlinResolveExtensionGeneratedFileScopeMergeStrategy"/>
+    <kotlinGlobalSearchScopeMergeStrategy implementation="org.jetbrains.kotlin.analysis.api.fir.projectStructure.KotlinResolveExtensionGeneratedFileScopeMergeStrategy"/>
 
     <kotlinContentScopeRefiner implementation="org.jetbrains.kotlin.analysis.api.fir.projectStructure.KaFirLibraryTargetPlatformContentScopeRefiner"/>
 
@@ -224,13 +223,6 @@
     <extensionPoint
         qualifiedName="org.jetbrains.kotlin.kaResolveExtensionProvider"
         interface="org.jetbrains.kotlin.analysis.api.resolve.extensions.KaResolveExtensionProvider"
-        area="IDEA_PROJECT"
-        dynamic="true"
-    />
-
-    <extensionPoint
-        qualifiedName="org.jetbrains.kotlin.psiReferenceProvider"
-        interface="org.jetbrains.kotlin.references.KotlinPsiReferenceProviderContributor"
         area="IDEA_PROJECT"
         dynamic="true"
     />

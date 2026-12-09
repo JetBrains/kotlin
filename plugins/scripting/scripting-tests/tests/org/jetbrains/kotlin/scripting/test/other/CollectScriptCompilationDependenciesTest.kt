@@ -11,12 +11,10 @@ import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.common.allFiles
 import org.jetbrains.kotlin.cli.common.collectSources
 import org.jetbrains.kotlin.cli.common.config.addKotlinSourceRoot
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoots
-import org.jetbrains.kotlin.cli.jvm.config.jvmClasspathRoots
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
 import org.jetbrains.kotlin.script.loadScriptingPlugin
@@ -31,7 +29,10 @@ import org.jetbrains.kotlin.test.TestJdkKind
 import org.jetbrains.kotlin.test.testFramework.RunAll
 import org.jetbrains.kotlin.utils.PathUtil
 import java.io.File
+import kotlin.script.experimental.api.ScriptCompilationConfiguration
+import kotlin.script.experimental.api.dependencies
 import kotlin.script.experimental.host.ScriptingHostConfiguration
+import kotlin.script.experimental.jvm.JvmDependencyFromClassLoader
 import kotlin.script.experimental.jvm.defaultJvmScriptingHostConfiguration
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -54,6 +55,11 @@ class CollectScriptCompilationDependenciesTest {
     @Test
     fun testCascadeImport() {
         runTest("imp_imp_leaf.req1.kts", listOf("imp_leaf.req1.kts", "leaf.req1.kts"))
+    }
+
+    @Test
+    fun testCascadeImportWithClassLoaderDependency() {
+        runTest("imp_imp_leaf.req1.kts", listOf("imp_leaf.req1.kts", "leaf.req1.kts"), useClassLoaderDependency = true)
     }
 
     @Test
@@ -85,16 +91,17 @@ class CollectScriptCompilationDependenciesTest {
         )
     }
 
-    private fun runTest(scriptFile: String, expectedDependencies: List<String>, classPath: List<File> = emptyList()) {
+    private fun runTest(
+        scriptFile: String,
+        expectedDependencies: List<String>,
+        classPath: List<File> = emptyList(),
+        useClassLoaderDependency: Boolean = false,
+    ) {
         val configuration = KotlinTestUtils.newConfiguration(ConfigurationKind.NO_KOTLIN_REFLECT, TestJdkKind.MOCK_JDK).apply {
             updateWithBaseCompilerArguments()
             add(
                 ScriptingConfigurationKeys.SCRIPT_DEFINITIONS,
-                ScriptDefinition.FromTemplate(
-                    ScriptingHostConfiguration(defaultJvmScriptingHostConfiguration),
-                    TestScriptWithRequire::class,
-                    ScriptDefinition::class
-                )
+                createScriptDefinition(useClassLoaderDependency)
             )
 
             addJvmClasspathRoots(listOf(PathUtil.getResourcePathForClass(TestScriptWithRequire::class.java)))
@@ -105,7 +112,7 @@ class CollectScriptCompilationDependenciesTest {
         }
 
         @OptIn(CoreEnvironmentDeprecation::class)
-        val environment = KotlinCoreEnvironment.createForTests(testRootDisposable, configuration, EnvironmentConfigFiles.JVM_CONFIG_FILES)
+        val environment = KotlinCoreEnvironment.create(testRootDisposable, configuration)
 
         val updatedClasspath = mutableListOf<File>()
         val baseProjectEnvironment = environment.toVfsBasedProjectEnvironment()
@@ -118,15 +125,6 @@ class CollectScriptCompilationDependenciesTest {
         }
 
         val expectedSources = (expectedDependencies + scriptFile).sorted()
-
-        // the legacy (PSI-based) pipeline collects the sources via the `CollectAdditionalSourcesExtension` during the environment creation
-        val legacySources = environment.getSourceFiles().map { it.name }.sorted()
-        assertContentEquals(expectedSources, legacySources)
-        if (classPath.isNotEmpty()) {
-            val legacyClasspath = environment.configuration.jvmClasspathRoots
-            assertTrue(legacyClasspath.containsAll(classPath), "expect that $legacyClasspath contains $classPath")
-        }
-
         val actualSources = collectSources(configuration, projectEnvironment).allFiles.map { it.name }.sorted()
 
         assertContentEquals(expectedSources, actualSources)
@@ -134,5 +132,24 @@ class CollectScriptCompilationDependenciesTest {
         if (classPath.isNotEmpty()) {
             assertTrue(updatedClasspath.containsAll(classPath), "expect that $updatedClasspath contains $classPath")
         }
+    }
+
+    private fun createScriptDefinition(useClassLoaderDependency: Boolean): ScriptDefinition {
+        val baseDefinition = ScriptDefinition.FromTemplate(
+            ScriptingHostConfiguration(defaultJvmScriptingHostConfiguration),
+            TestScriptWithRequire::class,
+            ScriptDefinition::class
+        )
+        if (!useClassLoaderDependency) return baseDefinition
+
+        val compilationConfiguration = ScriptCompilationConfiguration(baseDefinition.compilationConfiguration) {
+            this[ScriptCompilationConfiguration.dependencies] =
+                listOf(JvmDependencyFromClassLoader { TestScriptWithRequire::class.java.classLoader })
+        }
+        return ScriptDefinition.FromConfigurations(
+            baseDefinition.hostConfiguration,
+            compilationConfiguration,
+            baseDefinition.evaluationConfiguration,
+        )
     }
 }

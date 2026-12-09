@@ -5,20 +5,25 @@
 
 package org.jetbrains.kotlin.fir.analysis.diagnostics
 
-import com.intellij.lang.LighterASTTokenNode
-import com.intellij.psi.TokenType
 import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.diagnostics.*
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.analysis.checkers.projectionKindAsString
 import org.jetbrains.kotlin.fir.analysis.checkers.type.FirDynamicUnsupportedChecker
-import org.jetbrains.kotlin.fir.analysis.getChild
+import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.builder.FirSyntaxErrors
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
+import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.declarations.FirFile
+import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
+import org.jetbrains.kotlin.fir.declarations.constructors
+import org.jetbrains.kotlin.fir.declarations.fullyExpandedClass
+import org.jetbrains.kotlin.fir.declarations.isDeprecationLevelHidden
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.diagnostics.*
 import org.jetbrains.kotlin.fir.expressions.*
@@ -34,21 +39,24 @@ import org.jetbrains.kotlin.fir.resolve.inference.model.ConeReceiverConstraintPo
 import org.jetbrains.kotlin.fir.resolve.substitution.asCone
 import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.asCone
 import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.fir.syntax.syntaxComponent
+import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.SpecialNames
-import org.jetbrains.kotlin.psi.KtLambdaExpression
 import org.jetbrains.kotlin.resolve.calls.inference.model.*
 import org.jetbrains.kotlin.resolve.calls.tower.ApplicabilityDetail
 import org.jetbrains.kotlin.resolve.calls.tower.CandidateApplicability
 import org.jetbrains.kotlin.resolve.calls.tower.isSuccess
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
+import org.jetbrains.kotlin.syntax.ParseTreeKind
 import org.jetbrains.kotlin.types.EmptyIntersectionTypeKind
 import org.jetbrains.kotlin.types.model.K2Only
 import org.jetbrains.kotlin.util.ArrayLiteralResolution
-import org.jetbrains.kotlin.util.getPreviousSibling
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
@@ -156,6 +164,7 @@ private fun ConeInapplicableCandidateError.mapInapplicableCandidateError(
                         )
                     },
                     isMismatchDueToNullability = rootCause.isMismatchDueToNullability,
+                    parameter = candidate.argumentMapping.entries.find { it.key.expression.unwrapArgument() == rootCause.argument }?.value?.symbol,
                     candidate = candidate,
                     rootCause.anonymousFunctionIfReturnExpression,
                     argument = rootCause.argument,
@@ -176,6 +185,8 @@ private fun ConeInapplicableCandidateError.mapInapplicableCandidateError(
                         typeContext,
                     ),
                     false,
+                    candidate.argumentMapping.entries.find { it.key.expression.unwrapArgument() == rootCause.lambdaExpression }?.value?.symbol,
+                    rootCause.lambdaExpression,
                     session // not isMismatchDueToNullability
                 )
             }
@@ -229,7 +240,7 @@ private fun ConeInapplicableCandidateError.mapInapplicableCandidateError(
             )
 
             is NonVarargSpread -> FirErrors.NON_VARARG_SPREAD.createOn(
-                rootCause.argument.source?.getChild(KtTokens.MUL, depth = 1)!!,
+                with(session.syntaxComponent) { rootCause.argument.source?.getChild(KotlinSyntaxTokenIds.MUL, depth = 1) }!!,
                 session
             )
             is ArgumentPassedTwice -> FirErrors.ARGUMENT_PASSED_TWICE.createOn(rootCause.argument.source, session)
@@ -245,6 +256,8 @@ private fun ConeInapplicableCandidateError.mapInapplicableCandidateError(
                 FirErrors.NO_VALUE_FOR_PARAMETER.createOn(
                     qualifiedAccessSource ?: source,
                     symbol.resolvedReturnType.valueParameterName(session) ?: symbol.name,
+                    symbol.resolvedReturnType.substituteTypeParameterTypes(candidate, typeContext).takeIf { it !is ConeErrorType }
+                        ?: symbol.resolvedReturnType.takeIf { it !is ConeErrorType },
                     session
                 )
             }
@@ -364,7 +377,7 @@ private fun ConeInapplicableCandidateError.mapInapplicableCandidateError(
                 qualifiedAccessSource ?: source,
                 LanguageFeature.CompanionBlocks to session.languageVersionSettings,
                 session,
-                positioningStrategy = SourceElementPositioningStrategies.REFERENCE_BY_QUALIFIED,
+                positioningStrategyKind = PositioningStrategyKinds.REFERENCE_BY_QUALIFIED,
             )
 
             else -> genericDiagnostic.takeIf { candidate.symbol !is FirSyntheticFunctionSymbol }
@@ -484,6 +497,7 @@ private fun ConeAmbiguityError.mapConeAmbiguityError(
                 FirErrors.NONE_APPLICABLE.createOn(
                     source,
                     candidatesWithFilteredDiagnostics,
+                    callOrAssignmentSource,
                     session
                 )
             )
@@ -613,6 +627,13 @@ private fun ConeDiagnostic.mapOtherDiagnostic(
     is ConeInapplicableWrongReceiver -> when (val diagnostic = primaryDiagnostic) {
         is DynamicReceiverExpectedButWasNonDynamic ->
             FirErrors.DYNAMIC_RECEIVER_EXPECTED_BUT_WAS_NON_DYNAMIC.createOn(source, diagnostic.actualType, session)
+        is InapplicableCompanionExtensionReceiver ->
+            FirErrors.UNRESOLVED_REFERENCE_WRONG_COMPANION_RECEIVER.createOn(
+                source,
+                this.candidateSymbol,
+                diagnostic.actualClassId,
+                session,
+            )
         else -> FirErrors.UNRESOLVED_REFERENCE_WRONG_RECEIVER.createOn(
             source,
             this.candidateSymbol, this.operatorToken,
@@ -625,7 +646,12 @@ private fun ConeDiagnostic.mapOtherDiagnostic(
             session,
         )
     }
-    is ConeNoCompanionObject -> FirErrors.NO_COMPANION_OBJECT.createOn(source, this.candidateSymbol as FirClassLikeSymbol<*>, session)
+    is ConeNoCompanionObject -> FirErrors.NO_COMPANION_OBJECT.createOn(
+        source,
+        a = this.candidateSymbol as FirClassLikeSymbol<*>,
+        b = suggestConstructorForQualifier(candidate, session = session),
+        session
+    )
 
     is ConeOperatorAmbiguityError -> FirErrors.ASSIGN_OPERATOR_AMBIGUITY.createOn(source, this.candidateSymbols, session)
     is ConeVariableExpectedError -> FirErrors.VARIABLE_EXPECTED.createOn(source, session)
@@ -670,7 +696,7 @@ private fun ConeDiagnostic.mapOtherDiagnostic(
     is ConeCannotInferTypeParameterType -> FirErrors.CANNOT_INFER_PARAMETER_TYPE.createOn(source, this.typeParameter, session)
     is ConeCannotInferValueParameterType -> when {
         isTopLevelLambda -> FirErrors.VALUE_PARAMETER_WITHOUT_EXPLICIT_TYPE.createOn(source, session)
-        source?.elementType == KtNodeTypes.THIS_EXPRESSION -> FirErrors.CANNOT_INFER_RECEIVER_PARAMETER_TYPE.createOn(source, session)
+        source?.syntaxId == KotlinSyntaxNodeTypeIds.THIS_EXPRESSION -> FirErrors.CANNOT_INFER_RECEIVER_PARAMETER_TYPE.createOn(source, session)
         else -> (this.valueParameter ?: valueParameter?.symbol)?.takeIf { !it.name.isSpecial }?.let { valueParameterSymbol ->
             FirErrors.CANNOT_INFER_VALUE_PARAMETER_TYPE.createOn(
                 source, valueParameterSymbol, session
@@ -686,6 +712,7 @@ private fun ConeDiagnostic.mapOtherDiagnostic(
     is ConeContractDescriptionError -> FirErrors.ERROR_IN_CONTRACT_DESCRIPTION.createOn(source, this.reason, session)
     is ConeTypeParameterSupertype -> FirErrors.SUPERTYPE_NOT_A_CLASS_OR_INTERFACE.createOn(source, this.reason, session)
     is ConeUnionTypeInSupertype -> FirErrors.SUPERTYPE_NOT_A_CLASS_OR_INTERFACE.createOn(source, this.reason, session)
+    is ConeIllegalProjectionInExpansion -> FirErrors.ILLEGAL_PROJECTION_IN_TYPEALIAS_EXPANSION.createOn(source, session)
     is ConeTypeParameterInQualifiedAccess -> runIf(forNoneApplicable) { // when not for NONE_APPLICABLE, reported in various checkers
         FirErrors.TYPE_PARAMETER_IS_NOT_AN_EXPRESSION.createOn(source, this.symbol, session)
     }
@@ -712,6 +739,11 @@ private fun ConeDiagnostic.mapOtherDiagnostic(
             session
         )
     is ConeAmbiguousFunctionTypeKinds -> FirErrors.AMBIGUOUS_FUNCTION_TYPE_KIND.createOn(source, kinds, session)
+    is ConeFunctionWithTooLargeArity -> FirErrors.FUNCTION_TYPE_OF_TOO_LARGE_ARITY.createOn(
+        source,
+        kind.numberedClassId(arity), kind.maxArity,
+        session
+    )
     is ConeUnsupportedClassLiteralsWithEmptyLhs -> FirErrors.UNSUPPORTED_CLASS_LITERALS_WITH_EMPTY_LHS.createOn(source, session)
     is ConeMultipleLabelsAreForbidden -> FirErrors.MULTIPLE_LABELS_ARE_FORBIDDEN.createOn(this.source, session)
     is ConeTypeMismatch -> FirErrors.TYPE_MISMATCH.createOn(source, lowerType, upperType, false, session)
@@ -725,6 +757,30 @@ private fun ConeDiagnostic.mapOtherDiagnostic(
     }
     else -> throw IllegalArgumentException("Unsupported diagnostic type: ${this.javaClass}")
 }
+
+context(session: FirSession)
+fun suggestConstructorForQualifier(candidate: AbstractCallCandidate<*>): FirConstructorSymbol? =
+    suggestConstructorForQualifier(candidate.symbol, candidate.callInfo.containingFile, candidate.callInfo.containingDeclarations)
+
+@OptIn(SymbolInternals::class)
+context(session: FirSession)
+fun suggestConstructorForQualifier(
+    symbol: FirBasedSymbol<*>,
+    containingFile: FirFile,
+    containingDeclarations: List<FirDeclaration>,
+): FirConstructorSymbol? = (symbol as? FirClassLikeSymbol<*>)?.fullyExpandedClass(session)
+    ?.takeIf { it.isClass && (it.modality == Modality.FINAL || it.modality == Modality.OPEN) }
+    ?.constructors(session)
+    ?.filter {
+        it.lazyResolveToPhase(FirResolvePhase.STATUS)
+        session.visibilityChecker.isVisible(
+            declaration = it.fir, session = session, useSiteFile = containingFile,
+            containingDeclarations = containingDeclarations,
+            dispatchReceiver = null,
+        )
+    }?.filter { !it.isDeprecationLevelHidden(session) }
+    ?.takeIf { it.isNotEmpty() }
+    ?.minBy { it.valueParameterSymbols.size }
 
 private fun inapplicableNullableReceiver(
     candidate: AbstractCallCandidate<*>,
@@ -742,18 +798,21 @@ private fun inapplicableNullableReceiver(
     val receiverExpression = candidate.callInfo.explicitReceiver
     val singleArgument = candidate.callInfo.argumentList.arguments.singleOrNull()
     if (receiverExpression != null && singleArgument != null &&
-        (source?.elementType == KtNodeTypes.OPERATION_REFERENCE || source?.elementType == KtNodeTypes.BINARY_EXPRESSION) &&
+        (source?.syntaxId == KotlinSyntaxNodeTypeIds.OPERATION_REFERENCE || source?.syntaxId == KotlinSyntaxNodeTypeIds.BINARY_EXPRESSION) &&
         (candidateFunctionSymbol?.isOperator == true || candidateFunctionSymbol?.isInfix == true)
     ) {
         // For augmented assignment operations (e.g., `a += b`), the source is the entire binary expression (BINARY_EXPRESSION).
-        // TODO, KT-59809: No need to check for source.elementType == BINARY_EXPRESSION if we use operator as callee reference source
+        // TODO, KT-59809: No need to check for source.syntaxId == BINARY_EXPRESSION if we use operator as callee reference source
         //  (see FirExpressionsResolveTransformer.transformAssignmentOperatorStatement)
-        val operationSource = if (source.elementType == KtNodeTypes.BINARY_EXPRESSION) {
-            source.getChild(KtNodeTypes.OPERATION_REFERENCE)
-        } else {
-            source
+        val hasIdentifier = with(session.syntaxComponent) {
+            val operationSource = if (source.syntaxId == KotlinSyntaxNodeTypeIds.BINARY_EXPRESSION) {
+                source.getChild(KotlinSyntaxNodeTypeIds.OPERATION_REFERENCE)
+            } else {
+                source
+            }
+            operationSource?.getChild(KotlinSyntaxTokenIds.IDENTIFIER) != null
         }
-        return if (operationSource?.getChild(KtTokens.IDENTIFIER) != null) {
+        return if (hasIdentifier) {
             FirErrors.UNSAFE_INFIX_CALL.createOn(
                 source,
                 rootCause.actualType,
@@ -788,31 +847,10 @@ private fun inapplicableNullableReceiver(
 }
 
 private fun unexpectedTrailingLambdaOnNewLineOrNull(argument: FirExpression, session: FirSession): KtDiagnostic? {
-    fun KtLightSourceElement.isTrailingLambdaOnNewLine(): Boolean {
-        var parent = treeStructure.getParent(this.lighterASTNode) ?: return false
-        if (parent.tokenType == KtNodeTypes.LABELED_EXPRESSION) {
-            parent = treeStructure.getParent(parent) ?: return false
-        }
-        if (parent.tokenType == KtNodeTypes.LAMBDA_ARGUMENT) {
-            // Only trivia separates the lambda from the rest of the call, so the walk stops at the first preceding element
-            var prevSibling = parent.getPreviousSibling(treeStructure)
-            while (prevSibling is LighterASTTokenNode) {
-                if (prevSibling.tokenType == TokenType.WHITE_SPACE && prevSibling.text.contains("\n")) {
-                    return true
-                }
-                prevSibling = prevSibling.getPreviousSibling(treeStructure)
-            }
-        }
-        return false
-    }
-
-    return when (val argumentSource = argument.source) {
-        is KtPsiSourceElement if argumentSource.psi.let { it is KtLambdaExpression && it.isTrailingLambdaOnNewLine }
-            -> FirErrors.UNEXPECTED_TRAILING_LAMBDA_ON_A_NEW_LINE.createOn(argumentSource, session)
-        is KtLightSourceElement if argumentSource.isTrailingLambdaOnNewLine()
-            -> FirErrors.UNEXPECTED_TRAILING_LAMBDA_ON_A_NEW_LINE.createOn(argumentSource, session)
-        else
-            -> null
+    val argumentSource = argument.source ?: return null
+    val isTrailingLambdaOnNewLine = with(session.syntaxComponent) { argumentSource.isTrailingLambdaOnNewLine() }
+    return runIf(isTrailingLambdaOnNewLine) {
+        FirErrors.UNEXPECTED_TRAILING_LAMBDA_ON_A_NEW_LINE.createOn(argumentSource, session)
     }
 }
 
@@ -821,12 +859,13 @@ private fun argumentTypeMismatch(
     expectedType: ConeKotlinType,
     actualType: ConeKotlinType,
     isMismatchDueToNullability: Boolean,
+    parameter: FirValueParameterSymbol?,
     candidate: AbstractCallCandidate<*>,
     /**
      * See [ArgumentTypeMismatch.anonymousFunctionIfReturnExpression]
      */
-    anonymousFunctionIfReturnExpression: FirAnonymousFunction?,
-    argument: FirElement,
+    anonymousFunctionIfReturnExpression: FirAnonymousFunctionExpression?,
+    argument: FirExpression,
     session: FirSession,
 ): List<KtDiagnostic> {
     val symbol = candidate.symbol as FirCallableSymbol
@@ -842,7 +881,7 @@ private fun argumentTypeMismatch(
     val diagnostic = when {
         anonymousFunctionIfReturnExpression != null ->
             FirErrors.RETURN_TYPE_MISMATCH.createOn(
-                source, expectedType, actualType, anonymousFunctionIfReturnExpression, isMismatchDueToNullability, session
+                source, expectedType, actualType, anonymousFunctionIfReturnExpression.anonymousFunction, isMismatchDueToNullability, session
             )
         expectedType is ConeCapturedType && expectedType.isBasedOnStarOrOut() && receiverType != null ->
             FirErrors.MEMBER_PROJECTED_OUT.createOn(
@@ -873,6 +912,8 @@ private fun argumentTypeMismatch(
                 actualType,
                 expectedType,
                 isMismatchDueToNullability,
+                parameter,
+                argument,
                 session
             )
         }
@@ -881,7 +922,9 @@ private fun argumentTypeMismatch(
             actualType,
             expectedType,
             isMismatchDueToNullability,
-            session
+            parameter,
+            argument,
+            session,
         )
     }
 
@@ -923,10 +966,10 @@ private fun ConstraintSystemError.mapConstraintSystemError(
     val diagnostic = when (this) {
         is NewConstraintError -> {
             val position = position.from
-            val [argument, reportOn] =
+            val [argumentExpression, reportOn] =
                 when (position) {
                     is ConeArgumentConstraintPosition -> position.argument to null
-                    is ConeLambdaArgumentConstraintPosition -> position.lambda to position.anonymousFunctionReturnExpression?.source
+                    is ConeLambdaArgumentConstraintPosition -> position.lambdaExpression to position.anonymousFunctionReturnExpression?.source
                     is ConeReceiverConstraintPosition -> position.argument to (position.argument.source.takeIf { it?.kind == KtRealSourceElementKind }
                         ?: position.source)
                     // ConeExpectedTypeConstraintPosition is processed below,
@@ -939,17 +982,22 @@ private fun ConstraintSystemError.mapConstraintSystemError(
                     // Finally, ConeDeclaredUpperBoundConstraintPosition never occurs here
                     else -> null to null
                 }
+            val argument = when (position) {
+                is ConeLambdaArgumentConstraintPosition -> position.lambda
+                else -> argumentExpression
+            }
 
             val typeMismatchDueToNullability = typeContext.isTypeMismatchDueToNullability(lowerConeType, upperConeType)
-            argument?.let {
+            argumentExpression?.let {
                 return argumentTypeMismatch(
                     source = reportOn ?: it.source ?: source,
                     expectedType = upperConeType.substituteTypeVariableTypes(candidate, typeContext),
                     actualType = lowerConeType.substituteTypeVariableTypes(candidate, typeContext),
                     isMismatchDueToNullability = typeMismatchDueToNullability,
+                    parameter = candidate.argumentMapping.entries.find { it.key.expression.unwrapArgument() == argument }?.value?.symbol,
                     candidate = candidate,
-                    anonymousFunctionIfReturnExpression = (position as? ConeLambdaArgumentConstraintPosition)?.lambda,
-                    argument = it,
+                    anonymousFunctionIfReturnExpression = (position as? ConeLambdaArgumentConstraintPosition)?.lambdaExpression,
+                    argument = argumentExpression,
                     session = session,
                 )
             }
@@ -1066,6 +1114,9 @@ private fun ConeKotlinType.substituteTypeVariableTypes(
     return substitutor.substituteOrSelf(this).removeTypeVariableTypes(typeContext, TypeVariableReplacement.ErrorType)
 }
 
+private fun ConeKotlinType.substituteTypeParameterTypes(candidate: AbstractCallCandidate<*>, typeContext: ConeInferenceContext): ConeKotlinType =
+    candidate.substitutor.substituteOrSelf(this).substituteTypeVariableTypes(candidate, typeContext)
+
 private fun inferredIntoEmptyIntersection(
     source: KtSourceElement?,
     typeVariable: ConeTypeVariable,
@@ -1107,10 +1158,10 @@ private fun ConeSimpleDiagnostic.getFactory(source: KtSourceElement?): KtDiagnos
         DiagnosticKind.RecursionInImplicitTypes -> FirErrors.RECURSION_IN_IMPLICIT_TYPES
         DiagnosticKind.Java -> FirErrors.ERROR_FROM_JAVA_RESOLUTION
         DiagnosticKind.SuperNotAllowed -> FirErrors.SUPER_IS_NOT_AN_EXPRESSION
-        DiagnosticKind.ExpressionExpected -> when (source?.elementType) {
-            KtNodeTypes.BINARY_EXPRESSION -> FirErrors.ASSIGNMENT_IN_EXPRESSION_CONTEXT
-            KtNodeTypes.FUN -> FirErrors.ANONYMOUS_FUNCTION_WITH_NAME
-            KtNodeTypes.WHEN_CONDITION_IN_RANGE, KtNodeTypes.WHEN_CONDITION_IS_PATTERN, KtNodeTypes.WHEN_CONDITION_EXPRESSION ->
+        DiagnosticKind.ExpressionExpected -> when (source?.syntaxId) {
+            KotlinSyntaxNodeTypeIds.BINARY_EXPRESSION -> FirErrors.ASSIGNMENT_IN_EXPRESSION_CONTEXT
+            KotlinSyntaxNodeTypeIds.FUNCTION -> FirErrors.ANONYMOUS_FUNCTION_WITH_NAME
+            KotlinSyntaxNodeTypeIds.WHEN_CONDITION_IN_RANGE, KotlinSyntaxNodeTypeIds.WHEN_CONDITION_IS_PATTERN, KotlinSyntaxNodeTypeIds.WHEN_CONDITION_EXPRESSION ->
                 FirErrors.EXPECTED_CONDITION
             else -> FirErrors.EXPRESSION_EXPECTED
         }
@@ -1152,13 +1203,20 @@ private fun ConeSimpleDiagnostic.getFactory(source: KtSourceElement?): KtDiagnos
     }
 }
 
-private fun FirSession.toDiagnosticContext(): DiagnosticBaseContext {
-    // Data class is required to preserve structural equality of KtDiagnostics.
+private fun FirSession.toDiagnosticContext(): DiagnosticContext {
+    // Data class is required to preserve structural equality of KtDiagnostics, TODO: KT-91957
     data class SessionWrapper(
         override val session: FirSession
-    ) : DiagnosticBaseContext, SessionHolder {
+    ) : DiagnosticContext, SessionHolder {
         override val languageVersionSettings: LanguageVersionSettings
             get() = session.languageVersionSettings
+
+        override val containingFile: KtSourceFile? get() = null
+
+        override val parseTreeKind: ParseTreeKind
+            get() = session.syntaxComponent.parseTreeKind
+
+        override fun isDiagnosticSuppressed(diagnostic: KtDiagnostic): Boolean = false
     }
 
     return SessionWrapper(this)
@@ -1168,9 +1226,9 @@ private fun FirSession.toDiagnosticContext(): DiagnosticBaseContext {
 internal fun KtDiagnosticFactory0.createOn(
     element: KtSourceElement?,
     session: FirSession,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null,
+    positioningStrategyKind: PositioningStrategyKind? = null,
 ): KtDiagnostic? {
-    return onOrFallback(element, positioningStrategy, session.toDiagnosticContext())
+    return onOrFallback(element, positioningStrategyKind, session.toDiagnosticContext())
 }
 
 @OptIn(InternalDiagnosticFactoryMethod::class)
@@ -1178,9 +1236,9 @@ internal fun <A> KtDiagnosticFactory1<A>.createOn(
     element: KtSourceElement?,
     a: A,
     session: FirSession,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null,
+    positioningStrategyKind: PositioningStrategyKind? = null,
 ): KtDiagnostic? {
-    return onOrFallback(element, a, positioningStrategy, session.toDiagnosticContext())
+    return onOrFallback(element, a, positioningStrategyKind, session.toDiagnosticContext())
 }
 
 @OptIn(InternalDiagnosticFactoryMethod::class)
@@ -1189,9 +1247,9 @@ internal fun <A, B> KtDiagnosticFactory2<A, B>.createOn(
     a: A,
     b: B,
     session: FirSession,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null,
+    positioningStrategyKind: PositioningStrategyKind? = null,
 ): KtDiagnostic? {
-    return onOrFallback(element, a, b, positioningStrategy, session.toDiagnosticContext())
+    return onOrFallback(element, a, b, positioningStrategyKind, session.toDiagnosticContext())
 }
 
 @OptIn(InternalDiagnosticFactoryMethod::class)
@@ -1201,9 +1259,9 @@ internal fun <A, B, C> KtDiagnosticFactory3<A, B, C>.createOn(
     b: B,
     c: C,
     session: FirSession,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null,
+    positioningStrategyKind: PositioningStrategyKind? = null,
 ): KtDiagnostic? {
-    return onOrFallback(element, a, b, c, positioningStrategy, session.toDiagnosticContext())
+    return onOrFallback(element, a, b, c, positioningStrategyKind, session.toDiagnosticContext())
 }
 
 @OptIn(InternalDiagnosticFactoryMethod::class)
@@ -1214,7 +1272,21 @@ internal fun <A, B, C, D> KtDiagnosticFactory4<A, B, C, D>.createOn(
     c: C,
     d: D,
     session: FirSession,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null,
+    positioningStrategyKind: PositioningStrategyKind? = null,
 ): KtDiagnostic? {
-    return onOrFallback(element, a, b, c, d, positioningStrategy, session.toDiagnosticContext())
+    return onOrFallback(element, a, b, c, d, positioningStrategyKind, session.toDiagnosticContext())
+}
+
+@OptIn(InternalDiagnosticFactoryMethod::class)
+internal fun <A, B, C, D, E> KtDiagnosticFactory5<A, B, C, D, E>.createOn(
+    element: KtSourceElement?,
+    a: A,
+    b: B,
+    c: C,
+    d: D,
+    e: E,
+    session: FirSession,
+    positioningStrategyKind: PositioningStrategyKind? = null,
+): KtDiagnostic? {
+    return onOrFallback(element, a, b, c, d, e, positioningStrategyKind, session.toDiagnosticContext())
 }

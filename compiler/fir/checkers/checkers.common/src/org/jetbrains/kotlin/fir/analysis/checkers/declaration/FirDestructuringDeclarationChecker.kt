@@ -5,8 +5,11 @@
 
 package org.jetbrains.kotlin.fir.analysis.checkers.declaration
 
-import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
+import org.jetbrains.kotlin.fir.syntax.withSyntax
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
@@ -18,7 +21,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaredMemberScope
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.analysis.diagnostics.toFirDiagnostics
 import org.jetbrains.kotlin.fir.analysis.diagnostics.toInvisibleReferenceDiagnostic
-import org.jetbrains.kotlin.fir.analysis.getChild
+import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
@@ -36,11 +39,11 @@ import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.getDeclaredConstructors
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirLocalPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -61,7 +64,13 @@ object FirDestructuringDeclarationChecker : FirPropertyChecker(MppCheckerKind.Co
     override fun check(declaration: FirProperty) {
         val source = declaration.source ?: return
         // val (...) = `destructuring_declaration`
-        if (source.elementType == KtNodeTypes.DESTRUCTURING_DECLARATION) {
+        if (source.syntaxId == KotlinSyntaxNodeTypeIds.DESTRUCTURING_DECLARATION) {
+            // Only top-level and member containers outside of scripts are regular properties,
+            // local and script top-level containers are local variables
+            if (declaration.symbol !is FirLocalPropertySymbol) {
+                reporter.reportOn(source, FirErrors.NON_LOCAL_DESTRUCTURING_DECLARATION)
+            }
+
             checkInitializer(source, declaration.initializer)
             checkSquareBracketsLanguageFeature(source)
             return
@@ -72,14 +81,14 @@ object FirDestructuringDeclarationChecker : FirPropertyChecker(MppCheckerKind.Co
         }
 
         // val (`destructuring_declaration_entry`, ...) = ...
-        if (source.elementType != KtNodeTypes.DESTRUCTURING_DECLARATION_ENTRY) return
+        if (source.syntaxId != KotlinSyntaxNodeTypeIds.DESTRUCTURING_DECLARATION_ENTRY) return
 
         val initializer = declaration.initializer as? FirQualifiedAccessExpression ?: return
         val originalDestructuringDeclaration = getDestructuringVariableOfEntry(declaration) ?: return
         val originalDestructuringDeclarationOrInitializer =
             when (originalDestructuringDeclaration) {
                 is FirProperty -> {
-                    if (originalDestructuringDeclaration.initializer?.source?.elementType == KtNodeTypes.FOR) {
+                    if (originalDestructuringDeclaration.initializer?.source?.syntaxId == KotlinSyntaxNodeTypeIds.FOR) {
                         // for ((entry, ...) = `destructuring_declaration`) { ... }
                         // It will be wrapped as `next()` call whose explicit receiver is `iterator()` on the actual source.
                         val iterator = originalDestructuringDeclaration.initializer?.explicitReceiverOfQualifiedAccess
@@ -96,7 +105,7 @@ object FirDestructuringDeclarationChecker : FirPropertyChecker(MppCheckerKind.Co
                 else -> null
             } ?: return
 
-        val syntax = source.syntaxKind(originalDestructuringDeclaration)
+        val syntax = withSyntax { source.syntaxKind(originalDestructuringDeclaration) }
 
         if (syntax == DestructuringSyntax.ParensFull) {
             checkFullFormLanguageFeature(source)
@@ -105,7 +114,7 @@ object FirDestructuringDeclarationChecker : FirPropertyChecker(MppCheckerKind.Co
         if (initializer !is FirComponentCall) return
 
         // We check above that initializer is a component call, therefore, we must have positional destructuring.
-        source.getChild(KtTokens.EQ, depth = 1)?.let {
+        withSyntax { source.getChild(KotlinSyntaxTokenIds.EQ, depth = 1) }?.let {
             reporter.reportOn(
                 it,
                 FirErrors.UNSUPPORTED_FEATURE,
@@ -147,7 +156,7 @@ object FirDestructuringDeclarationChecker : FirPropertyChecker(MppCheckerKind.Co
     }
 
     fun getDestructuringVariableIfEntry(declaration: FirProperty): FirVariableSymbol<*>? {
-        return runIf(declaration.source?.elementType == KtNodeTypes.DESTRUCTURING_DECLARATION_ENTRY) {
+        return runIf(declaration.source?.syntaxId == KotlinSyntaxNodeTypeIds.DESTRUCTURING_DECLARATION_ENTRY) {
             getDestructuringVariableOfEntry(declaration)?.symbol
         }
     }
@@ -156,9 +165,10 @@ object FirDestructuringDeclarationChecker : FirPropertyChecker(MppCheckerKind.Co
         return declaration.initializer?.explicitReceiverOfQualifiedAccess?.resolvedVariable
     }
 
+    context(syntax: FirSyntaxComponent<*>)
     private fun KtSourceElement.syntaxKind(originalDestructuringDeclaration: FirVariable): DestructuringSyntax {
         val hasOpeningSquareBracket = originalDestructuringDeclaration.source?.findSquareBracket() != null
-        val hasValVar = getChild(KtTokens.VAL_VAR, depth = 1) != null
+        val hasValVar = with(syntax) { findValOrVarKeywordSource() } != null
 
         return when (hasOpeningSquareBracket) {
             true -> when (hasValVar) {
@@ -176,7 +186,7 @@ object FirDestructuringDeclarationChecker : FirPropertyChecker(MppCheckerKind.Co
     private fun checkFullFormLanguageFeature(source: KtSourceElement) {
         if (LanguageFeature.NameBasedDestructuring.isEnabled()) return
 
-        source.getChild(KtTokens.VAL_VAR, depth = 1)?.let {
+        withSyntax { source.findValOrVarKeywordSource() }?.let {
             reporter.reportOn(
                 it,
                 FirErrors.UNSUPPORTED_FEATURE,
@@ -189,7 +199,7 @@ object FirDestructuringDeclarationChecker : FirPropertyChecker(MppCheckerKind.Co
     internal fun checkSquareBracketsLanguageFeature(source: KtSourceElement) {
         if (LanguageFeature.NameBasedDestructuring.isEnabled()) return
 
-        val lBracket = source.findSquareBracket()
+        val lBracket = withSyntax { source.findSquareBracket() }
         if (lBracket != null) {
             reporter.reportOn(
                 lBracket,
@@ -199,10 +209,12 @@ object FirDestructuringDeclarationChecker : FirPropertyChecker(MppCheckerKind.Co
         }
     }
 
+    context(syntax: FirSyntaxComponent<*>)
     private fun KtSourceElement.findSquareBracket(): KtSourceElement? {
-        return when (elementType) {
-            KtNodeTypes.DESTRUCTURING_DECLARATION -> getChild(KtTokens.LBRACKET, depth = 1)
-            KtNodeTypes.VALUE_PARAMETER -> getChild(KtNodeTypes.DESTRUCTURING_DECLARATION, depth = 1)?.findSquareBracket()
+        return when (syntaxId) {
+            KotlinSyntaxNodeTypeIds.DESTRUCTURING_DECLARATION -> getChild(KotlinSyntaxTokenIds.LBRACKET, depth = 1)
+            KotlinSyntaxNodeTypeIds.VALUE_PARAMETER ->
+                getChild(KotlinSyntaxNodeTypeIds.DESTRUCTURING_DECLARATION, depth = 1)?.findSquareBracket()
             else -> null
         }
     }

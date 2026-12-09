@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.symbols.AbstractSymbolByReferenceTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.symbols.AbstractSymbolByReferenceTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -192,6 +192,24 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByReferenceTestGenerated 
   @TestMetadata("contextParametersInTypesLibrary.kt")
   public void testContextParametersInTypesLibrary() {
     run("contextParametersInTypesLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("danglingTypeConstraintInClass.kt")
+  public void testDanglingTypeConstraintInClass() {
+    run("danglingTypeConstraintInClass.kt");
+  }
+
+  @Test
+  @TestMetadata("danglingTypeConstraintSubject.kt")
+  public void testDanglingTypeConstraintSubject() {
+    run("danglingTypeConstraintSubject.kt");
+  }
+
+  @Test
+  @TestMetadata("danglingTypeConstraintUsage.kt")
+  public void testDanglingTypeConstraintUsage() {
+    run("danglingTypeConstraintUsage.kt");
   }
 
   @Test
@@ -555,6 +573,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByReferenceTestGenerated 
   }
 
   @Test
+  @TestMetadata("localSamConstructor.kt")
+  public void testLocalSamConstructor() {
+    run("localSamConstructor.kt");
+  }
+
+  @Test
+  @TestMetadata("localSamConstructorNestedInClass.kt")
+  public void testLocalSamConstructorNestedInClass() {
+    run("localSamConstructorNestedInClass.kt");
+  }
+
+  @Test
   @TestMetadata("nestedAnnotation.kt")
   public void testNestedAnnotation() {
     run("nestedAnnotation.kt");
@@ -612,6 +642,54 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByReferenceTestGenerated 
   @TestMetadata("samConstructor.kt")
   public void testSamConstructor() {
     run("samConstructor.kt");
+  }
+
+  @Test
+  @TestMetadata("samConstructorAliasForDeepNestedInterface.kt")
+  public void testSamConstructorAliasForDeepNestedInterface() {
+    run("samConstructorAliasForDeepNestedInterface.kt");
+  }
+
+  @Test
+  @TestMetadata("samConstructorForDeepNestedInterface.kt")
+  public void testSamConstructorForDeepNestedInterface() {
+    run("samConstructorForDeepNestedInterface.kt");
+  }
+
+  @Test
+  @TestMetadata("samConstructorForLocalTypeAlias.kt")
+  public void testSamConstructorForLocalTypeAlias() {
+    run("samConstructorForLocalTypeAlias.kt");
+  }
+
+  @Test
+  @TestMetadata("samConstructorForNestedInterface.kt")
+  public void testSamConstructorForNestedInterface() {
+    run("samConstructorForNestedInterface.kt");
+  }
+
+  @Test
+  @TestMetadata("samConstructorForNestedInterfaceFromLibrary.kt")
+  public void testSamConstructorForNestedInterfaceFromLibrary() {
+    run("samConstructorForNestedInterfaceFromLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("samConstructorForNestedInterfaceWithTopLevelDuplicate.kt")
+  public void testSamConstructorForNestedInterfaceWithTopLevelDuplicate() {
+    run("samConstructorForNestedInterfaceWithTopLevelDuplicate.kt");
+  }
+
+  @Test
+  @TestMetadata("samConstructorForNestedJavaInterface.kt")
+  public void testSamConstructorForNestedJavaInterface() {
+    run("samConstructorForNestedJavaInterface.kt");
+  }
+
+  @Test
+  @TestMetadata("samConstructorForNestedTypeAlias.kt")
+  public void testSamConstructorForNestedTypeAlias() {
+    run("samConstructorForNestedTypeAlias.kt");
   }
 
   @Test
@@ -738,6 +816,30 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByReferenceTestGenerated 
   @TestMetadata("unstableSmartcastImplicitWhenSubject.kt")
   public void testUnstableSmartcastImplicitWhenSubject() {
     run("unstableSmartcastImplicitWhenSubject.kt");
+  }
+
+  @Test
+  @TestMetadata("valueClassCompanionBlockFunctionLibrary.kt")
+  public void testValueClassCompanionBlockFunctionLibrary() {
+    run("valueClassCompanionBlockFunctionLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("valueClassCompanionBlockVariableLibrary.kt")
+  public void testValueClassCompanionBlockVariableLibrary() {
+    run("valueClassCompanionBlockVariableLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("valueClassCompanionExtensionFunctionLibrary.kt")
+  public void testValueClassCompanionExtensionFunctionLibrary() {
+    run("valueClassCompanionExtensionFunctionLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("valueClassCompanionExtensionVariableLibrary.kt")
+  public void testValueClassCompanionExtensionVariableLibrary() {
+    run("valueClassCompanionExtensionVariableLibrary.kt");
   }
 
   @Test

@@ -5,14 +5,18 @@ plugins {
 }
 
 val testFixturesModules = listOf(
+    ":analysis:test-data-manager",
     ":compiler:test-infrastructure",
     ":compiler:test-infrastructure-utils.common",
     ":compiler:test-infrastructure-utils",
     ":compiler:tests-compiler-utils",
     ":compiler:tests-common-new",
+    ":compiler:jvm.tests",
     ":generators:test-generator",
     ":kotlin-build-common",
     ":js:js.tests",
+    ":wasm:wasm.tests",
+    ":native:native.tests",
 )
 
 val mainModules = listOf(

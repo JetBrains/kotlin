@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -47,6 +47,8 @@ public interface SirSession :
     public val useSiteModule: KaModule
     public val moduleToTranslate: KaModule
 
+    public val collectionsV2: Boolean get() = false
+
     public val enumGenerator: SirEnumGenerator
 
     public val declarationNamer: SirDeclarationNamer
@@ -81,8 +83,8 @@ public interface SirSession :
 
     override fun KaModule.sirModule(): SirModule = with(moduleProvider) { this@sirModule.sirModule() }
 
+    context(ka: KaSession)
     override fun KaType.translateType(
-        ktAnalysisSession: KaSession,
         position: SirTypeVariance,
         reportErrorType: (String) -> Nothing,
         reportUnsupportedType: () -> Nothing,
@@ -91,7 +93,6 @@ public interface SirSession :
     ): SirType =
         with(typeProvider) {
             this@translateType.translateType(
-                ktAnalysisSession,
                 position,
                 reportErrorType,
                 reportUnsupportedType,
@@ -196,8 +197,15 @@ public sealed interface SirTranslationResult {
     public data class RegularClass(
         public override val declaration: SirClass,
         public val sealedType: SirScopeDefiningDeclaration?,
+        public val typedListDeclarations: Triple<SirProtocol, SirExtension, SirStruct>?,
     ) : TypeDeclaration {
-        override val allDeclarations: List<SirDeclaration> = listOfNotNull(declaration, sealedType)
+        override val allDeclarations: List<SirDeclaration> = listOfNotNull(
+            declaration,
+            sealedType,
+            typedListDeclarations?.first,
+            typedListDeclarations?.second,
+            typedListDeclarations?.third,
+        )
     }
 
     public data class TypeAlias(public override val declaration: SirTypealias) : TypeDeclaration {
@@ -263,6 +271,7 @@ public sealed interface SirTranslationResult {
         public val auxExtension: SirExtension,
         public val samConverter: SirDeclaration?,
         public val sealedType: SirScopeDefiningDeclaration?,
+        public val typedListDeclarations: Triple<SirProtocol, SirExtension, SirStruct>?,
     ) : SirTranslationResult {
         override val primaryDeclaration: SirDeclaration get() = declaration
         // `declaration` MUST stay first: callers use `allDeclarations.firstIsInstanceOrNull<SirProtocol>()`
@@ -278,6 +287,9 @@ public sealed interface SirTranslationResult {
                 auxExtension,
                 samConverter,
                 sealedType,
+                typedListDeclarations?.first,
+                typedListDeclarations?.second,
+                typedListDeclarations?.third,
             )
     }
 
@@ -394,8 +406,8 @@ public interface SirTypeProvider {
      *
      * [processTypeImports] is called with the imports required to use the resulting type properly.
      */
+    context(ka: KaSession)
     public fun KaType.translateType(
-        ktAnalysisSession: KaSession,
         position: SirTypeVariance,
         reportErrorType: (String) -> Nothing,
         reportUnsupportedType: () -> Nothing,
@@ -410,7 +422,7 @@ public fun KaType.translateType(
     reportErrorType: (String) -> Nothing,
     reportUnsupportedType: () -> Nothing,
     processTypeImports: (List<SirImport>) -> Unit,
-): SirType = with(sir) { translateType(ka, position, reportErrorType, reportUnsupportedType, processTypeImports) }
+): SirType = with(sir) { translateType(position, reportErrorType, reportUnsupportedType, processTypeImports) }
 
 context(kaSession: KaSession, sir: SirSession)
 public fun KaUsualClassType.toSirTypeBridge(ctx: TypeTranslationCtx): SirCustomTypeTranslator.BridgeWrapper? =

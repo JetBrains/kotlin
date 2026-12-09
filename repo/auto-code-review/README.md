@@ -54,6 +54,10 @@ and the revision in `origin/master` it is branched from.
 If you need to define a different base branch, pass `--base $branch`.
 `--base HEAD~5` also works, to review the last five commits.
 
+To review with a non-default model or effort level, set the `kotlin.autoCodeReview.model` and/or
+`kotlin.autoCodeReview.effort` Gradle properties, in `local.properties` in the repository root
+or in `~/.gradle/gradle.properties`, or pass them to a single run with `-P`.
+
 Upon completion, the tool generates a Markdown-formatted report and prints a link to it.
 The report includes rule violations (if any) and some meta-information.
 
@@ -90,8 +94,12 @@ JetBrains employees can also run the tool on the CI.
 ## Operation
 
 The review tool runs Claude Code in [bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode),
-passing the rule and the diff of the affected files as input.
+passing the rule as input, and the diff of the affected files in a file
+that the agent can read and search as the rule requires.
 It runs invocations in parallel.
+
+If the diff of the files subject to a rule is too large, it is split into batches,
+each checked in a separate invocation.
 
 While having a separate session per each rule probably doesn't scale perfectly, it is the easiest way to start with
 this rule-based AI code review.
@@ -101,6 +109,10 @@ As a side effect, this approach also allows estimating the API costs for each ru
 (this information is included in the report).
 
 ## Rule files
+
+As explained above, the tool checks only the existing rules in the repo.
+So, if the repo doesn't have a rule for a problem, the tool won't report it.
+If you have an idea for a new rule or an improvement to an existing one, please contribute it.
 
 Rules are organized in special Markdown files named `code-rules.md`.
 

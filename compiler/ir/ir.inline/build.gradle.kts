@@ -11,7 +11,7 @@ dependencies {
 
     implementation(project(":core:descriptors"))
     implementation(project(":compiler:frontend.common-psi"))
-    compileOnly(intellijCore())
+    implementation(project(":core:error.handling"))
 }
 
 optInToUnsafeDuringIrConstructionAPI()

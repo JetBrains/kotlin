@@ -13,7 +13,7 @@ package org.jetbrains.kotlin.config
  */
 
 import java.io.File
-import org.jetbrains.kotlin.incremental.components.ICJvmMetadataTracker
+import org.jetbrains.kotlin.incremental.components.ICJvmCommonMetadataTracker
 import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCompilationComponents
 import org.jetbrains.kotlin.modules.Module
 
@@ -84,6 +84,15 @@ object JVMConfigurationKeys {
     val ADDITIONAL_JAVA_MODULES = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_JAVA_MODULES")
 
     @JvmField
+    val ADDITIONAL_JAVA_MODULE_READS = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_JAVA_MODULE_READS")
+
+    @JvmField
+    val ADDITIONAL_JAVA_MODULE_EXPORTS = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_JAVA_MODULE_EXPORTS")
+
+    @JvmField
+    val JAVA_MODULE_PATCHES = CompilerConfigurationKey.create<List<String>>("JAVA_MODULE_PATCHES")
+
+    @JvmField
     val EMIT_JVM_TYPE_ANNOTATIONS = CompilerConfigurationKey.create<Boolean>("EMIT_JVM_TYPE_ANNOTATIONS")
 
     @JvmField
@@ -131,9 +140,6 @@ object JVMConfigurationKeys {
     @JvmField
     val VALIDATE_BYTECODE = CompilerConfigurationKey.create<Boolean>("VALIDATE_BYTECODE")
 
-    @JvmField
-    val ENABLE_DEBUG_MODE = CompilerConfigurationKey.create<Boolean>("ENABLE_DEBUG_MODE")
-
     // Mark compiled generated code in coroutines.
     @JvmField
     val ENHANCED_COROUTINES_DEBUGGING = CompilerConfigurationKey.create<Boolean>("ENHANCED_COROUTINES_DEBUGGING")
@@ -158,9 +164,9 @@ object JVMConfigurationKeys {
     @JvmField
     val IGNORED_ANNOTATIONS_FOR_BRIDGES = CompilerConfigurationKey.create<List<String>>("IGNORED_ANNOTATIONS_FOR_BRIDGES")
 
-    // Tracks generated in-module JVM metadata for KMP JVM IC
+    // Tracks generated in-module common metadata for KMP JVM IC
     @JvmField
-    val IC_METADATA_TRACKER = CompilerConfigurationKey.create<ICJvmMetadataTracker>("IC_METADATA_TRACKER")
+    val IC_COMMON_METADATA_TRACKER = CompilerConfigurationKey.create<ICJvmCommonMetadataTracker>("IC_COMMON_METADATA_TRACKER")
 
     // Use fragment metadata found on the compilation classpath to perform incremental compilation
     @JvmField
@@ -169,6 +175,10 @@ object JVMConfigurationKeys {
     // Use java-direct as frontend Java facade
     @JvmField
     val USE_JAVA_DIRECT = CompilerConfigurationKey.create<Boolean>("USE_JAVA_DIRECT")
+
+    // Use NIO-based classpath root entries for class lookups with java-direct
+    @JvmField
+    val USE_NIO_JVM_DEPENDENCIES_INDEX = CompilerConfigurationKey.create<Boolean>("USE_NIO_JVM_DEPENDENCIES_INDEX")
 
 }
 
@@ -249,12 +259,24 @@ var CompilerConfiguration.usePsiClassFilesReading: Boolean
     set(value) { put(JVMConfigurationKeys.USE_PSI_CLASS_FILES_READING, value) }
 
 var CompilerConfiguration.useFastJarFileSystem: Boolean
-    get() = getBoolean(JVMConfigurationKeys.USE_FAST_JAR_FILE_SYSTEM)
+    get() = get(JVMConfigurationKeys.USE_FAST_JAR_FILE_SYSTEM, true)
     set(value) { put(JVMConfigurationKeys.USE_FAST_JAR_FILE_SYSTEM, value) }
 
 var CompilerConfiguration.additionalJavaModules: List<String>
     get() = getList(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES)
     set(value) { put(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES, value) }
+
+var CompilerConfiguration.additionalJavaModuleReads: List<String>
+    get() = getList(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULE_READS)
+    set(value) { put(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULE_READS, value) }
+
+var CompilerConfiguration.additionalJavaModuleExports: List<String>
+    get() = getList(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULE_EXPORTS)
+    set(value) { put(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULE_EXPORTS, value) }
+
+var CompilerConfiguration.javaModulePatches: List<String>
+    get() = getList(JVMConfigurationKeys.JAVA_MODULE_PATCHES)
+    set(value) { put(JVMConfigurationKeys.JAVA_MODULE_PATCHES, value) }
 
 var CompilerConfiguration.emitJvmTypeAnnotations: Boolean
     get() = getBoolean(JVMConfigurationKeys.EMIT_JVM_TYPE_ANNOTATIONS)
@@ -312,10 +334,6 @@ var CompilerConfiguration.validateBytecode: Boolean
     get() = getBoolean(JVMConfigurationKeys.VALIDATE_BYTECODE)
     set(value) { put(JVMConfigurationKeys.VALIDATE_BYTECODE, value) }
 
-var CompilerConfiguration.enableDebugMode: Boolean
-    get() = getBoolean(JVMConfigurationKeys.ENABLE_DEBUG_MODE)
-    set(value) { put(JVMConfigurationKeys.ENABLE_DEBUG_MODE, value) }
-
 var CompilerConfiguration.enhancedCoroutinesDebugging: Boolean
     get() = getBoolean(JVMConfigurationKeys.ENHANCED_COROUTINES_DEBUGGING)
     set(value) { put(JVMConfigurationKeys.ENHANCED_COROUTINES_DEBUGGING, value) }
@@ -340,9 +358,9 @@ var CompilerConfiguration.ignoredAnnotationsForBridges: List<String>
     get() = getList(JVMConfigurationKeys.IGNORED_ANNOTATIONS_FOR_BRIDGES)
     set(value) { put(JVMConfigurationKeys.IGNORED_ANNOTATIONS_FOR_BRIDGES, value) }
 
-var CompilerConfiguration.icMetadataTracker: ICJvmMetadataTracker?
-    get() = get(JVMConfigurationKeys.IC_METADATA_TRACKER)
-    set(value) { putIfNotNull(JVMConfigurationKeys.IC_METADATA_TRACKER, value) }
+var CompilerConfiguration.icCommonMetadataTracker: ICJvmCommonMetadataTracker?
+    get() = get(JVMConfigurationKeys.IC_COMMON_METADATA_TRACKER)
+    set(value) { putIfNotNull(JVMConfigurationKeys.IC_COMMON_METADATA_TRACKER, value) }
 
 var CompilerConfiguration.useMetadataOnIncrementalClasspath: Boolean
     get() = getBoolean(JVMConfigurationKeys.USE_METADATA_ON_INCREMENTAL_CLASSPATH)
@@ -351,4 +369,8 @@ var CompilerConfiguration.useMetadataOnIncrementalClasspath: Boolean
 var CompilerConfiguration.useJavaDirect: Boolean
     get() = get(JVMConfigurationKeys.USE_JAVA_DIRECT, true)
     set(value) { put(JVMConfigurationKeys.USE_JAVA_DIRECT, value) }
+
+var CompilerConfiguration.useNioJvmDependenciesIndex: Boolean
+    get() = get(JVMConfigurationKeys.USE_NIO_JVM_DEPENDENCIES_INDEX, true)
+    set(value) { put(JVMConfigurationKeys.USE_NIO_JVM_DEPENDENCIES_INDEX, value) }
 

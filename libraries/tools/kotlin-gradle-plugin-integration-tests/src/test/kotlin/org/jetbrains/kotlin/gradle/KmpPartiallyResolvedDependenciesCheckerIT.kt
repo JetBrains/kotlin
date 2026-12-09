@@ -24,19 +24,21 @@ import org.jetbrains.kotlin.gradle.testbase.disableIsolatedProjectsBecauseOfJsAn
 import org.jetbrains.kotlin.gradle.testbase.plugins
 import org.jetbrains.kotlin.gradle.testbase.project
 import org.jetbrains.kotlin.gradle.testbase.settingsBuildScriptInjection
-import org.jetbrains.kotlin.gradle.uklibs.PublisherConfiguration
-import org.jetbrains.kotlin.gradle.uklibs.addPublishedProjectToRepositories
-import org.jetbrains.kotlin.gradle.uklibs.applyJvm
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.include
-import org.jetbrains.kotlin.gradle.uklibs.includeBuild
-import org.jetbrains.kotlin.gradle.uklibs.publish
-import org.jetbrains.kotlin.gradle.uklibs.publishJava
+import org.jetbrains.kotlin.gradle.testbase.PublisherConfiguration
+import org.jetbrains.kotlin.gradle.testbase.addPublishedProjectToRepositories
+import org.jetbrains.kotlin.gradle.testbase.applyJvm
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.include
+import org.jetbrains.kotlin.gradle.testbase.includeBuild
+import org.jetbrains.kotlin.gradle.testbase.publish
+import org.jetbrains.kotlin.gradle.testbase.publishJava
 import org.jetbrains.kotlin.gradle.util.resolveIdeDependencies
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 
 @DisplayName("Tests for diagnostic about partially unresolved KMP dependencies")
 @MppGradlePluginTests
+@MustRunOnChangesInGradle
 class KmpPartiallyResolvedDependenciesCheckerIT : KGPBaseTest() {
 
     @GradleTest

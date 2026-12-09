@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.diagnosticProvider.AbstractDanglingFileCollectDiagnosticsTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.diagnosticProvider.AbstractDanglingFileCollectDiagnosticsTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -96,6 +96,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleDanglingFileCollectDiagnosticsT
   @TestMetadata("cloneableWasmJvm.kt")
   public void testCloneableWasmJvm() {
     run("cloneableWasmJvm.kt");
+  }
+
+  @Test
+  @TestMetadata("constFromLibrary.kt")
+  public void testConstFromLibrary() {
+    run("constFromLibrary.kt");
   }
 
   @Test
@@ -189,9 +195,27 @@ public class FirIdeNormalAnalysisSourceLikeModuleDanglingFileCollectDiagnosticsT
   }
 
   @Test
+  @TestMetadata("destructuringEntriesFromScript.kt")
+  public void testDestructuringEntriesFromScript() {
+    run("destructuringEntriesFromScript.kt");
+  }
+
+  @Test
+  @TestMetadata("destructuringEntriesFromSeveralDependencies.kt")
+  public void testDestructuringEntriesFromSeveralDependencies() {
+    run("destructuringEntriesFromSeveralDependencies.kt");
+  }
+
+  @Test
   @TestMetadata("duplicatedCallableWithImplicitType.kt")
   public void testDuplicatedCallableWithImplicitType() {
     run("duplicatedCallableWithImplicitType.kt");
+  }
+
+  @Test
+  @TestMetadata("enumInAnotherModule.kt")
+  public void testEnumInAnotherModule() {
+    run("enumInAnotherModule.kt");
   }
 
   @Test
@@ -288,6 +312,66 @@ public class FirIdeNormalAnalysisSourceLikeModuleDanglingFileCollectDiagnosticsT
   @TestMetadata("javaInnerClassFromLibrary.kt")
   public void testJavaInnerClassFromLibrary() {
     run("javaInnerClassFromLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("javaModuleAccessWithinSourceModule.kt")
+  public void testJavaModuleAccessWithinSourceModule() {
+    run("javaModuleAccessWithinSourceModule.kt");
+  }
+
+  @Test
+  @TestMetadata("javaModuleAccessWithinSourceModuleNonContextualDangling.kt")
+  public void testJavaModuleAccessWithinSourceModuleNonContextualDangling() {
+    run("javaModuleAccessWithinSourceModuleNonContextualDangling.kt");
+  }
+
+  @Test
+  @TestMetadata("javaModuleAnnotations.kt")
+  public void testJavaModuleAnnotations() {
+    run("javaModuleAnnotations.kt");
+  }
+
+  @Test
+  @TestMetadata("javaModuleDoesNotReadBinaryLibrary.kt")
+  public void testJavaModuleDoesNotReadBinaryLibrary() {
+    run("javaModuleDoesNotReadBinaryLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("javaModuleDoesNotReadSourceModule.kt")
+  public void testJavaModuleDoesNotReadSourceModule() {
+    run("javaModuleDoesNotReadSourceModule.kt");
+  }
+
+  @Test
+  @TestMetadata("javaModuleDoesNotReadUnnamedSourceModule.kt")
+  public void testJavaModuleDoesNotReadUnnamedSourceModule() {
+    run("javaModuleDoesNotReadUnnamedSourceModule.kt");
+  }
+
+  @Test
+  @TestMetadata("javaModuleReadsBinaryLibrary.kt")
+  public void testJavaModuleReadsBinaryLibrary() {
+    run("javaModuleReadsBinaryLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("javaModuleReadsMockJdk.kt")
+  public void testJavaModuleReadsMockJdk() {
+    run("javaModuleReadsMockJdk.kt");
+  }
+
+  @Test
+  @TestMetadata("javaModuleReadsSourceModule.kt")
+  public void testJavaModuleReadsSourceModule() {
+    run("javaModuleReadsSourceModule.kt");
+  }
+
+  @Test
+  @TestMetadata("javaModuleReadsStdlib.kt")
+  public void testJavaModuleReadsStdlib() {
+    run("javaModuleReadsStdlib.kt");
   }
 
   @Test
@@ -698,9 +782,33 @@ public class FirIdeNormalAnalysisSourceLikeModuleDanglingFileCollectDiagnosticsT
     }
 
     @Test
+    @TestMetadata("classRedeclarationKotlinKotlinKotlinCopyOfDanglingFile.kt")
+    public void testClassRedeclarationKotlinKotlinKotlinCopyOfDanglingFile() {
+      run("classRedeclarationKotlinKotlinKotlinCopyOfDanglingFile.kt");
+    }
+
+    @Test
+    @TestMetadata("classRedeclarationKotlinKotlinKotlinIgnoreSelf.kt")
+    public void testClassRedeclarationKotlinKotlinKotlinIgnoreSelf() {
+      run("classRedeclarationKotlinKotlinKotlinIgnoreSelf.kt");
+    }
+
+    @Test
     @TestMetadata("functionRedeclaration.kt")
     public void testFunctionRedeclaration() {
       run("functionRedeclaration.kt");
+    }
+
+    @Test
+    @TestMetadata("functionRedeclarationCopyOfDanglingFile.kt")
+    public void testFunctionRedeclarationCopyOfDanglingFile() {
+      run("functionRedeclarationCopyOfDanglingFile.kt");
+    }
+
+    @Test
+    @TestMetadata("functionRedeclarationIgnoreSelf.kt")
+    public void testFunctionRedeclarationIgnoreSelf() {
+      run("functionRedeclarationIgnoreSelf.kt");
     }
 
     @Test

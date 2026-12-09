@@ -61,6 +61,7 @@ class KtSecondaryConstructor : KtConstructor<KtSecondaryConstructor> {
     /**
      * Returns `true` if the delegation call is implicit, that is, not written in the source.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun hasImplicitDelegationCall(): Boolean = getDelegationCall().isImplicit
 
     @Deprecated(
@@ -69,7 +70,7 @@ class KtSecondaryConstructor : KtConstructor<KtSecondaryConstructor> {
             "this.convertImplicitDelegationCallToExplicit(isThis)",
             "org.jetbrains.kotlin.idea.base.psi.convertImplicitDelegationCallToExplicit",
         ),
-        level = DeprecationLevel.ERROR,
+        level = DeprecationLevel.HIDDEN,
     )
     fun replaceImplicitDelegationCallWithExplicit(isThis: Boolean): KtConstructorDelegationCall =
         KtPsiMutationService.getInstance().convertImplicitDelegationCallToExplicit(this, isThis)

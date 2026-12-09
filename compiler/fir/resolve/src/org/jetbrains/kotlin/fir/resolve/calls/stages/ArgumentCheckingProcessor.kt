@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.resolve.calls.*
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.Candidate
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.CheckerSink
 import org.jetbrains.kotlin.fir.resolve.calls.stages.ArgumentCheckingProcessor.argumentTypeWithCustomConversion
@@ -64,7 +65,7 @@ internal object ArgumentCheckingProcessor {
         /**
          * See [org.jetbrains.kotlin.fir.resolve.calls.ArgumentTypeMismatch.anonymousFunctionIfReturnExpression]
          */
-        val anonymousFunctionIfReturnExpression: FirAnonymousFunction? = null,
+        val anonymousFunctionIfReturnExpression: FirAnonymousFunctionExpression? = null,
     ) : SessionHolder {
         override val session: FirSession
             get() = context.session
@@ -85,7 +86,7 @@ internal object ArgumentCheckingProcessor {
         context: ResolutionContext,
         isReceiver: Boolean,
         isDispatch: Boolean,
-        anonymousFunctionIfReturnExpression: FirAnonymousFunction? = null,
+        anonymousFunctionIfReturnExpression: FirAnonymousFunctionExpression? = null,
     ) {
         val argumentContext = ArgumentContext(
             csBuilder, containingCallCandidate,
@@ -121,7 +122,7 @@ internal object ArgumentCheckingProcessor {
         expectedType: ConeKotlinType?,
         context: ResolutionContext,
         returnTypeVariable: ConeTypeVariableForLambdaReturnType?,
-        anonymousFunctionIfReturnExpression: FirAnonymousFunction? = null,
+        anonymousFunctionIfReturnExpression: FirAnonymousFunctionExpression? = null,
     ): ConeResolvedLambdaAtom {
         val argumentContext = ArgumentContext(
             csBuilder, containingCallCandidate, expectedType,
@@ -313,7 +314,7 @@ internal object ArgumentCheckingProcessor {
         when {
             isReceiver && isDispatch -> {
                 if (!expectedType.isMarkedOrFlexiblyNullable && argumentType.isMarkedNullable) {
-                    reportDiagnostic(InapplicableWrongReceiver(expectedType, argumentType))
+                    reportDiagnostic(InapplicableWrongReceiver())
                 }
             }
 
@@ -348,7 +349,7 @@ internal object ArgumentCheckingProcessor {
                 val nullableExpectedType = expectedType.withNullability(nullable = true, session.typeContext)
 
                 if (csBuilder.addSubtypeConstraintIfCompatible(
-                        argumentType.applyIf(argumentType is ConeUnionType) { argumentType.primaryType },
+                        argumentType.fullyExpandedType().primaryTypeIfUnion(),
                         nullableExpectedType,
                         position,
                     )
@@ -359,7 +360,7 @@ internal object ArgumentCheckingProcessor {
                     reportDiagnostic(InapplicableUnsafeReceiver(actualType))
                 } else {
                     csBuilder.addSubtypeConstraint(argumentType, expectedType, position)
-                    reportDiagnostic(InapplicableWrongReceiver(expectedType, argumentType))
+                    reportDiagnostic(InapplicableWrongReceiver())
                 }
             }
         }

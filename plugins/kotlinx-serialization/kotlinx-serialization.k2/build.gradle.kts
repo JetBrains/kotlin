@@ -12,6 +12,8 @@ dependencies {
     compileOnly(project(":compiler:fir:fir-serialization"))
     // TODO(KT-90146): Required to access various utility functions.
     compileOnly(project(":compiler:fir:fir-deserialization"))
+    // TODO(KT-90146): Required to access various utility functions.
+    compileOnly(project(":compiler:fir:checkers:checkers.common"))
 
     compileOnly(project(":compiler:cli-base"))
     compileOnly(project(":native:native.config"))
@@ -19,6 +21,7 @@ dependencies {
     implementation(project(":kotlinx-serialization-compiler-plugin.common"))
     implementation(project(":compiler:frontend.common-psi"))
     implementation(project(":compiler:psi:psi-api"))
+    implementation(project(":core:error.handling"))
     implementation(project(":core:compiler.common.jvm"))
 
     compileOnly(intellijCore())

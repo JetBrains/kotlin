@@ -260,6 +260,7 @@ internal abstract class WasmBinaryTransform : TransformAction<WasmBinaryTransfor
             outputFiles = emptyList(),
             taskPath = parameters.pathProvider.get(),
             reportingSettings = ReportingSettings(),
+            icEventReport = false,
             kotlinScriptExtensions = emptyArray(),
             allWarningsAsErrors = false,
             compilerExecutionSettings = CompilerExecutionSettings(
@@ -295,7 +296,6 @@ internal abstract class WasmBinaryTransform : TransformAction<WasmBinaryTransfor
  * A no-op version of [WasmBinaryTransform] that can be used when transformation is not needed
  * or when the input is already in the expected format.
  */
-@CacheableTransform
 internal abstract class NoOpWasmBinaryTransform : TransformAction<TransformParameters.None> {
 
     override fun transform(p0: TransformOutputs) {

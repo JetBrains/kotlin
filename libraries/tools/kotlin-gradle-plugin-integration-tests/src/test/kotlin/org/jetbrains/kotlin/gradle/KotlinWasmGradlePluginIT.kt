@@ -29,9 +29,13 @@ import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnPlugin
 import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.util.replaceText
+import org.jetbrains.kotlin.gradle.utils.normalizedAbsolutePath
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInBuildToolsApi
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInWasm
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import java.io.File
@@ -41,8 +45,10 @@ import kotlin.io.path.*
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+@MustRunOnChangesInWasm
 class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
 
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target with browser")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -50,6 +56,8 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         jsTargetWithBrowser(gradleVersion, 1)
     }
 
+    // TODO KT-90605 Remove wasm output size asserts from KotlinWasmGradlePluginIT
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target with binaryen per-module closed world")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -116,7 +124,7 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
             projectPath.resolve("src/wasmJsMain/kotlin/foo.kt").modify {
                 it.replace(
                     "println(foo())",
-                    """println("Hello from Wasi")"""
+                    """println("Hello from Wasm")"""
                 )
             }
 
@@ -133,6 +141,7 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    // TODO KT-90605 Remove wasm output size asserts from KotlinWasmGradlePluginIT
     @DisplayName("Check js target per-module closed world dev only")
     @TestMetadata(value = "new-mpp-wasm-js")
     @GradleTest
@@ -211,6 +220,8 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @MustRunOnChangesInBuildToolsApi
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target with per-module closed world incremental build with rerun tasks")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -264,9 +275,11 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check wasm target compiles when switch compilation mode with IC enabled")
     @GradleTest
     @WasmJsGradlePluginTests
+    @MustRunOnChangesInBuildToolsApi
     fun jsTargetIncrementalMonolithToPerModuleClosedWorld(gradleVersion: GradleVersion) {
         project("new-mpp-wasm-js", gradleVersion) {
             buildGradleKts.modify {
@@ -313,6 +326,7 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target with binaryen with custom per-file argument")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -322,6 +336,7 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target with binaryen with custom per-file argument per-module closed world")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -365,7 +380,7 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
                         file.asFile to listOf(
                             "--symbolmap=" + rootDir
                                 .resolve("mappings")
-                                .resolve(file.asFile.nameWithoutExtension + ".txt").absolutePath
+                                .resolve(file.asFile.nameWithoutExtension + ".txt").normalizedAbsolutePath().toString()
                         )
                     }
                 }
@@ -392,6 +407,7 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target with binaryen with custom argument")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -408,7 +424,7 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
 
                     val mappings = rootDir.resolve("mappings")
 
-                    it.binaryenArguments.add("--symbolmap=" + mappings.absolutePath)
+                    it.binaryenArguments.add("--symbolmap=" + mappings.normalizedAbsolutePath().toString())
                 }
             }
 
@@ -421,9 +437,11 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @TestMetadata("wasm-js-per-module-closed-world")
     @DisplayName("Check that wasm-js optimizer is executed if a dependent .wasm file is changed")
     @GradleTest
     @WasmJsGradlePluginTests
+    @MustRunOnChangesInGradle
     fun dependencyChangeTriggersOptimizerWasmJsPerModuleClosedWorld(gradleVersion: GradleVersion) {
         project("wasm-js-per-module-closed-world", gradleVersion) {
             build(":app:wasmJsD8ProductionRun") {
@@ -456,6 +474,7 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @TestMetadata("wasm-js-per-module-closed-world")
     @GradleTest
     @WasmJsGradlePluginTests
     @DisplayName("Changing lib triggers transitive recompilation through mid to app in per-module closed-world mode")
@@ -519,6 +538,7 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @TestMetadata("wasm-js-per-module-closed-world")
     @GradleTest
     @WasmJsGradlePluginTests
     @DisplayName("Diamond dependency: lib.wasm appears exactly once despite two dependency paths")
@@ -566,6 +586,7 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @TestMetadata("wasm-js-per-module-closed-world")
     @GradleTest
     @WasmJsGradlePluginTests
     @DisplayName("Third-party lib of a dependent module produces a separate .wasm in per-module closed world")
@@ -604,14 +625,17 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @TestMetadata("wasm-browser-several-modules")
     @DisplayName("Change in a dependency should invalidate up-to-date check")
     @GradleTest
+    @MustRunOnChangesInGradle
     @WasmJsGradlePluginTests
     fun testMultiModuleWasmDist(gradleVersion: GradleVersion) {
         testMultiModuleWasmDistDoTest(gradleVersion, "foo")
     }
 }
 
+@MustRunOnChangesInWasm
 class KotlinWasmPerModuleGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
     override val defaultBuildOptions: BuildOptions
         get() = super.defaultBuildOptions.copy(
@@ -621,6 +645,7 @@ class KotlinWasmPerModuleGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
     override val compilationModeWarningIds: Set<String>
         get() = setOf(KotlinToolingDiagnostics.ExperimentalFeatureWarning.id)
 
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target with browser")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -628,6 +653,8 @@ class KotlinWasmPerModuleGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         jsTargetWithBrowser(gradleVersion, 2)
     }
 
+    // TODO KT-90605 Remove wasm output size asserts from KotlinWasmGradlePluginIT
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check that js target all wasm files' size less in production")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -652,8 +679,6 @@ class KotlinWasmPerModuleGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
                     .forEach { developmentSize[it.name] = it.fileSize() }
             }
 
-            build("clean")
-
             build("wasmJsProductionExecutableCompileSync") {
                 projectPath.resolve("build/wasm/packages/redefined-wasm-module-name/kotlin").listDirectoryEntries()
                     .filter { it.extension == "wasm" }
@@ -666,9 +691,11 @@ class KotlinWasmPerModuleGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
         }
     }
 
+    @TestMetadata("wasm-browser-several-modules")
     @DisplayName("Change in a dependency should invalidate up-to-date check")
     @GradleTest
     @WasmJsGradlePluginTests
+    @MustRunOnChangesInGradle
     fun testMultiModuleWasmDist(gradleVersion: GradleVersion) {
         testMultiModuleWasmDistDoTest(gradleVersion, "bar")
     }
@@ -682,71 +709,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
 
     protected open val compilationModeWarningIds: Set<String> = emptySet()
 
-    @DisplayName("Check wasi target")
-    @GradleTest
-    @WasmWasiGradlePluginTests
-    fun wasiTarget(gradleVersion: GradleVersion) {
-        project("new-mpp-wasm-wasi-test", gradleVersion) {
-            // Node.js is deprecated in the wasm-wasi target and doesn't count as an explicitly chosen environment
-            wasmWasiTest(
-                "Node",
-                "NodeJs",
-                expectedWarningIds = setOf(KotlinToolingDiagnostics.WasmWasiEnvironmentNotChosenExplicitly.id),
-            )
-        }
-    }
-
-    @DisplayName("Check wasi target with wasmtime")
-    @GradleTest
-    @WasmWasiGradlePluginTests
-    fun wasiWasmtimeTarget(gradleVersion: GradleVersion) {
-        project("wasm-wasmtime-test", gradleVersion) {
-            wasmWasiTest("Wasmtime")
-        }
-    }
-
-    private fun TestProject.wasmWasiTest(
-        engine: String,
-        engineSetup: String = engine,
-        expectedWarningIds: Set<String> = emptySet(),
-    ) {
-        build(":wasmWasiTest") {
-            assertTasksExecuted(":kotlinWasm${engineSetup}Setup")
-            assertTasksExecuted(":compileKotlinWasmWasi")
-            assertTasksExecuted(":wasmWasi${engine}Test")
-        }
-
-        build(":wasmWasiTest") {
-            assertTasksUpToDate(":kotlinWasm${engineSetup}Setup", ":compileKotlinWasmWasi", ":wasmWasi${engine}Test")
-        }
-
-        projectPath.resolve("src/wasmWasiTest/kotlin/Test.kt").modify {
-            it.replace(
-                "fun test2() = assertEquals(foo(), 2)",
-                """
-                    |fun test2() = assertEquals(foo(), 2)
-                    |
-                    |@Test
-                    |fun test3() = assertEquals(foo(), 3)
-                    |""".trimMargin()
-            )
-        }
-
-        buildAndFail(":wasmWasiTest") {
-            assertTasksUpToDate(":compileKotlinWasmWasi")
-            assertTasksFailed(":wasmWasi${engine}Test")
-        }
-
-        build(":wasmWasi${engine}ProductionRun") {
-            assertTasksExecuted(":compileProductionExecutableKotlinWasmWasi")
-            assertTasksExecuted(":compileProductionExecutableKotlinWasmWasiOptimize")
-
-            assertTasksAreNotInTaskGraph(":kotlinWasmToolingSetup")
-
-            assertNoBuildWarnings(compilationModeWarningIds + expectedWarningIds)
-        }
-    }
-
+    @TestMetadata("new-mpp-wasm-test")
     @DisplayName("Check js target")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -782,17 +745,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
-    @DisplayName("Check wasi target run")
-    @GradleTest
-    @WasmWasiGradlePluginTests
-    fun wasiRun(gradleVersion: GradleVersion) {
-        project("new-mpp-wasm-wasi-test", gradleVersion) {
-            build(":wasmWasiNodeDevelopmentRun") {
-                assertOutputContains("Hello from Wasi")
-            }
-        }
-    }
-
+    @TestMetadata("new-mpp-wasm-wasi-js-test")
     @DisplayName("Check wasi and js target")
     @GradleTest
     @WasmGradlePluginTests
@@ -809,30 +762,8 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
-    @DisplayName("Check wasi target with binaryen")
-    @GradleTest
-    @WasmWasiGradlePluginTests
-    fun wasiTargetWithBinaryen(gradleVersion: GradleVersion) {
-        project("new-mpp-wasm-wasi-test", gradleVersion) {
-            buildGradleKts.modify {
-                it.replace("wasmWasi {", "wasmWasi {\nbinaries.executable()")
-            }
-
-            build("assemble") {
-                assertTasksExecuted(":compileProductionExecutableKotlinWasmWasi")
-                assertTasksExecuted(":compileProductionExecutableKotlinWasmWasiOptimize")
-
-                val original =
-                    projectPath.resolve("build/compileSync/wasmWasi/main/productionExecutable/kotlin/new-mpp-wasm-wasi-test.wasm")
-                val optimized =
-                    projectPath.resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/new-mpp-wasm-wasi-test.wasm")
-                assertTrue {
-                    Files.size(original) > Files.size(optimized)
-                }
-            }
-        }
-    }
-
+    // TODO KT-90605 Remove wasm output size asserts from KotlinWasmGradlePluginIT
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target with binaryen")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -871,7 +802,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
             projectPath.resolve("src/wasmJsMain/kotlin/foo.kt").modify {
                 it.replace(
                     "println(foo())",
-                    """println("Hello from Wasi")"""
+                    """println("Hello from Wasm")"""
                 )
             }
 
@@ -883,6 +814,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target without sourcemap does not have warning")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -993,6 +925,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("wasm-wasi-js-with-wasi-only-dependency")
     @DisplayName("Check mix project with wasi only dependency works correctly")
     @GradleTest
     @WasmGradlePluginTests
@@ -1007,28 +940,8 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
-    @DisplayName("Wasi library")
-    @GradleTest
-    @WasmWasiGradlePluginTests
-    fun wasiLibrary(gradleVersion: GradleVersion) {
-        project("wasm-wasi-library", gradleVersion) {
-
-            build(":build") {
-                assertTasksExecuted(":compileProductionLibraryKotlinWasmWasi")
-                assertTasksExecuted(":compileKotlinWasmWasi")
-                assertTasksExecuted(":wasmWasiNodeTest")
-                assertTasksExecuted(":wasmWasiNodeProductionLibraryDistribution")
-
-                val dist = "build/dist/wasmWasi/productionLibrary"
-                assertFileExists(projectPath.resolve("$dist/foo.txt"))
-                assertFileExists(projectPath.resolve("$dist/wasm-wasi-library.wasm"))
-                assertFileExists(projectPath.resolve("$dist/wasm-wasi-library.wasm.map"))
-                assertFileExists(projectPath.resolve("$dist/wasm-wasi-library.mjs"))
-            }
-        }
-    }
-
-
+    // TODO KT-90604 Move KotlinWasmGradlePluginIT testBrowserNullPrint to a wasm box test
+    @TestMetadata("kt-63230")
     @DisplayName("Browser print works with null type")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1050,6 +963,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("mpp-wasm-js-browser-nodejs")
     @DisplayName("Wasm JS variant does not contain file:// in webpack and works in Node.JS")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1070,6 +984,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("mpp-wasm-js-browser-nodejs")
     @DisplayName("Wasm sync task copies main compilation resources to test NPM package")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1086,6 +1001,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("mpp-wasm-js-browser-nodejs")
     @DisplayName("Test compilation package.json generation depends on main package.json generation")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1100,6 +1016,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("mpp-wasm-published-library")
     @DisplayName("Extracting NPM dependencies from transitive dependency")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1150,6 +1067,8 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-90602 Delete KotlinWasmGradlePluginIT testWasmCustomFormattersUsage, which asserts nothing
+    @TestMetadata("wasm-browser-simple-project")
     @DisplayName("Browser case works correctly with custom formatters")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1172,6 +1091,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("wasm-browser-simple-project")
     @DisplayName("Changed output module name")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1196,6 +1116,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("kotlin-js-test-webpack-config")
     @DisplayName("webpack configuration is valid")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1217,6 +1138,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
     // It may break some properties with Task source
     // but we need to work in Android Studio,
     // so it is better to be sure that we work in this strange situation
+    @TestMetadata("wasm-browser-simple-project")
     @DisplayName("Touch properties to not break Android studio")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1236,6 +1158,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("wasm-browser-several-modules")
     @DisplayName("Different binaryen versions per project")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1269,6 +1192,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target test without kotlin-test")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1304,6 +1228,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target webpack config changes reflected in webpack task properties")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1374,6 +1299,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("wasm-composite-build")
     @DisplayName("wasm js composite build works")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1406,7 +1332,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
                                     println("ALL IMPORTED: ")
                                     it.listFiles()
                                         ?.forEach {
-                                            println(it.absolutePath)
+                                            println(it.normalizedAbsolutePath().toString())
                                         }
                                     it.resolve(".visited-gradle").let {
                                         println("visited-gradle content")
@@ -1446,6 +1372,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("wasm-project-repos")
     @DisplayName("when project has FAIL_ON_PROJECT_REPOS, expect Kotlin/Wasm tools are downloaded correctly")
     @GradleTest
     @WasmJsGradlePluginTests
@@ -1524,6 +1451,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("wasm-project-repos")
     @OptIn(ExperimentalWasmDsl::class)
     @DisplayName("when project has FAIL_ON_PROJECT_REPOS without downloading tools, expect KGP does not download tools")
     @GradleTest
@@ -1625,6 +1553,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("wasm-js-dynamic-webpack-config-d")
     @DisplayName("webpack-config-d directory created during the build is not ignored")
     @GradleTest
     @WasmJsGradlePluginTests

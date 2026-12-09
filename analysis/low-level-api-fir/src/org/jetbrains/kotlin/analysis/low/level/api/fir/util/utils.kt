@@ -6,7 +6,16 @@
 package org.jetbrains.kotlin.analysis.low.level.api.fir.util
 
 import com.intellij.openapi.progress.ProgressManager
+import com.intellij.psi.PsiElement
+import org.jetbrains.kotlin.KtPsiSourceElement
+import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.builder.LLFirLockProvider
+import org.jetbrains.kotlin.cli.common.messages.MessageCollector
+import org.jetbrains.kotlin.cli.create
+import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFile
@@ -18,8 +27,24 @@ import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtObjectLiteralExpression
 import org.jetbrains.kotlin.psi.psiUtil.isObjectLiteral
+import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.Lock
+
+@KaImplementationDetail
+val KtSourceElement.psi: PsiElement
+    get() {
+        require(this is KtPsiSourceElement) {
+            "Analysis API always expects `${KtPsiSourceElement::class.simpleName}`, but got `${this::class.simpleName}`"
+        }
+        return psi
+    }
+
+@LLFirInternals
+fun CompilerConfiguration.Companion.createForAnalysisApi(
+    diagnosticsCollector: BaseDiagnosticsCollector? = null,
+    messageCollector: MessageCollector? = null,
+): CompilerConfiguration = create(diagnosticsCollector, messageCollector, parseTreeKind = PsiParseTreeKind)
 
 internal inline fun <T> Lock.lockWithPCECheck(action: () -> T): T {
     while (true) {

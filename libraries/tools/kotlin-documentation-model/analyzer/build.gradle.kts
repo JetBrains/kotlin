@@ -3,6 +3,8 @@
  */
 
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
+import org.jetbrains.kotlin.testFederation.testFederation
 
 plugins {
     id("common-configuration")
@@ -46,8 +48,9 @@ tasks.withType<KotlinCompilationTask<*>>().configureEach {
 val intellijVersion = kotlinBuildProperties.versionsProperty("intellijSdk").get()
 
 dependencies {
+    api(project(":tools:kotlin-documentation-model:model"))
+
     implementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
-    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.jsoup)
     implementation(libs.jetbrains.markdown)
@@ -69,20 +72,81 @@ dependencies {
     runtimeOnly(project(":analysis:analysis-api-standalone:analysis-api-standalone-fir"))
 
     implementation(project(":compiler:cli-base"))
+    implementation(project(":core:language.targets.common"))
     implementation(project(":core:language.targets.jvm"))
     implementation(project(":js:js.config"))
     implementation(project(":native:native.config"))
     implementation(project(":wasm:wasm.config"))
 
     testFixturesImplementation(kotlinStdlib())
-    testImplementation(kotlinTest("junit5"))
+    testFixturesImplementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
+    testFixturesImplementation(project(":analysis:analysis-api"))
+    // Brings in the Analysis API test framework (via its testFixtures API) and the standalone-mode configurator.
+    testFixturesApi(testFixtures(project(":analysis:analysis-api-standalone")))
+    testFixturesApi(kotlinTest("junit5"))
+    testFixturesImplementation(testFixtures(project(":generators:test-generator")))
+    testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils")))
+    testFixturesImplementation(testFixtures(project(":compiler:test-infrastructure")))
+    testFixturesImplementation(project(":core:language.targets.common"))
+    testImplementation(intellijCore())
     testImplementation(libs.junit.jupiter.params)
 }
+
+//region Kotlin/Native stdlib klib, needed by tests with `NATIVE`-platform source sets.
+// `:kotlin-native:*` projects only exist with `kotlin.native.enabled=true`; otherwise the property is absent
+// and tests that need it are skipped via `Assume` (see `nativeStdlibKlib` in TestSupport.kt).
+if (kotlinBuildProperties.isKotlinNativeEnabled.get()) {
+    val nativeStdlibKlib = configurations.dependencyScope("nativeStdlibKlib")
+    val nativeStdlibKlibClasspath = configurations.resolvable("nativeStdlibKlibClasspath") {
+        extendsFrom(nativeStdlibKlib.get())
+    }
+    dependencies {
+        nativeStdlibKlib(project(":kotlin-native:runtime", configuration = "nativeStdlib"))
+    }
+    tasks.withType<Test>().configureEach {
+        jvmArgumentProviders.add(
+            objects.newInstance<SystemPropertyClasspathProvider>().apply {
+                property.set("kotlin.native.stdlib.klib.path")
+                classpath.from(nativeStdlibKlibClasspath)
+            }
+        )
+    }
+}
+//endregion
+
+// TODO KTI-3693  use withJsRuntime()
+//region Kotlin/JS stdlib klib, needed by tests with `JS`-platform source sets.
+// `withJsRuntime()` is disabled under isolated projects because two of its klibs carry NPM dependencies
+// resolved on the root project (OSIP-739), so CI fails with "Property kotlin.js.stdlib.klib.path is
+// not defined". Wire the property directly instead: `distJsKlib` is a plain klib without NPM and the
+// dependencyScope/resolvable pattern resolves lazily at execution time, so it is safe in both modes
+// (cf. ungated `withWasmRuntime()`, same pattern).
+val stdlibJsKlib = configurations.dependencyScope("kdmStdlibJsKlib")
+val stdlibJsKlibClasspath = configurations.resolvable("kdmStdlibJsKlibClasspath") {
+    extendsFrom(stdlibJsKlib.get())
+}
+dependencies {
+    stdlibJsKlib(project(":kotlin-stdlib", configuration = "distJsKlib"))
+}
+tasks.withType<Test>().configureEach {
+    jvmArgumentProviders.add(
+        objects.newInstance<SystemPropertyClasspathProvider>().apply {
+            property.set("kotlin.js.stdlib.klib.path")
+            classpath.from(stdlibJsKlibClasspath)
+        }
+    )
+}
+//endregion
 
 //region Kotlin stdlib sources, needed by tests that verify documentation generated for the standard library.
 val kotlinStdlibSourcesDir: File = file("$rootDir/libraries/stdlib")
 tasks.withType<Test>().configureEach {
     addDirectoryProperty(kotlinStdlibSourcesDir, "kotlinStdlibSourcesDir")
+
+    testFederation {
+        smokeTests()
+        contractTestsFor(AnalysisApi)
+    }
 }
 //endregion
 
@@ -91,68 +155,23 @@ projectTests {
     // Test code reads these resources directly by file path (not via the classpath), so they must be
     // declared explicitly or `test-inputs-check` flags them as undeclared inputs.
     testData(project.isolated, "src/test/resources")
+    testData(project.isolated, "src/testData")
 
-    testing {
-        suites {
-            named<JvmTestSuite>("test").configure {
+    testGenerator("org.jetbrains.kotlin.documentation.analyzer.GenerateDocumentationAnalyzerTestsKt", generateTestsInBuildDirectory = true)
 
-                // JUnit tags for Java analysis (PSI vs symbols) are defined with annotations in test classes.
-                val onlyJavaPsiTags = listOf("onlyJavaPsi")
-                val onlyJavaSymbolsTags = listOf("onlyJavaSymbols")
+    // The declaration ID golden tests run on the Analysis API test framework, whose JVM environment
+    // configurator builds module classpaths from these stdlib, JDK, and annotations locations.
+    withTestJar()
+    withAnnotations()
+    withMockJdkRuntime()
+    withMockJdkAnnotationsJar()
 
-                // Create a new target for _only_ running test compatible with symbols-analysis (K2).
-                val testSymbolsTarget = targets.register("testSymbols") {
+    // Built stdlib artifacts per platform, exposed as `kotlin.*.stdlib.path` system properties (see `stdlibFor`).
+    withJvmStdlibAndReflect()
+    withStdlibCommon()
+    withWasmRuntime()
 
-                    testTask(
-                        taskName = testTask.name,
-                        javaLauncher = JdkMajorVersion.JDK_1_8,
-                        maxHeapSize = testMaxHeapSizeLarge,
-                        skipInLocalBuild = false,
-                    ) {
-                        val excludedTags = onlyJavaSymbolsTags
-                        description = "Runs tests using symbols-analysis (K2) (excluding tags: $excludedTags)"
-                        useJUnitPlatform {
-                            excludeTags.addAll(excludedTags)
-                        }
-                    }
-                }
-
-
-                // Create a new target for running tests with enabled experimental symbols java analysis.
-                val testJavaSymbolsTarget = targets.register("testJavaSymbols") {
-                    testTask(
-                        taskName = testTask.name,
-                        javaLauncher = JdkMajorVersion.JDK_1_8,
-                        maxHeapSize = testMaxHeapSizeLarge,
-                        skipInLocalBuild = false,
-                    ) {
-                        val excludedTags = onlyJavaPsiTags
-                        description = "Runs tests using symbols-analysis (K2) for java (excluding tags: $excludedTags)"
-                        useJUnitPlatform {
-                            excludeTags.addAll(excludedTags)
-                        }
-                        // Enable experimental symbols java analysis
-                        systemProperty("org.jetbrains.dokka.analysis.enableExperimentalSymbolsJavaAnalysis", "true")
-                    }
-                }
-
-                // Run all test targets when running :test;
-                // don't run the task itself, as it's just an aggregate for the test targets.
-                targets.named("test") {
-                    projectTests {
-                        testTask(
-                            taskName = testTask.name,
-                            javaLauncher = JdkMajorVersion.JDK_1_8,
-                            skipInLocalBuild = false,
-                        ) {
-                            onlyIf { false }
-                            dependsOn(testSymbolsTarget.map { it.testTask })
-                            dependsOn(testJavaSymbolsTarget.map { it.testTask })
-                        }
-                    }
-                }
-            }
-        }
-    }
+    // Single test task running tests with symbols java analysis (K2).
+    testTask()
 }
 //endregion

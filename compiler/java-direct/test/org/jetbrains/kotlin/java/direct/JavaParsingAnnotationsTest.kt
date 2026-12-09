@@ -8,14 +8,12 @@
 package org.jetbrains.kotlin.java.direct
 
 import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.descriptors.EffectiveVisibility
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirBinaryDependenciesModuleData
 import org.jetbrains.kotlin.fir.SessionConfiguration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.builder.buildRegularClass
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedClassLikeDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotation
 import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotationArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.builder.buildEnumEntryDeserializedAccessExpression
@@ -34,10 +32,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.Name
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNotNull
 
@@ -100,7 +95,7 @@ class JavaParsingAnnotationsTest : JavaParsingTestBase() {
         moduleData = FirBinaryDependenciesModuleData(Name.special("<test>"))
         origin = FirDeclarationOrigin.Library
         name = classId.shortClassName
-        status = FirResolvedDeclarationStatusImpl(Visibilities.Public, Modality.FINAL, EffectiveVisibility.Public)
+        status = FirResolvedClassLikeDeclarationStatusImpl(Visibilities.Public, FINAL, Public)
         classKind = ClassKind.ANNOTATION_CLASS
         scopeProvider = JavaScopeProvider
         symbol = FirRegularClassSymbol(classId)
@@ -396,7 +391,7 @@ class JavaParsingAnnotationsTest : JavaParsingTestBase() {
         val context = parsed.context
 
         // Check that star import is extracted
-        val starCandidate = with(context) { getFirstStarImportCandidate("NotNull") }
+        val starCandidate = getFirstStarImportCandidate("NotNull", c = context)
         assertNotNull(starCandidate) { "Expected star import candidate for NotNull" }
         assertEquals("org.jetbrains.annotations", starCandidate.packageFqName.asString())
 
@@ -441,7 +436,7 @@ class JavaParsingAnnotationsTest : JavaParsingTestBase() {
         val context = parsed.context
 
         // Verify star imports are extracted
-        val starCandidate1 = with(context) { getFirstStarImportCandidate("Iterator") }
+        val starCandidate1 = getFirstStarImportCandidate("Iterator", c = context)
         assertEquals("java.util", starCandidate1?.packageFqName?.asString())
 
         // Find the class and method
@@ -479,7 +474,7 @@ class JavaParsingAnnotationsTest : JavaParsingTestBase() {
         val enumClassId = ClassId.topLevel(FqName("java.lang.annotation.RetentionPolicy"))
         val javaClass = parseFirstClassWithSymbols(
             source,
-            mapOf(enumClassId to libraryClassSymbol(enumClassId, classKind = ClassKind.ENUM_CLASS)),
+            mapOf(enumClassId to libraryClassSymbol(enumClassId, classKind = ClassKind.ENUM_CLASS, enumEntries = listOf("RUNTIME"))),
         )
 
         val retention = javaClass.annotations.first { it.classId?.shortClassName?.asString() == "Retention" }
@@ -502,7 +497,7 @@ class JavaParsingAnnotationsTest : JavaParsingTestBase() {
         val enumClassId = ClassId(FqName("com.example"), Name.identifier("MyEnum"))
         val javaClass = parseFirstClassWithSymbols(
             source,
-            mapOf(enumClassId to libraryClassSymbol(enumClassId, classKind = ClassKind.ENUM_CLASS)),
+            mapOf(enumClassId to libraryClassSymbol(enumClassId, classKind = ClassKind.ENUM_CLASS, enumEntries = listOf("A"))),
         )
 
         val anno = javaClass.annotations.first { it.classId?.shortClassName?.asString() == "AnnoOf" }
@@ -527,7 +522,7 @@ class JavaParsingAnnotationsTest : JavaParsingTestBase() {
         val enumClassId = ClassId.topLevel(FqName("java.lang.annotation.RetentionPolicy"))
         val javaClass = parseFirstClassWithSymbols(
             source,
-            mapOf(enumClassId to libraryClassSymbol(enumClassId, classKind = ClassKind.ENUM_CLASS)),
+            mapOf(enumClassId to libraryClassSymbol(enumClassId, classKind = ClassKind.ENUM_CLASS, enumEntries = listOf("RUNTIME"))),
         )
 
         val retention = javaClass.annotations.first { it.classId?.shortClassName?.asString() == "Retention" }
@@ -557,6 +552,23 @@ class JavaParsingAnnotationsTest : JavaParsingTestBase() {
 
         assertNull(arg.enumClassId) { "Without any import hint, enumClassId must be null" }
         assertEquals("RUNTIME", arg.entryName?.asString())
+    }
+
+    @Test
+    fun testEnumValueArgumentUnresolvedQualifierKeepsClassHint() {
+        // JSR-305 migration annotations can mention an enum class that is not on the test classpath.
+        // Keep its written name so downstream consumers can still read the enum entry.
+        val source = """
+            @UnderMigration(status = MigrationStatus.STRICT)
+            public class MyClass {}
+        """.trimIndent()
+        val javaClass = parseFirstClass(source)
+
+        val annotation = javaClass.annotations.first { it.classId?.shortClassName?.asString() == "UnderMigration" }
+        val arg = annotation.arguments.first() as JavaEnumValueAnnotationArgument
+
+        assertEquals(ClassId.topLevel(FqName("MigrationStatus")), arg.enumClassId)
+        assertEquals("STRICT", arg.entryName?.asString())
     }
 
     @Test

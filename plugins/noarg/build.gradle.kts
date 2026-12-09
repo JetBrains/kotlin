@@ -1,3 +1,7 @@
+import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
+import org.jetbrains.kotlin.testFederation.Domain.Jvm
+import org.jetbrains.kotlin.testFederation.testFederation
+
 description = "Kotlin NoArg Compiler Plugin"
 
 plugins {
@@ -6,6 +10,7 @@ plugins {
     kotlin("jvm")
     id("java-test-fixtures")
     id("test-inputs-check")
+    id("test-data-manager")
 }
 
 dependencies {
@@ -17,12 +22,16 @@ dependencies {
     testFixturesApi(project(":kotlin-noarg-compiler-plugin.cli"))
 
     testFixturesApi(platform(libs.junit.bom))
-    testFixturesApi(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
+    testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
+    testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
 
     testRuntimeOnly(project(":compiler:fir:plugin.api"))
+    testRuntimeOnly(project(":analysis:analysis-api-fir"))
+    testRuntimeOnly(project(":analysis:analysis-api-standalone:analysis-api-standalone-fir"))
 
     testRuntimeOnly(commonDependency("org.codehaus.woodstox:stax2-api"))
     testRuntimeOnly(commonDependency("com.fasterxml:aalto-xml"))
@@ -46,7 +55,11 @@ sourcesJar()
 javadocJar()
 
 projectTests {
-    testTask()
+    testTask {
+        testFederation {
+            contractTestsFor(Jvm, AnalysisApi)
+        }
+    }
 
     testGenerator("org.jetbrains.kotlin.noarg.TestGeneratorKt", generateTestsInBuildDirectory = true)
 

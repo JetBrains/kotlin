@@ -7,27 +7,30 @@ package org.jetbrains.kotlin.lombok.generators
 
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.declarations.FirConstructor
-import org.jetbrains.kotlin.fir.declarations.FirDeclaration
-import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
-import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.builder.FirRegularClassBuilder
+import org.jetbrains.kotlin.fir.declarations.utils.isSuspend
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
+import org.jetbrains.kotlin.fir.extensions.NestedClassGenerationContext
 import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnsupported
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeTypeProjection
+import org.jetbrains.kotlin.fir.types.FirImplicitTypeRef
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRef
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.Builder
 import org.jetbrains.kotlin.lombok.LombokNames
-import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 
 class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(session) {
@@ -47,9 +50,13 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
         register(PREDICATE)
     }
 
-    override val builderModality: Modality = Modality.OPEN
-
-    override val annotationClassId: ClassId = LombokNames.BUILDER_ID
+    /**
+     * For `@Builder` annotation we always consider builder class modality as OPEN.
+     *
+     * However, [canHostClassLevelBuilder] does not allow us to create builder classes
+     * for abstract / sealed owner class at all
+     */
+    override fun getBuilderModality(owner: FirClassSymbol<*>): Modality = Modality.OPEN
 
     override fun getBuilder(symbol: FirBasedSymbol<*>): Builder? {
         return lombokService.getBuilder(symbol)
@@ -63,30 +70,35 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
         return builderSymbol.defaultType()
     }
 
-    override fun MutableMap<Name, FirNamedFunctionSymbol>.addSpecialBuilderMethods(
+    override fun shouldSkipClass(classSymbol: FirClassSymbol<*>): Boolean {
+        return lombokService.getSuperBuilder(classSymbol) != null
+    }
+
+    override fun MutableMap<Name, MutableList<FirNamedFunctionSymbol>>.addSpecialBuilderMethods(
         builder: Builder,
         builderSymbol: FirClassSymbol<*>,
-        builderDeclaration: FirDeclaration,
+        ownerDeclarationSymbol: FirBasedSymbol<*>,
         substitutor: ConeSubstitutor,
         existingFunctionNames: Set<Name>,
     ) {
         val visibility = builder.builderFunctionsVisibility(builderSymbol) ?: return
 
-        addIfNonClashing(Name.identifier(builder.buildMethodName), existingFunctionNames) { name ->
-            val declaredReturnTypeRef = when (builderDeclaration) {
-                is FirRegularClass -> builderDeclaration.defaultType().toFirResolvedTypeRef()
-                is FirNamedFunction -> builderDeclaration.returnTypeRef
-                is FirConstructor -> builderDeclaration.returnTypeRef
-                else -> buildErrorTypeRef {
-                    source = builderDeclaration.source
-                    diagnostic =
-                        ConeUnsupported(
-                            "Unsupported builder declaration ${builderDeclaration::class.simpleName}",
-                            builderDeclaration.source
-                        )
-                }
+        val buildMethodName = Name.identifier(builder.buildMethodName)
+        val declaredReturnTypeRef = when (ownerDeclarationSymbol) {
+            is FirRegularClassSymbol -> ownerDeclarationSymbol.defaultType().toFirResolvedTypeRef()
+            is FirNamedFunctionSymbol -> ownerDeclarationSymbol.implicitResolvedOrJavaTypeRef()
+            is FirConstructorSymbol -> ownerDeclarationSymbol.implicitResolvedOrJavaTypeRef()
+            else -> buildErrorTypeRef {
+                source = ownerDeclarationSymbol.source
+                diagnostic =
+                    ConeUnsupported(
+                        "Unsupported builder declaration ${ownerDeclarationSymbol::class.simpleName}",
+                        ownerDeclarationSymbol.source
+                    )
             }
-
+        }
+        if (declaredReturnTypeRef is FirImplicitTypeRef) return
+        addFunctionIfNotClashingWithSources(buildMethodName, existingFunctionNames, allowGeneratedClash = false) { name ->
             // Rebind the type to the builder class's own type parameters, which are fresh copies of the annotated
             // declaration's ones (see `extractTypeParametersMapping`), instead of the originals.
             // Java type refs need no substitution: their type variables are resolved by name through the owning
@@ -106,15 +118,40 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
                 visibility = visibility,
                 modality = Modality.OPEN,
                 key = BuilderGeneratorKey(
-                    BuilderDeclarationType.Function.Build(builderDeclaration.symbol, lombokService.config.singularUseGuava)
+                    BuilderDeclarationType.Function.Build(ownerDeclarationSymbol, lombokService.config.singularUseGuava)
                 ),
             )
         }
     }
 
+    override fun Builder.getSpecialBuilderMethodNames(): List<Name> = listOf(Name.identifier(buildMethodName))
+
     override fun FirRegularClassBuilder.completeBuilder(
-        classSymbol: FirClassSymbol<*>, builderSymbol: FirClassSymbol<*>, builder: Builder,
+        classSymbol: FirClassSymbol<*>,
+        builderSymbol: FirClassSymbol<*>,
+        builder: Builder,
+        context: NestedClassGenerationContext,
     ) {
         superTypeRefs += listOf(session.builtinTypes.anyType)
+    }
+
+    override fun MutableList<BuilderDescription<Builder>>.addAnnotatedCallables(owner: FirRegularClassSymbol) {
+        for (declarationSymbol in @OptIn(DirectDeclarationsAccess::class) owner.declarationSymbols) {
+            if (declarationSymbol is FirFunctionSymbol<*>) {
+                // Prohibited by BUILDER_WITH_RECEIVER_OR_CONTEXT_PARAMETERS error
+                if (declarationSymbol.hasReceiverOrContextParameters) continue
+                // Prohibited by SUSPEND_BUILDER_METHOD error
+                if (declarationSymbol.isSuspend) continue
+                // A constructor builder instantiates the very class the constructor belongs to, so it is
+                // dropped wherever the class-level one is. A function builder is untouched: it builds
+                // whatever the function returns, which need not be this class.
+                if (declarationSymbol is FirConstructorSymbol && !owner.canBeInstantiatedByBuilder) continue
+                getBuilder(declarationSymbol)?.let { builder ->
+                    @OptIn(SymbolInternals::class)
+                    val items = calculateBuilderItems(owner.fir, declarationSymbol, emptyMap())
+                    add(BuilderDescription(builder, declarationSymbol, items))
+                }
+            }
+        }
     }
 }

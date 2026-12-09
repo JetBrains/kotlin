@@ -16,8 +16,6 @@ package test;
  */
 @kotlin.Metadata()
 public final class Bar {
-    @org.jetbrains.annotations.NotNull()
-    private final test.Delegate unknown$delegate = null;
 
     public Bar(@org.jetbrains.annotations.NotNull()
     test.Delegate delegate) {
@@ -25,8 +23,10 @@ public final class Bar {
     }
 
     private final Unknown getUnknown() {
-        return null;
+        throw null;
     }
+    @org.jetbrains.annotations.NotNull()
+    private final test.Delegate unknown$delegate = null;
 }
 
 ////////////////////
@@ -56,6 +56,6 @@ public final class Delegate {
     public final java.lang.Object getValue(@org.jetbrains.annotations.NotNull()
     java.lang.Object thisRef, @org.jetbrains.annotations.NotNull()
     KProperty<?> property) {
-        return null;
+        throw null;
     }
 }

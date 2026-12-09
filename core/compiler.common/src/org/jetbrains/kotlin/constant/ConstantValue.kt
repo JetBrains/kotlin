@@ -30,6 +30,11 @@ abstract class UnsignedValueConstant<out T> protected constructor(value: T) : Co
 
 class AnnotationValue private constructor(value: Value) : ConstantValue<AnnotationValue.Value>(value) {
     class Value(val classId: ClassId, val argumentsMapping: Map<Name, ConstantValue<*>>) {
+        override fun equals(other: Any?): Boolean =
+            this === other || other is Value && classId == other.classId && argumentsMapping == other.argumentsMapping
+
+        override fun hashCode(): Int = 31 * classId.hashCode() + argumentsMapping.hashCode()
+
         override fun toString(): String {
             return "Value(classId=$classId, argumentsMapping=$argumentsMapping)"
         }

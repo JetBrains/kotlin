@@ -58,13 +58,6 @@ class KotlinProjectStructureMetadataSerializationTest {
     }
 
     @Test
-    fun `serialize and deserialize - xml`() {
-        val xml = sampleMetadata.toXmlDocument()
-        val deserialized = parseKotlinSourceSetMetadataFromXml(xml)
-        assertEquals(sampleMetadata, deserialized)
-    }
-
-    @Test
     fun `deserialize 0_3_1 format version built from coroutines`() {
         val json = File("src/functionalTest/resources/coroutines-kotlin-project-structure-metadata.0_3_1.json").absoluteFile.readText()
         val deserialized = assertNotNull(parseKotlinSourceSetMetadataFromJson(json))

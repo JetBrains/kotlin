@@ -9,11 +9,13 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":core:language.targets.jvm"))
+    implementation(project(":compiler:util"))
     implementation(project(":compiler:psi:psi-api"))
-    implementation(project(":compiler:frontend.java"))
+    implementation(project(":compiler:psi:psi-utils"))
+    implementation(project(":compiler:frontend.common.jvm"))
     implementation(project(":core:compiler.common"))
     implementation(project(":analysis:analysis-api"))
-    implementation(project(":analysis:analysis-internal-utils"))
     implementation(intellijCore())
     implementation(libs.opentelemetry.api)
     implementation(libs.caffeine)

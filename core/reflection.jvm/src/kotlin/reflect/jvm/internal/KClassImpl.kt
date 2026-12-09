@@ -25,8 +25,8 @@ import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
 import org.jetbrains.kotlin.builtins.jvm.JvmBuiltInsSignatures
 import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.descriptors.impl.ClassDescriptorImpl
-import org.jetbrains.kotlin.descriptors.impl.EnumEntrySyntheticClassDescriptor
 import org.jetbrains.kotlin.descriptors.impl.EmptyPackageFragmentDescriptor
+import org.jetbrains.kotlin.descriptors.impl.EnumEntrySyntheticClassDescriptor
 import org.jetbrains.kotlin.descriptors.runtime.components.ReflectKotlinClass
 import org.jetbrains.kotlin.descriptors.runtime.components.RuntimeModuleData
 import org.jetbrains.kotlin.descriptors.runtime.structure.*
@@ -41,7 +41,6 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.scopes.GivenFunctionsMemberScope
 import org.jetbrains.kotlin.resolve.scopes.MemberScope
 import org.jetbrains.kotlin.serialization.deserialization.descriptors.DeserializedClassDescriptor
-import org.jetbrains.kotlin.types.model.TypeConstructorMarker
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.compact
 import java.io.Serializable
@@ -57,6 +56,7 @@ import kotlin.jvm.internal.TypeIntrinsics
 import kotlin.metadata.*
 import kotlin.metadata.ClassKind
 import kotlin.metadata.Modality
+import kotlin.metadata.Visibility
 import kotlin.metadata.internal.toKmClass
 import kotlin.metadata.jvm.KotlinClassMetadata
 import kotlin.metadata.jvm.localDelegatedProperties
@@ -70,10 +70,10 @@ import java.lang.Deprecated as JavaLangDeprecated
 
 internal class KClassImpl<T : Any>(
     override val jClass: Class<T>,
-) : KDeclarationContainerImpl(), KClass<T>, KTypeParameterOwnerImpl, TypeConstructorMarker, KotlinGenericDeclaration {
+) : MemberContainer<T>(), KotlinGenericDeclaration {
     inner class Data : KDeclarationContainerImpl.Data() {
         val kmClass: KmClass? by lazy(PUBLICATION) {
-            if (loadMetadataDirectly) {
+            if (!useK1Implementation && !isComplicatedBuiltinSubclass) {
                 val metadata = jClass.getAnnotation(Metadata::class.java)
                 if (metadata != null && classId.outerClassId !in CompanionObjectMapping.classIds) {
                     val metadata = KotlinClassMetadata.readLenient(metadata)
@@ -449,13 +449,14 @@ internal class KClassImpl<T : Any>(
             }
         }
 
-        // TODO: KT-85727 Reflection: support collections and their subclasses in the new implementation
         val isComplicatedBuiltinSubclass: Boolean by lazy(PUBLICATION) {
-            Iterable::class.java.isAssignableFrom(jClass) ||
-                    Iterator::class.java.isAssignableFrom(jClass) ||
-                    Map::class.java.isAssignableFrom(jClass) ||
-                    CharSequence::class.java.isAssignableFrom(jClass) ||
-                    Number::class.java.isAssignableFrom(jClass)
+            useK1ImplementationForCollections && (
+                    Iterable::class.java.isAssignableFrom(jClass) ||
+                            Iterator::class.java.isAssignableFrom(jClass) ||
+                            Map::class.java.isAssignableFrom(jClass) ||
+                            CharSequence::class.java.isAssignableFrom(jClass) ||
+                            Number::class.java.isAssignableFrom(jClass)
+                    )
         }
 
         val declaredMemberNames: Set<String> by lazy(PUBLICATION, ::computeDeclaredMemberNames)
@@ -489,13 +490,13 @@ internal class KClassImpl<T : Any>(
 
     val descriptor: ClassDescriptor get() = data.value.descriptor
 
-    internal val kmClass: KmClass? get() = data.value.kmClass
+    override val kmClass: KmClass? get() = data.value.kmClass
 
     override val annotations: List<Annotation> get() = data.value.annotations
 
-    internal val classId: ClassId get() = RuntimeTypeMapper.mapJvmClassToKotlinClassId(jClass)
+    override val classId: ClassId get() = RuntimeTypeMapper.mapJvmClassToKotlinClassId(jClass)
 
-    internal val classKind: ClassKind
+    override val classKind: ClassKind
         get() = kmClass?.kind ?: when {
             jClass.isAnnotation -> ClassKind.ANNOTATION_CLASS
             jClass.isInterface -> ClassKind.INTERFACE
@@ -510,7 +511,15 @@ internal class KClassImpl<T : Any>(
 
     override val members: Collection<KCallable<*>> get() = data.value.allMembers
 
-    internal fun getFakeOverrideMembersByName(name: String): MembersJavaSignatureMap = data.value.getFakeOverrideMembersByName(name)
+    override val declaredMemberNames: Set<String> get() = data.value.declaredMemberNames
+
+    override val additionalFunctions: Collection<ReflectKCallable<*>> get() = data.value.additionalFunctions
+
+    override fun getDeclaredMembersByName(name: String): Collection<ReflectKCallable<*>> = data.value.getDeclaredMembersByName(name)
+
+    override fun getMembersByName(name: String): Collection<ReflectKCallable<*>> = data.value.getMembersByName(name)
+
+    override fun getFakeOverrideMembersByName(name: String): MembersJavaSignatureMap = data.value.getFakeOverrideMembersByName(name)
 
     val isComplicatedBuiltinSubclass: Boolean get() = data.value.isComplicatedBuiltinSubclass
 
@@ -568,7 +577,7 @@ internal class KClassImpl<T : Any>(
 
     override val typeParameters: List<KTypeParameter> get() = data.value.typeParameters
 
-    internal val typeParameterTable: TypeParameterTable get() = data.value.typeParameterTable
+    override val typeParameterTable: TypeParameterTable get() = data.value.typeParameterTable
 
     override val supertypes: List<KType> get() = data.value.supertypes
 
@@ -578,7 +587,11 @@ internal class KClassImpl<T : Any>(
     override val sealedSubclasses: List<KClass<out T>> get() = data.value.sealedSubclasses
 
     override val visibility: KVisibility?
-        get() = descriptor.visibility.toKVisibility()
+        get() = if (useK1Implementation) descriptor.visibility.toKVisibility()
+        else when (val kmClass = kmClass) {
+            null -> jClass.modifiers.computeVisibilityForJavaModifiers()
+            else -> kmClass.visibility.toKVisibility()
+        }
 
     private val modality: Modality
         get() = kmClass?.modality ?: when {
@@ -701,6 +714,7 @@ internal class KClassImpl<T : Any>(
     private fun createEmptyKmClass(): KmClass =
         KmClass().apply {
             name = classId.asString()
+            visibility = Visibility.PUBLIC
         }
 
     companion object {

@@ -5,7 +5,6 @@
 package org.jetbrains.kotlin.fir
 
 import com.intellij.openapi.fileEditor.FileDocumentManager
-import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.KtSourceFile
@@ -124,7 +123,7 @@ class FirResolveBench(val withProgress: Boolean, val listener: BenchListener? = 
             val after = vmStateSnapshot()
             val diff = after - before
             recordTime(builder::class, diff, time)
-            totalLines += StringUtil.countNewLines(file.text)
+            totalLines += file.text.count { it == '\n' }
             firFile
         }.also {
             listener?.after(builder::class)

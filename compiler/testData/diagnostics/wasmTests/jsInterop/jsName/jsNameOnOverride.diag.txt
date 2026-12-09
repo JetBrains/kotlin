@@ -1,0 +1,19 @@
+/jsNameOnOverride.kt:15:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnOverride.kt:19:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnOverride.kt:21:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnOverride.kt:24:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnOverride.kt:24:9: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnOverride.kt:34:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnOverride.kt:55:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnOverride.kt:57:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnOverride.kt:60:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnOverride.kt:60:9: error: '@JsName' is prohibited for overridden members.

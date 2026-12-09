@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.isEffectivelyFinal
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOverloadabilityHelper.ContextParameterShadowing.*
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl.Companion.DEFAULT_STATUS_FOR_STATUSLESS_DECLARATIONS
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl.Companion.DEFAULT_STATUS_FOR_STATUSLESS_DECLARATIONS
 import org.jetbrains.kotlin.fir.declarations.impl.modifiersRepresentation
 import org.jetbrains.kotlin.fir.declarations.utils.isReplSnippetDeclaration
 import org.jetbrains.kotlin.fir.declarations.utils.isStatic
@@ -34,18 +34,17 @@ import org.jetbrains.kotlin.fir.scopes.processClassifiersByName
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
-import org.jetbrains.kotlin.fir.symbols.impl.hasContextParameters
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.fir.util.ListMultimap
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.resolve.ReturnValueStatus
+import org.jetbrains.kotlin.utils.ListMultiMap
 import org.jetbrains.kotlin.utils.SmartSet
 
-private fun FirResolvedDeclarationStatus.isAllowedForMainFunction(): Boolean {
+private fun FirResolvedCallableDeclarationStatus.isAllowedForMainFunction(): Boolean {
     val defaultStatusForMain = DEFAULT_STATUS_FOR_STATUSLESS_DECLARATIONS
     if (visibility != defaultStatusForMain.visibility && modality != defaultStatusForMain.modality && effectiveVisibility != defaultStatusForMain.effectiveVisibility) return false
     val cleanedStatus = this.copy(
@@ -446,6 +445,14 @@ context(context: CheckerContext)
 private fun FirClassLikeSymbol<*>.expandedClassWithConstructorsScope(): Pair<FirRegularClassSymbol, FirScope>? =
     expandedClassWithConstructorsScope(context.session, context.scopeSession, FirResolvePhase.STATUS)
 
+/**
+ * Whether [declaration] and [conflicting] can conflict as declarations of the same module: [conflicting] belongs to the module of
+ * [declaration], which is the use-site module, or [FirConflictsFromDifferentModuleExtension] treats its module as such.
+ */
+private fun FirSession.canConflictAsSameModule(declaration: FirBasedSymbol<*>, conflicting: FirBasedSymbol<*>): Boolean =
+    declaration.moduleData == conflicting.moduleData ||
+            conflictsFromDifferentModuleExtension?.canConflictWithDeclarationsOfModule(conflicting.moduleData) == true
+
 private fun shouldCheckForMultiplatformRedeclaration(dependency: FirBasedSymbol<*>, dependent: FirBasedSymbol<*>): Boolean {
     if (dependency.moduleData !in dependent.moduleData.allDependsOnDependencies) return false
 
@@ -467,17 +474,22 @@ private fun FirDeclarationCollector<FirBasedSymbol<*>>.collectTopLevelConflict(
     conflictingSymbol.lazyResolveToPhase(FirResolvePhase.STATUS)
     if (conflictingSymbol == declaration) return
     if (
-        declaration.moduleData != conflictingSymbol.moduleData &&
+        !session.canConflictAsSameModule(declaration, conflictingSymbol) &&
         !shouldCheckForMultiplatformRedeclaration(declaration, conflictingSymbol)
     ) return
     val actualConflictingPresentation = conflictingPresentation ?: FirRedeclarationPresenter.represent(conflictingSymbol)
     if (actualConflictingPresentation != declarationPresentation) return
+    val conflictingFirProvider = conflictingSymbol.moduleData.session.firProvider
     val actualConflictingFile =
         conflictingFile ?: when (conflictingSymbol) {
-            is FirClassLikeSymbol<*> -> session.firProvider.getFirClassifierContainerFileIfAny(conflictingSymbol)
-            is FirCallableSymbol<*> -> session.firProvider.getFirCallableContainerFile(conflictingSymbol)
+            is FirClassLikeSymbol<*> -> conflictingFirProvider.getFirClassifierContainerFileIfAny(conflictingSymbol)
+            is FirCallableSymbol<*> -> conflictingFirProvider.getFirCallableContainerFile(conflictingSymbol)
             else -> null
         }
+    if (
+        actualConflictingFile != null &&
+        session.conflictsFromDifferentModuleExtension?.isAnalyzedInPlaceOf(containingFile, actualConflictingFile) == true
+    ) return
     if (!conflictingSymbol.isCollectable()) return
     if (areCompatibleMainFunctions(declaration, containingFile, conflictingSymbol, actualConflictingFile, session)) return
 
@@ -532,7 +544,9 @@ private fun FirDeclarationCollector<*>.getConflictState(
     declaration: FirBasedSymbol<*>,
     conflicting: FirBasedSymbol<*>,
 ): ConflictState {
-    if (isAtLeastOneExpect(declaration, conflicting) && declaration.moduleData != conflicting.moduleData) return ConflictState.NoConflict
+    if (isAtLeastOneExpect(declaration, conflicting) && !session.canConflictAsSameModule(declaration, conflicting)) {
+        return ConflictState.NoConflict
+    }
 
     val declarationIsLowPriority = hasLowPriorityAnnotation(declaration.resolvedAnnotationsWithClassIds)
     val conflictingIsLowPriority = hasLowPriorityAnnotation(conflicting.resolvedAnnotationsWithClassIds)
@@ -578,12 +592,12 @@ private fun FirDeclarationOverloadabilityHelper.getConflictStateWithContextParam
     }
 }
 
-context(context: CheckerContext, reporter: DiagnosticReporter)
 /** Checks for redeclarations of value and type parameters, and local variables. */
+context(context: CheckerContext, reporter: DiagnosticReporter)
 fun checkForLocalRedeclarations(elements: List<FirElement>) {
     if (elements.size <= 1) return
 
-    val multimap = ListMultimap<Name, FirBasedSymbol<*>>()
+    val multimap = ListMultiMap<Name, FirBasedSymbol<*>>()
 
     for (element in elements) {
         val [symbol, name] = when (element) {

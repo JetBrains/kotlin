@@ -21,33 +21,19 @@
 @kotlin.Metadata()
 @kotlin.Suppress(names = {"UNRESOLVED_REFERENCE"})
 public final class Application {
-    public DataStore<Preferences> _preferencesDataStore;
-    @org.jetbrains.annotations.NotNull()
-    public static final Application.Companion Companion = null;
 
     public Application() {
         super();
     }
+    public DataStore<Preferences> _preferencesDataStore;
 
     @org.jetbrains.annotations.NotNull()
     public final DataStore<Preferences> get_preferencesDataStore() {
-        return null;
+        throw null;
     }
 
     public final void set_preferencesDataStore(@org.jetbrains.annotations.NotNull()
     DataStore<Preferences> p0) {
-    }
-
-    @kotlin.jvm.JvmStatic()
-    @org.jetbrains.annotations.NotNull()
-    public static final Application get() {
-        return null;
-    }
-
-    @kotlin.jvm.JvmStatic()
-    @org.jetbrains.annotations.NotNull()
-    public static final DataStore<Preferences> getPreferencesDataStore() {
-        return null;
     }
 
     /**
@@ -77,13 +63,27 @@ public final class Application {
         @kotlin.jvm.JvmStatic()
         @org.jetbrains.annotations.NotNull()
         public final Application get() {
-            return null;
+            throw null;
         }
 
         @kotlin.jvm.JvmStatic()
         @org.jetbrains.annotations.NotNull()
         public final DataStore<Preferences> getPreferencesDataStore() {
-            return null;
+            throw null;
         }
     }
+
+    @kotlin.jvm.JvmStatic()
+    @org.jetbrains.annotations.NotNull()
+    public static final Application get() {
+        throw null;
+    }
+
+    @kotlin.jvm.JvmStatic()
+    @org.jetbrains.annotations.NotNull()
+    public static final DataStore<Preferences> getPreferencesDataStore() {
+        throw null;
+    }
+    @org.jetbrains.annotations.NotNull()
+    public static final Application.Companion Companion = null;
 }

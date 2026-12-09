@@ -7,85 +7,347 @@ package org.jetbrains.kotlin.gradle.targets.web.npm
 
 import org.gradle.api.Project
 import org.gradle.api.internal.project.ProjectInternal
+import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
-import org.jetbrains.kotlin.gradle.targets.js.npm.PackageJson
-import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
-import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockFileMismatchReport
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockStoreTask
+import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
+import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.installNpmDependenciesTaskName
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.npmInstallLifecycleTaskName
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.setupSharedNpmProjectTaskName
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.storePackageLockTaskName
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.upgradePackageLockLifecycleTaskName
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.upgradePackageLockTaskName
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinInstallNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSharedNpmProjectsRegistry
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.kotlin
+import org.jetbrains.kotlin.gradle.util.propertiesExtension
+import org.jetbrains.kotlin.gradle.utils.named
+import org.junit.jupiter.api.DynamicTest
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
 
 class SharedNpmManagerProjectTest {
 
-    private val root = buildProject(projectBuilder = { withName("root-project") }) {
-        plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
-    }
-    private val jsBrowser = subproject("js-browser") { js { browser() } }
-    private val wasmJsBrowser = subproject("wasm-js-browser") { wasmJs { browser() } }
-    private val jsNodejs = subproject("js-nodejs") { js { nodejs() } }
+    @Test
+    fun `npm dependency reports of all compilations are collected per platform`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        KotlinSharedNpmProjectsRegistry.registerForSettings(root.gradle)
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
 
-    private fun subproject(name: String, configure: KotlinMultiplatformExtension.() -> Unit): ProjectInternal {
-        val project = buildProjectWithMPP(projectBuilder = { withParent(root).withName(name) }) { kotlin(configure) }
-        root.dependencies.add("kotlinNpmSharedDependencies", root.dependencies.project(mapOf("path" to project.path)))
-        root.dependencies.add("kotlinWasmNpmSharedDependencies", root.dependencies.project(mapOf("path" to project.path)))
-        project.evaluate()
-        return project
-    }
+        val jsBrowser = buildKotlinProject(parent = root, name = "js-browser") {
+            js {
+                browser()
+            }
+        }
+        val jsNodejs = buildKotlinProject(parent = root, name = "js-nodejs") {
+            js {
+                nodejs()
+            }
+        }
+        val wasmJsBrowser = buildKotlinProject(parent = root, name = "wasm-js-browser") {
+            wasmJs {
+                browser()
+            }
+        }
 
-    private fun packageJsonFiles(vararg projects: Project): List<File> = projects
-        .flatMap { it.multiplatformExtension.targets.filterIsInstance<KotlinJsIrTarget>() }
-        .flatMap { it.compilations }
-        .map { it.npmProject.packageJsonFile.get().asFile }
-        .sorted()
+        listOf(jsBrowser, jsNodejs, wasmJsBrowser).forEach { project ->
+            project.evaluate()
+        }
 
-    private fun resolvedFiles(configurationName: String): List<File> =
-        root.configurations.getByName(configurationName).incoming.artifactView { it.lenient(true) }.files.files.sorted()
-
-    private fun assembleJsSharedNpmProject(): File {
-        (root.tasks.getByName("kotlinSetupSharedNpmProject") as KotlinSetupSharedNpmProjectTask).assemble()
-        return root.layout.buildDirectory.dir("js/shared-npm-project").get().asFile
+        assertEquals(
+            reportFiles(jsBrowser, jsNodejs),
+            root.resolvedReports("kotlinNpmDependenciesReportJsResolver"),
+        )
+        assertEquals(
+            reportFiles(wasmJsBrowser),
+            root.resolvedReports("kotlinNpmDependenciesReportWasmJsResolver"),
+        )
     }
 
     @Test
-    fun `package json files of all compilations are collected per platform`() {
-        assertEquals(packageJsonFiles(jsBrowser, jsNodejs), resolvedFiles("kotlinNpmSharedDependenciesResolver"))
-        assertEquals(packageJsonFiles(wasmJsBrowser), resolvedFiles("kotlinWasmNpmSharedDependenciesResolver"))
+    fun `the plugin can be applied to a non-root project`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        KotlinSharedNpmProjectsRegistry.registerForSettings(root.gradle)
+
+        val manager = buildProject(
+            projectBuilder = {
+                withParent(root)
+                withName("npm-manager")
+            }
+        )
+        manager.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+        val lib = buildKotlinProject(parent = root, name = "lib") {
+            js {
+                nodejs()
+            }
+        }
+        lib.evaluate()
+
+        assertEquals(
+            reportFiles(lib),
+            manager.resolvedReports("kotlinNpmDependenciesReportJsResolver"),
+        )
+
+        val setupTask = manager.tasks
+            .named<KotlinSetupSharedNpmProjectTask>(setupSharedNpmProjectTaskName(KotlinWebPlatformType.JS))
+            .get()
+
+        val expectedOutputDirectory = manager.layout.buildDirectory
+            .dir("js/shared-npm-project")
+            .get()
+            .asFile
+        assertEquals(expectedOutputDirectory, setupTask.sharedNpmProjectDirectory.get().asFile)
+
+        assertEquals("npm-manager", setupTask.rootPackageName.get())
+
+        val installTask = manager.tasks
+            .named<KotlinInstallNpmDependenciesTask>(installNpmDependenciesTaskName(KotlinWebPlatformType.JS))
+            .get()
+        assertEquals(
+            expectedOutputDirectory,
+            installTask.sharedNpmProjectDirectory.get().asFile,
+            "the npm dependencies are installed into the assembled shared npm project",
+        )
     }
 
     @Test
-    fun `setup task assembles the root and workspace package json files`() {
-        val inputs = packageJsonFiles(jsBrowser, jsNodejs)
-        inputs.forEachIndexed { index, file -> PackageJson("lib-$index", "1.0.0").saveTo(file) }
+    fun `an install npm dependencies task is registered per platform and installs the assembled shared npm project`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
 
-        val outputDirectory = assembleJsSharedNpmProject()
+        // The locations of the lock files of the legacy NodeJsRootPlugin and WasmNodeJsRootPlugin.
+        val storedLockFiles = mapOf(
+            KotlinWebPlatformType.JS to "kotlin-js-store/package-lock.json",
+            KotlinWebPlatformType.WasmJS to "kotlin-js-store/wasm/package-lock.json",
+        )
 
-        val rootPackageJson = fromSrcPackageJson(outputDirectory.resolve("package.json"))!!
-        assertEquals("root-project", rootPackageJson.name)
-        assertEquals("unspecified", rootPackageJson.version)
-        assertEquals(true, rootPackageJson.private)
-        assertEquals(listOf("packages/lib-0", "packages/lib-1", "packages/lib-2", "packages/lib-3"), rootPackageJson.workspaces?.toList())
-        inputs.forEachIndexed { index, file ->
-            assertEquals(file.readText(), outputDirectory.resolve("packages/lib-$index/package.json").readText())
+        for ((platform, storedLockFile) in storedLockFiles) {
+            val installTask = root.tasks.named<KotlinInstallNpmDependenciesTask>(installNpmDependenciesTaskName(platform)).get()
+
+            assertEquals(
+                setOf(setupSharedNpmProjectTaskName(platform)),
+                installTask.taskDependencies.getDependencies(installTask).map { it.name }.toSet(),
+            )
+            val sharedNpmProjectDirectory = root.layout.buildDirectory.dir("${platform.platformName}/shared-npm-project").get().asFile
+            assertEquals(sharedNpmProjectDirectory, installTask.sharedNpmProjectDirectory.get().asFile)
+            assertEquals(sharedNpmProjectDirectory.resolve("node_modules"), installTask.nodeModulesDirectory.get().asFile)
+            assertEquals(sharedNpmProjectDirectory.resolve("package-lock.json"), installTask.lockFileOutput.get().asFile)
+            assertEquals(
+                listOf(installTask.lockFileOutput.get().asFile),
+                installTask.outputs.files.files.toList(),
+                "only the lock file is a tracked output, node_modules is not",
+            )
+            assertEquals(
+                root.layout.projectDirectory.file(storedLockFile).asFile,
+                installTask.storedLockFile.get().asFile,
+            )
+            assertEquals(true, installTask.ignoreScripts.get())
+            assertEquals(false, installTask.offline.get())
+            assertEquals(emptyList(), installTask.args.get())
+        }
+
+        assertEquals(
+            emptyList(),
+            root.tasks.withType(KotlinInstallNpmDependenciesTask::class.java).names
+                .filter { it.contains("wasi", ignoreCase = true) },
+        )
+
+        assertNull(
+            root.tasks.findByName(npmInstallLifecycleTaskName),
+            "when JS and Wasm Isolated Projects support is Off, kotlinNpmInstall is left to the legacy NodeJsRootPlugin",
+        )
+        assertNull(
+            root.tasks.findByName(upgradePackageLockLifecycleTaskName),
+            "when JS and Wasm Isolated Projects support is Off, kotlinUpgradePackageLock is left to the legacy NodeJsRootPlugin",
+        )
+    }
+
+    @TestFactory
+    fun `store and upgrade package lock tasks are registered per platform and write the stored lock file`(): List<DynamicTest> {
+        val expectedTaskNames = mapOf(
+            KotlinWebPlatformType.JS to ("kotlinStoreJsPackageLock" to "kotlinUpgradeJsPackageLock"),
+            KotlinWebPlatformType.WasmJS to ("kotlinStoreWasmJsPackageLock" to "kotlinUpgradeWasmJsPackageLock"),
+        )
+
+        return expectedTaskNames.map { (platform, taskNames) ->
+            dynamicTest("for ${platform.platformName} platform") {
+                val (storeTaskName, upgradeTaskName) = taskNames
+
+                val root = buildProject(
+                    projectBuilder = {
+                        withName("root")
+                    }
+                )
+                root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+                assertEquals(storeTaskName, storePackageLockTaskName(platform))
+                assertEquals(upgradeTaskName, upgradePackageLockTaskName(platform))
+
+                val installTask = root.tasks.named<KotlinInstallNpmDependenciesTask>(installNpmDependenciesTaskName(platform)).get()
+                val storeTask = root.tasks.named<LockStoreTask>(storeTaskName).get()
+                val upgradeTask = root.tasks.named<LockStoreTask>(upgradeTaskName).get()
+
+                assertEquals(
+                    setOf(storeTaskName),
+                    installTask.finalizedBy.getDependencies(installTask).map { it.name }.toSet(),
+                    "the stored lock file is checked after each install",
+                )
+                // this is done intentionally, so upgrade writes first, then store 'double checks'.
+                // this is redundant, but it is not easy with gradle to not invoke store. so we just expect it to double check
+                assertEquals(
+                    setOf(upgradeTaskName),
+                    storeTask.mustRunAfter.getDependencies(storeTask).map { it.name }.toSet(),
+                    "the store task checks the lock file upgraded in the same build",
+                )
+
+                assertEquals(LockFileMismatchReport.FAIL, storeTask.lockFileMismatchReport.get())
+                assertEquals(false, storeTask.reportNewLockFile.get())
+                assertEquals(false, storeTask.lockFileAutoReplace.get())
+                assertEquals(
+                    "Lock file was changed. Run the `$upgradeTaskName` task to actualize lock file",
+                    storeTask.mismatchMessage.get(),
+                )
+
+                assertEquals(LockFileMismatchReport.NONE, upgradeTask.lockFileMismatchReport.get())
+                assertEquals(false, upgradeTask.reportNewLockFile.get())
+                assertEquals(true, upgradeTask.lockFileAutoReplace.get())
+            }
         }
     }
 
     @Test
-    fun `invalid package json files are skipped`() {
-        val (valid, unparsable, unnamed) = packageJsonFiles(jsBrowser, jsNodejs)
-        PackageJson("valid", "1.0.0").saveTo(valid)
-        unparsable.parentFile.mkdirs()
-        unparsable.writeText("{ not json")
-        unnamed.parentFile.mkdirs()
-        unnamed.writeText("""{ "version": "1.0.0" }""")
+    fun `kotlinNpmInstall installs the npm dependencies of all platforms`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT, "Preview")
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
 
-        val outputDirectory = assembleJsSharedNpmProject()
+        val npmInstall = root.tasks.getByName(npmInstallLifecycleTaskName)
+        assertEquals(
+            KotlinWebPlatformType.entries.map { installNpmDependenciesTaskName(it) }.toSet(),
+            npmInstall.taskDependencies.getDependencies(npmInstall).map { it.name }.toSet(),
+        )
+    }
 
-        assertEquals(listOf("packages/valid"), fromSrcPackageJson(outputDirectory.resolve("package.json"))!!.workspaces?.toList())
+    @Test
+    fun `kotlinUpgradePackageLock upgrades the lock files of all platforms`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT, "Preview")
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+        val upgradePackageLock = root.tasks.getByName(upgradePackageLockLifecycleTaskName)
+        assertEquals("kotlinUpgradePackageLock", upgradePackageLock.name)
+        assertEquals(
+            KotlinWebPlatformType.entries.map { upgradePackageLockTaskName(it) }.toSet(),
+            upgradePackageLock.taskDependencies.getDependencies(upgradePackageLock).map { it.name }.toSet(),
+        )
+    }
+
+    @Test
+    fun `store and upgrade package lock tasks depend on the install task of their platform`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+        for (platform in KotlinWebPlatformType.entries) {
+            for (taskName in listOf(storePackageLockTaskName(platform), upgradePackageLockTaskName(platform))) {
+                val task = root.tasks.getByName(taskName)
+                assertEquals(
+                    setOf(installNpmDependenciesTaskName(platform)),
+                    task.taskDependencies.getDependencies(task).map { it.name }.toSet(),
+                    taskName,
+                )
+            }
+        }
+    }
+
+    @Test
+    @OptIn(ExperimentalNodeJsToolchainDsl::class)
+    fun `install npm dependencies tasks can be configured when the root project applies the Kotlin plugin`() {
+        val root = buildProjectWithMPP(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.kotlin {
+            js { nodejs() }
+        }
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+        for (platform in KotlinWebPlatformType.entries) {
+            val installTask = root.tasks.named<KotlinInstallNpmDependenciesTask>(installNpmDependenciesTaskName(platform)).get()
+            assertEquals(true, installTask.nodeJsToolchainService.isPresent)
+        }
+
+        assertIs<KotlinNpmInstallTask>(
+            root.tasks.getByName(npmInstallLifecycleTaskName),
+            "the legacy NodeJsRootPlugin registers kotlinNpmInstall when JS and Wasm Isolated Projects support is Off",
+        )
     }
 }
+
+private fun buildKotlinProject(
+    parent: Project,
+    name: String,
+    configure: KotlinMultiplatformExtension.() -> Unit,
+): ProjectInternal {
+    val project = buildProjectWithMPP(
+        projectBuilder = {
+            withParent(parent)
+            withName(name)
+        }
+    )
+    project.kotlin(configure)
+    return project
+}
+
+private fun Project.resolvedReports(resolverName: String): List<File> =
+    configurations.getByName(resolverName)
+        .incoming
+        .artifactView { it.lenient(true) }
+        .files
+        .files
+        .sorted()
+
+private fun reportFiles(vararg projects: Project): List<File> =
+    projects
+        .flatMap { it.multiplatformExtension.targets.filterIsInstance<KotlinJsIrTarget>() }
+        .flatMap { it.compilations }
+        .map { it.npmDependenciesReportFile() }
+        .sorted()

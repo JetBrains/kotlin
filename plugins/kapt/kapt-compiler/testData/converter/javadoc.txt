@@ -87,48 +87,6 @@ package javadoc;
 @kotlin.Metadata()
 public final class B {
 
-    /**
-     * Nested
-     * member
-     * comment.
-     */
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String a = "";
-
-    /**
-     * Mixed
-     * tabs/spaces
-     */
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String b = "";
-
-    /**
-     * List:
-     * * first item
-     * * second item
-     */
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String c = "";
-
-    /**
-     * Without
-     * stars
-     */
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String d = "";
-
-    /**
-     * A mutable property
-     */
-    @org.jetbrains.annotations.NotNull()
-    private java.lang.String e = "";
-
-    /**
-     * A property with a backing field and an explicit setter
-     */
-    @org.jetbrains.annotations.NotNull()
-    private java.lang.String g;
-
     public B() {
         super();
     }
@@ -139,8 +97,16 @@ public final class B {
      * comment.
      */
     @org.jetbrains.annotations.NotNull()
+    private final java.lang.String a = "";
+
+    /**
+     * Nested
+     * member
+     * comment.
+     */
+    @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 
     /**
@@ -148,8 +114,15 @@ public final class B {
      * tabs/spaces
      */
     @org.jetbrains.annotations.NotNull()
+    private final java.lang.String b = "";
+
+    /**
+     * Mixed
+     * tabs/spaces
+     */
+    @org.jetbrains.annotations.NotNull()
     public final java.lang.String getB() {
-        return null;
+        throw null;
     }
 
     /**
@@ -158,8 +131,16 @@ public final class B {
      * * second item
      */
     @org.jetbrains.annotations.NotNull()
+    private final java.lang.String c = "";
+
+    /**
+     * List:
+     * * first item
+     * * second item
+     */
+    @org.jetbrains.annotations.NotNull()
     public final java.lang.String getC() {
-        return null;
+        throw null;
     }
 
     /**
@@ -167,16 +148,29 @@ public final class B {
      * stars
      */
     @org.jetbrains.annotations.NotNull()
+    private final java.lang.String d = "";
+
+    /**
+     * Without
+     * stars
+     */
+    @org.jetbrains.annotations.NotNull()
     public final java.lang.String getD() {
-        return null;
+        throw null;
     }
 
     /**
      * A mutable property
      */
     @org.jetbrains.annotations.NotNull()
+    private java.lang.String e = "";
+
+    /**
+     * A mutable property
+     */
+    @org.jetbrains.annotations.NotNull()
     public final java.lang.String getE() {
-        return null;
+        throw null;
     }
 
     /**
@@ -188,7 +182,7 @@ public final class B {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getF() {
-        return null;
+        throw null;
     }
 
     public final void setF(@org.jetbrains.annotations.NotNull()
@@ -199,8 +193,14 @@ public final class B {
      * A property with a backing field and an explicit setter
      */
     @org.jetbrains.annotations.NotNull()
+    private java.lang.String g;
+
+    /**
+     * A property with a backing field and an explicit setter
+     */
+    @org.jetbrains.annotations.NotNull()
     public final java.lang.String getG() {
-        return null;
+        throw null;
     }
 
     public final void setG(@org.jetbrains.annotations.NotNull()
@@ -212,7 +212,7 @@ public final class B {
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getH() {
-        return null;
+        throw null;
     }
 
     public final void setH(@org.jetbrains.annotations.NotNull()

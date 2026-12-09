@@ -97,7 +97,7 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
             val generateNullabilityAnnotations = flags and Opcodes.ACC_PRIVATE == 0 && flags and Opcodes.ACC_SYNTHETIC == 0 &&
                     irFunction.origin != IrDeclarationOrigin.BRIDGE && irFunction.origin != IrDeclarationOrigin.BRIDGE_SPECIAL
             if (!AsmUtil.isPrimitive(signature.asmMethod.returnType) && generateNullabilityAnnotations) {
-                annotationCodegen.generateNullabilityAnnotation(irFunction)
+                annotationCodegen.generateNullabilityAnnotation(irFunction, signature.asmMethod.returnType)
             }
             annotationCodegen.generateTypeAnnotations(irFunction.returnType, TypeAnnotationPosition.FunctionReturnType(irFunction))
 
@@ -222,7 +222,7 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
                     Modality.FINAL -> when {
                         origin == JvmLoweredDeclarationOrigin.CLASS_STATIC_INITIALIZER -> 0
                         origin == IrDeclarationOrigin.ENUM_CLASS_SPECIAL_MEMBER -> 0
-                        parentIfClassOrNull.isNotNullAndInterface && body != null -> 0
+                        parentIfClassOrNull.isNotNullAndInterface -> 0
                         else -> Opcodes.ACC_FINAL
                     }
                     Modality.ABSTRACT -> Opcodes.ACC_ABSTRACT
@@ -274,9 +274,7 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
     }
 
     private fun getThrownExceptions(function: IrFunction): List<String>? {
-        if (context.config.languageVersionSettings.supportsFeature(LanguageFeature.DoNotGenerateThrowsForDelegatedKotlinMembers) &&
-            function.origin == IrDeclarationOrigin.DELEGATED_MEMBER
-        ) return null
+        if (function.origin == IrDeclarationOrigin.DELEGATED_MEMBER) return null
 
         // @Throws(vararg exceptionClasses: KClass<out Throwable>)
         val exceptionClasses = function.getAnnotation(JVM_THROWS_ANNOTATION_FQ_NAME)?.argumentMapping[Name.identifier("exceptionClasses")] ?: return null
@@ -356,7 +354,7 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
             }
             annotationCodegen.genAnnotations(parameter)
             if (generateNullabilityAnnotations && !AsmUtil.isPrimitive(parameterType)) {
-                annotationCodegen.generateNullabilityAnnotation(parameter)
+                annotationCodegen.generateNullabilityAnnotation(parameter, parameterType)
             }
             annotationCodegen.generateTypeAnnotations(parameter.type, TypeAnnotationPosition.ValueParameterType(parameter))
         }
@@ -404,7 +402,7 @@ private fun generateParameterNames(irFunction: IrFunction, mv: MethodVisitor, co
         val name = when (parameter.kind) {
             IrParameterKind.DispatchReceiver -> continue
             IrParameterKind.Regular, IrParameterKind.Context -> parameter.name.asString()
-            IrParameterKind.ExtensionReceiver -> irFunction.extensionReceiverName(config)
+            IrParameterKind.ExtensionReceiver -> irFunction.extensionReceiverName()
         }
         val origin = parameter.origin
         // A construct emitted by a Java compiler must be marked as synthetic if it does not correspond to a construct declared

@@ -14,9 +14,10 @@ import org.gradle.kotlin.dsl.*
 import org.jetbrains.kotlin.gradle.ExperimentalJsTestDsl
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.include
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.include
 import org.jetbrains.kotlin.gradle.util.isTeamCityRun
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.moveTo
 import kotlin.io.path.writeText
@@ -26,8 +27,10 @@ import org.junit.jupiter.api.condition.OS
 import kotlin.jvm.java
 import kotlin.test.assertContains
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @JsBrowserGradlePluginTests
+@MustRunOnChangesInGradle
 class JsBrowserTestsIT : KGPBaseTest() {
 
     override val defaultBuildOptions: BuildOptions =
@@ -486,6 +489,173 @@ class JsBrowserTestsIT : KGPBaseTest() {
                 ":subprojectB:jsBrowserTest"
             ) {
                 assertOutputContainsExactlyTimes("HTTP server for js tests started at", 1)
+            }
+        }
+    }
+
+    @GradleTest
+    fun `js browser test execution interruption is logged`(gradleVersion: GradleVersion) {
+        project(
+            "empty",
+            gradleVersion = gradleVersion,
+            buildOptions = defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+        ) {
+            plugins {
+                kotlin("multiplatform")
+            }
+
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    js {
+                        browser {
+                            @OptIn(ExperimentalJsTestDsl::class)
+                            with(test) {
+                                chromium()
+                                firefox()
+                            }
+                        }
+                    }
+
+                    sourceSets.commonTest {
+                        dependencies {
+                            implementation(kotlin("test"))
+                            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+                        }
+                    }
+
+                    sourceSets.commonTest.get().compileSource(
+                        """
+                        import kotlinx.coroutines.Dispatchers
+                        import kotlinx.coroutines.delay
+                        import kotlinx.coroutines.test.runTest
+                        import kotlinx.coroutines.withContext
+                        import kotlin.test.*
+                        import kotlin.time.Duration.Companion.seconds
+                        
+                        class JsBrowserInterruptionTest {
+                            @Test fun t1() { println("Test T1") }
+                            
+                            @Test
+                            fun t2() = runTest {
+                                withContext(Dispatchers.Default) {
+                                    delay(10.seconds)
+                                }
+                                println("Test T2")
+                            }
+
+                            @Test fun t3() { println("Test T3") }
+                        }
+                        """.trimIndent()
+                    )
+                }
+
+                project.tasks.withType(KotlinJsTest::class.java).configureEach { task ->
+                    task.doFirst {
+                        val testExecutionThread = Thread.currentThread()
+                        Thread {
+                            Thread.sleep(3000)
+                            testExecutionThread.interrupt()
+                        }.apply {
+                            isDaemon = true
+                            start()
+                        }
+                    }
+                }
+            }
+
+            buildAndFail("jsBrowserTest") {
+                assumeFalse(
+                    output.contains("error while loading shared libraries: libglib-2.0"),
+                    "No libglib-2.0 on the test runner machine"
+                )
+                assertTasksFailed(":jsBrowserTest")
+                assertOutputContains("Execution of Kotlin/JS browser tests was interrupted for runner 'chromium'.")
+                // first test is executed and reported
+                assertOutputContains("chromium.JsBrowserInterruptionTest.t1[js, browser, chromium] STANDARD_OUT")
+
+                // second "slow" test got interrupted i.e. failed
+                assertOutputContains("chromium.JsBrowserInterruptionTest.t2[js, browser, chromium] FAILED")
+
+                // third test never get executed
+                assertOutputDoesNotContain("JsBrowserInterruptionTest.t3")
+
+                // first test never get executed with firefox runner as entire test execution was interrupted
+                assertOutputDoesNotContain("JsBrowserInterruptionTest.t1[js, browser, firefox]")
+            }
+        }
+    }
+
+    @GradleTest
+    fun `timeout in one browser runner doesn't prevent execution of subsequent runners`(gradleVersion: GradleVersion) {
+        project(
+            "empty",
+            gradleVersion = gradleVersion,
+            buildOptions = defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+        ) {
+            plugins {
+                kotlin("multiplatform")
+            }
+
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    js {
+                        browser {
+                            @OptIn(ExperimentalJsTestDsl::class)
+                            with(test) {
+                                chromium {
+                                    it.timeout.set(1.seconds)
+                                }
+                                // default timeout
+                                firefox()
+                            }
+                        }
+                    }
+
+                    sourceSets.commonTest {
+                        dependencies {
+                            implementation(kotlin("test"))
+                            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+                        }
+                    }
+
+                    sourceSets.commonTest.get().compileSource(
+                        """
+                        import kotlinx.coroutines.Dispatchers
+                        import kotlinx.coroutines.delay
+                        import kotlinx.coroutines.test.runTest
+                        import kotlinx.coroutines.withContext
+                        import kotlin.test.*
+                        import kotlin.time.Duration.Companion.seconds
+                        
+                        class JsBrowserSlowTest {
+                            @Test
+                            fun slowTest() = runTest {
+                                withContext(Dispatchers.Default) {
+                                    delay(3.seconds)
+                                }
+                                println("Slow test finished")
+                            }
+                        }
+                        """.trimIndent()
+                    )
+                }
+            }
+
+            buildAndFail("jsBrowserTest") {
+                assumeFalse(
+                    output.contains("error while loading shared libraries: libglib-2.0"),
+                    "No libglib-2.0 on the test runner machine"
+                )
+                assertTasksFailed(":jsBrowserTest")
+
+                // chromium runner is executed first and times out
+                assertOutputContains("chromium.JsBrowserSlowTest.slowTest[js, browser, chromium] FAILED")
+                assertOutputContains("com.microsoft.playwright.TimeoutError: Timeout 1000ms exceeded")
+
+                // firefox runner is still executed and finishes the slow test within the default timeout
+                assertOutputContains("firefox.JsBrowserSlowTest.slowTest[js, browser, firefox] STANDARD_OUT")
+                assertOutputDoesNotContain("firefox.JsBrowserSlowTest.slowTest[js, browser, firefox] FAILED")
+                assertOutputContains("2 tests completed, 1 failed")
             }
         }
     }

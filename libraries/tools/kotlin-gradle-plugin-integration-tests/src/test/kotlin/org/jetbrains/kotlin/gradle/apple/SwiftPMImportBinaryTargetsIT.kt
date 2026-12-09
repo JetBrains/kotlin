@@ -28,8 +28,10 @@ import org.jetbrains.kotlin.gradle.testbase.buildXcodeProject
 import org.jetbrains.kotlin.gradle.testbase.compileSource
 import org.jetbrains.kotlin.gradle.testbase.plugins
 import org.jetbrains.kotlin.gradle.testbase.project
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.util.runProcess
+import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInNative
 import org.junit.jupiter.api.condition.OS
 import java.nio.file.Path
@@ -45,8 +47,10 @@ import kotlin.test.assertEquals
 )
 @OptIn(EnvironmentalVariablesOverride::class)
 @SwiftPMImportGradlePluginTests
+@MustRunOnChangesInGradle
 class SwiftPMImportBinaryTargetsIT : KGPBaseTest() {
 
+    @TestMetadata("emptyxcode")
     @GradleTest
     @MustRunOnChangesInNative
     fun `local package with binaryTarget static framework xcframework`(version: GradleVersion) {
@@ -57,6 +61,7 @@ class SwiftPMImportBinaryTargetsIT : KGPBaseTest() {
         )
     }
 
+    @TestMetadata("emptyxcode")
     @GradleTest
     @MustRunOnChangesInNative
     fun `local package with binaryTarget dynamic framework xcframework`(version: GradleVersion) {
@@ -67,6 +72,7 @@ class SwiftPMImportBinaryTargetsIT : KGPBaseTest() {
         )
     }
 
+    @TestMetadata("emptyxcode")
     @GradleTest
     @MustRunOnChangesInNative
     fun `local package with binaryTarget static library xcframework`(version: GradleVersion) {
@@ -77,7 +83,9 @@ class SwiftPMImportBinaryTargetsIT : KGPBaseTest() {
         )
     }
 
+    @TestMetadata("emptyxcode")
     @GradleTest
+    @MustRunOnChangesInNative
     fun `shared xcframework consumed from both kotlin and swift sides with dynamic framework`(version: GradleVersion) {
         project("emptyxcode", version) {
             // 1. Create SharedLib xcframework wrapped in a local Swift package
@@ -207,6 +215,7 @@ class SwiftPMImportBinaryTargetsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("emptyxcode")
     @GradleTest
     fun `test apple target without macosArm64 slice in swift package with binary target`(version: GradleVersion) {
         project("emptyxcode", version) {
@@ -246,6 +255,7 @@ class SwiftPMImportBinaryTargetsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("emptyxcode")
     @GradleTest
     fun `test apple target without macosArm64 slice in swift package with binary target and product filter`(version: GradleVersion) {
         project("emptyxcode", version) {

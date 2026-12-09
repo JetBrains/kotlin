@@ -5,4 +5,3 @@
 org.jetbrains.kotlin.test.mutes.MuteInCondition
 org.jetbrains.kotlin.test.mutes.MuteInTestWatcher
 org.jetbrains.kotlin.test.mutes.MuteInInvocationInterceptor
-org.jetbrains.kotlin.test.teamcity.TCParallelTestsExecutionCondition

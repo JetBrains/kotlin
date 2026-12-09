@@ -46,6 +46,7 @@ abstract class FirDeclarationGenerationExtension(session: FirSession) : FirExten
     @ExperimentalTopLevelDeclarationsGenerationApi
     open fun generateTopLevelClassLikeDeclaration(classId: ClassId): FirClassLikeSymbol<*>? = null
 
+    // Can be called on SUPERTYPES stage
     open fun generateNestedClassLikeDeclaration(
         owner: FirClassSymbol<*>,
         name: Name,
@@ -69,7 +70,7 @@ abstract class FirDeclarationGenerationExtension(session: FirSession) : FirExten
     open fun hasPackage(packageFqName: FqName): Boolean = false
 
     /*
-     * Can be called on SUPERTYPES stage
+     * Can be called on STATUS stage
      *
      * `generate...` methods will be called only if `get...Names/ClassIds/CallableIds` returned corresponding
      *   declaration name
@@ -108,6 +109,7 @@ typealias NestedClassGenerationContext = DeclarationGenerationContext.Nested
 sealed class DeclarationGenerationContext<T : FirContainingNamesAwareScope>(
     val owner: FirClassSymbol<*>,
     val declaredScope: T?,
+    val typeResolver: PluginTypeResolver?,
 ) {
     // is needed for `hashCode` implementation
     protected abstract val kind: Int
@@ -115,7 +117,8 @@ sealed class DeclarationGenerationContext<T : FirContainingNamesAwareScope>(
     class Member(
         owner: FirClassSymbol<*>,
         declaredScope: FirClassDeclaredMemberScope?,
-    ) : DeclarationGenerationContext<FirClassDeclaredMemberScope>(owner, declaredScope) {
+        typeResolver: PluginTypeResolver?,
+    ) : DeclarationGenerationContext<FirClassDeclaredMemberScope>(owner, declaredScope, typeResolver) {
         override val kind: Int
             get() = 1
     }
@@ -123,7 +126,8 @@ sealed class DeclarationGenerationContext<T : FirContainingNamesAwareScope>(
     class Nested(
         owner: FirClassSymbol<*>,
         declaredScope: FirNestedClassifierScope?,
-    ) : DeclarationGenerationContext<FirNestedClassifierScope>(owner, declaredScope) {
+        typeResolver: PluginTypeResolver?,
+    ) : DeclarationGenerationContext<FirNestedClassifierScope>(owner, declaredScope, typeResolver) {
         override val kind: Int
             get() = 2
     }

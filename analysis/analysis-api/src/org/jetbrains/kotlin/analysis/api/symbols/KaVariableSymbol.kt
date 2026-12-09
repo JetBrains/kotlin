@@ -13,7 +13,6 @@ import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
-import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
@@ -80,8 +79,6 @@ public abstract class KaBackingFieldSymbol : KaVariableSymbol() {
     abstract override fun createPointer(): KaSymbolPointer<KaBackingFieldSymbol>
 
     //region Implementation details
-    final override val name: Name get() = withValidityAssertion { StandardNames.BACKING_FIELD }
-
     final override val location: KaSymbolLocation get() = withValidityAssertion { KaSymbolLocation.PROPERTY }
     final override val callableId: CallableId? get() = withValidityAssertion { null }
     final override val isExtension: Boolean get() = withValidityAssertion { false }
@@ -157,7 +154,7 @@ public abstract class KaEnumEntrySymbol : KaVariableSymbol() {
     /**
      * The enum entry's initializer, or `null` if the enum entry doesn't have a body.
      */
-    @Deprecated("Use 'initializer' instead. See KT-87199", ReplaceWith("initializer"), level = DeprecationLevel.ERROR)
+    @Deprecated("Use 'initializer' instead. See KT-87199", ReplaceWith("initializer"), level = DeprecationLevel.HIDDEN)
     @Suppress("DEPRECATION_ERROR")
     public abstract val enumEntryInitializer: KaEnumEntryInitializerSymbol?
 
@@ -206,7 +203,7 @@ public abstract class KaEnumEntrySymbol : KaVariableSymbol() {
  * The initializer of `A` declares a member `x: Int`, which is inaccessible outside the initializer. Still, the corresponding
  * [KaEnumEntryInitializerSymbol] can be used to get a declared member scope that contains `x`.
  */
-@Deprecated("Use 'KaAnonymousObjectSymbol' instead. See KT-87199", ReplaceWith("KaAnonymousObjectSymbol"), level = DeprecationLevel.ERROR)
+@Deprecated("Use 'KaAnonymousObjectSymbol' instead. See KT-87199", ReplaceWith("KaAnonymousObjectSymbol"), level = DeprecationLevel.HIDDEN)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaEnumEntryInitializerSymbol : KaDeclarationContainerSymbol {
     @Suppress("DEPRECATION_ERROR")
@@ -337,7 +334,7 @@ public sealed class KaPropertySymbol : KaVariableSymbol() {
      *
      * @see backingFieldSymbol
      */
-    @Deprecated("Use `isDelegated` instead", replaceWith = ReplaceWith("isDelegated"), level = DeprecationLevel.ERROR)
+    @Deprecated("Use `isDelegated` instead", replaceWith = ReplaceWith("isDelegated"), level = DeprecationLevel.HIDDEN)
     public val isDelegatedProperty: Boolean
         get() = isDelegated
 
@@ -363,7 +360,8 @@ public sealed class KaPropertySymbol : KaVariableSymbol() {
      */
     @Deprecated(
         "Use `KaKotlinProperty.primaryConstructorParameter` instead.",
-        ReplaceWith("primaryConstructorParameter != null")
+        ReplaceWith("primaryConstructorParameter != null"),
+        level = DeprecationLevel.ERROR,
     )
     public abstract val isFromPrimaryConstructor: Boolean
 
@@ -532,7 +530,8 @@ public abstract class KaSyntheticJavaPropertySymbol : KaPropertySymbol() {
 
     @Deprecated(
         "Use `KaKotlinProperty.primaryConstructorParameter` instead.",
-        ReplaceWith("primaryConstructorParameter != null")
+        ReplaceWith("primaryConstructorParameter != null"),
+        level = DeprecationLevel.ERROR,
     )
     final override val isFromPrimaryConstructor: Boolean get() = withValidityAssertion { false }
 
@@ -706,7 +705,7 @@ public abstract class KaValueParameterSymbol : KaParameterSymbol() {
      *
      * @see KaKotlinPropertySymbol.primaryConstructorParameter
      */
-    @Deprecated("Property was renamed. Use 'primaryConstructorProperty' instead.", ReplaceWith("primaryConstructorProperty"))
+    @Deprecated("Property was renamed. Use 'primaryConstructorProperty' instead.", ReplaceWith("primaryConstructorProperty"), level = DeprecationLevel.ERROR)
     public open val generatedPrimaryConstructorProperty: KaKotlinPropertySymbol? get() = primaryConstructorProperty
 
     /**

@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -7,10 +7,9 @@ package org.jetbrains.kotlin.analysis.api.fir.symbols
 
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.hasRegularSetter
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.asKaSymbolVisibility
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaBasePropertySetterSymbolPointer
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirPropertySetterSymbolPointer
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
@@ -39,10 +38,10 @@ internal class KaFirPropertySetterSymbol(
         get() = isExpectImpl
 
     override val isExtension: Boolean
-        get() = withValidityAssertion { false }
+        get() = entryPointImplementation { false }
 
     override val isNotDefault: Boolean
-        get() = withValidityAssertion { true }
+        get() = entryPointImplementation { true }
 
     @Deprecated("Use `!isNotDefault` instead", replaceWith = ReplaceWith("!isNotDefault"))
     override val isDefault: Boolean
@@ -85,21 +84,20 @@ internal class KaFirPropertySetterSymbol(
     override val isExternal: Boolean
         get() = isExternalImpl
 
-    override fun createPointer(): KaSymbolPointer<KaPropertySetterSymbol> = withValidityAssertion {
+    override fun createPointer(): KaSymbolPointer<KaPropertySetterSymbol> = entryPointImplementation {
         psiBasedSymbolPointerOfTypeIfSource<KaPropertySetterSymbol>()
-            ?: KaBasePropertySetterSymbolPointer(owningKaProperty.createPointer(), this)
+            ?: KaFirPropertySetterSymbolPointer(owningKaProperty.createPointer(), this)
     }
 
     override fun equals(other: Any?): Boolean = psiOrSymbolEquals(other)
     override fun hashCode(): Int = psiOrSymbolHashCode()
 
     companion object {
-        fun create(declaration: KtPropertyAccessor, session: KaFirSession): KaPropertySetterSymbol {
+        context(analysisSession: KaFirSession)
+        fun create(declaration: KtPropertyAccessor): KaPropertySetterSymbol {
             val property = declaration.property
-            val owningKaProperty = with(session) {
-                @Suppress("UNCHECKED_CAST")
-                property.symbol as KaFirKotlinPropertySymbol<KtProperty>
-            }
+            @Suppress("UNCHECKED_CAST")
+            val owningKaProperty = property.symbol as KaFirKotlinPropertySymbol<KtProperty>
 
             return if (property.hasRegularSetter) {
                 KaFirPropertySetterSymbol(owningKaProperty)

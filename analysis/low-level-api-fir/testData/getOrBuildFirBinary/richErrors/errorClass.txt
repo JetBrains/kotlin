@@ -1,0 +1,42 @@
+KT element: KtClass
+KT element text:
+public final error class Foo public constructor(code: kotlin.Int, details: kotlin.String) : kotlin.RichError {
+    public final val code: kotlin.Int /* compiled code */
+
+    private final val details: kotlin.String /* compiled code */
+
+    public final val description: kotlin.String /* compiled code */
+        public final get() { /* compiled code */ }
+
+    public final fun describe(): kotlin.Int { /* compiled code */ }
+
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public final error [ResolvedTo(BODY_RESOLVE)] class Foo : R|kotlin/RichError| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun describe(): R|kotlin/Int|
+
+    public open operator [ResolvedTo(BODY_RESOLVE)] fun equals([ResolvedTo(BODY_RESOLVE)] other: R|kotlin/Any?|): R|kotlin/Boolean|
+
+    public open [ResolvedTo(BODY_RESOLVE)] fun hashCode(): R|kotlin/Int|
+
+    public open [ResolvedTo(BODY_RESOLVE)] fun toString(): R|kotlin/String|
+
+    public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=true] val code: R|kotlin/Int|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] get(): R|kotlin/Int|
+
+    public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val description: R|kotlin/String|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+
+    private final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=true] val details: R|kotlin/String|
+        private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] get(): R|kotlin/String|
+
+    public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] constructor([ResolvedTo(BODY_RESOLVE)] code: R|kotlin/Int|, [ResolvedTo(BODY_RESOLVE)] details: R|kotlin/String|): R|test/Foo|
+
+}

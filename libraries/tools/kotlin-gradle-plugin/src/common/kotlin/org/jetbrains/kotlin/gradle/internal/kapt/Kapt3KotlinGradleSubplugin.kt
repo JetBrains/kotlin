@@ -42,7 +42,7 @@ class Kapt3GradleSubplugin @Inject internal constructor() :
     KotlinCompilerPluginSupportPlugin {
 
     override fun apply(target: Project) {
-        target.extensions.create("kapt", KaptExtension::class.java)
+        target.extensions.create("kapt", KaptExtension::class.java).applyPropertyConventions(target)
     }
 
     companion object {
@@ -444,7 +444,7 @@ internal fun buildKaptSubpluginOptions(
     )
     pluginOptions += SubpluginOption("stripMetadata", "${kaptExtension.stripMetadata}")
     pluginOptions += SubpluginOption("stubGenerationScheme", kaptExtension.stubGenerationScheme.get().optionValue)
-    pluginOptions += SubpluginOption("showProcessorTimings", "${kaptExtension.showProcessorStats}")
+    pluginOptions += SubpluginOption("showProcessorStats", "${kaptExtension.showProcessorStats}")
     pluginOptions += SubpluginOption("detectMemoryLeaks", kaptExtension.detectMemoryLeaks)
     pluginOptions += SubpluginOption("infoAsWarnings", "${KaptProperties.isInfoAsWarnings(project).get()}")
     pluginOptions += FilesSubpluginOption("stubs", kaptStubsDir)
@@ -469,7 +469,15 @@ internal fun buildKaptSubpluginOptions(
         pluginOptions += SubpluginOption("isolateProcessorsFromBuildClasspath", "true")
     }
 
+    if (kaptExtension.headerMode.get()) {
+        pluginOptions += SubpluginOption("headerMode", "true")
+    }
+
     return pluginOptions
+}
+
+internal fun KaptExtension.applyPropertyConventions(project: Project): KaptExtension = apply {
+    headerMode.convention(KaptProperties.isHeaderMode(project))
 }
 
 internal val KaptStubGenerationScheme.optionValue: String

@@ -7,10 +7,10 @@ package org.jetbrains.kotlin.ir.backend.js
 
 import org.jetbrains.kotlin.backend.common.ir.KlibSharedVariablesManager
 import org.jetbrains.kotlin.backend.common.linkage.partial.createPartialLinkageSupportForLowerings
-import org.jetbrains.kotlin.backend.common.linkage.partial.partialLinkageConfig
 import org.jetbrains.kotlin.backend.common.lower.InnerClassesSupport
 import org.jetbrains.kotlin.backend.common.serialization.IrInterningService
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.config.phaseConfig
@@ -25,7 +25,7 @@ import org.jetbrains.kotlin.ir.declarations.impl.IrExternalPackageFragmentImpl
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFileSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
-import org.jetbrains.kotlin.ir.symbols.impl.DescriptorlessExternalPackageFragmentSymbol
+import org.jetbrains.kotlin.ir.symbols.impl.IrExternalPackageFragmentSymbolImpl
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.types.impl.IrDynamicTypeImpl
 import org.jetbrains.kotlin.ir.util.SymbolTable
@@ -68,6 +68,9 @@ class JsIrBackendContext(
 
     override val es6mode = configuration[JSConfigurationKeys.USE_ES6_CLASSES] ?: false
 
+    val isDebugBuild: Boolean
+        get() = configuration.artifactConfigurations.none { it.production }
+
     val callMain = configuration.callMain
     val platformArgumentsProviderJsExpression = configuration.definePlatformMainFunctionArguments
 
@@ -77,7 +80,7 @@ class JsIrBackendContext(
 
     override val bodilessBuiltInsPackageFragment: IrPackageFragment by lazy {
         IrExternalPackageFragmentImpl(
-            DescriptorlessExternalPackageFragmentSymbol(),
+            IrExternalPackageFragmentSymbolImpl(),
             FqName("kotlin"),
             module = irBuiltIns.moduleFragment,
         )
@@ -156,13 +159,11 @@ class JsIrBackendContext(
 
     override val diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
         configuration.diagnosticsCollector,
-        configuration.languageVersionSettings
+        configuration.languageVersionSettings,
+        configuration.parseTreeKind,
     )
 
-    override val partialLinkageSupport = createPartialLinkageSupportForLowerings(
-        configuration.partialLinkageConfig,
-        diagnosticReporter
-    )
+    override val partialLinkageSupport = createPartialLinkageSupportForLowerings(diagnosticReporter)
 
     internal var nextAssociatedObjectKey = 0
 

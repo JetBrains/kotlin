@@ -5,9 +5,9 @@
 
 package org.jetbrains.kotlin.test.backend.handlers
 
+import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils
 import org.jetbrains.kotlin.diagnostics.Severity
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_FIR_DIAGNOSTICS
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
@@ -29,6 +29,9 @@ class NoFirCompilationErrorsHandler(
     override val directiveContainers: List<DirectivesContainer>
         get() = listOf(CodegenTestDirectives)
 
+    override val failsByDesign: Boolean
+        get() = true
+
     override val additionalServices: List<ServiceRegistrationData>
         get() = listOf(service(::FirDiagnosticCollectorService))
 
@@ -48,7 +51,7 @@ class NoFirCompilationErrorsHandler(
                         if (!ignoreErrors) {
                             val diagnosticText = diagnostic.renderMessage()
                             val range = diagnostic.firstRange
-                            val locationText = firFile.source?.psi?.containingFile?.let { psiFile ->
+                            val locationText = (firFile.source as? KtPsiSourceElement)?.psi?.containingFile?.let { psiFile ->
                                 PsiDiagnosticUtils.atLocation(psiFile, range)
                             } ?: "${firFile.name}:$range"
                             error("${diagnostic.factory.name}: $diagnosticText at $locationText")

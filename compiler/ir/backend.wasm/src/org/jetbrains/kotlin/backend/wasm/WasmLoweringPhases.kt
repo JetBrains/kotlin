@@ -153,7 +153,13 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::ComplexExternalDeclarationsToTopLevelFunctionsLowering,
     ::ComplexExternalDeclarationsUsageLowering,
 
+    ::WasmDefaultArgumentStubGenerator,
+    ::WasmDefaultParameterPatchOverridenSymbolsLowering,
+
     ::JsInteropFunctionsLowering,
+
+    ::WasmDefaultParameterInjector,
+    ::createDefaultParameterCleanerPhase,
 
     ::ObjectDeclarationLowering, // Also depends on `WasmCallableReferenceLowering`, but it is hard to represent in the common phase
     ::WasmStaticInitializersDeclarationLowering,
@@ -185,11 +191,6 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
 
     ::WasmForLoopsLowering,
 
-    ::WasmDefaultArgumentStubGenerator,
-    ::WasmDefaultParameterPatchOverridenSymbolsLowering,
-    ::WasmDefaultParameterInjector,
-    ::createDefaultParameterCleanerPhase,
-
     ::WasmPropertyLazyInitLowering,
     ::RemoveInitializersForLazyProperties,
 
@@ -213,6 +214,9 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::WasmBridgesConstruction,
 
     ::GenericReturnTypeLowering,
+
+    ::WasmSafeCallChainFoldingLowering,
+
     ::UnitToVoidLowering,
 
     // Replace builtins before autoboxing
@@ -232,7 +236,6 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::BuiltInsLowering,
 
     ::VirtualDispatchReceiverExtraction,
-    ::InvokeStaticInitializersLowering,
     ::StaticMembersLowering,
 
     // This is applied for non-IC mode, which is a better optimization than inlineUnitInstanceGettersLowering

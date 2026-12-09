@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.config.WarningLevel
 import org.jetbrains.kotlin.diagnostics.rendering.BaseDiagnosticRendererFactory
-import kotlin.reflect.KClass
 
 @RequiresOptIn("Please use DiagnosticReporter.reportOn method if possible")
 annotation class InternalDiagnosticFactoryMethod
@@ -48,7 +47,7 @@ class KtSourcelessDiagnosticFactory(
     severity: Severity,
     rendererFactory: BaseDiagnosticRendererFactory,
 ) : AbstractKtDiagnosticFactory(name, severity, rendererFactory) {
-    fun create(message: String, location: CompilerMessageSourceLocation?, context: DiagnosticBaseContext): KtDiagnosticWithoutSource? {
+    fun create(message: String, location: CompilerMessageSourceLocation?, context: DiagnosticContext): KtDiagnosticWithoutSource? {
         val effectiveSeverity = getEffectiveSeverity(context.languageVersionSettings) ?: return null
         return KtDiagnosticWithoutSource(message, location, effectiveSeverity, this, context)
     }
@@ -57,30 +56,28 @@ class KtSourcelessDiagnosticFactory(
 sealed class KtDiagnosticFactoryN(
     name: String,
     severity: Severity,
-    val defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    val psiType: KClass<*>,
+    val defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory
 ) : AbstractKtDiagnosticFactory(name, severity, rendererFactory)
 
 class KtDiagnosticFactory0(
     name: String,
     severity: Severity,
-    defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    psiType: KClass<*>,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory,
-) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategy, psiType, rendererFactory) {
+) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategyKind, rendererFactory) {
     @InternalDiagnosticFactoryMethod
     fun on(
         element: AbstractKtSourceElement,
-        positioningStrategy: AbstractSourceElementPositioningStrategy?,
-        context: DiagnosticBaseContext,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
     ): KtSimpleDiagnostic? {
         val effectiveSeverity = getEffectiveSeverity(context.languageVersionSettings) ?: return null
         return KtSimpleDiagnostic(
             element,
             effectiveSeverity,
             this,
-            positioningStrategy ?: defaultPositioningStrategy,
+            positioningStrategyKind ?: defaultPositioningStrategyKind,
             context,
         )
     }
@@ -88,8 +85,8 @@ class KtDiagnosticFactory0(
     @InternalDiagnosticFactoryMethod
     fun onOrFallback(
         element: AbstractKtSourceElement?,
-        positioningStrategy: AbstractSourceElementPositioningStrategy?,
-        context: DiagnosticBaseContext,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
     ): KtDiagnostic? {
         return on(
             element ?: return createFallbackDiagnostic(
@@ -97,11 +94,11 @@ class KtDiagnosticFactory0(
                     KtMissingSourceElement,
                     severity,
                     this,
-                    defaultPositioningStrategy,
+                    defaultPositioningStrategyKind,
                     context
                 )
             ),
-            positioningStrategy,
+            positioningStrategyKind,
             context,
         )
     }
@@ -110,16 +107,15 @@ class KtDiagnosticFactory0(
 class KtDiagnosticFactory1<A>(
     name: String,
     severity: Severity,
-    defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    psiType: KClass<*>,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory,
-) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategy, psiType, rendererFactory) {
+) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategyKind, rendererFactory) {
     @InternalDiagnosticFactoryMethod
     fun on(
         element: AbstractKtSourceElement,
         a: A,
-        positioningStrategy: AbstractSourceElementPositioningStrategy?,
-        context: DiagnosticBaseContext,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
     ): KtDiagnosticWithParameters1<A>? {
         val effectiveSeverity = getEffectiveSeverity(context.languageVersionSettings) ?: return null
         return KtDiagnosticWithParameters1(
@@ -127,7 +123,7 @@ class KtDiagnosticFactory1<A>(
             a,
             effectiveSeverity,
             this,
-            positioningStrategy ?: defaultPositioningStrategy,
+            positioningStrategyKind ?: defaultPositioningStrategyKind,
             context,
         )
     }
@@ -136,8 +132,8 @@ class KtDiagnosticFactory1<A>(
     fun onOrFallback(
         element: AbstractKtSourceElement?,
         a: A,
-        positioningStrategy: AbstractSourceElementPositioningStrategy?,
-        context: DiagnosticBaseContext,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
     ): KtDiagnostic? {
         return on(
             element ?: return createFallbackDiagnostic(
@@ -146,12 +142,12 @@ class KtDiagnosticFactory1<A>(
                     a,
                     severity,
                     this,
-                    defaultPositioningStrategy,
+                    defaultPositioningStrategyKind,
                     context
                 )
             ),
             a,
-            positioningStrategy,
+            positioningStrategyKind,
             context,
         )
     }
@@ -160,17 +156,16 @@ class KtDiagnosticFactory1<A>(
 class KtDiagnosticFactory2<A, B>(
     name: String,
     severity: Severity,
-    defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    psiType: KClass<*>,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory,
-) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategy, psiType, rendererFactory) {
+) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategyKind, rendererFactory) {
     @InternalDiagnosticFactoryMethod
     fun on(
         element: AbstractKtSourceElement,
         a: A,
         b: B,
-        positioningStrategy: AbstractSourceElementPositioningStrategy?,
-        context: DiagnosticBaseContext,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
     ): KtDiagnosticWithParameters2<A, B>? {
         val effectiveSeverity = getEffectiveSeverity(context.languageVersionSettings) ?: return null
         return KtDiagnosticWithParameters2(
@@ -179,7 +174,7 @@ class KtDiagnosticFactory2<A, B>(
             b,
             effectiveSeverity,
             this,
-            positioningStrategy ?: defaultPositioningStrategy,
+            positioningStrategyKind ?: defaultPositioningStrategyKind,
             context,
         )
     }
@@ -189,8 +184,8 @@ class KtDiagnosticFactory2<A, B>(
         element: AbstractKtSourceElement?,
         a: A,
         b: B,
-        positioningStrategy: AbstractSourceElementPositioningStrategy?,
-        context: DiagnosticBaseContext,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
     ): KtDiagnostic? {
         return on(
             element ?: return createFallbackDiagnostic(
@@ -200,13 +195,13 @@ class KtDiagnosticFactory2<A, B>(
                     b,
                     severity,
                     this,
-                    defaultPositioningStrategy,
+                    defaultPositioningStrategyKind,
                     context
                 )
             ),
             a,
             b,
-            positioningStrategy,
+            positioningStrategyKind,
             context,
         )
     }
@@ -215,18 +210,17 @@ class KtDiagnosticFactory2<A, B>(
 class KtDiagnosticFactory3<A, B, C>(
     name: String,
     severity: Severity,
-    defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    psiType: KClass<*>,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory,
-) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategy, psiType, rendererFactory) {
+) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategyKind, rendererFactory) {
     @InternalDiagnosticFactoryMethod
     fun on(
         element: AbstractKtSourceElement,
         a: A,
         b: B,
         c: C,
-        positioningStrategy: AbstractSourceElementPositioningStrategy?,
-        context: DiagnosticBaseContext,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
     ): KtDiagnosticWithParameters3<A, B, C>? {
         val effectiveSeverity = getEffectiveSeverity(context.languageVersionSettings) ?: return null
         return KtDiagnosticWithParameters3(
@@ -236,7 +230,7 @@ class KtDiagnosticFactory3<A, B, C>(
             c,
             effectiveSeverity,
             this,
-            positioningStrategy ?: defaultPositioningStrategy,
+            positioningStrategyKind ?: defaultPositioningStrategyKind,
             context,
         )
     }
@@ -247,8 +241,8 @@ class KtDiagnosticFactory3<A, B, C>(
         a: A,
         b: B,
         c: C,
-        positioningStrategy: AbstractSourceElementPositioningStrategy?,
-        context: DiagnosticBaseContext,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
     ): KtDiagnostic? {
         return on(
             element ?: return createFallbackDiagnostic(
@@ -259,14 +253,14 @@ class KtDiagnosticFactory3<A, B, C>(
                     c,
                     severity,
                     this,
-                    defaultPositioningStrategy,
+                    defaultPositioningStrategyKind,
                     context
                 )
             ),
             a,
             b,
             c,
-            positioningStrategy,
+            positioningStrategyKind,
             context,
         )
     }
@@ -275,10 +269,9 @@ class KtDiagnosticFactory3<A, B, C>(
 class KtDiagnosticFactory4<A, B, C, D>(
     name: String,
     severity: Severity,
-    defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    psiType: KClass<*>,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory,
-) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategy, psiType, rendererFactory) {
+) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategyKind, rendererFactory) {
     @InternalDiagnosticFactoryMethod
     fun on(
         element: AbstractKtSourceElement,
@@ -286,8 +279,8 @@ class KtDiagnosticFactory4<A, B, C, D>(
         b: B,
         c: C,
         d: D,
-        positioningStrategy: AbstractSourceElementPositioningStrategy?,
-        context: DiagnosticBaseContext,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
     ): KtDiagnosticWithParameters4<A, B, C, D>? {
         val effectiveSeverity = getEffectiveSeverity(context.languageVersionSettings) ?: return null
         return KtDiagnosticWithParameters4(
@@ -298,7 +291,7 @@ class KtDiagnosticFactory4<A, B, C, D>(
             d,
             effectiveSeverity,
             this,
-            positioningStrategy ?: defaultPositioningStrategy,
+            positioningStrategyKind ?: defaultPositioningStrategyKind,
             context,
         )
     }
@@ -311,8 +304,8 @@ class KtDiagnosticFactory4<A, B, C, D>(
         b: B,
         c: C,
         d: D,
-        positioningStrategy: AbstractSourceElementPositioningStrategy?,
-        context: DiagnosticBaseContext,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
     ): KtDiagnostic? {
         return on(
             element ?: return createFallbackDiagnostic(
@@ -324,7 +317,7 @@ class KtDiagnosticFactory4<A, B, C, D>(
                     d,
                     severity,
                     this,
-                    defaultPositioningStrategy,
+                    defaultPositioningStrategyKind,
                     context
                 )
             ),
@@ -332,7 +325,77 @@ class KtDiagnosticFactory4<A, B, C, D>(
             b,
             c,
             d,
-            positioningStrategy,
+            positioningStrategyKind,
+            context,
+        )
+    }
+}
+
+class KtDiagnosticFactory5<A, B, C, D, E>(
+    name: String,
+    severity: Severity,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
+    rendererFactory: BaseDiagnosticRendererFactory,
+) : KtDiagnosticFactoryN(name, severity, defaultPositioningStrategyKind, rendererFactory) {
+    @InternalDiagnosticFactoryMethod
+    fun on(
+        element: AbstractKtSourceElement,
+        a: A,
+        b: B,
+        c: C,
+        d: D,
+        e: E,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
+    ): KtDiagnosticWithParameters5<A, B, C, D, E>? {
+        val effectiveSeverity = getEffectiveSeverity(context.languageVersionSettings) ?: return null
+        return KtDiagnosticWithParameters5(
+            element,
+            a,
+            b,
+            c,
+            d,
+            e,
+            effectiveSeverity,
+            this,
+            positioningStrategyKind ?: defaultPositioningStrategyKind,
+            context,
+        )
+    }
+
+
+    @InternalDiagnosticFactoryMethod
+    fun onOrFallback(
+        element: AbstractKtSourceElement?,
+        a: A,
+        b: B,
+        c: C,
+        d: D,
+        e: E,
+        positioningStrategyKind: PositioningStrategyKind?,
+        context: DiagnosticContext,
+    ): KtDiagnostic? {
+        return on(
+            element ?: return createFallbackDiagnostic(
+                KtDiagnosticWithParameters5(
+                    KtMissingSourceElement,
+                    a,
+                    b,
+                    c,
+                    d,
+                    e,
+                    severity,
+                    this,
+                    defaultPositioningStrategyKind,
+                    context
+                )
+            ),
+            a,
+            b,
+            c,
+            d,
+            e,
+            positioningStrategyKind,
             context,
         )
     }
@@ -353,64 +416,71 @@ private const val ERROR = "_ERROR"
 class KtDiagnosticFactoryForDeprecation0(
     name: String,
     featureForError: LanguageFeature,
-    defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    psiType: KClass<*>,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory,
 ) : KtDiagnosticFactoryForDeprecation<KtDiagnosticFactory0>(
     name,
     featureForError,
-    KtDiagnosticFactory0("$name$WARNING", Severity.WARNING, defaultPositioningStrategy, psiType, rendererFactory),
-    KtDiagnosticFactory0("$name$ERROR", Severity.ERROR, defaultPositioningStrategy, psiType, rendererFactory)
+    KtDiagnosticFactory0("$name$WARNING", Severity.WARNING, defaultPositioningStrategyKind, rendererFactory),
+    KtDiagnosticFactory0("$name$ERROR", Severity.ERROR, defaultPositioningStrategyKind, rendererFactory)
 )
 
 class KtDiagnosticFactoryForDeprecation1<A>(
     name: String,
     featureForError: LanguageFeature,
-    defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    psiType: KClass<*>,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory,
 ) : KtDiagnosticFactoryForDeprecation<KtDiagnosticFactory1<A>>(
     name,
     featureForError,
-    KtDiagnosticFactory1("$name$WARNING", Severity.WARNING, defaultPositioningStrategy, psiType, rendererFactory),
-    KtDiagnosticFactory1("$name$ERROR", Severity.ERROR, defaultPositioningStrategy, psiType, rendererFactory)
+    KtDiagnosticFactory1("$name$WARNING", Severity.WARNING, defaultPositioningStrategyKind,rendererFactory),
+    KtDiagnosticFactory1("$name$ERROR", Severity.ERROR, defaultPositioningStrategyKind,rendererFactory)
 )
 
 class KtDiagnosticFactoryForDeprecation2<A, B>(
     name: String,
     featureForError: LanguageFeature,
-    defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    psiType: KClass<*>,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory,
 ) : KtDiagnosticFactoryForDeprecation<KtDiagnosticFactory2<A, B>>(
     name,
     featureForError,
-    KtDiagnosticFactory2("$name$WARNING", Severity.WARNING, defaultPositioningStrategy, psiType, rendererFactory),
-    KtDiagnosticFactory2("$name$ERROR", Severity.ERROR, defaultPositioningStrategy, psiType, rendererFactory)
+    KtDiagnosticFactory2("$name$WARNING", Severity.WARNING, defaultPositioningStrategyKind,rendererFactory),
+    KtDiagnosticFactory2("$name$ERROR", Severity.ERROR, defaultPositioningStrategyKind,rendererFactory)
 )
 
 class KtDiagnosticFactoryForDeprecation3<A, B, C>(
     name: String,
     featureForError: LanguageFeature,
-    defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    psiType: KClass<*>,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory,
 ) : KtDiagnosticFactoryForDeprecation<KtDiagnosticFactory3<A, B, C>>(
     name,
     featureForError,
-    KtDiagnosticFactory3("$name$WARNING", Severity.WARNING, defaultPositioningStrategy, psiType, rendererFactory),
-    KtDiagnosticFactory3("$name$ERROR", Severity.ERROR, defaultPositioningStrategy, psiType, rendererFactory)
+    KtDiagnosticFactory3("$name$WARNING", Severity.WARNING, defaultPositioningStrategyKind,rendererFactory),
+    KtDiagnosticFactory3("$name$ERROR", Severity.ERROR, defaultPositioningStrategyKind,rendererFactory)
 )
 
 class KtDiagnosticFactoryForDeprecation4<A, B, C, D>(
     name: String,
     featureForError: LanguageFeature,
-    defaultPositioningStrategy: AbstractSourceElementPositioningStrategy,
-    psiType: KClass<*>,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
     rendererFactory: BaseDiagnosticRendererFactory,
 ) : KtDiagnosticFactoryForDeprecation<KtDiagnosticFactory4<A, B, C, D>>(
     name,
     featureForError,
-    KtDiagnosticFactory4("$name$WARNING", Severity.WARNING, defaultPositioningStrategy, psiType, rendererFactory),
-    KtDiagnosticFactory4("$name$ERROR", Severity.ERROR, defaultPositioningStrategy, psiType, rendererFactory)
+    KtDiagnosticFactory4("$name$WARNING", Severity.WARNING, defaultPositioningStrategyKind,rendererFactory),
+    KtDiagnosticFactory4("$name$ERROR", Severity.ERROR, defaultPositioningStrategyKind,rendererFactory)
+)
+
+class KtDiagnosticFactoryForDeprecation5<A, B, C, D, E>(
+    name: String,
+    featureForError: LanguageFeature,
+    defaultPositioningStrategyKind: PositioningStrategyKind,
+    rendererFactory: BaseDiagnosticRendererFactory,
+) : KtDiagnosticFactoryForDeprecation<KtDiagnosticFactory5<A, B, C, D, E>>(
+    name,
+    featureForError,
+    KtDiagnosticFactory5("$name$WARNING", Severity.WARNING, defaultPositioningStrategyKind,rendererFactory),
+    KtDiagnosticFactory5("$name$ERROR", Severity.ERROR, defaultPositioningStrategyKind,rendererFactory)
 )

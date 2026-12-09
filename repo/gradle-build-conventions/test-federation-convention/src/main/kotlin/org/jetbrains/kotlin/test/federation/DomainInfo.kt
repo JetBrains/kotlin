@@ -34,11 +34,17 @@ sealed interface DomainInfo {
      */
     val mustRunAllTestsOnChangesIn: List<DomainInfo>
 
+    /**
+     * @see DeclaredDomain.team
+     */
+    val team: String
+
     companion object
 }
 
 
-data class RepositoryPath(private val root: Path, val value: Path) {
+/** A [value] relative to the repository [root]. */
+data class RepositoryPath(val root: Path, val value: Path) {
     /**
      * Resolves the absolute path relative to the repository root
      */
@@ -52,7 +58,7 @@ data class RepositoryPath(private val root: Path, val value: Path) {
     }
 
     init {
-        require(!value.isAbsolute) { "Path must not be absolute" }
+        require(!value.isAbsolute) { "Path must not be absolute, got $value" }
     }
 }
 

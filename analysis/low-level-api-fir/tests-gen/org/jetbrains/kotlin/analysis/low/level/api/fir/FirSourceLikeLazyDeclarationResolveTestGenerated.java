@@ -581,6 +581,12 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
   }
 
   @Test
+  @TestMetadata("entryInScriptDestructuringDeclarationMultiplatform.kts")
+  public void testEntryInScriptDestructuringDeclarationMultiplatform() {
+    run("entryInScriptDestructuringDeclarationMultiplatform.kts");
+  }
+
+  @Test
   @TestMetadata("entryInScriptDestructuringDeclarationMutable.kts")
   public void testEntryInScriptDestructuringDeclarationMutable() {
     run("entryInScriptDestructuringDeclarationMutable.kts");
@@ -1139,6 +1145,18 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
   }
 
   @Test
+  @TestMetadata("propertyInMemberDelegateAnnotatedArgumentMultiplatform.kt")
+  public void testPropertyInMemberDelegateAnnotatedArgumentMultiplatform() {
+    run("propertyInMemberDelegateAnnotatedArgumentMultiplatform.kt");
+  }
+
+  @Test
+  @TestMetadata("propertyInMemberDelegateBinaryArgumentMultiplatform.kt")
+  public void testPropertyInMemberDelegateBinaryArgumentMultiplatform() {
+    run("propertyInMemberDelegateBinaryArgumentMultiplatform.kt");
+  }
+
+  @Test
   @TestMetadata("propertyWithGetter.kt")
   public void testPropertyWithGetter() {
     run("propertyWithGetter.kt");
@@ -1283,6 +1301,12 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
   }
 
   @Test
+  @TestMetadata("scriptDestructuringDeclarationMultiplatform.kts")
+  public void testScriptDestructuringDeclarationMultiplatform() {
+    run("scriptDestructuringDeclarationMultiplatform.kts");
+  }
+
+  @Test
   @TestMetadata("scriptDestructuringDeclarationMutable.kts")
   public void testScriptDestructuringDeclarationMutable() {
     run("scriptDestructuringDeclarationMutable.kts");
@@ -1346,6 +1370,18 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
   @TestMetadata("superQualifierTypeArgsInDelegatedConstructorLocalClass.kt")
   public void testSuperQualifierTypeArgsInDelegatedConstructorLocalClass() {
     run("superQualifierTypeArgsInDelegatedConstructorLocalClass.kt");
+  }
+
+  @Test
+  @TestMetadata("superTypeAnnotationArgumentWithTypeRef.kt")
+  public void testSuperTypeAnnotationArgumentWithTypeRef() {
+    run("superTypeAnnotationArgumentWithTypeRef.kt");
+  }
+
+  @Test
+  @TestMetadata("superTypeErrorAnnotationArgumentWithTypeRef.kt")
+  public void testSuperTypeErrorAnnotationArgumentWithTypeRef() {
+    run("superTypeErrorAnnotationArgumentWithTypeRef.kt");
   }
 
   @Test
@@ -1615,6 +1651,44 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
   }
 
   @Nested
+  @TestMetadata("analysis/low-level-api-fir/testData/lazyResolve/boundsWithCallableMembers")
+  @TestDataPath("$PROJECT_ROOT")
+  public class BoundsWithCallableMembers {
+    private void run(String fileName) {
+      runTest("analysis/low-level-api-fir/testData/lazyResolve/boundsWithCallableMembers/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInBoundsWithCallableMembers() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/lazyResolve/boundsWithCallableMembers"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("classBound.kt")
+    public void testClassBound() {
+      run("classBound.kt");
+    }
+
+    @Test
+    @TestMetadata("nullableUnionBound.kt")
+    public void testNullableUnionBound() {
+      run("nullableUnionBound.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionBound.kt")
+    public void testTypeAliasToUnionBound() {
+      run("typeAliasToUnionBound.kt");
+    }
+
+    @Test
+    @TestMetadata("unionBound.kt")
+    public void testUnionBound() {
+      run("unionBound.kt");
+    }
+  }
+
+  @Nested
   @TestMetadata("analysis/low-level-api-fir/testData/lazyResolve/classes")
   @TestDataPath("$PROJECT_ROOT")
   public class Classes {
@@ -1829,6 +1903,12 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     @TestMetadata("emptyInterfaceWithSuper.kt")
     public void testEmptyInterfaceWithSuper() {
       run("emptyInterfaceWithSuper.kt");
+    }
+
+    @Test
+    @TestMetadata("errorClass.kt")
+    public void testErrorClass() {
+      run("errorClass.kt");
     }
 
     @Test
@@ -2189,6 +2269,24 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
       }
 
       @Test
+      @TestMetadata("explicitInlineValueClassWithFullValueClassesEnabled.kt")
+      public void testExplicitInlineValueClassWithFullValueClassesEnabled() {
+        run("explicitInlineValueClassWithFullValueClassesEnabled.kt");
+      }
+
+      @Test
+      @TestMetadata("explicitInlineValueClassWithJvmInline.kt")
+      public void testExplicitInlineValueClassWithJvmInline() {
+        run("explicitInlineValueClassWithJvmInline.kt");
+      }
+
+      @Test
+      @TestMetadata("explicitInlineValueClassWithMultipleFields.kt")
+      public void testExplicitInlineValueClassWithMultipleFields() {
+        run("explicitInlineValueClassWithMultipleFields.kt");
+      }
+
+      @Test
       @TestMetadata("fullValueClass.kt")
       public void testFullValueClass() {
         run("fullValueClass.kt");
@@ -2404,9 +2502,21 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     }
 
     @Test
+    @TestMetadata("staticDelegatedProperty.kt")
+    public void testStaticDelegatedProperty() {
+      run("staticDelegatedProperty.kt");
+    }
+
+    @Test
     @TestMetadata("staticFunction.kt")
     public void testStaticFunction() {
       run("staticFunction.kt");
+    }
+
+    @Test
+    @TestMetadata("staticFunctionWithContract.kt")
+    public void testStaticFunctionWithContract() {
+      run("staticFunctionWithContract.kt");
     }
 
     @Test
@@ -2733,6 +2843,92 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     @TestMetadata("recursiveContract2.kt")
     public void testRecursiveContract2() {
       run("recursiveContract2.kt");
+    }
+  }
+
+  @Nested
+  @TestMetadata("analysis/low-level-api-fir/testData/lazyResolve/fakeDeclarations")
+  @TestDataPath("$PROJECT_ROOT")
+  public class FakeDeclarations {
+    private void run(String fileName) {
+      runTest("analysis/low-level-api-fir/testData/lazyResolve/fakeDeclarations/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInFakeDeclarations() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/lazyResolve/fakeDeclarations"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("importedFromObjectFunction.kt")
+    public void testImportedFromObjectFunction() {
+      run("importedFromObjectFunction.kt");
+    }
+
+    @Test
+    @TestMetadata("importedFromObjectFunctionWithImplicitType.kt")
+    public void testImportedFromObjectFunctionWithImplicitType() {
+      run("importedFromObjectFunctionWithImplicitType.kt");
+    }
+
+    @Test
+    @TestMetadata("importedFromObjectPropertyWithExplicitBackingField.kt")
+    public void testImportedFromObjectPropertyWithExplicitBackingField() {
+      run("importedFromObjectPropertyWithExplicitBackingField.kt");
+    }
+
+    @Test
+    @TestMetadata("importedFromObjectPropertyWithExplicitBackingFieldAndImplicitType.kt")
+    public void testImportedFromObjectPropertyWithExplicitBackingFieldAndImplicitType() {
+      run("importedFromObjectPropertyWithExplicitBackingFieldAndImplicitType.kt");
+    }
+
+    @Test
+    @TestMetadata("importedFromObjectPropertyWithImplicitType.kt")
+    public void testImportedFromObjectPropertyWithImplicitType() {
+      run("importedFromObjectPropertyWithImplicitType.kt");
+    }
+
+    @Test
+    @TestMetadata("importedStaticEnumValueOf.kt")
+    public void testImportedStaticEnumValueOf() {
+      run("importedStaticEnumValueOf.kt");
+    }
+
+    @Test
+    @TestMetadata("importedStaticFromCompanionBlockFunction.kt")
+    public void testImportedStaticFromCompanionBlockFunction() {
+      run("importedStaticFromCompanionBlockFunction.kt");
+    }
+
+    @Test
+    @TestMetadata("importedStaticFromCompanionBlockProperty.kt")
+    public void testImportedStaticFromCompanionBlockProperty() {
+      run("importedStaticFromCompanionBlockProperty.kt");
+    }
+
+    @Test
+    @TestMetadata("samConstructor.kt")
+    public void testSamConstructor() {
+      run("samConstructor.kt");
+    }
+
+    @Test
+    @TestMetadata("samConstructorViaTypeAlias.kt")
+    public void testSamConstructorViaTypeAlias() {
+      run("samConstructorViaTypeAlias.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasedConstructor.kt")
+    public void testTypeAliasedConstructor() {
+      run("typeAliasedConstructor.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasedConstructorWithTypeParameters.kt")
+    public void testTypeAliasedConstructorWithTypeParameters() {
+      run("typeAliasedConstructorWithTypeParameters.kt");
     }
   }
 
@@ -3107,6 +3303,12 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     @TestMetadata("typeArgumentInAnnotation.kt")
     public void testTypeArgumentInAnnotation() {
       run("typeArgumentInAnnotation.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypes.kt")
+    public void testUnionTypes() {
+      run("unionTypes.kt");
     }
 
     @Test
@@ -3968,6 +4170,72 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     }
 
     @Test
+    @TestMetadata("typeAliasFromDependencyWithShadowingInterfaceLoop.kt")
+    public void testTypeAliasFromDependencyWithShadowingInterfaceLoop() {
+      run("typeAliasFromDependencyWithShadowingInterfaceLoop.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionAnnotatedForwardReference.kt")
+    public void testTypeAliasToUnionAnnotatedForwardReference() {
+      run("typeAliasToUnionAnnotatedForwardReference.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionAnnotationArgumentWithTypeRef.kt")
+    public void testTypeAliasToUnionAnnotationArgumentWithTypeRef() {
+      run("typeAliasToUnionAnnotationArgumentWithTypeRef.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionErrorAnnotationArgumentWithTypeRef.kt")
+    public void testTypeAliasToUnionErrorAnnotationArgumentWithTypeRef() {
+      run("typeAliasToUnionErrorAnnotationArgumentWithTypeRef.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionForwardReference.kt")
+    public void testTypeAliasToUnionForwardReference() {
+      run("typeAliasToUnionForwardReference.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionForwardReferenceNonError.kt")
+    public void testTypeAliasToUnionForwardReferenceNonError() {
+      run("typeAliasToUnionForwardReferenceNonError.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionFromDependencyWithShadowedErrorClass.kt")
+    public void testTypeAliasToUnionFromDependencyWithShadowedErrorClass() {
+      run("typeAliasToUnionFromDependencyWithShadowedErrorClass.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionFromDependencyWithShadowingLoop.kt")
+    public void testTypeAliasToUnionFromDependencyWithShadowingLoop() {
+      run("typeAliasToUnionFromDependencyWithShadowingLoop.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionInTypeArgument.kt")
+    public void testTypeAliasToUnionInTypeArgument() {
+      run("typeAliasToUnionInTypeArgument.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionUsageForwardReference.kt")
+    public void testTypeAliasToUnionUsageForwardReference() {
+      run("typeAliasToUnionUsageForwardReference.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionUsageForwardReferenceMultiFile.kt")
+    public void testTypeAliasToUnionUsageForwardReferenceMultiFile() {
+      run("typeAliasToUnionUsageForwardReferenceMultiFile.kt");
+    }
+
+    @Test
     @TestMetadata("typeAliasWithAnnotationOnType.kt")
     public void testTypeAliasWithAnnotationOnType() {
       run("typeAliasWithAnnotationOnType.kt");
@@ -4036,6 +4304,12 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     }
 
     @Test
+    @TestMetadata("errorClassWithSuper.kt")
+    public void testErrorClassWithSuper() {
+      run("errorClassWithSuper.kt");
+    }
+
+    @Test
     @TestMetadata("fullValueClassWithSuper.kt")
     public void testFullValueClassWithSuper() {
       run("fullValueClassWithSuper.kt");
@@ -4096,6 +4370,12 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     @TestMetadata("aliasedAnnotation.kt")
     public void testAliasedAnnotation() {
       run("aliasedAnnotation.kt");
+    }
+
+    @Test
+    @TestMetadata("aliasedAnnotationWithDeprecated.kt")
+    public void testAliasedAnnotationWithDeprecated() {
+      run("aliasedAnnotationWithDeprecated.kt");
     }
 
     @Test

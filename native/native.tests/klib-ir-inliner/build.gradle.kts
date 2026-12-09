@@ -1,5 +1,10 @@
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.testFederation.Domain.CommonBackend
+import org.jetbrains.kotlin.testFederation.testFederation
+
+// KLIB-based Kotlin/Native tests which don't require platform libraries, so running them doesn't depend on building platform libraries.
+// Tests which require them belong to `:native:native.tests:klib-ir-inliner:withPlatformLibs`.
 
 plugins {
     id("common-configuration")
@@ -24,7 +29,6 @@ dependencies {
     testFixturesApi(project(":compiler:ir.serialization.native"))
     testFixturesApi(project(":compiler:test-infrastructure"))
     testFixturesApi(project(":kotlin-util-klib-abi"))
-    testFixturesImplementation(project(":compiler:ir.psi2ir"))
     testFixturesImplementation(project(":kotlin-util-klib-metadata"))
     testFixturesApi(testFixtures(project(":native:kotlin-native-utils")))
     testFixturesApi(testFixtures(project(":native:native.tests")))
@@ -60,13 +64,16 @@ projectTests {
 
     withStdlibCommon()
 
-    nativeTestTask(
-        "test",
+    fun commonBackendTestTask(taskName: String, tag: String? = null) = nativeTestTask(
+        taskName,
+        tag = tag,
         allowParallelExecution = true,
-        requirePlatformLibs = true,
+        requirePlatformLibs = false,
         enableGroupingTestEngine = true,
         maxHeapSize = testMaxHeapSizeLarge
     ) {
+        groupingEngineSettings(batchSize = 20, simultaneousBatches = 4)
+
         val testTarget = providers.gradleProperty("kotlin.internal.native.test.target")
             .orElse(providers.gradleProperty("kn.target"))
             .map { KonanTarget.predefinedTargets[it] ?: error("Test target $it is not defined") }
@@ -86,7 +93,16 @@ projectTests {
         jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED")
 
         systemProperty("user.dir", layout.buildDirectory.asFile.get().absolutePath)
+
+        testFederation {
+            contractTestsFor(CommonBackend)
+        }
     }
+
+    commonBackendTestTask("test")
+    // Windows-specific subset of `test` for pre-merge checks: only explicitly host-dependent tests.
+    // All tests, including the rest of `test`, are run on Windows nightly, which reveals tests that should be tagged `host-dependent`.
+    commonBackendTestTask("commonBackendTestOnWindows", tag = "host-dependent")
 
     testGenerator("org.jetbrains.kotlin.generators.tests.GenerateKlibNativeTestsKt", generateTestsInBuildDirectory = true) {
         javaLauncher.set(project.getToolchainLauncherFor(JdkMajorVersion.JDK_11_0))

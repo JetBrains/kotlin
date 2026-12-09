@@ -143,6 +143,13 @@ class ConeAttributes private constructor(attributes: List<ConeAttribute<*>>) : A
         return create(attributes)
     }
 
+    fun removeIf(f: (ConeAttribute<*>) -> Boolean): ConeAttributes {
+        if (isEmpty()) return this
+        val attributes = arrayMap.filterNot(f)
+        if (attributes.size == arrayMap.size) return this
+        return create(attributes)
+    }
+
     fun filterNecessaryToKeep(): ConeAttributes {
         return if (all { it.keepInInferredDeclarationType }) this
         else create(filter { it.keepInInferredDeclarationType })
@@ -168,7 +175,7 @@ class ConeAttributes private constructor(attributes: List<ConeAttribute<*>>) : A
      * A return value of `false` doesn't guarantee that the instances are equal because [ConeAttribute.implementsEquality] is optional,
      * i.e., not all attributes can be compared structurally.
      *
-     * @see org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl.equals
+     * @see org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl.equals
      */
     infix fun definitelyDifferFrom(other: ConeAttributes): Boolean {
         if (this === other) return false

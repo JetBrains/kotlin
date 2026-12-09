@@ -14,9 +14,12 @@ import org.jetbrains.kotlin.backend.jvm.caches.BridgeLoweringCache
 import org.jetbrains.kotlin.backend.jvm.caches.CollectionStubComputer
 import org.jetbrains.kotlin.backend.jvm.mapping.IrTypeMapper
 import org.jetbrains.kotlin.backend.jvm.mapping.MethodSignatureMapper
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.codegen.state.AllowedOnlyInTestsAPI
 import org.jetbrains.kotlin.codegen.state.GenerationState
 import org.jetbrains.kotlin.codegen.state.JvmBackendConfig
+import org.jetbrains.kotlin.descriptors.DeclarationDescriptor
+import org.jetbrains.kotlin.descriptors.ValueClassBackendAgnosticApi
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
@@ -32,6 +35,7 @@ import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.fileOrNull
 import org.jetbrains.kotlin.resolve.jvm.JvmClassName
+import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.org.objectweb.asm.Type
 
 class JvmBackendContext(
@@ -67,7 +71,11 @@ class JvmBackendContext(
         this, CachedFieldsForObjectInstances(IrFactoryImpl)
     )
 
-    override var diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(state.diagnosticReporter, config.languageVersionSettings)
+    override var diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
+        state.diagnosticReporter,
+        config.languageVersionSettings,
+        state.configuration.parseTreeKind,
+    )
         private set
 
     override val symbols = JvmSymbols(this, irModule)
@@ -92,19 +100,25 @@ class JvmBackendContext(
 
     override val configuration get() = state.configuration
 
-    val inlineClassReplacements = MemoizedInlineClassReplacements(config.functionsWithInlineClassReturnTypesMangled, irFactory, this)
+    val inlineClassReplacements = MemoizedInlineClassReplacements(irFactory = irFactory, context = this)
 
     val inlineMethodGenerationLock = Any()
 
     val optionalAnnotations = mutableListOf<MetadataSource.Class>()
+
+    val newFragmentCaptureParameters: MutableList<Triple<String, KotlinType, DeclarationDescriptor>> = mutableListOf()
 
     @Deprecated("It is non-JVM API", level = DeprecationLevel.ERROR)
     override val inlineClassesUtils: InlineClassesUtils
         get() = error("Not supported in JVM")
 
     init {
-        state.mapInlineClass = { irClass ->
-            defaultTypeMapper.mapType(irClass.defaultType)
+        state.inlineClassUnboxer = { boxedType ->
+            val irClass = state.jvmBackendClassResolver.resolveToClasses(boxedType).singleOrNull()?.takeIf {
+                @OptIn(ValueClassBackendAgnosticApi::class)
+                it.isInlineClass(treatCompatibleFullValueClassesAsInline = false)
+            }
+            irClass?.defaultType?.let(defaultTypeMapper::mapType)
         }
 
         state.reportDuplicateClassNameError = { class1, internalName, class2 ->
@@ -136,6 +150,10 @@ class JvmBackendContext(
 
     @AllowedOnlyInTestsAPI
     fun replaceDiagnosticReporter(newDiagnosticReporter: DiagnosticReporter) {
-        diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(newDiagnosticReporter, config.languageVersionSettings)
+        diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
+            newDiagnosticReporter,
+            config.languageVersionSettings,
+            state.configuration.parseTreeKind,
+        )
     }
 }

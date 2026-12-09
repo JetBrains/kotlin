@@ -8,7 +8,6 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.io.FileUtil
-import com.intellij.openapi.util.text.StringUtil
 import com.intellij.util.TimeoutUtil
 import org.jetbrains.jps.api.CanceledStatus
 import org.jetbrains.jps.builders.impl.BuildDataPathsImpl
@@ -49,6 +48,7 @@ import org.junit.jupiter.api.TestInfo
 import java.io.File
 import java.io.IOException
 import java.nio.file.Paths
+import java.util.Locale.getDefault
 
 @Suppress("UnstableApiUsage")
 abstract class JpsBuildTestCase {
@@ -100,12 +100,9 @@ abstract class JpsBuildTestCase {
     }
 
     private val projectName: String
-        get() = StringUtil.decapitalize(
-            StringUtil.trimStart(
-                testInfo.testMethod.get().name,
-                "test"
-            )
-        )
+        get() {
+            return testInfo.testMethod.get().name.removePrefix("test").replaceFirstChar { it.lowercase(getDefault()) }
+        }
 
     @Suppress("DEPRECATION")
     protected fun createProjectDescriptor(buildLoggingManager: BuildLoggingManager?): ProjectDescriptor {

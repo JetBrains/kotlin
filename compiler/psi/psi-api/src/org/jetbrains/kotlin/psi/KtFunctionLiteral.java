@@ -55,6 +55,7 @@ public class KtFunctionLiteral extends KtFunctionNotStubbed {
      * explicitly empty one. Without an arrow, the syntax may represent either a zero-parameter lambda or a lambda with an implicit
      * {@code it} parameter, depending on the expected function type.
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public boolean hasParameterSpecification() {
         return findChildByType(KtTokens.ARROW) != null;
     }
@@ -73,12 +74,14 @@ public class KtFunctionLiteral extends KtFunctionNotStubbed {
     }
 
     /** Returns the opening brace <code>{</code> of the lambda. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @NotNull
     public PsiElement getLBrace() {
         return findChildByType(KtTokens.LBRACE);
     }
 
     /** Returns the closing brace <code>}</code> of the lambda, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     @IfNotParsed
     public PsiElement getRBrace() {

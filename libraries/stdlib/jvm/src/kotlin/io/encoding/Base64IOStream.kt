@@ -108,8 +108,15 @@ private class DecodeInputStream(
             throw IOException("The input stream is closed.")
         }
         if (isEOF) {
+            // isEOF indicates that we finished reading from input, but it does not reflect buffer's state
+            if (byteBufferLength > 0) {
+                val bytesToWrite = minOf(length, byteBufferLength)
+                copyByteBufferInto(destination, offset, bytesToWrite)
+                return bytesToWrite
+            }
             return -1
         }
+
         if (length == 0) {
             return 0
         }

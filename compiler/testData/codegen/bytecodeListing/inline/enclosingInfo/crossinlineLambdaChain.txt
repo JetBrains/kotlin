@@ -2,7 +2,9 @@
 public final class _2Kt$box$$inlined$call$1 {
     // source: '1.kt'
     enclosing method _2Kt.box()V
+    public final static field INSTANCE: _2Kt$box$$inlined$call$1
     inner (anonymous) class _2Kt$box$$inlined$call$1
+    static method <clinit>(): void
     public method <init>(): void
     public final method invoke(): java.lang.Object
 }
@@ -11,7 +13,9 @@ public final class _2Kt$box$$inlined$call$1 {
 public final class _2Kt$box$$inlined$call$2 {
     // source: '1.kt'
     enclosing method _2Kt.box()V
+    public final static field INSTANCE: _2Kt$box$$inlined$call$2
     inner (anonymous) class _2Kt$box$$inlined$call$2
+    static method <clinit>(): void
     public method <init>(): void
     public final method invoke(): java.lang.Object
 }
@@ -20,7 +24,9 @@ public final class _2Kt$box$$inlined$call$2 {
 public final class _2Kt$box$lambda$0$$inlined$test$1 {
     // source: '1.kt'
     enclosing method _2Kt.box()V
+    public final static field INSTANCE: _2Kt$box$lambda$0$$inlined$test$1
     inner (anonymous) class _2Kt$box$lambda$0$$inlined$test$1
+    static method <clinit>(): void
     public method <init>(): void
     public synthetic bridge method invoke(): java.lang.Object
     public final method invoke(): java.lang.String
@@ -30,7 +36,9 @@ public final class _2Kt$box$lambda$0$$inlined$test$1 {
 public final class _2Kt$box$lambda$1$$inlined$call$1 {
     // source: '1.kt'
     enclosing method _2Kt.box()V
+    public final static field INSTANCE: _2Kt$box$lambda$1$$inlined$call$1
     inner (anonymous) class _2Kt$box$lambda$1$$inlined$call$1
+    static method <clinit>(): void
     public method <init>(): void
     public final method invoke(): java.lang.Object
 }
@@ -39,7 +47,9 @@ public final class _2Kt$box$lambda$1$$inlined$call$1 {
 public final class _2Kt$box$lambda$1$0$$inlined$test$1 {
     // source: '1.kt'
     enclosing method _2Kt.box()V
+    public final static field INSTANCE: _2Kt$box$lambda$1$0$$inlined$test$1
     inner (anonymous) class _2Kt$box$lambda$1$0$$inlined$test$1
+    static method <clinit>(): void
     public method <init>(): void
     public synthetic bridge method invoke(): java.lang.Object
     public final method invoke(): java.lang.String

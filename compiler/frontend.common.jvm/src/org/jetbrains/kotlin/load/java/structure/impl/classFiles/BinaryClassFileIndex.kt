@@ -5,9 +5,11 @@
 
 package org.jetbrains.kotlin.load.java.structure.impl.classFiles
 
+import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
+import java.nio.file.Path
 
 /**
  * The binary classpath of one compilation.
@@ -23,6 +25,9 @@ interface BinaryClassFileIndex {
     /** Returns class files declaring [topLevelClassId], in classpath order. */
     fun findTopLevelClassFiles(topLevelClassId: ClassId): Collection<BinaryClassFileHandle>
 
+    /** Returns class files declaring [topLevelClassId] from roots accepted by [classpath]. */
+    fun findTopLevelClassFiles(topLevelClassId: ClassId, classpath: JvmClasspath): Collection<BinaryClassFileHandle>
+
     /**
      * The file names, without extension, of every class file directly in [packageFqName]. Names
      * containing `$` are returned as is; distinguishing a nested class from a top-level one with a
@@ -36,12 +41,32 @@ interface BinaryClassFileIndex {
 /**
  * One class file of a [BinaryClassFileIndex], and the key of everything read from it.
  *
- * Implementations must provide [equals] and [hashCode] identifying the file together with its content *version*.
+ * Implementations must provide [equals] and [hashCode] identifying the classpath entry: the file together with its root.
+ * The content of the entry is considered stable while the index which produced the handle is alive.
  */
 interface BinaryClassFileHandle {
     val nameWithoutExtension: String
 
-    fun isUnder(classpathRoot: JvmClasspathRootId): Boolean
+    /** `.class`, `.sig`, ... */
+    val extension: String
+
+    /** The classpath root this file was found in, as the index assigned it: not inferred from the file's path. */
+    val rootId: JvmClasspathRootId
+
+    /**
+     * The library [rootId] belongs to, as a local path: the `.jar` file, the directory, the JDK home for a `jrt://`
+     * root, or `<jdk>/lib/ct.sym` for a `ct.sym` root. Selects the library session of a Kotlin class (`LibraryPathFilter`).
+     * `null` for roots which have no local path (e.g. the in-memory output of a build system).
+     */
+    val rootPath: Path?
+
+    /** The path rendered in diagnostics and messages, e.g. `/lib/a.jar!/p/A.class`. */
+    val pathForDiagnostics: String
 
     fun readBytes(): ByteArray
+
+    /**
+     * The file (directories are excluded) named [nameWithExtension] in the same directory and root as this one, or `null` if there is none.
+     */
+    fun sibling(nameWithExtension: String): BinaryClassFileHandle?
 }

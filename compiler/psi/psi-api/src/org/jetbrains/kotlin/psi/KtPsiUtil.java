@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.psi;
 
-import com.google.common.collect.Lists;
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiComment;
 import com.intellij.psi.PsiElement;
@@ -21,17 +20,16 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.KtNodeTypes;
-import org.jetbrains.kotlin.builtins.StandardNames;
 import org.jetbrains.kotlin.kdoc.psi.api.KDocElement;
 import org.jetbrains.kotlin.lang.BinaryOperationPrecedence;
 import org.jetbrains.kotlin.lexer.KtToken;
 import org.jetbrains.kotlin.lexer.KtTokens;
 import org.jetbrains.kotlin.name.Name;
 import org.jetbrains.kotlin.name.SpecialNames;
+import org.jetbrains.kotlin.name.StandardClassIds;
 import org.jetbrains.kotlin.psi.psiUtil.KtPsiUtilKt;
-import org.jetbrains.kotlin.resolve.StatementFilter;
-import org.jetbrains.kotlin.resolve.StatementFilterKt;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -46,13 +44,9 @@ import java.util.function.Predicate;
  * is not instantiable.
  */
 public class KtPsiUtil {
-    private KtPsiUtil() {
-    }
+    private static final Name DEPRECATED_ANNOTATION_SHORT_NAME = Name.identifier("Deprecated");
 
-    /** An element that wraps a base expression, such as a parenthesized or annotated expression. */
-    public interface KtExpressionWrapper {
-        /** Returns the wrapped base expression. */
-        KtExpression getBaseExpression();
+    private KtPsiUtil() {
     }
 
     /** Dispatches each direct {@link KtElement} child of the given {@code element} to the {@code visitor}. */
@@ -120,9 +114,6 @@ public class KtPsiUtil {
         }
         else if (expression instanceof KtLabeledExpression) {
             return ((KtLabeledExpression) expression).getBaseExpression();
-        }
-        else if (expression instanceof KtExpressionWrapper) {
-            return ((KtExpressionWrapper) expression).getBaseExpression();
         }
         else if (expression instanceof KtParenthesizedExpression) {
             return ((KtParenthesizedExpression) expression).getExpression();
@@ -195,55 +186,14 @@ public class KtPsiUtil {
         KtModifierList modifierList = owner.getModifierList();
         if (modifierList != null) {
             List<KtAnnotationEntry> annotationEntries = modifierList.getAnnotationEntries();
+            Name deprecatedShortName = StandardClassIds.Annotations.INSTANCE.getDeprecated().getShortClassName();
             for (KtAnnotationEntry annotation : annotationEntries) {
-                Name shortName = annotation.getShortName();
-                if (StandardNames.FqNames.deprecated.shortName().equals(shortName)) {
+                if (deprecatedShortName.equals(annotation.getShortName())) {
                     return true;
                 }
             }
         }
         return false;
-    }
-
-    /**
-     * Returns the enclosing element of type {@code aClass} for which {@code block} is a direct body (an {@code if} branch, a {@code when}
-     * entry, a lambda body, or a {@code try}/{@code catch} body), or {@code null} otherwise.
-     */
-    @Nullable
-    public static <T extends PsiElement> T getDirectParentOfTypeForBlock(@NotNull KtBlockExpression block, @NotNull Class<T> aClass) {
-        T parent = PsiTreeUtil.getParentOfType(block, aClass);
-        if (parent instanceof KtIfExpression) {
-            KtIfExpression ifExpression = (KtIfExpression) parent;
-            if (ifExpression.getElse() == block || ifExpression.getThen() == block) {
-                return parent;
-            }
-        }
-        if (parent instanceof KtWhenExpression) {
-            KtWhenExpression whenExpression = (KtWhenExpression) parent;
-            for (KtWhenEntry whenEntry : whenExpression.getEntries()) {
-                if (whenEntry.getExpression() == block) {
-                    return parent;
-                }
-            }
-        }
-        if (parent instanceof KtFunctionLiteral) {
-            KtFunctionLiteral functionLiteral = (KtFunctionLiteral) parent;
-            if (functionLiteral.getBodyExpression() == block) {
-                return parent;
-            }
-        }
-        if (parent instanceof KtTryExpression) {
-            KtTryExpression tryExpression = (KtTryExpression) parent;
-            if (tryExpression.getTryBlock() == block) {
-                return parent;
-            }
-            for (KtCatchClause clause : tryExpression.getCatchClauses()) {
-                if (clause.getCatchBody() == block) {
-                    return parent;
-                }
-            }
-        }
-        return null;
     }
 
     /** Returns the last (rightmost) simple-name reference of the given qualified {@code importedReference}, or {@code null}. */
@@ -261,49 +211,16 @@ public class KtPsiUtil {
     }
 
     /**
-     * Returns {@code true} if {@code expression} is on the left-hand side (the receiver) of a qualified {@code .}/{@code ?.} expression.
-     */
-    public static boolean isLHSOfDot(@NotNull KtExpression expression) {
-        PsiElement parent = expression.getParent();
-        if (!(parent instanceof KtQualifiedExpression)) return false;
-        KtQualifiedExpression qualifiedParent = (KtQualifiedExpression) parent;
-        return qualifiedParent.getReceiverExpression() == expression || isLHSOfDot(qualifiedParent);
-    }
-
-    /** Returns {@code true} if {@code namedDeclaration} is a top-level declaration of a script. */
-    public static boolean isScriptDeclaration(@NotNull KtDeclaration namedDeclaration) {
-        return getScript(namedDeclaration) != null;
-    }
-
-    /** Returns the script this declaration is a top-level member of, or {@code null} if it is not in a script. */
-    @Nullable
-    public static KtScript getScript(@NotNull KtDeclaration namedDeclaration) {
-        PsiElement parent = namedDeclaration.getParent();
-        if (parent != null && parent.getParent() instanceof KtScript) {
-            return (KtScript) parent.getParent();
-        }
-        else {
-            return null;
-        }
-    }
-
-    /**
-     * Returns {@code true} if {@code declaration} has a PSI form supported by unused-variable cleanup: a property can be removed and a
-     * destructuring entry can be replaced with {@code _}. This is a syntactic classification; it does not determine whether the declaration
-     * is unused or whether removing it preserves behavior.
-     */
-    public static boolean isRemovableVariableDeclaration(@NotNull KtDeclaration declaration) {
-        if (!(declaration instanceof KtVariableDeclaration)) return false;
-        if (declaration instanceof KtProperty) return true;
-        assert declaration instanceof KtDestructuringDeclarationEntry;
-        // We can always replace destructuring entry with _
-        return true;
-    }
-
-    /**
      * Returns the topmost ancestor of {@code element} (or the enclosing file) whose type is one of {@code parentTypes}, or {@code null} if
      * there is none.
+     *
+     * @deprecated Use {@link PsiTreeUtil#getTopmostParentOfType(PsiElement, Class)} instead, or walk up the parents of the element.
      */
+    @kotlin.Deprecated(
+            message = "Use 'PsiTreeUtil.getTopmostParentOfType()' or 'parents.lastOrNull { ... }' instead.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     @SafeVarargs
     @Contract("null, _ -> null")
@@ -327,17 +244,20 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code expression} (after deparenthesizing) is the {@code null} literal. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isNullConstant(@NotNull KtExpression expression) {
         KtExpression deparenthesized = deparenthesize(expression);
         return deparenthesized instanceof KtConstantExpression && deparenthesized.getNode().getElementType() == KtNodeTypes.NULL;
     }
 
     /** Returns {@code true} if {@code condition} is the boolean literal {@code true}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isTrueConstant(@Nullable KtExpression condition) {
         return isBooleanConstant(condition) && condition.getNode().findChildByType(KtTokens.TRUE_KEYWORD) != null;
     }
 
     /** Returns {@code true} if {@code condition} is the boolean literal {@code false}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isFalseConstant(@Nullable KtExpression condition) {
         return isBooleanConstant(condition) && condition.getNode().findChildByType(KtTokens.FALSE_KEYWORD) != null;
     }
@@ -353,23 +273,6 @@ public class KtPsiUtil {
      */
     public static boolean isAbstract(@NotNull KtDeclarationWithBody declaration) {
         return declaration.getBodyExpression() == null;
-    }
-
-    /** Returns the last statement of {@code expression} if it is a block, otherwise {@code expression} itself. */
-    @Nullable
-    public static KtExpression getExpressionOrLastStatementInBlock(@Nullable KtExpression expression) {
-        if (expression instanceof KtBlockExpression) {
-            return getLastStatementInABlock((KtBlockExpression) expression);
-        }
-        return expression;
-    }
-
-    /** Returns the last statement of the given block, or {@code null} if the block is {@code null} or empty. */
-    @Nullable
-    public static KtExpression getLastStatementInABlock(@Nullable KtBlockExpression blockExpression) {
-        if (blockExpression == null) return null;
-        List<KtExpression> statements = blockExpression.getStatements();
-        return statements.isEmpty() ? null : statements.get(statements.size() - 1);
     }
 
     /** Returns {@code true} if {@code classOrObject} is an interface. */
@@ -705,28 +608,20 @@ public class KtPsiUtil {
                KtTokens.ALL_ASSIGNMENTS.contains(((KtBinaryExpression) element).getOperationToken());
     }
 
-    /** Returns {@code true} if {@code element} is a plain assignment ({@code =}), excluding augmented assignments. */
-    public static boolean isOrdinaryAssignment(@NotNull PsiElement element) {
-        return element instanceof KtBinaryExpression &&
-               ((KtBinaryExpression) element).getOperationToken().equals(KtTokens.EQ);
-    }
-
-    /** Returns {@code true} if {@code expression} is a cast, whether safe ({@code as?}) or unsafe ({@code as}). */
-    public static boolean isCast(@NotNull KtBinaryExpressionWithTypeRHS expression) {
-        return isSafeCast(expression) || isUnsafeCast(expression);
-    }
-
     /** Returns {@code true} if {@code expression} is a safe cast ({@code as?}). */
+    @SuppressWarnings("unused") // Kept for symmetry with isUnsafeCast()
     public static boolean isSafeCast(@NotNull KtBinaryExpressionWithTypeRHS expression) {
         return expression.getOperationReference().getReferencedNameElementType() == KtTokens.AS_SAFE;
     }
 
     /** Returns {@code true} if {@code expression} is an unsafe cast ({@code as}). */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isUnsafeCast(@NotNull KtBinaryExpressionWithTypeRHS expression) {
         return expression.getOperationReference().getReferencedNameElementType() == KtTokens.AS_KEYWORD;
     }
 
     /** Returns {@code true} if {@code block} contains a variable declaration named {@code varName}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean checkVariableDeclarationInBlock(@NotNull KtBlockExpression block, @NotNull String varName) {
         for (KtExpression element : block.getStatements()) {
             if (element instanceof KtVariableDeclaration) {
@@ -740,6 +635,7 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code whenExpression} has exactly one {@code else} branch. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean checkWhenExpressionHasSingleElse(@NotNull KtWhenExpression whenExpression) {
         int elseCount = 0;
         for (KtWhenEntry entry : whenExpression.getEntries()) {
@@ -751,42 +647,10 @@ public class KtPsiUtil {
     }
 
     /** Returns the first following sibling of {@code element} that is neither whitespace nor a comment, or {@code null}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static PsiElement skipTrailingWhitespacesAndComments(@Nullable PsiElement element)  {
         return PsiTreeUtil.skipSiblingsForward(element, PsiWhiteSpace.class, PsiComment.class);
-    }
-
-    /** Returns the previous leaf before {@code element}, skipping whitespace and comments, or {@code null}. */
-    @Nullable
-    public static PsiElement prevLeafIgnoringWhitespaceAndComments(@NotNull PsiElement element) {
-        PsiElement prev = PsiTreeUtil.prevLeaf(element, true);
-        while (prev != null && KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(prev.getNode().getElementType())) {
-            prev = PsiTreeUtil.prevLeaf(prev, true);
-        }
-        return prev;
-    }
-
-    /** Returns the previous leaf if it is the identifier {@code word} (skipping whitespace and comments), or {@code null}. */
-    @Nullable
-    public static PsiElement getPreviousWord(@NotNull PsiElement element, @NotNull String word) {
-        PsiElement prev = prevLeafIgnoringWhitespaceAndComments(element);
-        if (prev != null && prev.getNode().getElementType() == KtTokens.IDENTIFIER && word.equals(prev.getText())) {
-            return prev;
-        }
-
-        return null;
-    }
-
-    /** Returns the text of {@code element}, or an empty string if {@code element} is {@code null}. */
-    @NotNull
-    public static String getText(@Nullable PsiElement element) {
-        return element != null ? element.getText() : "";
-    }
-
-    /** Returns the text of {@code element}, or {@code null} if {@code element} is {@code null}. */
-    @Nullable
-    public static String getNullableText(@Nullable PsiElement element) {
-        return element != null ? element.getText() : null;
     }
 
     /**
@@ -803,6 +667,7 @@ public class KtPsiUtil {
      * Returns the outermost ancestor of {@code element} that is still a direct child of {@code upperBound}, or {@code null}. When
      * {@code strict} is {@code false}, {@code element} itself is considered.
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static PsiElement getOutermostParent(@NotNull PsiElement element, @NotNull PsiElement upperBound, boolean strict) {
         PsiElement parent = strict ? element.getParent() : element;
@@ -815,7 +680,7 @@ public class KtPsiUtil {
 
     /** Returns the last direct child of {@code root} whose type is one of {@code elementTypes}, or {@code null} if there is none. */
     @SafeVarargs
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "unused"}) // Used in IntelliJ IDEA
     public static <T extends PsiElement> T getLastChildByType(@NotNull PsiElement root, @NotNull Class<? extends T>... elementTypes) {
         PsiElement[] children = root.getChildren();
 
@@ -849,6 +714,7 @@ public class KtPsiUtil {
      *
      * <p>{@code Nested} is not considered because the traversal does not descend into {@code First} after it matches.
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static KtElement getOutermostDescendantElement(
             @Nullable PsiElement root,
@@ -857,7 +723,7 @@ public class KtPsiUtil {
     ) {
         if (!(root instanceof KtElement)) return null;
 
-        List<KtElement> results = Lists.newArrayList();
+        List<KtElement> results = new ArrayList<>();
 
         root.accept(
                 new KtVisitorVoid() {
@@ -887,6 +753,7 @@ public class KtPsiUtil {
     }
 
     /** Returns the first preceding sibling of {@code element} not matched by {@code elementsToSkip}, or {@code null}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static PsiElement skipSiblingsBackwardByPredicate(@Nullable PsiElement element, Predicate<PsiElement> elementsToSkip) {
         if (element == null) return null;
@@ -895,14 +762,6 @@ public class KtPsiUtil {
             return e;
         }
         return null;
-    }
-
-    /** If {@code element} is a property accessor, returns its owning property; otherwise returns {@code element} unchanged. */
-    public static PsiElement ascendIfPropertyAccessor(PsiElement element) {
-        if (element instanceof KtPropertyAccessor) {
-            return element.getParent();
-        }
-        return element;
     }
 
     /**
@@ -917,7 +776,7 @@ public class KtPsiUtil {
                     expression = "owner.replaceModifierList(modifierList)",
                     imports = "org.jetbrains.kotlin.idea.base.psi.replaceModifierList"
             ),
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     public static KtModifierList replaceModifierList(@NotNull KtModifierListOwner owner, @Nullable KtModifierList modifierList) {
@@ -925,6 +784,7 @@ public class KtPsiUtil {
     }
 
     /** Returns the dot-separated package name of the file containing {@code element}, or {@code null} if unavailable. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static String getPackageName(@NotNull KtElement element) {
         KtFile file = element.getContainingKtFile();
@@ -1057,7 +917,20 @@ public class KtPsiUtil {
         return getEnclosingElementForLocalDeclaration(declaration) != null;
     }
 
-    /** Returns the operation token of {@code expression} (for example, {@code PLUS}), or {@code null} if unavailable. */
+    /**
+     * Returns the operation token of {@code expression} (for example, {@code PLUS}), or {@code null} if unavailable.
+     *
+     * @deprecated Use {@code expression.getOperationReference().getReferencedNameElementType()} instead.
+     */
+    @kotlin.Deprecated(
+            message = "Use 'expression.operationReference.getReferencedNameElementType()' instead.",
+            replaceWith = @ReplaceWith(
+                    expression = "expression.operationReference.getReferencedNameElementType()",
+                    imports = {}
+            ),
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     public static KtToken getOperationToken(@NotNull KtOperationExpression expression) {
         KtSimpleNameExpression operationExpression = expression.getOperationReference();
@@ -1069,6 +942,7 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code element} is a label reference expression. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isLabelIdentifierExpression(PsiElement element) {
         return element instanceof KtLabelReferenceExpression;
     }
@@ -1087,6 +961,7 @@ public class KtPsiUtil {
      * casts and parentheses are skipped. For the second statement, calling it on {@code left} returns the nearer binary expression
      * {@code left + right} rather than the outer {@code consume(...)} call.
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static KtExpression getParentCallIfPresent(@NotNull KtExpression expression) {
         PsiElement parent = expression.getParent();
@@ -1123,36 +998,6 @@ public class KtPsiUtil {
         return null;
     }
 
-    /** Returns {@code true} if {@code functionLiteral}'s enclosing lambda expression carries a label. */
-    public static boolean isLabeledFunctionLiteral(@NotNull KtFunctionLiteral functionLiteral) {
-        // KtFunctionLiteral -> KtLambdaExpression -> KtLabeledExpression
-        return functionLiteral.getParent().getParent() instanceof KtLabeledExpression;
-    }
-
-    /**
-     * Deparenthesizes {@code expression} and, if it is a block, recurses into the block's last statement (respecting
-     * {@code statementFilter}), returning the innermost "result" expression.
-     */
-    @Nullable
-    public static KtExpression getLastElementDeparenthesized(
-            @Nullable KtExpression expression,
-            @NotNull StatementFilter statementFilter
-    ) {
-        KtExpression deparenthesizedExpression = deparenthesize(expression);
-        if (deparenthesizedExpression instanceof KtBlockExpression) {
-            KtBlockExpression blockExpression = (KtBlockExpression) deparenthesizedExpression;
-            // todo
-            // This case is a temporary hack for 'if' branches.
-            // The right way to implement this logic is to interpret 'if' branches as function literals with explicitly-typed signatures
-            // (no arguments and no receiver) and therefore analyze them straight away (not in the 'complete' phase).
-            KtExpression lastStatementInABlock = StatementFilterKt.getLastStatementInABlock(statementFilter, blockExpression);
-            if (lastStatementInABlock != null) {
-                return getLastElementDeparenthesized(lastStatementInABlock, statementFilter);
-            }
-        }
-        return deparenthesizedExpression;
-    }
-
     /**
      * Returns {@code true} if {@code container} is an element whose children are statements (a block, control-structure body, or
      * {@code when} entry).
@@ -1167,11 +1012,13 @@ public class KtPsiUtil {
      * Returns {@code true} if {@code element} appears in a statement position (its parent is a
      * {@link #isStatementContainer statement container}).
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isStatement(@NotNull PsiElement element) {
         return isStatementContainer(element.getParent());
     }
 
     /** Returns {@code true} if {@code binaryExpression} is an {@code in} or {@code !in} membership check. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isInOrNotInOperation(@NotNull KtBinaryExpression binaryExpression) {
         return isInOperation(binaryExpression) || isNotInOperation(binaryExpression);
     }

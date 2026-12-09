@@ -7,19 +7,19 @@ package org.jetbrains.kotlin.analysis.api.fir
 
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiClass
+import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
 import org.jetbrains.kotlin.analysis.api.fir.signatures.KaFirFunctionSubstitutorBasedSignature
 import org.jetbrains.kotlin.analysis.api.fir.signatures.KaFirVariableSubstitutorBasedSignature
 import org.jetbrains.kotlin.analysis.api.fir.symbols.*
 import org.jetbrains.kotlin.analysis.api.fir.types.*
 import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
+import org.jetbrains.kotlin.analysis.api.fir.utils.hasFunctionalClassId
 import org.jetbrains.kotlin.analysis.api.fir.utils.toVariance
-import org.jetbrains.kotlin.analysis.api.impl.base.types.KaBaseStarTypeProjection
-import org.jetbrains.kotlin.analysis.api.impl.base.types.KaBaseTypeArgumentWithVariance
-import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
 import org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackageProvider
 import org.jetbrains.kotlin.analysis.api.signatures.KaCallableSignature
 import org.jetbrains.kotlin.analysis.api.signatures.KaFunctionSignature
 import org.jetbrains.kotlin.analysis.api.signatures.KaVariableSignature
+import org.jetbrains.kotlin.analysis.api.signatures.asSignature
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaSubstitutor
 import org.jetbrains.kotlin.analysis.api.types.KaType
@@ -52,12 +52,10 @@ import org.jetbrains.kotlin.fir.resolve.toSymbol
 import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
 import org.jetbrains.kotlin.fir.scopes.impl.importedFromObjectOrStaticData
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
-import org.jetbrains.kotlin.fir.types.ConeTypeParameterLookupTag
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.fir.utils.exceptions.withConeTypeEntry
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
@@ -74,9 +72,8 @@ import kotlin.contracts.contract
  */
 internal class KaSymbolByFirBuilder(
     private val project: Project,
-    val analysisSession: KaFirSession,
-    val token: KaLifetimeToken,
-) {
+    override val analysisSession: KaFirSession,
+) : KaFirSessionBoundOwner {
     private val resolutionFacade: LLResolutionFacade get() = analysisSession.resolutionFacade
     private val firProvider: FirSymbolProvider get() = rootSession.symbolProvider
     val rootSession: LLFirSession get() = resolutionFacade.useSiteFirSession
@@ -174,6 +171,10 @@ internal class KaSymbolByFirBuilder(
                 return buildTypeParameterSymbol(unwrappedParameter)
             }
 
+            if (firSymbol.origin == FirDeclarationOrigin.Synthetic.DanglingTypeParameter) {
+                return KaFirDanglingTypeParameterSymbol(firSymbol, analysisSession)
+            }
+
             return KaFirTypeParameterSymbol(firSymbol, analysisSession)
         }
 
@@ -203,11 +204,12 @@ internal class KaSymbolByFirBuilder(
             else -> throwUnexpectedElementError(firSymbol)
         }
 
+        context(analysisSession: KaFirSession)
         fun buildFunctionSignature(fir: FirFunctionSymbol<*>): KaFunctionSignature<KaFunctionSymbol> {
             if (fir is FirNamedFunctionSymbol && fir.origin != FirDeclarationOrigin.SamConstructor)
                 return buildNamedFunctionSignature(fir)
 
-            return with(analysisSession) { buildFunctionSymbol(fir).asSignature() }
+            return buildFunctionSymbol(fir).asSignature()
         }
 
         fun buildNamedFunctionSymbol(firSymbol: FirNamedFunctionSymbol): KaNamedFunctionSymbol {
@@ -229,7 +231,7 @@ internal class KaSymbolByFirBuilder(
         }
 
         fun buildNamedFunctionSignature(firSymbol: FirNamedFunctionSymbol): KaFunctionSignature<KaNamedFunctionSymbol> {
-            return KaFirFunctionSubstitutorBasedSignature(analysisSession.token, firSymbol, analysisSession.firSymbolBuilder)
+            return KaFirFunctionSubstitutorBasedSignature(firSymbol, analysisSession)
         }
 
         fun buildAnonymousFunctionSymbol(firSymbol: FirAnonymousFunctionSymbol): KaAnonymousFunctionSymbol {
@@ -282,12 +284,13 @@ internal class KaSymbolByFirBuilder(
             is FirDelegateFieldSymbol -> throwUnexpectedElementError(firSymbol)
         }
 
+        context(analysisSession: KaFirSession)
         fun buildVariableLikeSignature(firSymbol: FirVariableSymbol<*>): KaVariableSignature<KaVariableSymbol> {
             if (firSymbol is FirRegularPropertySymbol && firSymbol !is FirSyntheticPropertySymbol) {
                 return buildPropertySignature(firSymbol)
             }
 
-            return with(analysisSession) { buildVariableSymbol(firSymbol).asSignature() }
+            return buildVariableSymbol(firSymbol).asSignature()
         }
 
         fun buildPropertySymbol(firSymbol: FirPropertySymbol): KaVariableSymbol {
@@ -300,12 +303,12 @@ internal class KaSymbolByFirBuilder(
 
             firSymbol.unwrapImportedFromObjectOrStatic(::buildPropertySymbol)?.let { return it }
 
-            return KaFirKotlinPropertySymbol.create(firSymbol, analysisSession)
+            return KaFirKotlinPropertySymbol.create(firSymbol, analysisSession = analysisSession)
         }
 
         fun buildPropertySignature(firSymbol: FirPropertySymbol): KaVariableSignature<KaVariableSymbol> {
             firSymbol.lazyResolveToPhase(FirResolvePhase.IMPLICIT_TYPES_BODY_RESOLVE)
-            return KaFirVariableSubstitutorBasedSignature(analysisSession.token, firSymbol, analysisSession.firSymbolBuilder)
+            return KaFirVariableSubstitutorBasedSignature(firSymbol, analysisSession)
         }
 
         fun buildLocalVariableSymbol(firSymbol: FirPropertySymbol): KaLocalVariableSymbol {
@@ -442,8 +445,9 @@ internal class KaSymbolByFirBuilder(
             else -> throwUnexpectedElementError(firSymbol)
         }
 
+        context(analysisSession: KaFirSession)
         fun buildCallableSignature(firSymbol: FirCallableSymbol<*>): KaCallableSignature<KaCallableSymbol> = when (firSymbol) {
-            is FirPropertyAccessorSymbol -> with(analysisSession) { functionBuilder.buildPropertyAccessorSymbol(firSymbol).asSignature() }
+            is FirPropertyAccessorSymbol -> functionBuilder.buildPropertyAccessorSymbol(firSymbol).asSignature()
             is FirFunctionSymbol<*> -> functionBuilder.buildFunctionSignature(firSymbol)
             is FirVariableSymbol<*> -> variableBuilder.buildVariableLikeSignature(firSymbol)
             else -> throwUnexpectedElementError(firSymbol)
@@ -466,27 +470,27 @@ internal class KaSymbolByFirBuilder(
                     KaFirClassErrorType(
                         coneType = coneType,
                         coneDiagnostic = ConeUnresolvedSymbolError(coneType.lookupTag.classId),
-                        builder = this@KaSymbolByFirBuilder
+                        analysisSession = analysisSession,
                     )
                 }
-                hasFunctionalClassId(coneType) -> KaFirFunctionType(coneType, this@KaSymbolByFirBuilder)
-                else -> KaFirUsualClassType(coneType, this@KaSymbolByFirBuilder)
+                coneType.hasFunctionalClassId(analysisSession = analysisSession) -> KaFirFunctionType(coneType, analysisSession)
+                else -> KaFirUsualClassType(coneType, analysisSession)
             }
 
-            is ConeTypeParameterType -> KaFirTypeParameterType(coneType, this@KaSymbolByFirBuilder)
+            is ConeTypeParameterType -> KaFirTypeParameterType(coneType, analysisSession)
             is ConeErrorType -> when (val diagnostic = coneType.diagnostic) {
                 is ConeUnresolvedError, is ConeUnmatchedTypeArgumentsError -> {
-                    KaFirClassErrorType(coneType, diagnostic, this@KaSymbolByFirBuilder)
+                    KaFirClassErrorType(coneType, diagnostic, analysisSession)
                 }
 
-                else -> KaFirErrorType(coneType, this@KaSymbolByFirBuilder)
+                else -> KaFirErrorType(coneType, analysisSession)
             }
 
-            is ConeDynamicType -> KaFirDynamicType(coneType, this@KaSymbolByFirBuilder)
-            is ConeFlexibleType -> KaFirFlexibleType(coneType, this@KaSymbolByFirBuilder)
-            is ConeIntersectionType -> KaFirIntersectionType(coneType, this@KaSymbolByFirBuilder)
-            is ConeDefinitelyNotNullType -> KaFirDefinitelyNotNullType(coneType, this@KaSymbolByFirBuilder)
-            is ConeCapturedType -> KaFirCapturedType(coneType, this@KaSymbolByFirBuilder)
+            is ConeDynamicType -> KaFirDynamicType(coneType, analysisSession)
+            is ConeFlexibleType -> KaFirFlexibleType(coneType, analysisSession)
+            is ConeIntersectionType -> KaFirIntersectionType(coneType, analysisSession)
+            is ConeDefinitelyNotNullType -> KaFirDefinitelyNotNullType(coneType, analysisSession)
+            is ConeCapturedType -> KaFirCapturedType(coneType, analysisSession)
             is ConeIntegerLiteralType -> buildKtType(coneType.getApproximatedType())
 
             is ConeTypeVariableType -> {
@@ -501,21 +505,11 @@ internal class KaSymbolByFirBuilder(
             else -> throwUnexpectedElementError(coneType)
         }
 
-        private fun hasFunctionalClassId(coneType: ConeClassLikeTypeImpl): Boolean {
-            // Avoid expansion of `coneType` when checking if it is a function type. Otherwise, a type alias pointing to a function type
-            // will be treated as a function type itself. Then, `TypeBuilder` will build a `KaFirFunctionType` instead of a
-            // `KaFirUsualClassType` to represent the type alias.
-            //
-            // If we have such a type alias pointing to a function type, it is most likely the abbreviation of an expanded function type. An
-            // abbreviation shouldn't be expanded, and so there shouldn't be any implicit expansion here.
-            return coneType.functionTypeKind(analysisSession.resolutionFacade.useSiteFirSession, expandTypeAliases = false) != null
-        }
-
         fun buildKtType(coneType: FirTypeRef): KaType = buildKtType(coneType.coneType)
 
         fun buildTypeProjection(coneType: ConeTypeProjection): KaTypeProjection = when (coneType) {
-            is ConeStarProjection -> KaBaseStarTypeProjection(token)
-            is ConeKotlinTypeProjection -> KaBaseTypeArgumentWithVariance(
+            is ConeStarProjection -> KaFirStarTypeProjection(token)
+            is ConeKotlinTypeProjection -> KaFirTypeArgumentWithVariance(
                 buildKtType(coneType.type),
                 coneType.kind.toVariance(),
                 token,
@@ -524,9 +518,9 @@ internal class KaSymbolByFirBuilder(
 
         fun buildSubstitutor(substitutor: ConeSubstitutor): KaSubstitutor = when (substitutor) {
             ConeSubstitutor.Empty -> KaFirEmptySubstitutor(token)
-            is ConeSubstitutorByMap -> KaFirMapBackedSubstitutor(substitutor, this@KaSymbolByFirBuilder)
-            is ChainedSubstitutor -> KaFirChainedSubstitutor(substitutor, this@KaSymbolByFirBuilder)
-            else -> KaFirGenericSubstitutor(substitutor, this@KaSymbolByFirBuilder)
+            is ConeSubstitutorByMap -> KaFirMapBackedSubstitutor(substitutor, analysisSession)
+            is ChainedSubstitutor -> KaFirChainedSubstitutor(substitutor, analysisSession)
+            else -> KaFirGenericSubstitutor(substitutor, analysisSession)
         }
     }
 
@@ -658,9 +652,14 @@ internal class KaSymbolByFirBuilder(
     }
 }
 
-internal fun FirElement.buildSymbol(builder: KaSymbolByFirBuilder): KaSymbol? = (this as? FirDeclaration)?.symbol?.let(builder::buildSymbol)
-internal fun FirDeclaration.buildSymbol(builder: KaSymbolByFirBuilder): KaSymbol = builder.buildSymbol(symbol)
-internal fun FirBasedSymbol<*>.buildSymbol(builder: KaSymbolByFirBuilder): KaSymbol = builder.buildSymbol(this)
+context(analysisSession: KaFirSession)
+internal fun FirElement.buildSymbol(): KaSymbol? = (this as? FirDeclaration)?.symbol?.let(firSymbolBuilder::buildSymbol)
+
+context(analysisSession: KaFirSession)
+internal fun FirDeclaration.buildSymbol(): KaSymbol = firSymbolBuilder.buildSymbol(symbol)
+
+context(analysisSession: KaFirSession)
+internal fun FirBasedSymbol<*>.buildSymbol(): KaSymbol = firSymbolBuilder.buildSymbol(this)
 
 private fun collectReferencedTypeParameters(declaration: FirCallableDeclaration): Set<ConeTypeParameterLookupTag> {
     val allUsedTypeParameters = mutableSetOf<ConeTypeParameterLookupTag>()

@@ -66,9 +66,11 @@ dependencies {
     implementation(kotlin("tooling-core", version = embeddedKotlinVersion))
     implementation(libs.jackson.module.kotlin)
     implementation(libs.jackson.dataformat.yaml)
+    implementation(libs.kotlinx.html.jvm)
     compileOnly(libs.develocity.gradlePlugin)
 
     testImplementation(libs.junit.jupiter.api)
+    testImplementation(libs.junit.jupiter.params)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)
     testImplementation(kotlin("test-junit5"))

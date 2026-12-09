@@ -5,11 +5,15 @@
 
 package org.jetbrains.kotlin.js.engine
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.lang.Boolean.getBoolean
+import java.util.concurrent.TimeUnit
 
 private val toolLogsEnabled: Boolean = getBoolean("kotlin.js.test.verbose")
 
@@ -35,11 +39,18 @@ class ExternalTool(val path: String) {
             )
         }
 
-        val stdout = dumpStream(process.inputStream)
-        val stderr = dumpStream(process.errorStream)
+        val [stdout, stderr] = runBlocking(Dispatchers.IO) {
+            // Read the streams concurrently: reading them one by one deadlocks if the process fills up the other pipe
+            val stdout = async { dumpStream(process.inputStream) }
+            val stderr = async { dumpStream(process.errorStream) }
+            if (!process.waitFor(10, TimeUnit.MINUTES)) {
+                process.destroyForcibly()
+                error("Process has not finished in 10 minutes and was terminated: $commandString")
+            }
+            stdout.await() to stderr.await()
+        }
 
-        val exitValue = process.waitFor()
-        if (exitValue != 0) {
+        if (process.exitValue() != 0) {
             throw ScriptExecutionException(stdout, stderr)
         }
 

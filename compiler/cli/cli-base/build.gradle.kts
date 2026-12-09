@@ -9,22 +9,14 @@ plugins {
 
 dependencies {
     api(project(":core:util.runtime"))
-    api(project(":compiler:arguments.common"))
+    api(project(":compiler:cli-arguments"))
     api(project(":compiler:plugin-api"))
-    implementation(project(":compiler:frontend"))
-    implementation(project(":compiler:frontend.java"))
-    implementation(project(":compiler:serialization"))
-    implementation(project(":compiler:resolution"))
     implementation(project(":compiler:psi:parser"))
-    implementation(project(":core:descriptors"))
-    implementation(project(":core:descriptors.jvm"))
-    implementation(project(":core:deserialization"))
+    implementation(project(":core:error.handling"))
     implementation(project(":compiler:backend"))
-    implementation(project(":compiler:frontend"))
     implementation(project(":compiler:frontend.common"))
     implementation(project(":compiler:frontend.common-psi"))
     implementation(project(":compiler:frontend.common.jvm"))
-    implementation(project(":compiler:frontend.java"))
     implementation(project(":compiler:util"))
     implementation(project(":core:compiler.common.jvm"))
 
@@ -42,6 +34,10 @@ dependencies {
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter.api)
+    testCompileOnly(intellijCore())
+    testImplementation(libs.intellij.asm)
+    testRuntimeOnly(intellijCore())
+    testRuntimeOnly(libs.intellij.fastutil)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
@@ -68,12 +64,6 @@ jvmToolchains {
     }
 }
 
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xannotation-target-all")
-    }
-}
-
 projectTests {
     testTask()
 }
@@ -94,24 +84,3 @@ tasks.jar.configure {
 }
 
 generatedConfigurationKeys("CLIConfigurationKeys")
-
-generatedSourcesTask(
-    taskName = "generateCliArguments",
-    generatorProject = ":compiler:cli:cli-arguments-generator",
-    generatorMainClass = "org.jetbrains.kotlin.cli.arguments.generator.MainKt",
-    argsProvider = { generationRoot ->
-        listOf(
-            generationRoot.toString(),
-            "commonToolArguments",
-            "commonCompilerArguments",
-            "jvmCompilerArguments",
-            "commonKlibBasedArguments",
-            "wasmArguments",
-            "jsArguments",
-            "nativeArguments",
-            "metadataArguments",
-            "commonJsAndWasmArguments",
-            "legacyWasmArguments",
-        )
-    }
-)

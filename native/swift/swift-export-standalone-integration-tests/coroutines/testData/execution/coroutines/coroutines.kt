@@ -69,6 +69,15 @@ suspend fun throwImmediately(message: String): Int {
     error(message)
 }
 
+suspend fun throwNothingAfter(delay: Long, message: String): Nothing {
+    delay(delay)
+    error(message)
+}
+
+suspend fun throwNothingImmediately(message: String): Nothing {
+    error(message)
+}
+
 suspend fun throwNonException(message: String): Int {
     class NonExceptionThrowable(message: String) : Throwable(message)
     throw NonExceptionThrowable(message)

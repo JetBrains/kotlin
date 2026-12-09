@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.ObsoleteTestInfrastructure
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.cli.common.disposeRootInWriteAction
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.konan.test.blackbox.support.*
@@ -442,6 +441,12 @@ private class ExtTestDataFile(
             OutputMatcher { output -> lldbSpec.checkLLDBOutput(output, settings.get()) }
         } ?: parseOutputRegex(structure.directives)
 
+        // LLDB-driven tests fail sporadically for reasons unrelated to the code under test
+        val knownFlakinessMute = when (testKind) {
+            TestKind.STANDALONE_LLDB, TestKind.STANDALONE_STEPPING -> knownLldbFlakinessMute
+            else -> null
+        }
+
         // LLDB changes whitespace formatting across versions.
         // Let's squash tab and space sequences to a single space while leaving newlines.
         val outputDataSanitizer: (String) -> String = when (testKind) {
@@ -476,6 +481,7 @@ private class ExtTestDataFile(
                     sanitizer = outputDataSanitizer,
                 ),
                 fileCheckMatcher = fileCheckStage?.let { TestRunCheck.FileCheckMatcher(settings, testDataFile) },
+                knownFlakinessMute = knownFlakinessMute,
             ),
             fileCheckStage = fileCheckStage,
             extras = when (testKind) {
@@ -877,10 +883,9 @@ private class ExtTestDataFileStructureFactory(parentDisposable: Disposable) : Te
             configuration.put(CommonConfigurationKeys.MODULE_NAME, "native-blackbox-test-patching-module")
 
             @OptIn(CoreEnvironmentDeprecation::class)
-            val environment = KotlinCoreEnvironment.createForProduction(
+            val environment = KotlinCoreEnvironment.create(
                 projectDisposable = parentDisposable,
-                configuration = configuration,
-                configFiles = EnvironmentConfigFiles.METADATA_CONFIG_FILES
+                configuration = configuration
             )
 
             synchronized(lock) {

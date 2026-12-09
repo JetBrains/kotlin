@@ -43,18 +43,15 @@ import a.b.ABC;
  */
 @kotlin.Metadata()
 public final class Test {
-    public Test.MyDate date;
-    public java.util.concurrent.TimeUnit timeUnit;
-    public a.b.ABC abc;
-    public bcd bcd;
 
     public Test() {
         super();
     }
+    public Test.MyDate date;
 
     @org.jetbrains.annotations.NotNull()
     public final Test.MyDate getDate() {
-        return null;
+        throw null;
     }
 
     public final void setDate(@org.jetbrains.annotations.NotNull()
@@ -63,25 +60,28 @@ public final class Test {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.concurrent.TimeUnit getTimeUnit() {
-        return null;
+        throw null;
     }
 
     public final void setTimeUnit(@org.jetbrains.annotations.NotNull()
     java.util.concurrent.TimeUnit p0) {
     }
+    public java.util.concurrent.TimeUnit timeUnit;
+    public a.b.ABC abc;
 
     @org.jetbrains.annotations.NotNull()
     public final a.b.ABC getAbc() {
-        return null;
+        throw null;
     }
 
     public final void setAbc(@org.jetbrains.annotations.NotNull()
     a.b.ABC p0) {
     }
+    public bcd bcd;
 
     @org.jetbrains.annotations.NotNull()
     public final bcd getBcd() {
-        return null;
+        throw null;
     }
 
     public final void setBcd(@org.jetbrains.annotations.NotNull()
@@ -106,15 +106,15 @@ public final class Test {
      */
     @kotlin.Metadata()
     public static final class MyDate {
-        public Test.MyDate date2;
 
         public MyDate() {
             super();
         }
+        public Test.MyDate date2;
 
         @org.jetbrains.annotations.NotNull()
         public final Test.MyDate getDate2() {
-            return null;
+            throw null;
         }
 
         public final void setDate2(@org.jetbrains.annotations.NotNull()
@@ -148,15 +148,15 @@ import a.b.ABC;
  */
 @kotlin.Metadata()
 public final class Test2 {
-    public java.util.Date date;
 
     public Test2() {
         super();
     }
+    public java.util.Date date;
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.Date getDate() {
-        return null;
+        throw null;
     }
 
     public final void setDate(@org.jetbrains.annotations.NotNull()

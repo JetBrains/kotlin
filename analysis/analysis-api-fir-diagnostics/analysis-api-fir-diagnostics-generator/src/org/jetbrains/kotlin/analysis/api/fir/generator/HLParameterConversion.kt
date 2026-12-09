@@ -5,15 +5,21 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.generator
 
+import kotlin.reflect.KClass
 import kotlin.reflect.KType
 import kotlin.reflect.KTypeProjection
 import kotlin.reflect.KVariance
-import kotlin.reflect.full.createType
 
 sealed class HLParameterConversion {
     abstract fun convertExpression(expression: String, context: ConversionContext): String
     abstract fun convertType(type: KType): KType
     open val importsToAdd: List<String> get() = emptyList()
+
+    /**
+     * Whether the conversion maps values onto a narrower set: several values may share a counterpart in the Analysis API, and some
+     * may have none (`null`). A collection of such values is deduplicated, and the values without a counterpart are dropped from it.
+     */
+    open val isNarrowing: Boolean get() = false
 }
 
 object HLIdParameterConversion : HLParameterConversion() {
@@ -28,14 +34,17 @@ class HLCollectionParameterConversion(
     override fun convertExpression(expression: String, context: ConversionContext): String {
         val innerExpression = mappingConversion.convertExpression(parameterName, context.increaseIndent())
         return buildString {
-            appendLine("$expression.map { $parameterName ->")
+            val mapFunction = if (mappingConversion.isNarrowing) "mapNotNull" else "map"
+            appendLine("$expression.$mapFunction { $parameterName ->")
             appendLine(innerExpression.withIndent(context.increaseIndent()))
             append("}".withIndent(context))
+            if (mappingConversion.isNarrowing) append(".distinct()")
         }
     }
 
     override fun convertType(type: KType): KType =
-        List::class.createType(
+        HLType(
+            List::class,
             arguments = listOf(
                 KTypeProjection(
                     variance = KVariance.INVARIANT,
@@ -43,6 +52,40 @@ class HLCollectionParameterConversion(
                 )
             )
         )
+
+    override val importsToAdd get() = mappingConversion.importsToAdd
+}
+
+/**
+ * Converts a collection whose values are converted by their runtime type. The values of [narrowedTypes] have a
+ * [narrowing][isNarrowing] conversion.
+ */
+class HLUntypedCollectionParameterConversion(
+    private val parameterName: String,
+    private val mappingConversion: HLParameterConversion,
+    private val narrowedTypes: Collection<KClass<*>>,
+) : HLParameterConversion() {
+    override fun convertExpression(expression: String, context: ConversionContext): String {
+        val loopContext = context.increaseIndent()
+        val bodyContext = loopContext.increaseIndent()
+        val convertedName = "converted" + parameterName.replaceFirstChar(Char::uppercaseChar)
+        val innerExpression = mappingConversion.convertExpression(parameterName, bodyContext)
+        return buildString {
+            appendLine("buildList {")
+            appendLine("for ($parameterName in $expression) {".withIndent(loopContext))
+            appendLine("val $convertedName = $innerExpression".withIndent(bodyContext))
+            if (narrowedTypes.isNotEmpty()) {
+                val isNarrowed = narrowedTypes.joinToString(" || ") { "$parameterName is ${it.simpleName}" }
+                    .let { if (narrowedTypes.size > 1) "($it)" else it }
+                appendLine("if ($isNarrowed && ($convertedName == null || $convertedName in this)) continue".withIndent(bodyContext))
+            }
+            appendLine("add($convertedName)".withIndent(bodyContext))
+            appendLine("}".withIndent(loopContext))
+            append("}".withIndent(context))
+        }
+    }
+
+    override fun convertType(type: KType): KType = HLType(List::class, arguments = listOf(KTypeProjection.STAR))
 
     override val importsToAdd get() = mappingConversion.importsToAdd
 }
@@ -68,7 +111,8 @@ class HLMapParameterConversion(
     override fun convertType(type: KType): KType {
         val keyArgument = type.arguments[0]
         val valueArgument = type.arguments[1]
-        return Map::class.createType(
+        return HLType(
+            Map::class,
             arguments = listOf(
                 KTypeProjection(
                     variance = KVariance.INVARIANT,
@@ -102,7 +146,8 @@ class HLPairParameterConversion(
     override fun convertType(type: KType): KType {
         val first = type.arguments.getOrNull(0)?.type ?: return type
         val second = type.arguments.getOrNull(1)?.type ?: return type
-        return Pair::class.createType(
+        return HLType(
+            Pair::class,
             arguments = listOf(
                 KTypeProjection(
                     variance = KVariance.INVARIANT,
@@ -123,7 +168,8 @@ class HLPairParameterConversion(
 class HLFunctionCallConversion(
     private val callTemplate: String,
     private val callType: KType,
-    override val importsToAdd: List<String> = emptyList()
+    override val importsToAdd: List<String> = emptyList(),
+    override val isNarrowing: Boolean = false,
 ) : HLParameterConversion() {
     override fun convertExpression(expression: String, context: ConversionContext) =
         callTemplate.replace("{0}", expression)

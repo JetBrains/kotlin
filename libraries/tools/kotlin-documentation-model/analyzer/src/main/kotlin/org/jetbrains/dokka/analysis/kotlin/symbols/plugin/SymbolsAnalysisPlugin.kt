@@ -21,9 +21,7 @@ import org.jetbrains.dokka.analysis.kotlin.symbols.services.KotlinDocumentableSo
 import org.jetbrains.dokka.analysis.kotlin.symbols.services.SymbolExternalDocumentablesProvider
 import org.jetbrains.dokka.analysis.kotlin.symbols.translators.DefaultSymbolToDocumentableTranslator
 import org.jetbrains.dokka.generation.CleanUpAction
-import org.jetbrains.dokka.model.DModule
 import org.jetbrains.dokka.plugability.*
-import org.jetbrains.dokka.transformers.sources.SourceToDocumentableTranslator
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.asJava.elements.KtLightAbstractAnnotation
 
@@ -45,7 +43,7 @@ internal class SymbolsAnalysisPlugin : DokkaPlugin() {
         CoreExtensions.cleanUpActions providing { context ->
             CleanUpAction {
                 querySingle { kotlinAnalysis }.close()
-                if (context.configuration.finalizeCoroutines) {
+                if (context.configuration.disposeGlobalAnalysisServices) {
                     /**
                      * Disposes global resources which would persist after unloading Analysis API (Symbols analysis) and IJ platform classes.
                      *
@@ -66,19 +64,6 @@ internal class SymbolsAnalysisPlugin : DokkaPlugin() {
     }
 
     private val javaAnalysisPlugin by lazy { plugin<JavaAnalysisPlugin>() }
-
-    internal val suppressPsiToDocumentableTranslator by extending {
-        CoreExtensions.sourceToDocumentableTranslator providing {
-            SourceToDocumentableTranslator { sourceSet, context ->
-                DModule(
-                    name = context.configuration.moduleName,
-                    packages = emptyList(),
-                    documentation = emptyMap(),
-                    sourceSets = setOf(sourceSet)
-                )
-            }
-        } override javaAnalysisPlugin.psiToDocumentableTranslator applyIf { InternalConfiguration.enableExperimentalSymbolsJavaAnalysis }
-    }
 
     internal val projectProvider by extending {
         javaAnalysisPlugin.projectProvider providing { KotlinAnalysisProjectProvider() }
@@ -123,10 +108,6 @@ internal class SymbolsAnalysisPlugin : DokkaPlugin() {
         plugin<InternalKotlinAnalysisPlugin>().documentableSourceLanguageParser providing { KotlinDocumentableSourceLanguageParser() }
     }
 
-    internal val symbolFullClassHierarchyBuilder by extending {
-        plugin<InternalKotlinAnalysisPlugin>().fullClassHierarchyBuilder providing ::SymbolFullClassHierarchyBuilder
-    }
-
     internal val symbolSyntheticDocumentableDetector by extending {
         plugin<InternalKotlinAnalysisPlugin>().syntheticDocumentableDetector providing { SymbolSyntheticDocumentableDetector() }
     }
@@ -136,18 +117,14 @@ internal class SymbolsAnalysisPlugin : DokkaPlugin() {
     }
 
     internal val kotlinToJavaMapper by extending {
-         plugin<InternalKotlinAnalysisPlugin>().kotlinToJavaService providing { SymbolKotlinToJavaMapper() }
-     }
-
-    internal val symbolInheritanceBuilder by extending {
-         plugin<InternalKotlinAnalysisPlugin>().inheritanceBuilder providing ::SymbolInheritanceBuilder
-     }
+        plugin<InternalKotlinAnalysisPlugin>().kotlinToJavaService providing { SymbolKotlinToJavaMapper() }
+    }
 
     internal val symbolExternalDocumentableProvider by extending {
         plugin<KotlinAnalysisPlugin>().externalDocumentableProvider providing ::SymbolExternalDocumentablesProvider
     }
 
-    internal val symbolSampleAnalysisEnvironmentCreator  by extending {
+    internal val symbolSampleAnalysisEnvironmentCreator by extending {
         plugin<KotlinAnalysisPlugin>().sampleAnalysisEnvironmentCreator providing ::SymbolSampleAnalysisEnvironmentCreator
     }
 

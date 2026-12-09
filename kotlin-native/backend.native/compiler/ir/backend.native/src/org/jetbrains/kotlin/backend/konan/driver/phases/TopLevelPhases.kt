@@ -23,7 +23,6 @@ import org.jetbrains.kotlin.backend.konan.lower.*
 import org.jetbrains.kotlin.backend.konan.serialization.CacheDeserializationStrategy
 import org.jetbrains.kotlin.backend.konan.serialization.PartialCacheInfo
 import org.jetbrains.kotlin.cli.common.config.kotlinSourceRoots
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.config.LoggingContext
 import org.jetbrains.kotlin.config.phaser.NamedCompilerPhase
 import org.jetbrains.kotlin.ir.IrBasedFunctionFactory.Companion.isFunctionInterfaceFile
@@ -31,6 +30,7 @@ import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.ir.declarations.copyAttributes
 import org.jetbrains.kotlin.ir.declarations.impl.IrFileImpl
 import org.jetbrains.kotlin.ir.declarations.impl.IrModuleFragmentImpl
 import org.jetbrains.kotlin.ir.declarations.path
@@ -40,6 +40,9 @@ import org.jetbrains.kotlin.konan.config.nomain
 import org.jetbrains.kotlin.konan.config.verifyBitcode
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.Family
+import org.jetbrains.kotlin.konan.target.isCache
+import org.jetbrains.kotlin.konan.target.isFullCache
+import org.jetbrains.kotlin.konan.target.isHeaderCache
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.util.*
 import org.jetbrains.kotlin.utils.atMostOne
@@ -54,14 +57,14 @@ import kotlin.io.path.writeLines
 
 private fun TempFiles.createBitcodeFile(fileName: String) = create(fileName, ".bc").toFile()
 
-internal fun PhaseEngine<NativeBackendPhaseContext>.runK1Frontend(config: NativeSecondStageCompilationConfig, environment: KotlinCoreEnvironment): K1FrontendPhaseOutput? {
+internal fun PhaseEngine<NativeBackendPhaseContext>.runK1Frontend(config: NativeSecondStageCompilationConfig): K1FrontendPhaseOutput? {
     val languageVersion = config.languageVersionSettings.languageVersion
-    val kotlinSourceRoots = environment.configuration.kotlinSourceRoots
+    val kotlinSourceRoots = config.configuration.kotlinSourceRoots
     if (languageVersion.usesK2 && kotlinSourceRoots.isNotEmpty()) {
         throw Error("Attempt to run K1 from unsupported LV=${languageVersion}")
     }
 
-    return useContext(BasicNativeBackendPhaseContext(config)) { it.runPhase(K1FrontendPhase, environment) }
+    return useContext(BasicNativeBackendPhaseContext(config)) { it.runPhase(K1FrontendPhase, input = null) }
 }
 
 internal fun PhaseEngine<NativeBackendPhaseContext>.linkKlibs(frontendOutput: K1FrontendPhaseOutput): LinkKlibsOutput {
@@ -73,10 +76,14 @@ internal fun <T> PhaseEngine<NativeBackendPhaseContext>.linkKlibs(
     produceAdditionalOutput: (PhaseEngine<out LinkKlibsContext>) -> T
 ): Pair<LinkKlibsOutput, T> {
     val config = this.context.config
-    val psiToIrContext = LinkKlibsContextImpl(config, frontendOutput.moduleDescriptor, frontendOutput.disposeCallback)
+    val psiToIrContext = LinkKlibsContextImpl(config)
     val [linkKlibsOutput, additionalOutput] = useContext(psiToIrContext) { psiToIrEngine ->
         val additionalOutput = produceAdditionalOutput(psiToIrEngine)
-        val linkKlibsInput = LinkKlibsInput(frontendOutput.moduleDescriptor)
+        val linkKlibsInput = LinkKlibsInput(
+                frontendOutput.moduleDescriptor,
+                frontendOutput.klibModuleDescriptors,
+                frontendOutput.forwardDeclarationsModule,
+        )
         val output = psiToIrEngine.runAndMeasurePhase(LinkKlibsPhase, linkKlibsInput)
         output.irModulesToCompile.forEach { module ->
             psiToIrEngine.runSpecialBackendChecks(module, output.irBuiltIns, output.symbols)
@@ -92,71 +99,50 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
         // This phase adds declarations to the shared built-ins, independently of the input module.
         backendEngine.runModuleWisePhase(createModulePhases(::FunctionsWithoutBoundCheckGenerator).first(), listOf(irModules.first()))
 
-        fun createGenerationState(fragment: BackendJobFragment): NativeGenerationState {
-            val outputPath = config.cacheSupport.tryGetImplicitOutput(fragment.cacheInfo) ?: config.outputPath
-            val outputFiles = OutputFiles(outputPath, config.target, config.produce)
-            val generationState = NativeGenerationState(context.config, backendContext,
-                    fragment.cacheInfo, fragment.dependenciesTracker, fragment.llvmModuleSpecification, outputFiles,
-                    llvmModuleName = "out", // TODO: Currently, all llvm modules are named as "out" which might lead to collisions.
-                    fragment.performanceManager
-            )
-            try {
-                val module = fragment.irModule
-                newEngine(generationState) { generationStateEngine ->
-                    if (context.config.produce.isCache) {
-                        generationStateEngine.runAndMeasurePhase(BuildAdditionalCacheInfoPhase, module)
-                        if (context.config.produce.isHeaderCache) return@newEngine
-                    }
-                    if (context.config.produce == CompilerOutputKind.PROGRAM) {
-                        generationStateEngine.runAndMeasurePhase(EntryPointPhase, module)
+        fun List<BackendJobFragment>.runEngineForLowerings(block: PhaseEngine<NativeGenerationState>.(IrModuleFragment) -> Unit) =
+                forEach { [irModule, generationState] ->
+                    try {
+                        newEngine(generationState) { generationStateEngine ->
+                            generationStateEngine.block(irModule)
+                        }
+                    } catch (t: Throwable) {
+                        generationState.dispose()
+                        throw t
                     }
                 }
-                return generationState
-            } catch (t: Throwable) {
-                generationState.dispose()
-                throw t
-            }
+
+        fun List<BackendJobFragment>.runSpecifiedLowerings(loweringsToLaunch: LoweringList) =
+                runEngineForLowerings { module ->
+                    partiallyLowerModuleWithDependencies(module, loweringsToLaunch)
+                }
+
+        fun List<BackendJobFragment>.runSpecifiedLowering(phase: (NativeGenerationState) -> ModuleLoweringPass) =
+                runEngineForLowerings { module ->
+                    partiallyLowerModuleWithDependencies(module, createModulePhases(phase).first())
+                }
+
+        fun List<BackendJobFragment>.finalizeLowerings() =
+                runEngineForLowerings { module ->
+                    val dependenciesToCompile = findDependenciesToCompile()
+                    mergeDependencies(module, dependenciesToCompile)
+                }
+
+        fun List<BackendJobFragment>.cacheInfoPreLowerings() = runEngineForLowerings { module ->
+            runAndMeasurePhase(BuildAdditionalPreLoweringsCacheInfoPhase, module)
         }
 
-        fun NativeGenerationState.runEngineForLowerings(block: PhaseEngine<NativeGenerationState>.() -> Unit) {
-            try {
-                newEngine(this) { generationStateEngine ->
-                    generationStateEngine.block()
-                }
-            } catch (t: Throwable) {
-                this.dispose()
-                throw t
-            }
+        fun List<BackendJobFragment>.cacheInfoPostLowerings() = runEngineForLowerings { module ->
+            runAndMeasurePhase(BuildAdditionalPostLoweringsCacheInfoPhase, module)
         }
 
-        fun List<Pair<BackendJobFragment, NativeGenerationState>>.runSpecifiedLowerings(loweringsToLaunch: LoweringList) =
-                forEach { [fragment, state] ->
-                    state.runEngineForLowerings {
-                        val module = fragment.irModule
-                        partiallyLowerModuleWithDependencies(module, loweringsToLaunch)
-                    }
+        fun List<BackendJobFragment>.runAllLowerings() {
+            if (context.config.produce == CompilerOutputKind.PROGRAM) {
+                // Cannot use `runSpecifiedLowering`, because we really need to run this lowering on a single module, not on the module
+                // and all of its dependencies.
+                runEngineForLowerings { module ->
+                    runModuleWisePhase(createModulePhases(::EntryPointLowering).first(), listOf(module))
                 }
-
-        fun List<Pair<BackendJobFragment, NativeGenerationState>>.runSpecifiedLowering(phase: (NativeLoweringContext) -> ModuleLoweringPass) =
-                forEach { [fragment, state] ->
-                    state.runEngineForLowerings {
-                        val module = fragment.irModule
-                        partiallyLowerModuleWithDependencies(module, createModulePhases(phase).first())
-                    }
-                }
-
-        fun List<Pair<BackendJobFragment, NativeGenerationState>>.finalizeLowerings() =
-                forEach { [fragment, state] ->
-                    state.runEngineForLowerings {
-                        val module = fragment.irModule
-                        val dependenciesToCompile = findDependenciesToCompile()
-                        mergeDependencies(module, dependenciesToCompile)
-                    }
-                }
-
-        fun List<BackendJobFragment>.runAllLowerings(): List<NativeGenerationState> {
-            val generationStates = this.map { fragment -> createGenerationState(fragment) }
-            val fragmentWithState = this.zip(generationStates)
+            }
 
             // In Kotlin/Native, lowerings are run not over modules, but over individual files.
             // This means that there is no guarantee that after running a lowering in file A, the same lowering has already been run in file B,
@@ -165,8 +151,8 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
             // stage, because otherwise we may be actually validating a partially lowered IR that may not pass certain checks
             // (like IR visibility checks).
             // This is what we call a 'lowering synchronization point'.
-            fragmentWithState.runSpecifiedLowering(::IrValidationBeforeLoweringsKlibSecondStagePhase)
-            fragmentWithState.runSpecifiedLowering(::InlineCallCycleCheckerLowering)
+            runSpecifiedLowering(::IrValidationBeforeLoweringsKlibSecondStagePhase)
+            runSpecifiedLowering(::InlineCallCycleCheckerLowering)
 
             run {
                 // This is a so-called "KLIB Common Lowerings Prefix".
@@ -178,25 +164,22 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
                 // synthetic accessors) have been already applied.
                 // To avoid overcomplicating things and to keep running the preceding lowerings with "modify-only-lowered-file"
                 // invariant, we would like to put a synchronization point immediately before "InlineAllFunctions".
-                fragmentWithState.runSpecifiedLowerings(getLoweringsUpToAndIncludingSyntheticAccessors())
-                fragmentWithState.runSpecifiedLowering(::IrValidationAfterInliningPrivateFunctionsKlibPhase)
-                fragmentWithState.runSpecifiedLowerings(createFilePhases(::NativeAllFunctionInlining))
-                fragmentWithState.runSpecifiedLowerings(
+                runSpecifiedLowerings(getLoweringsUpToAndIncludingSyntheticAccessors())
+                runSpecifiedLowering(::IrValidationAfterInliningPrivateFunctionsKlibPhase)
+                runSpecifiedLowerings(createFilePhases(::NativeAllFunctionInlining))
+                runSpecifiedLowerings(
                         createFilePhases(::SpecialObjCValidationLowering, ::RedundantCastsRemoverLowering)
                 )
             }
 
-            fragmentWithState.runSpecifiedLowering(::IrValidationAfterInliningAllFunctionsKlibSecondStagePhase)
-            fragmentWithState.runSpecifiedLowerings(context.config.getLoweringsAfterInlining())
-            fragmentWithState.runSpecifiedLowering(::IrValidationAfterLoweringsSecondStagePhase)
-
-            fragmentWithState.finalizeLowerings()
-
-            return generationStates
+            runSpecifiedLowering(::IrValidationAfterInliningAllFunctionsKlibSecondStagePhase)
+            runSpecifiedLowerings(context.config.getLoweringsAfterInlining())
+            runSpecifiedLowering(::StaticInitializersCleanup)
+            runSpecifiedLowering(::IrValidationAfterLoweringsSecondStagePhase)
         }
 
-        fun runAfterLowerings(fragment: BackendJobFragment, generationState: NativeGenerationState) {
-            val tempFiles = createTempFiles(config, fragment.cacheInfo)
+        fun BackendJobFragment.runAfterLowerings() {
+            val tempFiles = createTempFiles(config, generationState.cacheInfo)
             val outputFiles = generationState.outputFiles
             if (context.config.produce.isHeaderCache) {
                 newEngine(generationState) { generationStateEngine ->
@@ -207,7 +190,7 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
                 return
             }
             try {
-                fragment.performanceManager?.notifyPhaseStarted(PhaseType.Backend)
+                generationState.performanceManager?.notifyPhaseStarted(PhaseType.Backend)
                 backendEngine.useContext(generationState, copyState = true) { generationStateEngine ->
                     val bitcodeFile = tempFiles.createBitcodeFile(generationState.llvmModuleName)
                     val cExportFiles = if (config.produceCInterface) {
@@ -219,7 +202,7 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
                         )
                     } else null
                     // TODO: Make this work if we first compile all the fragments and only after that run the link phases.
-                    generationStateEngine.compileModule(fragment.irModule, backendContext.irBuiltIns, bitcodeFile, cExportFiles)
+                    generationStateEngine.compileModule(irModule, backendContext.irBuiltIns, bitcodeFile, cExportFiles)
                     // Split here
                     val dependenciesTrackingResult = generationStateEngine.collectAndMaybeSerializeDependencies()
                     val moduleCompilationOutput = ModuleCompilationOutput(bitcodeFile, dependenciesTrackingResult)
@@ -233,23 +216,30 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
                 }
             } finally {
                 tempFiles.dispose()
-                fragment.performanceManager?.notifyPhaseFinished(PhaseType.Backend)
+                generationState.performanceManager?.notifyPhaseFinished(PhaseType.Backend)
             }
         }
 
         val fragmentsList = irModules.flatMap { backendEngine.splitIntoFragments(it, performanceManager).toList() }
-        val generationStates = performanceManager.tryMeasurePhaseTime(PhaseType.IrLowering) {
+        performanceManager.tryMeasurePhaseTime(PhaseType.IrLowering) {
+            if (context.config.produce.isCache) {
+                fragmentsList.cacheInfoPreLowerings()
+            }
             fragmentsList.runAllLowerings()
+            if (context.config.produce.isCache) {
+                fragmentsList.cacheInfoPostLowerings()
+            }
+            fragmentsList.finalizeLowerings()
         }
 
         val threadsCount = context.config.threadsCount
         if (threadsCount == 1) {
-            fragmentsList.zip(generationStates).forEach { [fragment, generationState] ->
-                runAfterLowerings(fragment, generationState)
+            fragmentsList.forEach { fragment ->
+                fragment.runAfterLowerings()
             }
         } else {
             if (fragmentsList.size == 1) {
-                runAfterLowerings(fragmentsList.first(), generationStates.first())
+                fragmentsList.first().runAfterLowerings()
             } else {
                 // We'd love to run entire pipeline in parallel, but it's difficult (mainly because of the lowerings,
                 // which need cross-file access all the time and it's not easy to overcome this). So, for now,
@@ -257,13 +247,13 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
                 // which is run sequentially, and everything else which is run in parallel.
                 val executor = Executors.newFixedThreadPool(threadsCount)
                 val thrownFromThread = AtomicReference<Throwable?>(null)
-                val tasks = fragmentsList.zip(generationStates).map { [fragment, generationState] ->
+                val tasks = fragmentsList.map { fragment ->
                     Callable {
                         try {
                             // Currently, it's not possible to initialize the correct thread on `PerformanceManager` creation
                             // because new threads are spawned here when `fragment` with its `PerformanceManager` is already initialized.
-                            fragment.performanceManager?.initializeCurrentThread()
-                            runAfterLowerings(fragment, generationState)
+                            fragment.generationState.performanceManager?.initializeCurrentThread()
+                            fragment.runAfterLowerings()
                         } catch (t: Throwable) {
                             thrownFromThread.set(t)
                         }
@@ -277,8 +267,8 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
         }
 
         if (performanceManager != null) {
-            fragmentsList.forEach {
-                performanceManager.addOtherUnitStats(it.performanceManager?.unitStats)
+            fragmentsList.forEach { fragment ->
+                performanceManager.addOtherUnitStats(fragment.generationState.performanceManager?.unitStats)
             }
         }
     }
@@ -324,18 +314,40 @@ private fun isReferencedByNativeRuntime(declarations: List<IrDeclaration>): Bool
 
 private data class BackendJobFragment(
         val irModule: IrModuleFragment,
-        val cacheInfo: PartialCacheInfo?,
-        val dependenciesTracker: DependenciesTracker,
-        val llvmModuleSpecification: LlvmModuleSpecification,
-        val performanceManager: PerformanceManager?,
-)
+        val generationState: NativeGenerationState,
+) {
+    constructor(
+            context: NativeBackendContext,
+            irModule: IrModuleFragment,
+            cacheInfo: PartialCacheInfo?,
+            dependenciesTracker: DependenciesTracker,
+            llvmModuleSpecification: LlvmModuleSpecification,
+            parentPerformanceManager: PerformanceManager?,
+    ) : this(
+            irModule,
+            NativeGenerationState(
+                    context.config,
+                    context,
+                    cacheInfo,
+                    dependenciesTracker,
+                    llvmModuleSpecification,
+                    OutputFiles(
+                            context.config.cacheSupport.tryGetImplicitOutput(cacheInfo) ?: context.config.outputPath,
+                            context.config.target,
+                            context.config.produce,
+                    ),
+                    llvmModuleName = "out", // TODO: Currently, all llvm modules are named as "out" which might lead to collisions.
+                    PerformanceManagerImpl.createChildIfNeeded(parentPerformanceManager, start = false),
+            )
+    )
+}
 
 private fun PhaseEngine<out NativeBackendContext>.splitIntoFragments(
         input: IrModuleFragment,
-        mainPerfManager: PerformanceManager?,
+        parentPerformanceManager: PerformanceManager?,
 ): Sequence<BackendJobFragment> {
     val config = context.config
-    return if (context.config.producePerFileCache) {
+    return if (config.producePerFileCache) {
         val files = input.files.toList()
         val library = input.kotlinLibrary!!
         val containsStdlib = library.isNativeStdlib
@@ -349,7 +361,7 @@ private fun PhaseEngine<out NativeBackendContext>.splitIntoFragments(
             )
             val dependenciesTracker = DependenciesTrackerImpl(llvmModuleSpecification, config, context, config.librariesToCache.getValue(library))
             val fragment = IrModuleFragmentImpl(input.descriptor)
-            fragment.kotlinLibrary = input.kotlinLibrary
+            fragment.copyAttributes(input)
             fragment.files += file
             if (containsStdlib && cacheDeserializationStrategy.containsKFunctionImpl)
                 fragment.files += files.filter { it.isFunctionInterfaceFile }
@@ -363,11 +375,12 @@ private fun PhaseEngine<out NativeBackendContext>.splitIntoFragments(
                 it.module = fragment
             }
             BackendJobFragment(
+                    context,
                     fragment,
                     cacheInfo,
                     dependenciesTracker,
                     llvmModuleSpecification,
-                    PerformanceManagerImpl.createChildIfNeeded(mainPerfManager, start = false),
+                    parentPerformanceManager,
             )
         }
     } else {
@@ -379,11 +392,12 @@ private fun PhaseEngine<out NativeBackendContext>.splitIntoFragments(
         }
         sequenceOf(
                 BackendJobFragment(
+                        context,
                         input,
                         cacheInfo,
                         DependenciesTrackerImpl(llvmModuleSpecification, context.config, context, cacheInfo),
                         llvmModuleSpecification,
-                        PerformanceManagerImpl.createChildIfNeeded(mainPerfManager, start = false),
+                        parentPerformanceManager,
                 )
         )
     }
@@ -582,6 +596,7 @@ private fun PhaseEngine<NativeGenerationState>.runCodegen(module: IrModuleFragme
     )
     runAndMeasurePhase(CreateLLVMDeclarationsPhase, module)
     runAndMeasurePhase(GHAPhase, module, disable = !runGlobalOptimizations || context.config.produce.isCache)
+    runAndMeasurePhase(BuildClassHierarchyCacheInfoPhase, module, disable = !optimize || !context.config.produce.isCache)
     runAndMeasurePhase(RTTIPhase, RTTIInput(module, dceResult))
     val lifetimes = runAndMeasurePhase(EscapeAnalysisPhase, EscapeAnalysisInput(module, moduleDFG), disable = !runGlobalOptimizations)
     runAndMeasurePhase(CodegenPhase, CodegenInput(module, irBuiltIns, lifetimes))

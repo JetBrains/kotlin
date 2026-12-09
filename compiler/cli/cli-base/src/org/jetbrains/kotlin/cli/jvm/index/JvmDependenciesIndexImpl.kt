@@ -5,8 +5,9 @@
 
 package org.jetbrains.kotlin.cli.jvm.index
 
-import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.resolve.jvm.JvmClassFileNameUtils
 import kotlin.concurrent.withLock
 
 /**
@@ -15,20 +16,36 @@ import kotlin.concurrent.withLock
  * When searching for a class, the index returns only the first result and does not search for all possible results. This is legal in
  * compiler mode because it has a single-module view.
  */
-class JvmDependenciesIndexImpl(roots: List<JavaRoot>) : JvmDependenciesIndexBase(roots) {
+class JvmDependenciesIndexImpl(
+    roots: List<JavaRoot>,
+    rootEntryFactory: JvmRootEntryFactory,
+) : JvmDependenciesIndexBase(roots, rootEntryFactory) {
     // holds the request and the result last time we searched for class
     // helps improve several scenarios, LazyJavaResolverContext.findClassInJava being the most important
-    private var lastClassVirtualFileSearch: Pair<ClassSearchRequest, Collection<VirtualFile>>? = null
+    private var lastClassFileSearch: Pair<ClassSearchRequest, Collection<BinaryClassFileHandle>>? = null
 
-    override fun findClassVirtualFiles(
+    override fun findClassFiles(
         classId: ClassId,
         acceptedExtensions: JavaFileExtensions,
-    ): Collection<VirtualFile> {
+    ): Collection<BinaryClassFileHandle> = findClassFilesWithFilter(classId, acceptedExtensions, filter = null)
+
+    override fun findClassFiles(
+        classId: ClassId,
+        acceptedExtensions: JavaFileExtensions,
+        filter: ClassFileFilter,
+    ): Collection<BinaryClassFileHandle> = findClassFilesWithFilter(classId, acceptedExtensions, filter)
+
+    private fun findClassFilesWithFilter(
+        classId: ClassId,
+        acceptedExtensions: JavaFileExtensions,
+        filter: ClassFileFilter?,
+    ): Collection<BinaryClassFileHandle> {
         lock.withLock {
             // TODO: KT-58327 probably should be changed to thread local to fix fast-path
             // make a decision based on information saved from last class search
-            val cachedClasses = lastClassVirtualFileSearch?.let { [cachedRequest, cachedResult] ->
+            val cachedClasses = lastClassFileSearch?.let { [cachedRequest, cachedResult] ->
                 if (cachedRequest.classId != classId) return@let null
+                if (cachedRequest.filter !== filter) return@let null
 
                 val isMatchingRequest = if (cachedResult.isEmpty()) {
                     cachedRequest.acceptedExtensions.containsAll(acceptedExtensions)
@@ -44,37 +61,43 @@ class JvmDependenciesIndexImpl(roots: List<JavaRoot>) : JvmDependenciesIndexBase
 
             if (cachedClasses != null) return cachedClasses
 
-            val result = searchClasses(classId, acceptedExtensions)
-            lastClassVirtualFileSearch = ClassSearchRequest(classId, acceptedExtensions) to result
+            val result = searchClasses(classId, acceptedExtensions, filter)
+            lastClassFileSearch = ClassSearchRequest(classId, acceptedExtensions, filter) to result
             return result
         }
     }
 
     /**
-     * Searches for class virtual files matching the given [classId] and [acceptedExtensions] by traversing the index.
+     * Searches for class files matching the given [classId] and [acceptedExtensions] by traversing the index.
      *
      * This method does not acquire [lock]. The caller is responsible for synchronization.
      */
     private fun searchClasses(
         classId: ClassId,
         acceptedExtensions: JavaFileExtensions,
-    ): Collection<VirtualFile> {
-        val fileNameWithoutExtension = classId.relativeClassName.asString().replace('.', '$')
-        val results = mutableListOf<VirtualFile>()
+        filter: ClassFileFilter?,
+    ): Collection<BinaryClassFileHandle> {
+        val results = mutableListOf<BinaryClassFileHandle>()
+        val fileNameWithoutExtension = JvmClassFileNameUtils.fileNameWithoutExtension(classId.relativeClassName)
+        val extensions = acceptedExtensions.extensions.toList()
+        val fileNames = extensions.map { JvmClassFileNameUtils.fileName(fileNameWithoutExtension, it.extension) }
 
         traverseIndex(classId.packageFqName, acceptedExtensions.rootTypes) { directoryInRoot, root ->
-            for (ext in acceptedExtensions) {
-                if (ext.rootType != root.type) continue
+            for (i in extensions.indices) {
+                if (extensions[i].rootType != root.type) continue
 
                 val file = directoryInRoot
-                    .findChild("$fileNameWithoutExtension.${ext.extension}")
+                    .findChild(fileNames[i])
                     ?.takeIf { it.isValid }
 
                 if (file != null) {
-                    results.add(file)
+                    val classFile = file.toHandle(root)
+                    if (filter == null || filter.accepts(classFile)) {
+                        results.add(classFile)
 
-                    // Stop the search. We've found the first class virtual file.
-                    return@traverseIndex false
+                        // Stop the search. We've found the first accepted class virtual file.
+                        return@traverseIndex false
+                    }
                 }
             }
 
@@ -88,5 +111,6 @@ class JvmDependenciesIndexImpl(roots: List<JavaRoot>) : JvmDependenciesIndexBase
     private data class ClassSearchRequest(
         val classId: ClassId,
         val acceptedExtensions: JavaFileExtensions,
+        val filter: ClassFileFilter?,
     )
 }

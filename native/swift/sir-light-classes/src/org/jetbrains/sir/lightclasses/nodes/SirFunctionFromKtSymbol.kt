@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.analysis.api.renderer.types.impl.KaTypeRendererForSo
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.analysis.api.types.builtinTypes
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.render
 import org.jetbrains.kotlin.sir.*
 import org.jetbrains.kotlin.sir.builder.buildFunctionCopy
 import org.jetbrains.kotlin.sir.providers.*
@@ -20,11 +22,12 @@ import org.jetbrains.kotlin.sir.providers.impl.BridgeProvider.BridgeFunctionProx
 import org.jetbrains.kotlin.sir.providers.source.KotlinSource
 import org.jetbrains.kotlin.sir.providers.utils.allRequiredOptIns
 import org.jetbrains.kotlin.sir.providers.utils.resolveUpperBound
-import org.jetbrains.kotlin.sir.providers.utils.throwsAnnotation
+import org.jetbrains.kotlin.sir.providers.utils.hasEffectiveThrows
 import org.jetbrains.kotlin.sir.util.isUnavailable
 import org.jetbrains.kotlin.sir.util.replaceOrAddPropagatedUnavailability
 import org.jetbrains.kotlin.sir.util.unavailableTypes
 import org.jetbrains.kotlin.types.Variance
+import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
 import org.jetbrains.sir.lightclasses.SirFromKtSymbol
 import org.jetbrains.sir.lightclasses.extensions.lazyWithSessions
@@ -86,6 +89,7 @@ internal open class SirFunctionFromKtSymbol(
     override val attributes: List<SirAttribute> by lazy {
         buildList {
             addAll(this@SirFunctionFromKtSymbol.translatedAttributes)
+            addIfNotNull(translatedDiscardableResultAttribute)
             if (overrideStatus is OverrideStatus.Conflicts) {
                 add(SirAttribute.NonOverride)
             }
@@ -101,13 +105,15 @@ internal open class SirFunctionFromKtSymbol(
         }
     }
 
-    override val errorType: SirType get() = if (ktSymbol.throwsAnnotation != null || isAsync) SirType.any else SirType.never
+    override val errorType: SirType by lazyWithSessions {
+        if (ktSymbol.hasEffectiveThrows || isAsync) SirType.any else SirType.never
+    }
 
     override val isAsync: Boolean get() = ktSymbol.isSuspend
 
     private val bridgeProxy: BridgeFunctionProxy? by lazyWithSessions {
         if (isUnavailable) return@lazyWithSessions null
-        val fqName = bridgeFqName ?: return@lazyWithSessions null
+        val fqName = bridgeOwnerFqName ?: return@lazyWithSessions null
         val suffix = ""
         val baseName = fqName.baseBridgeName + suffix
 
@@ -140,7 +146,7 @@ internal open class SirFunctionFromKtSymbol(
 
     context(_: KaSession, _: SirSession)
     private fun buildForwardKotlinCall(): BridgeFunctionBuilder.() -> String = {
-        val typeArgs = ktSymbol.typeParameters.map { it.resolveUpperBound() ?: builtinTypes.nullableAny }
+        val typeArgs = ktSymbol.typeParameters.map { it.resolveUpperBound() }
         val renderer = KaTypeRendererForSource.UPPER_BOUNDS_WITH_QUALIFIED_NAMES
         val typesAsString = typeArgs.takeIf { it.isNotEmpty() }?.joinToString(prefix = "<", postfix = ">") {
             it.render(renderer, position = Variance.INVARIANT)
@@ -164,7 +170,7 @@ internal open class SirFunctionFromKtSymbol(
 
         val reverseBridges = if (needsReverseBridge()) {
             bridgeProxy?.createReverseSirBridges(
-                targetClassFqName = ktSymbol.reverseBridgeTargetClassFqName,
+                targetClassFqName = reverseBridgeTargetClassFqName(),
                 targetMethodName = ktSymbol.name?.asString() ?: "",
                 swiftDynamicCall = this@SirFunctionFromKtSymbol::reverseBridgeSwiftCall,
                 swiftDeprecation = effectiveReverseBridgeDeprecation(),
@@ -175,6 +181,11 @@ internal open class SirFunctionFromKtSymbol(
 
         forwardBridges + reverseBridges
     }
+
+    protected open val bridgeOwnerFqName: FqName? get() = bridgeFqName
+
+    context(_: KaSession)
+    protected open fun reverseBridgeTargetClassFqName(): String = ktSymbol.reverseBridgeTargetClassFqName
 
     private val isAbstractKotlinMethod: Boolean
         get() = ktSymbol.modality == KaSymbolModality.ABSTRACT
@@ -200,4 +211,24 @@ internal open class SirFunctionFromKtSymbol(
             body = SirFunctionBody(proxy.createSwiftInvocation(useDirectDispatch = true) { "return $it" })
         }
     }
+}
+
+/**
+ * A method a Kotlin class inherits from an interface without redeclaring it (KT-90761), declared on the class wrapper.
+ * Provides an extension point for swift inheritors.
+ */
+internal class SirInheritedFunctionFromKtSymbol(
+    private val function: KaNamedFunctionSymbol,
+    sirSession: SirSession,
+    private val inheritor: SirAbstractClassFromKtSymbol,
+) : SirFunctionFromKtSymbol(function, sirSession) {
+    override var parent: SirDeclarationParent
+        get() = inheritor
+        set(_) = Unit
+
+    override val bridgeOwnerFqName: FqName?
+        get() = inheritor.ktSymbol.classId?.asSingleFqName()?.child(function.name)
+
+    context(_: KaSession)
+    override fun reverseBridgeTargetClassFqName(): String = inheritor.ktSymbol.classId?.asSingleFqName()?.render() ?: ""
 }

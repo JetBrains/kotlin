@@ -5,11 +5,7 @@
 
 package org.jetbrains.kotlin.ir.util
 
-import com.intellij.openapi.util.text.StringUtil
-import com.intellij.util.applyIf
 import org.jetbrains.kotlin.DeprecatedCompilerApi
-import org.jetbrains.kotlin.descriptors.DeclarationDescriptor
-import org.jetbrains.kotlin.descriptors.ReceiverParameterDescriptor
 import org.jetbrains.kotlin.descriptors.annotations.KotlinRetention
 import org.jetbrains.kotlin.ir.AbstractIrFileEntry
 import org.jetbrains.kotlin.ir.IrElement
@@ -26,9 +22,10 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.SpecialNames.IMPLICIT_SET_PARAMETER
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.renderer.DescriptorRenderer
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
+import org.jetbrains.kotlin.utils.StringUtilsKt
+import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.addToStdlib.runUnless
@@ -432,8 +429,8 @@ class RenderIrElementVisitor(
 
     private fun Any.escapeIfRequired() =
         when (this) {
-            is String -> "\"${StringUtil.escapeStringCharacters(this)}\""
-            is Char -> "'${StringUtil.escapeStringCharacters(this.toString())}'"
+            is String -> "\"${StringUtilsKt.escapeStringCharacters(this)}\""
+            is Char -> "'${StringUtilsKt.escapeStringCharacters(this.toString())}'"
             else -> this
         }
 
@@ -691,12 +688,6 @@ internal fun IrValueParameter.renderValueParameterName(options: DumpIrTreeOption
 
     return name
 }
-
-internal fun DescriptorRenderer.renderDescriptor(descriptor: DeclarationDescriptor): String =
-    if (descriptor is ReceiverParameterDescriptor)
-        "this@${descriptor.containingDeclaration.name}: ${descriptor.type}"
-    else
-        render(descriptor)
 
 private fun IrFile.renderLineStartOffsets(options: DumpIrTreeOptions): String =
     if (options.printSourceOffsets)
@@ -977,6 +968,14 @@ private fun IrType.renderTypeInner(renderer: RenderIrElementVisitor?, options: D
             } else if (isMarkedNullable()) {
                 append('?')
             }
+            errorUnionElements.takeIf { it.isNotEmpty() }?.let { unionElements ->
+                append('[')
+                unionElements.forEachIndexed { index, element ->
+                    if (index != 0) append (" | ")
+                    append(element.renderTypeWithRenderer(renderer, options))
+                }
+                append(']')
+            }
         }
     }
 
@@ -1022,9 +1021,9 @@ private fun renderTypeAnnotations(annotations: List<IrAnnotation>, renderer: Ren
             }
     }
 
-@OptIn(DeprecatedCompilerApi::class)
-private fun StringBuilder.renderAsAnnotation(
-    irAnnotation: IrConstructorCall, // TODO change to IrAnnotation when KT-74200 is Fixed
+// TODO(KT-90080): Drop when all annotations in the position of annotation arguments are deserialized as IrAnnotation, not IrConstructorCall
+private fun StringBuilder.renderAsLegacyConstructorCallAnnotation(
+    irAnnotation: IrConstructorCall,
     renderer: RenderIrElementVisitor?,
     options: DumpIrTreeOptions,
 ) {
@@ -1038,12 +1037,7 @@ private fun StringBuilder.renderAsAnnotation(
         ?: "<unbound>"
 
     append(annotationClassName)
-
-    if (irAnnotation.typeArguments.isNotEmpty()) {
-        irAnnotation.typeArguments.joinTo(this, ", ", "<", ">") {
-            it?.renderTypeWithRenderer(renderer, options) ?: "null"
-        }
-    }
+    renderAnnotationTypeArguments(irAnnotation, renderer, options)
 
     if (irAnnotation.arguments.isEmpty()) return
 
@@ -1055,10 +1049,47 @@ private fun StringBuilder.renderAsAnnotation(
     }
 }
 
+private fun StringBuilder.renderAsAnnotation(
+    irAnnotation: IrAnnotation,
+    renderer: RenderIrElementVisitor?,
+    options: DumpIrTreeOptions,
+) {
+    if (irAnnotation !is IrLazilyBoundAnnotationImpl)
+        return renderAsLegacyConstructorCallAnnotation(irAnnotation, renderer, options)
+
+    val annotationClassName = irAnnotation.classSymbol.getOwnerIfBound()?.name?.asString()
+        ?: (irAnnotation.classSymbol.signature as? CommonSignature)?.shortName
+        ?: "<unbound>"
+
+    append(annotationClassName)
+    renderAnnotationTypeArguments(irAnnotation, renderer, options)
+
+    if (irAnnotation.argumentMapping.isEmpty()) return
+
+    appendIterableWith(irAnnotation.argumentMapping.entries, separator = ", ", prefix = "(", postfix = ")") { [name, argument] ->
+        append(name.asString())
+        append(" = ")
+        renderAsAnnotationArgument(argument, renderer, options)
+    }
+}
+
+private fun StringBuilder.renderAnnotationTypeArguments(
+    irAnnotation: IrConstructorCall,
+    renderer: RenderIrElementVisitor?,
+    options: DumpIrTreeOptions,
+) {
+    if (irAnnotation.typeArguments.isNotEmpty()) {
+        irAnnotation.typeArguments.joinTo(this, ", ", "<", ">") {
+            it?.renderTypeWithRenderer(renderer, options) ?: "null"
+        }
+    }
+}
+
 private fun StringBuilder.renderAsAnnotationArgument(irElement: IrElement?, renderer: RenderIrElementVisitor?, options: DumpIrTreeOptions) {
     when (irElement) {
         null -> append("<null>")
-        is IrAnnotation, is IrConstructorCall -> renderAsAnnotation(irElement, renderer, options)
+        is IrAnnotation -> renderAsAnnotation(irElement, renderer, options)
+        is IrConstructorCall -> renderAsLegacyConstructorCallAnnotation(irElement, renderer, options)
         is IrConst -> {
             renderIrConstAsAnnotationArgument(irElement)
         }
@@ -1068,7 +1099,9 @@ private fun StringBuilder.renderAsAnnotationArgument(irElement: IrElement?, rend
         }
         is IrGetEnumValue -> {
             val className = irElement.type.classOrNull?.getOwnerIfBound()?.name ?: "<UNKNOWN>"
-            val entryName = irElement.symbol.getOwnerIfBound()?.name ?: "<UNKNOWN>"
+            val entryName = irElement.symbol.getOwnerIfBound()?.name
+                ?: (irElement.symbol.signature as? CommonSignature)?.shortName
+                ?: "<UNKNOWN>"
             append("$className.$entryName")
         }
         is IrVararg -> {

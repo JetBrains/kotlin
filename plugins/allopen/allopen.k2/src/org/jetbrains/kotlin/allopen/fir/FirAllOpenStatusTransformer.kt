@@ -10,9 +10,9 @@ import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.copyWithNewDefaults
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.utils.isInlineOrValue
 import org.jetbrains.kotlin.fir.declarations.utils.isLocal
 import org.jetbrains.kotlin.fir.declarations.utils.isStatic
+import org.jetbrains.kotlin.fir.declarations.utils.isValue
 import org.jetbrains.kotlin.fir.extensions.FirStatusTransformerExtension
 import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
 import org.jetbrains.kotlin.fir.extensions.utils.AbstractSimpleClassPredicateMatchingService
@@ -28,7 +28,7 @@ class FirAllOpenStatusTransformer(session: FirSession) : FirStatusTransformerExt
         return when (declaration) {
             is FirRegularClass -> {
                 declaration.classKind == ClassKind.CLASS &&
-                        !declaration.isInlineOrValue &&
+                        !declaration.isValue &&
                         session.allOpenPredicateMatcher.isAnnotated(declaration.symbol) &&
                         !declaration.hasAnnotationSafe(JvmStandardClassIds.JVM_RECORD_ANNOTATION_CLASS_ID, session)
             }
@@ -45,7 +45,7 @@ class FirAllOpenStatusTransformer(session: FirSession) : FirStatusTransformerExt
         }
     }
 
-    override fun transformStatus(status: FirDeclarationStatus, declaration: FirDeclaration): FirDeclarationStatus {
+    private fun transformStatusImpl(status: FirDeclarationStatus, declaration: FirDeclaration): FirDeclarationStatus {
         @OptIn(SymbolInternals::class)
         val explicitModality = when (declaration) {
             is FirPropertyAccessor -> declaration.propertySymbol.fir.status.modality
@@ -56,6 +56,20 @@ class FirAllOpenStatusTransformer(session: FirSession) : FirStatusTransformerExt
             null -> status.copyWithNewDefaults(modality = Modality.OPEN, defaultModality = Modality.OPEN)
             else -> status.copyWithNewDefaults(defaultModality = Modality.OPEN)
         }
+    }
+
+    override fun transformCallableStatus(
+        status: FirCallableDeclarationStatus,
+        declaration: FirCallableDeclaration,
+    ): FirCallableDeclarationStatus {
+        return transformStatusImpl(status, declaration) as FirCallableDeclarationStatus
+    }
+
+    override fun transformClassLikeStatus(
+        status: FirClassLikeDeclarationStatus,
+        declaration: FirClassLikeDeclaration,
+    ): FirClassLikeDeclarationStatus {
+        return transformStatusImpl(status, declaration) as FirClassLikeDeclarationStatus
     }
 }
 

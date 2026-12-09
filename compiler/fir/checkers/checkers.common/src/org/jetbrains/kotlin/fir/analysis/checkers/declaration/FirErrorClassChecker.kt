@@ -13,14 +13,15 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.getModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.declarations.utils.isRichError
 import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitBuiltinTypeRef
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 
 object FirErrorClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -29,7 +30,7 @@ object FirErrorClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
 
         if (LanguageFeature.RichErrors.isDisabled()) {
             reporter.reportOn(
-                declaration.getModifier(KtTokens.ERROR_KEYWORD)?.source,
+                declaration.getModifier(KotlinSyntaxTokenIds.ERROR_MODIFIER)?.source,
                 FirErrors.UNSUPPORTED_FEATURE,
                 LanguageFeature.RichErrors to context.languageVersionSettings
             )
@@ -43,6 +44,10 @@ object FirErrorClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
 
         for (typeParameterRef in declaration.typeParameters) {
             reporter.reportOn(typeParameterRef.source, FirErrors.ERROR_CLASS_HAS_TYPE_PARAMETER)
+        }
+
+        if (!declaration.isFinal) {
+            reporter.reportOn(declaration.source, FirErrors.NON_FINAL_RICH_ERROR_CLASS)
         }
     }
 }

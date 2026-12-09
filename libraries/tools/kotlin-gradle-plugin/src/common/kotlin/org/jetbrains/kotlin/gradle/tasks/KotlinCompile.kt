@@ -224,7 +224,7 @@ abstract class KotlinCompile @Inject constructor(
             returnValueCheckerMode.orNull?.run { args.returnValueChecker = toCompilerValue() }
 
             if (useFirRunner.get()) {
-                @Suppress("DEPRECATION_ERROR")
+                @Suppress("DEPRECATION")
                 if (compilerOptions.languageVersion.orElse(KotlinVersion.DEFAULT).get() < KotlinVersion.KOTLIN_2_0) {
                     reportDiagnostic(
                         KotlinToolingDiagnostics.IcFirMisconfigurationLV(
@@ -421,6 +421,7 @@ abstract class KotlinCompile @Inject constructor(
             defaultCompilerClasspath, gradleMessageCollector, outputItemCollector,
             outputFiles = allOutputFiles(),
             reportingSettings = reportingSettings(),
+            icEventReport = icEventReport.get(),
             incrementalCompilationEnvironment = icEnv,
             kotlinScriptExtensions = scriptExtensions.get().toTypedArray(),
             compilerArgumentsLogLevel = kotlinCompilerArgumentsLogLevel.get(),

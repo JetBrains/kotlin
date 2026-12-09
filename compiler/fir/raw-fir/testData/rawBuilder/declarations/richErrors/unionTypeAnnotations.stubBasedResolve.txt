@@ -1,0 +1,19 @@
+FILE: [ResolvedTo(BODY_RESOLVE)] unionTypeAnnotations.kt
+    public final error [ResolvedTo(BODY_RESOLVE)] class Foo : R|kotlin/RichError| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] constructor(): R|Foo| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    @R|kotlin/annotation/Target|[Types](allowedTargets = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|) [evaluated = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|)]) public final [ResolvedTo(BODY_RESOLVE)] annotation class Anno : R|kotlin/Annotation| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Anno] constructor([ResolvedTo(BODY_RESOLVE)] [CorrespondingProperty=/Anno.position] position: R|kotlin/String|): R|Anno| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final [ResolvedTo(BODY_RESOLVE)] [IsFromPrimaryConstructor=true] val position: R|kotlin/String| = R|<local>/position|
+            public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Anno] get(): R|kotlin/String|
+
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] fun foo([ResolvedTo(BODY_RESOLVE)] a: R|union(primary=@R|Anno|(position = String(primary) [evaluated = String(primary)])  kotlin/String, errors=Foo)|, [ResolvedTo(BODY_RESOLVE)] b: R|@R|Anno|(position = String(union) [evaluated = String(union)])  union(primary=kotlin/String, errors=Foo)|, [ResolvedTo(BODY_RESOLVE)] c: R|@R|Anno|(position = String(union) [evaluated = String(union)])  union(primary=@R|Anno|(position = String(primary) [evaluated = String(primary)])  kotlin/String, errors=@R|Anno|(position = String(error) [evaluated = String(error)])  Foo)|): R|@R|Anno|(position = String(return) [evaluated = String(return)])  union(primary=kotlin/String, errors=Foo)| {
+        ^foo String()
+    }

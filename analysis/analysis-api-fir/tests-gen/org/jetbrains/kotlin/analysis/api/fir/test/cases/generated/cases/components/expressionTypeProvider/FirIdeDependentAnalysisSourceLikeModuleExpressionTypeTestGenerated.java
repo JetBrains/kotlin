@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.expressionTypeProvider.AbstractExpressionTypeTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.expressionTypeProvider.AbstractExpressionTypeTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -129,6 +129,30 @@ public class FirIdeDependentAnalysisSourceLikeModuleExpressionTypeTestGenerated 
   }
 
   @Test
+  @TestMetadata("breakLabel.kt")
+  public void testBreakLabel() {
+    run("breakLabel.kt");
+  }
+
+  @Test
+  @TestMetadata("byteMinValueWithMinus.kt")
+  public void testByteMinValueWithMinus() {
+    run("byteMinValueWithMinus.kt");
+  }
+
+  @Test
+  @TestMetadata("byteMinValueWithMinusPlus_inner.kt")
+  public void testByteMinValueWithMinusPlus_inner() {
+    run("byteMinValueWithMinusPlus_inner.kt");
+  }
+
+  @Test
+  @TestMetadata("byteMinValueWithMinus_literal.kt")
+  public void testByteMinValueWithMinus_literal() {
+    run("byteMinValueWithMinus_literal.kt");
+  }
+
+  @Test
   @TestMetadata("callableReference_consumer.kt")
   public void testCallableReference_consumer() {
     run("callableReference_consumer.kt");
@@ -183,6 +207,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleExpressionTypeTestGenerated 
   }
 
   @Test
+  @TestMetadata("continueLabel.kt")
+  public void testContinueLabel() {
+    run("continueLabel.kt");
+  }
+
+  @Test
   @TestMetadata("double.kt")
   public void testDouble() {
     run("double.kt");
@@ -225,6 +255,18 @@ public class FirIdeDependentAnalysisSourceLikeModuleExpressionTypeTestGenerated 
   }
 
   @Test
+  @TestMetadata("expectedUByteUnsignedLiteral.kt")
+  public void testExpectedUByteUnsignedLiteral() {
+    run("expectedUByteUnsignedLiteral.kt");
+  }
+
+  @Test
+  @TestMetadata("expectedULongUnsignedLiteral.kt")
+  public void testExpectedULongUnsignedLiteral() {
+    run("expectedULongUnsignedLiteral.kt");
+  }
+
+  @Test
   @TestMetadata("float.kt")
   public void testFloat() {
     run("float.kt");
@@ -246,6 +288,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleExpressionTypeTestGenerated 
   @TestMetadata("functionDeclaration.kt")
   public void testFunctionDeclaration() {
     run("functionDeclaration.kt");
+  }
+
+  @Test
+  @TestMetadata("implicitConstructorDelegationReference.kt")
+  public void testImplicitConstructorDelegationReference() {
+    run("implicitConstructorDelegationReference.kt");
   }
 
   @Test
@@ -327,6 +375,18 @@ public class FirIdeDependentAnalysisSourceLikeModuleExpressionTypeTestGenerated 
   }
 
   @Test
+  @TestMetadata("intMinValueWithMinus.kt")
+  public void testIntMinValueWithMinus() {
+    run("intMinValueWithMinus.kt");
+  }
+
+  @Test
+  @TestMetadata("intMinValueWithMinusPlus_inner.kt")
+  public void testIntMinValueWithMinusPlus_inner() {
+    run("intMinValueWithMinusPlus_inner.kt");
+  }
+
+  @Test
   @TestMetadata("isExpression.kt")
   public void testIsExpression() {
     run("isExpression.kt");
@@ -366,6 +426,24 @@ public class FirIdeDependentAnalysisSourceLikeModuleExpressionTypeTestGenerated 
   @TestMetadata("javaEnhancedTypeExternalAnnotationAsTypeParameter.kt")
   public void testJavaEnhancedTypeExternalAnnotationAsTypeParameter() {
     run("javaEnhancedTypeExternalAnnotationAsTypeParameter.kt");
+  }
+
+  @Test
+  @TestMetadata("labelDefinition.kt")
+  public void testLabelDefinition() {
+    run("labelDefinition.kt");
+  }
+
+  @Test
+  @TestMetadata("labelReferenceInQualifiedSuper.kt")
+  public void testLabelReferenceInQualifiedSuper() {
+    run("labelReferenceInQualifiedSuper.kt");
+  }
+
+  @Test
+  @TestMetadata("labelReferenceInQualifiedThis.kt")
+  public void testLabelReferenceInQualifiedThis() {
+    run("labelReferenceInQualifiedThis.kt");
   }
 
   @Test
@@ -414,6 +492,30 @@ public class FirIdeDependentAnalysisSourceLikeModuleExpressionTypeTestGenerated 
   @TestMetadata("loopExpression.kt")
   public void testLoopExpression() {
     run("loopExpression.kt");
+  }
+
+  @Test
+  @TestMetadata("malformedCharacterLiteral.kt")
+  public void testMalformedCharacterLiteral() {
+    run("malformedCharacterLiteral.kt");
+  }
+
+  @Test
+  @TestMetadata("malformedDoubleLiteral.kt")
+  public void testMalformedDoubleLiteral() {
+    run("malformedDoubleLiteral.kt");
+  }
+
+  @Test
+  @TestMetadata("malformedLongLiteral.kt")
+  public void testMalformedLongLiteral() {
+    run("malformedLongLiteral.kt");
+  }
+
+  @Test
+  @TestMetadata("malformedLongLiteralWithLeadingZeros.kt")
+  public void testMalformedLongLiteralWithLeadingZeros() {
+    run("malformedLongLiteralWithLeadingZeros.kt");
   }
 
   @Test
@@ -588,6 +690,18 @@ public class FirIdeDependentAnalysisSourceLikeModuleExpressionTypeTestGenerated 
   @TestMetadata("unresolvedSuper_singleSuperType.kt")
   public void testUnresolvedSuper_singleSuperType() {
     run("unresolvedSuper_singleSuperType.kt");
+  }
+
+  @Test
+  @TestMetadata("unsignedLongLiteralWithoutStdlib.kt")
+  public void testUnsignedLongLiteralWithoutStdlib() {
+    run("unsignedLongLiteralWithoutStdlib.kt");
+  }
+
+  @Test
+  @TestMetadata("unterminatedCharacterLiteral.kt")
+  public void testUnterminatedCharacterLiteral() {
+    run("unterminatedCharacterLiteral.kt");
   }
 
   @Test

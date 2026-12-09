@@ -116,11 +116,11 @@ sealed class FirOverrideJavaNullabilityWarningChecker(mppKind: MppCheckerKind) :
     }
 }
 
-context(context: CheckerContext)
 /**
  * @see org.jetbrains.kotlin.fir.scopes.impl.FirClassSubstitutionScope.createSubstitutionOverrideFunction
  * @see org.jetbrains.kotlin.fir.scopes.impl.FirClassSubstitutionScope.createSubstitutedData
  */
+context(context: CheckerContext)
 private fun FirNamedFunction.substituteOrNull(
     substitutor: EnhancedForWarningConeSubstitutor,
 ): FirNamedFunction? {
@@ -161,11 +161,11 @@ private fun FirNamedFunctionSymbol.substituteOrNull(
     return fir.substituteOrNull(substitutor)?.symbol
 }
 
-context(context: CheckerContext)
 /**
  * @see org.jetbrains.kotlin.fir.scopes.impl.FirClassSubstitutionScope.createSubstitutionOverrideProperty
  * @see org.jetbrains.kotlin.fir.scopes.impl.FirClassSubstitutionScope.createSubstitutedData
  */
+context(context: CheckerContext)
 private fun FirProperty.substituteOrNull(
     substitutor: EnhancedForWarningConeSubstitutor,
 ): FirProperty? {

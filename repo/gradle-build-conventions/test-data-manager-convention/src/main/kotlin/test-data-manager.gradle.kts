@@ -3,6 +3,10 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(DelicateTestFederationApi::class)
+
+import org.jetbrains.kotlin.testFederation.*
+
 /**
  * Plugin for registering the `checkTestData` and `updateTestData` tasks in a module.
  *
@@ -44,6 +48,17 @@
  *     mustRunAfterProjects.add(":analysis:analysis-api-fir")
  * }
  * ```
+ *
+ * ## Test packages
+ *
+ * [TestDataManagerExtension.testPackages] declares the packages of the module's managed tests outside `org.jetbrains.kotlin`,
+ * the default:
+ *
+ * ```kotlin
+ * testDataManager {
+ *     testPackages.add("org.jetbrains.kotlinx.serialization")
+ * }
+ * ```
  */
 
 val testDataManager = extensions.create<TestDataManagerExtension>("testDataManager")
@@ -75,6 +90,10 @@ private fun AbstractTestDataModuleTask.wireOptions(extension: TestDataManagerExt
     testClassPattern.convention(project.providers.gradleProperty(TestDataManagerOption.TEST_CLASS_PATTERN))
     goldenOnly.convention(project.providers.gradleProperty(TestDataManagerOption.GOLDEN_ONLY).map { it.toBoolean() })
     incremental.convention(project.providers.gradleProperty(TestDataManagerOption.INCREMENTAL).map { it.toBoolean() })
+    runId.convention(project.providers.gradleProperty(TestDataManagerOption.RUN_ID))
+    rerunId.convention(project.providers.gradleProperty(TestDataManagerOption.RERUN_ID))
+    output.convention(project.providers.gradleProperty(TestDataManagerOption.OUTPUT))
+    testPackages.convention(extension.testPackages)
 
     /**
      * The `Test` task configured exactly like the module's `test`, but never executed (see `createGeneralTestTask`).
@@ -137,8 +156,34 @@ private fun AbstractTestDataModuleTask.wireOptions(extension: TestDataManagerExt
     if (project.providers.systemProperty("idea.active").isPresent) {
         extra["idea.internal.test"] = true
         systemProperty("idea.active", "true")
+        ideIntegration.set(true)
     }
+
+    // The test federation convention gives these to a `Test` task only in its `doFirst`, which the carrier never runs.
+    // Without them, the test runtime rejects every test of a declared subset. The system properties take precedence over
+    // the environment, so a subset or tags requested there don't select tests: the manager runs all managed tests.
+    systemProperty(TEST_FEDERATION_TASK_PATH_KEY, path)
+    systemProperty(TEST_FEDERATION_SUBSETS_KEY, TestSubset.AllTests.name)
+    systemProperty(TEST_FEDERATION_TASK_INCLUDE_TAGS_KEY, "")
+    systemProperty(TEST_FEDERATION_TASK_EXCLUDE_TAGS_KEY, "")
+    jvmArguments.addAll(carrier.map { test ->
+        val federation = test.testFederationExtension
+        listOf(
+            "-D$TEST_FEDERATION_DOMAINS_KEY=${test.testFederationDomains.get().toArgumentString()}",
+            "-D$TEST_FEDERATION_TASK_DECLARED_SUBSETS_KEY=${federation.allDeclaredSubsets.get().toArgumentString()}",
+            "-D$TEST_FEDERATION_AUTO_SMOKE_TEST_PERCENTAGE_KEY=${federation.smokeTests.autoSamplePercentage.getOrElse(0)}",
+        )
+    })
 
     // Pass project name for unique test IDs when running multiple modules in parallel
     systemProperty(TestDataManagerOption.PROJECT_NAME, project.path)
+
+    // `testDataPath` is relative to the root project directory, like `@TestMetadata` and the test data roots of
+    // `ProjectTestsExtension`, while tests run in the module directory. The project directory lets the runner suggest
+    // the repository-relative form of a module-relative path. `rootDir` is allowed with Isolated Projects.
+    systemProperty(TestDataManagerOption.ROOT_DIR, project.rootDir.absolutePath)
+    systemProperty(TestDataManagerOption.PROJECT_DIR, project.projectDir.absolutePath)
+
+    // The machine-readable reports, `<runId>.json`, go into the module's own build directory
+    reportDirectory.convention(project.layout.buildDirectory.dir("test-data-manager"))
 }

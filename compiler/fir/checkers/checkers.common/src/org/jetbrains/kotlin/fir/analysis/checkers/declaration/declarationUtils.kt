@@ -81,8 +81,8 @@ internal fun FirMemberDeclaration.isEffectivelyExpect(
     return containingClass != null && isInsideExpectClass(containingClass)
 }
 
-context(context: CheckerContext)
 @OptIn(SymbolInternals::class)
+context(context: CheckerContext)
 internal fun FirCallableSymbol<*>.isEffectivelyExpect(
     containingClass: FirClassSymbol<*>?,
 ): Boolean = fir.isEffectivelyExpect(containingClass)
@@ -109,8 +109,8 @@ internal fun FirMemberDeclaration.isEffectivelyExternal(
     return containingClass != null && isInsideExternalClass(containingClass)
 }
 
-context(context: CheckerContext)
 @OptIn(SymbolInternals::class)
+context(context: CheckerContext)
 internal fun FirCallableSymbol<*>.isEffectivelyExternal(
     containingClass: FirClassSymbol<*>?,
 ): Boolean = fir.isEffectivelyExternal(containingClass)

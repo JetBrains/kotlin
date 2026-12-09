@@ -13,8 +13,12 @@ import org.gradle.api.file.RegularFile
 import org.gradle.api.plugins.BasePlugin
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
+import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportOncePerGradleBuild
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.toolingDiagnosticsContext
 import org.jetbrains.kotlin.gradle.targets.js.internal.checkIsJsToolingProject
 import org.jetbrains.kotlin.gradle.targets.js.internal.jsToolingProject
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
@@ -26,12 +30,16 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmCachesSetup
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.RootPackageJsonTask
 import org.jetbrains.kotlin.gradle.targets.web.HasPlatformDisambiguator
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.resolvePackageManagerEnvironment
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.tasks.withType
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.providerWithLazyConvention
 import kotlin.reflect.KClass
 
+@ObsoleteNpmDependencyModel
 internal class NodeJsRootPluginApplier(
     private val platformDisambiguate: HasPlatformDisambiguator,
     private val nodeJsRootKlass: KClass<out BaseNodeJsRootExtension>,
@@ -178,7 +186,7 @@ internal class NodeJsRootPluginApplier(
                 ).disallowChanges()
 
                 npmInstall.preparedFiles.from(
-                    nodeJsRoot.packageManagerExtension.zip(npmInstall.nodeJsEnvironment) { npmApiExt, nodeJsEnvironment ->
+                    nodeJsRoot.packageManagerExtension.zip(legacyNodeJsEnvironment(nodeJsRoot, nodeJs)) { npmApiExt, nodeJsEnvironment ->
                         npmApiExt.packageManager.preparedFiles(nodeJsEnvironment)
                     }
                 ).disallowChanges()
@@ -369,22 +377,46 @@ internal class NodeJsRootPluginApplier(
     }
 }
 
+@ObsoleteNpmDependencyModel
+@OptIn(ExperimentalNodeJsToolchainDsl::class)
 internal fun NodeJsEnvironmentTask.configureNodeJsEnvironmentTasks(
     nodeJsRoot: BaseNodeJsRootExtension,
     nodeJs: BaseNodeJsEnvSpec,
 ) {
-    val rootPackageDirectory = nodeJsRoot.rootPackageDirectory
-    val packageManager = nodeJsRoot.packageManagerExtension.map { it.packageManager }
-
-    nodeJsEnvironment
-        .value(
-            nodeJs.env.map {
-                asNodeJsEnvironment(rootPackageDirectory, packageManager, it)
-            }
-        )
+    nodeJsRequest
+        .convention(project.requestDefaultNodeJs())
         .disallowChanges()
 
-    packageManagerEnv.value(
-        nodeJsRoot.packageManagerExtension.map { it.environment }
-    ).disallowChanges()
+    val diagnosticsCollector = project.kotlinToolingDiagnosticsCollectorProvider
+    val diagnosticsContext = project.toolingDiagnosticsContext
+    val environments = nodeJsToolchainService.resolvePackageManagerEnvironment(
+        nodeJsRoot,
+        nodeJs,
+        nodeJsRequest,
+    ) { diagnostic ->
+        diagnosticsCollector.get().reportOncePerGradleBuild(diagnosticsContext, diagnostic)
+    }
+
+    nodeJsEnvironment
+        .value(environments.map { it.first })
+        .disallowChanges()
+
+    packageManagerEnv
+        .value(environments.map { it.second })
+        .disallowChanges()
+}
+
+/**
+ * The [NodeJsEnvironment] of the old (non-toolchain) setup.
+ */
+@ObsoleteNpmDependencyModel
+private fun legacyNodeJsEnvironment(
+    nodeJsRoot: BaseNodeJsRootExtension,
+    nodeJs: BaseNodeJsEnvSpec,
+): Provider<NodeJsEnvironment> {
+    val rootPackageDirectory = nodeJsRoot.rootPackageDirectory
+    val packageManager = nodeJsRoot.packageManagerExtension.map { it.packageManager }
+    return nodeJs.env.map {
+        asNodeJsEnvironment(rootPackageDirectory, packageManager, it)
+    }
 }

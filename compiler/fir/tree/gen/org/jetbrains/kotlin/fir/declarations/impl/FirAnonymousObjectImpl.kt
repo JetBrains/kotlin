@@ -34,11 +34,11 @@ internal class FirAnonymousObjectImpl(
     override val origin: FirDeclarationOrigin,
     override val attributes: FirDeclarationAttributes,
     override val typeParameters: MutableList<FirTypeParameterRef>,
-    override var status: FirDeclarationStatus,
+    override var status: FirClassLikeDeclarationStatus,
     override var deprecationsProvider: DeprecationsProvider,
     override val scopeProvider: FirScopeProvider,
     override val classKind: ClassKind,
-    override val superTypeRefs: MutableList<FirTypeRef>,
+    override var superTypeRefs: MutableOrEmptyList<FirTypeRef>,
     @property:DirectDeclarationsAccess
     override val declarations: MutableList<FirDeclaration>,
     override var annotations: MutableOrEmptyList<FirAnnotation>,
@@ -102,7 +102,7 @@ internal class FirAnonymousObjectImpl(
         return this
     }
 
-    override fun replaceStatus(newStatus: FirDeclarationStatus) {
+    override fun replaceStatus(newStatus: FirClassLikeDeclarationStatus) {
         status = newStatus
     }
 
@@ -115,9 +115,7 @@ internal class FirAnonymousObjectImpl(
     }
 
     override fun replaceSuperTypeRefs(newSuperTypeRefs: List<FirTypeRef>) {
-        if (superTypeRefs === newSuperTypeRefs) return
-        superTypeRefs.clear()
-        superTypeRefs.addAll(newSuperTypeRefs)
+        superTypeRefs = newSuperTypeRefs.toMutableOrEmpty()
     }
 
     override fun replaceDeclarations(newDeclarations: List<FirDeclaration>) {

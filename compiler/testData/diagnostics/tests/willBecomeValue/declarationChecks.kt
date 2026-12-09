@@ -18,7 +18,7 @@ abstract class ValueBase
 @WillBecomeValue
 class A(
     <!WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>var x: Int<!>,
-    val y: <!WILL_BECOME_VALUE_CLASS_CANNOT_BE_RECURSIVE!>A<!>,
+    val y: A,
     <!WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>z: Int<!>,
 ) : <!WILL_BECOME_VALUE_CLASS_CANNOT_EXTEND_IDENTITY_CLASSES!>IdentityBase<!>(), <!WILL_BECOME_VALUE_CLASS_CANNOT_IMPLEMENT_INTERFACE_BY_DELEGATION!>I<!> by IImpl() {
     override fun equals(other: Any?): Boolean = other is A && other.x == x
@@ -86,7 +86,7 @@ data class WithDelegatedProperty(val x: Int) {
 data class <!WILL_BECOME_VALUE_CLASS_CANNOT_BE_CLONEABLE!>WithCloneable<!>(val x: Int) : Cloneable
 
 @WillBecomeValue
-data class RecursiveViaTypeParameter<T : RecursiveViaTypeParameter<T>>(val x: <!WILL_BECOME_VALUE_CLASS_CANNOT_BE_RECURSIVE_VIA_TYPE_PARAMETERS!>T<!>)
+data class RecursiveViaTypeParameter<T : RecursiveViaTypeParameter<T>>(val x: T)
 
 /* GENERATED_FIR_TAGS: additiveExpression, andExpression, classDeclaration, data, equalityExpression,
 functionDeclaration, inheritanceDelegation, inner, integerLiteral, interfaceDeclaration, isExpression, lambdaLiteral,

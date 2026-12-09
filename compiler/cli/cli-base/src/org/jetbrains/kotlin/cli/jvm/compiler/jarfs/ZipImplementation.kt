@@ -152,6 +152,8 @@ private fun LargeDynamicMappedBuffer.parseCentralDirectoryRecordsNumberAndOffset
             endOfCentralDirectoryOffset--
         }
 
+        if (endOfCentralDirectoryOffset < 0) error("No end of central directory record")
+
         val entriesNumber = getUnsignedShort(endOfCentralDirectoryOffset + 10)
         val offsetOfCentralDirectory = getInt(endOfCentralDirectoryOffset + 16)
         // Offset of start of central directory, relative to start of archive (or -1 for ZIP64)

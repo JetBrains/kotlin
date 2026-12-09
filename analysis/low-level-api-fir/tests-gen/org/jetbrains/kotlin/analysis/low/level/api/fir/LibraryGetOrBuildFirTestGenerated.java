@@ -89,6 +89,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("deprecatedEnumEntry.kt")
+  public void testDeprecatedEnumEntry() {
+    run("deprecatedEnumEntry.kt");
+  }
+
+  @Test
   @TestMetadata("dnnType.kt")
   public void testDnnType() {
     run("dnnType.kt");
@@ -323,6 +329,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("primitiveConsts.kt")
+  public void testPrimitiveConsts() {
+    run("primitiveConsts.kt");
+  }
+
+  @Test
   @TestMetadata("properties.kt")
   public void testProperties() {
     run("properties.kt");
@@ -395,6 +407,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("typeParameterAnyBounds.kt")
+  public void testTypeParameterAnyBounds() {
+    run("typeParameterAnyBounds.kt");
+  }
+
+  @Test
   @TestMetadata("typeParameterNameClash.kt")
   public void testTypeParameterNameClash() {
     run("typeParameterNameClash.kt");
@@ -404,6 +422,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   @TestMetadata("typealiasUnsignedConst.kt")
   public void testTypealiasUnsignedConst() {
     run("typealiasUnsignedConst.kt");
+  }
+
+  @Test
+  @TestMetadata("unsignedAnnotationDefaultsFromOldMetadata.kt")
+  public void testUnsignedAnnotationDefaultsFromOldMetadata() {
+    run("unsignedAnnotationDefaultsFromOldMetadata.kt");
   }
 
   @Test
@@ -976,6 +1000,30 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
     }
 
     @Test
+    @TestMetadata("inlineValueClass.kt")
+    public void testInlineValueClass() {
+      run("inlineValueClass.kt");
+    }
+
+    @Test
+    @TestMetadata("inlineValueClassWithAnnotation.kt")
+    public void testInlineValueClassWithAnnotation() {
+      run("inlineValueClassWithAnnotation.kt");
+    }
+
+    @Test
+    @TestMetadata("inlineValueClassWithFullValueClasses.kt")
+    public void testInlineValueClassWithFullValueClasses() {
+      run("inlineValueClassWithFullValueClasses.kt");
+    }
+
+    @Test
+    @TestMetadata("inlineValueClassWithJvmInline.kt")
+    public void testInlineValueClassWithJvmInline() {
+      run("inlineValueClassWithJvmInline.kt");
+    }
+
+    @Test
     @TestMetadata("nestedValueClass.kt")
     public void testNestedValueClass() {
       run("nestedValueClass.kt");
@@ -1040,6 +1088,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
       @TestMetadata("jvmAbiInlineClassWithTypeParameterUnderlyingType.kt")
       public void testJvmAbiInlineClassWithTypeParameterUnderlyingType() {
         run("jvmAbiInlineClassWithTypeParameterUnderlyingType.kt");
+      }
+
+      @Test
+      @TestMetadata("jvmAbiInlineValueClassWithFullValueClasses.kt")
+      public void testJvmAbiInlineValueClassWithFullValueClasses() {
+        run("jvmAbiInlineValueClassWithFullValueClasses.kt");
       }
     }
   }
@@ -1417,6 +1471,104 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
     @TestMetadata("publishedApiPropertySetter.kt")
     public void testPublishedApiPropertySetter() {
       run("publishedApiPropertySetter.kt");
+    }
+  }
+
+  @Nested
+  @TestMetadata("analysis/low-level-api-fir/testData/getOrBuildFirBinary/richErrors")
+  @TestDataPath("$PROJECT_ROOT")
+  public class RichErrors {
+    private void run(String fileName) {
+      runTest("analysis/low-level-api-fir/testData/getOrBuildFirBinary/richErrors/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInRichErrors() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/getOrBuildFirBinary/richErrors"), Pattern.compile("^(.+)\\.kt$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("errorClass.kt")
+    public void testErrorClass() {
+      run("errorClass.kt");
+    }
+
+    @Test
+    @TestMetadata("errorClassWithExplicitSupertype.kt")
+    public void testErrorClassWithExplicitSupertype() {
+      run("errorClassWithExplicitSupertype.kt");
+    }
+
+    @Test
+    @TestMetadata("errorObject.kt")
+    public void testErrorObject() {
+      run("errorObject.kt");
+    }
+
+    @Test
+    @TestMetadata("genericTypeAliasToUnion.kt")
+    public void testGenericTypeAliasToUnion() {
+      run("genericTypeAliasToUnion.kt");
+    }
+
+    @Test
+    @TestMetadata("nestedErrorClasses.kt")
+    public void testNestedErrorClasses() {
+      run("nestedErrorClasses.kt");
+    }
+
+    @Test
+    @TestMetadata("nestedTypeAliasesToUnion.kt")
+    public void testNestedTypeAliasesToUnion() {
+      run("nestedTypeAliasesToUnion.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnion.kt")
+    public void testTypeAliasToUnion() {
+      run("typeAliasToUnion.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeAliasUsages.kt")
+    public void testUnionTypeAliasUsages() {
+      run("unionTypeAliasUsages.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeAnnotations.kt")
+    public void testUnionTypeAnnotations() {
+      run("unionTypeAnnotations.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeContracts.kt")
+    public void testUnionTypeContracts() {
+      run("unionTypeContracts.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeFlexible.kt")
+    public void testUnionTypeFlexible() {
+      run("unionTypeFlexible.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypePositions.kt")
+    public void testUnionTypePositions() {
+      run("unionTypePositions.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypePrimaries.kt")
+    public void testUnionTypePrimaries() {
+      run("unionTypePrimaries.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeReferences.kt")
+    public void testUnionTypeReferences() {
+      run("unionTypeReferences.kt");
     }
   }
 

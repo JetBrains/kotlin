@@ -32,6 +32,9 @@ val KotlinBuildProperties.pathToKotlinModularizedTestData: String?
 val KotlinBuildProperties.pathToIntellijModularizedTestData: String?
     get() = stringProperty("kotlin.fir.modularized.testdata.intellij").orNull
 
+val KotlinBuildProperties.intellijModularizedTestJdkHome: String?
+    get() = stringProperty("kotlin.fir.modularized.jdk.home.intellij").orNull
+
 val KotlinBuildProperties.pathToYoutrackModularizedTestData: String?
     get() = stringProperty("kotlin.fir.modularized.testdata.youtrack").orNull
 
@@ -43,9 +46,6 @@ val KotlinBuildProperties.isNativeRuntimeDebugInfoEnabled: Boolean
 
 val KotlinBuildProperties.junit5NumberOfThreadsForParallelExecution: Int?
     get() = intProperty("kotlin.test.junit5.maxParallelForks").orNull
-
-val KotlinBuildProperties.useFirWithLightTree: Boolean
-    get() = booleanProperty("kotlin.build.useFirLT").get()
 
 val KotlinBuildProperties.useFirTightIC: Boolean
     get() = booleanProperty("kotlin.build.useFirIC").get()

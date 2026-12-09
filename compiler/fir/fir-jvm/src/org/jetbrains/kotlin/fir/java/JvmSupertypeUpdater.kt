@@ -11,8 +11,8 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.utils.SuspiciousValueClassCheck
 import org.jetbrains.kotlin.fir.declarations.utils.isData
+import org.jetbrains.kotlin.fir.declarations.utils.isInline
 import org.jetbrains.kotlin.fir.declarations.utils.isValue
 import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall
 import org.jetbrains.kotlin.fir.expressions.FirStatement
@@ -38,15 +38,15 @@ import org.jetbrains.kotlin.name.StandardClassIds
 class JvmSupertypeUpdater(private val session: FirSession) : PlatformSupertypeUpdater() {
     private val jvmRecordUpdater = DelegatedConstructorCallTransformer(session)
 
-    @OptIn(SuspiciousValueClassCheck::class)
     override fun updateSupertypesIfNeeded(firClass: FirClass, scopeSession: ScopeSession) {
         if (firClass !is FirRegularClass) return
         if (!firClass.hasAnnotationUltraSafe(JvmStandardClassIds.Annotations.JvmRecord)) return
-        if (!(firClass.isData || (firClass.isValue &&
-                    !firClass.hasAnnotationSafe(JvmStandardClassIds.Annotations.JvmInline, session) &&
-                    session.languageVersionSettings.supportsFeature(LanguageFeature.FullValueClasses))
-                    )
-        ) return
+
+        val canBeValueRecord = firClass.isValue && session.languageVersionSettings.supportsFeature(LanguageFeature.FullValueClasses) &&
+                !firClass.isInline && !firClass.hasAnnotationSafe(StandardClassIds.Annotations.JvmInline, session)
+        val canBeRecord = firClass.isData || canBeValueRecord
+        if (!canBeRecord) return
+
         // java.lang.Record is inaccessible for the Common platform; in pre-17 JDKs we still add the supertype to report relevant errors
         if (session.isMetadataCompilation && recordType.lookupTag.toRegularClassSymbol(session) == null) return
         var anyFound = false

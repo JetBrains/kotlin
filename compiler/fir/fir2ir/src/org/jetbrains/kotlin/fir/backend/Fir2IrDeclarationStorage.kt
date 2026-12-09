@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.fir.backend.utils.ConversionTypeOrigin
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.synthetic.FirSyntheticProperty
 import org.jetbrains.kotlin.fir.declarations.utils.*
-import org.jetbrains.kotlin.fir.descriptors.FirBuiltInsPackageFragment
 import org.jetbrains.kotlin.fir.descriptors.FirModuleDescriptor
 import org.jetbrains.kotlin.fir.lazy.Fir2IrLazyClass
 import org.jetbrains.kotlin.fir.lazy.Fir2IrLazyConstructor
@@ -41,7 +40,9 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin.Companion.FILLED
 import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
 import org.jetbrains.kotlin.ir.declarations.impl.IrModuleFragmentImpl
 import org.jetbrains.kotlin.ir.expressions.IrSyntheticBodyKind
+import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.irFlag
+import org.jetbrains.kotlin.ir.moduleVisibilityProvider
 import org.jetbrains.kotlin.ir.symbols.*
 import org.jetbrains.kotlin.ir.symbols.impl.*
 import org.jetbrains.kotlin.ir.types.IrType
@@ -174,7 +175,7 @@ class Fir2IrDeclarationStorage(
 
     private inline fun <S : IrSymbol> Collection<S>.forEachSkipFakeOverrides(block: (S) -> Unit) {
         for (symbol in this) {
-            if (symbol is IrFakeOverrideSymbolBase<*, *, *>) continue
+            if (symbol is IrFakeOverrideSymbolBase<*, *>) continue
             block(symbol)
         }
     }
@@ -230,7 +231,10 @@ class Fir2IrDeclarationStorage(
     fun getDependenciesIrModule(moduleData: FirModuleData): IrModuleFragment {
         return irModuleCache.getOrPut(moduleData) {
             val moduleDescriptor = FirModuleDescriptor.createDependencyModuleDescriptor(moduleData, sourceModule.descriptor.builtIns)
-            IrModuleFragmentImpl(moduleDescriptor)
+            IrModuleFragmentImpl(moduleDescriptor).also {
+                it.leafModule = sourceModule
+                it.moduleVisibilityProvider = Fir2IrModuleVisibilityProvider
+            }
         }
     }
 
@@ -262,7 +266,7 @@ class Fir2IrDeclarationStorage(
                 val irModule = getDependenciesIrModule(moduleData)
                 if (isBuiltIn) {
                     fragments.builtinFragmentsForDependencies.getOrPut(moduleData) {
-                        callablesGenerator.createExternalPackageFragment(fqName, irModule, ::FirBuiltInsPackageFragment)
+                        callablesGenerator.createExternalPackageFragment(fqName, irModule)
                     }
                 } else {
                     fragments.fragmentsForDependencies.getOrPut(moduleData) {
@@ -1478,6 +1482,8 @@ internal var FirProperty.isStubPropertyForPureField: Boolean? by FirDeclarationD
 
 internal var IrClass.isNonCachedSourceFileFacade: Boolean by irFlag(copyByDefault = false)
 
+internal var IrModuleFragment.leafModule: IrModuleFragment? by irAttribute(copyByDefault = false)
+
 /**
  * Opt-in to this annotation indicates that some code uses annotated function but it actually shouldn't
  * See KT-61513
@@ -1491,7 +1497,7 @@ annotation class LeakedDeclarationCaches
  *   to easily track all places left when we need to extract owner from symbol
  */
 @UnsafeDuringIrConstructionAPI
-internal fun <D : IrDeclaration> IrBindableSymbol<*, D>.ownerIfBound(): D? {
+internal fun <D : IrDeclaration> IrBindableSymbol<D>.ownerIfBound(): D? {
     return runIf(isBound) { owner }
 }
 

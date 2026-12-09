@@ -16,12 +16,12 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.UnsupportedKotlinArchiveUsage
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyJvm
+import org.jetbrains.kotlin.gradle.testbase.applyJvm
 import org.jetbrains.kotlin.gradle.util.useCompilerVersion
+import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInBuildToolsApi
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
-import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createFile
 import kotlin.io.path.pathString
@@ -29,38 +29,6 @@ import kotlin.io.path.pathString
 @DisplayName("Execution time diagnostics")
 @MustRunOnChangesInGradle
 class TaskExecutionDiagnosticsIT : KGPBaseTest() {
-
-    @JvmGradlePluginTests
-    @GradleTest
-    fun shouldProduceErrorOnFirIcRunnerAndLv19(
-        gradleVersion: GradleVersion,
-    ) {
-        val project = project("empty", gradleVersion) {
-            addKgpToBuildScriptCompilationClasspath()
-            buildScriptInjection {
-                project.applyJvm {
-                    jvmToolchain(17)
-                    compilerOptions.languageVersion.set(KotlinVersion.KOTLIN_1_9)
-                }
-            }
-
-            kotlinSourcesDir().source("main.kt") {
-                """
-                |fun main() {}
-                """.trimMargin()
-            }
-
-            gradleProperties.appendText(
-                """
-                |kotlin.incremental.jvm.fir=true
-                """.trimMargin()
-            )
-        }
-
-        project.buildAndFail("compileKotlin") {
-            assertHasDiagnostic(KotlinToolingDiagnostics.IcFirMisconfigurationLV)
-        }
-    }
 
     @DisplayName("KT-79851: unsupported version, but no kotlin-dsl: should be no new diagnostic")
     @JvmGradlePluginTests
@@ -108,7 +76,7 @@ class TaskExecutionDiagnosticsIT : KGPBaseTest() {
             gradleVersion,
             btaVersion = null,
             expectedSeverity = KotlinToolingDiagnosticsSeverity.WARNING,
-            customizedKotlinVersion = KotlinVersion.firstSupported, // FIXME(KT-69597): Previously hardcoded to language version 2.0.
+            customizedKotlinVersion = KotlinVersion.firstDeprecatedSupported,
         )
 
     @DisplayName("KT-79851: emit unsupported language version kotlin-dsl diagnostic, custom compiler via BTA with deprecation")
@@ -195,6 +163,7 @@ class TaskExecutionDiagnosticsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-simple-project")
     @GradleTest
     @OtherGradlePluginTests
     fun `karOrKarXZFilesInCompileClasspathAreReported - native`(gradleVersion: GradleVersion) {
@@ -220,6 +189,7 @@ class TaskExecutionDiagnosticsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("kotlin-js-plugin-project")
     @GradleTest
     @OtherGradlePluginTests
     fun `karOrKarXZFilesInCompileClasspathAreReported - js`(gradleVersion: GradleVersion) {

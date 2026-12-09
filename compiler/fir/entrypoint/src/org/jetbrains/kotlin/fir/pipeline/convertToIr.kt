@@ -43,6 +43,7 @@ import org.jetbrains.kotlin.ir.util.KotlinMangler
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.ir.validation.*
 import org.jetbrains.kotlin.ir.validation.checkers.IrNestedOffsetRangeChecker
+import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrAnnotationUsageChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrClassSuperTypesChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrExpressionBodyInFunctionChecker
 import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrFieldVisibilityChecker
@@ -103,7 +104,6 @@ fun AllModulesFrontendOutput.convertToIrAndActualize(
     createSpecialAnnotationsProvider: ((IrModuleFragment) -> IrSpecialAnnotationsProvider)?,
     extraActualDeclarationExtractorsInitializer: (Fir2IrComponents) -> List<IrExtraActualDeclarationExtractor>,
     commonMemberStorage: Fir2IrCommonMemberStorage = Fir2IrCommonMemberStorage(),
-    irModuleFragmentPostCompute: (IrModuleFragment) -> Unit = { _ -> },
 ): Fir2IrActualizedResult {
     val pipeline = Fir2IrPipeline(
         outputs,
@@ -117,7 +117,6 @@ fun AllModulesFrontendOutput.convertToIrAndActualize(
         createSpecialAnnotationsProvider,
         extraActualDeclarationExtractorsInitializer,
         commonMemberStorage,
-        irModuleFragmentPostCompute,
     )
     return pipeline.convertToIrAndActualize()
 }
@@ -134,7 +133,6 @@ private class Fir2IrPipeline(
     val createSpecialAnnotationsProvider: ((IrModuleFragment) -> IrSpecialAnnotationsProvider)?,
     val extraActualDeclarationExtractorsInitializer: (Fir2IrComponents) -> List<IrExtraActualDeclarationExtractor>,
     val commonMemberStorage: Fir2IrCommonMemberStorage,
-    val irModuleFragmentPostCompute: (IrModuleFragment) -> Unit,
 ) {
     private class Fir2IrConversionResult(
         val mainIrFragment: IrModuleFragment,
@@ -196,9 +194,7 @@ private class Fir2IrPipeline(
                 componentsStorages[output.session] = it
             }
 
-            Fir2IrConverter.generateIrModuleFragment(componentsStorage, output.fir).also { moduleFragment ->
-                irModuleFragmentPostCompute(moduleFragment)
-            }
+            Fir2IrConverter.generateIrModuleFragment(componentsStorage, output.fir)
         }
 
         val dependentIrFragments = fragments.dropLast(1)
@@ -311,7 +307,7 @@ private class Fir2IrPipeline(
 
     private fun Fir2IrConversionResult.generateSyntheticBodiesOfDataValueMembers() {
         Fir2IrDataClassGeneratedMemberBodyGenerator(irBuiltIns)
-            .generateBodiesForClassesWithSyntheticDataClassMembers(generatedDataValueClassSyntheticFunctions, symbolTable)
+            .generateBodiesForClassesWithSyntheticDataClassMembers(generatedDataValueClassSyntheticFunctions)
     }
 
     private fun Fir2IrConversionResult.createFakeOverrideBuilder(
@@ -328,7 +324,6 @@ private class Fir2IrPipeline(
                 isGenericClashFromSameSupertypeAllowed = session.moduleData.platform.isJvm(),
                 isOverrideOfPublishedApiFromOtherModuleDisallowed = session.moduleData.platform.isJvm(),
                 delegatedMembersGenerationStrategy,
-                leafModuleDescriptor = componentsStorage.module.descriptor,
             ),
             componentsStorage.extensions.externalOverridabilityConditions
         ) to delegatedMembersGenerationStrategy
@@ -528,6 +523,9 @@ private class Fir2IrPipeline(
                     IrVisibilityChecker.Strict,
                     IrClassSuperTypesChecker,
                 )
+                // Annotations nested in annotation arguments are serialized as ordinary constructor calls,
+                // and are deserialized back as IrAnnotation only if they were IrAnnotation in the first place.
+                .withCheckers(IrAnnotationUsageChecker)
                 .applyIf(extension == null) {
                     // KT-80065: This checker is known to trigger on a lot of internal and external compiler plugins,
                     //  while most of them, somehow, work. It is disabled for now, not to cause too much breakage.
@@ -561,6 +559,7 @@ private class Fir2IrPipeline(
                         is IrValidationError.Cause.UnboundSymbol -> IrValidationSeverity.ERROR
                         is IrExpressionBodyInFunctionChecker -> IrValidationSeverity.ERROR
                         is IrFieldVisibilityChecker -> IrValidationSeverity.ERROR
+                        is IrAnnotationUsageChecker -> IrValidationSeverity.ERROR
                         is IrLegacyCallableReferenceChecker -> IrValidationSeverity.ERROR
                         is IrCrossFileFieldUsageChecker ->
                             if (languageVersionSettings.supportsFeature(LanguageFeature.ForbidCrossFileIrFieldAccessInKlibs))

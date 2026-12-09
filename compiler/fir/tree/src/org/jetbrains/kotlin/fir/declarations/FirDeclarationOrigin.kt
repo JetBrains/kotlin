@@ -43,6 +43,7 @@ sealed class FirDeclarationOrigin(
         object DataClassMember : Synthetic(generatedAnyMethod = true)
         object InlineClassMember : Synthetic(generatedAnyMethod = true)
         object FullValueClassMember : Synthetic(generatedAnyMethod = true)
+        object RichErrorClassMember : Synthetic(generatedAnyMethod = true)
         object JavaProperty : Synthetic()
         object DelegateField : Synthetic()
         object PluginFile : Synthetic()
@@ -58,12 +59,22 @@ sealed class FirDeclarationOrigin(
          * initialized from it.
          *
          * A script top-level container is a local variable of the script. A container outside of scripts is a private property: such
-         * declarations are not allowed (KT-58563), but their entries are still desugared into properties.
+         * declarations are not allowed (`NON_LOCAL_DESTRUCTURING_DECLARATION`), but their entries are still desugared into properties.
          * Containers of local destructuring declarations have the [Source] origin.
          */
         object DestructuringDeclarationContainer : Synthetic()
         object FakeHiddenInPreparationForNewJdk : Synthetic()
         object ImplicitWhenSubject : Synthetic()
+
+        /**
+         * A type parameter created for a `where` constraint whose subject is not a declared type parameter of the declaration,
+         * as if it were declared. It follows the declared type parameters, its source is a
+         * [KtFakeSourceElementKind.DanglingTypeParameter][org.jetbrains.kotlin.KtFakeSourceElementKind.DanglingTypeParameter] one on
+         * the first constraint subject with its name, and its bounds and annotations come from all constraints with this subject.
+         *
+         * Such type parameters are reported as `NAME_IN_CONSTRAINT_IS_NOT_A_TYPE_PARAMETER`.
+         */
+        object DanglingTypeParameter : Synthetic()
 
         // REPL synthetic constructs.
         object ReplContainerClass : Synthetic()

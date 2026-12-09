@@ -9,7 +9,6 @@ import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.Platform
 import org.jetbrains.dokka.base.signatures.KotlinSignatureUtils.driOrNull
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
-import org.jetbrains.dokka.base.transformers.documentables.InheritorsInfo
 import org.jetbrains.dokka.links.*
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.model.doc.Param
@@ -17,8 +16,6 @@ import org.jetbrains.dokka.model.doc.See
 import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.kotlin.testFederation.MustRunAlways
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
-import utils.OnlyJavaPsi
-import utils.OnlyJavaSymbols
 import utils.assertContains
 import utils.assertNotNull
 import utils.name
@@ -275,7 +272,7 @@ class JavaTest : BaseAbstractTest() {
                         type.name equals "Array"
                         with(parameters.firstOrNull().assertNotNull("parameters")) {
                             name equals "data"
-                            type.name equals "Array"
+                            type.name equals "IntArray"
                         }
                     }
                 }
@@ -398,7 +395,6 @@ class JavaTest : BaseAbstractTest() {
         }
     }
 
-    @OnlyJavaSymbols("Java symbols have `KotlinOnlyModifiers.VarArg`")
     @Test
     fun varargs() {
         testInline(
@@ -419,7 +415,7 @@ class JavaTest : BaseAbstractTest() {
                         name equals "bar"
                         with(parameters.firstOrNull().assertNotNull("parameter")) {
                             name equals "x"
-                            type.name equals "Array"
+                            type.name equals "String"
                             assertEquals(
                                 setOf(ExtraModifiers.KotlinOnlyModifiers.VarArg),
                                 extra[AdditionalModifiers]?.content?.values?.first(),
@@ -662,7 +658,7 @@ class JavaTest : BaseAbstractTest() {
         ) {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "Test" / "fn").cast<DFunction>()) {
-                    assertTrue(type is JavaObject)
+                    assertEquals(DRI("kotlin", "Any"), type.driOrNull)
                 }
             }
         }
@@ -685,35 +681,6 @@ class JavaTest : BaseAbstractTest() {
                     entries counts 1
                     with((this / "Foo").cast<DEnumEntry>()) {
                         name equals "Foo"
-                    }
-                }
-            }
-        }
-    }
-
-    @Test
-    fun inheritorLinks() {
-        testInline(
-            """
-            |/src/java/InheritorLinks.java
-            |package java;
-            |public class InheritorLinks {
-            |  public static class Foo {}
-            |
-            |  public static class Bar extends Foo {}
-            |}
-            """.trimIndent(), configuration
-        ) {
-            documentablesTransformationStage = { module ->
-                with((module / "java" / "InheritorLinks").cast<DClass>()) {
-                    val dri = (this / "Bar").assertNotNull("Foo dri").dri
-                    with((this / "Foo").cast<DClass>()) {
-                        with(extra[InheritorsInfo].assertNotNull("InheritorsInfo")) {
-                            with(value.values.flatten().distinct()) {
-                                this counts 1
-                                first() equals dri
-                            }
-                        }
                     }
                 }
             }
@@ -836,7 +803,6 @@ class JavaTest : BaseAbstractTest() {
     }
 
     @Test
-    @OnlyJavaSymbols("Java PSI incorrectly omits generating a synthetic property without a backing field")
     fun `synthetic properties should have a Java type`() {
         testInline(
             """
@@ -848,19 +814,14 @@ class JavaTest : BaseAbstractTest() {
             """.trimIndent(), configuration
         ) {
             documentablesTransformationStage = { module ->
-                with((module / "java" / "Foo" / "a").cast< DProperty>()) {
-                    val expectedDRI = DRI(
-                        packageName = "java.lang", classNames = "String",
-                        target = PointingToDeclaration,
-                    )
-                    assertEquals(expectedDRI, this.type.driOrNull)
+                with((module / "java" / "Foo" / "a").cast<DProperty>()) {
+                    assertEquals(DRI("kotlin", "String"), this.type.driOrNull)
                 }
             }
         }
     }
 
     @Test
-    @OnlyJavaPsi("Experimental Java analysis by symbols intentionally displays unmapped Java types, see #4564")
     fun `java members inherited into a kotlin class should have kotlin types`() {
         testInline(
             """
@@ -873,7 +834,7 @@ class JavaTest : BaseAbstractTest() {
             |    public Integer method() { return null; }
             |}
             |
-            |/src/test/Child.kt 
+            |/src/test/Child.kt
             |package test
             |class Child : Parent()
             """.trimIndent(), configuration
@@ -881,6 +842,7 @@ class JavaTest : BaseAbstractTest() {
             documentablesTransformationStage = { module ->
                 val child = module / "test" / "Child"
 
+                // Java types are mapped to Kotlin types by the Analysis API
                 (child / "s").cast<DProperty>().type.driOrNull equals DRI("kotlin", "String")
                 (child / "i").cast<DProperty>().type.driOrNull equals DRI("kotlin", "Int")
                 (child / "integer").cast<DProperty>().type.driOrNull equals DRI("kotlin", "Int")

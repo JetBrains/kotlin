@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiErrorElement;
 import com.intellij.psi.impl.ResolveScopeManager;
 import com.intellij.psi.search.LocalSearchScope;
 import com.intellij.psi.search.SearchScope;
@@ -20,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.KtNodeTypes;
 import org.jetbrains.kotlin.lexer.KtTokens;
-import org.jetbrains.kotlin.name.FqName;
 import org.jetbrains.kotlin.psi.stubs.KotlinDestructuringDeclarationEntryStub;
 import org.jetbrains.kotlin.resolution.KtResolvableCall;
 
@@ -85,7 +83,7 @@ public class KtDestructuringDeclarationEntry extends KtNamedDeclarationStub<Kotl
                     expression = "this.setDestructuringDeclarationEntryTypeReference(typeRef)",
                     imports = "org.jetbrains.kotlin.idea.base.psi.setDestructuringDeclarationEntryTypeReference"
             ),
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     public KtTypeReference setTypeReference(@Nullable KtTypeReference typeRef) {
@@ -203,12 +201,6 @@ public class KtDestructuringDeclarationEntry extends KtNamedDeclarationStub<Kotl
     public KtDestructuringDeclaration getDestructuringDeclaration() {
         KotlinDestructuringDeclarationEntryStub stub = getGreenStub();
         PsiElement parent = stub != null ? stub.getParentStub().getPsi() : getParent();
-        if (parent instanceof PsiErrorElement) {
-            // For top-level destructuring declarations we report an error in the parser, so the entries are wrapped in an error element.
-            // TODO(KT-58563): After the reporting is moved out of the parser, this workaround can be removed.
-            parent = parent.getParent();
-        }
-
         if (!(parent instanceof KtDestructuringDeclaration)) {
             String parentClass = parent != null ? parent.getClass().getName() : null;
             throw new IllegalStateException("Unexpected parent of a destructuring declaration entry: " + parentClass);
@@ -232,13 +224,6 @@ public class KtDestructuringDeclarationEntry extends KtNamedDeclarationStub<Kotl
     @Nullable
     public PsiElement getOwnValOrVarKeyword() {
         return findChildByType(KtTokens.VAL_VAR);
-    }
-
-    /** Always {@code null}: a destructuring entry has no fully qualified name. */
-    @Nullable
-    @Override
-    public FqName getFqName() {
-        return null;
     }
 
     @NotNull

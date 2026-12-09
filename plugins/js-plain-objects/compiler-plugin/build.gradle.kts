@@ -1,6 +1,11 @@
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
 import org.jetbrains.kotlin.gradle.targets.js.KotlinJsCompilerAttribute
+import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
+import org.jetbrains.kotlin.testFederation.Domain.CommonBackend
+import org.jetbrains.kotlin.testFederation.Domain.Frontend
+import org.jetbrains.kotlin.testFederation.Domain.Js
+import org.jetbrains.kotlin.testFederation.testFederation
 
 description = "JavaScript Plain Objects Compiler Plugin"
 
@@ -11,6 +16,7 @@ plugins {
     id("java-test-fixtures")
     id("d8-configuration")
     id("test-inputs-check")
+    id("test-data-manager")
 }
 
 val jsoIrRuntimeForTests = configurations.create("jsoIrRuntimeForTests") {
@@ -29,12 +35,13 @@ dependencies {
 
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
     testFixturesApi(testFixtures(project(":js:js.tests")))
+    testFixturesApi(testFixtures(project(":analysis:low-level-api-fir:low-level-api-fir-compiler-tests")))
 
     testFixturesImplementation(project(":plugins:js-plain-objects:compiler-plugin:js-plain-objects.cli"))
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
 
-    testFixturesApi(libs.junit.jupiter.api)
     testImplementation(platform(libs.junit.bom))
+    testRuntimeOnly(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
 
     jsoIrRuntimeForTests(project(":plugins:js-plain-objects:runtime")) { isTransitive = false }
@@ -65,8 +72,16 @@ runtimeJar()
 sourcesJar()
 javadocJar()
 
+testDataManager {
+    testPackages.add("org.jetbrains.kotlinx.jspo.runners")
+}
+
 projectTests {
     testTask {
+        testFederation {
+            contractTestsFor(Frontend, CommonBackend, Js, AnalysisApi)
+        }
+
         useJsIrBoxTests(buildDir = layout.buildDirectory)
         addClasspathProperty(jsoIrRuntimeForTests, "jso.runtime.path")
     }

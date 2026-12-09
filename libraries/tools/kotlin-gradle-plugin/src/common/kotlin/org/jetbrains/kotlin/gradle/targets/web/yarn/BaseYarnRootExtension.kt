@@ -9,6 +9,7 @@ import org.gradle.api.Action
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileCollection
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Provider
@@ -26,13 +27,16 @@ import org.jetbrains.kotlin.gradle.targets.js.nodejs.Platform
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
 import org.jetbrains.kotlin.gradle.targets.js.yarn.*
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsRootExtension
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.utils.property
+import org.jetbrains.kotlin.gradle.utils.userKotlinPersistentDir
 import org.jetbrains.kotlin.internal.KgpBuildConstants
 import java.io.File
 
 /**
  * Common configuration for Yarn in a Kotlin/JS or Kotlin/WasmJS project.
  */
+@ObsoleteNpmDependencyModel
 abstract class BaseYarnRootExtension internal constructor(
     val project: Project,
     val nodeJsRoot: BaseNodeJsRootExtension,
@@ -55,10 +59,20 @@ abstract class BaseYarnRootExtension internal constructor(
         project.logger.kotlinInfo("Storing cached files in $it")
     }
 
+    private val yarnMutexFile = project.userKotlinPersistentDir.resolve("yarn/mutex")
+
+    /**
+     * Lock file which Yarn is expected to create during the installation.
+     * If it is set and does not exist after the installation, the installation fails.
+     */
+    internal val expectedLockFile: RegularFileProperty = objects.fileProperty()
+
     override val packageManager: Yarn by lazy {
         Yarn(
             objects = objects,
             execOps = execOps,
+            mutexFile = yarnMutexFile,
+            expectedLockFile = expectedLockFile,
         )
     }
 

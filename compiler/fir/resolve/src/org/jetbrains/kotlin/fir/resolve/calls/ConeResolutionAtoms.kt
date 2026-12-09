@@ -45,7 +45,8 @@ import org.jetbrains.kotlin.utils.exceptions.checkWithAttachment
  * - [ConeResolutionAtomWithSingleChild] used for expressions, which wrap some other expression. Atom of underlying expression
  *     is stored inside [ConeResolutionAtomWithSingleChild.subAtom]
  * - [ConeResolutionAtomWithPostponedChild] is created for postponed arguments at the first stage of argument processing
- *     and contain mutable [subAtom] property for more specific [ConePostponedResolvedAtom] which will be initialized later
+ *     and contain mutable [ConeResolutionAtomWithPostponedChild.subAtom] property for more specific [ConePostponedResolvedAtom]
+ *     which will be initialized later
  * - [ConePostponedResolvedAtom] and its inheritors are special atoms for proper lambda and callable reference resolution
  * - [ConeSimpleLeafResolutionAtom] is an atom for regular already completed expressions
  */
@@ -281,7 +282,7 @@ sealed class ConePostponedAtomWithRevisableExpectedType(
      * Note that for other kinds of resolution atoms, the new constraint error, if any, can be reported right away
      * when creating the atom, hence no need to store this field.
      */
-    val anonymousFunctionIfReturnExpression: FirAnonymousFunction?
+    val anonymousFunctionIfReturnExpression: FirAnonymousFunctionExpression?
 ) : ConeFunctionLikeAtom(), PostponedAtomWithRevisableExpectedTypeAndRegisteredTypeVariables {
     final override val registeredTypeVariables: List<TypeVariableMarker>
         field = mutableListOf<TypeVariableMarker>()
@@ -295,7 +296,7 @@ class ConeLambdaWithTypeVariableAsExpectedTypeAtom(
     override val expression: FirAnonymousFunctionExpression,
     private val initialExpectedTypeType: ConeKotlinType,
     override val containingCallCandidate: Candidate,
-    anonymousFunctionIfReturnExpression: FirAnonymousFunction? = null,
+    anonymousFunctionIfReturnExpression: FirAnonymousFunctionExpression? = null,
 ) : ConePostponedAtomWithRevisableExpectedType(anonymousFunctionIfReturnExpression),
     LambdaWithTypeVariableAsExpectedTypeMarker, ConeLambdaAtom {
     val anonymousFunction: FirAnonymousFunction = expression.anonymousFunction
@@ -337,7 +338,7 @@ class ConeResolvedCallableReferenceAtom(
     val lhsAsType: CallableReferenceLhsAsType?,
     private val session: FirSession,
     override val containingCallCandidate: Candidate,
-    anonymousFunctionIfReturnExpression: FirAnonymousFunction? = null,
+    anonymousFunctionIfReturnExpression: FirAnonymousFunctionExpression? = null,
 ) : ConePostponedAtomWithRevisableExpectedType(anonymousFunctionIfReturnExpression), PostponedCallableReferenceMarker {
     var subAtom: ConeAtomWithCandidate? = null
         private set

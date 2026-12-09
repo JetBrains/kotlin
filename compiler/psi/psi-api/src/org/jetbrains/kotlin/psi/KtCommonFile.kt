@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.psiUtil.children
 import org.jetbrains.kotlin.psi.psiUtil.hasExpectModifier
 import org.jetbrains.kotlin.psi.stubs.KotlinFileStub
@@ -119,7 +118,7 @@ open class KtCommonFile(viewProvider: FileViewProvider, val isCompiled: Boolean)
         @Deprecated(
             message = "Use setPackageFqName(value) instead",
             replaceWith = ReplaceWith("this.setPackageFqName(value)", "org.jetbrains.kotlin.idea.base.psi.setPackageFqName"),
-            level = DeprecationLevel.ERROR,
+            level = DeprecationLevel.HIDDEN,
         )
         set(value) {
             KtPsiMutationService.getInstance().setPackageFqName(this, value)
@@ -133,7 +132,7 @@ open class KtCommonFile(viewProvider: FileViewProvider, val isCompiled: Boolean)
     @Deprecated(
         message = "Use 'packageFqName' property instead",
         replaceWith = ReplaceWith("packageFqName"),
-        level = DeprecationLevel.ERROR,
+        level = DeprecationLevel.HIDDEN,
     )
     val packageFqNameByTree: FqName
         get() = packageFqName
@@ -174,7 +173,7 @@ open class KtCommonFile(viewProvider: FileViewProvider, val isCompiled: Boolean)
     @Deprecated(
         message = "Use 'isScript()' instead",
         replaceWith = ReplaceWith("isScript()"),
-        level = DeprecationLevel.ERROR,
+        level = DeprecationLevel.HIDDEN,
     )
     val isScriptByTree: Boolean
         get() = isScript()
@@ -189,6 +188,7 @@ open class KtCommonFile(viewProvider: FileViewProvider, val isCompiled: Boolean)
     /**
      * @return annotations that do not belong to any declaration due to incomplete code or syntax errors
      */
+    @Suppress("unused") // Kept for symmetry with KtClassBody.danglingAnnotations
     val danglingAnnotations: List<KtAnnotationEntry>
         get() = danglingModifierLists.flatMap { obj: KtModifierList -> obj.annotationEntries }
 
@@ -281,15 +281,6 @@ open class KtCommonFile(viewProvider: FileViewProvider, val isCompiled: Boolean)
         return importDirectives.firstOrNull {
             it.alias != null && fqName == it.importedFqName
         }?.alias
-    }
-
-    /**
-     * Returns the original short name that the given alias [name] refers to, or `null` if [name] is not an alias declared in this file.
-     */
-    fun getNameForGivenImportAlias(name: Name): Name? {
-        if (!hasImportAlias()) return null
-
-        return importDirectives.find { it.importedName == name }?.importedFqName?.pathSegments()?.last()
     }
 
     override fun getStub(): KotlinFileStub? = super.getStub()?.let { it as KotlinFileStub }

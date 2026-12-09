@@ -61,22 +61,12 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>sam-with-receiver</plugin>
-                    </compilerPlugins>
-
-                    <pluginOptions>
-                        <option>sam-with-receiver:annotation=lib.SamWithReceiver</option>
-                    </pluginOptions>
+                    <samWithReceiver>
+                        <annotations>
+                            <annotation>lib.SamWithReceiver</annotation>
+                        </annotations>
+                    </samWithReceiver>
                 </configuration>
-
-                <dependencies>
-                    <dependency>
-                        <groupId>org.jetbrains.kotlin</groupId>
-                        <artifactId>kotlin-maven-sam-with-receiver</artifactId>
-                        <version>${kotlin.version}</version>
-                    </dependency>
-                </dependencies>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

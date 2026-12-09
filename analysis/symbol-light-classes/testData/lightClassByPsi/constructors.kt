@@ -18,3 +18,4 @@ sealed class A(val x: String? = null) {
 class ClassWithPrivateCtor private constructor(
     public val property: Set<Int>
 )
+// DECLARATIONS_NO_LIGHT_ELEMENTS: B.class[<init>]

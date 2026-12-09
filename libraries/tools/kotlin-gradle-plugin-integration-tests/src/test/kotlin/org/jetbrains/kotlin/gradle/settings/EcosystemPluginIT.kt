@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.PLUGIN_CLASSPATH_CONFIGURATION_NAME
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.jetbrains.kotlin.gradle.testbase.GradleTest
+import org.jetbrains.kotlin.gradle.testbase.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.JvmGradlePluginTests
 import org.jetbrains.kotlin.gradle.testbase.KGPBaseTest
 import org.jetbrains.kotlin.gradle.testbase.TestVersions
@@ -82,7 +83,7 @@ class EcosystemPluginIT : KGPBaseTest() {
                         // this code can be unwrapped from afterEvaluate after upgrading minimal supported Gradle version to 8.2 or newer
                         project.afterEvaluate {
                             project.tasks.withType<KotlinJvmCompile>().configureEach {
-                                @Suppress("DEPRECATION_ERROR")
+                                @Suppress("DEPRECATION")
                                 it.compilerOptions {
                                     apiVersion.set(KotlinVersion.KOTLIN_1_8)
                                     languageVersion.set(KotlinVersion.KOTLIN_1_8)

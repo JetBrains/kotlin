@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnosticWithPsi
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
-import org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder
 import org.jetbrains.kotlin.analysis.api.fir.asKaDiagnostic
 import org.jetbrains.kotlin.analysis.api.fir.types.KaFirType
 import org.jetbrains.kotlin.analysis.api.types.*
@@ -65,11 +64,12 @@ fun isSubclassOf(
 /**
  * @see org.jetbrains.kotlin.analysis.api.types.KaType.abbreviation
  */
-internal fun KaSymbolByFirBuilder.buildAbbreviatedType(coneType: ConeClassLikeType): KaUsualClassType? {
+context(analysisSession: KaFirSession)
+internal fun buildAbbreviatedType(coneType: ConeClassLikeType): KaUsualClassType? {
     return coneType.abbreviatedType?.let { abbreviatedConeType ->
         // If the resulting type is an error type, the abbreviated type couldn't be resolved. As per the contract of
         // `KaType.abbreviatedType`, we should return `null` in such cases. The user can then fall back to the expanded type.
-        typeBuilder.buildKtType(abbreviatedConeType) as? KaUsualClassType
+        abbreviatedConeType.asKaType() as? KaUsualClassType
     }
 }
 
@@ -245,56 +245,45 @@ private fun <T : ConeKotlinType> T.adjustSupertypeNullability(
     return withNullability(isMarkedNullable || subType.isMarkedNullable, typeContext)
 }
 
+context(analysisSession: KaFirSession)
 internal fun <C : ConeKotlinType, T : KaType> createTypePointer(
     coneType: C,
-    builder: KaSymbolByFirBuilder,
-    typeFactory: (C, KaSymbolByFirBuilder) -> T?,
+    typeFactory: (C, KaFirSession) -> T?,
 ): KaTypePointer<T> {
-    val coneTypePointer = coneType.createPointer(builder)
+    val coneTypePointer = coneType.createPointer(ConeTypeRecursionGuard())
     return KaGenericTypePointer(coneTypePointer, typeFactory)
 }
 
 private class KaGenericTypePointer<C : ConeKotlinType, T : KaType>(
     private val coneTypePointer: ConeTypePointer<C>,
-    private val typeFactory: (C, KaSymbolByFirBuilder) -> T?,
+    private val typeFactory: (C, KaFirSession) -> T?,
 ) : KaTypePointer<T> {
     override fun restore(session: KaSession): T? {
         requireIsInstance<KaFirSession>(session)
 
-        val coneType = coneTypePointer.restore(session) ?: return null
-        return typeFactory(coneType, session.firSymbolBuilder)
+        val coneType = coneTypePointer.restore(analysisSession = session, guard = ConeTypeRecursionGuard()) ?: return null
+        return typeFactory(coneType, session)
     }
 }
 
+context(analysisSession: KaFirSession)
 internal fun FirQualifiedAccessExpression.createSubstitutorFromTypeArguments(
-    analysisSession: KaFirSession,
     discardErrorTypes: Boolean = false,
 ): KaSubstitutor? =
-    createConeSubstitutorFromTypeArguments(analysisSession.firSession, discardErrorTypes)?.toKaSubstitutor(analysisSession)
+    createConeSubstitutorFromTypeArguments(analysisSession.firSession, discardErrorTypes)?.toKaSubstitutor()
 
-internal fun ConeSubstitutor.toKaSubstitutor(analysisSession: KaFirSession): KaSubstitutor =
+context(analysisSession: KaFirSession)
+internal fun ConeSubstitutor.toKaSubstitutor(): KaSubstitutor =
     analysisSession.firSymbolBuilder.typeBuilder.buildSubstitutor(this)
 
 context(analysisSession: KaFirSession)
-internal fun ConeSubstitutor.toKaSubstitutor(): KaSubstitutor = toKaSubstitutor(analysisSession)
+internal fun ConeKotlinType.asKaType(): KaType = analysisSession.firSymbolBuilder.typeBuilder.buildKtType(this)
 
 context(analysisSession: KaFirSession)
-internal fun ConeKotlinType.asKaType(): KaType = asKaType(analysisSession)
-
-internal fun ConeKotlinType.asKaType(analysisSession: KaFirSession): KaType = analysisSession.firSymbolBuilder.typeBuilder.buildKtType(this)
-
-context(analysisSession: KaFirSession)
-internal fun ConeDiagnostic.asKaDiagnostic(source: KtSourceElement): KaDiagnosticWithPsi<*>? = asKaDiagnostic(source, analysisSession)
-
-internal fun ConeDiagnostic.asKaDiagnostic(
-    source: KtSourceElement,
-    analysisSession: KaFirSession
-): KaDiagnosticWithPsi<*>? {
-    with(analysisSession) {
-        val firDiagnostic = toFirDiagnostics(firSession, source, callOrAssignmentSource = null).firstOrNull() ?: return null
-        check(firDiagnostic is KtDiagnosticWithSource)
-        return firDiagnostic.asKaDiagnostic()
-    }
+internal fun ConeDiagnostic.asKaDiagnostic(source: KtSourceElement): KaDiagnosticWithPsi<*>? {
+    val firDiagnostic = toFirDiagnostics(analysisSession.firSession, source, callOrAssignmentSource = null).firstOrNull() ?: return null
+    check(firDiagnostic is KtDiagnosticWithSource)
+    return firDiagnostic.asKaDiagnostic()
 }
 
 internal val KaType.coneType: ConeKotlinType
@@ -305,23 +294,30 @@ internal val KaType.coneType: ConeKotlinType
 
 context(analysisSession: KaFirSession)
 internal val KaTypeProjection.coneTypeProjection: ConeTypeProjection
-    get() = coneTypeProjection(analysisSession)
-
-internal fun KaTypeProjection.coneTypeProjection(analysisSession: KaFirSession): ConeTypeProjection = when (this) {
-    is KaStarTypeProjection -> ConeStarProjection
-    is KaTypeArgumentWithVariance -> {
-        analysisSession.firSession.typeContext.createTypeArgument(type.coneType, variance.convertVariance()) as ConeTypeProjection
+    get() = when (this) {
+        is KaStarTypeProjection -> ConeStarProjection
+        is KaTypeArgumentWithVariance -> {
+            analysisSession.firSession.typeContext.createTypeArgument(type.coneType, variance.convertVariance()) as ConeTypeProjection
+        }
     }
-}
 
 context(analysisSession: KaFirSession)
-internal fun createTypeCheckerContext(errorTypePolicy: KaSubtypingErrorTypePolicy): TypeCheckerState =
-    createTypeCheckerContext(errorTypePolicy, analysisSession)
-
-internal fun createTypeCheckerContext(errorTypePolicy: KaSubtypingErrorTypePolicy, analysisSession: KaFirSession): TypeCheckerState {
+internal fun createTypeCheckerContext(errorTypePolicy: KaSubtypingErrorTypePolicy): TypeCheckerState {
     // TODO use correct session here,
     return analysisSession.resolutionFacade.useSiteFirSession.typeContext.newTypeCheckerState(
         errorTypesEqualToAnything = errorTypePolicy == KaSubtypingErrorTypePolicy.LENIENT,
         stubTypesEqualToAnything = true,
     )
 }
+
+/**
+ * Whether [KaSymbolByFirBuilder.TypeBuilder.buildKtType][org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder.TypeBuilder.buildKtType]
+ * builds this type as a [KaFunctionType] rather than a [KaUsualClassType]. Type pointers check it as well, so that restoring a type
+ * agrees with building it.
+ *
+ * Type aliases are not expanded. Otherwise, a type alias pointing to a function type would be treated as a function type itself, and
+ * it would be built as a [KaFunctionType] instead of a [KaUsualClassType].
+ */
+context(analysisSession: KaFirSession)
+internal fun ConeClassLikeType.hasFunctionalClassId(): Boolean =
+    functionTypeKind(analysisSession.firSession, expandTypeAliases = false) != null

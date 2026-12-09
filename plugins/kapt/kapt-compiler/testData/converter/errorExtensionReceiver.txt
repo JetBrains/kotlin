@@ -29,8 +29,6 @@
 @kotlin.Metadata()
 @kotlin.Suppress(names = {"UNRESOLVED_REFERENCE"})
 public final class TypeHook {
-    @org.jetbrains.annotations.NotNull()
-    public static final TypeHook.Companion Companion = null;
 
     public TypeHook() {
         super();
@@ -38,7 +36,7 @@ public final class TypeHook {
 
     @org.jetbrains.annotations.NotNull()
     public final UnknownType getCustomProperty() {
-        return null;
+        throw null;
     }
 
     public final void setCustomProperty(@org.jetbrains.annotations.NotNull()
@@ -48,7 +46,7 @@ public final class TypeHook {
     @org.jetbrains.annotations.NotNull()
     public final UnknownType getReceiverProperty(@org.jetbrains.annotations.NotNull()
     UnknownType $this$receiverProperty) {
-        return null;
+        throw null;
     }
 
     public final void setReceiverProperty(@org.jetbrains.annotations.NotNull()
@@ -59,7 +57,7 @@ public final class TypeHook {
     @org.jetbrains.annotations.NotNull()
     public final UnknownType receiverFunction(@org.jetbrains.annotations.NotNull()
     UnknownType $this$receiverFunction) {
-        return null;
+        throw null;
     }
 
     /**
@@ -87,7 +85,7 @@ public final class TypeHook {
         @org.jetbrains.annotations.NotNull()
         public final UnknownType getExtensionProperty(@org.jetbrains.annotations.NotNull()
         UnknownType $this$extensionProperty) {
-            return null;
+            throw null;
         }
 
         public final void setExtensionProperty(@org.jetbrains.annotations.NotNull()
@@ -95,4 +93,6 @@ public final class TypeHook {
         UnknownType value) {
         }
     }
+    @org.jetbrains.annotations.NotNull()
+    public static final TypeHook.Companion Companion = null;
 }

@@ -68,7 +68,7 @@ class IrDeclarationDeserializer(
     val irFactory: IrFactory,
     private val libraryFile: IrLibraryFile,
     parent: IrDeclarationParent,
-    private val settings: IrDeserializationSettings,
+    internal val settings: IrDeserializationSettings,
     val symbolDeserializer: IrSymbolDeserializer,
     private val onDeserializedClass: (IrClass, IdSignature) -> Unit,
     private val needToDeserializeFakeOverrides: (IrClass) -> Boolean,
@@ -86,7 +86,6 @@ class IrDeclarationDeserializer(
         libraryFile = libraryFile,
         declarationDeserializer = this,
         settings = settings,
-        irInterner = irInterner,
         fileEntryDeserializer = fileEntryDeserializer,
     )
 
@@ -287,18 +286,16 @@ class IrDeclarationDeserializer(
         }
 
         val typeParameterFactory: (IrTypeParameterSymbol) -> IrTypeParameter = { symbol: IrTypeParameterSymbol ->
-            createIfUnbound(symbol) {
-                irFactory.createTypeParameter(
-                    startOffset = coords.startOffset,
-                    endOffset = coords.endOffset,
-                    origin = deserializeIrDeclarationOrigin(proto.base.originName),
-                    name = name,
-                    symbol = symbol,
-                    variance = flags.variance,
-                    index = index,
-                    isReified = flags.isReified
-                )
-            }
+            irFactory.createTypeParameter(
+                startOffset = coords.startOffset,
+                endOffset = coords.endOffset,
+                origin = deserializeIrDeclarationOrigin(proto.base.originName),
+                name = name,
+                symbol = symbol,
+                variance = flags.variance,
+                index = index,
+                isReified = flags.isReified
+            )
         }
 
         val typeParameter: IrTypeParameter = if (isGlobal) {
@@ -354,26 +351,24 @@ class IrDeclarationDeserializer(
                 flags.modality
             }
             symbolTable.declareClass(signature, { symbol.checkSymbolType(CLASS_SYMBOL) }) {
-                createIfUnbound(it) {
-                    irFactory.createClass(
-                        startOffset = startOffset,
-                        endOffset = endOffset,
-                        origin = origin,
-                        name = deserializeName(proto.name),
-                        visibility = flags.visibility,
-                        symbol = it,
-                        kind = flags.kind,
-                        modality = effectiveModality,
-                        isExternal = flags.isExternal || isEffectivelyExternal,
-                        isCompanion = flags.isCompanion,
-                        isInner = flags.isInner,
-                        isData = flags.isData,
-                        isValue = flags.isValue,
-                        isExpect = flags.isExpect,
-                        isFun = flags.isFun,
-                        hasEnumEntries = flags.hasEnumEntries,
-                    )
-                }
+                irFactory.createClass(
+                    startOffset = startOffset,
+                    endOffset = endOffset,
+                    origin = origin,
+                    name = deserializeName(proto.name),
+                    visibility = flags.visibility,
+                    symbol = it,
+                    kind = flags.kind,
+                    modality = effectiveModality,
+                    isExternal = flags.isExternal || isEffectivelyExternal,
+                    isCompanion = flags.isCompanion,
+                    isInner = flags.isInner,
+                    isData = flags.isData,
+                    isValue = flags.isValue,
+                    isExpect = flags.isExpect,
+                    isFun = flags.isFun,
+                    hasEnumEntries = flags.hasEnumEntries,
+                )
             }.usingDeclarationParent {
                 typeParameters = deserializeTypeParameters(proto.typeParameterList, true, startOffset)
 
@@ -424,20 +419,18 @@ class IrDeclarationDeserializer(
             symbolTable.declareTypeAlias(uniqId, { symbol.checkSymbolType(TYPEALIAS_SYMBOL) }) {
                 // This is a quick fix for KT-86501
                 if (it.isBound) return@declareTypeAlias it.owner
-                createIfUnbound(it) {
-                    val flags = TypeAliasFlags.decode(fcode)
-                    val nameType = BinaryNameAndType.decode(proto.nameType)
-                    irFactory.createTypeAlias(
-                        startOffset = startOffset,
-                        endOffset = endOffset,
-                        origin = origin,
-                        name = deserializeName(nameType.nameIndex),
-                        visibility = flags.visibility,
-                        symbol = it,
-                        isActual = flags.isActual,
-                        expandedType = deserializeIrType(nameType.typeIndex),
-                    )
-                }.apply {
+                val flags = TypeAliasFlags.decode(fcode)
+                val nameType = BinaryNameAndType.decode(proto.nameType)
+                irFactory.createTypeAlias(
+                    startOffset = startOffset,
+                    endOffset = endOffset,
+                    origin = origin,
+                    name = deserializeName(nameType.nameIndex),
+                    visibility = flags.visibility,
+                    symbol = it,
+                    isActual = flags.isActual,
+                    expandedType = deserializeIrType(nameType.typeIndex),
+                ).apply {
                     parent = currentDeclarationParent
                 }
             }.usingDeclarationParent {
@@ -594,29 +587,27 @@ class IrDeclarationDeserializer(
         ) { symbol, idSig, startOffset, endOffset, origin, fcode ->
             val flags = FunctionFlags.decode(fcode)
             symbolTable.declareSimpleFunction(idSig, { symbol }) {
-                createIfUnbound(it) {
-                    val nameType = BinaryNameAndType.decode(proto.base.nameType)
-                    irFactory.createSimpleFunction(
-                        startOffset = startOffset,
-                        endOffset = endOffset,
-                        origin = origin,
-                        name = deserializeName(nameType.nameIndex),
-                        visibility = flags.visibility,
-                        isInline = flags.isInline,
-                        isExpect = flags.isExpect,
-                        returnType = null,
-                        modality = flags.modality,
-                        symbol = it,
-                        isTailrec = flags.isTailrec,
-                        isSuspend = flags.isSuspend,
-                        isOperator = flags.isOperator,
-                        isInfix = flags.isInfix,
-                        isExternal = flags.isExternal || isEffectivelyExternal,
-                        isFakeOverride = flags.isFakeOverride,
-                        companionExtensionClass = proto.base.companionExtensionClass.takeIf { proto.base.hasCompanionExtensionClass() }
-                            ?.let { symbol -> deserializeIrSymbol(symbol).checkSymbolType(CLASS_SYMBOL) }
-                    )
-                }
+                val nameType = BinaryNameAndType.decode(proto.base.nameType)
+                irFactory.createSimpleFunction(
+                    startOffset = startOffset,
+                    endOffset = endOffset,
+                    origin = origin,
+                    name = deserializeName(nameType.nameIndex),
+                    visibility = flags.visibility,
+                    isInline = flags.isInline,
+                    isExpect = flags.isExpect,
+                    returnType = null,
+                    modality = flags.modality,
+                    symbol = it,
+                    isTailrec = flags.isTailrec,
+                    isSuspend = flags.isSuspend,
+                    isOperator = flags.isOperator,
+                    isInfix = flags.isInfix,
+                    isExternal = flags.isExternal || isEffectivelyExternal,
+                    isFakeOverride = flags.isFakeOverride,
+                    companionExtensionClass = proto.base.companionExtensionClass.takeIf { proto.base.hasCompanionExtensionClass() }
+                        ?.let { symbol -> deserializeIrSymbol(symbol).checkSymbolType(CLASS_SYMBOL) }
+                )
             }.apply {
                 // TODO KT-83545: `overriddenSymbols` are recalculated later by `IrFakeOverrideBuilder`, so deserializing them here should be
                 //  in principle redundant. However, the JS/Wasm incremental-compilation dependency tracking (`CacheUpdater` /
@@ -653,9 +644,7 @@ class IrDeclarationDeserializer(
     private fun deserializeIrEnumEntry(proto: ProtoEnumEntry, parentStart: Int?, setParent: Boolean = true): IrEnumEntry =
         withDeserializedIrDeclarationBase(proto.base, parentStart, setParent) { symbol, uniqId, startOffset, endOffset, origin, _ ->
             symbolTable.declareEnumEntry(uniqId, { symbol.checkSymbolType(ENUM_ENTRY_SYMBOL) }) {
-                createIfUnbound(it) {
-                    irFactory.createEnumEntry(startOffset, endOffset, origin, deserializeName(proto.name), it)
-                }
+                irFactory.createEnumEntry(startOffset, endOffset, origin, deserializeName(proto.name), it)
             }.apply {
                 if (proto.hasCorrespondingClass())
                     correspondingClass = deserializeIrClass(proto.correspondingClass, startOffset)
@@ -685,21 +674,19 @@ class IrDeclarationDeserializer(
             val flags = FunctionFlags.decode(fcode)
             val nameType = BinaryNameAndType.decode(proto.base.nameType)
             symbolTable.declareConstructor(idSig, { symbol }) {
-                createIfUnbound(it) {
-                    irFactory.createConstructor(
-                        startOffset = startOffset,
-                        endOffset = endOffset,
-                        origin = origin,
-                        name = deserializeName(nameType.nameIndex),
-                        visibility = flags.visibility,
-                        isInline = flags.isInline,
-                        isExpect = flags.isExpect,
-                        returnType = null,
-                        symbol = it,
-                        isPrimary = flags.isPrimary,
-                        isExternal = flags.isExternal || isEffectivelyExternal,
-                    )
-                }
+                irFactory.createConstructor(
+                    startOffset = startOffset,
+                    endOffset = endOffset,
+                    origin = origin,
+                    name = deserializeName(nameType.nameIndex),
+                    visibility = flags.visibility,
+                    isInline = flags.isInline,
+                    isExpect = flags.isExpect,
+                    returnType = null,
+                    symbol = it,
+                    isPrimary = flags.isPrimary,
+                    isExternal = flags.isExternal || isEffectivelyExternal,
+                )
             }
         }
 
@@ -711,20 +698,18 @@ class IrDeclarationDeserializer(
             val flags = FieldFlags.decode(fcode)
 
             val field = symbolTable.declareField(uniqId, { symbol.checkSymbolType(FIELD_SYMBOL) }) {
-                createIfUnbound(it) {
-                    irFactory.createField(
-                        startOffset = startOffset,
-                        endOffset = endOffset,
-                        origin = origin,
-                        name = deserializeName(nameType.nameIndex),
-                        visibility = flags.visibility,
-                        symbol = it,
-                        type = type,
-                        isFinal = flags.isFinal,
-                        isStatic = flags.isStatic,
-                        isExternal = flags.isExternal || isEffectivelyExternal,
-                    )
-                }
+                irFactory.createField(
+                    startOffset = startOffset,
+                    endOffset = endOffset,
+                    origin = origin,
+                    name = deserializeName(nameType.nameIndex),
+                    visibility = flags.visibility,
+                    symbol = it,
+                    type = type,
+                    isFinal = flags.isFinal,
+                    isStatic = flags.isStatic,
+                    isExternal = flags.isExternal || isEffectivelyExternal,
+                )
             }
 
             field.usingDeclarationParent {
@@ -772,24 +757,22 @@ class IrDeclarationDeserializer(
             val flags = PropertyFlags.decode(fcode)
             val propertySymbol: IrPropertySymbol = symbol.checkSymbolType(PROPERTY_SYMBOL)
             val prop = symbolTable.declareProperty(uniqId, { propertySymbol }) {
-                createIfUnbound(it) {
-                    irFactory.createProperty(
-                        startOffset = startOffset,
-                        endOffset = endOffset,
-                        origin = origin,
-                        name = deserializeName(proto.name),
-                        visibility = flags.visibility,
-                        modality = flags.modality,
-                        symbol = it,
-                        isVar = flags.isVar,
-                        isConst = flags.isConst,
-                        isLateinit = flags.isLateinit,
-                        isDelegated = flags.isDelegated,
-                        isExternal = flags.isExternal || isEffectivelyExternal,
-                        isExpect = flags.isExpect,
-                        isFakeOverride = flags.isFakeOverride,
-                    )
-                }
+                irFactory.createProperty(
+                    startOffset = startOffset,
+                    endOffset = endOffset,
+                    origin = origin,
+                    name = deserializeName(proto.name),
+                    visibility = flags.visibility,
+                    modality = flags.modality,
+                    symbol = it,
+                    isVar = flags.isVar,
+                    isConst = flags.isConst,
+                    isLateinit = flags.isLateinit,
+                    isDelegated = flags.isDelegated,
+                    isExternal = flags.isExternal || isEffectivelyExternal,
+                    isExpect = flags.isExpect,
+                    isFakeOverride = flags.isFakeOverride,
+                )
             }
 
             prop.apply {
@@ -813,13 +796,36 @@ class IrDeclarationDeserializer(
             }
         }
 
-    private companion object {
-        private val declarationOriginIndex by lazy {
+    internal companion object {
+        /**
+         * Legacy names of renamed origins. KLIBs store origins by name, so a renamed origin must keep resolving
+         * under its old name.
+         *
+         * GENERATED_INLINE_CLASS_MEMBER was named GENERATED_SINGLE_FIELD_VALUE_CLASS_MEMBER before KT-84904.
+         * Compilers up to 2.4.10 wrote the old name, and so does the stdlib bundled with 2.4.20 and 2.4.21,
+         * which was built by an older bootstrap compiler (KT-90675).
+         *
+         * Keys must not collide with [currentDeclarationOriginNames], otherwise the alias would shadow a current
+         * origin. This is verified by `IrDeclarationOriginDeserializationTest`.
+         */
+        val legacyDeclarationOriginNames: Map<String, IrDeclarationOrigin> = mapOf(
+            "GENERATED_SINGLE_FIELD_VALUE_CLASS_MEMBER" to IrDeclarationOrigin.GENERATED_INLINE_CLASS_MEMBER,
+        )
+
+        /**
+         * All [IrDeclarationOriginImpl]s declared in [IrDeclarationOrigin.Companion], indexed by name.
+         */
+        val currentDeclarationOriginNames: Map<String, IrDeclarationOriginImpl> by lazy {
             IrDeclarationOrigin.Companion::class
                 .declaredMemberProperties
                 .mapNotNull { it.get(IrDeclarationOrigin.Companion) as? IrDeclarationOriginImpl }
                 .associateBy { it.name }
         }
+
+        private val declarationOriginIndex: Map<String, IrDeclarationOrigin> by lazy {
+            legacyDeclarationOriginNames + currentDeclarationOriginNames
+        }
+
         private val unknownDeclarationOriginCache = mutableMapOf<String, IrDeclarationOrigin>()
     }
 
@@ -891,14 +897,5 @@ class IrDeclarationDeserializer(
         }
 
         throw IrSymbolTypeMismatchException(S::class.java, this)
-    }
-
-    private inline fun <Declaration : IrDeclaration, Symbol : IrBindableSymbol<*, Declaration>> createIfUnbound(
-        symbol: Symbol,
-        create: () -> Declaration,
-    ): Declaration = if (settings.allowAlreadyBoundSymbols && symbol.isBound) {
-        symbol.owner
-    } else {
-        create()
     }
 }

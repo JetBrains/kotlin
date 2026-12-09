@@ -8,9 +8,11 @@ package org.jetbrains.kotlin.gradle
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import kotlin.io.path.appendText
 
+@MustRunOnChangesInGradle
 @DisplayName("Integration with the Gradle java-test-fixtures plugin")
 class TestFixturesIT : KGPBaseTest() {
     @DisplayName("Test fixtures can access internals of the main source set in Kotlin/JVM projects")
@@ -111,9 +113,6 @@ class TestFixturesIT : KGPBaseTest() {
                 assertOutputContains("src/testFixtures OK!")
                 assertOutputContains("src/functionalTest OK!")
             }
-
-            // Workaround for Junit 'Failed to delete temp directory' on Windows OS
-            build("clean")
         }
     }
 
@@ -129,9 +128,6 @@ class TestFixturesIT : KGPBaseTest() {
                 assertOutputContains("src/testFixtures OK!")
                 assertOutputContains("src/functionalTest OK!")
             }
-
-            // Workaround for Junit 'Failed to delete temp directory' on Windows OS
-            build("clean")
         }
     }
 

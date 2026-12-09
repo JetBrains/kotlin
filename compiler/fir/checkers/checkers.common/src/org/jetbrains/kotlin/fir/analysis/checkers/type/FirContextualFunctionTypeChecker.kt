@@ -5,27 +5,23 @@
 
 package org.jetbrains.kotlin.fir.analysis.checkers.type
 
-import com.intellij.lang.LighterASTNode
-import com.intellij.psi.PsiElement
-import com.intellij.util.diff.FlyweightCapableTreeStructure
+import com.intellij.psi.tree.TokenSet
 import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.diagnostics.findChildByType
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.requireFeatureSupport
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
-import org.jetbrains.kotlin.fir.analysis.forEachChildOfType
+import org.jetbrains.kotlin.fir.syntax.forEachChildOfType
+import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.abbreviatedTypeOrSelf
 import org.jetbrains.kotlin.fir.types.hasContextParameters
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
-import org.jetbrains.kotlin.psi.KtFunctionType
-import org.jetbrains.kotlin.psi.KtNullableType
-import org.jetbrains.kotlin.psi.KtTypeReference
-import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
+import org.jetbrains.kotlin.syntax.SyntaxIdSet
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
 object FirContextualFunctionTypeChecker : FirResolvedTypeRefChecker(MppCheckerKind.Platform) {
@@ -34,46 +30,19 @@ object FirContextualFunctionTypeChecker : FirResolvedTypeRefChecker(MppCheckerKi
         if (typeRef.source?.kind is KtFakeSourceElementKind) return
         if (!typeRef.coneType.abbreviatedTypeOrSelf.hasContextParameters) return
 
-        val source = typeRef.source?.findContextReceiverListSource()
+        val source = withSyntax { typeRef.source?.findFunctionTypeContextParameterListSource() }
             ?: errorWithAttachment("Source for type ref of contextual function type doesn't contain context list.") {
                 withFirEntry("fir", typeRef)
             }
 
-        source.forEachChildOfType(valueParameterElementSet, depth = 1) {
-            reporter.reportOn(it, FirErrors.NAMED_CONTEXT_PARAMETER_IN_FUNCTION_TYPE)
+        withSyntax {
+            source.forEachChildOfType(valueParameterElementSet, depth = 1) {
+                reporter.reportOn(it, FirErrors.NAMED_CONTEXT_PARAMETER_IN_FUNCTION_TYPE)
+            }
         }
 
         source.requireFeatureSupport(LanguageFeature.ContextParameters)
     }
 
-    private val valueParameterElementSet = setOf(KtNodeTypes.VALUE_PARAMETER)
-
-    private fun KtSourceElement.findContextReceiverListSource(): KtSourceElement? {
-        fun PsiElement.findContextReceiverListSource(): KtPsiSourceElement? {
-            return when (this) {
-                is KtTypeReference -> typeElement?.findContextReceiverListSource()
-                is KtNullableType -> innerType?.findContextReceiverListSource()
-                is KtFunctionType -> contextParameterList?.toKtPsiSourceElement()
-                else -> null
-            }
-        }
-
-        fun LighterASTNode.findContextReceiverListSource(tree: FlyweightCapableTreeStructure<LighterASTNode>): KtLightSourceElement? {
-            return when (tokenType) {
-                KtNodeTypes.TYPE_REFERENCE, KtNodeTypes.NULLABLE_TYPE -> tree
-                    .findChildByType(this, KtTokenSets.TYPE_ELEMENT_TYPES)
-                    ?.findContextReceiverListSource(tree)
-                KtNodeTypes.FUNCTION_TYPE -> tree
-                    .findChildByType(this, KtNodeTypes.CONTEXT_PARAMETER_LIST)
-                    ?.toKtLightSourceElement(tree)
-                else -> null
-            }
-        }
-
-        return when (this) {
-            is KtPsiSourceElement -> psi.findContextReceiverListSource()
-            is KtLightSourceElement -> lighterASTNode.findContextReceiverListSource(treeStructure)
-        }
-    }
+    private val valueParameterElementSet = SyntaxIdSet.of(KotlinSyntaxNodeTypeIds.VALUE_PARAMETER)
 }
-

@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.fir.analysis.checkers.declaration
 
 import org.jetbrains.kotlin.KtRealSourceElementKind
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
@@ -14,8 +13,8 @@ import org.jetbrains.kotlin.fir.analysis.checkers.*
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
+import org.jetbrains.kotlin.fir.declarations.utils.isDangling
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
-import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -23,6 +22,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeAliasSymbol
+import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.types.model.KotlinTypeMarker
 import org.jetbrains.kotlin.types.model.TypeCheckerProviderContext
@@ -71,6 +71,15 @@ sealed class FirTypeParameterBoundsChecker(mppKind: MppCheckerKind) : FirTypePar
         checkTypeAliasBound(declaration, containingDeclaration)
         checkDynamicBounds(declaration)
         checkInconsistentTypeParameterBounds(declaration)
+        checkMultipleUnionBounds(declaration)
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkMultipleUnionBounds(declaration: FirTypeParameter) {
+        val unionBound = declaration.symbol.resolvedBounds.firstNotNullOfOrNull { it.coneType.unionSuperTypeOrNull(context.session) }
+        if (unionBound != null && declaration.bounds.size > 1) {
+            reporter.reportOn(declaration.source, FirErrors.BOUNDED_BY_UNION_MULTIPLE_BOUNDS, declaration.name, unionBound)
+        }
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -126,8 +135,8 @@ sealed class FirTypeParameterBoundsChecker(mppKind: MppCheckerKind) : FirTypePar
             // report the diagnostic on that bound
 
             //take TypeConstraint bounds only to report on the same point as old FE
-            val constraintBounds = with(SourceNavigator.forElement(declaration)) {
-                bounds.filter { it.isInTypeConstraint() }.toSet()
+            val constraintBounds = withSyntax {
+                bounds.filter { it.source?.isInTypeConstraint() == true }.toSet()
             }
             val reportOn =
                 if (bounds.size == 2) {
@@ -175,6 +184,8 @@ sealed class FirTypeParameterBoundsChecker(mppKind: MppCheckerKind) : FirTypePar
             return false
         }
 
+        // The diagnostic is reported on a declaration, and a dangling type parameter has only the constraint subject
+        if (declaration.isDangling) return
         if (declaration.bounds.size >= 2 && anyConflictingTypes(declaration.symbol.resolvedBounds.map { it.coneType })) {
             reporter.reportOn(declaration.source, FirErrors.CONFLICTING_UPPER_BOUNDS, declaration.symbol)
         }

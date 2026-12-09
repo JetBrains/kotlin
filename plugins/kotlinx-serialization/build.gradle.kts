@@ -2,6 +2,13 @@ import org.gradle.api.publish.internal.PublicationInternal
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
 import org.jetbrains.kotlin.gradle.targets.js.KotlinJsCompilerAttribute
+import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
+import org.jetbrains.kotlin.testFederation.Domain.CommonBackend
+import org.jetbrains.kotlin.testFederation.Domain.Frontend
+import org.jetbrains.kotlin.testFederation.Domain.Js
+import org.jetbrains.kotlin.testFederation.Domain.Jvm
+import org.jetbrains.kotlin.testFederation.Domain.Native
+import org.jetbrains.kotlin.testFederation.testFederation
 import plugins.KotlinBuildPublishingPlugin.Companion.ADHOC_COMPONENT_NAME
 import plugins.configureKotlinPomAttributes
 
@@ -14,6 +21,7 @@ plugins {
     id("d8-configuration")
     id("java-test-fixtures")
     id("test-inputs-check")
+    id("test-data-manager")
 }
 
 val jsonJsIrRuntimeForTests = configurations.create("jsonJsIrRuntimeForTests") {
@@ -67,6 +75,7 @@ dependencies {
     testFixturesApi(project(":kotlinx-serialization-compiler-plugin.cli"))
 
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
+    testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
     testFixturesApi(testFixtures(project(":analysis:analysis-api-fir")))
     testFixturesApi(testFixtures(project(":analysis:low-level-api-fir:low-level-api-fir-compiler-tests")))
@@ -156,6 +165,10 @@ artifacts {
     }
 }
 
+testDataManager {
+    testPackages.add("org.jetbrains.kotlinx.serialization")
+}
+
 projectTests {
     testTask(
         maxHeapSize = testMaxHeapSizeLarge,
@@ -167,6 +180,10 @@ projectTests {
         }
 
         setUpJsIrBoxTests()
+
+        testFederation {
+            contractTestsFor(Frontend, CommonBackend, Jvm, Js, AnalysisApi)
+        }
     }
 
     nativeTestTask(
@@ -175,7 +192,11 @@ projectTests {
         requirePlatformLibs = false,
         customTestDependencies = listOf(coreNativeRuntimeForTests, jsonNativeRuntimeForTests),
         compilerPluginDependencies = listOf(serializationPluginForTests)
-    )
+    ) {
+        testFederation {
+            contractTestsFor(Native)
+        }
+    }
 
     testGenerator("org.jetbrains.kotlinx.serialization.GenerateSerializationTestsKt")
 

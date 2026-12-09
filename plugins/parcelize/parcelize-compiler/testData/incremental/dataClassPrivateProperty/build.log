@@ -1,0 +1,10 @@
+================ Step #1 =================
+
+Compiling files:
+  src/Data.kt
+  src/main.kt
+End of files
+Exit code: ABORT
+------------------------------------------
+COMPILATION FAILED
+Type is not directly supported by 'Parcelize' because it contains an instance of Data. Add the '@TypeParceler<Data, ...>' annotation to provide the missing serialization logic.

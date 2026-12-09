@@ -35,7 +35,7 @@ val NativeSecondStageCompilationConfig.isFinalBinary: Boolean get() = when (this
     CompilerOutputKind.PROGRAM, CompilerOutputKind.DYNAMIC,
     CompilerOutputKind.STATIC -> true
     CompilerOutputKind.DYNAMIC_CACHE, CompilerOutputKind.STATIC_CACHE, CompilerOutputKind.HEADER_CACHE,
-    CompilerOutputKind.LIBRARY, CompilerOutputKind.BITCODE -> false
+    CompilerOutputKind.LIBRARY, @Suppress("DEPRECATION") CompilerOutputKind.BITCODE -> false
     CompilerOutputKind.FRAMEWORK -> !omitFrameworkBinary
     CompilerOutputKind.TEST_BUNDLE -> true
 }
@@ -67,15 +67,6 @@ internal val CacheDeserializationStrategy?.containsRuntime: Boolean
 
 internal val NativeGenerationState.shouldLinkRuntimeNativeLibraries: Boolean
     get() = producedLlvmModuleContainsStdlib && cacheDeserializationStrategy.containsRuntime
-
-val CompilerOutputKind.isFullCache: Boolean
-    get() = this == CompilerOutputKind.STATIC_CACHE || this == CompilerOutputKind.DYNAMIC_CACHE
-
-val CompilerOutputKind.isHeaderCache: Boolean
-    get() = this == CompilerOutputKind.HEADER_CACHE
-
-val CompilerOutputKind.isCache: Boolean
-    get() = this.isFullCache || this.isHeaderCache
 
 internal fun produceCStubs(generationState: NativeGenerationState) {
     generationState.cStubsManager.compile(

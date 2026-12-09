@@ -39,7 +39,6 @@ import kotlin.collections.orEmpty
 
 object LombokAccessorGeneratorKey : LombokDeclarationKey()
 
-@OptIn(DirectDeclarationsAccess::class)
 class AccessorGenerator(session: FirSession) : FirDeclarationGenerationExtension(session) {
     private val lombokService: LombokService
         get() = session.lombokService
@@ -99,10 +98,9 @@ class AccessorGenerator(session: FirSession) : FirDeclarationGenerationExtension
                     explicitlyDeclaredFunctions[setterName].let { it?.valueParameterSymbols?.size != 1 } &&
                     setterVisibility != null
                 ) {
-                    val returnTypeRef = if (
-                        fieldAccessors?.chain ?: classAccessors?.chain ?: config.accessorsChain ||
-                        fieldAccessors?.fluent ?: classAccessors?.fluent ?: config.accessorsFluent
-                    ) {
+                    val fluentAccessors = fieldAccessors?.fluent ?: classAccessors?.fluent ?: config.accessorsFluent
+                    val chainedAccessors = fieldAccessors?.chain ?: classAccessors?.chain ?: config.accessorsChain ?: fluentAccessors
+                    val returnTypeRef = if (chainedAccessors) {
                         buildResolvedTypeRef { coneType = classSymbol.defaultType() }
                     } else {
                         session.builtinTypes.unitType
@@ -143,7 +141,7 @@ class AccessorGenerator(session: FirSession) : FirDeclarationGenerationExtension
         val hasValueAnnotation = lombokService.getValue(classSymbol) != null
 
         return buildList {
-            for (declaration in classSymbol.fir.declarations) {
+            for (declaration in @OptIn(DirectDeclarationsAccess::class) classSymbol.fir.declarations) {
                 if (declaration !is FirJavaField) continue
 
                 val getter = lombokService.getGetter(declaration.symbol) ?: runIf(!declaration.isStatic) { classGetter }
@@ -173,7 +171,8 @@ class AccessorGenerator(session: FirSession) : FirDeclarationGenerationExtension
         val propertyName = field.extractPropertyNameOrNull(prefixes) ?: return null
 
         val isPrimitiveBoolean = field.returnTypeRef.isPrimitiveBoolean()
-        val functionName = if (fieldAccessors?.fluent ?: classAccessors?.fluent ?: config.accessorsFluent) {
+        val fluentAccessors = fieldAccessors?.fluent ?: classAccessors?.fluent ?: config.accessorsFluent
+        val functionName = if (fluentAccessors) {
             propertyName
         } else {
             val prefix = when (accessorInfo) {

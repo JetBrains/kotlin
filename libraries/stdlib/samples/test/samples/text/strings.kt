@@ -101,6 +101,51 @@ class Strings {
     }
 
     @Sample
+    fun groupBy() {
+        val text = "a1B2c3"
+        val byCategory = text.groupBy { if (it.isDigit()) "digits" else "letters" }
+
+        assertPrints(byCategory, "{letters=[a, B, c], digits=[1, 2, 3]}")
+    }
+
+    @Sample
+    fun groupByTo() {
+        val text = "a1B2c3"
+        val destination = mutableMapOf("letters" to mutableListOf('x'))
+        val result = text.groupByTo(destination) { if (it.isDigit()) "digits" else "letters" }
+
+        // Characters are appended to existing groups, and new groups are added as needed.
+        assertPrints(destination, "{letters=[x, a, B, c], digits=[1, 2, 3]}")
+        assertSame(destination, result)
+    }
+
+    @Sample
+    fun groupByKeysAndValues() {
+        val text = "a1B2c3"
+        val uppercaseByCategory = text.groupBy(
+            keySelector = { if (it.isDigit()) "digits" else "letters" },
+            valueTransform = { it.uppercase() }
+        )
+
+        assertPrints(uppercaseByCategory, "{letters=[A, B, C], digits=[1, 2, 3]}")
+    }
+
+    @Sample
+    fun groupByToWithValueTransform() {
+        val text = "a1B2c3"
+        val destination = mutableMapOf("letters" to mutableListOf("X"))
+        val result = text.groupByTo(
+            destination,
+            keySelector = { if (it.isDigit()) "digits" else "letters" },
+            valueTransform = { it.uppercase() }
+        )
+
+        // The destination contains the transformed strings rather than the original characters.
+        assertPrints(destination, "{letters=[X, A, B, C], digits=[1, 2, 3]}")
+        assertSame(destination, result)
+    }
+
+    @Sample
     fun elementAt() {
         val string = "kotlin"
         assertPrints(string.elementAt(0), "k")
@@ -154,12 +199,42 @@ class Strings {
     }
 
     @Sample
+    fun filterTo() {
+        val text = "a1b2c3"
+        val destination = StringBuilder()
+
+        text.filterTo(destination) { it.isDigit() }
+
+        assertPrints(destination, "123")
+    }
+
+    @Sample
     fun filterNot() {
         val text = "a1b2c3d4e5"
 
         val textWithoutDigits = text.filterNot { it.isDigit() }
 
         assertPrints(textWithoutDigits, "abcde")
+    }
+
+    @Sample
+    fun filterNotTo() {
+        val text = "a1b2c3"
+        val destination = StringBuilder()
+
+        text.filterNotTo(destination) { it.isDigit() }
+
+        assertPrints(destination, "abc")
+    }
+
+    @Sample
+    fun find() {
+        val text = "a1b2c3d4e5"
+
+        assertPrints(text.find { it.isLetter() }, "a")
+        assertPrints(text.find { it.isDigit() }, "1")
+        assertPrints(text.find { it.isUpperCase() }, "null")
+        assertPrints("".find { it.isLowerCase() }, "null")
     }
 
     @Sample
@@ -465,6 +540,25 @@ class Strings {
     fun map() {
         val string = "kotlin"
         assertPrints(string.map { it.uppercaseChar() }, "[K, O, T, L, I, N]")
+    }
+
+    @Sample
+    fun flatMap() {
+        val text = "ab"
+
+        val fragments = text.flatMap { char -> listOf("$char", "$char$char") }
+
+        assertPrints(fragments, "[a, aa, b, bb]")
+    }
+
+    @Sample
+    fun flatMapTo() {
+        val text = "ab"
+        val destination = mutableListOf<String>()
+
+        text.flatMapTo(destination) { char -> listOf("$char", "$char$char") }
+
+        assertPrints(destination, "[a, aa, b, bb]")
     }
 
     @Sample

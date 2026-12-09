@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.fir.components.bridges
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
@@ -10,7 +12,6 @@ import org.jetbrains.kotlin.analysis.api.components.KaCallableImplementationStat
 import org.jetbrains.kotlin.analysis.api.components.KaSymbolRelationProvider
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.components.KaFirSessionComponent
-import org.jetbrains.kotlin.analysis.api.impl.base.components.KaBaseSessionComponent
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.platform.TargetPlatform
@@ -36,7 +37,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.sealedClassInheritors as sealed
 
 internal class KaSymbolRelationProviderBridge(
     override val analysisSessionProvider: () -> KaFirSession,
-) : KaBaseSessionComponent<KaFirSession>(), KaSymbolRelationProvider, KaFirSessionComponent {
+) : KaFirSessionComponent(), KaSymbolRelationProvider {
     override val KaSymbol.containingSymbol: KaSymbol?
         get() = context(analysisSession) { containingSymbolEndpoint }
 
@@ -74,30 +75,30 @@ internal class KaSymbolRelationProviderBridge(
         get() = context(analysisSession) { directlyOverriddenSymbolsEndpoint }
 
     override fun KaClassSymbol.isSubClassOf(superClass: KaClassSymbol): Boolean =
-        context(analysisSession) { isSubClassOfEndpoint(superClass) }
+        isSubClassOfEndpoint(superClass, session = analysisSession)
 
     override fun KaClassSymbol.isDirectSubClassOf(superClass: KaClassSymbol): Boolean =
-        context(analysisSession) { isDirectSubClassOfEndpoint(superClass) }
+        isDirectSubClassOfEndpoint(superClass, session = analysisSession)
 
     override val KaCallableSymbol.intersectionOverriddenSymbols: List<KaCallableSymbol>
         get() = context(analysisSession) { intersectionOverriddenSymbolsEndpoint }
 
     @KaExperimentalApi
     override fun KaCallableSymbol.implementationState(implementerClassSymbol: KaClassSymbol): KaCallableImplementationState? =
-        context(analysisSession) { implementationStateEndpoint(implementerClassSymbol) }?.toLegacyImplementationState()
+        implementationStateEndpoint(implementerClassSymbol, session = analysisSession)?.toLegacyImplementationState()
 
     override val KaCallableSymbol.fakeOverrideOriginal: KaCallableSymbol
         get() = context(analysisSession) { fakeOverrideOriginalEndpoint }
 
     @KaExperimentalApi
     override fun KaDeclarationSymbol.getExpectsForActual(): List<KaDeclarationSymbol> =
-        context(analysisSession) { getExpectsForActualEndpoint() }
+        getExpectsForActualEndpoint(session = analysisSession)
 
     override val KaNamedClassSymbol.sealedClassInheritors: List<KaNamedClassSymbol>
         get() = context(analysisSession) { sealedClassInheritorsEndpoint }
 
     override fun KaFunctionSymbol.hasConflictingSignatureWith(other: KaFunctionSymbol, targetPlatform: TargetPlatform): Boolean =
-        context(analysisSession) { hasConflictingSignatureWithEndpoint(other, targetPlatform) }
+        hasConflictingSignatureWithEndpoint(other, targetPlatform, session = analysisSession)
 }
 
 private fun KaEndpointCallableImplementationState.toLegacyImplementationState(): KaCallableImplementationState = when (this) {

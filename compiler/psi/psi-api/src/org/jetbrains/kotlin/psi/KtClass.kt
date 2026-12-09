@@ -89,6 +89,7 @@ open class KtClass : KtClassOrObject {
     /**
      * Returns the `class` or `interface` keyword introducing this declaration, or `null` if it is absent in incomplete code.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun getClassOrInterfaceKeyword(): PsiElement? = findChildByType(classInterfaceTokenSet)
 
     /**
@@ -100,6 +101,7 @@ open class KtClass : KtClassOrObject {
      * Returns the `fun` keyword of a functional (SAM) interface (`fun interface`), or `null` if this declaration is not a
      * functional interface.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun getFunKeyword(): PsiElement? = modifierList?.getModifier(KtTokens.FUN_KEYWORD)
 }
 
@@ -109,7 +111,7 @@ open class KtClass : KtClassOrObject {
         "this.getOrCreatePrimaryConstructor()",
         "org.jetbrains.kotlin.idea.base.psi.getOrCreatePrimaryConstructor",
     ),
-    level = DeprecationLevel.ERROR,
+    level = DeprecationLevel.HIDDEN,
 )
 fun KtClass.createPrimaryConstructorIfAbsent(): KtPrimaryConstructor =
     KtPsiMutationService.getInstance().getOrCreatePrimaryConstructor(this)
@@ -120,7 +122,7 @@ fun KtClass.createPrimaryConstructorIfAbsent(): KtPrimaryConstructor =
         "this.getOrCreatePrimaryConstructorParameterList()",
         "org.jetbrains.kotlin.idea.base.psi.getOrCreatePrimaryConstructorParameterList",
     ),
-    level = DeprecationLevel.ERROR,
+    level = DeprecationLevel.HIDDEN,
 )
 fun KtClass.createPrimaryConstructorParameterListIfAbsent(): KtParameterList =
     KtPsiMutationService.getInstance().getOrCreatePrimaryConstructorParameterList(this)

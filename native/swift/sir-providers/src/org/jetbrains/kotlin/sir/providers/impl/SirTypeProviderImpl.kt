@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.sir.providers.source.KotlinType
 import org.jetbrains.kotlin.sir.providers.utils.KotlinCoroutineSupportModule
 import org.jetbrains.kotlin.sir.providers.utils.KotlinRuntimeModule
 import org.jetbrains.kotlin.sir.providers.utils.KotlinRuntimeSupportModule
+import org.jetbrains.kotlin.sir.providers.utils.resolveUpperBound
 import org.jetbrains.kotlin.sir.util.SirCinteropModule
 import org.jetbrains.kotlin.sir.util.SirSwiftModule
 import org.jetbrains.kotlin.sir.util.expandedType
@@ -45,8 +46,8 @@ public class SirTypeProviderImpl(
             if (requiresHashableAsAny) SirType.anyHashable else KotlinRuntimeSupportModule.kotlinBridgeableType
     }
 
+    context(ka: KaSession)
     override fun KaType.translateType(
-        ktAnalysisSession: KaSession,
         position: SirTypeVariance,
         reportErrorType: (String) -> Nothing,
         reportUnsupportedType: () -> Nothing,
@@ -126,12 +127,7 @@ public class SirTypeProviderImpl(
                             val classSymbol = kaType.symbol
                             when (val availability = classSymbol.sirAvailability()) {
                                 is SirAvailability.Available if availability.visibility < SirVisibility.PACKAGE -> null
-                                is SirAvailability.Available, is SirAvailability.Hidden ->
-                                    if (classSymbol is KaClassSymbol && classSymbol.classKind == KaClassKind.INTERFACE) {
-                                        SirExistentialType(classSymbol.toSir().allDeclarations.firstIsInstance<SirProtocol>())
-                                    } else {
-                                        nominalTypeFromClassSymbol(classSymbol)
-                                    }
+                                is SirAvailability.Available, is SirAvailability.Hidden -> typeFromUsualClassType(kaType, ctx)
                                 is SirAvailability.Unavailable -> null
                             }
                         }
@@ -263,10 +259,62 @@ public class SirTypeProviderImpl(
         return this
     }
 
-    private fun nominalTypeFromClassSymbol(
-        symbol: KaClassLikeSymbol,
-    ): SirNominalType? = sirSession.withSessions {
-        symbol.toSir().allDeclarations.firstIsInstanceOrNull<SirScopeDefiningDeclaration>()?.let(::SirNominalType)
+    private fun typeFromUsualClassType(
+        kaType: KaUsualClassType,
+        ctx: TypeTranslationCtx
+    ): SirType? = sirSession.withSessions {
+        val result = kaType.symbol.toSir()
+        val primaryDeclaration = result.primaryDeclaration ?: return@withSessions null
+        context(ctx) {
+            reifiedListType(kaType, result) ?: erasedType(primaryDeclaration)
+        }
+    }
+
+    context(session: KaSession, ctx: TypeTranslationCtx)
+    private fun reifiedListType(
+        kaType: KaType,
+        result: SirTranslationResult,
+    ): SirType? {
+        if (!sirSession.collectionsV2) return null
+        val [primaryDeclaration, typedListDeclarations] = when (result) {
+            is SirTranslationResult.RegularClass -> result.primaryDeclaration to result.typedListDeclarations
+            is SirTranslationResult.RegularInterface -> result.primaryDeclaration to result.typedListDeclarations
+            else -> null to null
+        }
+        if (primaryDeclaration == null || typedListDeclarations == null) return null
+
+        val listClassIds = listOf(StandardClassIds.List, StandardClassIds.MutableList)
+        val listType = sequence {
+            yield(kaType)
+            yieldAll(kaType.allSupertypes)
+        }.filterIsInstance<KaClassType>().firstOrNull { it.classId in listClassIds } ?: return null
+        val elementArg = listType.typeArguments.singleOrNull() as? KaTypeArgumentWithVariance ?: return null
+        // TODO: Consider handling star projections KT-88831
+        val elementType = elementArg.type.resolveUpperBound().let {
+            when {
+                it !is KaClassType -> return null
+                it.classId == KaStandardTypeClassIds.UNIT -> ctx.anyRepresentativeType().optionalIfNeeded(it)
+                else -> it.translateType(ctx)
+            }
+        }
+        if (elementType is SirErrorType || elementType is SirUnsupportedType) return null
+
+        val erasedType = erasedType(primaryDeclaration, KotlinType(kaType)) ?: return null
+        return SirType.Origin.ReifiedType.List(
+            typedProtocol = typedListDeclarations.first,
+            typedStruct = typedListDeclarations.third,
+            elementType = elementType,
+            erasedType = erasedType,
+        ).reifiedType
+    }
+
+    private fun erasedType(
+        primaryDeclaration: SirDeclaration,
+        origin: SirType.Origin = SirType.Origin.Unknown,
+    ): SirType? = when (primaryDeclaration) {
+        is SirProtocol -> SirExistentialType(listOf(primaryDeclaration to emptyList()), origin)
+        is SirScopeDefiningDeclaration -> SirNominalType(primaryDeclaration, origin = origin)
+        else -> null
     }
 
     private fun SirType.optionalIfNeeded(originalKtType: KaType): SirType = sirSession.withSessions {

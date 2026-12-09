@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.psi
 
 import com.intellij.psi.NavigatablePsiElement
-import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiReference
 
 /**
@@ -52,18 +51,7 @@ interface KtElement : NavigatablePsiElement, KtPureElement {
 
     @Deprecated(
         message = "Don't use getReference() on KtElement for the choice is unpredictable",
-        level = DeprecationLevel.ERROR,
+        level = DeprecationLevel.HIDDEN,
     )
     override fun getReference(): PsiReference?
-}
-
-/**
- * Returns the modification stamp of the nearest enclosing element that tracks one (a file, a stub-based declaration, or a supertype list).
- * The stamp changes whenever that element's subtree is modified, so it can be used to invalidate caches keyed on this element.
- */
-fun KtElement.getModificationStamp(): Long = when (this) {
-    is PsiFile -> this.modificationStamp
-    is KtDeclarationStub<*> -> this.modificationStamp
-    is KtSuperTypeList -> this.modificationStamp
-    else -> (parent as KtElement).getModificationStamp()
 }

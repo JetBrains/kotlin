@@ -12,7 +12,6 @@ import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.createCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.caches.getValue
-import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.builder.FirRegularClassBuilder
@@ -20,6 +19,7 @@ import org.jetbrains.kotlin.fir.declarations.builder.buildTypeParameter
 import org.jetbrains.kotlin.fir.declarations.utils.isClass
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
 import org.jetbrains.kotlin.fir.diagnostics.DiagnosticKind
+import org.jetbrains.kotlin.fir.extensions.NestedClassGenerationContext
 import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
@@ -27,14 +27,14 @@ import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
-import org.jetbrains.kotlin.lombok.LombokNames
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.SuperBuilder
-import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.types.Variance
 
@@ -43,17 +43,25 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         const val CLASS_TYPE_PARAMETER_INDEX_FROM_END = 2
         const val BUILDER_TYPE_PARAMETER_INDEX_FROM_END = 1
         private val startProjectionsList = listOf(ConeStarProjection, ConeStarProjection)
+        private val SELF = Name.identifier("self")
     }
 
-    private val processedBuilderKeys: FirCache<BuilderKey, Boolean, Nothing?> = session.firCachesFactory.createCache { true }
+    private val processedSymbolsForClassesWithBuilders: FirCache<FirClassSymbol<*>, Boolean, Nothing?> =
+        session.firCachesFactory.createCache { true }
 
-    override val builderModality: Modality = Modality.ABSTRACT
-
-    override val annotationClassId: ClassId = LombokNames.SUPER_BUILDER_ID
+    /**
+     * Builder class for @SuperBuilder is abstract for abstract/sealed class to instantiate,
+     * or open for open/final class to instantiate
+     */
+    override fun getBuilderModality(owner: FirClassSymbol<*>): Modality {
+        return when (val modality = owner.rawStatus.modality) {
+            null, Modality.FINAL -> Modality.OPEN
+            Modality.SEALED -> Modality.ABSTRACT
+            else -> modality
+        }
+    }
 
     override fun getBuilder(symbol: FirBasedSymbol<*>): SuperBuilder? {
-        // There is also a build impl class, but it's private, and it's used only for internal purposes. Not relevant for API.
-        if (lombokService.getBuilder(symbol) != null) return null
         return lombokService.getSuperBuilder(symbol)
     }
 
@@ -65,10 +73,14 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         return builderSymbol.typeParameterSymbols.elementAtOrNull(builderSymbol.typeParameterSymbols.size - BUILDER_TYPE_PARAMETER_INDEX_FROM_END)?.defaultType
     }
 
-    override fun MutableMap<Name, FirNamedFunctionSymbol>.addSpecialBuilderMethods(
+    override fun shouldSkipClass(classSymbol: FirClassSymbol<*>): Boolean {
+        return false
+    }
+
+    override fun MutableMap<Name, MutableList<FirNamedFunctionSymbol>>.addSpecialBuilderMethods(
         builder: SuperBuilder,
         builderSymbol: FirClassSymbol<*>,
-        builderDeclaration: FirDeclaration,
+        ownerDeclarationSymbol: FirBasedSymbol<*>,
         substitutor: ConeSubstitutor,
         existingFunctionNames: Set<Name>,
     ) {
@@ -79,7 +91,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
             builderSymbol.typeParameterSymbols.elementAtOrNull(builderSymbol.typeParameterSymbols.size - CLASS_TYPE_PARAMETER_INDEX_FROM_END)?.defaultType
                 ?: return
 
-        addIfNonClashing(Name.identifier("self"), existingFunctionNames) {
+        addFunctionIfNotClashingWithSources(SELF, existingFunctionNames, allowGeneratedClash = false) {
             builderSymbol.createJavaMethod(
                 it,
                 valueParameters = emptyList(),
@@ -89,7 +101,8 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
                 key = BuilderGeneratorKey(BuilderDeclarationType.Function.Self)
             ).symbol
         }
-        addIfNonClashing(Name.identifier(builder.buildMethodName), existingFunctionNames) {
+        val buildMethodName = Name.identifier(builder.buildMethodName)
+        addFunctionIfNotClashingWithSources(buildMethodName, existingFunctionNames, allowGeneratedClash = false) {
             builderSymbol.createJavaMethod(
                 it,
                 valueParameters = emptyList(),
@@ -98,17 +111,20 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
                 modality = Modality.ABSTRACT,
                 key = BuilderGeneratorKey(
                     BuilderDeclarationType.Function.Build(
-                        builderDeclaration.symbol, lombokService.config.singularUseGuava
+                        ownerDeclarationSymbol, lombokService.config.singularUseGuava
                     )
                 )
             ).symbol
         }
     }
 
+    override fun SuperBuilder.getSpecialBuilderMethodNames(): List<Name> = listOf(SELF, Name.identifier(buildMethodName))
+
     override fun FirRegularClassBuilder.completeBuilder(
         classSymbol: FirClassSymbol<*>,
         builderSymbol: FirClassSymbol<*>,
         builder: SuperBuilder,
+        context: NestedClassGenerationContext,
     ) {
         val classTypeParameterSymbol = FirTypeParameterSymbol()
         val builderTypeParameterSymbol = FirTypeParameterSymbol()
@@ -153,14 +169,16 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
 
             if (!superTypeSymbol.isClass) return@firstNotNullOfOrNull null
 
-            val builderNames = getBuilderNames(superTypeSymbol)
+            // The builder name derived from '@SuperBuilder' cannot be configured via the annotation and is always based on configuration.
+            // Compilation also does not always have access to a super type's source-retained '@SuperBuilder' annotation,
+            // in particular when the super type is from a dependency.
+            // Therefore, compute the builder name directly instead of using 'getBuilderClassShortName()'.
+            // If a symbol for that name does not exist in the super type, then a builder cannot be generated.
+            val builderName = session.lombokService.config.builderClassName
+                .replace("*", superTypeSymbol.name.asString())
+                .let { Name.identifier(it) }
 
-            // `@SingleBuilder` is only applicable to classes. It means it can be <= 1 builder in a super type.
-            val builderName = builderNames.firstOrNull() ?: return@firstNotNullOfOrNull null
-
-            val builderKey = BuilderKey(superTypeSymbol, builderName)
-
-            if (processedBuilderKeys.getValueIfComputed(builderKey) != null) {
+            if (processedSymbolsForClassesWithBuilders.getValueIfComputed(classSymbol) != null) {
                 return@firstNotNullOfOrNull buildErrorTypeRef {
                     diagnostic = ConeSimpleDiagnostic(
                         "Loop in supertypes involving ${superTypeSymbol.classId}",
@@ -169,20 +187,38 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
                 }
             } else {
                 // Use the mutating `getValue` because the `FirCache` doesn't provide API for elements putting
-                require(processedBuilderKeys.getValue(builderKey))
+                require(processedSymbolsForClassesWithBuilders.getValue(classSymbol))
             }
 
-            val superBuilder = builderClassesCache.getValue(builderKey) ?: return@firstNotNullOfOrNull null
+            val builderKey = BuilderKey(superTypeSymbol, builderName)
+            val existingBuilder = superTypeSymbol.existingBuilder(builderName)
+            if (existingBuilder != null) {
+                existingBuilder.constructType(
+                    typeArguments = arrayOf(
+                        *superTypeRef.coneType.typeArguments,
+                        classTypeParameterSymbol.defaultType,
+                        builderTypeParameterSymbol.defaultType,
+                    )
+                ).toFirResolvedTypeRef()
+            } else {
+                val superBuilder = builderClassesCache.getValue(builderKey, context) ?: return@firstNotNullOfOrNull null
 
-            superBuilder.constructType(
-                typeArguments = arrayOf(
-                    *superTypeRef.coneType.typeArguments,
-                    classTypeParameterSymbol.defaultType,
-                    builderTypeParameterSymbol.defaultType,
-                )
-            ).toFirResolvedTypeRef()
+                superBuilder.constructType(
+                    typeArguments = arrayOf(
+                        *superTypeRef.coneType.typeArguments,
+                        classTypeParameterSymbol.defaultType,
+                        builderTypeParameterSymbol.defaultType,
+                    )
+                ).toFirResolvedTypeRef()
+            }
         }
 
         superTypeRefs += superTypeRef ?: session.builtinTypes.anyType
+    }
+
+    override fun MutableList<BuilderDescription<SuperBuilder>>.addAnnotatedCallables(
+        owner: FirRegularClassSymbol,
+    ) {
+        // do nothing. @SuperBuilder does not support callables
     }
 }

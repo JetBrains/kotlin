@@ -1,4 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
+import org.jetbrains.kotlin.testFederation.Domain.Native
+import org.jetbrains.kotlin.testFederation.testFederation
 import java.util.zip.ZipFile
 
 plugins {
@@ -35,6 +38,7 @@ dependencies {
     embedded(project(":analysis:analysis-api-standalone:analysis-api-standalone-fir")) { isTransitive = false }
     embedded(project(lowLevelApiFir)) { isTransitive = false }
     embedded(project(":analysis:light-classes-base")) { isTransitive = false }
+    embedded(project(":analysis:light-classes-surface")) { isTransitive = false }
     embedded(project(":analysis:symbol-light-classes")) { isTransitive = false }
     embedded(project(":analysis:analysis-internal-utils")) { isTransitive = false }
     embedded(project(":analysis:decompiled:decompiler")) { isTransitive = false }
@@ -72,16 +76,6 @@ dependencies {
 
 fun registerSwiftExportEmbeddableValidationTasks(swiftExportEmbeddableJarTask: TaskProvider<out org.gradle.jvm.tasks.Jar>) {
     val runtimeClasspathCopy = configurations.runtimeClasspath.get().copyRecursive()
-    runtimeClasspathCopy.dependencies.addAll(
-        listOf(
-            /**
-             * These are needed for .kts files analysis; we don't actually want them in Swift Export, but currently ProGuard sees these in
-             * shared Analysis API code and complaints
-             */
-            dependencies.create(dependencies.project(":kotlin-scripting-compiler-embeddable")),
-            dependencies.create(dependencies.project(":kotlin-assignment-compiler-plugin.embeddable")),
-        )
-    )
 
     // FIXME: Publish the ProGuarded version of swift-export-embeddable - KT-69180
     val validateSwiftExportEmbeddableHasProperDependenciesInTheClasspath = validateEmbeddedJarClasspathUsingProguard(
@@ -132,8 +126,8 @@ dependencies {
     testImplementation(libs.junit.jupiter.api)
     testImplementation(testFixtures(project(":native:swift:swift-export-standalone-integration-tests")))
     testImplementation(testFixtures(project(":native:swift:swift-export-standalone-integration-tests:external")))
-    testImplementation(testFixtures(project(":compiler:tests-common")))
     testImplementation(testFixtures(project(":compiler:tests-common-new")))
+    testImplementation(testFixtures(project(":compiler:jvm.tests")))
 }
 
 sourceSets {
@@ -158,6 +152,7 @@ val intransitiveTestDependenciesJars = configurations.detachedConfiguration().ap
 
     dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":native:native.tests")))
     dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:tests-compiler-utils")))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:jvm.tests")))
     dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:tests-common")))
     dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:tests-common-new")))
     dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:test-infrastructure")))
@@ -226,5 +221,9 @@ projectTests {
         )
         testClassesDirs = testSourceSet.output.classesDirs
         systemProperty("ide.can.use.coroutines.fork", "false")
+
+        testFederation {
+            contractTestsFor(Native, AnalysisApi)
+        }
     }
 }

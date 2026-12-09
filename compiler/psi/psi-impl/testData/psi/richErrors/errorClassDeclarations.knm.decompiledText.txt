@@ -1,0 +1,81 @@
+// IntelliJ API Decompiler stub source generated from a class file
+// Implementation of methods is not available
+
+package test
+
+public typealias RichErrorAlias = kotlin.RichError
+
+public final error class Simple public constructor() : kotlin.RichError {
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+public error object SimpleObject : kotlin.RichError {
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+internal final error class WithMembers public constructor(code: kotlin.Int, details: kotlin.String) : kotlin.RichError {
+    public final val code: kotlin.Int /* compiled code */
+
+    private final val details: kotlin.String /* compiled code */
+
+    public final val description: kotlin.String /* compiled code */
+        public final get() { /* compiled code */ }
+
+    public final fun describe(): kotlin.Int { /* compiled code */ }
+
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+public final error class WithExplicitSupertype public constructor() : kotlin.RichError {
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+public error object ObjectWithExplicitSupertype : kotlin.RichError {
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+public final error class WithAliasedSupertype public constructor() : kotlin.RichError /* from: test.RichErrorAlias */ {
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+public final class Outer public constructor() {
+    public final error class Nested public constructor() : kotlin.RichError {
+        public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+        public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+        public open fun toString(): kotlin.String { /* compiled code */ }
+    }
+
+    public error object NestedObject : kotlin.RichError {
+        public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+        public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+        public open fun toString(): kotlin.String { /* compiled code */ }
+    }
+}

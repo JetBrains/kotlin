@@ -8,16 +8,18 @@ package org.jetbrains.kotlin.analysis.api.fir.symbols
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForDeclaration
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaBaseEmptyAnnotationList
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaBaseBackingFieldSymbolPointer
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirEmptyAnnotationList
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirBackingFieldSymbolPointer
 import org.jetbrains.kotlin.analysis.api.symbols.KaBackingFieldSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaKotlinPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.symbols.impl.FirBackingFieldSymbol
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtBackingField
 
 internal class KaFirBackingFieldSymbol private constructor(
@@ -28,7 +30,7 @@ internal class KaFirBackingFieldSymbol private constructor(
 ) : KaBackingFieldSymbol(), KaFirKtBasedSymbol<KtBackingField, FirBackingFieldSymbol> {
     constructor(declaration: KtBackingField, session: KaFirSession, owningProperty: KaFirKotlinPropertySymbol<*>) : this(
         backingPsi = declaration,
-        lazyFirSymbol = lazyFirSymbol(declaration, session),
+        lazyFirSymbol = lazyFirSymbol(declaration, analysisSession = session),
         analysisSession = session,
         backingOwningProperty = owningProperty,
     )
@@ -40,33 +42,36 @@ internal class KaFirBackingFieldSymbol private constructor(
         backingOwningProperty = owningProperty
     )
 
+    override val name: Name
+        get() = entryPointImplementation { StandardNames.BACKING_FIELD }
+
     override val owningProperty: KaKotlinPropertySymbol
-        get() = withValidityAssertion { backingOwningProperty }
+        get() = entryPointImplementation { backingOwningProperty }
 
     override val isNotDefault: Boolean
-        get() = withValidityAssertion { true }
+        get() = entryPointImplementation { true }
 
     override val origin: KaSymbolOrigin
-        get() = withValidityAssertion { KaSymbolOrigin.PROPERTY_BACKING_FIELD }
+        get() = entryPointImplementation { KaSymbolOrigin.PROPERTY_BACKING_FIELD }
 
     override val isVal: Boolean
-        get() = withValidityAssertion { backingOwningProperty.isVal }
+        get() = entryPointImplementation { backingOwningProperty.isVal }
 
     override val returnType: KaType
-        get() = withValidityAssertion { firSymbol.returnType(analysisSession.firSymbolBuilder) }
+        get() = entryPointImplementation { firSymbol.returnType() }
 
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (!backingPsi?.annotationEntries.isNullOrEmpty() || backingOwningProperty.mayHaveBackingFieldAnnotation()) {
-                KaFirAnnotationListForDeclaration.create(firSymbol, builder)
+                KaFirAnnotationListForDeclaration.create(firSymbol)
             } else {
-                KaBaseEmptyAnnotationList(token)
+                KaFirEmptyAnnotationList(this.token)
             }
         }
 
-    override fun createPointer(): KaSymbolPointer<KaBackingFieldSymbol> = withValidityAssertion {
+    override fun createPointer(): KaSymbolPointer<KaBackingFieldSymbol> = entryPointImplementation {
         psiBasedSymbolPointerOfTypeIfSource<KaBackingFieldSymbol>()
-            ?: KaBaseBackingFieldSymbolPointer(backingOwningProperty.createPointer(), this)
+            ?: KaFirBackingFieldSymbolPointer(backingOwningProperty.createPointer(), this)
     }
 
     override fun equals(other: Any?): Boolean {

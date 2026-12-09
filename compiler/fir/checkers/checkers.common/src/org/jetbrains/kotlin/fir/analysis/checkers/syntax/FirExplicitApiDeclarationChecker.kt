@@ -5,44 +5,43 @@
 
 package org.jetbrains.kotlin.fir.analysis.checkers.syntax
 
-import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.KtNodeTypes
-import org.jetbrains.kotlin.KtRealSourceElementKind
-import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.config.AnalysisFlag
 import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.config.ExplicitApiMode
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
+import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.isLocalDeclaredInBlock
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
-import org.jetbrains.kotlin.fir.analysis.getChild
+import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.impl.FirPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.effectiveVisibility
 import org.jetbrains.kotlin.fir.declarations.utils.isData
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
+import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.fir.expressions.impl.FirSingleExpressionBlock
 import org.jetbrains.kotlin.fir.resolve.transformers.publishedApiEffectiveVisibility
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.lexer.KtTokens
-import org.jetbrains.kotlin.psi.KtDeclaration
+import org.jetbrains.kotlin.fir.syntax.withSyntax
+import org.jetbrains.kotlin.syntax.KotlinSyntaxIdSets
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 
-object FirExplicitApiDeclarationChecker : FirDeclarationSyntaxChecker<FirDeclaration, KtDeclaration>() {
+object FirExplicitApiDeclarationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    override fun checkPsiOrLightTree(
-        element: FirDeclaration,
-        source: KtSourceElement,
-    ) {
+    override fun check(declaration: FirDeclaration) {
+        val source = declaration.source ?: return
         val sourceKindIsReal = source.kind is KtRealSourceElementKind
         if (!sourceKindIsReal &&
             source.kind != KtFakeSourceElementKind.PropertyFromParameter || // Fake properties from parameter should be checked for visibility
-            element.origin == FirDeclarationOrigin.ScriptCustomization.ResultProperty ||
-            element !is FirMemberDeclaration
+            declaration.origin == FirDeclarationOrigin.ScriptCustomization.ResultProperty ||
+            declaration !is FirMemberDeclaration
         ) {
             return
         }
@@ -55,27 +54,21 @@ object FirExplicitApiDeclarationChecker : FirDeclarationSyntaxChecker<FirDeclara
         val explicitReturnTypesState = extractState(AnalysisFlags.explicitReturnTypes)
         if (explicitApiState == null && explicitReturnTypesState == null) return
         // Enum entries do not have visibilities
-        if (element is FirEnumEntry) return
-        val containerEffectiveVisibility = when (val lastContainingDeclaration = context.containingDeclarations.lastOrNull()) {
-            is FirClassSymbol<*> -> lastContainingDeclaration.effectiveVisibility
-            is FirCallableSymbol<*> -> lastContainingDeclaration.effectiveVisibility
-            else -> null
-        }
+        if (declaration is FirEnumEntry) return
 
-        val shouldReportExplicitApi = (element.effectiveVisibility.publicApi || element.publishedApiEffectiveVisibility != null)
-                && containerEffectiveVisibility?.publicApi != false
-        val shouldReportNonLocalFunction = explicitReturnTypesState != null && element is FirNamedFunction && !element.isLocal
+        val shouldReportExplicitApi = isPublicApi(declaration)
+        val shouldReportNonLocalFunction = explicitReturnTypesState != null && declaration is FirNamedFunction && !declaration.isLocal
         if (!shouldReportExplicitApi && !shouldReportNonLocalFunction) {
             return
         }
 
         if (explicitApiState != null && shouldReportExplicitApi) {
-            checkVisibilityModifier(explicitApiState, element, source)
+            checkVisibilityModifier(explicitApiState, declaration, source)
         }
 
-        if (sourceKindIsReal && element is FirCallableDeclaration) {
+        if (sourceKindIsReal && declaration is FirCallableDeclaration) {
             // Don't check fake property from parameter because they always have an explicit type (otherwise it's a compiler error)
-            checkExplicitReturnType(explicitApiState ?: explicitReturnTypesState!!, element, source)
+            checkExplicitReturnType(explicitApiState ?: explicitReturnTypesState!!, declaration, source)
         }
     }
 
@@ -85,7 +78,9 @@ object FirExplicitApiDeclarationChecker : FirDeclarationSyntaxChecker<FirDeclara
         declaration: FirMemberDeclaration,
         source: KtSourceElement,
     ) {
-        val visibilityModifier = source.getChild(KtNodeTypes.MODIFIER_LIST, depth = 1)?.getChild(KtTokens.VISIBILITY_MODIFIERS)
+        val visibilityModifier = withSyntax {
+            source.getChild(KotlinSyntaxNodeTypeIds.MODIFIER_LIST, depth = 1)?.getChild(KotlinSyntaxIdSets.VISIBILITY_MODIFIERS)
+        }
         if (visibilityModifier != null) return
 
         if (explicitVisibilityIsNotRequired(declaration)) return
@@ -95,6 +90,22 @@ object FirExplicitApiDeclarationChecker : FirDeclarationSyntaxChecker<FirDeclara
             FirErrors.NO_EXPLICIT_VISIBILITY_IN_API_MODE_WARNING
         reporter.reportOn(source, factory)
     }
+
+    context(context: CheckerContext)
+    private fun isPublicApi(element: FirMemberDeclaration): Boolean {
+        val containerEffectiveVisibility = when (val last = context.containingDeclarations.lastOrNull()) {
+            is FirClassSymbol<*> -> last.effectiveVisibility
+            is FirCallableSymbol<*> -> last.effectiveVisibility
+            else -> null
+        }
+        return (element.effectiveVisibility.publicApi || element.publishedApiEffectiveVisibility != null)
+                && containerEffectiveVisibility?.publicApi != false
+    }
+
+    /** True if explicit API mode would demand a visibility modifier on this declaration. */
+    context(context: CheckerContext)
+    fun isExplicitVisibilityRequired(element: FirMemberDeclaration): Boolean =
+        element !is FirEnumEntry && isPublicApi(element) && !explicitVisibilityIsNotRequired(element)
 
     /**
      * Exclusion list:
@@ -106,6 +117,7 @@ object FirExplicitApiDeclarationChecker : FirDeclarationSyntaxChecker<FirDeclara
      * 6. Value parameter declaration
      * 7. An anonymous function
      * 8. A local named function
+     * 9. Sealed class secondary constructors (because they can't be public)
      */
     context(context: CheckerContext)
     private fun explicitVisibilityIsNotRequired(declaration: FirMemberDeclaration): Boolean {
@@ -122,6 +134,11 @@ object FirExplicitApiDeclarationChecker : FirDeclarationSyntaxChecker<FirDeclara
                     if (containingClass != null && (containingClass.isData || containingClass.isFullValueClass || containingClass.classKind == ClassKind.ANNOTATION_CLASS)) {
                         return true
                     }
+                }
+
+                // 9
+                if (declaration is FirConstructor && containingClass?.isSealed == true) {
+                    return true
                 }
 
                 // 3, 8

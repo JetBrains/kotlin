@@ -6,7 +6,9 @@
 package org.jetbrains.kotlin.fir.builder
 
 import com.intellij.psi.tree.IElementType
-import org.jetbrains.kotlin.*
+import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.KtRealSourceElementKind
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.contracts.description.LogicOperationKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
@@ -17,7 +19,7 @@ import org.jetbrains.kotlin.fir.contracts.FirLegacyRawContractDescription
 import org.jetbrains.kotlin.fir.contracts.builder.buildLegacyRawContractDescription
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.*
-import org.jetbrains.kotlin.fir.declarations.impl.FirDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirCallableDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
 import org.jetbrains.kotlin.fir.diagnostics.ConeDiagnostic
 import org.jetbrains.kotlin.fir.diagnostics.DiagnosticKind
@@ -32,6 +34,7 @@ import org.jetbrains.kotlin.fir.references.builder.buildResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.builder.buildSimpleNamedReference
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
+import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRefCopy
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildTypeProjectionWithVariance
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitTypeRefImplWithoutSource
@@ -457,7 +460,7 @@ fun <T> FirPropertyBuilder.generateAccessorsByDelegate(
             origin = FirDeclarationOrigin.Source
             returnTypeRef = FirImplicitTypeRefImplWithoutSource
             isGetter = true
-            status = FirDeclarationStatusImpl(getterStatus?.visibility ?: Visibilities.Unknown, Modality.FINAL).apply {
+            status = FirCallableDeclarationStatusImpl(getterStatus?.visibility ?: Visibilities.Unknown, Modality.FINAL).apply {
                 isInline = getterStatus?.isInline ?: isInline
                 isStatic = getterStatus?.isStatic == true
             }
@@ -508,7 +511,7 @@ fun <T> FirPropertyBuilder.generateAccessorsByDelegate(
             origin = FirDeclarationOrigin.Source
             returnTypeRef = moduleData.session.builtinTypes.unitType
             isGetter = false
-            status = FirDeclarationStatusImpl(setterStatus?.visibility ?: Visibilities.Unknown, Modality.FINAL).apply {
+            status = FirCallableDeclarationStatusImpl(setterStatus?.visibility ?: Visibilities.Unknown, Modality.FINAL).apply {
                 isInline = setterStatus?.isInline ?: isInline
                 isStatic = setterStatus?.isStatic == true
             }
@@ -756,12 +759,23 @@ fun AnnotationUseSiteTarget?.appliesToPrimaryConstructorParameter(): Boolean = t
         this == AnnotationUseSiteTarget.FILE ||
         this == AnnotationUseSiteTarget.ALL
 
+/**
+ * Builds the `Array` type of a vararg parameter whose element type is already an error type.
+ * The array type is treated as resolved, so the type resolution doesn't visit [this] type on its own:
+ * it reaches its annotations through the array type, like the one built from a resolved element type,
+ * and its partially resolved type through the `ArrayTypeFromVarargParameter` source kind.
+ */
 fun FirErrorTypeRef.wrapIntoArray(): FirResolvedTypeRef {
     val typeRef = this
     return buildResolvedTypeRef {
         source = typeRef.source
         coneType = StandardClassIds.Array.constructClassLikeType(arrayOf(ConeKotlinTypeProjectionOut(typeRef.coneType)))
-        delegatedTypeRef = typeRef.copyWithNewSourceKind(KtFakeSourceElementKind.ArrayTypeFromVarargParameter)
+        annotations += typeRef.annotations
+        // Not `copyWithNewSourceKind`: it would give the partially resolved type the source of the whole type,
+        // and the diagnostics of the partially resolved type would be lost
+        delegatedTypeRef = buildErrorTypeRefCopy(typeRef) {
+            source = typeRef.source?.fakeElement(KtFakeSourceElementKind.ArrayTypeFromVarargParameter)
+        }
     }
 }
 

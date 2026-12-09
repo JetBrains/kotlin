@@ -16,12 +16,13 @@ import org.jetbrains.kotlin.build.report.metrics.DoNothingBuildMetricsReporter
 import org.jetbrains.kotlin.buildtools.api.*
 import org.jetbrains.kotlin.buildtools.api.jvm.*
 import org.jetbrains.kotlin.cli.common.ExitCode
+import org.jetbrains.kotlin.cli.common.arguments.getFatalDiagnosticsMessage
+import org.jetbrains.kotlin.cli.common.arguments.hasFatalError
 import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
-import org.jetbrains.kotlin.cli.common.arguments.validateArguments
 import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
 import org.jetbrains.kotlin.cli.common.messages.PrintingMessageCollector
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.setupIdeaStandaloneExecution
 import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
 import org.jetbrains.kotlin.compilerRunner.KotlinCompilerRunnerUtils
@@ -137,7 +138,7 @@ internal object CompilationServiceImpl : CompilationService {
     private fun clearJarCaches() {
         ZipHandler.clearFileAccessorCache()
         @OptIn(CoreEnvironmentDeprecation::class)
-        KotlinCoreEnvironment.applicationEnvironment?.apply {
+        KotlinCoreApplicationEnvironment.instance?.apply {
             (jarFileSystem as? CoreJarFileSystem)?.clearHandlersCache()
             (jrtFileSystem as? CoreJrtFileSystem)?.clearRoots()
             idleCleanup()
@@ -166,8 +167,8 @@ internal object CompilationServiceImpl : CompilationService {
         val compiler = K2JVMCompiler()
         val parsedArguments = compiler.createArguments()
         parseCommandLineArguments(arguments, parsedArguments)
-        validateArguments(parsedArguments.errors)?.let {
-            throw CompilerArgumentsParseException(it)
+        if (parsedArguments.diagnostics.hasFatalError) {
+            throw CompilerArgumentsParseException(parsedArguments.getFatalDiagnosticsMessage())
         }
         val aggregatedIcConfiguration = compilationConfiguration.aggregatedIcConfiguration
         return when (val options = aggregatedIcConfiguration?.options) {
@@ -315,6 +316,7 @@ internal object CompilationServiceImpl : CompilationService {
                 loggerAdapter.kotlinLogger,
                 compilationConfiguration.aggregatedIcConfiguration?.options?.rootProjectDir,
                 DoNothingBuildMetricsReporter,
+                null,
             )
         ).get()
 

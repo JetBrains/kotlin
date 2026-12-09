@@ -7,13 +7,11 @@ package org.jetbrains.kotlin.analysis.api.fir.types
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
-import org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForType
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.utils.createTypePointer
-import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.types.KaDynamicType
-import org.jetbrains.kotlin.analysis.api.types.KaTypeNullability
 import org.jetbrains.kotlin.analysis.api.types.KaTypePointer
 import org.jetbrains.kotlin.analysis.api.types.KaUsualClassType
 import org.jetbrains.kotlin.fir.types.ConeDynamicType
@@ -21,31 +19,22 @@ import org.jetbrains.kotlin.fir.types.renderForDebugging
 
 internal class KaFirDynamicType(
     override val coneType: ConeDynamicType,
-    private val builder: KaSymbolByFirBuilder,
+    override val analysisSession: KaFirSession,
 ) : KaDynamicType(), KaFirType {
-    override val token: KaLifetimeToken get() = builder.token
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion {
-            KaFirAnnotationListForType.create(coneType, builder)
+        get() = entryPointImplementation {
+            KaFirAnnotationListForType.create(coneType)
         }
 
-    @Deprecated(
-        "Use `isMarkedNullable`, `isNullable` or `hasFlexibleNullability` instead. See KDocs for the migration guide",
-        replaceWith = ReplaceWith("this.isMarkedNullable"),
-        level = DeprecationLevel.HIDDEN,
-    )
-    @Suppress("DEPRECATION_ERROR")
-    override val nullability: KaTypeNullability get() = withValidityAssertion { KaTypeNullability.UNKNOWN }
-
     override val abbreviation: KaUsualClassType?
-        get() = withValidityAssertion { null }
+        get() = entryPointImplementation { null }
 
     override fun equals(other: Any?) = typeEquals(other)
     override fun hashCode() = typeHashcode()
     override fun toString() = coneType.renderForDebugging()
 
     @KaExperimentalApi
-    override fun createPointer(): KaTypePointer<KaDynamicType> = withValidityAssertion {
-        return createTypePointer(coneType, builder, ::KaFirDynamicType)
+    override fun createPointer(): KaTypePointer<KaDynamicType> = entryPointImplementation {
+        return createTypePointer(coneType, ::KaFirDynamicType)
     }
 }

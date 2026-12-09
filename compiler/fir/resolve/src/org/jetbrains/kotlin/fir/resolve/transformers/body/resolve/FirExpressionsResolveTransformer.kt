@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.fir.resolve.*
 import org.jetbrains.kotlin.fir.resolve.calls.ConeResolutionAtom
 import org.jetbrains.kotlin.fir.resolve.calls.ImplicitDispatchReceiverValue
 import org.jetbrains.kotlin.fir.resolve.calls.InaccessibleImplicitReceiverValue
+import org.jetbrains.kotlin.fir.resolve.calls.ResolvedCallArgument.VarargArgument
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.Candidate
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.FirErrorReferenceWithCandidate
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.FirNamedReferenceWithCandidate
@@ -591,8 +592,8 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
                     superReference.transformChildren(transformer, ContextIndependent)
                 }
 
-                val actualSuperType = (superReference.superTypeRef.coneType as? ConeClassLikeType)
-                    ?.fullyExpandedType()?.let { superType ->
+                val actualSuperType =
+                    (superReference.superTypeRef.coneType as? ConeClassLikeType)?.fullyExpandedClassLikeType()?.let { superType ->
                         val classId = superType.lookupTag.classId
                         val correspondingDeclaredSuperType = superTypeRefs.firstOrNull {
                             it.coneType.fullyExpandedType().classId == classId
@@ -687,10 +688,7 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
 
                 val receiver = safeCallExpression.receiver
 
-                // TODO(KT-89100) support error safe calls in DFA
-                if (safeCallExpression.kind == NullSafe) {
-                    dataFlowAnalyzer.enterSafeCallAfterNullCheck(safeCallExpression)
-                }
+                dataFlowAnalyzer.enterSafeCallAfterNullCheck(safeCallExpression)
 
                 safeCallExpression.apply {
                     checkedSubjectRef.value.propagateTypeFromOriginalReceiver(receiver, kind, components.session, components.file)
@@ -698,10 +696,7 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
                     propagateTypeFromQualifiedAccessAfterNullCheck(session, context.file)
                 }
 
-                // TODO(KT-89100) support error safe calls in DFA
-                if (safeCallExpression.kind == NullSafe) {
-                    dataFlowAnalyzer.exitSafeCall(safeCallExpression)
-                }
+                dataFlowAnalyzer.exitSafeCall(safeCallExpression)
 
                 return safeCallExpression
             }
@@ -1370,8 +1365,8 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
         ) as FirFunctionCall
     }
 
-    private fun FirTypeRef.withTypeArgumentsForBareType(argument: FirExpression, operation: FirOperation): FirTypeRef {
-        val type = coneTypeSafe<ConeClassLikeType>()?.fullyExpandedType() ?: return this
+    private fun FirTypeRef.withTypeArgumentsForBareType(argument: FirExpression): FirTypeRef {
+        val type = coneTypeSafe<ConeClassLikeType>()?.fullyExpandedClassLikeType() ?: return this
         if (type.typeArguments.isNotEmpty()) return this // TODO: Incorrect for local classes, KT-59686
         // TODO: Check equality of size of arguments and parameters?
 
@@ -1382,16 +1377,17 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
             components.context.inferenceSession.getAndSemiFixCurrentResultIfTypeVariable(it) ?: it
         }
 
-        val outerClasses by lazy(LazyThreadSafetyMode.NONE) { firClass.symbol.getClassAndItsOuterClassesWhenLocal(session) }
         val newType = components.computeRepresentativeTypeForBareType(type, originalType)
-            ?: if (
-                firClass.isLocal && firClass.typeParameters.none { it.symbol.containingDeclarationSymbol in outerClasses } &&
-                (operation == NOT_IS || operation == IS || operation == AS || operation == SAFE_AS)
-            ) {
-                firClass.defaultType()
-            } else return buildErrorTypeRef {
-                source = this@withTypeArgumentsForBareType.source
-                diagnostic = ConeNoTypeArgumentsOnRhsError(firClass.typeParameters.size, firClass.symbol)
+            ?: run {
+                val outerClasses = firClass.symbol.getClassAndItsOuterClassesWhenLocal(session)
+                if (firClass.isLocal && firClass.typeParameters.none { it.symbol.containingDeclarationSymbol in outerClasses }) {
+                    firClass.defaultType()
+                } else {
+                    return buildErrorTypeRef {
+                        source = this@withTypeArgumentsForBareType.source
+                        diagnostic = ConeNoTypeArgumentsOnRhsError(firClass.typeParameters.size, firClass.symbol)
+                    }
+                }
             }
         return if (newType.typeArguments.isEmpty()) this else withReplacedConeType(newType)
     }
@@ -1417,20 +1413,8 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
             resolved.prepareCSRHintForTypeOperatorIfNeeded()
         }
 
-        val conversionTypeRef = resolved.conversionTypeRef.withTypeArgumentsForBareType(resolved.argument, typeOperatorCall.operation)
-        resolved.transformChildren(object : FirDefaultTransformer<Any?>() {
-            override fun <E : FirElement> transformElement(element: E, data: Any?): E {
-                return element
-            }
-
-            override fun transformTypeRef(typeRef: FirTypeRef, data: Any?): FirTypeRef {
-                return if (typeRef === resolved.conversionTypeRef) {
-                    conversionTypeRef
-                } else {
-                    typeRef
-                }
-            }
-        }, null)
+        val conversionTypeRef = resolved.conversionTypeRef.withTypeArgumentsForBareType(resolved.argument)
+        resolved.replaceConversionTypeRef(conversionTypeRef)
 
         when (resolved.operation) {
             IS, NOT_IS -> {
@@ -1541,6 +1525,7 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
                             context.containingClassDeclarations,
                             context.file,
                             context.topContainerForTypeResolution,
+                            lastCompanionBlockOwner = context.lastCompanionBlockOwner,
                         )
                     )
                 }
@@ -2079,7 +2064,7 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
             is FirSuperReference -> reference.superTypeRef
                 .coneTypeSafe<ConeClassLikeType>()
                 ?.takeIf { it !is ConeErrorType }
-                ?.fullyExpandedType()
+                ?.fullyExpandedClassLikeType()
             else -> null
         }
 
@@ -2413,8 +2398,11 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
                 dispatchReceiver = lhsGetCall.dispatchReceiver
             }
             calleeReference = lhsGetCall.calleeReference
+            // The get call isn't completed again, so it keeps the type and context arguments resolved for the original one
+            typeArguments += lhsGetCall.typeArguments
+            contextArguments += lhsGetCall.contextArguments
             var i = 0
-            argumentList = lhsGetCall.argumentList.mapArguments { argument ->
+            argumentList = lhsGetCall.argumentList.mapArguments(originalArguments = indicesQualifiedAccess) { argument ->
                 if (argument is FirVarargArgumentsExpression) {
                     buildVarargArgumentsExpression {
                         val varargSize = argument.arguments.size
@@ -2486,10 +2474,20 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
             return (this as? WithExpectedType)?.arrayLiteralPosition != null
         }
 
-    private inline fun FirArgumentList.mapArguments(transform: (FirExpression) -> FirExpression): FirArgumentList =
+    /**
+     * [originalArguments] are the arguments before their mapping to parameters (varargs not packed yet), see
+     * [FirResolvedArgumentList.originalArgumentList].
+     */
+    private inline fun FirArgumentList.mapArguments(
+        originalArguments: List<FirExpression>,
+        transform: (FirExpression) -> FirExpression,
+    ): FirArgumentList =
         when (this) {
             is FirResolvedArgumentList -> buildResolvedArgumentList(
-                this,
+                original = buildArgumentList {
+                    source = this@mapArguments.source
+                    arguments += originalArguments
+                },
                 mapping = mapping.mapKeysTo(LinkedHashMap()) { transform(it.key) },
             )
             else -> buildArgumentList {

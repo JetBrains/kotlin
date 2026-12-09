@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.fir.java
 
-import com.intellij.openapi.project.Project
-import com.intellij.openapi.util.Pair
 import com.intellij.psi.*
 import com.intellij.psi.impl.cache.ModifierFlags
 import com.intellij.psi.impl.cache.TypeInfo
@@ -18,7 +16,6 @@ import com.intellij.psi.impl.java.stubs.impl.*
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.stubs.StubBase
 import com.intellij.psi.stubs.StubElement
-import com.intellij.util.ArrayUtil
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -52,10 +49,8 @@ import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
 class FirJavaElementFinder(
     private val session: FirSession,
-    project: Project
+    private val psiManager: PsiManager,
 ) : PsiElementFinder(), KotlinFinderMarker, FirSessionComponent {
-    private val psiManager = PsiManager.getInstance(project)
-
     private val firProviders: List<FirProvider> = buildList {
         add(session.firProvider)
         session.collectAllDependentSourceSessions().mapTo(this) { it.firProvider }
@@ -144,8 +139,8 @@ class FirJavaElementFinder(
 
         PsiModifierListStubImpl(stub, ModifierFlags.PUBLIC_MASK or ModifierFlags.FINAL_MASK)
         PsiTypeParameterListStubImpl(stub)
-        newReferenceList(JavaStubElementTypes.EXTENDS_LIST, stub, ArrayUtil.EMPTY_STRING_ARRAY)
-        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, stub, ArrayUtil.EMPTY_STRING_ARRAY)
+        newReferenceList(JavaStubElementTypes.EXTENDS_LIST, stub, emptyArray<String>())
+        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, stub, emptyArray<String>())
         return stub
     }
 
@@ -348,15 +343,15 @@ private fun PsiClassStubImpl<*>.addSupertypesReferencesLists(
         if (interfaceNames.isNotEmpty() && this.isAnnotationType) {
             interfaceNames.remove(CommonClassNames.JAVA_LANG_ANNOTATION_ANNOTATION)
         }
-        newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, ArrayUtil.toStringArray(interfaceNames))
-        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, this, ArrayUtil.EMPTY_STRING_ARRAY)
+        newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, interfaceNames.toTypedArray())
+        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, this, emptyArray<String>())
     } else {
         if (superName == null || "java/lang/Object" == superName || this.isEnum && "java/lang/Enum" == superName) {
-            newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, ArrayUtil.EMPTY_STRING_ARRAY)
+            newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, emptyArray<String>())
         } else {
             newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, arrayOf(superName))
         }
-        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, this, ArrayUtil.toStringArray(interfaceNames))
+        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, this, interfaceNames.toTypedArray())
     }
 
 }
@@ -409,9 +404,9 @@ private fun ConeKotlinType.mapToCanonicalString(session: FirSession): String {
 
 private fun ConeClassLikeType.mapToCanonicalString(session: FirSession): String {
     @Suppress("SuspiciousWhenOverConeKotlinType")
-    return when (this) {
-        is ConeErrorType -> ERROR_TYPE_STUB
-        else -> fullyExpandedType(session).mapToCanonicalNoExpansionString(session)
+    return when (val expandedType = this.fullyExpandedType(session)) {
+        is ConeClassLikeType -> expandedType.mapToCanonicalNoExpansionString(session)
+        else -> ERROR_TYPE_STUB
     }
 }
 

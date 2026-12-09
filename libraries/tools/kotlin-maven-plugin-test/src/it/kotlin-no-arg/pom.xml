@@ -68,22 +68,12 @@
           </execution>
         </executions>
         <configuration>
-          <compilerPlugins>
-            <plugin>no-arg</plugin>
-          </compilerPlugins>
-
-          <pluginOptions>
-            <option>no-arg:annotation=com.my.Annotation</option>
-          </pluginOptions>
+          <noArg>
+            <annotations>
+              <annotation>com.my.Annotation</annotation>
+            </annotations>
+          </noArg>
         </configuration>
-
-        <dependencies>
-          <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-maven-noarg</artifactId>
-            <version>${kotlin.version}</version>
-          </dependency>
-        </dependencies>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

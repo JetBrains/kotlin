@@ -11,18 +11,22 @@ import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
-import org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForType
+import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.getCandidateSymbols
 import org.jetbrains.kotlin.analysis.api.fir.types.qualifiers.ErrorClassTypeQualifierBuilder
 import org.jetbrains.kotlin.analysis.api.fir.utils.ConeDiagnosticPointer
 import org.jetbrains.kotlin.analysis.api.fir.utils.ConeTypePointer
+import org.jetbrains.kotlin.analysis.api.fir.utils.ConeTypeRecursionGuard
 import org.jetbrains.kotlin.analysis.api.fir.utils.buildAbbreviatedType
 import org.jetbrains.kotlin.analysis.api.fir.utils.createPointer
-import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
-import org.jetbrains.kotlin.analysis.api.types.*
+import org.jetbrains.kotlin.analysis.api.types.KaClassErrorType
+import org.jetbrains.kotlin.analysis.api.types.KaClassTypeQualifier
+import org.jetbrains.kotlin.analysis.api.types.KaTypePointer
+import org.jetbrains.kotlin.analysis.api.types.KaUsualClassType
 import org.jetbrains.kotlin.fir.diagnostics.ConeDiagnostic
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnmatchedTypeArgumentsError
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedError
@@ -36,61 +40,43 @@ import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
 internal class KaFirClassErrorType(
     override val coneType: ConeClassLikeType,
     private val coneDiagnostic: ConeDiagnostic,
-    private val builder: KaSymbolByFirBuilder,
+    override val analysisSession: KaFirSession,
 ) : KaClassErrorType(), KaFirType {
-    override val token: KaLifetimeToken get() = builder.token
 
     override val qualifiers: List<KaClassTypeQualifier>
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             when (coneDiagnostic) {
                 is ConeUnresolvedError ->
-                    ErrorClassTypeQualifierBuilder.createQualifiersForUnresolvedType(coneDiagnostic, builder)
+                    ErrorClassTypeQualifierBuilder.createQualifiersForUnresolvedType(coneDiagnostic)
                 is ConeUnmatchedTypeArgumentsError ->
-                    ErrorClassTypeQualifierBuilder.createQualifiersForUnmatchedTypeArgumentsType(coneDiagnostic, builder)
+                    ErrorClassTypeQualifierBuilder.createQualifiersForUnmatchedTypeArgumentsType(coneDiagnostic)
                 else -> error("Unsupported ${coneDiagnostic::class}")
-            }
-        }
-
-    @Deprecated(
-        "Use `isMarkedNullable`, `isNullable` or `hasFlexibleNullability` instead. See KDocs for the migration guide",
-        replaceWith = ReplaceWith("this.isMarkedNullable"),
-        level = DeprecationLevel.HIDDEN,
-    )
-    @Suppress("DEPRECATION_ERROR")
-    override val nullability: KaTypeNullability
-        get() = withValidityAssertion {
-            val coneType = coneType
-            val isNullable = if (coneType is ConeErrorType) coneType.nullable else coneType.isMarkedNullable
-            when (isNullable) {
-                true -> KaTypeNullability.NULLABLE
-                false -> KaTypeNullability.NON_NULLABLE
-                null -> KaTypeNullability.UNKNOWN
             }
         }
 
     @KaNonPublicApi
     override val presentableText: String?
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             qualifiers.joinToString(separator = ".") { it.name.asString() }
         }
 
     @KaNonPublicApi
-    override val errorMessage: String get() = withValidityAssertion { coneDiagnostic.reason }
+    override val errorMessage: String get() = entryPointImplementation { coneDiagnostic.reason }
 
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion {
-            KaFirAnnotationListForType.create(coneType, builder)
+        get() = entryPointImplementation {
+            KaFirAnnotationListForType.create(coneType)
         }
 
     override val candidateSymbols: Collection<KaClassLikeSymbol>
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             val symbols = coneDiagnostic.getCandidateSymbols().filterIsInstance<FirClassLikeSymbol<*>>()
-            symbols.map { builder.classifierBuilder.buildClassLikeSymbol(it) }
+            symbols.map { firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(it) }
         }
 
     override val abbreviation: KaUsualClassType?
-        get() = withValidityAssertion {
-            builder.buildAbbreviatedType(coneType)
+        get() = entryPointImplementation {
+            buildAbbreviatedType(coneType)
         }
 
     override fun equals(other: Any?) = typeEquals(other)
@@ -98,20 +84,21 @@ internal class KaFirClassErrorType(
     override fun toString() = coneType.renderForDebugging()
 
     @KaExperimentalApi
-    override fun createPointer(): KaTypePointer<KaClassErrorType> = withValidityAssertion {
-        return KaFirClassErrorTypePointer(coneType, coneDiagnostic, builder)
+    override fun createPointer(): KaTypePointer<KaClassErrorType> = entryPointImplementation {
+        return KaFirClassErrorTypePointer(coneType, coneDiagnostic, analysisSession, ConeTypeRecursionGuard())
     }
 }
 
 private class KaFirClassErrorTypePointer(
     coneType: ConeClassLikeType,
     coneDiagnostic: ConeDiagnostic,
-    builder: KaSymbolByFirBuilder,
+    analysisSession: KaFirSession,
+    guard: ConeTypeRecursionGuard,
 ) : KaTypePointer<KaClassErrorType> {
     private val coneTypePointer: ConeTypePointer<*> = if (coneType !is ConeErrorType) {
-        val classLikeSymbol = builder.classifierBuilder.buildClassLikeSymbolByLookupTag(coneType.lookupTag)
+        val classLikeSymbol = analysisSession.firSymbolBuilder.classifierBuilder.buildClassLikeSymbolByLookupTag(coneType.lookupTag)
         if (classLikeSymbol != null) {
-            coneType.createPointer(builder)
+            coneType.createPointer(guard, analysisSession = analysisSession)
         } else {
             val coneErrorType = ConeErrorType(
                 ConeUnresolvedSymbolError(coneType.lookupTag.classId),
@@ -121,21 +108,22 @@ private class KaFirClassErrorTypePointer(
                 attributes = coneType.attributes,
                 nullable = coneType.isMarkedNullable,
             )
-            coneErrorType.createPointer(builder)
+            coneErrorType.createPointer(guard, analysisSession = analysisSession)
         }
     } else {
-        coneType.createPointer(builder)
+        coneType.createPointer(guard, analysisSession = analysisSession)
     }
 
-    val coneDiagnosticPointer = ConeDiagnosticPointer.create(coneDiagnostic, builder)
+    val coneDiagnosticPointer = ConeDiagnosticPointer.create(coneDiagnostic, guard, analysisSession = analysisSession)
 
     @KaImplementationDetail
     override fun restore(session: KaSession): KaClassErrorType? = session.withValidityAssertion {
         requireIsInstance<KaFirSession>(session)
 
-        val coneType = coneTypePointer.restore(session) as? ConeClassLikeType ?: return null
-        val coneDiagnostic = coneDiagnosticPointer.restore(session) ?: return null
+        val guard = ConeTypeRecursionGuard()
+        val coneType = guard.restorePointer(coneTypePointer, analysisSession = session) as? ConeClassLikeType ?: return null
+        val coneDiagnostic = coneDiagnosticPointer.restore(analysisSession = session, guard = guard) ?: return null
 
-        return KaFirClassErrorType(coneType, coneDiagnostic, session.firSymbolBuilder)
+        return KaFirClassErrorType(coneType, coneDiagnostic, session)
     }
 }

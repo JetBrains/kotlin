@@ -14,8 +14,11 @@ dependencies {
     implementation(project(":compiler:frontend.common"))
     implementation(project(":compiler:frontend.common.jvm"))
     implementation(project(":compiler:fir:resolve"))
-    implementation(project(":compiler:fir:checkers:checkers.api"))
+    implementation(project(":compiler:fir:checkers:checkers.common"))
     implementation(project(":compiler:fir:fir-deserialization"))
+
+    // TODO: Get rid of the dependency on PSI, KT-63046
+    implementation(project(":compiler:frontend.common-psi"))
 
     api(project(":core:deserialization.common.jvm"))
 

@@ -87,7 +87,7 @@ internal constructor(
     @get:Input
     abstract val validationStrategy: Property<KotlinIrJsGeneratedTSValidationStrategy>
 
-    @get:Input
+    @get:Nested
     internal val nodeJsRequest: Provider<NodeJsRequest> = compilation.project.requestDefaultNodeJs()
 
     private val generatedDts

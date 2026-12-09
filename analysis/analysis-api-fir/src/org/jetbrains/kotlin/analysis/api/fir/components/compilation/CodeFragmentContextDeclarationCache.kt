@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.analysis.api.fir.components.compilation
 
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLocalContainingOrThisDeclaration
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmEvaluatorData
 import org.jetbrains.kotlin.fir.backend.Fir2IrCommonMemberStorage
@@ -14,7 +15,6 @@ import org.jetbrains.kotlin.fir.backend.Fir2IrScopeCache
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrMetadataSourceOwner
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.psi.KtBackingField
 import org.jetbrains.kotlin.psi.KtCodeFragment
 import org.jetbrains.kotlin.psi.KtDeclaration
@@ -28,11 +28,12 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
  * An explicit backing field is a lazily resolvable declaration, but its IR field shares the metadata source with the owning
  * property, and the local scope of the field initializer is preserved for the property as well.
  * Hence, the property is returned for elements inside the field.
+ * Dangling modifier lists are skipped as well, so the containing declaration is returned for elements inside them.
  *
  * @see getNonLocalContainingOrThisDeclaration
  */
 internal fun PsiElement.getNonLocalContainingOrThisDeclarationWithIrMetadata(): KtDeclaration? {
-    return getNonLocalContainingOrThisDeclaration { it !is KtBackingField }
+    return getNonLocalContainingOrThisDeclaration { it is KtDeclaration && it !is KtBackingField }
 }
 
 /**

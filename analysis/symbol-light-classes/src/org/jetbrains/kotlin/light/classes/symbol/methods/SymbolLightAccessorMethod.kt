@@ -103,7 +103,10 @@ internal class SymbolLightAccessorMethod private constructor(
     override fun getName(): String = _name
 
     private val _typeParameterList: PsiTypeParameterList? by lazyPub {
-        hasTypeParameters().ifTrue {
+        val hasTypeParameters = withPropertySymbol { it.typeParameters.isNotEmpty() } ||
+                containingClass.isDefaultImplsForInterfaceWithTypeParameters
+
+        hasTypeParameters.ifTrue {
             SymbolLightTypeParameterList(
                 owner = this,
                 symbolWithTypeParameterPointer = containingPropertySymbolPointer,
@@ -113,9 +116,7 @@ internal class SymbolLightAccessorMethod private constructor(
         }
     }
 
-    override fun hasTypeParameters(): Boolean {
-        return withPropertySymbol { it.typeParameters.isNotEmpty() } || containingClass.isDefaultImplsForInterfaceWithTypeParameters
-    }
+    override fun hasTypeParameters(): Boolean = _typeParameterList != null
 
     override fun getTypeParameterList(): PsiTypeParameterList? = _typeParameterList
     override fun getTypeParameters(): Array<PsiTypeParameter> = _typeParameterList?.typeParameters ?: PsiTypeParameter.EMPTY_ARRAY
@@ -211,9 +212,7 @@ internal class SymbolLightAccessorMethod private constructor(
     override fun isConstructor(): Boolean = false
 
     private val _isDeprecated: Boolean by lazyPub {
-        isDefaultImplsCompatibilityDelegate || withPropertySymbol { propertySymbol ->
-            propertySymbol.hasDeprecatedAnnotation() || propertySymbol.accessorSymbol.hasDeprecatedAnnotation()
-        }
+        isDefaultImplsCompatibilityDelegate || withAccessorSymbol { it.isDeprecated }
     }
 
     override fun isDeprecated(): Boolean = _isDeprecated
@@ -405,10 +404,10 @@ internal class SymbolLightAccessorMethod private constructor(
                     suppressStatic: Boolean,
                     isTopLevel: Boolean,
                     staticsFromCompanion: Boolean,
-                ): Context = with(session) {
+                ): Context {
                     // The type of the property is inspected only if it is explicitly declared
                     val hasInlineClassInPropertyType = hasInlineClassInReturnType(property)
-                    Context(
+                    return Context(
                         property = property,
                         destinationLightClass = destinationLightClass,
                         suppressStatic = suppressStatic,
@@ -500,8 +499,9 @@ internal class SymbolLightAccessorMethod private constructor(
                     )
 
             val isNonMaterializableInlineClassProperty =
-                // Accessors with JvmStatic should be materialized inside the containing inline class
+                // Static accessors, with JvmStatic or of companion block properties, are materialized inside the containing inline class
                 !context.staticsFromCompanion &&
+                        !property.isCompanion &&
                         context.destinationLightClass.isInlineClass &&
                         // Constructor properties are materialized by default
                         (property as? KaKotlinPropertySymbol)?.primaryConstructorParameter == null &&
@@ -545,6 +545,10 @@ internal class SymbolLightAccessorMethod private constructor(
             }
         }
 
+        /**
+         * `LightClassMemberUtils.lightMemberKotlinOrigin` relies on the [LightMemberOriginForDeclaration.originalElement] given here
+         * to accessors of [KaSymbolOrigin.SOURCE] properties, as it is the `kotlinOrigin` of the accessor.
+         */
         context(context: Context)
         private fun getLightMemberOriginForAccessor(accessor: KaPropertyAccessorSymbol): LightMemberOriginForDeclaration? {
             val originalElement = property.psiSafe<KtDeclaration>() ?: return null

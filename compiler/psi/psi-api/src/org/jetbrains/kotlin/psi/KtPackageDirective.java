@@ -149,7 +149,7 @@ public class KtPackageDirective extends KtModifierListOwnerStub<KotlinPlaceHolde
                     expression = "this.setPackageFqName(fqName)",
                     imports = "org.jetbrains.kotlin.idea.base.psi.setPackageFqName"
             ),
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     public void setFqName(@NotNull FqName fqName) {
@@ -181,6 +181,7 @@ public class KtPackageDirective extends KtModifierListOwnerStub<KotlinPlaceHolde
     }
 
     /** Returns the {@code package} keyword token, or {@code null} if it is absent (for an implicit root package). */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public PsiElement getPackageKeyword() {
         return findChildByType(KtTokens.PACKAGE_KEYWORD);

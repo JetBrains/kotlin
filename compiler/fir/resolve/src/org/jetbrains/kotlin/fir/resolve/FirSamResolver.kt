@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.FirTypeParameterBuilder
 import org.jetbrains.kotlin.fir.declarations.builder.buildNamedFunction
 import org.jetbrains.kotlin.fir.declarations.builder.buildValueParameter
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.diagnostics.ConeCannotInferTypeParameterType
 import org.jetbrains.kotlin.fir.diagnostics.ConeIntermediateDiagnostic
@@ -34,7 +35,6 @@ import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
-import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -55,13 +55,14 @@ class FirSamResolver(
     private val samConversionTransformers = session.extensionService.samConversionTransformers
 
     @Suppress("SuspiciousWhenOverConeKotlinType")
-    fun isSamType(type: ConeKotlinType): Boolean = when (type) {
+    fun isSamType(type: ConeKotlinType): Boolean = when (val expandedType = type.fullyExpandedType()) {
         is ConeClassLikeType -> {
-            val symbol = type.fullyExpandedType().lookupTag.toSymbol()
+            val symbol = expandedType.lookupTag.toSymbol()
             symbol is FirRegularClassSymbol && resolveFunctionTypeIfSamInterface(symbol.fir) != null
         }
 
-        is ConeFlexibleType -> isSamType(type.lowerBound) && isSamType(type.upperBound)
+        is ConeFlexibleType -> isSamType(expandedType.lowerBound) && isSamType(expandedType.upperBound)
+        is ConeUnionType -> isSamType(expandedType.primaryType)
         else -> false
     }
 
@@ -76,21 +77,23 @@ class FirSamResolver(
     data class SamConversionInfo(val functionalType: ConeKotlinType, val samType: ConeKotlinType)
 
     fun getSamInfoForPossibleSamType(type: ConeKotlinType): SamConversionInfo? {
-        return when (type) {
-            is ConeClassLikeType -> SamConversionInfo(
-                functionalType = getFunctionTypeForPossibleSamType(type.fullyExpandedType()) ?: return null,
-                samType = type
-            )
+        return when (val expandedType = type.fullyExpandedType()) {
+            is ConeClassLikeType -> {
+                SamConversionInfo(
+                    functionalType = getFunctionTypeForPossibleSamType(expandedType) ?: return null,
+                    samType = type
+                )
+            }
             is ConeFlexibleType -> {
-                val lowerType = getSamInfoForPossibleSamType(type.lowerBound)?.functionalType ?: return null
+                val lowerType = getSamInfoForPossibleSamType(expandedType.lowerBound)?.functionalType ?: return null
 
-                if (type.isTrivial) {
+                if (expandedType.isTrivial) {
                     SamConversionInfo(
                         functionalType = lowerType.lowerBoundIfFlexible().toTrivialFlexibleType(session.typeContext),
                         samType = type
                     )
                 } else {
-                    val upperType = getSamInfoForPossibleSamType(type.upperBound)?.functionalType ?: return null
+                    val upperType = getSamInfoForPossibleSamType(expandedType.upperBound)?.functionalType ?: return null
                     SamConversionInfo(
                         functionalType = ConeFlexibleType(
                             lowerType.lowerBoundIfFlexible(),
@@ -106,9 +109,9 @@ class FirSamResolver(
             is ConeDefinitelyNotNullType, is ConeIntersectionType, is ConeIntegerLiteralType,
                 -> null
 
-            is ConeCapturedType -> type.constructor.lowerType?.let { getSamInfoForPossibleSamType(it) }
+            is ConeCapturedType -> expandedType.constructor.lowerType?.let { getSamInfoForPossibleSamType(it) }
 
-            is ConeUnionType -> getSamInfoForPossibleSamType(type.primaryType)
+            is ConeUnionType -> getSamInfoForPossibleSamType(expandedType.primaryType)
         }
     }
 
@@ -130,7 +133,7 @@ class FirSamResolver(
         if (firClassOrTypeAlias is FirTypeAlias) {
             // Precompute the constructor for the base type to avoid deadlocks in the IDE.
             firClassOrTypeAlias.symbol.resolvedExpandedTypeRef.coneTypeSafe<ConeClassLikeType>()
-                ?.fullyExpandedType()?.lookupTag?.toSymbol()
+                ?.fullyExpandedType()?.classLikeLookupTagIfAny?.toSymbol()
                 ?.let { samConstructorsCache.getValue(it, this) }
         }
 
@@ -147,7 +150,7 @@ class FirSamResolver(
         val firRegularClass = when (firClassOrTypeAlias) {
             is FirRegularClass -> firClassOrTypeAlias
             is FirTypeAlias -> firClassOrTypeAlias.symbol.resolvedExpandedTypeRef.coneTypeSafe<ConeClassLikeType>()
-                ?.fullyExpandedType()?.lookupTag?.toRegularClassSymbol()?.fir
+                ?.fullyExpandedType()?.toRegularClassSymbol()?.fir
             else -> null
         } ?: return null
 
@@ -204,7 +207,15 @@ class FirSamResolver(
             source = fakeSource
             name = syntheticFunctionSymbol.name
             origin = FirDeclarationOrigin.SamConstructor
-            status = classSymbol.resolvedStatus.copy(modality = Modality.FINAL)
+            status = classSymbol.resolvedStatus.let {
+                FirResolvedCallableDeclarationStatusImpl(it.visibility, Modality.FINAL, it.effectiveVisibility).apply {
+                    isExpect = it.isExpect
+                    isActual = it.isActual
+                    isExternal = it.isExternal
+                    isFromSealedClass = it.isFromSealedClass
+                    isFromEnumClass = it.isFromEnumClass
+                }
+            }
             isLocal = firRegularClass.isLocal
             this.symbol = syntheticFunctionSymbol
             typeParameters += newTypeParameters.map { it.build() }
@@ -233,20 +244,48 @@ class FirSamResolver(
                 isCrossinline = false
                 isNoinline = false
                 isVararg = false
-                resolvePhase = FirResolvePhase.BODY_RESOLVE
+                resolvePhase = FirResolvePhase.DECLARATIONS
             }
 
+            // The annotations are shared with the SAM function, which might be not fully resolved yet in Low Level FIR.
+            // So we play safe with the same phase as fake overrides have, see `FirFakeOverrideGenerator.resolvePhaseForCopy`
             annotations += functionSymbol.annotations
 
-            resolvePhase = FirResolvePhase.BODY_RESOLVE
+            resolvePhase = FirResolvePhase.DECLARATIONS
         }.apply {
             containingClassForStaticMemberAttr = outerClassManager?.outerClass(firRegularClass.symbol)?.toLookupTag()
             nonLazyPublishedApiEffectiveVisibility = firRegularClass.nonLazyPublishedApiEffectiveVisibility
         }.symbol
     }
 
+    /**
+     * ```
+     * class MyClass<T1, ...Tn>
+     * typealias MyClassAlias<K1, ...Km> = MyClass<F1(K1, ...Km), ...Fn(K1, ...Km)>
+     *
+     * fun interface Sam<S1, ...Sx> { ... }
+     * typealias SamAlias<P1, ...Pz> = Sam<G1(P1, ...Pz), ...Gx(P1, ...Pz)>
+     *
+     * fun useSite() {
+     *     MyClassAlias<...>()
+     *     SamAlias { ... }
+     * }
+     * ```
+     * Unlike `MyClass`, `Sam` does not really have a constructor: it's an interface, and it only has
+     * one member which is its only function.
+     *
+     * Use sites of a normal `constructor(): MyClass<T1, ...Tn>` call look like `MyClass<T1, ...Tn>()`,
+     * so a typealiased call `TA<K1, ...Km>()` needs to know how the map `F` to call the constructor.
+     *
+     * Use sites of typealiased SAM interfaces are modeled in FIR using synthetic constructor-like functions
+     * which are supposed to accept the exact same parameters `P1, ...Pz` as the typealias itself and roughly
+     * look like: `fun <P1, ...Pz> samConstructor(): Sam<G1(P1, ...Pz), ...Gx(P1, ...Pz)>`.
+     * Calling them does not require knowing the substitution, which is why the [typeAliasConstructorInfo]
+     * has `substitutor = null`.
+     */
     fun buildSamConstructorForTypeAlias(typeAliasSymbol: FirTypeAliasSymbol): FirNamedFunctionSymbol? {
-        val type = typeAliasSymbol.resolvedExpandedTypeRef.coneTypeSafe<ConeClassLikeType>()?.fullyExpandedType() ?: return null
+        val type = typeAliasSymbol.resolvedExpandedTypeRef.coneTypeSafe<ConeClassLikeType>()?.fullyExpandedClassLikeType()
+            ?: return null
         val expansionRegularClass = type.lookupTag.toRegularClassSymbol()?.fir ?: return null
         val samConstructorForClass = getSamConstructor(expansionRegularClass) ?: return null
 

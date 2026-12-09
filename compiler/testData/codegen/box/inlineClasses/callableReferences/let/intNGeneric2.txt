@@ -5,7 +5,7 @@ public final class Foo {
     static method <clinit>(): void
     private method <init>(): void
     public final method bar-vRV1vHs(@org.jetbrains.annotations.Nullable p0: Value): void
-    public final method foo-YR_CVCc(@org.jetbrains.annotations.NotNull p0: java.lang.Integer): void
+    public final method foo-YR_CVCc(@org.jetbrains.annotations.Nullable p0: java.lang.Integer): void
 }
 
 @kotlin.Metadata
@@ -25,7 +25,7 @@ public final class Value {
     private final @org.jetbrains.annotations.Nullable field value: java.lang.Integer
     private synthetic method <init>(p0: java.lang.Integer): void
     public synthetic final static method box-impl(p0: java.lang.Integer): Value
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.Integer): java.lang.Integer
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.Integer): java.lang.Integer
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.Integer, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.Integer, p1: java.lang.Integer): boolean

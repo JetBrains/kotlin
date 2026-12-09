@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.test.Constructor
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
+import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor
 import org.jetbrains.kotlin.test.backend.handlers.NoIrCompilationErrorsHandler
 import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureIrHandlersStep
@@ -27,6 +28,7 @@ import org.jetbrains.kotlin.test.directives.WasmEnvironmentConfigurationDirectiv
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.frontend.fir.FirMetaInfoDiffSuppressor
 import org.jetbrains.kotlin.test.grouping.AbstractTwoStageKotlinCompilerWasmTest
+import org.jetbrains.kotlin.test.klib.KlibOnlyFirstStageStateReleaser
 import org.jetbrains.kotlin.test.model.ArtifactKinds
 import org.jetbrains.kotlin.test.model.BinaryArtifacts
 import org.jetbrains.kotlin.test.model.FrontendKinds
@@ -46,6 +48,10 @@ import org.jetbrains.kotlin.wasm.test.handlers.WasmCompilationSetsGroupingStageB
 import org.jetbrains.kotlin.wasm.test.handlers.WasmJsCoroutinesStackSwitchingBoxRunner
 import org.jetbrains.kotlin.wasm.test.providers.WasmJsLauncherAdditionalSourceProvider
 import org.jetbrains.kotlin.wasm.test.utils.configureIgnoredTestSuppressor
+import org.junit.jupiter.api.extension.ConditionEvaluationResult
+import org.junit.jupiter.api.extension.ExecutionCondition
+import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.api.extension.ExtensionContext
 
 abstract class AbstractWasmCodegenBoxTest(
     val backend: TargetBackend,
@@ -71,8 +77,6 @@ abstract class AbstractWasmCodegenBoxTest(
                 targetPlatform = platform,
                 wasmTarget = wasmTarget,
                 additionalSourceProvider = null,
-                customIgnoreDirective,
-                additionalIgnoreDirectives,
             )
             defaultDirectives {
                 +LanguageSettingsDirectives.ALLOW_KOTLIN_PACKAGE
@@ -84,6 +88,7 @@ abstract class AbstractWasmCodegenBoxTest(
             configureIgnoredTestSuppressor()
             useFailureSuppressors(
                 ::FirMetaInfoDiffSuppressor,
+                ::BlackBoxCodegenSuppressor.bind(customIgnoreDirective, additionalIgnoreDirectives)
             )
         }
         nonGroupingStage {
@@ -110,6 +115,7 @@ abstract class AbstractWasmCodegenBoxTest(
 
             facadeStep(::FirKlibSerializerCliWasmFacade)
             klibArtifactsHandlersStep()
+            useAfterAnalysisCheckers(::KlibOnlyFirstStageStateReleaser)
 
             commonConfigurationForWasmSecondStageTest(
                 pathToTestDir,
@@ -170,16 +176,41 @@ abstract class AbstractWasmJsSyntheticAccessorsBoxTest : AbstractWasmJsCodegenBo
 
 abstract class AbstractWasmJsTranslatorTest : AbstractWasmJsCodegenBoxTest("js/js.translator/testData/box/")
 
-abstract class AbstractWasmJsCodegenCoroutinesStackSwitchingTest : AbstractWasmJsCodegenBoxTest() {
-    override val wasmCompilationSetsBoxRunner: Constructor<GroupingStageHandler<BinaryArtifacts.Wasm>> = ::WasmJsCoroutinesStackSwitchingBoxRunner
+private fun TwoStageTestConfigurationBuilder.useStackSwitchingProposal() = commonConfiguration {
+    defaultDirectives {
+        +WasmEnvironmentConfigurationDirectives.USE_STACK_SWITCHING_PROPOSAL
+    }
+}
 
-    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
-        super.configure(this)
-        commonConfiguration {
-            defaultDirectives {
-                +WasmEnvironmentConfigurationDirectives.USE_STACK_SWITCHING_PROPOSAL
-            }
+abstract class AbstractWasmJsCodegenCoroutinesStackSwitchingTest : AbstractWasmJsCodegenBoxTest() {
+    override val wasmCompilationSetsBoxRunner: Constructor<GroupingStageHandler<BinaryArtifacts.Wasm>> =
+        ::WasmJsCoroutinesStackSwitchingBoxRunner
+
+    override fun configure(builder: TwoStageTestConfigurationBuilder) {
+        super.configure(builder)
+        builder.useStackSwitchingProposal()
+    }
+}
+
+// Wasmtime supports the stack switching proposal only on x86_64 Linux
+class StackSwitchingSupportedCondition : ExecutionCondition {
+    override fun evaluateExecutionCondition(context: ExtensionContext): ConditionEvaluationResult {
+        val isLinux = System.getProperty("os.name").startsWith("Linux", ignoreCase = true)
+        val isX64 = System.getProperty("os.arch").lowercase() in setOf("amd64", "x86_64")
+        return if (isLinux && isX64) {
+            ConditionEvaluationResult.enabled("Wasmtime stack switching support is enabled on x86_64 Linux")
+        } else {
+            ConditionEvaluationResult.disabled("Wasmtime supports the stack switching proposal only on x86_64 Linux")
         }
+    }
+}
+
+@WasmFirCompilerExtraTest
+@ExtendWith(StackSwitchingSupportedCondition::class)
+abstract class AbstractWasmWasiCodegenCoroutinesStackSwitchingTest : AbstractWasmWasiCodegenBoxTest() {
+    override fun configure(builder: TwoStageTestConfigurationBuilder) {
+        super.configure(builder)
+        builder.useStackSwitchingProposal()
     }
 }
 
@@ -200,14 +231,11 @@ abstract class AbstractWasmJsCodegenMultiModuleTest : AbstractWasmJsCodegenBoxTe
 }
 
 abstract class AbstractWasmJsCodegenCoroutinesStackSwitchingMultiModuleTest : AbstractWasmJsCodegenMultiModuleTest() {
-    override val wasmCompilationSetsBoxRunner: Constructor<GroupingStageHandler<BinaryArtifacts.Wasm>> = ::WasmJsCoroutinesStackSwitchingBoxRunner
+    override val wasmCompilationSetsBoxRunner: Constructor<GroupingStageHandler<BinaryArtifacts.Wasm>> =
+        ::WasmJsCoroutinesStackSwitchingBoxRunner
 
-    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
-        super.configure(this)
-        commonConfiguration {
-            defaultDirectives {
-                +WasmEnvironmentConfigurationDirectives.USE_STACK_SWITCHING_PROPOSAL
-            }
-        }
+    override fun configure(builder: TwoStageTestConfigurationBuilder) {
+        super.configure(builder)
+        builder.useStackSwitchingProposal()
     }
 }

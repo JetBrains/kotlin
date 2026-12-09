@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
+import org.jetbrains.kotlin.psi.KtVariableDeclaration
 import java.time.Duration
 
 /**
@@ -64,6 +65,9 @@ internal class LLCombinedKotlinSymbolProvider private constructor(
     private val packageProvider: KotlinPackageProvider,
     private val packageProviderForKotlinPackages: KotlinPackageProvider?,
 ) : LLSelectingCombinedSymbolProvider<LLKotlinSymbolProvider>(session, project, providers) {
+    // Possible optimization: if all `providers` have native `mayHave*` checks, the composite symbol names provider invokes the native check
+    // of each individual declaration provider, which may result in N index accesses. A native check of the merged `declarationProvider`
+    // might need only a single index access instead. Whether this is faster depends on the platform, so it should be evaluated empirically.
     override val symbolNamesProvider: FirSymbolNamesProvider = FirCompositeCachedSymbolNamesProvider.fromSymbolProviders(session, providers)
 
     private val classifierCache = NullableCaffeineCache<ClassId, FirClassLikeSymbol<*>> {
@@ -135,15 +139,21 @@ internal class LLCombinedKotlinSymbolProvider private constructor(
             getTopLevelFunctionSymbolsTo(destination, callableId, functions)
         }
 
+    /**
+     * The entries of top-level destructuring declarations are properties in FIR, so they are looked up along with the properties.
+     */
     @OptIn(FirSymbolProviderInternals::class)
     private fun getTopLevelPropertySymbolsFromCache(callableId: CallableId): List<FirPropertySymbol> =
         getCallablesFromCache(
             callableId,
             propertyCache,
-            declarationProvider::getTopLevelProperties,
-        ) { destination, callableId, properties ->
-            getTopLevelPropertySymbolsTo(destination, callableId, properties)
+            ::getTopLevelVariables,
+        ) { destination, callableId, variables ->
+            getTopLevelPropertySymbolsTo(destination, callableId, variables)
         }
+
+    private fun getTopLevelVariables(callableId: CallableId): List<KtVariableDeclaration> =
+        declarationProvider.getTopLevelProperties(callableId) + declarationProvider.getTopLevelDestructuringDeclarationEntries(callableId)
 
     /**
      * Retrieves all callables of type [S] from the given [cache] or loads them with [getCallables] and [provide].

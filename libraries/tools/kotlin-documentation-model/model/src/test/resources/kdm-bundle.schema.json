@@ -55,38 +55,38 @@
         "org.jetbrains.kotlin.documentation.KdElement": {
             "oneOf": [
                 {
-                    "$ref": "#/$defs/class"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdClass"
                 },
                 {
-                    "$ref": "#/$defs/constructor"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstructor"
                 },
                 {
-                    "$ref": "#/$defs/function"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdFunction"
                 },
                 {
-                    "$ref": "#/$defs/inheritedMember"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdInheritedMember"
                 },
                 {
-                    "$ref": "#/$defs/module"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdModule"
                 },
                 {
-                    "$ref": "#/$defs/package"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdPackage"
                 },
                 {
-                    "$ref": "#/$defs/property"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdProperty"
                 },
                 {
-                    "$ref": "#/$defs/refinedElement"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdRefinedElement"
                 },
                 {
-                    "$ref": "#/$defs/typealias"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypealias"
                 }
             ]
         },
-        "class": {
+        "org.jetbrains.kotlin.documentation.KdClass": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "class"
                 },
@@ -174,7 +174,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "classKind",
                 "isCompanion",
@@ -203,8 +203,7 @@
                 "INTERFACE",
                 "OBJECT",
                 "ENUM_CLASS",
-                "ANNOTATION_CLASS",
-                "RECORD"
+                "ANNOTATION_CLASS"
             ]
         },
         "org.jetbrains.kotlin.documentation.KdTypeParameter": {
@@ -254,32 +253,32 @@
         "org.jetbrains.kotlin.documentation.KdType": {
             "oneOf": [
                 {
-                    "$ref": "#/$defs/classLike"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdClassLikeType"
                 },
                 {
-                    "$ref": "#/$defs/definitelyNotNull"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDefinitelyNotNullType"
                 },
                 {
-                    "$ref": "#/$defs/dynamic"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDynamicType"
                 },
                 {
-                    "$ref": "#/$defs/errorUnion"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdErrorUnionType"
                 },
                 {
-                    "$ref": "#/$defs/flexible"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdFlexibleType"
                 },
                 {
-                    "$ref": "#/$defs/functional"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdFunctionalType"
                 },
                 {
-                    "$ref": "#/$defs/typeParameter"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeParameterType"
                 }
             ]
         },
-        "classLike": {
+        "org.jetbrains.kotlin.documentation.KdClassLikeType": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "classLike"
                 },
@@ -306,7 +305,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "qualifiers",
                 "classLikeId",
                 "isMarkedNullable",
@@ -336,65 +335,80 @@
         "org.jetbrains.kotlin.documentation.KdTypeProjection": {
             "oneOf": [
                 {
-                    "$ref": "#/$defs/in"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection.In"
                 },
                 {
-                    "$ref": "#/$defs/invariant"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection.Invariant"
                 },
                 {
-                    "$ref": "#/$defs/out"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection.Out"
                 },
                 {
-                    "$ref": "#/$defs/star"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection.Star"
                 }
             ]
         },
-        "in": {
+        "org.jetbrains.kotlin.documentation.KdTypeProjection.In": {
             "type": "object",
             "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "in"
+                },
                 "type": {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                 }
             },
             "required": [
+                "kind",
                 "type"
             ],
             "additionalProperties": false
         },
-        "invariant": {
+        "org.jetbrains.kotlin.documentation.KdTypeProjection.Invariant": {
             "type": "object",
             "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "invariant"
+                },
                 "type": {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                 }
             },
             "required": [
+                "kind",
                 "type"
             ],
             "additionalProperties": false
         },
-        "out": {
+        "org.jetbrains.kotlin.documentation.KdTypeProjection.Out": {
             "type": "object",
             "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "out"
+                },
                 "type": {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                 }
             },
             "required": [
+                "kind",
                 "type"
             ],
             "additionalProperties": false
         },
-        "star": {
+        "org.jetbrains.kotlin.documentation.KdTypeProjection.Star": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "star"
                 }
             },
             "required": [
-                "type"
+                "kind"
             ],
             "additionalProperties": false
         },
@@ -420,26 +434,26 @@
         "org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue": {
             "oneOf": [
                 {
-                    "$ref": "#/$defs/annotation"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.Annotation"
                 },
                 {
-                    "$ref": "#/$defs/array"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.Array"
                 },
                 {
-                    "$ref": "#/$defs/classLikeValue"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.ClassLike"
                 },
                 {
-                    "$ref": "#/$defs/const"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.Const"
                 },
                 {
-                    "$ref": "#/$defs/enumEntry"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.EnumEntry"
                 }
             ]
         },
-        "annotation": {
+        "org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.Annotation": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "annotation"
                 },
@@ -448,15 +462,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "annotation"
             ],
             "additionalProperties": false
         },
-        "array": {
+        "org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.Array": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "array"
                 },
@@ -468,32 +482,32 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "elements"
             ],
             "additionalProperties": false
         },
-        "classLikeValue": {
+        "org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.ClassLike": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
-                    "const": "classLikeValue"
+                    "const": "classLike"
                 },
                 "classLikeId": {
                     "type": "string"
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "classLikeId"
             ],
             "additionalProperties": false
         },
-        "const": {
+        "org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.Const": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "const"
                 },
@@ -502,7 +516,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "expression"
             ],
             "additionalProperties": false
@@ -533,53 +547,53 @@
         "org.jetbrains.kotlin.documentation.KdConstValue": {
             "oneOf": [
                 {
-                    "$ref": "#/$defs/boolean"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.Boolean"
                 },
                 {
-                    "$ref": "#/$defs/byte"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.Byte"
                 },
                 {
-                    "$ref": "#/$defs/char"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.Char"
                 },
                 {
-                    "$ref": "#/$defs/double"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.Double"
                 },
                 {
-                    "$ref": "#/$defs/float"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.Float"
                 },
                 {
-                    "$ref": "#/$defs/int"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.Int"
                 },
                 {
-                    "$ref": "#/$defs/long"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.Long"
                 },
                 {
-                    "$ref": "#/$defs/null"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.Null"
                 },
                 {
-                    "$ref": "#/$defs/short"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.Short"
                 },
                 {
-                    "$ref": "#/$defs/string"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.String"
                 },
                 {
-                    "$ref": "#/$defs/ubyte"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.UByte"
                 },
                 {
-                    "$ref": "#/$defs/uint"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.UInt"
                 },
                 {
-                    "$ref": "#/$defs/ulong"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.ULong"
                 },
                 {
-                    "$ref": "#/$defs/ushort"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstValue.UShort"
                 }
             ]
         },
-        "boolean": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.Boolean": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "boolean"
                 },
@@ -588,15 +602,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "byte": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.Byte": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "byte"
                 },
@@ -605,15 +619,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "char": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.Char": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "char"
                 },
@@ -622,15 +636,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "double": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.Double": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "double"
                 },
@@ -639,15 +653,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "float": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.Float": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "float"
                 },
@@ -656,15 +670,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "int": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.Int": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "int"
                 },
@@ -673,15 +687,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "long": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.Long": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "long"
                 },
@@ -690,28 +704,28 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "null": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.Null": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "null"
                 }
             },
             "required": [
-                "type"
+                "kind"
             ],
             "additionalProperties": false
         },
-        "short": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.Short": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "short"
                 },
@@ -720,15 +734,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "string": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.String": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "string"
                 },
@@ -737,15 +751,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "ubyte": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.UByte": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "ubyte"
                 },
@@ -754,15 +768,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "uint": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.UInt": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "uint"
                 },
@@ -771,15 +785,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "ulong": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.ULong": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "ulong"
                 },
@@ -788,15 +802,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
         },
-        "ushort": {
+        "org.jetbrains.kotlin.documentation.KdConstValue.UShort": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "ushort"
                 },
@@ -805,7 +819,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -849,10 +863,10 @@
             ],
             "additionalProperties": false
         },
-        "enumEntry": {
+        "org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.EnumEntry": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "enumEntry"
                 },
@@ -861,15 +875,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "enumEntryId"
             ],
             "additionalProperties": false
         },
-        "definitelyNotNull": {
+        "org.jetbrains.kotlin.documentation.KdDefinitelyNotNullType": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "definitelyNotNull"
                 },
@@ -878,28 +892,28 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "original"
             ],
             "additionalProperties": false
         },
-        "dynamic": {
+        "org.jetbrains.kotlin.documentation.KdDynamicType": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "dynamic"
                 }
             },
             "required": [
-                "type"
+                "kind"
             ],
             "additionalProperties": false
         },
-        "errorUnion": {
+        "org.jetbrains.kotlin.documentation.KdErrorUnionType": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "errorUnion"
                 },
@@ -914,16 +928,16 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "primaryType",
                 "errorTypes"
             ],
             "additionalProperties": false
         },
-        "flexible": {
+        "org.jetbrains.kotlin.documentation.KdFlexibleType": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "flexible"
                 },
@@ -935,16 +949,16 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "lowerBound",
                 "upperBound"
             ],
             "additionalProperties": false
         },
-        "functional": {
+        "org.jetbrains.kotlin.documentation.KdFunctionalType": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "functional"
                 },
@@ -952,7 +966,14 @@
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
                 },
                 "receiverType": {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
+                        }
+                    ]
                 },
                 "valueParameterTypes": {
                     "type": "array",
@@ -980,7 +1001,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "returnType",
                 "receiverType",
                 "valueParameterTypes",
@@ -991,10 +1012,10 @@
             ],
             "additionalProperties": false
         },
-        "typeParameter": {
+        "org.jetbrains.kotlin.documentation.KdTypeParameterType": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "typeParameter"
                 },
@@ -1015,7 +1036,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "containerElementId",
                 "isMarkedNullable",
@@ -1115,10 +1136,10 @@
             ],
             "additionalProperties": false
         },
-        "constructor": {
+        "org.jetbrains.kotlin.documentation.KdConstructor": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "constructor"
                 },
@@ -1182,7 +1203,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "isPrimary",
                 "isExternal",
                 "mappedTo",
@@ -1248,17 +1269,17 @@
         "org.jetbrains.kotlin.documentation.KdDefaultValueExpression": {
             "oneOf": [
                 {
-                    "$ref": "#/$defs/defined"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDefaultValueExpression.Defined"
                 },
                 {
-                    "$ref": "#/$defs/inherited"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDefaultValueExpression.Inherited"
                 }
             ]
         },
-        "defined": {
+        "org.jetbrains.kotlin.documentation.KdDefaultValueExpression.Defined": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "defined"
                 },
@@ -1267,15 +1288,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "expression"
             ],
             "additionalProperties": false
         },
-        "inherited": {
+        "org.jetbrains.kotlin.documentation.KdDefaultValueExpression.Inherited": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "inherited"
                 },
@@ -1284,7 +1305,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "elementId"
             ],
             "additionalProperties": false
@@ -1304,10 +1325,10 @@
             ],
             "additionalProperties": false
         },
-        "function": {
+        "org.jetbrains.kotlin.documentation.KdFunction": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "function"
                 },
@@ -1417,7 +1438,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "isCompanion",
                 "isExternal",
@@ -1493,10 +1514,10 @@
             ],
             "additionalProperties": false
         },
-        "inheritedMember": {
+        "org.jetbrains.kotlin.documentation.KdInheritedMember": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "inheritedMember"
                 },
@@ -1505,15 +1526,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "originalId"
             ],
             "additionalProperties": false
         },
-        "module": {
+        "org.jetbrains.kotlin.documentation.KdModule": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "module"
                 },
@@ -1537,17 +1558,17 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "packages",
                 "annotations"
             ],
             "additionalProperties": false
         },
-        "package": {
+        "org.jetbrains.kotlin.documentation.KdPackage": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "package"
                 },
@@ -1571,18 +1592,25 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "declarations",
                 "annotations"
             ],
             "additionalProperties": false
         },
-        "property": {
+        "org.jetbrains.kotlin.documentation.KdProperty": {
             "type": "object",
             "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "property"
+                },
                 "name": {
                     "type": "string"
+                },
+                "isLateinit": {
+                    "type": "boolean"
                 },
                 "isInline": {
                     "type": "boolean"
@@ -1667,6 +1695,22 @@
                 "modality": {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdModality"
                 },
+                "since": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "deprecated": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDeprecated"
+                        }
+                    ]
+                },
                 "throws": {
                     "type": "array",
                     "items": {
@@ -1684,7 +1728,9 @@
                 }
             },
             "required": [
+                "kind",
                 "name",
+                "isLateinit",
                 "isInline",
                 "isCompanion",
                 "isExternal",
@@ -1702,15 +1748,17 @@
                 "overridens",
                 "visibility",
                 "modality",
+                "since",
+                "deprecated",
                 "throws",
                 "annotations"
             ],
             "additionalProperties": false
         },
-        "refinedElement": {
+        "org.jetbrains.kotlin.documentation.KdRefinedElement": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "refinedElement"
                 },
@@ -1719,15 +1767,15 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "fragmentName"
             ],
             "additionalProperties": false
         },
-        "typealias": {
+        "org.jetbrains.kotlin.documentation.KdTypealias": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "typealias"
                 },
@@ -1779,7 +1827,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "typeParameters",
                 "underlyingType",

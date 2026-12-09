@@ -44,6 +44,7 @@ class KtTypeAlias : KtTypeParameterListOwnerStub<KotlinTypeAliasStub>, KtNamedDe
     /**
      * Returns the `typealias` keyword, or `null` if it is absent in incomplete code.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     @IfNotParsed
     fun getTypeAliasKeyword(): PsiElement? =
         findChildByType(KtTokens.TYPE_ALIAS_KEYWORD)

@@ -27,6 +27,7 @@ val kotlinGradlePluginAndItsRequired = arrayOf(
     ":kotlin-parcelize-compiler",
     ":kotlin-compiler-embeddable",
     ":native:kotlin-native-utils",
+    ":native:kotlin-konan-targets",
     ":kotlin-util-klib",
     ":kotlin-util-io",
     ":kotlin-compiler-runner",
@@ -38,6 +39,7 @@ val kotlinGradlePluginAndItsRequired = arrayOf(
     ":kotlin-gradle-plugin-idea",
     ":kotlin-gradle-plugin-idea-browser-debug",
     ":kotlin-gradle-plugin-idea-proto",
+    ":kotlin-import-models",
     ":kotlin-gradle-plugin",
     ":kotlin-tooling-metadata",
     ":kotlin-tooling-core",
@@ -85,6 +87,11 @@ val kotlinGradlePluginAndItsRequired = arrayOf(
 fun Task.dependsOnKotlinGradlePluginInstall() {
     kotlinGradlePluginAndItsRequired.forEach { dependency ->
         dependsOn("${dependency}:install")
+    }
+    // With enabled Kotlin/Native, ':compiler:build-tools:kotlin-build-tools-impl' depends at runtime
+    // on 'kotlin-native-compiler-embeddable' instead of 'kotlin-compiler-embeddable'
+    if (project.kotlinBuildProperties.isKotlinNativeEnabled.get()) {
+        dependsOn(":kotlin-native:prepare:kotlin-native-compiler-embeddable:install")
     }
 }
 

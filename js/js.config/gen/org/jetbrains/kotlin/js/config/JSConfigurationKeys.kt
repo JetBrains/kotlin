@@ -15,9 +15,6 @@ package org.jetbrains.kotlin.js.config
 import java.io.File
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.CompilerConfigurationKey
-import org.jetbrains.kotlin.incremental.js.IncrementalDataProvider
-import org.jetbrains.kotlin.incremental.js.IncrementalNextRoundChecker
-import org.jetbrains.kotlin.incremental.js.IncrementalResultsConsumer
 import org.jetbrains.kotlin.name.FqName
 
 object JSConfigurationKeys {
@@ -73,15 +70,6 @@ object JSConfigurationKeys {
 
     @JvmField
     val JS_INCREMENTAL_COMPILATION_ENABLED = CompilerConfigurationKey.create<Boolean>("JS_INCREMENTAL_COMPILATION_ENABLED")
-
-    @JvmField
-    val INCREMENTAL_DATA_PROVIDER = CompilerConfigurationKey.create<IncrementalDataProvider>("INCREMENTAL_DATA_PROVIDER")
-
-    @JvmField
-    val INCREMENTAL_RESULTS_CONSUMER = CompilerConfigurationKey.create<IncrementalResultsConsumer>("INCREMENTAL_RESULTS_CONSUMER")
-
-    @JvmField
-    val INCREMENTAL_NEXT_ROUND_CHECKER = CompilerConfigurationKey.create<IncrementalNextRoundChecker>("INCREMENTAL_NEXT_ROUND_CHECKER")
 
     @JvmField
     val FRIEND_PATHS_DISABLED = CompilerConfigurationKey.create<Boolean>("FRIEND_PATHS_DISABLED")
@@ -142,6 +130,9 @@ object JSConfigurationKeys {
     @JvmField
     val USE_ES6_CLASSES = CompilerConfigurationKey.create<Boolean>("USE_ES6_CLASSES")
 
+    @JvmField
+    val USE_ES6_CONST_LET = CompilerConfigurationKey.create<Boolean>("USE_ES6_CONST_LET")
+
     // List of KLibs for this linking phase.
     @JvmField
     val INCLUDES = CompilerConfigurationKey.create<String>("INCLUDES")
@@ -200,6 +191,10 @@ object JSConfigurationKeys {
     // Enable DCE for unused properties
     @JvmField
     val DCE_UNUSED_PROPERTIES = CompilerConfigurationKey.create<Boolean>("DCE_UNUSED_PROPERTIES")
+
+    // Compile functions with default arguments using the ES6 default parameter syntax
+    @JvmField
+    val USE_ES6_DEFAULT_ARGS = CompilerConfigurationKey.create<Boolean>("USE_ES6_DEFAULT_ARGS")
 
 }
 
@@ -262,18 +257,6 @@ var CompilerConfiguration.moduleKind: ModuleKind?
 var CompilerConfiguration.jsIncrementalCompilationEnabled: Boolean
     get() = getBoolean(JSConfigurationKeys.JS_INCREMENTAL_COMPILATION_ENABLED)
     set(value) { put(JSConfigurationKeys.JS_INCREMENTAL_COMPILATION_ENABLED, value) }
-
-var CompilerConfiguration.incrementalDataProvider: IncrementalDataProvider?
-    get() = get(JSConfigurationKeys.INCREMENTAL_DATA_PROVIDER)
-    set(value) { putIfNotNull(JSConfigurationKeys.INCREMENTAL_DATA_PROVIDER, value) }
-
-var CompilerConfiguration.incrementalResultsConsumer: IncrementalResultsConsumer?
-    get() = get(JSConfigurationKeys.INCREMENTAL_RESULTS_CONSUMER)
-    set(value) { putIfNotNull(JSConfigurationKeys.INCREMENTAL_RESULTS_CONSUMER, value) }
-
-var CompilerConfiguration.incrementalNextRoundChecker: IncrementalNextRoundChecker?
-    get() = get(JSConfigurationKeys.INCREMENTAL_NEXT_ROUND_CHECKER)
-    set(value) { putIfNotNull(JSConfigurationKeys.INCREMENTAL_NEXT_ROUND_CHECKER, value) }
 
 var CompilerConfiguration.friendPathsDisabled: Boolean
     get() = getBoolean(JSConfigurationKeys.FRIEND_PATHS_DISABLED)
@@ -339,6 +322,10 @@ var CompilerConfiguration.useEs6Classes: Boolean
     get() = getBoolean(JSConfigurationKeys.USE_ES6_CLASSES)
     set(value) { put(JSConfigurationKeys.USE_ES6_CLASSES, value) }
 
+var CompilerConfiguration.useEs6ConstLet: Boolean
+    get() = getBoolean(JSConfigurationKeys.USE_ES6_CONST_LET)
+    set(value) { put(JSConfigurationKeys.USE_ES6_CONST_LET, value) }
+
 var CompilerConfiguration.includes: String?
     get() = get(JSConfigurationKeys.INCLUDES)
     set(value) { put(JSConfigurationKeys.INCLUDES, requireNotNull(value) { "nullable values are not allowed" }) }
@@ -402,4 +389,8 @@ var CompilerConfiguration.exportUntypedAsUnknown: Boolean
 var CompilerConfiguration.dceUnusedProperties: Boolean
     get() = getBoolean(JSConfigurationKeys.DCE_UNUSED_PROPERTIES)
     set(value) { put(JSConfigurationKeys.DCE_UNUSED_PROPERTIES, value) }
+
+var CompilerConfiguration.useEs6DefaultArgs: Boolean
+    get() = getBoolean(JSConfigurationKeys.USE_ES6_DEFAULT_ARGS)
+    set(value) { put(JSConfigurationKeys.USE_ES6_DEFAULT_ARGS, value) }
 

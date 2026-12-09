@@ -16,8 +16,13 @@ import kotlin.jvm.internal.FunctionBase
 import kotlin.reflect.KParameter
 import kotlin.reflect.KType
 import kotlin.reflect.KTypeParameter
+import kotlin.reflect.KTypeProjection
+import kotlin.reflect.full.createType
 import kotlin.reflect.jvm.internal.calls.arity
 import kotlin.reflect.jvm.internal.types.AbstractKType
+import kotlin.reflect.jvm.internal.types.KTypeSubstitutor
+import kotlin.reflect.jvm.internal.types.MutableCollectionKClassImpl
+import kotlin.reflect.jvm.internal.types.createPlatformKType
 
 internal abstract class JavaKFunction(
     container: KDeclarationContainerImpl,
@@ -36,6 +41,9 @@ internal abstract class JavaKFunction(
     open val originalReturnType: AbstractKType?
         get() = null
 
+    open val overriddenBuiltinValueParameterTypes: List<KType>?
+        get() = null
+
     protected open val predefinedEnhancementInfo: PredefinedFunctionEnhancementInfo?
         get() = null
 
@@ -43,25 +51,43 @@ internal abstract class JavaKFunction(
 
     protected val enhancedSignature: EnhancedSignature? by lazy(PUBLICATION) {
         val predefinedEnhancementInfo = predefinedEnhancementInfo
-        val isKotlinContainer = (container as KClassImpl<*>).kmClass != null
+        val isKotlinContainer = (container as MemberContainer<*>).isKotlin
         val overridden = when {
-            // Fake overrides are never enhanced.
-            overriddenStorage.isFakeOverride -> return@lazy null
+            // Fake override is enhanced only in case it's an intersection override in a Java class
+            // (see `FirSignatureEnhancement.isEnhanceableIntersection`).
+            overriddenStorage.isFakeOverride -> {
+                if (isKotlinContainer) return@lazy null
+                overriddenStorage.intersectedFakeOverrides.ifEmpty { return@lazy null }
+            }
             isKotlinContainer -> {
-                // Callables in Kotlin classes are not enhanced from supertypes/nullability annotations.
-                // Only the predefined enhancement of additional built-in members applies to them (see `getAdditionalFunctions`).
-                if (predefinedEnhancementInfo == null) return@lazy null
-                emptyList()
+                // Callables in Kotlin classes are not enhanced from nullability annotations. Only the predefined enhancement of
+                // additional built-in members applies to them (see `getAdditionalFunctions`): either their own, or the one of
+                // the additional built-in members they override (e.g. `Collection.spliterator` is enhanced from `Iterable.spliterator`).
+                val overridden = computeOverriddenFunctionsForEnhancement()
+                if (predefinedEnhancementInfo == null && overridden.isEmpty()) return@lazy null
+                overridden
             }
             else -> computeOverriddenFunctionsForEnhancement()
         }
+
+        val overriddenTypeSubstitutor =
+            if (isKotlinContainer && overridden.isNotEmpty())
+                KTypeSubstitutor(container.typeParameters.associateWith { typeParameter ->
+                    KTypeProjection.invariant(
+                        createPlatformKType(typeParameter.createType(), typeParameter.createType(nullable = true), isRawType = false)
+                    )
+                })
+            else null
+
+        fun KType.asOverriddenType(): AbstractKType =
+            (overriddenTypeSubstitutor?.substituteTopLevelType(this) ?: this) as AbstractKType
 
         val enhancedReturnType = originalReturnType?.let { originalReturnType ->
             val returnTypeAnnotations =
                 if (isKotlinContainer) emptyList() else (member as Method).declaredAnnotations.toList()
             with(ReflectSignatureParts(METHOD_RETURN_TYPE, returnTypeAnnotations)) {
                 val qualifiers = originalReturnType.computeIndexedQualifiers(
-                    overridden.map { it.returnType as AbstractKType }, predefinedEnhancementInfo?.returnTypeInfo,
+                    overridden.map { it.returnType.asOverriddenType() }, predefinedEnhancementInfo?.returnTypeInfo,
                 )
                 originalReturnType.enhance(qualifiers)
             }
@@ -91,7 +117,7 @@ internal abstract class JavaKFunction(
             with(ReflectSignatureParts(VALUE_PARAMETER, annotations, containerIsVarargParameter = p.isVararg)) {
                 val type = p.type as AbstractKType
                 val qualifiers = type.computeIndexedQualifiers(
-                    overridden.map { it.parameters[p.index].type as AbstractKType }, predefinedParameterInfo,
+                    overridden.map { it.parameters[p.index].type.asOverriddenType() }, predefinedParameterInfo,
                 )
                 val enhancedType = type.enhance(qualifiers)
                 if (type === enhancedType) p
@@ -144,28 +170,37 @@ internal abstract class JavaKFunction(
         ReflectionObjectRenderer.renderFunction(this)
 }
 
+internal val JavaKFunction.knownTypeParameters: Map<TypeVariable<*>, KTypeParameter>
+    get() {
+        val ownTypeParameters = javaTypeParameters.zip(typeParameters).toMap()
+        val container = container as? MutableCollectionKClassImpl<*> ?: return ownTypeParameters
+        return ownTypeParameters + container.jClass.typeParameters.zip(container.typeParameters)
+    }
+
 internal fun JavaKFunction.computeParameters(): List<KParameter> = buildList {
     val function = this@computeParameters
 
     val isInnerClassConstructor = member is Constructor<*> && member.declaringClass.isInner
-    val knownTypeParameters = javaTypeParameters.zip(typeParameters).toMap()
+    val knownTypeParameters = knownTypeParameters
 
     val isEnumValuesValueOfMethod = member.isEnumValuesValueOfMethod()
-    val unsubstitutedParameterKTypes =
-        if (overriddenStorage.isFakeOverride)
-            overriddenStorage.overridden.first().parameters.filter { it.kind == KParameter.Kind.VALUE }.map { it.type }
-        else
-            genericParameterTypes.map { type ->
-                val nullability = if (isEnumValuesValueOfMethod) TypeNullability.NOT_NULL else TypeNullability.FLEXIBLE
-                type.toKType(knownTypeParameters, nullability)
-            }
+    val parameterKTypes = overriddenBuiltinValueParameterTypes ?: run {
+        val unsubstitutedParameterKTypes =
+            if (overriddenStorage.isFakeOverride)
+                overriddenStorage.overridden.first().parameters.filter { it.kind == KParameter.Kind.VALUE }.map { it.type }
+            else
+                genericParameterTypes.map { type ->
+                    val nullability = if (isEnumValuesValueOfMethod) TypeNullability.NOT_NULL else TypeNullability.FLEXIBLE
+                    type.toKType(knownTypeParameters, nullability)
+                }
 
-    val parameterKTypes = unsubstitutedParameterKTypes.map(function::substituteType)
+        unsubstitutedParameterKTypes.map(function::substituteType)
+    }
 
     if (isInnerClassConstructor) {
         add(InstanceParameter(function, member.declaringClass.declaringClass.kotlin))
     } else if (member is Method && !Modifier.isStatic(member.modifiers)) {
-        add(InstanceParameter(function, container as KClassImpl<*>))
+        add(InstanceParameter(function, container as MemberContainer<*>))
     }
 
     val names = Java8ParameterNamesLoader.loadParameterNames(member)

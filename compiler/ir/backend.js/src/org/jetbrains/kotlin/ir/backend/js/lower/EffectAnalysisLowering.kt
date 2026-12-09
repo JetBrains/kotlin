@@ -8,40 +8,19 @@ package org.jetbrains.kotlin.ir.backend.js.lower
 import org.jetbrains.kotlin.backend.common.BodyLoweringPass
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.backend.js.EffectAnalysisClassIds
-import org.jetbrains.kotlin.ir.backend.js.EffectsKind
-import org.jetbrains.kotlin.ir.backend.js.Effects
-import org.jetbrains.kotlin.ir.backend.js.JsCommonBackendContext
-import org.jetbrains.kotlin.ir.backend.js.JsIrBackendContext
+import org.jetbrains.kotlin.ir.backend.js.*
 import org.jetbrains.kotlin.ir.backend.js.JsLoweredDeclarationOrigin.OBJECT_GET_INSTANCE_FUNCTION
-import org.jetbrains.kotlin.ir.backend.js.effects
-import org.jetbrains.kotlin.ir.backend.js.enableEffectAnalysis
-import org.jetbrains.kotlin.ir.declarations.IrClass
-import org.jetbrains.kotlin.ir.declarations.IrConstructor
-import org.jetbrains.kotlin.ir.declarations.IrDeclaration
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin.Companion.FIELD_FOR_OBJECT_INSTANCE
+import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin.Companion.PROPERTY_BACKING_FIELD
-import org.jetbrains.kotlin.ir.declarations.IrFile
-import org.jetbrains.kotlin.ir.declarations.IrFunction
-import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
-import org.jetbrains.kotlin.ir.expressions.IrBody
-import org.jetbrains.kotlin.ir.expressions.IrFunctionAccessExpression
-import org.jetbrains.kotlin.ir.expressions.IrGetEnumValue
-import org.jetbrains.kotlin.ir.expressions.IrGetField
-import org.jetbrains.kotlin.ir.expressions.IrGetValue
-import org.jetbrains.kotlin.ir.expressions.IrSetField
-import org.jetbrains.kotlin.ir.expressions.IrSetValue
-import org.jetbrains.kotlin.ir.expressions.IrThrow
+import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.types.isUnit
-import org.jetbrains.kotlin.ir.util.constructedClass
-import org.jetbrains.kotlin.ir.util.getAnnotation
-import org.jetbrains.kotlin.ir.util.isStatic
+import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
 
 class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLoweringPass {
     override fun lower(irBody: IrBody, container: IrDeclaration) {
         if (container !is IrFunction) return
-        BodyVisitor().maybeVisit(container)
+        BodyVisitor().maybeVisit(container, 0)
     }
 
     override fun lower(irFile: IrFile) {
@@ -52,16 +31,22 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
         context.effectAnalysisFinished = true
     }
 
-    private inner class BodyVisitor : IrVisitor<Unit, Effects.Lazy>() {
+    private class Visit(val effects: Effects.Lazy, val depth: Int = 0) {
+        val function: IrFunction get() = effects.function
+        fun dependOn(cell: Effects) = effects.dependOn(cell)
+        fun setAtLeast(kind: EffectsKind) = effects.setAtLeast(kind)
+    }
+
+    private inner class BodyVisitor : IrVisitor<Unit, Visit>() {
         fun IrFunction.getConstructedClass(): IrClass? = when {
             this is IrConstructor -> this.constructedClass
             isEs6ConstructorReplacement -> parent as IrClass
             else -> null
         }
 
-        inline fun Effects.Lazy.dependOnNew(other: IrElement, with: (Effects.Lazy) -> Unit) =
+        inline fun Visit.dependOnNew(other: IrElement, with: (Visit) -> Unit) =
             Effects.Lazy(context, function, other).also {
-                with(it)
+                with(Visit(it, depth))
                 // this can happen if the lowering is ran multiple times over the same code.
                 if (other.effects != null) throw IllegalStateException("element already has effects")
                 other.effects = it
@@ -69,7 +54,8 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
                 dependOn(it)
             }
 
-        fun maybeVisit(owner: IrFunction): Effects {
+        fun maybeVisit(ownerOrFakeOverride: IrFunction, depth: Int): Effects {
+            val owner = ownerOrFakeOverride.resolveFakeOverrideOrSelf()
             owner.effects?.let { return it }
             val effectsAnnotation = owner.getAnnotation(EffectAnalysisClassIds.annotation.asSingleFqName())
             if (effectsAnnotation != null) {
@@ -81,18 +67,38 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
             if (owner.isExternal) {
                 return Effects.Exact(EffectsKind.WRITE)
             }
+
+            // Special handling for static_init functions of objects: they do some writing to the global state, but semantically their
+            // effects are the same as those of the corresponding object constructors.
+            if (owner.origin == WebStaticInitializersDeclarationLowering.STATIC_CLASS_INITIALIZER) {
+                val klass = owner.parentAsClass
+                if (klass.isObject) {
+                    return Effects.Lazy(context, owner, owner).also {
+                        owner.effects = it
+                        it.dependOn(maybeVisit(klass.primaryConstructor!!, depth + 1))
+                        it.freeze()
+                    }
+                }
+            }
+
+            if (depth >= 500) return Effects.Lazy(context, owner, owner).also {
+                owner.effects = it
+                it.setAtLeast(EffectsKind.WRITE)
+                it.freeze()
+            }
+
             return Effects.Lazy(context, owner, owner).also {
                 owner.effects = it
-                owner.accept(this, it)
+                owner.accept(this, Visit(it, depth + 1))
                 it.freeze()
             }
         }
 
-        override fun visitElement(element: IrElement, data: Effects.Lazy) {
+        override fun visitElement(element: IrElement, data: Visit) {
             element.acceptChildren(this, data)
         }
 
-        override fun visitGetValue(expression: IrGetValue, data: Effects.Lazy) {
+        override fun visitGetValue(expression: IrGetValue, data: Visit) {
             if (expression.symbol.owner.parent != data.function) {
                 // reading a non-local variable.
                 data.dependOnNew(expression) { effects ->
@@ -101,7 +107,7 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
             }
         }
 
-        override fun visitGetField(expression: IrGetField, data: Effects.Lazy) {
+        override fun visitGetField(expression: IrGetField, data: Visit) {
             if (expression.symbol.owner.origin == PROPERTY_BACKING_FIELD) {
                 // we can ignore reads from global constants here.
                 if (expression.symbol.owner.isFinal && expression.symbol.owner.parent is IrFile) {
@@ -116,11 +122,11 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
             }
             data.dependOnNew(expression) { effects ->
                 effects.setAtLeast(EffectsKind.READ)
-                super.visitGetField(expression, effects)
+                expression.acceptChildren(this, effects)
             }
         }
 
-        override fun visitSetField(expression: IrSetField, data: Effects.Lazy) {
+        override fun visitSetField(expression: IrSetField, data: Visit) {
             // we ignore writes to the object instance field because there are never any reads before them.
             if (expression.symbol.owner.origin == FIELD_FOR_OBJECT_INSTANCE) {
                 return
@@ -142,28 +148,28 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
                     }
                 }
                 effects.setAtLeast(EffectsKind.WRITE)
-                super.visitSetField(expression, effects)
+                expression.acceptChildren(this, effects)
             }
         }
 
-        override fun visitSetValue(expression: IrSetValue, data: Effects.Lazy) {
+        override fun visitSetValue(expression: IrSetValue, data: Visit) {
             data.dependOnNew(expression) { effects ->
                 if (expression.symbol.owner.parent != effects.function) {
                     // writing to non-local variable.
                     effects.setAtLeast(EffectsKind.WRITE)
                 }
-                super.visitSetValue(expression, effects)
+                expression.acceptChildren(this, effects)
             }
         }
 
-        override fun visitThrow(expression: IrThrow, data: Effects.Lazy) {
+        override fun visitThrow(expression: IrThrow, data: Visit) {
             data.dependOnNew(expression) {
                 it.setAtLeast(EffectsKind.WRITE)
             }
-            super.visitThrow(expression, data)
+            expression.acceptChildren(this, data)
         }
 
-        override fun visitFunctionAccess(expression: IrFunctionAccessExpression, data: Effects.Lazy) {
+        override fun visitFunctionAccess(expression: IrFunctionAccessExpression, data: Visit) {
             val callee = expression.symbol.owner
             // exception for Unit$getInstance, although it might not be needed.
             if (callee.origin == OBJECT_GET_INSTANCE_FUNCTION && callee.returnType.isUnit()) {
@@ -171,23 +177,42 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
             }
             data.dependOnNew(expression) { effects ->
                 if (callee.isFinal) {
-                    effects.dependOn(maybeVisit(callee))
+                    effects.dependOn(maybeVisit(callee, data.depth))
                 } else {
                     effects.setAtLeast(EffectsKind.WRITE)
                 }
-                super.visitFunctionAccess(expression, effects)
+                expression.acceptChildren(this, effects)
             }
+        }
+
+        override fun visitDynamicOperatorExpression(
+            expression: IrDynamicOperatorExpression,
+            data: Visit,
+        ) {
+            if (
+                expression.operator.isAssignmentOperator
+                || expression.operator == IrDynamicOperator.INVOKE
+                || expression.operator == IrDynamicOperator.ARRAY_ACCESS
+            ) {
+                data.dependOnNew(expression) {
+                    if (expression.operator == IrDynamicOperator.ARRAY_ACCESS && expression.arguments.size == 1) {
+                        it.setAtLeast(EffectsKind.READ)
+                    } else {
+                        it.setAtLeast(EffectsKind.WRITE)
+                    }
+                }
+            }
+            expression.acceptChildren(this, data)
         }
 
         val IrFunction.isFinal: Boolean
             get() {
                 if (this.isStatic) return true
                 if (this !is IrSimpleFunction) return true
-                if (this.modality == Modality.FINAL) return true
-                (this.parent as? IrClass)?.let {
-                    return it.modality == Modality.FINAL
+                this.parentClassOrNull?.let {
+                    if (it.modality == Modality.FINAL) return true
                 }
-                return true
+                return this.modality == Modality.FINAL
             }
     }
 }

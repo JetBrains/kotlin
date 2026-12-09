@@ -12,6 +12,12 @@ dependencies {
     api(project(":compiler:fir:raw-fir:raw-fir.common"))
     implementation(project(":compiler:fir:raw-fir:light-tree2fir"))
     implementation(project(":compiler:multiplatform-parsing"))
+    implementation(project(":core:language.syntax"))
+
+    // Currently, KMP parse trees are wrapped into the platform `FlyweightCapableTreeStructure`, which leads to using `KtLightSourceElement`.
+    // TODO: Remove the dependency in the scope of KT-91322 (when `KmpSourceElement` is introduced)
+    implementation(project(":compiler:frontend.common-psi"))
+
     implementation(libs.org.jetbrains.syntax.api)
 
     compileOnly(intellijCore())
@@ -25,6 +31,8 @@ dependencies {
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
     testFixturesApi(testFixtures(project(":compiler:fir:raw-fir:psi2fir")))
     testFixturesApi(testFixtures(project(":compiler:fir:raw-fir:raw-fir.common")))
+    testFixturesImplementation(project(":compiler:psi:parser"))
+    testImplementation(project(":compiler:psi:parser"))
 
     testCompileOnly(kotlinTest("junit"))
 }

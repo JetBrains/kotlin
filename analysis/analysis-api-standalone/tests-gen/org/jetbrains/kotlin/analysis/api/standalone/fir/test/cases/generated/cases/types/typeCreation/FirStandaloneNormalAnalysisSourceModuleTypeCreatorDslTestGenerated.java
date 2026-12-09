@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.types.typeCreation.AbstractTypeCreatorDslTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.types.typeCreation.AbstractTypeCreatorDslTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -158,6 +158,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     public void testWithAnnotations() {
       run("withAnnotations.kt");
     }
+
+    @Test
+    @TestMetadata("withAttributeAnnotations.kt")
+    public void testWithAttributeAnnotations() {
+      run("withAttributeAnnotations.kt");
+    }
   }
 
   @Nested
@@ -177,6 +183,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     @TestMetadata("fromAnotherCapturedTypeMarkedNullable.kt")
     public void testFromAnotherCapturedTypeMarkedNullable() {
       run("fromAnotherCapturedTypeMarkedNullable.kt");
+    }
+
+    @Test
+    @TestMetadata("invariantProjection.kt")
+    public void testInvariantProjection() {
+      run("invariantProjection.kt");
     }
 
     @Test
@@ -214,6 +226,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     public void testUserTypeInProjection() {
       run("userTypeInProjection.kt");
     }
+
+    @Test
+    @TestMetadata("withAttributeAnnotations.kt")
+    public void testWithAttributeAnnotations() {
+      run("withAttributeAnnotations.kt");
+    }
   }
 
   @Nested
@@ -236,6 +254,18 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     }
 
     @Test
+    @TestMetadata("functionClassWithAttributeAnnotations.kt")
+    public void testFunctionClassWithAttributeAnnotations() {
+      run("functionClassWithAttributeAnnotations.kt");
+    }
+
+    @Test
+    @TestMetadata("functionTypeAliasWithAttributeAnnotations.kt")
+    public void testFunctionTypeAliasWithAttributeAnnotations() {
+      run("functionTypeAliasWithAttributeAnnotations.kt");
+    }
+
+    @Test
     @TestMetadata("genericTypeAliasWithIntArgument.kt")
     public void testGenericTypeAliasWithIntArgument() {
       run("genericTypeAliasWithIntArgument.kt");
@@ -245,6 +275,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     @TestMetadata("genericTypeAliasWithNoArguments.kt")
     public void testGenericTypeAliasWithNoArguments() {
       run("genericTypeAliasWithNoArguments.kt");
+    }
+
+    @Test
+    @TestMetadata("innerClassWithOuterTypeArguments.kt")
+    public void testInnerClassWithOuterTypeArguments() {
+      run("innerClassWithOuterTypeArguments.kt");
     }
 
     @Test
@@ -326,6 +362,30 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     }
 
     @Test
+    @TestMetadata("userTypeWithAttributeAnnotations.kt")
+    public void testUserTypeWithAttributeAnnotations() {
+      run("userTypeWithAttributeAnnotations.kt");
+    }
+
+    @Test
+    @TestMetadata("userTypeWithNegativeAnnotation.kt")
+    public void testUserTypeWithNegativeAnnotation() {
+      run("userTypeWithNegativeAnnotation.kt");
+    }
+
+    @Test
+    @TestMetadata("userTypeWithPositiveAndNegativeAnnotations.kt")
+    public void testUserTypeWithPositiveAndNegativeAnnotations() {
+      run("userTypeWithPositiveAndNegativeAnnotations.kt");
+    }
+
+    @Test
+    @TestMetadata("userTypeWithPositiveAnnotation.kt")
+    public void testUserTypeWithPositiveAnnotation() {
+      run("userTypeWithPositiveAnnotation.kt");
+    }
+
+    @Test
     @TestMetadata("withAnnotationRequiringArguments.kt")
     public void testWithAnnotationRequiringArguments() {
       run("withAnnotationRequiringArguments.kt");
@@ -398,6 +458,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     public void testWithAnnotations() {
       run("withAnnotations.kt");
     }
+
+    @Test
+    @TestMetadata("withAttributeAnnotations.kt")
+    public void testWithAttributeAnnotations() {
+      run("withAttributeAnnotations.kt");
+    }
   }
 
   @Nested
@@ -423,6 +489,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     @TestMetadata("withAnnotations.kt")
     public void testWithAnnotations() {
       run("withAnnotations.kt");
+    }
+
+    @Test
+    @TestMetadata("withAttributeAnnotations.kt")
+    public void testWithAttributeAnnotations() {
+      run("withAttributeAnnotations.kt");
     }
   }
 
@@ -494,6 +566,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     }
 
     @Test
+    @TestMetadata("withAttributeAnnotations.kt")
+    public void testWithAttributeAnnotations() {
+      run("withAttributeAnnotations.kt");
+    }
+
+    @Test
     @TestMetadata("withDefaultValues.kt")
     public void testWithDefaultValues() {
       run("withDefaultValues.kt");
@@ -550,6 +628,18 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     }
 
     @Test
+    @TestMetadata("functionWithArityAboveMax.kt")
+    public void testFunctionWithArityAboveMax() {
+      run("functionWithArityAboveMax.kt");
+    }
+
+    @Test
+    @TestMetadata("functionWithMaxArity.kt")
+    public void testFunctionWithMaxArity() {
+      run("functionWithMaxArity.kt");
+    }
+
+    @Test
     @TestMetadata("reflectAndSuspendWithDefaultValues.kt")
     public void testReflectAndSuspendWithDefaultValues() {
       run("reflectAndSuspendWithDefaultValues.kt");
@@ -574,6 +664,18 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     }
 
     @Test
+    @TestMetadata("suspendFunctionWithArityAboveMax.kt")
+    public void testSuspendFunctionWithArityAboveMax() {
+      run("suspendFunctionWithArityAboveMax.kt");
+    }
+
+    @Test
+    @TestMetadata("suspendFunctionWithMaxArity.kt")
+    public void testSuspendFunctionWithMaxArity() {
+      run("suspendFunctionWithMaxArity.kt");
+    }
+
+    @Test
     @TestMetadata("suspendWithDefaultValues.kt")
     public void testSuspendWithDefaultValues() {
       run("suspendWithDefaultValues.kt");
@@ -592,6 +694,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     }
 
     @Test
+    @TestMetadata("withAttributeAnnotations.kt")
+    public void testWithAttributeAnnotations() {
+      run("withAttributeAnnotations.kt");
+    }
+
+    @Test
     @TestMetadata("withContextParameterReceiverAndValueParameter.kt")
     public void testWithContextParameterReceiverAndValueParameter() {
       run("withContextParameterReceiverAndValueParameter.kt");
@@ -607,6 +715,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     @TestMetadata("withPluginAnnotation.kt")
     public void testWithPluginAnnotation() {
       run("withPluginAnnotation.kt");
+    }
+
+    @Test
+    @TestMetadata("withReceiverAndAttributeAnnotations.kt")
+    public void testWithReceiverAndAttributeAnnotations() {
+      run("withReceiverAndAttributeAnnotations.kt");
     }
 
     @Test
@@ -733,6 +847,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     @TestMetadata("withAnnotations.kt")
     public void testWithAnnotations() {
       run("withAnnotations.kt");
+    }
+
+    @Test
+    @TestMetadata("withAttributeAnnotations.kt")
+    public void testWithAttributeAnnotations() {
+      run("withAttributeAnnotations.kt");
     }
 
     @Test

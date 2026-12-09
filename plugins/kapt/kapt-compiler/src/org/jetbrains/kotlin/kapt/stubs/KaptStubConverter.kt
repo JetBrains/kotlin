@@ -17,10 +17,12 @@
 package org.jetbrains.kotlin.kapt.stubs
 
 import com.sun.tools.javac.code.Flags
+import com.sun.tools.javac.code.Source
 import com.sun.tools.javac.parser.Tokens
 import com.sun.tools.javac.tree.TreeMaker
 import com.sun.tools.javac.util.Context
 import kotlinx.kapt.KaptIgnored
+import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
 import org.jetbrains.kotlin.backend.jvm.ir.fileParent
 import org.jetbrains.kotlin.backend.jvm.mapping.MethodSignatureMapper
@@ -31,7 +33,10 @@ import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
 import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.codegen.coroutines.SUSPEND_FUNCTION_COMPLETION_PARAMETER_NAME
 import org.jetbrains.kotlin.codegen.signature.BothSignatureWriter
+import org.jetbrains.kotlin.config.JVMConfigurationKeys
+import org.jetbrains.kotlin.config.JvmTarget
 import org.jetbrains.kotlin.config.LanguageVersion
+import org.jetbrains.kotlin.config.isJvmTargetValhallaCompatible
 import org.jetbrains.kotlin.constant.*
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
@@ -40,18 +45,24 @@ import org.jetbrains.kotlin.fir.analysis.checkers.classKind
 import org.jetbrains.kotlin.fir.backend.FirAnnotationSourceElement
 import org.jetbrains.kotlin.fir.backend.FirMetadataSource
 import org.jetbrains.kotlin.KtRealSourceElementKind
+import org.jetbrains.kotlin.codegen.coroutines.CONTINUATION_ASM_TYPE
 import org.jetbrains.kotlin.fir.declarations.utils.isLocal
+import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.kapt.util.superTypeCallEntryRanges
+import org.jetbrains.kotlin.fir.syntax.syntaxComponent
 import org.jetbrains.kotlin.resolve.jvm.JvmClassName
 import org.jetbrains.kotlin.fir.backend.jvm.FirJvmTypeMapper
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.*
+import org.jetbrains.kotlin.fir.expressions.impl.FirResolvedArgumentList
 import org.jetbrains.kotlin.fir.references.impl.FirPropertyFromParameterResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.resolved
+import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
 import org.jetbrains.kotlin.fir.references.toResolvedEnumEntrySymbol
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedError
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedNameError
+import org.jetbrains.kotlin.fir.resolve.forEachExpandedType
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
@@ -78,17 +89,23 @@ import org.jetbrains.kotlin.kapt.base.javac.reportKaptError
 import org.jetbrains.kotlin.kapt.base.stubs.KaptStubLineInformation
 import org.jetbrains.kotlin.kapt.base.stubs.KotlinPosition
 import org.jetbrains.kotlin.kapt.javac.KaptTreeMaker
-import org.jetbrains.kotlin.kapt.stubs.ErrorTypeCorrector.TypeKind.*
 import org.jetbrains.kotlin.kapt.stubs.SignatureParser.ClassGenericSignature
 import org.jetbrains.kotlin.kapt.util.*
 import org.jetbrains.kotlin.load.java.JvmAbi
+import org.jetbrains.kotlin.load.kotlin.ACC_IDENTITY
 import org.jetbrains.kotlin.load.kotlin.TypeMappingMode
 import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.resolve.jvm.JvmPrimitiveType
+import org.jetbrains.kotlin.types.AbstractTypeMapper.processGenericArguments
 import org.jetbrains.kotlin.types.ConstantValueKind
+import org.jetbrains.kotlin.types.TypeSystemCommonBackendContext
+import org.jetbrains.kotlin.types.Variance
+import org.jetbrains.kotlin.types.model.KotlinTypeMarker
 import org.jetbrains.kotlin.util.ArrayLiteralResolution
 import org.jetbrains.org.objectweb.asm.Opcodes
 import org.jetbrains.org.objectweb.asm.Type
+import org.jetbrains.org.objectweb.asm.TypePath
+import org.jetbrains.org.objectweb.asm.TypeReference
 import org.jetbrains.org.objectweb.asm.tree.*
 import java.io.File
 import java.lang.Deprecated
@@ -193,6 +210,43 @@ abstract class ParameterizedKaptStubConverter<
     private val strictMode = kaptContext.options[KaptFlag.STRICT]
     private val stripMetadata = kaptContext.options[KaptFlag.STRIP_METADATA]
 
+    /**
+     * The javac flag of a value class (JEP 401), or `0` if no stub declares a value class: see [computeValueClassFlag].
+     */
+    protected val valueClassFlag: Long = computeValueClassFlag()
+
+    /**
+     * Value classes are declared in the stubs only if both sides have them:
+     * - the class files of the module, so the class files of the JVM target of the compilation with its JVM preview features. In other
+     *   class files, `ACC_IDENTITY` is `ACC_SUPER`, which means nothing;
+     * - javac, with its source level and with preview features enabled while they're a preview feature (as in JDK 28). javac is asked
+     *   instead of checking the JDK version or the `--enable-preview` option, which won't be needed once they're a final feature.
+     *
+     * `Flags.VALUE_CLASS`, `Source.Feature` and `Preview` are absent from the JDK 8 API kapt is compiled against, so they're used
+     * reflectively; the bit of `Flags.VALUE_CLASS` means another flag in older javac versions. If the flag is present, javac has
+     * `Source.Feature` and `Preview`.
+     */
+    private fun computeValueClassFlag(): Long {
+        val configuration = kaptContext.configuration
+        val jvmTarget = configuration.get(JVMConfigurationKeys.JVM_TARGET) ?: JvmTarget.DEFAULT
+        if (!isJvmTargetValhallaCompatible(jvmTarget, configuration.getBoolean(JVMConfigurationKeys.ENABLE_JVM_PREVIEW))) return 0L
+
+        val flag = try {
+            Flags::class.java.getField("VALUE_CLASS").getInt(null).toLong()
+        } catch (_: NoSuchFieldException) {
+            return 0L
+        }
+        val context = kaptContext.context
+        val featureClass = Class.forName("com.sun.tools.javac.code.Source\$Feature")
+        val feature = featureClass.enumConstants.find { (it as Enum<*>).name == "VALUE_CLASSES" } ?: return 0L
+        if (featureClass.getMethod("allowedInSource", Source::class.java).invoke(feature, Source.instance(context)) != true) return 0L
+
+        val previewClass = Class.forName("com.sun.tools.javac.code.Preview")
+        val preview = previewClass.getMethod("instance", Context::class.java).invoke(null, context)
+        val isPreview = previewClass.getMethod("isPreview", featureClass).invoke(preview, feature) == true
+        return if (!isPreview || previewClass.getMethod("isEnabled").invoke(preview) == true) flag else 0L
+    }
+
     private val typeMapper = KaptTypeMapper
 
     val treeMaker = TreeMaker.instance(kaptContext.context) as KaptTreeMaker
@@ -205,36 +259,73 @@ abstract class ParameterizedKaptStubConverter<
 
     private var done = false
 
-    private val firJvmTypeMapper: FirJvmTypeMapper? = kaptContext.firSession?.let(::FirJvmTypeMapper)
+    internal val firJvmTypeMapper: FirJvmTypeMapper? = kaptContext.firSession?.let(::FirJvmTypeMapper)
 
     private val irTypeSystem = IrTypeSystemContextImpl(kaptContext.irBuiltIns)
 
     private val legacyFunctionTypeKindProjector: LegacyFunctionTypeKindProjector? =
         kaptContext.firSession?.let(::LegacyFunctionTypeKindProjector)
 
-    private fun projectLegacyFunctionTypeKindsIfNeeded(
+    internal fun projectLegacyFunctionTypeKindsIfNeeded(
         typeRef: FirTypeRef?,
         typeMappingMode: TypeMappingMode,
+        typeAnnotations: List<Pair<TypePath?, Annotation>>,
+        isVararg: Boolean,
     ): Expression? {
         val firType = typeRef?.coneTypeOrNull ?: return null
         val projectedType = legacyFunctionTypeKindProjector?.projectIfNeeded(firType) ?: return null
-        return convertFirType(projectedType, typeMappingMode)
+        return convertFirType(projectedType, typeMappingMode, typeAnnotations, isVararg)
     }
 
-    internal fun convertFirType(type: ConeKotlinType, typeMappingMode: TypeMappingMode): Expression? {
+    internal fun convertFirType(
+        type: ConeKotlinType,
+        typeMappingMode: TypeMappingMode,
+        typeAnnotations: List<Pair<TypePath?, Annotation>>,
+        isVararg: Boolean,
+    ): Expression? {
         val typeMapper = firJvmTypeMapper ?: return null
         val signatureWriter = BothSignatureWriter(BothSignatureWriter.Mode.TYPE)
         val asmType: Type = typeMapper.mapType(type, typeMappingMode, signatureWriter)
         val signature = signatureWriter.makeJavaGenericSignature()
-        return parseFieldSignatureOrUseAsmType(signature, asmType)
+        return parseTypeSignatureOrUseAsmType(signature, asmType, typeAnnotations, isVararg)
     }
 
-    private fun parseFieldSignatureOrUseAsmType(signature: String?, asmType: Type): Expression =
-        if (signature == null) {
-            makeType(asmType)
+    private fun parseTypeSignatureOrUseAsmType(
+        signature: String?,
+        asmType: Type,
+        typeAnnotations: List<Pair<TypePath?, Annotation>>,
+        isVararg: Boolean,
+    ): Expression =
+        if (signature != null) {
+            signatureParser.parseTypeSignature(signature, typeAnnotations, isVararg)
         } else {
-            signatureParser.parseFieldSignature(signature)
+            makeTypeFromAsmType(asmType, typeAnnotations, isVararg)
         }
+
+    private fun makeTypeFromAsmType(
+        asmType: Type,
+        typeAnnotations: List<Pair<TypePath?, Annotation>>,
+        isVararg: Boolean,
+    ): Expression {
+        fun TypePath?.requiresGenericSignature(): Boolean =
+            this != null && (0 until length).any { index ->
+                getStep(index) == TypePath.TYPE_ARGUMENT ||
+                        getStep(index) == TypePath.WILDCARD_BOUND
+            }
+
+        val nonGenericTypeAnnotations = typeAnnotations.filter { [path, _] -> !path.requiresGenericSignature() }
+        return when {
+            nonGenericTypeAnnotations.isNotEmpty() ->
+                signatureParser.parseTypeSignature(asmType.descriptor, nonGenericTypeAnnotations, isVararg)
+
+            isVararg -> {
+                check(asmType.sort == Type.ARRAY) { "A vararg parameter must have an array type" }
+                makeArrayType(makeType(asmType.elementType), List(asmType.dimensions) { emptyList() }, isVararg = true)
+            }
+
+            else -> makeType(asmType)
+        }
+    }
 
     override fun convert(): List<KaptStub> {
         if (kaptContext.logger.isVerbose) {
@@ -350,6 +441,11 @@ abstract class ParameterizedKaptStubConverter<
         }
     }
 
+    protected data class ClassMember<E>(
+        val element: E,
+        val data: MemberData,
+    )
+
     protected fun convertClass(clazz: ClassNode, lineMappings: KaptLineMappingCollector, packageFqName: String): Pair<String, ClassDecl>? {
         if (isSynthetic(clazz.access)) return null
         if (!checkIfValidTypeName(clazz, Type.getObjectType(clazz.name))) return null
@@ -363,7 +459,7 @@ abstract class ParameterizedKaptStubConverter<
 
         val modifiers = convertModifiers(
             clazz,
-            flags.toLong(),
+            flags.toLong() or getValueClassFlag(clazz),
             if (isEnum) ElementKind.ENUM else ElementKind.CLASS,
             packageFqName, clazz.visibleAnnotations, clazz.invisibleAnnotations, declaration.annotations
         )
@@ -371,18 +467,27 @@ abstract class ParameterizedKaptStubConverter<
         val simpleName = declaration.name.asString()
         if (!isValidIdentifier(simpleName)) return null
 
-        val rawSuperClass = makeQualifiedName(clazz.superName)
-        val rawInterfaces = clazz.interfaces.mapNotNull {
-            if (isAnnotation && it == "java/lang/annotation/Annotation") return@mapNotNull null
-            makeQualifiedName(it)
-        }
+        val recordInfo = if (supportsRecords && clazz.isRecord()) convertRecord(clazz, flags, lineMappings, packageFqName) else null
+        val typeAnnotations = collectTypeAnnotations(clazz.visibleTypeAnnotations, clazz.invisibleTypeAnnotations, clazz, packageFqName)
 
         lineMappings.registerClass(clazz)
         val classPosition = lineMappings.getPosition(clazz)
 
-        val genericType = if (clazz.signature != null)
-            signatureParser.parseClassSignature(clazz.signature)
-        else ClassGenericSignature(emptyList(), rawSuperClass, rawInterfaces)
+        val genericType = if (clazz.signature != null) {
+            signatureParser.parseClassSignature(clazz.signature, typeAnnotations)
+        } else {
+            fun rawSuperType(name: String, superTypeAnnotationIndex: Int): Expression = makeTypeFromAsmType(
+                Type.getObjectType(name), typeAnnotations.forTarget(TypeReference.newSuperTypeReference(superTypeAnnotationIndex)),
+                isVararg = false,
+            )
+
+            val rawSuperClass = rawSuperType(clazz.superName, SUPERCLASS_TYPE_ANNOTATION_INDEX)
+            val rawInterfaces = clazz.interfaces.mapIndexedNotNull { index, name ->
+                if (isAnnotation && name == "java/lang/annotation/Annotation") return@mapIndexedNotNull null
+                rawSuperType(name, index)
+            }
+            ClassGenericSignature(emptyList(), rawSuperClass, rawInterfaces)
+        }
 
         class EnumValueData(val field: FieldNode, val innerClass: InnerClassNode?, val correspondingClass: ClassNode?)
 
@@ -425,37 +530,64 @@ abstract class ParameterizedKaptStubConverter<
             )
         }
 
-        val convertedFieldsWithNode: List<Pair<FieldNode, VariableDecl>> =
-            clazz.fields.filter { !it.isEnumValue() }.mapNotNull { fieldNode ->
-                convertField(fieldNode, clazz, lineMappings, packageFqName)?.let { fieldNode to it }
-            }
-        val sortedConvertedFields: List<VariableDecl> = sortClassMembers(convertedFieldsWithNode, classPosition) {
-            val fieldNode = it.first
-            MemberData(fieldNode.name, fieldNode.desc, lineMappings.getPosition(clazz, fieldNode))
-        }.map { it.second }
+        val classMembers = mutableListOf<ClassMember<Element>>()
+        // Instance fields of a record are its components
+        clazz.fields.filter { !it.isEnumValue() && (recordInfo == null || isStatic(it.access)) }.forEach { fieldNode ->
+            val convertedField = convertField(fieldNode, clazz, lineMappings, packageFqName) ?: return@forEach
+            classMembers.add(
+                ClassMember(
+                    convertedField,
+                    MemberData(
+                        fieldNode.name,
+                        fieldNode.desc,
+                        lineMappings.getPosition(clazz, fieldNode),
+                    ),
+                )
+            )
+        }
 
         fun MethodNode.isImplicitEnumMethod() = isEnum && (
                 name == "values" && desc == "()[L${clazz.name};" ||
                         name == "valueOf" && desc == "(Ljava/lang/String;)L${clazz.name};")
 
-        val convertedMethodsWithNode: List<Pair<MethodNode, MethodDecl>> =
-            clazz.methods.filter { !it.isImplicitEnumMethod() }.mapNotNull { methodNode ->
-                convertMethod(methodNode, clazz, lineMappings, packageFqName, declaration)?.let { methodNode to it }
-            }
-        val sortedConvertedMethods: List<MethodDecl> = sortClassMembers(convertedMethodsWithNode, classPosition) {
-            val methodNode = it.first
-            MemberData(methodNode.name, methodNode.desc, lineMappings.getPosition(clazz, methodNode))
-        }.map { it.second }
-
-        val nestedClasses: List<ClassDecl> = clazz.innerClasses.mapNotNull { innerClass ->
-            if (enumValuesData.any { it.innerClass == innerClass }) return@mapNotNull null
-            if (innerClass.outerName != clazz.name) return@mapNotNull null
-            val innerClassNode = compiledClassByName[innerClass.name] ?: return@mapNotNull null
-            convertClass(innerClassNode, lineMappings, packageFqName)?.second
+        clazz.methods.filter { !it.isImplicitEnumMethod() }.forEach { methodNode ->
+            val convertedMethod =
+                convertMethod(methodNode, clazz, lineMappings, packageFqName, declaration, recordInfo)
+                    ?: return@forEach
+            classMembers.add(
+                ClassMember(
+                    convertedMethod,
+                    MemberData(
+                        methodNode.name,
+                        methodNode.desc,
+                        lineMappings.getPosition(clazz, methodNode),
+                    ),
+                )
+            )
         }
 
-        val superTypes = calculateSuperTypes(clazz, genericType, declaration)
-
+        clazz.innerClasses.forEach { innerClass ->
+            if (enumValuesData.any { it.innerClass == innerClass }) return@forEach
+            if (innerClass.outerName != clazz.name) return@forEach
+            val innerClassNode = compiledClassByName[innerClass.name] ?: return@forEach
+            val convertedClass = convertClass(innerClassNode, lineMappings, packageFqName)?.second ?: return@forEach
+            classMembers.add(
+                ClassMember(
+                    convertedClass,
+                    MemberData(
+                        innerClass.name,
+                        Type.getObjectType(innerClassNode.name).descriptor,
+                        lineMappings.getPosition(innerClassNode),
+                    ),
+                )
+            )
+        }
+        val sortedMembers =
+            sortClassMembers(classMembers, classPosition) { it.data }
+        val superTypes = calculateSuperTypes(clazz, genericType, declaration, typeAnnotations).let {
+            // A record that cannot be written as one becomes a plain class, which cannot extend java.lang.Record
+            if (supportsRecords && clazz.isRecord()) ClassSupertypes(null, it.interfaces) else it
+        }
         return simpleName to makeClassDecl(
             clazz,
             simpleName,
@@ -463,10 +595,83 @@ abstract class ParameterizedKaptStubConverter<
             genericType,
             superTypes,
             enumValues,
-            sortedConvertedFields,
-            sortedConvertedMethods,
-            nestedClasses
+            sortedMembers,
+            recordInfo?.components,
         )
+    }
+
+    private inner class RecordInfo(
+        val components: List<VariableDecl>,
+        val componentNames: List<String>,
+        val canonicalConstructorDesc: String,
+        // Java requires the canonical constructor parameters to have the component types.
+        val canonicalParameterTypes: List<Expression>,
+        val unannotatedComponentTypes: List<Expression>,
+        // `name + desc` of the component accessors
+        val accessorSignatures: Set<String>,
+        // Arguments of `this(...)` in non-canonical constructors
+        val delegationArguments: List<Expression>,
+    )
+
+    /** Returns `null` if the class cannot be written as a record, so it falls back to a class. */
+    private fun convertRecord(
+        clazz: ClassNode,
+        classFlags: Int,
+        lineMappings: KaptLineMappingCollector,
+        packageFqName: String,
+    ): RecordInfo? {
+        val recordComponents = clazz.recordComponents ?: return null
+        val canonicalConstructorDesc = recordComponents.joinToString("", "(", ")V") { it.descriptor }
+        val canonicalConstructor = clazz.methods.find { it.name == "<init>" && it.desc == canonicalConstructorDesc } ?: return null
+
+        // A Java record would expose more API than the class has: a canonical constructor at least as accessible as the record
+        // and a public accessor per component (Kotlin omits it for a private component)
+        if (accessRank(canonicalConstructor.access) < accessRank(classFlags)) return null
+        val accessorSignatures = recordComponents.mapTo(hashSetOf()) { it.name + "()" + it.descriptor }
+        val publicAccessors = clazz.methods.filter { isPublic(it.access) && !isStatic(it.access) }.mapTo(hashSetOf()) { it.name + it.desc }
+        if (!publicAccessors.containsAll(accessorSignatures)) return null
+
+        val fields = recordComponents.map { component ->
+            clazz.fields.find { it.name == component.name && !isStatic(it.access) } ?: return null
+        }
+
+        val components = fields.map { field ->
+            convertField(field, clazz, lineMappings, packageFqName, asRecordComponent = true) ?: return null
+        }
+
+        val componentTypes = fields.map { field ->
+            convertFieldType(field, clazz, collectFieldTypeAnnotations(field, clazz, packageFqName))
+        }
+        val unannotatedComponentTypes = fields.map { convertFieldType(it, clazz, emptyList()) }
+
+        val delegationArguments = recordComponents.mapIndexed { index, component ->
+            val type = Type.getType(component.descriptor)
+            val defaultValue = convertLiteral(clazz, getDefaultValue(type))
+            when (type.sort) {
+                // Cast `null` to avoid ambiguity between constructors
+                Type.OBJECT, Type.ARRAY -> makeCast(componentTypes[index], defaultValue)
+                // The default is the int `0`, and invocation arguments are not narrowed
+                Type.BYTE, Type.SHORT -> makeCast(makeType(type), defaultValue)
+                else -> defaultValue
+            }
+        }
+
+        return RecordInfo(
+            components,
+            recordComponents.map { it.name },
+            canonicalConstructorDesc,
+            canonicalParameterTypes = componentTypes,
+            unannotatedComponentTypes,
+            accessorSignatures,
+            delegationArguments,
+        )
+    }
+
+    private fun accessRank(access: Int): Int = when {
+        access and Opcodes.ACC_PUBLIC != 0 -> 3
+        access and Opcodes.ACC_PROTECTED != 0 -> 2
+        access and Opcodes.ACC_PRIVATE != 0 -> 0
+        else -> 1
     }
 
     private inline fun <T> sortClassMembers(
@@ -485,11 +690,14 @@ abstract class ParameterizedKaptStubConverter<
 
     private fun calculateSuperTypes(
         clazz: ClassNode, genericType: ClassGenericSignature<Expression, TypeParameter>, declaration: IrDeclaration,
+        typeAnnotations: List<TypeAnnotation<Annotation>>,
     ): ClassSupertypes<Expression> {
-        val hasSuperClass = clazz.superName != "java/lang/Object" && !clazz.isEnum()
+        val hasAnnotatedSuperClass =
+            typeAnnotations.forTarget(TypeReference.newSuperTypeReference(SUPERCLASS_TYPE_ANNOTATION_INDEX)).isNotEmpty()
+        val shouldEmitSuperClass = (clazz.superName != "java/lang/Object" || hasAnnotatedSuperClass) && !clazz.isEnum()
 
         val defaultSuperTypes = ClassSupertypes(
-            if (hasSuperClass) genericType.superClass else null,
+            if (shouldEmitSuperClass) genericType.superClass else null,
             genericType.interfaces
         )
 
@@ -504,24 +712,47 @@ abstract class ParameterizedKaptStubConverter<
 
         val [superClass, superInterfaces] = partitionSuperTypes(firClass) ?: return defaultSuperTypes
 
+        val session = kaptContext.firSession ?: return defaultSuperTypes
+
+        val hasErrorTypes = (listOfNotNull(superClass) + superInterfaces).any { typeRef ->
+            typeRef.coneType.forEachExpandedType(session) {
+                if (it is ConeErrorType) return@any true
+            }
+            false
+        }
+
         if ((superClass == null) == (defaultSuperTypes.superClass == null) &&
-            superInterfaces.size == defaultSuperTypes.interfaces.size
+            superInterfaces.size == defaultSuperTypes.interfaces.size &&
+            !hasErrorTypes
         ) {
             return defaultSuperTypes
         }
 
         val firFile = findFirFile(declaration)
 
-        fun nonErrorType(ref: () -> FirTypeRef?): Expression {
+        fun nonErrorType(ref: FirTypeRef): Expression {
             assert(correctErrorTypes)
 
-            return getNonErrorType<Expression>(true, SUPER_TYPE, firFile, ref) { throw SuperTypeCalculationFailure() }
+            // Error correction can change the number/order of supertypes. Match resolved types by JVM name,
+            // not their position in the source, to retain annotations on the original ASM targets.
+            val asmType = ref.coneTypeOrNull?.takeUnless { it is ConeErrorType }?.let {
+                firJvmTypeMapper?.mapType(it, TypeMappingMode.SUPER_TYPE)
+            }
+            val superTypeAnnotationIndex = when (asmType?.internalName) {
+                null -> null
+                clazz.superName -> SUPERCLASS_TYPE_ANNOTATION_INDEX
+                else -> clazz.interfaces.indexOf(asmType.internalName).takeIf { it >= 0 }
+            }
+            val annotations = superTypeAnnotationIndex?.let { typeAnnotations.forTarget(TypeReference.newSuperTypeReference(it)) }.orEmpty()
+            return getNonErrorType<Expression>(true, firFile, { ref }, annotations, TypeMappingMode.SUPER_TYPE, false) {
+                throw SuperTypeCalculationFailure()
+            }
         }
 
         return try {
             ClassSupertypes(
-                superClass?.let { nonErrorType { it } },
-                superInterfaces.map { nonErrorType { it } }
+                superClass?.let { nonErrorType(it) },
+                superInterfaces.map { nonErrorType(it) }
             )
         } catch (_: SuperTypeCalculationFailure) {
             defaultSuperTypes
@@ -534,7 +765,7 @@ abstract class ParameterizedKaptStubConverter<
             .takeIf { it.isNotEmpty() }
             ?: return Pair(null, emptyList())
 
-        val callEntryRanges = firClass.source?.superTypeCallEntryRanges().orEmpty()
+        val callEntryRanges = with(firClass.moduleData.session.syntaxComponent) { firClass.source?.superTypeCallEntryRanges() }.orEmpty()
 
         fun FirTypeRef.isSuperTypeCallEntry(): Boolean {
             val source = this.source ?: return false
@@ -645,6 +876,12 @@ abstract class ParameterizedKaptStubConverter<
         return doesInnerClassNameConflictWithOuter(clazz, containingClassForOuterClass)
     }
 
+    // A Valhalla value class (JEP 401) is a class without ACC_IDENTITY, if the class files of the module can have value classes, which
+    // [valueClassFlag] accounts for. The class file is checked instead of the declaration, as a Kotlin value class can be compiled as an
+    // identity class, e.g., without Valhalla value classes or because of its superclass.
+    private fun getValueClassFlag(clazz: ClassNode): Long =
+        if (clazz.access and (Opcodes.ACC_INTERFACE or ACC_IDENTITY) == 0) valueClassFlag else 0L
+
     private fun getClassAccessFlags(clazz: ClassNode, irClass: IrClass): Int {
         var access = clazz.access
         if (irClass.isEnumClass) {
@@ -669,13 +906,16 @@ abstract class ParameterizedKaptStubConverter<
         lineMappings: KaptLineMappingCollector,
         packageFqName: String,
         explicitInitializer: Expression? = null,
+        asRecordComponent: Boolean = false,
     ): VariableDecl? {
         if (isSynthetic(field.access) || isIgnored(field.invisibleAnnotations)) return null
         val declaration = kaptContext.origins[field]?.declaration
 
         val modifiers = convertModifiers(
             containingClass,
-            field.access.toLong(), ElementKind.FIELD, packageFqName,
+            // Record components take no modifiers, only annotations
+            if (asRecordComponent) field.access.toLong() and FIELD_MODIFIERS.inv() else field.access.toLong(),
+            ElementKind.FIELD, packageFqName,
             field.visibleAnnotations, field.invisibleAnnotations,
             declaration?.annotations.orEmpty()
         )
@@ -685,25 +925,11 @@ abstract class ParameterizedKaptStubConverter<
         if (!isValidIdentifier(name)) return null
 
         val asmType = Type.getType(field.desc)
-        val irField = declaration as? IrField
+
+        val typeAnnotations = collectFieldTypeAnnotations(field, containingClass, packageFqName)
 
         if (!checkIfValidTypeName(containingClass, asmType)) {
             return null
-        }
-
-        val fieldTypeReference =
-            when (val metadata = kaptContext.origins[field]?.let { kaptContext.firMetadataOf(it.declaration) }) {
-                is FirMetadataSource.Property -> metadata.fir.returnTypeRef
-                is FirMetadataSource.Field -> metadata.fir.returnTypeRef
-                else -> null
-            }
-
-        val fieldTypeMappingMode = irField?.let {
-            if (it.correspondingPropertySymbol?.owner?.isVar == true) {
-                MethodSignatureMapper.getTypeMappingModeForParameter(irTypeSystem, it, it.type)
-            } else {
-                MethodSignatureMapper.getTypeMappingModeForReturnType(irTypeSystem, it, it.type)
-            }
         }
 
         // Enum type must be an identifier (Javac requirement)
@@ -711,23 +937,96 @@ abstract class ParameterizedKaptStubConverter<
             val name = treeMaker.getQualifiedName(asmType).substringAfterLast('.')
             makeSimpleName(name)
         } else {
-            getNonErrorType(
-                irField?.type?.containsErrorTypes() == true,
-                RETURN_TYPE,
-                getFileForClass(containingClass),
-                typeRefProvider = { fieldTypeReference },
-                ifNonError = {
-                    fieldTypeMappingMode?.let { projectLegacyFunctionTypeKindsIfNeeded(fieldTypeReference, it) }
-                        ?: parseFieldSignatureOrUseAsmType(field.signature, asmType)
-                }
-            )
+            convertFieldType(field, containingClass, typeAnnotations)
         }
 
         lineMappings.registerField(containingClass, field)
 
+        if (asRecordComponent) return makeRecordComponent(field, modifiers, convertedType)
+
         val initializer = explicitInitializer ?: convertPropertyInitializer(containingClass, field)
 
         return makeField(field, modifiers, initializer, convertedType)
+    }
+
+    private fun convertFieldType(
+        field: FieldNode,
+        containingClass: ClassNode,
+        typeAnnotations: List<Pair<TypePath?, Annotation>>,
+    ): Expression {
+        val irField = kaptContext.origins[field]?.declaration as? IrField
+
+        val firField =
+            when (val metadata = kaptContext.origins[field]?.let { kaptContext.firMetadataOf(it.declaration) }) {
+                is FirMetadataSource.Property -> metadata.fir
+                is FirMetadataSource.Field -> metadata.fir
+                else -> null
+            }
+        val fieldTypeReference = firField?.returnTypeRef
+        val isVarargProperty =
+            (firField as? FirProperty)?.correspondingValueParameterFromPrimaryConstructor?.isVararg == true
+
+        fun fieldTypeMappingModeByType(irField: IrField, type: KotlinTypeMarker): TypeMappingMode {
+            val typeSystem: TypeSystemCommonBackendContext = when (type) {
+                is IrType -> irTypeSystem
+                is ConeKotlinType -> kaptContext.firSession!!.typeContext
+                else -> error("Unexpected type: $type")
+            }
+            return if (irField.correspondingPropertySymbol?.owner?.isVar == true) {
+                MethodSignatureMapper.getTypeMappingModeForParameter(typeSystem, irField, type)
+            } else {
+                MethodSignatureMapper.getTypeMappingModeForReturnType(typeSystem, irField, type)
+            }
+        }
+
+        val fieldTypeMappingMode = irField?.let {
+            // IR error types lose their generic arguments, so type mapping need to be reconstructed from FIR too
+            if (it.type is IrErrorType && fieldTypeReference?.coneTypeOrNull != null)
+                fieldTypeMappingModeByType(it, fieldTypeReference.coneType)
+            else
+                fieldTypeMappingModeByType(it, it.type)
+        } ?: TypeMappingMode.DEFAULT
+
+        return getNonErrorType(
+            irField?.type?.containsErrorTypes() == true,
+            getFileForClass(containingClass),
+            // A vararg property's written type describes the element; make its implicit array explicit before correction.
+            typeRefProvider = {
+                fieldTypeReference?.let { if (isVarargProperty) it.asVarargArrayTypeRef() else it }
+            },
+            typeAnnotations = typeAnnotations,
+            typeMappingMode = fieldTypeMappingMode,
+            isVararg = false,
+            ifNonError = {
+                projectLegacyFunctionTypeKindsIfNeeded(fieldTypeReference, fieldTypeMappingMode, typeAnnotations, false)
+                    ?: parseTypeSignatureOrUseAsmType(field.signature, Type.getType(field.desc), typeAnnotations, false)
+            },
+        )
+    }
+
+    private fun collectFieldTypeAnnotations(
+        field: FieldNode,
+        containingClass: ClassNode,
+        packageFqName: String,
+    ): List<Pair<TypePath?, Annotation>> {
+        val annotations =
+            collectTypeAnnotations(field.visibleTypeAnnotations, field.invisibleTypeAnnotations, containingClass, packageFqName)
+        return annotations.forTarget(TypeReference.newTypeReference(TypeReference.FIELD))
+    }
+
+    private fun collectTypeAnnotations(
+        visibleAnnotations: List<TypeAnnotationNode>?,
+        invisibleAnnotations: List<TypeAnnotationNode>?,
+        containingClass: ClassNode,
+        packageFqName: String,
+    ): List<TypeAnnotation<Annotation>> {
+        return (visibleAnnotations.orEmpty() + invisibleAnnotations.orEmpty()).mapNotNull { typeAnnotation ->
+            // Note that missing class-literal arguments of type annotations are not yet recovered using IR/FIR
+            // Such a recovery is complicated and deferred until a real-world use case requires it.
+            filterAndConvertAnnotation(containingClass, typeAnnotation, packageFqName)?.let { annotation ->
+                TypeAnnotation(TypeReference(typeAnnotation.typeRef), typeAnnotation.typePath, annotation)
+            }
+        }
     }
 
     private fun convertPropertyInitializer(containingClass: ClassNode, field: FieldNode): Expression? {
@@ -831,7 +1130,9 @@ abstract class ParameterizedKaptStubConverter<
         lineMappings: KaptLineMappingCollector,
         packageFqName: String,
         irClass: IrClass,
+        recordInfo: RecordInfo?,
     ): MethodDecl? {
+        if (containingClass.isAnnotation() && isStatic(method.access)) return null
         if (isIgnored(method.invisibleAnnotations)) return null
         val declaration = kaptContext.origins[method]?.declaration as? IrFunction ?: return null
 
@@ -848,6 +1149,7 @@ abstract class ParameterizedKaptStubConverter<
         }
 
         val isConstructor = method.name == "<init>"
+        val isRecordCanonicalConstructor = recordInfo != null && isConstructor && method.desc == recordInfo.canonicalConstructorDesc
 
         val name = method.name
         if (!isValidIdentifier(name, canBeConstructor = isConstructor)) return null
@@ -862,7 +1164,14 @@ abstract class ParameterizedKaptStubConverter<
         )
 
         val asmReturnType = Type.getReturnType(method.desc)
-        val returnType = if (isConstructor) null else makeType(asmReturnType)
+        val typeAnnotations = collectTypeAnnotations(
+            method.visibleTypeAnnotations, method.invisibleTypeAnnotations, containingClass, packageFqName,
+        )
+        val returnType = if (isConstructor) null else makeTypeFromAsmType(
+            asmReturnType,
+            typeAnnotations.forTarget(TypeReference.newTypeReference(TypeReference.METHOD_RETURN)),
+            isVararg = false,
+        )
 
         val parametersInfo = method.getParametersInfo(containingClass, irClass.isInner, declaration)
 
@@ -872,18 +1181,50 @@ abstract class ParameterizedKaptStubConverter<
             return null
         }
 
-        val parameterTypes = parametersInfo.map { info -> makeType(info.type) }
+        val varargParameterIndex = parametersInfo.lastIndex.takeIf {
+            it >= 0 && method.isVarargs() && parametersInfo[it].type.sort == Type.ARRAY
+        }
 
+        // The backend excludes synthetic constructor parameters from type-annotation indices, just as getParametersInfo does.
+        val parameterTypes = parametersInfo.mapIndexed { index, info ->
+            makeTypeFromAsmType(
+                info.type,
+                typeAnnotations.forTarget(TypeReference.newFormalParameterReference(index)),
+                isVararg = index == varargParameterIndex,
+            )
+        }
+
+        val isRecordCanonicalMember = isRecordCanonicalConstructor ||
+                recordInfo != null && !isStatic(method.access) && method.name + method.desc in recordInfo.accessorSignatures
+
+        // No exceptions are emitted for record's canonical constructor or accessors, Java forbids them.
         // Kotlin @Throws arguments are class literals, so cannot be generic and do not need refinement from the generic signature.
-        val exceptionTypes = method.exceptions.map { makeQualifiedName(it) }
+        val exceptionTypes = if (isRecordCanonicalMember) emptyList() else method.exceptions.mapIndexed { index, name ->
+            makeTypeFromAsmType(
+                Type.getObjectType(name), typeAnnotations.forTarget(TypeReference.newExceptionReference(index)), isVararg = false
+            )
+        }
 
-        val genericSignature = extractMethodSignatureTypes(declaration, exceptionTypes, returnType, method, parameterTypes)
+        val genericSignature = extractMethodSignatureTypes(
+            declaration, exceptionTypes, returnType, method, parameterTypes, typeAnnotations, varargParameterIndex,
+        )
+        // Java requires the canonical constructor parameters to have exactly the component types, but Kotlin maps declaration-site
+        // variance differently for them. Per https://kotlinlang.org/docs/java-to-kotlin-interop.html#variant-generics, wildcards are
+        // generated for parameters but not for return values, and a component is typed like its field and accessor, i.e. a return value.
+        // E.g. a `Map<String, List<Number>>` component is `Map<String, ? extends List<? extends Number>>` in the bytecode constructor.
+        // Final type arguments (`List<String>`) get no wildcard, and `@JvmWildcard`/`@JvmSuppressWildcards` can make the two agree.
+        val stubParameterTypes = if (isRecordCanonicalConstructor) recordInfo.canonicalParameterTypes else genericSignature.parameterTypes
+
+        val parameterNames = parametersInfo.mapIndexed { index, info ->
+            when {
+                info.name == "_" -> "p$index"
+                isValidIdentifier(info.name) -> info.name
+                else -> "p" + index + "_" + info.name.hashCode().ushr(1)
+            }
+        }
 
         val parameters: List<VariableDecl> = parametersInfo.mapIndexed { index, info ->
-            val lastParameter = index == parametersInfo.lastIndex
-            val isArrayType = info.type.sort == Type.ARRAY
-
-            val varargs = if (lastParameter && isArrayType && method.isVarargs()) Flags.VARARGS else 0L
+            val varargs = if (index == varargParameterIndex) Flags.VARARGS else 0L
             val modifiers = convertModifiers(
                 containingClass,
                 info.flags or varargs or Flags.PARAMETER,
@@ -891,17 +1232,12 @@ abstract class ParameterizedKaptStubConverter<
                 packageFqName,
                 info.visibleAnnotations,
                 info.invisibleAnnotations,
-                emptyList() /* TODO */
+                info.irAnnotations,
             )
 
-            val name = when {
-                info.name == "_" -> "p$index"
-                isValidIdentifier(info.name) -> info.name
-                else -> "p" + index + "_" + info.name.hashCode().ushr(1)
-            }
-            val type = genericSignature.parameterTypes[index]
+            val type = stubParameterTypes[index]
 
-            makeParameter(name, type, modifiers, varargs != 0L)
+            makeParameter(parameterNames[index], type, modifiers)
         }
 
         val defaultValue = method.annotationDefault?.let { convertLiteral(containingClass, it) }
@@ -912,6 +1248,10 @@ abstract class ParameterizedKaptStubConverter<
             null
         } else if (isConstructor && containingClass.isEnum()) {
             makeBlock(emptyList())
+        } else if (isRecordCanonicalConstructor) {
+            makeBlock(recordInfo.componentNames.zip(parameterNames, ::makeFieldAssignmentStatement))
+        } else if (isConstructor && recordInfo != null) {
+            makeBlock(listOf(makeSimpleCallStatement("this", recordInfo.delegationArguments)))
         } else if (isConstructor) {
             val superClass = declaration.parentAsClass.getNonErrorSuperClassNotAny()
             val superClassConstructor =
@@ -934,19 +1274,22 @@ abstract class ParameterizedKaptStubConverter<
         } else if (asmReturnType == Type.VOID_TYPE) {
             makeBlock(emptyList())
         } else {
-            val convertedDefaultValue = convertLiteral(containingClass, getDefaultValue(asmReturnType))
-            val returnStatement = makeReturn(convertedDefaultValue)
-            makeBlock(listOf(returnStatement))
+            // Unlike `return null`, `throw null` compiles for any return type, including null-restricted ones.
+            makeBlock(listOf(makeThrow(makeNullLiteral())))
         }
 
         lineMappings.registerMethod(containingClass, method)
 
-        val paramSignatureTypes = List(parametersInfo.size) { index ->
-            genericSignature.parameterTypes[index].toString()
+        // Match getJavacSignature: a registered signature must omit type annotations and represent varargs as arrays.
+        // Reuse the normal correction/mapping pipeline, since erased ASM types alone lose generic and unresolved type names.
+        val signatureParameterTypes = if (isRecordCanonicalConstructor) recordInfo.unannotatedComponentTypes else {
+            extractMethodSignatureTypes(
+                declaration, exceptionTypes, returnType, method, parametersInfo.map { makeType(it.type) }, emptyList(), null,
+            ).parameterTypes
         }
         val signature = buildString {
             append(name)
-            paramSignatureTypes.joinTo(this, prefix = "(", postfix = ")")
+            signatureParameterTypes.joinTo(this, prefix = "(", postfix = ")")
         }
         lineMappings.registerSignature(signature, method)
 
@@ -976,10 +1319,13 @@ abstract class ParameterizedKaptStubConverter<
         returnType: Expression?,
         method: MethodNode,
         parameterTypes: List<Expression>,
+        typeAnnotations: List<TypeAnnotation<Annotation>>,
+        varargParameterIndex: Int?,
     ): SignatureParser.MethodGenericSignature<Expression, TypeParameter> {
         val irValueParameters = declaration.parameters.filter { it.kind == IrParameterKind.Regular }
         val contextParameters = declaration.parameters.filter { it.kind == IrParameterKind.Context }
         val extensionReceiver = declaration.parameters.find { it.kind == IrParameterKind.ExtensionReceiver }
+        val regularParametersOffset = contextParameters.size + (if (extensionReceiver == null) 0 else 1)
         val firCallable =
             when (val metadata = kaptContext.origins[method]?.let { kaptContext.firMetadataOf(it.declaration) }) {
                 is FirMetadataSource.Function -> metadata.fir
@@ -1003,102 +1349,78 @@ abstract class ParameterizedKaptStubConverter<
             is FirFunction -> firCallable.returnTypeRef
             else -> null
         }
-        val returnTypeMappingMode = MethodSignatureMapper.getTypeMappingModeForReturnType(irTypeSystem, declaration, declaration.returnType)
+
+        fun typeMappingMode(type: IrType, typeRef: FirTypeRef?, isReturnType: Boolean): TypeMappingMode {
+            // when the entire IR type is an error type, we should use the FIR type reference if present
+            val typeToMap = if (type is IrErrorType) typeRef?.coneTypeOrNull ?: type else type
+            val typeSystem = if (typeToMap is ConeKotlinType) kaptContext.firSession!!.typeContext else irTypeSystem
+            return if (isReturnType) {
+                MethodSignatureMapper.getTypeMappingModeForReturnType(typeSystem, declaration, typeToMap)
+            } else {
+                MethodSignatureMapper.getTypeMappingModeForParameter(typeSystem, declaration, typeToMap)
+            }
+        }
+
+        val returnTypeMappingMode = typeMappingMode(declaration.returnType, returnTypeReference, isReturnType = true)
 
         fun nonErrorParameterTypeProvider(index: Int, lazyType: () -> Expression): Expression {
-            fun getNonErrorMethodParameterType(type: IrType, typeRefProvider: () -> FirTypeRef?): Expression {
-                val typeReference = typeRefProvider()
-                val typeMappingMode = MethodSignatureMapper.getTypeMappingModeForParameter(irTypeSystem, declaration, type)
+            val parameterAnnotations = typeAnnotations.forTarget(TypeReference.newFormalParameterReference(index))
+            val isVararg = index == varargParameterIndex
+
+            fun getNonErrorMethodParameterType(
+                type: IrType,
+                typeReference: FirTypeRef?,
+                isSourceVararg: Boolean,
+            ): Expression {
+                val typeMappingMode = typeMappingMode(type, typeReference, false)
                 return getNonErrorType(
                     type.containsErrorTypes(),
-                    METHOD_PARAMETER_TYPE,
                     firFile,
-                    typeRefProvider = { typeReference },
-                    ifNonError = { projectLegacyFunctionTypeKindsIfNeeded(typeReference, typeMappingMode) ?: lazyType() }
+                    typeRefProvider = {
+                        typeReference?.let { if (isSourceVararg) it.asVarargArrayTypeRef() else it }
+                    },
+                    typeAnnotations = parameterAnnotations,
+                    typeMappingMode = typeMappingMode,
+                    isVararg = isVararg,
+                    ifNonError = {
+                        typeReference?.let { projectLegacyFunctionTypeKindsIfNeeded(it, typeMappingMode, parameterAnnotations, isVararg) }
+                            ?: lazyType()
+                    }
                 )
             }
 
-            return when {
-                declaration.isGetter -> {
-                    when {
-                        index < contextParameters.size -> {
-                            getNonErrorMethodParameterType(contextParameters[index].type) {
-                                firProperty?.contextParameters?.getOrNull(index)?.returnTypeRef
-                            }
-                        }
-                        irValueParameters.isEmpty() && index == contextParameters.size -> {
-                            getNonErrorMethodParameterType(extensionReceiver?.type ?: declaration.returnType) {
-                                firProperty?.receiverParameter?.typeRef
-                            }
-                        }
-                        else -> {
-                            lazyType()
-                        }
-                    }
-                }
-                declaration.isSetter -> {
-                    when {
-                        index < contextParameters.size -> {
-                            getNonErrorMethodParameterType(contextParameters[index].type) {
-                                firProperty?.contextParameters?.getOrNull(index)?.returnTypeRef
-                            }
-                        }
-                        index == contextParameters.size && extensionReceiver != null ->
-                            getNonErrorMethodParameterType(extensionReceiver.type) {
-                                firProperty?.receiverParameter?.typeRef
-                            }
-                        irValueParameters.size != 1 -> lazyType()
-                        index == (if (extensionReceiver == null) 0 else 1) + contextParameters.size -> {
-                            getNonErrorMethodParameterType(irValueParameters[0].type) {
-                                firProperty?.returnTypeRef
-                            }
-                        }
-                        else -> lazyType()
-                    }
-                }
-                else -> {
-                    val offset = (if (extensionReceiver == null) 0 else 1) + contextParameters.size
-                    when {
-                        index < contextParameters.size -> {
-                            getNonErrorMethodParameterType(contextParameters[index].type) {
-                                firCallable?.contextParameters?.getOrNull(index)?.returnTypeRef
-                            }
-                        }
-                        extensionReceiver != null && index == contextParameters.size -> {
-                            getNonErrorMethodParameterType(extensionReceiver.type) {
-                                firCallable?.receiverParameter?.typeRef
-                            }
-                        }
-                        irValueParameters.size + offset == parameterTypes.size -> {
-                            val valueParameterIndex = index - offset
-                            val irParameter = irValueParameters[valueParameterIndex]
-                            val sourceFunction = firCallable as? FirFunction
-                            val sourceReturnType = sourceFunction?.returnTypeRef
-                            if (sourceFunction != null && sourceReturnType != null && isContinuationParameter(irParameter)) {
-                                val typeMappingMode =
-                                    MethodSignatureMapper.getTypeMappingModeForParameter(irTypeSystem, declaration, irParameter.type)
-                                val argument = getNonErrorType(
-                                    irParameter.type.containsErrorTypes(),
-                                    METHOD_PARAMETER_TYPE,
-                                    firFile,
-                                    typeRefProvider = { sourceReturnType },
-                                    ifNonError = { projectLegacyFunctionTypeKindsIfNeeded(sourceReturnType, typeMappingMode) },
-                                )
-                                if (argument == null) {
-                                    lazyType()
-                                } else {
-                                    makeTypeApply(makeQualifiedName(StandardNames.CONTINUATION_INTERFACE_FQ_NAME), listOf(argument))
-                                }
-                            } else getNonErrorMethodParameterType(irParameter.type) {
-                                sourceFunction?.valueParameters?.getOrNull(valueParameterIndex)?.returnTypeRef
-                            }
-                        }
-                        else -> {
-                            lazyType()
-                        }
-                    }
-                }
+            val firParameterSource = if (declaration.isGetter || declaration.isSetter) firProperty else firCallable
+            if (index < contextParameters.size) {
+                return getNonErrorMethodParameterType(
+                    contextParameters[index].type, firParameterSource?.contextParameters?.getOrNull(index)?.returnTypeRef,
+                    false,
+                )
             }
+            if (index == contextParameters.size && extensionReceiver != null) {
+                return getNonErrorMethodParameterType(extensionReceiver.type, firParameterSource?.receiverParameter?.typeRef, false)
+            }
+
+            if (irValueParameters.size + regularParametersOffset != parameterTypes.size || index >= parameterTypes.size) {
+                return lazyType()
+            }
+
+            val valueParameterIndex = index - regularParametersOffset
+            val irParameter = irValueParameters[valueParameterIndex]
+
+            if (declaration.isSetter) {
+                return getNonErrorMethodParameterType(irParameter.type, firProperty?.returnTypeRef, false)
+            }
+
+            val sourceFunction = firCallable as? FirFunction
+            val sourceReturnType = sourceFunction?.returnTypeRef
+            return if (isContinuationParameter(irParameter)) {
+                makeCorrectedContinuationParameterType(declaration, irParameter, sourceReturnType, firFile, parameterAnnotations)
+                    ?: lazyType()
+            } else getNonErrorMethodParameterType(
+                irParameter.type,
+                sourceFunction?.valueParameters?.getOrNull(valueParameterIndex)?.returnTypeRef,
+                isSourceVararg = irParameter.varargElementType != null,
+            )
         }
 
         val genericSignature = if (method.signature == null) {
@@ -1109,20 +1431,86 @@ abstract class ParameterizedKaptStubConverter<
         } else {
             signatureParser.parseMethodSignature(
                 method.signature, parameterTypes, hasReturnType = returnType != null,
+                typeAnnotations, varargParameterIndex,
                 ::nonErrorParameterTypeProvider
             )
         }
 
+        val returnTypeAnnotations = typeAnnotations.forTarget(TypeReference.newTypeReference(TypeReference.METHOD_RETURN))
+        val isVarargPropertyGetter = declaration.isGetter &&
+                firProperty?.correspondingValueParameterFromPrimaryConstructor?.isVararg == true
+        // A vararg property's getter returns the implicit array, while its written type describes the element.
         val refinedReturnType = getNonErrorType(
-            declaration.returnType.containsErrorTypes(), RETURN_TYPE,
+            declaration.returnType.containsErrorTypes(),
             firFile,
-            typeRefProvider = { returnTypeReference },
+            typeRefProvider = {
+                returnTypeReference?.let { if (isVarargPropertyGetter) it.asVarargArrayTypeRef() else it }
+            },
+            typeAnnotations = returnTypeAnnotations,
+            typeMappingMode = returnTypeMappingMode,
+            isVararg = false,
             ifNonError = {
-                projectLegacyFunctionTypeKindsIfNeeded(returnTypeReference, returnTypeMappingMode) ?: genericSignature.returnType
+                projectLegacyFunctionTypeKindsIfNeeded(returnTypeReference, returnTypeMappingMode, returnTypeAnnotations, false)
+                    ?: genericSignature.returnType
             }
         )
 
         return genericSignature.withRefinedReturnType(refinedReturnType)
+    }
+
+    // Rebuilds Continuation<R> parameter using FIR for return type R while preserving the JVM wildcard and type annotations.
+    // Due to a difference between type mapping modes for return types and parameter types, variances of type components inside R
+    // may also change.
+    // Returns null when FIR lacks the return type or the Continuation argument cannot be reconstructed.
+    private fun makeCorrectedContinuationParameterType(
+        declaration: IrFunction,
+        irParameter: IrValueParameter,
+        sourceReturnType: FirTypeRef?,
+        firFile: FirFile?,
+        parameterAnnotations: List<Pair<TypePath?, Annotation>>,
+    ): Expression? {
+        if (sourceReturnType == null) return null
+        val typeMappingMode = MethodSignatureMapper.getTypeMappingModeForParameter(irTypeSystem, declaration, irParameter.type)
+        val cursor = TypeAnnotationCursor(parameterAnnotations)
+        val argumentCursor = cursor.typeArgument(0)
+        var argument: Expression? = null
+        with(irTypeSystem) {
+            processGenericArguments(
+                irParameter.type.getArguments(),
+                irParameter.type.typeConstructor().getParameters(),
+                typeMappingMode,
+                processUnboundedWildcard = {},
+                processTypeArgument = { _, _, variance, _, argumentMode ->
+                    val annotations = (if (variance == Variance.INVARIANT) {
+                        argumentCursor
+                    } else {
+                        argumentCursor.wildcardBound()
+                    }).asRelativeTypeAnnotations()
+                    val correctedReturnType: Expression = getNonErrorType(
+                        irParameter.type.containsErrorTypes(), firFile,
+                        typeRefProvider = { sourceReturnType },
+                        typeAnnotations = annotations,
+                        typeMappingMode = argumentMode,
+                        isVararg = false,
+                        ifNonError = {
+                            projectLegacyFunctionTypeKindsIfNeeded(sourceReturnType, argumentMode, annotations, false)
+                        },
+                    ) ?: return@processGenericArguments
+
+                    argument = if (variance == Variance.INVARIANT) {
+                        correctedReturnType
+                    } else {
+                        val wildcard = makeWildcard(if (variance == Variance.IN_VARIANCE) '-' else '+', correctedReturnType)
+                        val wildcardAnnotations = argumentCursor.annotationsHere()
+                        if (wildcardAnnotations.isEmpty()) wildcard
+                        else makeAnnotatedType(wildcard, wildcardAnnotations)
+                    }
+                },
+            )
+        }
+        return argument?.let {
+            makeTypeApply(makeClassType(CONTINUATION_ASM_TYPE.internalName, cursor.annotationsHere()), listOf(it))
+        }
     }
 
     private fun isContinuationParameter(parameter: IrValueParameter): Boolean =
@@ -1131,9 +1519,11 @@ abstract class ParameterizedKaptStubConverter<
 
     private fun <T : Expression?> getNonErrorType(
         containsErrorTypes: Boolean,
-        kind: ErrorTypeCorrector.TypeKind,
         firFile: FirFile?,
         typeRefProvider: () -> FirTypeRef?,
+        typeAnnotations: List<Pair<TypePath?, Annotation>>,
+        typeMappingMode: TypeMappingMode,
+        isVararg: Boolean,
         ifNonError: () -> T,
     ): T {
         if (!correctErrorTypes) {
@@ -1144,22 +1534,25 @@ abstract class ParameterizedKaptStubConverter<
             val typeRef = typeRefProvider()
             if (typeRef != null && firFile != null) {
                 @Suppress("UNCHECKED_CAST")
-                return ErrorTypeCorrector(this, kind, firFile).convert(typeRef) as T
+                return ErrorTypeCorrector(this, firFile).convert(typeRef, typeAnnotations, typeMappingMode, isVararg) as T
             }
         }
 
-        val nonErrorType = ifNonError()
-        if (nonErrorType != null && isNonExistentClass(nonErrorType)) {
+        return replaceNonExistentClass(ifNonError())
+    }
+
+    private fun <T : Expression?> replaceNonExistentClass(type: T): T {
+        if (correctErrorTypes && type != null && isNonExistentClass(type)) {
             @Suppress("UNCHECKED_CAST")
             return makeQualifiedName("java.lang.Object") as T
         }
 
-        return nonErrorType
+        return type
     }
 
-    private fun FirAnnotation.convertNonErrorAnnotationType(type: IrType): Expression? =
+    private fun FirAnnotation.convertNonErrorAnnotationType(type: IrType, containingClass: ClassNode): Expression? =
         if (correctErrorTypes && type.containsErrorTypes())
-            convertFirType(resolvedType)
+            convertFirType(resolvedType, containingClass)
         else null
 
     private fun isValidQualifiedName(name: FqName) = name.pathSegments().all { isValidIdentifier(it.asString()) }
@@ -1216,7 +1609,7 @@ abstract class ParameterizedKaptStubConverter<
 
         val flags = when (kind) {
             ElementKind.ENUM -> access and CLASS_MODIFIERS and Opcodes.ACC_ABSTRACT.inv().toLong()
-            ElementKind.CLASS -> access and CLASS_MODIFIERS
+            ElementKind.CLASS -> access and (CLASS_MODIFIERS or valueClassFlag)
             ElementKind.METHOD if isDefaultInterfaceMethod(containingClass, access.toInt()) ->
                 (access and METHOD_MODIFIERS) or Flags.DEFAULT
             ElementKind.METHOD -> access and METHOD_MODIFIERS
@@ -1250,7 +1643,9 @@ abstract class ParameterizedKaptStubConverter<
         containingClass: ClassNode,
         annotation: AnnotationNode,
         packageFqName: String? = "",
-        irAnnotation: IrAnnotation? = null
+        irAnnotation: IrAnnotation? = null,
+        // The FIR of this annotation if it is an argument of another annotation
+        firCallFromOuter: FirFunctionCall? = null,
     ): Annotation {
         val annotationType = Type.getType(annotation.desc)
         val fqName = treeMaker.getQualifiedName(annotationType)
@@ -1266,21 +1661,19 @@ abstract class ParameterizedKaptStubConverter<
         val firSource = irAnnotation?.source as? FirAnnotationSourceElement
         val firAnnotation = firSource?.fir
         val convertedAnnotationType: Expression =
-            firAnnotation?.convertNonErrorAnnotationType(irAnnotation.type) ?: getNonErrorType(
-                irAnnotation?.type?.containsErrorTypes() == true,
-                ANNOTATION,
-                getFileForClass(containingClass),
-                { null },
-                { makeQualifiedName(nameFromNode) }
-            )
+            firAnnotation?.convertNonErrorAnnotationType(irAnnotation.type, containingClass)
+                ?: replaceNonExistentClass(makeQualifiedName(nameFromNode))
 
-        val firArgMapping = firAnnotation?.argumentMapping?.mapping ?: emptyMap()
-        val firOriginalArgMapping =
-            (firAnnotation as? FirAnnotationCall)?.resolvedArgumentMapping?.map { it.value.name to it.key }?.toMap().orEmpty()
+        val firCall: FirCall? = (firAnnotation as? FirAnnotationCall) ?: firCallFromOuter
+        val firOriginalArgMapping = firCall?.resolvedArgumentMapping?.map { it.value.name to it.key }?.toMap().orEmpty()
+        val firArgMapping = firAnnotation?.argumentMapping?.mapping ?: firOriginalArgMapping
 
         val constantValues = pairedListToMap(annotation.values)
 
         val convertedArguments: List<Expression> = when {
+            correctErrorTypes && firAnnotation is FirAnnotationCall && firAnnotation.resolvedType is ConeErrorType -> {
+                convertArgumentsFromFir(containingClass, firAnnotation)
+            }
             firArgMapping.isNotEmpty() -> {
                 val allParameterNames = firArgMapping.keys.mapTo(mutableSetOf()) { it.asString() } + constantValues.keys
                 allParameterNames.mapNotNull { strName ->
@@ -1297,6 +1690,63 @@ abstract class ParameterizedKaptStubConverter<
         return makeAnnotation(convertedAnnotationType, convertedArguments)
     }
 
+    /**
+     * Converts the arguments of an unresolved annotation, which the classfile lacks.
+     * As in Java, an argument without a name is the `value` of the annotation.
+     */
+    private fun convertArgumentsFromFir(containingClass: ClassNode, call: FirCall): List<Expression> {
+        val parameters = call.resolvedArgumentMapping.orEmpty()
+        // Arguments of unresolved calls have their names only here
+        val originalArguments = (call.argumentList as? FirResolvedArgumentList)?.originalArgumentList?.arguments.orEmpty()
+        val argumentsByName = call.arguments.withIndex().groupBy(
+            { [index, argument] ->
+                val name = parameters[argument]?.name ?: (originalArguments.getOrNull(index) as? FirNamedArgumentExpression)?.name
+                name?.asString() ?: "value"
+            },
+            { it.value },
+        )
+        // Java has no varargs in annotations, so an omitted one has to be an empty array
+        val omittedVarargs = (call as? FirResolvable)?.calleeReference?.toResolvedConstructorSymbol()?.valueParameterSymbols.orEmpty()
+            .filter { it.isVararg && !it.hasDefaultValue && it.name.asString() !in argumentsByName }
+            .associate { it.name.asString() to emptyList<FirExpression>() }
+        return (argumentsByName + omittedVarargs).mapNotNull { [name, arguments] ->
+            if (!isValidIdentifier(name)) return@mapNotNull null
+            val value = if (arguments.size == 1) convertValueFromFir(containingClass, arguments.single())
+            else convertArrayFromFir(containingClass, arguments)
+            value?.let { makeAssignExpression(name, it) }
+        }
+    }
+
+    private fun convertArrayFromFir(containingClass: ClassNode, elements: List<FirExpression>): Expression? =
+        makeArray(elements.flattenSpreads()?.map { convertValueFromFir(containingClass, it) ?: return null } ?: return null)
+
+    private fun List<FirExpression>.flattenSpreads(): List<FirExpression>? = flatMap {
+        if (it is FirSpreadArgumentExpression) it.arrayElements()?.flattenSpreads() ?: return null else listOf(it)
+    }
+
+    private fun FirExpression.arrayElements(): List<FirExpression>? = when (this) {
+        is FirWrappedArgumentExpression -> expression.arrayElements()
+        is FirVarargArgumentsExpression -> arguments
+        is FirCollectionLiteral -> arguments
+        // Without an expected type, `[...]` may be resolved to a call that creates a list
+        is FirFunctionCall if (isArrayOfOrArrayDotOfCall() ||
+                calleeReference.source?.kind == KtFakeSourceElementKind.CalleeReferenceForOperatorOfCall) -> unwrapArgumentsOfArrayOfCall()
+        else -> null
+    }
+
+    private fun convertValueFromFir(containingClass: ClassNode, value: FirExpression): Expression? {
+        value.arrayElements()?.let { return convertArrayFromFir(containingClass, it) }
+        return when (value) {
+            is FirGetClassCall -> convertFirGetClassCall(value, containingClass)
+            is FirPropertyAccessExpression if (value.resolvedType is ConeErrorType) -> convertUnresolvedName(value, containingClass)
+            // Nested annotation
+            is FirFunctionCall if (value.resolvedType is ConeErrorType || value.calleeReference.toResolvedConstructorSymbol() != null) ->
+                convertUnresolvedName(value, containingClass)
+                    ?.let { makeAnnotation(it, convertArgumentsFromFir(containingClass, value)) }
+            else -> evaluateFirExpression(value)?.let { convertConstantValueArgumentsFir(containingClass, it, listOf(value)) }
+        }
+    }
+
     private fun convertAnnotationArgumentWithNameFir(
         containingClass: ClassNode,
         constantValue: Any?,
@@ -1309,17 +1759,17 @@ abstract class ParameterizedKaptStubConverter<
                 convertConstantValueArgumentsFir(containingClass, constantValue, value.arguments)
             }
             is FirVarargArgumentsExpression -> {
-                convertConstantValueArgumentsFir(containingClass, constantValue, value.arguments)
+                convertConstantValueArgumentsFir(containingClass, constantValue, value.arguments.unwrapSpreadArguments())
             }
             is FirFunctionCall if (value.isArrayOfOrArrayDotOfCall()) -> {
                 convertConstantValueArgumentsFir(containingClass, constantValue, value.unwrapArgumentsOfArrayOfCall())
             }
             is FirGetClassCall -> {
-                convertFirGetClassCall(value)
+                convertFirGetClassCall(value, containingClass)
             }
             is FirPropertyAccessExpression if (value.resolvedType is ConeErrorType) -> {
                 // Unresolved enum value
-                convertFirType(value.resolvedType)
+                convertUnresolvedName(value, containingClass)
             }
             else -> {
                 convertConstantValueArgumentsFir(containingClass, constantValue, listOfNotNull(value))
@@ -1339,10 +1789,10 @@ abstract class ParameterizedKaptStubConverter<
                 // the expected reason for "extra" args is class literals with error (missing) types
 
                 if (args.size == 1 && args[0] is FirSpreadArgumentExpression) {
-                    return convertFirSpreadArgumentExpression(args[0] as FirSpreadArgumentExpression)
+                    return convertFirSpreadArgumentExpression(args[0] as FirSpreadArgumentExpression, containingClass)
                 }
 
-                val convertedLiterals = args.mapNotNull(::convertFirGetClassCall)
+                val convertedLiterals = args.mapNotNull { convertFirGetClassCall(it, containingClass) }
                 if (convertedLiterals.size == args.size) {
                     return makeArray(convertedLiterals)
                 }
@@ -1363,6 +1813,18 @@ abstract class ParameterizedKaptStubConverter<
             }
         }
 
+        // Nested annotations are converted with their FIR too, as the classfile lacks their arguments that refer to unresolved classes
+        fun convertNested(node: Any?, call: FirExpression): Expression =
+            convertAnnotation(containingClass, node as AnnotationNode, packageFqName = null, irAnnotation = null, call as FirFunctionCall)
+        if (constantValue is AnnotationNode && args.singleOrNull() is FirFunctionCall) {
+            return convertNested(constantValue, args.single())
+        }
+        if (constantValue is List<*> && constantValue.size == args.size &&
+            constantValue.all { it is AnnotationNode } && args.all { it is FirFunctionCall }
+        ) {
+            return makeArray(constantValue.zip(args, ::convertNested))
+        }
+
         return convertLiteral(containingClass, constantValue)
     }
 
@@ -1375,25 +1837,52 @@ abstract class ParameterizedKaptStubConverter<
         return makeQualifiedName(fqName)
     }
 
-    private fun convertFirSpreadArgumentExpression(argumentExpression: FirSpreadArgumentExpression): Expression {
+    private fun convertFirSpreadArgumentExpression(
+        argumentExpression: FirSpreadArgumentExpression,
+        containingClass: ClassNode,
+    ): Expression {
         val arguments = when (val expression = argumentExpression.expression) {
             is FirCollectionLiteral -> expression.arguments
             is FirFunctionCall if (expression.isArrayOfOrArrayDotOfCall()) -> expression.unwrapArgumentsOfArrayOfCall()
             else -> return makeArray([])
         }
-        val converted = arguments.mapNotNull(::convertFirGetClassCall)
+        val converted = arguments.mapNotNull { convertFirGetClassCall(it, containingClass) }
         return makeArray(converted)
     }
 
-    private fun convertFirGetClassCall(expression: FirExpression): Expression? {
+    private fun List<FirExpression>.unwrapSpreadArguments(): List<FirExpression> = flatMap { argument ->
+        if (argument !is FirSpreadArgumentExpression) return@flatMap listOf(argument)
+        when (val expression = argument.expression) {
+            is FirCollectionLiteral -> expression.arguments
+            is FirFunctionCall if (expression.isArrayOfOrArrayDotOfCall()) -> expression.unwrapArgumentsOfArrayOfCall()
+            else -> listOf(argument)
+        }
+    }
+
+    private fun convertFirGetClassCall(expression: FirExpression, containingClass: ClassNode): Expression? {
         if (expression !is FirGetClassCall) return null
-        val kClassType = expression.resolvedType
-        val type = kClassType.typeArguments.single().type ?: return null
-        val convertedType = convertFirType(type) ?: return null
+        val argument = expression.argument
+        val convertedType = if (argument is FirPropertyAccessExpression && argument.resolvedType is ConeErrorType) {
+            convertUnresolvedName(argument, containingClass)
+        } else {
+            expression.resolvedType.typeArguments.single().type?.let { convertFirType(it, containingClass) }
+        } ?: return null
         return makeSelect(convertedType, "class")
     }
 
-    private fun convertFirType(originalType: ConeKotlinType): Expression? {
+    /** Unlike the error type of [expression], the result has the resolved part of the qualifier: an existing package or class. */
+    private fun convertUnresolvedName(expression: FirExpression, containingClass: ClassNode): Expression? {
+        val type = expression.resolvedType
+        val name = ((type as? ConeErrorType)?.diagnostic as? ConeUnresolvedNameError)?.qualifier
+        val receiver = (expression as? FirQualifiedAccessExpression)?.explicitReceiver
+        if (name == null || receiver == null) return convertFirType(type, containingClass)
+        val convertedReceiver =
+            if (receiver is FirResolvedQualifier) makeQualifiedName(receiver.classId?.asSingleFqName() ?: receiver.packageFqName)
+            else convertUnresolvedName(receiver, containingClass) ?: return null
+        return makeSelect(convertedReceiver, name)
+    }
+
+    private fun convertFirType(originalType: ConeKotlinType, containingClass: ClassNode): Expression? {
         val possiblyArrayType = originalType.fullyExpandedType(kaptContext.firSession!!)
         var type = possiblyArrayType
         var arrayDimensions = 0
@@ -1401,19 +1890,20 @@ abstract class ParameterizedKaptStubConverter<
             type = type.typeArguments[0].type ?: StandardClassIds.Any.constructClassLikeType()
             arrayDimensions++
         }
-        val result = convertFirNonArrayType(type) ?: return null
+        val result = convertFirNonArrayType(type, containingClass) ?: return null
         return makeArrayType(result, arrayDimensions)
     }
 
-    private fun convertFirNonArrayType(type: ConeKotlinType): Expression? {
+    private fun convertFirNonArrayType(type: ConeKotlinType, containingClass: ClassNode): Expression? {
         if (type is ConeErrorType) {
             val diagnostic = type.diagnostic as? ConeUnresolvedError
             val simpleName = diagnostic?.qualifier ?: return null
             val outerType = (diagnostic as? ConeUnresolvedNameError)?.receiverInfo?.type
             return if (outerType == null) {
-                makeSimpleName(simpleName)
+                // An alias of an import is written as the imported name, as `ErrorTypeCorrector` does
+                aliasedImport(containingClass, simpleName)?.let { makeQualifiedName(it) } ?: makeSimpleName(simpleName)
             } else {
-                val convertedOuterType = convertFirType(outerType) ?: return null
+                val convertedOuterType = convertFirType(outerType, containingClass) ?: return null
                 makeSelect(convertedOuterType, simpleName)
             }
         }
@@ -1556,6 +2046,17 @@ abstract class ParameterizedKaptStubConverter<
 
     private fun getFileForClass(c: ClassNode): FirFile? = kaptContext.origins[c]?.declaration?.let(::findFirFile)
 
+    private val aliasedImports = HashMap<FirFile, Map<String, FqName>>()
+
+    private fun aliasedImport(containingClass: ClassNode, name: String): FqName? {
+        val file = getFileForClass(containingClass) ?: return null
+        val byAlias = aliasedImports.getOrPut(file) {
+            file.imports.filter { !it.isAllUnder }
+                .mapNotNull { import -> import.aliasName?.let { alias -> import.importedFqName?.let { alias.asString() to it } } }.toMap()
+        }
+        return byAlias[name]
+    }
+
     private fun reportIfIllegalTypeUsage(containingClass: ClassNode, type: Type) {
         val file = getFileForClass(containingClass)
         importsFromRoot[file]?.let { importsFromRoot ->
@@ -1591,11 +2092,44 @@ abstract class ParameterizedKaptStubConverter<
 
     internal abstract fun makeType(asmType: Type): Expression
 
+    internal abstract fun makeAnnotatedType(type: Expression, annotations: List<Annotation>): Expression
+
+    /**
+     * Builds a class type such as `p.@A Outer`, with annotations applied to the class name rather than its package.
+     * [internalClassName] must not include an inner-class suffix.
+     */
+    internal abstract fun makeClassType(
+        internalClassName: String,
+        annotationsOnClassName: List<Annotation>,
+    ): Expression
+
     internal abstract fun makeSelect(left: Expression, simpleName: String): Expression
+
+    /** Builds an inner class type such as `p.Outer.@A Inner`. */
+    internal abstract fun makeInnerClassType(
+        outerType: Expression,
+        innerClassName: String,
+        annotationsOnInnerClassName: List<Annotation>,
+    ): Expression
 
     internal abstract fun makeSimpleName(simpleName: String): Expression
 
-    internal abstract fun makeArrayType(baseType: Expression, arrayDimensions: Int): Expression
+    internal fun makeArrayType(elementType: Expression, arrayDimensions: Int): Expression =
+        makeArrayType(elementType, List(arrayDimensions) { emptyList() }, false)
+
+    /**
+     * Builds an array type from its non-array [elementType].
+     *
+     * Each entry in [arrayDimensions] adds one dimension and contains its annotations.
+     * Use an empty entry for an unannotated dimension. Entries are ordered from
+     * outermost to innermost. The `isVararg` flag may affect the representation of
+     * the outermost dimension, e.g. ellipsis vs. brackets in Java.
+     */
+    internal abstract fun makeArrayType(
+        elementType: Expression,
+        arrayDimensions: List<List<Annotation>>,
+        isVararg: Boolean,
+    ): Expression
 
     internal abstract fun makePrimitiveType(primitiveTypeSig: Char): Expression
 
@@ -1621,10 +2155,25 @@ abstract class ParameterizedKaptStubConverter<
         genericType: ClassGenericSignature<Expression, TypeParameter>,
         superTypes: ClassSupertypes<Expression>,
         enumValues: List<VariableDecl>,
-        sortedConvertedFields: List<VariableDecl>,
-        sortedConvertedMethods: List<MethodDecl>,
-        nestedClasses: List<ClassDecl>,
+        members: List<ClassMember<Element>>,
+        recordComponents: List<VariableDecl>?,
     ): ClassDecl
+
+    /** Whether [makeClassDecl] can write a record, i.e. the three hooks below are implemented. */
+    protected open val supportsRecords: Boolean get() = false
+
+    protected open fun makeRecordComponent(
+        field: FieldNode,
+        modifiers: Modifiers,
+        convertedType: Expression,
+    ): VariableDecl = throw UnsupportedOperationException("Records are not supported")
+
+    /** `this.[fieldName] = [parameterName];` */
+    protected open fun makeFieldAssignmentStatement(fieldName: String, parameterName: String): Statement =
+        throw UnsupportedOperationException("Records are not supported")
+
+    protected open fun makeCast(type: Expression, expression: Expression): Expression =
+        throw UnsupportedOperationException("Records are not supported")
 
     protected abstract fun makeValueOfPrimitiveTypeOrString(value: Any?): Expression?
 
@@ -1644,10 +2193,15 @@ abstract class ParameterizedKaptStubConverter<
     protected abstract fun makeSingleImport(fqName: FqName): Element
     protected abstract fun makeStarImport(fqName: FqName): Element
 
-    protected abstract fun makeParameter(name: String, type: Expression, modifiers: Modifiers, isVararg: Boolean): VariableDecl
+    protected abstract fun makeParameter(
+        name: String,
+        type: Expression,
+        modifiers: Modifiers,
+    ): VariableDecl
+
     protected abstract fun makeBlock(statements: List<Statement>): Block
     protected abstract fun makeSimpleCallStatement(name: String, args: List<Expression>): Statement
-    protected abstract fun makeReturn(arg: Expression): Statement
+    protected abstract fun makeThrow(arg: Expression): Statement
 
     protected abstract fun makeMethod(
         method: MethodNode,
@@ -1662,7 +2216,7 @@ abstract class ParameterizedKaptStubConverter<
 
     protected abstract fun makeModifiers(kind: ElementKind, isEnumField: Boolean, flags: Long, annotations: List<Annotation>): Modifiers
 
-    internal abstract fun makeTypeParameter(name: String, allBounds: List<Expression>): TypeParameter
+    internal abstract fun makeTypeParameter(name: String, allBounds: List<Expression>, annotations: List<Annotation>): TypeParameter
     internal abstract fun makeUnboundWildcard(): Expression
     internal abstract fun makeWildcard(asmWilcard: Char, bound: Expression): Expression
 }

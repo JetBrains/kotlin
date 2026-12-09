@@ -352,6 +352,12 @@ public class SourceLikeResolveCandidatesByFileFirTreeConsistencyTestGenerated ex
     run("unaryOperators.kt");
   }
 
+  @Test
+  @TestMetadata("whereClauseAnnotations.kt")
+  public void testWhereClauseAnnotations() {
+    run("whereClauseAnnotations.kt");
+  }
+
   @Nested
   @TestMetadata("analysis/analysis-api/testData/components/resolver/allByPsi/companionBlocksAndExtensions")
   @TestDataPath("$PROJECT_ROOT")
@@ -1437,6 +1443,18 @@ public class SourceLikeResolveCandidatesByFileFirTreeConsistencyTestGenerated ex
     @TestMetadata("classLiteralWithArguments.kt")
     public void testClassLiteralWithArguments() {
       run("classLiteralWithArguments.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionType.kt")
+    public void testDanglingContextInFunctionType() {
+      run("danglingContextInFunctionType.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypePositions.kt")
+    public void testDanglingContextInFunctionTypePositions() {
+      run("danglingContextInFunctionTypePositions.kt");
     }
 
     @Test

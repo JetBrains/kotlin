@@ -58,16 +58,4 @@ public interface KtTokenSets {
 
             OBJECT_LITERAL
     );
-
-    /**
-     * The set of constant expressions.
-     */
-    @NotNull
-    TokenSet CONSTANT_EXPRESSIONS = TokenSet.create(
-            NULL,
-            BOOLEAN_CONSTANT,
-            FLOAT_CONSTANT,
-            CHARACTER_CONSTANT,
-            INTEGER_CONSTANT
-    );
 }

@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.FirThisReference
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.*
 import org.jetbrains.kotlin.fir.resolve.isFunctionOrSuspendFunctionInvoke
+import org.jetbrains.kotlin.fir.scopes.impl.contractOwner
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
@@ -35,8 +36,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.isNonReflectFunctionType
 import org.jetbrains.kotlin.fir.types.isSomeFunctionType
-import org.jetbrains.kotlin.fir.util.SetMultimap
-import org.jetbrains.kotlin.fir.util.setMultimapOf
+import org.jetbrains.kotlin.utils.SetMultiMap
+import org.jetbrains.kotlin.utils.setMultiMapOf
 
 object FirCallsEffectAnalyzer : FirControlFlowChecker(MppCheckerKind.Common) {
     context(reporter: DiagnosticReporter, context: CheckerContext)
@@ -101,8 +102,8 @@ object FirCallsEffectAnalyzer : FirControlFlowChecker(MppCheckerKind.Common) {
     private fun ControlFlowGraph.findNonInPlaceUsesOf(
         lambdaSymbols: Set<FirCallableSymbol<*>>,
         session: FirSession,
-    ): SetMultimap<FirCallableSymbol<*>, FirExpression> {
-        val result = setMultimapOf<FirCallableSymbol<*>, FirExpression>()
+    ): SetMultiMap<FirCallableSymbol<*>, FirExpression> {
+        val result = setMultiMapOf<FirCallableSymbol<*>, FirExpression>()
 
         fun FirExpression.mark() {
             val symbol = qualifiedAccessSymbol() ?: return
@@ -167,7 +168,8 @@ object FirCallsEffectAnalyzer : FirControlFlowChecker(MppCheckerKind.Common) {
 
     private fun FirFunctionCall.forEachArgument(session: FirSession, block: (FirExpression, EventOccurrencesRange?) -> Unit) {
         val functionSymbol = toResolvedCallableSymbol() as? FirFunctionSymbol<*>
-        val effects = functionSymbol?.resolvedContractDescription?.effects?.mapNotNull { it.effect as? ConeCallsEffectDeclaration }
+        val effects = functionSymbol?.contractOwner()?.resolvedContractDescription?.effects
+            ?.mapNotNull { it.effect as? ConeCallsEffectDeclaration }
         val isInline = functionSymbol?.isInline == true || functionSymbol?.isArrayLambdaConstructor() == true
         explicitReceiver?.let { arg ->
             // Special hardcoded contract for `Function<N>.invoke`:

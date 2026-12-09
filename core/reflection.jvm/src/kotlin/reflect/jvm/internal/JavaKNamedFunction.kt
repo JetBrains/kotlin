@@ -27,6 +27,8 @@ internal class JavaKNamedFunction(
     method: Method,
     rawBoundReceiver: Any?,
     overriddenStorage: KCallableOverriddenStorage,
+    private val kotlinName: String? = null,
+    override val overriddenBuiltinValueParameterTypes: List<KType>? = null,
 ) : JavaKFunction(container, method, rawBoundReceiver, overriddenStorage) {
     override val originalParameters: List<KParameter> by lazy(PUBLICATION) {
         computeParameters()
@@ -38,7 +40,7 @@ internal class JavaKNamedFunction(
                 overriddenStorage.overridden.first().returnType
             } else {
                 jMethod.genericReturnType.toKType(
-                    javaTypeParameters.zip(typeParameters).toMap(),
+                    knownTypeParameters,
                     // Return type of enum values/valueOf methods is not flexible in the compiler even for Java enums, so we use the annotation
                     // parameter mapping mode, which removes all flexibility.
                     isForAnnotationParameter = member.isEnumValuesValueOfMethod(),
@@ -52,19 +54,19 @@ internal class JavaKNamedFunction(
     // `SignatureEnhancement.enhanceSignature` in the compiler.
     override val predefinedEnhancementInfo: PredefinedFunctionEnhancementInfo?
         get() = PREDEFINED_FUNCTION_ENHANCEMENT_INFO_BY_SIGNATURE[
-            SignatureBuildingComponents.signature(jMethod.declaringClass.classId.internalName, jMethod.jvmSignature)
+            SignatureBuildingComponents.signature(container.methodOwner.classId.internalName, jMethod.jvmSignature)
         ]?.takeIf { it.errorsSinceLanguageVersion == null }
 
     override fun computeOverriddenFunctionsForEnhancement(): Collection<ReflectKFunction> {
         if (Modifier.isStatic(jMethod.modifiers)) return emptyList()
         val signature = toEquatableCallableSignature(EqualityMode.KotlinSignature)
-        return computeOverriddenFunctions(container as KClassImpl<*>, signature)
+        return computeOverriddenCallables(container as MemberContainer<*>, signature, true)
     }
 
     val jMethod: Method get() = member as Method
 
     override val name: String
-        get() = member.name
+        get() = kotlinName ?: member.name
 
     override val signature: String
         get() = jMethod.jvmSignature
@@ -78,7 +80,7 @@ internal class JavaKNamedFunction(
     override val isVararg: Boolean
         get() = jMethod.isVarArgs
 
-    override val isOperator: Boolean by lazy(PUBLICATION, jMethod::isJavaMethodAnOperator)
+    override val isOperator: Boolean by lazy(PUBLICATION) { jMethod.isJavaMethodAnOperator(name) }
 
     override val javaTypeParameters: Array<out TypeVariable<*>> by lazy(PUBLICATION) {
         jMethod.typeParameters
@@ -90,7 +92,7 @@ internal class JavaKNamedFunction(
     override val isPrimaryConstructor: Boolean get() = false
 
     override val overridden: Collection<ReflectKFunction> by lazy(PUBLICATION) {
-        computeOverriddenFunctions(this)
+        computeOverriddenCallables(this)
     }
 
     override val allParameters: List<KParameter>
@@ -109,11 +111,24 @@ internal class JavaKNamedFunction(
     override val callerWithDefaults: Caller<*>? get() = null
 
     override fun shallowCopy(container: KDeclarationContainerImpl, overriddenStorage: KCallableOverriddenStorage): ReflectKCallable<Any?> =
-        JavaKNamedFunction(container, jMethod, CallableReference.NO_RECEIVER, overriddenStorage)
+        JavaKNamedFunction(
+            container, jMethod, CallableReference.NO_RECEIVER, overriddenStorage, kotlinName,
+            // If container is different, we're creating a fake override, and its parameter types will be computed by substitution.
+            overriddenBuiltinValueParameterTypes.takeIf { container == this.container },
+        )
 
     override fun bindToLowerArity(boundReceiver: Any?, boundContextArguments: List<Any?>): ReflectKCallable<Any?> {
         require(boundContextArguments.isEmpty()) { "Java methods cannot have bound context arguments: $this" }
-        return JavaKNamedFunction(container, jMethod, boundReceiver, overriddenStorage)
+        return JavaKNamedFunction(
+            container, jMethod, boundReceiver, overriddenStorage, kotlinName, overriddenBuiltinValueParameterTypes,
+        )
     }
 
+    // See `LazyJavaClassMemberScope.createRenamedCopy`.
+    fun createRenamedCopy(kotlinName: String): JavaKNamedFunction =
+        JavaKNamedFunction(container, jMethod, rawBoundReceiver, overriddenStorage, kotlinName, overriddenBuiltinValueParameterTypes)
+
+    // See `LazyJavaClassMemberScope.createOverrideForBuiltinFunctionWithErasedParameterIfNeeded`.
+    fun createCopyWithValueParameterTypes(valueParameterTypes: List<KType>): JavaKNamedFunction =
+        JavaKNamedFunction(container, jMethod, rawBoundReceiver, overriddenStorage, kotlinName, valueParameterTypes)
 }

@@ -8,14 +8,12 @@ package org.jetbrains.kotlin.test.backend.handlers
 import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.cli.common.fir.SequentialPositionFinder
 import org.jetbrains.kotlin.codeMetaInfo.model.CodeMetaInfo
-import org.jetbrains.kotlin.codeMetaInfo.model.DiagnosticCodeMetaInfo
-import org.jetbrains.kotlin.diagnostics.DiagnosticUtils
 import org.jetbrains.kotlin.diagnostics.Severity
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
-import org.jetbrains.kotlin.diagnostics.rendering.DefaultErrorMessages
 import org.jetbrains.kotlin.test.Assertions
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_BACKEND_DIAGNOSTICS
+import org.jetbrains.kotlin.test.directives.ConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.RENDER_ALL_DIAGNOSTICS_FULL_TEXT
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.RENDER_DIAGNOSTICS_FULL_TEXT
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
@@ -68,6 +66,8 @@ fun BinaryArtifactHandler<*>.reportKtDiagnostics(module: TestModule, ktDiagnosti
 fun BinaryArtifactHandler<*>.checkFullDiagnosticRender() {
     val dumper = MultiModuleInfoDumper()
     val moduleStructure = testServices.moduleStructure
+    // The mode without type alias expansion is a sanity check of the diagnostics, its dumps aren't checked, see `FirDumpHandler`
+    if (ConfigurationDirectives.DISABLE_TYPEALIAS_EXPANSION in moduleStructure.allDirectives) return
     var needToVerifyDiagnostics = false
     for (module in moduleStructure.modules) {
         if (RENDER_ALL_DIAGNOSTICS_FULL_TEXT !in module.directives) continue
@@ -78,11 +78,6 @@ fun BinaryArtifactHandler<*>.checkFullDiagnosticRender() {
                 val finder = SequentialPositionFinder(it)
                 for (metaInfo in testServices.globalMetadataInfoHandler.getReportedMetaInfosForFile(testFile).sortedWith(CodeMetaInfoComparator)) {
                     val rendered = when (metaInfo) {
-                        is DiagnosticCodeMetaInfo -> metaInfo.diagnostic.let {
-                            val message = DefaultErrorMessages.render(it)
-                            val position = DiagnosticUtils.getLineAndColumnRange(it.psiFile, it.textRanges).start
-                            renderDiagnosticMessage(it.psiFile.name, it.severity, message, position.line, position.column)
-                        }
                         is FirDiagnosticCodeMetaInfo -> metaInfo.diagnostic.let {
                             val message = it.renderMessage()
                             val position = finder.findNextPosition(it.firstRange.startOffset, false)
@@ -99,17 +94,28 @@ fun BinaryArtifactHandler<*>.checkFullDiagnosticRender() {
         }
     }
 
-    val expectedFile = File(FileUtil.getNameWithoutExtension(moduleStructure.originalTestDataFiles.first().absolutePath) + ".diag.txt")
+    val extension = ".diag.txt"
+    val expectedFile = File(FileUtil.getNameWithoutExtension(moduleStructure.originalTestDataFiles.first().absolutePath) + extension)
+    // A test implementing `ManagedTest` compares its variant of the dump, see `ManagedTestData.assertEqualsToDump`
+    val managedTestData = testServices.managedTestData
     if (needToVerifyDiagnostics) {
-        testServices.assertions.assertEqualsToFile(
-            expectedFile,
-            dumper.generateResultingDump()
-        )
+        if (managedTestData != null) {
+            managedTestData.assertEqualsToDump(extension, dumper.generateResultingDump())
+        } else {
+            testServices.assertions.assertEqualsToFile(
+                expectedFile,
+                dumper.generateResultingDump()
+            )
+        }
     } else {
         val renderAtLeastFrontendDiagnostics = moduleStructure.modules.any { RENDER_DIAGNOSTICS_FULL_TEXT in it.directives }
 
         if (!renderAtLeastFrontendDiagnostics) {
-            testServices.assertions.assertFileDoesntExist(expectedFile, RENDER_ALL_DIAGNOSTICS_FULL_TEXT)
+            if (managedTestData != null) {
+                managedTestData.assertEqualsToDump(extension, actual = null)
+            } else {
+                testServices.assertions.assertFileDoesntExist(expectedFile, RENDER_ALL_DIAGNOSTICS_FULL_TEXT)
+            }
         }
     }
 }
@@ -137,13 +143,11 @@ private object CodeMetaInfoComparator : Comparator<CodeMetaInfo> {
     }
 
     private fun severityOrdinal(codeMetaInfo: CodeMetaInfo) = when (codeMetaInfo) {
-        is DiagnosticCodeMetaInfo -> codeMetaInfo.diagnostic.severity.ordinal
         is FirDiagnosticCodeMetaInfo -> codeMetaInfo.diagnostic.severity.ordinal
         else -> -1
     }
 
     private fun renderForSort(codeMetaInfo: CodeMetaInfo) = when (codeMetaInfo) {
-        is DiagnosticCodeMetaInfo -> DefaultErrorMessages.render(codeMetaInfo.diagnostic)
         is FirDiagnosticCodeMetaInfo -> codeMetaInfo.diagnostic.renderMessage()
         else -> ""
     }

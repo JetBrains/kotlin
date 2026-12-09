@@ -65,22 +65,6 @@
  */
 @kotlin.Metadata()
 public final class A$B {
-    @kotlin.jvm.JvmField()
-    public A$B.C c;
-    @kotlin.jvm.JvmField()
-    public A$B.D$E de;
-    @kotlin.jvm.JvmField()
-    public J$B.C jc;
-    @kotlin.jvm.JvmField()
-    public J$B.D$E jde;
-    @kotlin.jvm.JvmField()
-    public A$B.D$$E dee;
-    @kotlin.jvm.JvmField()
-    public A$B.D$$$E deee;
-    @kotlin.jvm.JvmField()
-    public J$B.D$$E jdee;
-    @kotlin.jvm.JvmField()
-    public J$B.D$$$E jdeee;
 
     public A$B() {
         super();
@@ -102,40 +86,14 @@ public final class A$B {
             super();
         }
     }
-
-    /**
-     * public final class A$B.D$$$E : kotlin/Any {
-     *
-     *   // signature: <init>()V
-     *   public constructor()
-     *
-     *   // module name: main
-     * }
-     */
-    @kotlin.Metadata()
-    public static final class D$$$E {
-
-        public D$$$E() {
-            super();
-        }
-    }
-
-    /**
-     * public final class A$B.D$$E : kotlin/Any {
-     *
-     *   // signature: <init>()V
-     *   public constructor()
-     *
-     *   // module name: main
-     * }
-     */
-    @kotlin.Metadata()
-    public static final class D$$E {
-
-        public D$$E() {
-            super();
-        }
-    }
+    @kotlin.jvm.JvmField()
+    public A$B.C c;
+    @kotlin.jvm.JvmField()
+    public A$B.D$E de;
+    @kotlin.jvm.JvmField()
+    public J$B.C jc;
+    @kotlin.jvm.JvmField()
+    public J$B.D$E jde;
 
     /**
      * public final class A$B.D$E : kotlin/Any {
@@ -176,14 +134,6 @@ public final class A$B {
      */
     @kotlin.Metadata()
     public static final class D$E {
-        @kotlin.jvm.JvmField()
-        public A$B.D$E.F f;
-        @kotlin.jvm.JvmField()
-        public A$B.D$E.F$G fg;
-        @kotlin.jvm.JvmField()
-        public J$B.D$E.F jf;
-        @kotlin.jvm.JvmField()
-        public J$B.D$E.F$G jfg;
 
         public D$E() {
             super();
@@ -222,7 +172,57 @@ public final class A$B {
                 super();
             }
         }
+        @kotlin.jvm.JvmField()
+        public A$B.D$E.F f;
+        @kotlin.jvm.JvmField()
+        public A$B.D$E.F$G fg;
+        @kotlin.jvm.JvmField()
+        public J$B.D$E.F jf;
+        @kotlin.jvm.JvmField()
+        public J$B.D$E.F$G jfg;
     }
+
+    /**
+     * public final class A$B.D$$E : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   public constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static final class D$$E {
+
+        public D$$E() {
+            super();
+        }
+    }
+
+    /**
+     * public final class A$B.D$$$E : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   public constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static final class D$$$E {
+
+        public D$$$E() {
+            super();
+        }
+    }
+    @kotlin.jvm.JvmField()
+    public A$B.D$$E dee;
+    @kotlin.jvm.JvmField()
+    public A$B.D$$$E deee;
+    @kotlin.jvm.JvmField()
+    public J$B.D$$E jdee;
+    @kotlin.jvm.JvmField()
+    public J$B.D$$$E jdeee;
 }
 
 ////////////////////
@@ -246,6 +246,20 @@ public final class Experiment {
 
     public Experiment() {
         super();
+    }
+
+    @java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+    /**
+     * public final annotation class Experiment.Type : kotlin/Annotation {
+     *
+     *   // signature: <init>()V
+     *   public constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static abstract @interface Type {
     }
 
     @Experiment.Type()
@@ -286,8 +300,6 @@ public final class Experiment {
      */
     @kotlin.Metadata()
     public static final class Group {
-        @org.jetbrains.annotations.NotNull()
-        private java.lang.String s;
 
         public Group(@org.jetbrains.annotations.NotNull()
         java.lang.String s) {
@@ -296,8 +308,10 @@ public final class Experiment {
 
         @org.jetbrains.annotations.NotNull()
         public final java.lang.String getS() {
-            return null;
+            throw null;
         }
+        @org.jetbrains.annotations.NotNull()
+        private java.lang.String s;
 
         public final void setS(@org.jetbrains.annotations.NotNull()
         java.lang.String p0) {
@@ -305,45 +319,31 @@ public final class Experiment {
 
         @org.jetbrains.annotations.NotNull()
         public final java.lang.String component1() {
-            return null;
+            throw null;
         }
 
         @org.jetbrains.annotations.NotNull()
         public final Experiment.Group copy(@org.jetbrains.annotations.NotNull()
         java.lang.String s) {
-            return null;
+            throw null;
         }
 
         @java.lang.Override()
         public boolean equals(@org.jetbrains.annotations.Nullable()
         java.lang.Object other) {
-            return false;
+            throw null;
         }
 
         @java.lang.Override()
         public int hashCode() {
-            return 0;
+            throw null;
         }
 
         @java.lang.Override()
         @org.jetbrains.annotations.NotNull()
         public java.lang.String toString() {
-            return null;
+            throw null;
         }
-    }
-
-    @java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
-    /**
-     * public final annotation class Experiment.Type : kotlin/Annotation {
-     *
-     *   // signature: <init>()V
-     *   public constructor()
-     *
-     *   // module name: main
-     * }
-     */
-    @kotlin.Metadata()
-    public static abstract @interface Type {
     }
 }
 
@@ -397,12 +397,12 @@ public final class Foo {
          */
         @kotlin.Metadata()
         public static final class Zoo {
-            @org.jetbrains.annotations.NotNull()
-            public static final Foo.Bar.Zoo INSTANCE = null;
 
             private Zoo() {
                 super();
             }
+            @org.jetbrains.annotations.NotNull()
+            public static final Foo.Bar.Zoo INSTANCE = null;
         }
     }
 }
@@ -543,8 +543,6 @@ public class JavaClass {
  */
 @kotlin.Metadata()
 public final class Test1 extends Foo.Bar implements IFoo.IBar, IFoo.IBar.IZoo {
-    @org.jetbrains.annotations.NotNull()
-    private final Foo.Bar.Zoo zoo = null;
 
     public Test1(@org.jetbrains.annotations.NotNull()
     Foo.Bar.Zoo zoo) {
@@ -553,12 +551,14 @@ public final class Test1 extends Foo.Bar implements IFoo.IBar, IFoo.IBar.IZoo {
 
     @org.jetbrains.annotations.NotNull()
     public final Foo.Bar.Zoo getZoo() {
-        return null;
+        throw null;
     }
+    @org.jetbrains.annotations.NotNull()
+    private final Foo.Bar.Zoo zoo = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.Thread.State a() {
-        return null;
+        throw null;
     }
 
     public final void b(@org.jetbrains.annotations.NotNull()

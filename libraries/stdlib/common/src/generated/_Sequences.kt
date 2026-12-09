@@ -452,8 +452,7 @@ public fun <T> Sequence<T>.filter(predicate: (T) -> Boolean): Sequence<T> {
  * @sample samples.collections.Collections.Filtering.filterIndexed
  */
 public fun <T> Sequence<T>.filterIndexed(predicate: (index: Int, T) -> Boolean): Sequence<T> {
-    // TODO: Rewrite with generalized MapFilterIndexingSequence
-    return TransformingSequence(FilteringSequence(IndexingSequence(this), true, { predicate(it.index, it.value) }), { it.value })
+    return FilteringIndexedSequence(this, predicate)
 }
 
 /**
@@ -3001,7 +3000,8 @@ public inline fun <T> Sequence<T>.sumOf(selector: (T) -> ULong): ULong {
 }
 
 /**
- * Returns an original collection containing all the non-`null` elements, throwing an [IllegalArgumentException] if there are any `null` elements.
+ * Returns a sequence containing all the elements of this sequence, each guaranteed to be non-`null`.
+ * Throws an [IllegalArgumentException] if a `null` element is encountered while iterating the returned sequence.
  *
  * The operation is _intermediate_ and _stateless_.
  */

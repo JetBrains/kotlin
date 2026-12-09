@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.incremental
 
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.create
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.web.js.JsIncrementalBuildingPhase
@@ -28,7 +27,6 @@ import org.jetbrains.kotlin.js.test.runners.JsCompilerInvocationTestConfiguratio
 import org.jetbrains.kotlin.js.testOld.V8JsTestChecker
 import org.jetbrains.kotlin.js.tsexport.TypeScriptModuleConfig
 import org.jetbrains.kotlin.js.tsexport.createTypeScriptExportInputModule
-import org.jetbrains.kotlin.js.tsexport.runTypeScriptExport
 import org.jetbrains.kotlin.klib.KlibCompilerInvocationTestUtils
 import org.jetbrains.kotlin.library.metadata.KlibInputModule
 import org.jetbrains.kotlin.name.FqName
@@ -76,7 +74,7 @@ abstract class JsAbstractInvalidationTest(
 
     override val environment: KotlinCoreEnvironment =
         @OptIn(CoreEnvironmentDeprecation::class)
-        KotlinCoreEnvironment.createForParallelTests(rootDisposable, CompilerConfiguration.create(), EnvironmentConfigFiles.JS_CONFIG_FILES)
+        KotlinCoreEnvironment.create(rootDisposable, CompilerConfiguration.create())
 
     override fun testConfiguration(buildDir: File): KlibCompilerInvocationTestUtils.TestConfiguration =
         JsCompilerInvocationTestConfiguration(buildDir, AbstractJsCompilerInvocationTest.CompilerType.WITH_IC)
@@ -205,7 +203,7 @@ abstract class JsAbstractInvalidationTest(
                         allLibraries.mapTo(this, ::createTypeScriptExportInputModule)
                     }
 
-                    runTypeScriptExport(tsExportModules, tsExportConfig)
+                    AnalysisApiBasedDtsGeneratorFacade.runTypeScriptExportOrFail(tsExportModules, tsExportConfig)
 
                     // Verify TypeScript generated from IR (legacy)
                     verifyDTS(projStep.id, testInfo, jsDir)

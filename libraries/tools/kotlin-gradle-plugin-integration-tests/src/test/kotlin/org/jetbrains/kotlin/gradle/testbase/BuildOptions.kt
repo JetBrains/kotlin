@@ -12,7 +12,6 @@ import org.gradle.api.logging.LogLevel
 import org.gradle.api.logging.configuration.WarningMode
 import org.gradle.internal.logging.LoggingConfigurationBuildOptions.StacktraceOption
 import org.gradle.util.GradleVersion
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.report.BuildReportType
 import org.jetbrains.kotlin.gradle.targets.wasm.WasmCompilationMode
 import org.jetbrains.kotlin.gradle.targets.wasm.WasmCompilationMode.Companion.toArgument
@@ -58,16 +57,16 @@ data class BuildOptions(
     val wasmOptions: WasmOptions? = WasmOptions(),
     val buildReport: List<BuildReportType> = emptyList(),
     val usePreciseJavaTracking: Boolean? = null,
-    val useFirJvmRunner: Boolean? = null,
     val languageVersion: String? = null,
     val languageApiVersion: String? = null,
     val suppressedGradlePluginErrors: Set<String> = setOf("DeprecatedKotlinNativeTargetsDiagnostic"),
     val freeArgs: List<String> = emptyList(),
     val statisticsForceValidation: Boolean = true,
     val enableJvmIncrementalCompilationOfCommonSources: Boolean? = null,
-    val enableJsUnsafeIncrementalCompilationForMultiplatform: Boolean? = null,
-    val enableWasmUnsafeIncrementalCompilationForMultiplatform: Boolean? = null,
+    val enableJsIncrementalCompilationOfCommonSources: Boolean? = null,
+    val enableWasmIncrementalCompilationOfCommonSources: Boolean? = null,
     val enableMonotonousIncrementalCompileSetExpansion: Boolean? = null,
+    val enableErrorRecoveryRound: Boolean = true,
     val useDaemonFallbackStrategy: Boolean = false,
     val useParsableDiagnosticsFormatting: Boolean = true,
     val showDiagnosticsStacktrace: Boolean? = false, // false by default to not clutter the testdata + stacktraces change often
@@ -144,15 +143,6 @@ data class BuildOptions(
         }
     }
 
-    val isK2ByDefault
-        get() = KotlinVersion.DEFAULT >= KotlinVersion.KOTLIN_2_0
-
-    fun copyEnsuringK1(): BuildOptions =
-        copy(languageVersion = if (isK2ByDefault) "1.9" else null)
-
-    fun copyEnsuringK2(): BuildOptions =
-        copy(languageVersion = if (isK2ByDefault) null else "2.0")
-
     val safeAndroidVersion: String
         get() = androidVersion ?: error("AGP version is expected to be set")
 
@@ -168,7 +158,14 @@ data class BuildOptions(
         val incrementalJsKlib: Boolean? = null,
         val incrementalJsIr: Boolean? = null,
         val yarn: Boolean? = null,
+        /** Sets `kotlin.npmIsolatedProjectsSupport`. [NpmIsolatedProjectsSupport.Preview] also opts in to the shared npm project. */
+        val npmIsolatedProjectsSupport: NpmIsolatedProjectsSupport? = null,
     )
+
+    enum class NpmIsolatedProjectsSupport {
+        Off,
+        Preview,
+    }
 
     @Suppress("EXPOSED_PARAMETER_TYPE")
     data class WasmOptions(
@@ -279,6 +276,7 @@ data class BuildOptions(
             jsOptions.incrementalJsKlib?.let { arguments.add("-Pkotlin.incremental.js.klib=$it") }
             jsOptions.incrementalJsIr?.let { arguments.add("-Pkotlin.incremental.js.ir=$it") }
             jsOptions.yarn?.let { arguments.add("-Pkotlin.js.yarn=$it") }
+            jsOptions.npmIsolatedProjectsSupport?.let { arguments.add("-Pkotlin.npmIsolatedProjectsSupport=$it") }
         }
 
         wasmOptions?.compilationMode?.let { arguments.add("-Pkotlin.wasm.compilationMode=${it.toArgument()}") }
@@ -301,10 +299,6 @@ data class BuildOptions(
             arguments.add("-Pkotlin.incremental.usePreciseJavaTracking=$usePreciseJavaTracking")
         }
 
-        if (useFirJvmRunner != null) {
-            arguments.add("-Pkotlin.incremental.jvm.fir=$useFirJvmRunner")
-        }
-
         if (statisticsForceValidation) {
             arguments.add("-Pkotlin_performance_profile_force_validation=true")
         }
@@ -320,17 +314,19 @@ data class BuildOptions(
             arguments.add("-Pkotlin.jvm.enableIncrementalCompilationOfCommonSources=$enableJvmIncrementalCompilationOfCommonSources")
         }
 
-        if (enableJsUnsafeIncrementalCompilationForMultiplatform != null) {
-            arguments.add("-Pkotlin.internal.js.enableUnsafeOptimizationsForMultiplatform=$enableJsUnsafeIncrementalCompilationForMultiplatform")
+        if (enableJsIncrementalCompilationOfCommonSources != null) {
+            arguments.add("-Pkotlin.js.enableIncrementalCompilationOfCommonSources=$enableJsIncrementalCompilationOfCommonSources")
         }
 
-        if (enableWasmUnsafeIncrementalCompilationForMultiplatform != null) {
-            arguments.add("-Pkotlin.internal.wasm.enableUnsafeOptimizationsForMultiplatform=$enableWasmUnsafeIncrementalCompilationForMultiplatform")
+        if (enableWasmIncrementalCompilationOfCommonSources != null) {
+            arguments.add("-Pkotlin.wasm.enableIncrementalCompilationOfCommonSources=$enableWasmIncrementalCompilationOfCommonSources")
         }
 
         if (enableMonotonousIncrementalCompileSetExpansion != null) {
             arguments.add("-Pkotlin.internal.incremental.enableMonotonousCompileSetExpansion=$enableMonotonousIncrementalCompileSetExpansion")
         }
+
+        arguments.add("-Pkotlin.jvm.enableErrorRecoveryRound=$enableErrorRecoveryRound")
 
         if (jvmClasspathMetadata != null) {
             arguments.add("-Pkotlin.internal.jvm.enableKmpClasspathMetadataForIncrementalCompilation=$jvmClasspathMetadata")
@@ -459,8 +455,12 @@ fun BuildOptions.suppressDeprecationWarningsOn(
     this
 }
 
+fun BuildOptions.suppressDeprecationWarnings(
+    @Suppress("UNUSED_PARAMETER") reason: String, // just to require specifying a reason for suppressing
+) = copy(warningMode = WarningMode.Summary)
+
 fun BuildOptions.suppressDeprecationWarningsSinceGradleVersion(
-    gradleVersion: String,
+    gradleVersion: TestVersions.Gradle,
     currentGradleVersion: GradleVersion,
     reason: String,
 ) = suppressDeprecationWarningsOn(reason) {
@@ -489,26 +489,19 @@ fun BuildOptions.disableKlibsCrossCompilation() = copy(
 fun BuildOptions.enableIsolatedProjects() = copy(isolatedProjects = IsolatedProjectsMode.ENABLED)
 fun BuildOptions.disableIsolatedProjects() = copy(isolatedProjects = IsolatedProjectsMode.DISABLED)
 
+fun BuildOptions.withNpmIsolatedProjectsSupport(mode: BuildOptions.NpmIsolatedProjectsSupport) = copy(
+    jsOptions = (jsOptions ?: BuildOptions.JsOptions()).copy(npmIsolatedProjectsSupport = mode)
+)
+
 fun BuildOptions.suppressingGradlePluginErrors(vararg diagnosticIds: String) =
     copy(suppressedGradlePluginErrors = suppressedGradlePluginErrors + diagnosticIds)
 
 // KT-75899: Support Gradle Project Isolation in KGP JS & Wasm
 fun BuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899() = disableIsolatedProjects()
 
-fun BuildOptions.suppressWarningForOldKotlinVersion(
-    currentGradleVersion: GradleVersion,
-) = suppressDeprecationWarningsSinceGradleVersion(
-    gradleVersion = TestVersions.Gradle.G_8_14,
-    currentGradleVersion = currentGradleVersion,
-    reason =
-        """
-        Old Kotlin versions produces deprecation warnings with latest Gradle release.
-        """.trimIndent()
-)
-
 fun BuildOptions.suppressDeprecatedJdkWarningWithGradle814(
     currentGradleVersion: GradleVersion,
-    jdk: JdkVersions.ProvidedJdk
+    jdk: JdkVersions.ProvidedJdk,
 ): BuildOptions = if (currentGradleVersion == GradleVersion.version(TestVersions.Gradle.G_8_14) &&
     jdk.version < JavaVersion.VERSION_17
 ) {

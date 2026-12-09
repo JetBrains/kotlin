@@ -6,25 +6,25 @@
 package org.jetbrains.kotlin.backend.konan
 
 import llvm.LLVMTypeRef
-import org.jetbrains.kotlin.K1Deprecation
 import org.jetbrains.kotlin.backend.common.InlineClassesUtils
 import org.jetbrains.kotlin.backend.common.ir.KlibSharedVariablesManager
-import org.jetbrains.kotlin.config.LoggingContext
 import org.jetbrains.kotlin.backend.common.linkage.partial.createPartialLinkageSupportForLowerings
 import org.jetbrains.kotlin.backend.konan.cexport.CAdapterExportedElements
 import org.jetbrains.kotlin.backend.konan.driver.BasicNativeBackendPhaseContext
-import org.jetbrains.kotlin.backend.konan.ir.*
+import org.jetbrains.kotlin.backend.konan.ir.BackendNativeSymbols
+import org.jetbrains.kotlin.backend.konan.ir.ClassLayoutBuilder
+import org.jetbrains.kotlin.backend.konan.ir.GlobalHierarchyAnalysisResult
 import org.jetbrains.kotlin.backend.konan.llvm.KonanMetadata
-import org.jetbrains.kotlin.backend.konan.lower.*
+import org.jetbrains.kotlin.backend.konan.lower.BridgesSupport
+import org.jetbrains.kotlin.backend.konan.lower.EnumsSupport
+import org.jetbrains.kotlin.backend.konan.lower.NativeInnerClassesSupport
 import org.jetbrains.kotlin.backend.konan.objcexport.ObjCExportCodeSpec
 import org.jetbrains.kotlin.backend.konan.objcexport.ObjCExportedInterface
-import org.jetbrains.kotlin.backend.konan.serialization.ModuleDeserializerProvider
-import org.jetbrains.kotlin.backend.konan.serialization.InlineFunctionDeserializer
-import org.jetbrains.kotlin.backend.konan.serialization.KonanIrLinker
-import org.jetbrains.kotlin.backend.konan.serialization.KonanPartialModuleDeserializer
-import org.jetbrains.kotlin.backend.konan.serialization.TrivialGettersDeserializer
-import org.jetbrains.kotlin.builtins.konan.KonanBuiltIns
+import org.jetbrains.kotlin.backend.konan.serialization.*
+import org.jetbrains.kotlin.builtins.KotlinBuiltIns
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
+import org.jetbrains.kotlin.cli.parseTreeKind
+import org.jetbrains.kotlin.config.LoggingContext
 import org.jetbrains.kotlin.descriptors.ValueClassBackendAgnosticApi
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
@@ -50,8 +50,7 @@ private var IrClass.layoutBuilder: ClassLayoutBuilder? by irAttribute(copyByDefa
  */
 internal class NativeBackendContext(
         config: NativeSecondStageCompilationConfig,
-        @OptIn(K1Deprecation::class)
-        val builtIns: KonanBuiltIns,
+        val builtIns: KotlinBuiltIns,
         override val irBuiltIns: IrBuiltIns,
         val irModules: List<IrModuleFragment>,
         val irLinker: KonanIrLinker,
@@ -72,7 +71,6 @@ internal class NativeBackendContext(
     override val innerClassesSupport: NativeInnerClassesSupport by lazy { NativeInnerClassesSupport(irFactory) }
     override val bridgesSupport by lazy { BridgesSupport(irBuiltIns, symbols, irFactory) }
     override val enumsSupport by lazy { EnumsSupport(irBuiltIns, irFactory) }
-    override val cachesAbiSupport by lazy { CachesAbiSupport(irFactory) }
 
     override val sharedVariablesManager by lazy {
         // Creating lazily because builtIns module seems to be incomplete during `link` test;
@@ -98,24 +96,44 @@ internal class NativeBackendContext(
         }
     }
 
-    private val trivialGettersDeserializers = mutableMapOf<KonanPartialModuleDeserializer, TrivialGettersDeserializer>()
+    private val rawValGetterDeserializers = mutableMapOf<KonanPartialModuleDeserializer, RawValGetterDeserializer>()
 
     /**
-     * Cache-aware version of [isTrivialGetter] specialized for `val` properties.
+     * Returns `true` if this is a `val` getter that was defined to be a raw read of the backing field.
      *
-     * For getters declared in the current module we just delegate to [isTrivialGetter].
-     * For getters declared in a cached dependency, the IR body may be empty, so we instead consult
-     * the cache built when that dependency was first compiled (see `CacheInfoBuilder` and `TrivialGetterSerializer`).
+     * * for getters declared in a cached dependency, returns `isRawValGetter` that was computed before
+     *   all the lowerings took place in that cache (see [RawValGettersSerializer])
+     * * for getters declared in the current module, delegates to [IrSimpleFunction.isTrivialGetter]
+     *
+     *  When this returns `true` it does not mean, that the getter will only issue a read; it only means that it was originally defined that
+     *  way. In the final version it may, for example, include a call to static initializers.
+     *
+     *  **NOTE**: only use as an optimization hint: when used in the current module, care must be taken: the result of
+     *           [IrSimpleFunction.isTrivialGetter] may change after some lowerings, making this return `false` (e.g. after static initializers),
+     *           while the similar getters from cache will continue returning `true`.
      */
-    fun isTrivialGetter(function: IrSimpleFunction): Boolean {
+    // TODO(KT-92423): consider saving this to an `irFlag` before all the lowerings.
+    fun isRawValGetter(function: IrSimpleFunction): Boolean {
+        if (function.correspondingPropertySymbol?.owner?.isVar != false)
+            return false
         val deserializer = moduleDeserializerProvider.getDeserializerOrNull(function)
                 ?: return function.isTrivialGetter // Function from current module.
 
         val signature = function.symbol.signature ?: return false
-        val trivialGettersDeserializer = trivialGettersDeserializers.getOrPut(deserializer) {
-            TrivialGettersDeserializer(config.cachedLibraries, deserializer)
+        val rawValGetterDeserializer = rawValGetterDeserializers.getOrPut(deserializer) {
+            RawValGetterDeserializer(config.cachedLibraries, deserializer)
         }
-        return signature in trivialGettersDeserializer.trivialGetterSignatures
+        return signature in rawValGetterDeserializer.rawValGetterSignatures
+    }
+
+    private val classInfoDeserializers = ConcurrentHashMap<KonanPartialModuleDeserializer, ClassInfoDeserializer>()
+
+    /** Returns `null` if [irClass] is not from a cache. */
+    fun getClassInfoDeserializer(irClass: IrClass): ClassInfoDeserializer? {
+        val deserializer = moduleDeserializerProvider.getDeserializerOrNull(irClass) ?: return null
+        return classInfoDeserializers.getOrPut(deserializer) {
+            ClassInfoDeserializer(config.cachedLibraries, irBuiltIns, deserializer)
+        }
     }
 
     fun getLayoutBuilder(irClass: IrClass): ClassLayoutBuilder {
@@ -148,10 +166,10 @@ internal class NativeBackendContext(
     override fun dispose() {}
 
     override val partialLinkageSupport = createPartialLinkageSupportForLowerings(
-            config.partialLinkageConfig,
             KtDiagnosticReporterWithImplicitIrBasedContext(
                     configuration.diagnosticsCollector,
                     config.languageVersionSettings,
+                    configuration.parseTreeKind,
             ),
             config.partialLinkageIssues,
     )

@@ -62,10 +62,6 @@ if "!_KOTLIN_RUNNER!"=="1" (
 ) else (
   set _ADDITIONAL_CLASSPATH=
 
-  if !_java_major_version! lss 13 (
-    set JAVA_OPTS=!JAVA_OPTS! "-noverify"
-  )
-
   if not "%_KOTLIN_TOOL%"=="" (
     set _ADDITIONAL_CLASSPATH=;%_KOTLIN_HOME%\lib\%_KOTLIN_TOOL%
   )

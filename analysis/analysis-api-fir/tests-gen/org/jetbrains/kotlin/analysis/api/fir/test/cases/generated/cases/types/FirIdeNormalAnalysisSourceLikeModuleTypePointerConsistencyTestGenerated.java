@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.types.AbstractTypePointerConsistencyTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.types.AbstractTypePointerConsistencyTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Test;
 
@@ -182,6 +182,30 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypePointerConsistencyTestGener
   }
 
   @Test
+  @TestMetadata("functionTypeAliasAbbreviation.kt")
+  public void testFunctionTypeAliasAbbreviation() {
+    run("functionTypeAliasAbbreviation.kt");
+  }
+
+  @Test
+  @TestMetadata("functionTypeAliasAbbreviationGeneric.kt")
+  public void testFunctionTypeAliasAbbreviationGeneric() {
+    run("functionTypeAliasAbbreviationGeneric.kt");
+  }
+
+  @Test
+  @TestMetadata("functionTypeAliasAbbreviationGenericNullable.kt")
+  public void testFunctionTypeAliasAbbreviationGenericNullable() {
+    run("functionTypeAliasAbbreviationGenericNullable.kt");
+  }
+
+  @Test
+  @TestMetadata("functionTypeAliasAbbreviationNullable.kt")
+  public void testFunctionTypeAliasAbbreviationNullable() {
+    run("functionTypeAliasAbbreviationNullable.kt");
+  }
+
+  @Test
   @TestMetadata("functionTypeSuspend.kt")
   public void testFunctionTypeSuspend() {
     run("functionTypeSuspend.kt");
@@ -248,6 +272,48 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypePointerConsistencyTestGener
   }
 
   @Test
+  @TestMetadata("rawType.kt")
+  public void testRawType() {
+    run("rawType.kt");
+  }
+
+  @Test
+  @TestMetadata("rawTypeAfterNotNullAssertion.kt")
+  public void testRawTypeAfterNotNullAssertion() {
+    run("rawTypeAfterNotNullAssertion.kt");
+  }
+
+  @Test
+  @TestMetadata("rawTypeAsSupertype.kt")
+  public void testRawTypeAsSupertype() {
+    run("rawTypeAsSupertype.kt");
+  }
+
+  @Test
+  @TestMetadata("rawTypeAsTypeArgument.kt")
+  public void testRawTypeAsTypeArgument() {
+    run("rawTypeAsTypeArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("rawTypeFromJavaLibrary.kt")
+  public void testRawTypeFromJavaLibrary() {
+    run("rawTypeFromJavaLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("rawTypeFromKotlinLibrary.kt")
+  public void testRawTypeFromKotlinLibrary() {
+    run("rawTypeFromKotlinLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("rawTypeWithBoundedTypeParameter.kt")
+  public void testRawTypeWithBoundedTypeParameter() {
+    run("rawTypeWithBoundedTypeParameter.kt");
+  }
+
+  @Test
   @TestMetadata("recursiveType.kt")
   public void testRecursiveType() {
     run("recursiveType.kt");
@@ -257,6 +323,54 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypePointerConsistencyTestGener
   @TestMetadata("recursiveTypeCaptured.kt")
   public void testRecursiveTypeCaptured() {
     run("recursiveTypeCaptured.kt");
+  }
+
+  @Test
+  @TestMetadata("recursiveTypeCapturedAnnotated.kt")
+  public void testRecursiveTypeCapturedAnnotated() {
+    run("recursiveTypeCapturedAnnotated.kt");
+  }
+
+  @Test
+  @TestMetadata("recursiveTypeCapturedContravariant.kt")
+  public void testRecursiveTypeCapturedContravariant() {
+    run("recursiveTypeCapturedContravariant.kt");
+  }
+
+  @Test
+  @TestMetadata("recursiveTypeCapturedFunctionType.kt")
+  public void testRecursiveTypeCapturedFunctionType() {
+    run("recursiveTypeCapturedFunctionType.kt");
+  }
+
+  @Test
+  @TestMetadata("recursiveTypeCapturedMultipleBounds.kt")
+  public void testRecursiveTypeCapturedMultipleBounds() {
+    run("recursiveTypeCapturedMultipleBounds.kt");
+  }
+
+  @Test
+  @TestMetadata("recursiveTypeCapturedMutual.kt")
+  public void testRecursiveTypeCapturedMutual() {
+    run("recursiveTypeCapturedMutual.kt");
+  }
+
+  @Test
+  @TestMetadata("recursiveTypeCapturedNestedArgument.kt")
+  public void testRecursiveTypeCapturedNestedArgument() {
+    run("recursiveTypeCapturedNestedArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("recursiveTypeCapturedNullable.kt")
+  public void testRecursiveTypeCapturedNullable() {
+    run("recursiveTypeCapturedNullable.kt");
+  }
+
+  @Test
+  @TestMetadata("recursiveTypeCapturedNullableArgument.kt")
+  public void testRecursiveTypeCapturedNullableArgument() {
+    run("recursiveTypeCapturedNullableArgument.kt");
   }
 
   @Test

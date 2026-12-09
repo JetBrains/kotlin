@@ -1,3 +1,7 @@
+import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
+import org.jetbrains.kotlin.testFederation.Domain.Jvm
+import org.jetbrains.kotlin.testFederation.testFederation
+
 description = "Kotlin Assignment Compiler Plugin"
 
 plugins {
@@ -6,6 +10,7 @@ plugins {
     kotlin("jvm")
     id("java-test-fixtures")
     id("test-inputs-check")
+    id("test-data-manager")
 }
 
 dependencies {
@@ -18,7 +23,6 @@ dependencies {
     testFixturesApi(testFixtures(project(":analysis:analysis-api-fir")))
     testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
 
-    testFixturesImplementation(testFixtures(project(":compiler:tests-common")))
     testFixturesImplementation(libs.junit.jupiter.api)
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
     testFixturesImplementation(kotlinTest("junit5"))
@@ -51,5 +55,9 @@ projectTests {
     withMockJdkAnnotationsJar()
     withTestJar()
 
-    testTask()
+    testTask {
+        testFederation {
+            contractTestsFor(Jvm, AnalysisApi)
+        }
+    }
 }

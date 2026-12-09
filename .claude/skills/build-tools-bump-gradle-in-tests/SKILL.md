@@ -1,16 +1,16 @@
 ---
 name: build-tools-bump-gradle-in-tests
-description: Bump the maximum supported Gradle version in the `kotlin-gradle-plugin-integration-tests` project. Use this whenever the user asks to bump Gradle in integration tests, add a new Gradle X.Y.Z to the test matrix, update `MAX_SUPPORTED` Gradle, "run tests against the new Gradle release", or anything else that sounds like extending the integration test matrix to a newer Gradle. The procedure spans four touch points across three files that must stay in lock-step (`TestVersions.kt`, `build.gradle.kts`, `GradleCompatibilityIT.kt`); reach for this skill even when the user mentions only one of those files, because editing by hand routinely desyncs them.
+description: Bump the maximum supported Gradle version in the `kotlin-gradle-plugin-integration-tests` project. Use this whenever the user asks to bump Gradle in integration tests, add a new Gradle X.Y.Z to the test matrix, update `MAX_SUPPORTED` Gradle, "run tests against the new Gradle release", or anything else that sounds like extending the integration test matrix to a newer Gradle. The new version is added in `TestVersions.kt` (the only place defining the list of versions; `build.gradle.kts` picks it up automatically), and the plugin-variant expectation in `GradleCompatibilityIT.kt` must be updated in lock-step; reach for this skill even when the user mentions only one of those files, because editing by hand routinely desyncs them.
 disable-model-invocation: true
 ---
 
 # Bump the maximum supported Gradle version in integration tests
 
 The `kotlin-gradle-plugin-integration-tests` module parameterises its tests
-across a fixed list of Gradle versions. Bumping the maximum requires
-synchronised edits to a versions table, a Gradle build list, an AGP
-compatibility matrix, and a compatibility test's `when` block — all of which
-must agree. This skill encodes the procedure.
+across the `TestVersions.Gradle` enum. Bumping the maximum requires
+synchronised edits to the versions enum, the AGP compatibility matrix, and a
+compatibility test's `when` block — all of which must agree. This skill
+encodes the procedure.
 
 ## When to use
 
@@ -23,7 +23,7 @@ Trigger on phrasings such as:
 - "support Gradle X.Y in KGP integration tests"
 
 Users frequently mention only one of the affected files; the procedure always
-touches all of them, so use this skill even if the request looks narrower.
+touches both, so use this skill even if the request looks narrower.
 
 ## Inputs
 
@@ -40,15 +40,14 @@ From `MAJOR.MINOR.PATCH[-qualifier]` derive:
 - `constantValue = "<full input string>"` (keep patch and qualifier
   verbatim, since this is the literal string the Gradle wrapper consumes)
 
-If a constant with that name already exists, update its value and the
-matching `gradleVersions` list entry in place — do **not** create a
-duplicate. Two common shapes for this:
+If an enum entry with that name already exists, update its string value in
+place — do **not** create a duplicate. Two common shapes for this:
 
 - Patch-only bump (`9.5.0` → `9.5.1` on the existing `G_9_5`)
 - RC → stable promotion (`9.6.0-rc-1` → `9.6.0` on the existing `G_9_6`
   once the stable release ships)
 
-Steps 4 and 7 still apply — `MAX_SUPPORTED` and the `when` branch may need
+Steps 3 and 5 still apply — `MAX_SUPPORTED` and the `when` branch may need
 refreshing if the surrounding entries shifted.
 
 ## Files involved
@@ -57,8 +56,7 @@ All edits are inside `libraries/tools/kotlin-gradle-plugin-integration-tests/`:
 
 | File | Edits |
 |---|---|
-| `src/test/kotlin/org/jetbrains/kotlin/gradle/testbase/TestVersions.kt` | 3 — new constant, `MAX_SUPPORTED`, last `AgpCompatibilityMatrix` entry |
-| `build.gradle.kts` | 1 — append to `gradleVersions` list |
+| `src/integrationTestingVersions/TestVersions.kt` | 3 — new `Gradle` enum entry, `MAX_SUPPORTED`, last `AgpCompatibilityMatrix` entry |
 | `src/test/kotlin/org/jetbrains/kotlin/gradle/GradleCompatibilityIT.kt` | 1 — new branch in `properPluginVariantIsUsed`'s `when` |
 
 Plus one read-only reference (open it but do not edit it):
@@ -68,7 +66,7 @@ Plus one read-only reference (open it but do not edit it):
 
 ## Tooling
 
-Per the project `CLAUDE.md`, use JetBrains IDE MCP tools for every read and
+Per `.ai/guidelines.md`, use JetBrains IDE MCP tools for every read and
 write on these project files. Specifically:
 
 - Read with `mcp__idea__read_file` or `mcp__idea__get_symbol_info`.
@@ -100,81 +98,60 @@ Read `repo/gradle-build-conventions/gradle-plugins-common/src/main/kotlin/gradle
 Each enum entry has a `sourceSetName` and a `gradleVersion`. Pick the variant
 whose `gradleVersion` is the **highest value ≤ the new Gradle `MAJOR.MINOR`**.
 
-Worked example (today's enum): the last entry is
-`GRADLE_813(sourceSetName = "gradle813", gradleVersion = "8.13", …)`, so
-anything in the 8.13+ range — including a bump to 9.6.0 — maps to
-`"gradle813"`. If a future enum gains a newer entry (e.g. `GRADLE_900`
-covering 9.0+), pick that instead. Always reread the enum at the start of
-the run; do not rely on a memorised value.
+Worked example (today's enum): the entries are
+`GRADLE_MIN("main", "8.14", …)` and `GRADLE_96("gradle96", "9.6", …)`, so a
+bump to 9.9.3 maps to `"gradle96"`, while anything in 8.14–9.5 maps to
+`"main"`. If a future enum gains a newer entry, pick that instead. Always
+reread the enum at the start of the run; do not rely on a memorised value.
 
-Remember the chosen `sourceSetName` — step 7 uses it.
+Remember the chosen `sourceSetName` — step 5 uses it.
 
-### 3. Add the new constant to `TestVersions.Gradle`
+### 3. Add the new entry to `TestVersions.Gradle`
 
-File: `libraries/tools/kotlin-gradle-plugin-integration-tests/src/test/kotlin/org/jetbrains/kotlin/gradle/testbase/TestVersions.kt`
+File: `libraries/tools/kotlin-gradle-plugin-integration-tests/src/integrationTestingVersions/TestVersions.kt`
 
-Inside `object Gradle`, after the last `const val G_…` line and before
-`MIN_UNSUPPORTED_VERSION_TO_CHECK` / `MIN_SUPPORTED` / `MAX_SUPPORTED`,
-insert:
+`Gradle` is an `enum class`. After the last numbered entry (`G_…`) and before
+the alias entries (`MIN_UNSUPPORTED_VERSION_TO_CHECK` / `MIN_SUPPORTED` /
+`MAX_SUPPORTED`), insert:
 
 ```kotlin
-const val G_X_Y = "X.Y.Z"
+G_X_Y("X.Y.Z"),
 ```
 
-Preserve numerical order with the existing constants.
+Preserve numerical order with the existing entries.
 
-### 4. Update `MAX_SUPPORTED`
+### 4. Update `MAX_SUPPORTED` and the last `AgpCompatibilityMatrix` entry
 
-In the same file, change:
+In the same file, change the alias:
 
 ```kotlin
-const val MAX_SUPPORTED = G_<previous>
+MAX_SUPPORTED(G_<previous>.version);
 ```
 
 to:
 
 ```kotlin
-const val MAX_SUPPORTED = G_X_Y
+MAX_SUPPORTED(G_X_Y.version);
 ```
 
-### 5. Update the last `AgpCompatibilityMatrix` entry
+Then find the **last** entry of `enum class AgpCompatibilityMatrix`.
+Its third constructor argument is `maxGradleVersion: Gradle`.
+Replace its existing reference with `Gradle.G_X_Y`. Do not change the
+preceding entries or the `minGradleVersion` argument.
 
-In the same file, find the **last** entry of `enum class AgpCompatibilityMatrix`.
-Its third constructor argument is `maxSupportedGradleVersion: GradleVersion`.
-Replace its existing constant reference with `G_X_Y`. Do not change the
-preceding entries or the `minSupportedGradleVersion` argument.
-
-Worked example — before, for a 9.6.0 bump:
+Worked example — before, for a 9.9.3 bump:
 
 ```kotlin
-AGP_91(AGP.AGP_91,   G_9_3,  G_9_5, JavaVersion.VERSION_17),
+AGP_95(AGP.AGP_95, Gradle.G_9_7, Gradle.G_9_8, JavaVersion.VERSION_17),
 ```
 
 After:
 
 ```kotlin
-AGP_91(AGP.AGP_91,   G_9_3,  G_9_6, JavaVersion.VERSION_17),
+AGP_95(AGP.AGP_95, Gradle.G_9_7, Gradle.G_9_9, JavaVersion.VERSION_17),
 ```
 
-### 6. Add the version to `gradleVersions` in `build.gradle.kts`
-
-File: `libraries/tools/kotlin-gradle-plugin-integration-tests/build.gradle.kts`
-
-Find `val gradleVersions = listOf(...)` (the comment
-`// Must be in sync with TestVersions.kt KTI-1612` sits immediately above it).
-Append the new version at the end, preserving the trailing-comma style:
-
-```kotlin
-val gradleVersions = listOf(
-    …
-    "9.5.0",
-    "X.Y.Z",
-)
-```
-
-The list order must mirror `TestVersions.Gradle`.
-
-### 7. Add the new branch in `gradlePluginVariantIsUsed`
+### 5. Add the new branch in `properPluginVariantIsUsed`
 
 File: `libraries/tools/kotlin-gradle-plugin-integration-tests/src/test/kotlin/org/jetbrains/kotlin/gradle/GradleCompatibilityIT.kt`
 
@@ -208,7 +185,7 @@ Use the `sourceSetName` selected in step 2.
 
 Read `docs/code_authoring_and_core_review.md` before committing.
 
-A single commit covers all three files. Use the subject style established by
+A single commit covers both files. Use the subject style established by
 prior bumps (see `e6f6dba6e8d1` for 9.5.0 and `9cf530c41d41` for 9.4.1):
 
 ```
@@ -223,6 +200,8 @@ YouTrack auto-closes it.
 - `AGP.MAX_SUPPORTED` (note its "Update once the Gradle MAX_SUPPORTED version
   is bumped" comment) — governed by AGP releases, not Gradle, and handled by
   a separate task.
-- Any files outside the three listed in "Files involved" — other modules
+- `build.gradle.kts` — it derives the Gradle versions list from
+  `TestVersions.Gradle.entries`, so it needs no edit.
+- Any files outside the two listed in "Files involved" — other modules
   consume Gradle versions transitively through `TestVersions`, so the bump
   propagates without further edits.

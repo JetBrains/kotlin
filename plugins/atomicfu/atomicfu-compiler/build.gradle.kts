@@ -2,6 +2,12 @@ import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
 import org.jetbrains.kotlin.gradle.targets.js.KotlinJsCompilerAttribute
+import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
+import org.jetbrains.kotlin.testFederation.Domain.CommonBackend
+import org.jetbrains.kotlin.testFederation.Domain.Js
+import org.jetbrains.kotlin.testFederation.Domain.Jvm
+import org.jetbrains.kotlin.testFederation.Domain.Native
+import org.jetbrains.kotlin.testFederation.testFederation
 
 description = "Atomicfu Compiler Plugin"
 val buildFeatures = serviceOf<BuildFeatures>()
@@ -13,6 +19,7 @@ plugins {
     id("d8-configuration")
     id("test-inputs-check")
     id("java-test-fixtures")
+    id("test-data-manager")
 }
 
 val antLauncherJar = configurations.create("antLauncherJar")
@@ -61,7 +68,7 @@ dependencies {
 
     compileOnly(project(":compiler:plugin-api"))
     compileOnly(project(":compiler:cli-base"))
-    compileOnly(project(":compiler:frontend"))
+    compileOnly(project(":compiler:frontend.common-psi"))
     compileOnly(project(":compiler:backend"))
     compileOnly(project(":compiler:ir.backend.common"))
 
@@ -76,11 +83,10 @@ dependencies {
 
     compileOnly(kotlinStdlib())
 
-    testFixturesApi(testFixtures(project(":compiler:tests-common")))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure")))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils")))
     testFixturesApi(testFixtures(project(":compiler:tests-compiler-utils")))
-    testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
+    testFixturesImplementation(testFixtures(project(":compiler:tests-common-new")))
     testFixturesApi(testFixtures(project(":generators:test-generator")))
     testFixturesApi(project(":plugins:plugin-sandbox"))
     testFixturesApi(project(":compiler:incremental-compilation-impl"))
@@ -97,6 +103,7 @@ dependencies {
     testFixturesApi(project(":native:kotlin-native-utils"))
     testFixturesApi(testFixtures(project(":native:native.tests:klib-ir-inliner")))
     testFixturesApi(project(":kotlin-util-klib-abi"))
+    testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
     testFixturesApi(commonDependency("org.jetbrains.teamcity:serviceMessages"))
 
     // todo: remove unnecessary dependencies
@@ -173,6 +180,10 @@ sourceSets {
 
 optInToK1Deprecation()
 
+testDataManager {
+    testPackages.add("org.jetbrains.kotlinx.atomicfu")
+}
+
 projectTests {
     testTask {
         useJUnitPlatform {
@@ -189,6 +200,10 @@ projectTests {
         // IncrementalK2JVMWithAtomicfuRunnerTestGenerated needs the compiler distribution.
         @OptIn(KotlinCompilerDistUsage::class)
         withDist()
+
+        testFederation {
+            contractTestsFor(Jvm, Js, AnalysisApi)
+        }
     }
 
     nativeTestTask(
@@ -205,6 +220,10 @@ projectTests {
         // Kotlin test infra uses reflection to access JDK internals.
         // With JDK 11, some JVM args are required to silence the warnings caused by that:
         jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED")
+
+        testFederation {
+            contractTestsFor(CommonBackend, Native)
+        }
     }
 
     testGenerator("org.jetbrains.kotlin.generators.tests.GenerateAtomicfuTestsKt") {

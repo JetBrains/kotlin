@@ -34,6 +34,30 @@ public class SourceLikeInBlockModificationTestGenerated extends AbstractSourceLi
   }
 
   @Test
+  @TestMetadata("companionBlockFunctionBody.kt")
+  public void testCompanionBlockFunctionBody() {
+    run("companionBlockFunctionBody.kt");
+  }
+
+  @Test
+  @TestMetadata("companionBlockGetterBody.kt")
+  public void testCompanionBlockGetterBody() {
+    run("companionBlockGetterBody.kt");
+  }
+
+  @Test
+  @TestMetadata("companionBlockPropertyInitializer.kt")
+  public void testCompanionBlockPropertyInitializer() {
+    run("companionBlockPropertyInitializer.kt");
+  }
+
+  @Test
+  @TestMetadata("companionExtensionFunctionBody.kt")
+  public void testCompanionExtensionFunctionBody() {
+    run("companionExtensionFunctionBody.kt");
+  }
+
+  @Test
   @TestMetadata("contract.kt")
   public void testContract() {
     run("contract.kt");
@@ -43,6 +67,18 @@ public class SourceLikeInBlockModificationTestGenerated extends AbstractSourceLi
   @TestMetadata("contractScript.kts")
   public void testContractScript() {
     run("contractScript.kts");
+  }
+
+  @Test
+  @TestMetadata("danglingModifierListInClass.kt")
+  public void testDanglingModifierListInClass() {
+    run("danglingModifierListInClass.kt");
+  }
+
+  @Test
+  @TestMetadata("danglingModifierListInFile.kt")
+  public void testDanglingModifierListInFile() {
+    run("danglingModifierListInFile.kt");
   }
 
   @Test
@@ -181,6 +217,12 @@ public class SourceLikeInBlockModificationTestGenerated extends AbstractSourceLi
   @TestMetadata("insideStatement.kts")
   public void testInsideStatement() {
     run("insideStatement.kts");
+  }
+
+  @Test
+  @TestMetadata("localUnionType.kt")
+  public void testLocalUnionType() {
+    run("localUnionType.kt");
   }
 
   @Test

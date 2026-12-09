@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.backend.konan.serialization
 
 import org.jetbrains.kotlin.backend.common.serialization.*
-import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.path
@@ -19,13 +18,13 @@ class KonanPartialModuleDeserializer(
     kotlinIrLinker: KotlinIrLinker,
     moduleFragment: IrModuleFragment,
     klib: KotlinLibrary,
-    strategyResolver: (String) -> DeserializationStrategy,
+    strategyResolver: DeserializationStrategyResolver,
     private val cacheDeserializationStrategy: CacheDeserializationStrategy,
 ) : BasicIrModuleDeserializer(
     linker = kotlinIrLinker,
     moduleFragment = moduleFragment,
     klib = klib,
-    strategyResolver = { fileName -> if (cacheDeserializationStrategy.contains(fileName)) strategyResolver(fileName) else DeserializationStrategy.ON_DEMAND },
+    strategyResolver = { filePath -> if (cacheDeserializationStrategy.contains(filePath)) strategyResolver(filePath) else DeserializationStrategy.ON_DEMAND },
     libraryAbiVersion = klib.versions.abiVersion ?: KotlinAbiVersion.CURRENT,
 ) {
     val files by lazy { fileDeserializationStates.map { it.file } }
@@ -35,16 +34,6 @@ class KonanPartialModuleDeserializer(
 
     fun getFileDeserializationState(fileSignature: IdSignature) =
         moduleReversedFileIndex[fileSignature] ?: error("No file deserializer for ${fileSignature.render()}")
-
-    private val idSignatureToFile by lazy {
-        buildMap {
-            fileDeserializationStates.forEach { fileDeserializationState ->
-                fileDeserializationState.fileDeserializer.reversedSignatureIndex.keys.forEach { idSig ->
-                    put(idSig, fileDeserializationState.file)
-                }
-            }
-        }
-    }
 
     private val fileReferenceToFileDeserializationState by lazy {
         fileDeserializationStates.associateBy { SerializedFileReference(it.file.packageFqName.asString(), it.file.path) }
@@ -57,16 +46,6 @@ class KonanPartialModuleDeserializer(
         is IdSignature.FileSignature -> this
         is IdSignature.CompositeSignature -> this.container.fileSignature()
         else -> null
-    }
-
-    fun getFileNameOf(declaration: IrDeclaration): String {
-        val idSig = declaration.symbol.signature
-            ?: (declaration.parent as? IrDeclaration)?.symbol?.signature
-            ?: error("Can't find signature of ${declaration.render()}")
-        val topLevelIdSig = idSig.topLevelSignature()
-        return topLevelIdSig.fileSignature()?.fileName
-            ?: idSignatureToFile[topLevelIdSig]?.path
-            ?: error("No file for $idSig")
     }
 
     fun getKlibFileIndexOf(irFile: IrFile) = fileDeserializationStates.first { it.file == irFile }.fileIndex

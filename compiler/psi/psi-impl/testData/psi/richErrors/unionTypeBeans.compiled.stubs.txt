@@ -1,0 +1,960 @@
+Abbreviations.class:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/Abbreviations, fqName=Abbreviations, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Abbreviations, superNames=[]]
+      classFileMajorVersion: <current_major_version>
+      MODIFIER_LIST[public final]
+      PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Abbreviations]
+        MODIFIER_LIST[public]
+        VALUE_PARAMETER_LIST
+      CLASS_BODY
+        FUNCTION[fqName=Abbreviations.suspendInAliasArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=suspendInAliasArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
+              TYPE_REFERENCE
+                USER_TYPE
+                  abbreviatedType: L<kotlin.coroutines.SuspendFunction0<kotlin.Unit>>
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                    REFERENCE_EXPRESSION[referencedName=collections]
+                  REFERENCE_EXPRESSION[referencedName=List]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        MODIFIER_LIST[suspend]
+                        FUNCTION_TYPE
+                          VALUE_PARAMETER_LIST
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              USER_TYPE
+                                REFERENCE_EXPRESSION[referencedName=kotlin]
+                              REFERENCE_EXPRESSION[referencedName=Unit]
+                                isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Unit]
+                isClassRef: true
+        FUNCTION[fqName=Abbreviations.suspendUnionInAliasArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=suspendUnionInAliasArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
+              TYPE_REFERENCE
+                USER_TYPE
+                  abbreviatedType: L<(kotlin.coroutines.SuspendFunction0<kotlin.Unit> | Foo)>
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                    REFERENCE_EXPRESSION[referencedName=collections]
+                  REFERENCE_EXPRESSION[referencedName=List]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        UNION_TYPE
+                          TYPE_REFERENCE
+                            MODIFIER_LIST[suspend]
+                            FUNCTION_TYPE
+                              VALUE_PARAMETER_LIST
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  USER_TYPE
+                                    REFERENCE_EXPRESSION[referencedName=kotlin]
+                                  REFERENCE_EXPRESSION[referencedName=Unit]
+                                    isClassRef: true
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION[referencedName=Foo]
+                                isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Unit]
+                isClassRef: true
+        FUNCTION[fqName=Abbreviations.annotatedInAliasArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=annotatedInAliasArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
+              TYPE_REFERENCE
+                USER_TYPE
+                  abbreviatedType: L<@Ann kotlin.String>
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                    REFERENCE_EXPRESSION[referencedName=collections]
+                  REFERENCE_EXPRESSION[referencedName=List]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        MODIFIER_LIST[]
+                          ANNOTATION_ENTRY[hasValueArguments=false, shortName=Ann]
+                            valueArguments: [ ]
+                            CONSTRUCTOR_CALLEE
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  REFERENCE_EXPRESSION[referencedName=Ann]
+                                    isClassRef: true
+                        USER_TYPE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=kotlin]
+                          REFERENCE_EXPRESSION[referencedName=String]
+                            isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Unit]
+                isClassRef: true
+        FUNCTION[fqName=Abbreviations.annotatedUnionInAliasArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=annotatedUnionInAliasArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
+              TYPE_REFERENCE
+                USER_TYPE
+                  abbreviatedType: L<@Ann (kotlin.String | Foo)>
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                    REFERENCE_EXPRESSION[referencedName=collections]
+                  REFERENCE_EXPRESSION[referencedName=List]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        MODIFIER_LIST[]
+                          ANNOTATION_ENTRY[hasValueArguments=false, shortName=Ann]
+                            valueArguments: [ ]
+                            CONSTRUCTOR_CALLEE
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  REFERENCE_EXPRESSION[referencedName=Ann]
+                                    isClassRef: true
+                        UNION_TYPE
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              USER_TYPE
+                                REFERENCE_EXPRESSION[referencedName=kotlin]
+                              REFERENCE_EXPRESSION[referencedName=String]
+                                isClassRef: true
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION[referencedName=Foo]
+                                isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Unit]
+                isClassRef: true
+        FUNCTION[fqName=Abbreviations.annotationWithArgumentsInAliasArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=annotationWithArgumentsInAliasArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
+              TYPE_REFERENCE
+                USER_TYPE
+                  abbreviatedType: L<@AnnWithArguments(name = "name", count = 1, level = Level.HIGH) kotlin.String>
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                    REFERENCE_EXPRESSION[referencedName=collections]
+                  REFERENCE_EXPRESSION[referencedName=List]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        MODIFIER_LIST[]
+                          ANNOTATION_ENTRY[hasValueArguments=true, shortName=AnnWithArguments]
+                            valueArguments: [
+                              name -> "name"
+                              count -> 1
+                              level -> Level.HIGH
+                            ]
+                            CONSTRUCTOR_CALLEE
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  REFERENCE_EXPRESSION[referencedName=AnnWithArguments]
+                                    isClassRef: true
+                            VALUE_ARGUMENT_LIST
+                              VALUE_ARGUMENT[isSpread=false]
+                                VALUE_ARGUMENT_NAME
+                                  REFERENCE_EXPRESSION[referencedName=name]
+                                STRING_TEMPLATE
+                                  LITERAL_STRING_TEMPLATE_ENTRY[text=name]
+                              VALUE_ARGUMENT[isSpread=false]
+                                VALUE_ARGUMENT_NAME
+                                  REFERENCE_EXPRESSION[referencedName=count]
+                                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                              VALUE_ARGUMENT[isSpread=false]
+                                VALUE_ARGUMENT_NAME
+                                  REFERENCE_EXPRESSION[referencedName=level]
+                                DOT_QUALIFIED_EXPRESSION
+                                  REFERENCE_EXPRESSION[referencedName=Level]
+                                  REFERENCE_EXPRESSION[referencedName=HIGH]
+                        USER_TYPE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=kotlin]
+                          REFERENCE_EXPRESSION[referencedName=String]
+                            isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Unit]
+                isClassRef: true
+        FUNCTION[fqName=Abbreviations.extensionInAliasArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=extensionInAliasArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
+              TYPE_REFERENCE
+                USER_TYPE
+                  abbreviatedType: L<@kotlin.ExtensionFunctionType kotlin.Function1<kotlin.String, kotlin.Unit>>
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                    REFERENCE_EXPRESSION[referencedName=collections]
+                  REFERENCE_EXPRESSION[referencedName=List]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        FUNCTION_TYPE
+                          FUNCTION_TYPE_RECEIVER
+                            TYPE_REFERENCE
+                              USER_TYPE
+                                USER_TYPE
+                                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                                REFERENCE_EXPRESSION[referencedName=String]
+                                  isClassRef: true
+                          VALUE_PARAMETER_LIST
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              USER_TYPE
+                                REFERENCE_EXPRESSION[referencedName=kotlin]
+                              REFERENCE_EXPRESSION[referencedName=Unit]
+                                isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Unit]
+                isClassRef: true
+        FUNCTION[fqName=Abbreviations.namedParameterInAliasArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=namedParameterInAliasArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
+              TYPE_REFERENCE
+                USER_TYPE
+                  abbreviatedType: L<kotlin.Function1<@kotlin.ParameterName(name = "name") kotlin.String, kotlin.Unit>>
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                    REFERENCE_EXPRESSION[referencedName=collections]
+                  REFERENCE_EXPRESSION[referencedName=List]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        FUNCTION_TYPE
+                          VALUE_PARAMETER_LIST
+                            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
+                              functionTypeParameterName: "name"
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  USER_TYPE
+                                    REFERENCE_EXPRESSION[referencedName=kotlin]
+                                  REFERENCE_EXPRESSION[referencedName=String]
+                                    isClassRef: true
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              USER_TYPE
+                                REFERENCE_EXPRESSION[referencedName=kotlin]
+                              REFERENCE_EXPRESSION[referencedName=Unit]
+                                isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Unit]
+                isClassRef: true
+        FUNCTION[fqName=Abbreviations.nestedAnnotationInAliasArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=nestedAnnotationInAliasArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
+              TYPE_REFERENCE
+                USER_TYPE
+                  abbreviatedType: L<@AnnWithNested(nested = Value(classId=/Nested, argumentsMapping={count=1})) kotlin.String>
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                    REFERENCE_EXPRESSION[referencedName=collections]
+                  REFERENCE_EXPRESSION[referencedName=List]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        MODIFIER_LIST[]
+                          ANNOTATION_ENTRY[hasValueArguments=true, shortName=AnnWithNested]
+                            valueArguments: [ nested -> Value(classId=/Nested, argumentsMapping={count=1}) ]
+                            CONSTRUCTOR_CALLEE
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  REFERENCE_EXPRESSION[referencedName=AnnWithNested]
+                                    isClassRef: true
+                            VALUE_ARGUMENT_LIST
+                              VALUE_ARGUMENT[isSpread=false]
+                                VALUE_ARGUMENT_NAME
+                                  REFERENCE_EXPRESSION[referencedName=nested]
+                                CALL_EXPRESSION
+                                  REFERENCE_EXPRESSION[referencedName=Nested]
+                                  VALUE_ARGUMENT_LIST
+                                    VALUE_ARGUMENT[isSpread=false]
+                                      VALUE_ARGUMENT_NAME
+                                        REFERENCE_EXPRESSION[referencedName=count]
+                                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                        USER_TYPE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=kotlin]
+                          REFERENCE_EXPRESSION[referencedName=String]
+                            isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Unit]
+                isClassRef: true
+
+
+Ann.class:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/Ann, fqName=Ann, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Ann, superNames=[Annotation]]
+      classFileMajorVersion: <current_major_version>
+      MODIFIER_LIST[public final annotation]
+        ANNOTATION_ENTRY[hasValueArguments=true, shortName=Target]
+          valueArguments: [ allowedTargets -> [AnnotationTarget.TYPE] ]
+          CONSTRUCTOR_CALLEE
+            TYPE_REFERENCE
+              USER_TYPE
+                USER_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=kotlin]
+                  REFERENCE_EXPRESSION[referencedName=annotation]
+                REFERENCE_EXPRESSION[referencedName=Target]
+                  isClassRef: true
+          VALUE_ARGUMENT_LIST
+            VALUE_ARGUMENT[isSpread=false]
+              VALUE_ARGUMENT_NAME
+                REFERENCE_EXPRESSION[referencedName=allowedTargets]
+              COLLECTION_LITERAL_EXPRESSION[innerExpressionCount=1]
+                DOT_QUALIFIED_EXPRESSION
+                  DOT_QUALIFIED_EXPRESSION
+                    DOT_QUALIFIED_EXPRESSION
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                      REFERENCE_EXPRESSION[referencedName=annotation]
+                    REFERENCE_EXPRESSION[referencedName=AnnotationTarget]
+                  REFERENCE_EXPRESSION[referencedName=TYPE]
+      PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Ann]
+        MODIFIER_LIST[public]
+        VALUE_PARAMETER_LIST
+      SUPER_TYPE_LIST
+        SUPER_TYPE_ENTRY
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Annotation]
+                isClassRef: true
+      CLASS_BODY
+
+
+AnnWithArguments.class:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/AnnWithArguments, fqName=AnnWithArguments, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AnnWithArguments, superNames=[Annotation]]
+      classFileMajorVersion: <current_major_version>
+      MODIFIER_LIST[public final annotation]
+        ANNOTATION_ENTRY[hasValueArguments=true, shortName=Target]
+          valueArguments: [ allowedTargets -> [AnnotationTarget.TYPE] ]
+          CONSTRUCTOR_CALLEE
+            TYPE_REFERENCE
+              USER_TYPE
+                USER_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=kotlin]
+                  REFERENCE_EXPRESSION[referencedName=annotation]
+                REFERENCE_EXPRESSION[referencedName=Target]
+                  isClassRef: true
+          VALUE_ARGUMENT_LIST
+            VALUE_ARGUMENT[isSpread=false]
+              VALUE_ARGUMENT_NAME
+                REFERENCE_EXPRESSION[referencedName=allowedTargets]
+              COLLECTION_LITERAL_EXPRESSION[innerExpressionCount=1]
+                DOT_QUALIFIED_EXPRESSION
+                  DOT_QUALIFIED_EXPRESSION
+                    DOT_QUALIFIED_EXPRESSION
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                      REFERENCE_EXPRESSION[referencedName=annotation]
+                    REFERENCE_EXPRESSION[referencedName=AnnotationTarget]
+                  REFERENCE_EXPRESSION[referencedName=TYPE]
+      PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=AnnWithArguments]
+        MODIFIER_LIST[public]
+        VALUE_PARAMETER_LIST
+          VALUE_PARAMETER[fqName=AnnWithArguments.name, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=name]
+            MODIFIER_LIST[public final]
+            TYPE_REFERENCE
+              USER_TYPE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                REFERENCE_EXPRESSION[referencedName=String]
+                  isClassRef: true
+          VALUE_PARAMETER[fqName=AnnWithArguments.count, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=count]
+            MODIFIER_LIST[public final]
+            TYPE_REFERENCE
+              USER_TYPE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                REFERENCE_EXPRESSION[referencedName=Int]
+                  isClassRef: true
+          VALUE_PARAMETER[fqName=AnnWithArguments.level, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=level]
+            MODIFIER_LIST[public final]
+            TYPE_REFERENCE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=Level]
+                  isClassRef: true
+      SUPER_TYPE_LIST
+        SUPER_TYPE_ENTRY
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Annotation]
+                isClassRef: true
+      CLASS_BODY
+
+
+AnnWithNested.class:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/AnnWithNested, fqName=AnnWithNested, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AnnWithNested, superNames=[Annotation]]
+      classFileMajorVersion: <current_major_version>
+      MODIFIER_LIST[public final annotation]
+        ANNOTATION_ENTRY[hasValueArguments=true, shortName=Target]
+          valueArguments: [ allowedTargets -> [AnnotationTarget.TYPE] ]
+          CONSTRUCTOR_CALLEE
+            TYPE_REFERENCE
+              USER_TYPE
+                USER_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=kotlin]
+                  REFERENCE_EXPRESSION[referencedName=annotation]
+                REFERENCE_EXPRESSION[referencedName=Target]
+                  isClassRef: true
+          VALUE_ARGUMENT_LIST
+            VALUE_ARGUMENT[isSpread=false]
+              VALUE_ARGUMENT_NAME
+                REFERENCE_EXPRESSION[referencedName=allowedTargets]
+              COLLECTION_LITERAL_EXPRESSION[innerExpressionCount=1]
+                DOT_QUALIFIED_EXPRESSION
+                  DOT_QUALIFIED_EXPRESSION
+                    DOT_QUALIFIED_EXPRESSION
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                      REFERENCE_EXPRESSION[referencedName=annotation]
+                    REFERENCE_EXPRESSION[referencedName=AnnotationTarget]
+                  REFERENCE_EXPRESSION[referencedName=TYPE]
+      PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=AnnWithNested]
+        MODIFIER_LIST[public]
+        VALUE_PARAMETER_LIST
+          VALUE_PARAMETER[fqName=AnnWithNested.nested, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=nested]
+            MODIFIER_LIST[public final]
+            TYPE_REFERENCE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=Nested]
+                  isClassRef: true
+      SUPER_TYPE_LIST
+        SUPER_TYPE_ENTRY
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Annotation]
+                isClassRef: true
+      CLASS_BODY
+
+
+Flexible.class:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/Flexible, fqName=Flexible, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Flexible, superNames=[]]
+      classFileMajorVersion: <current_major_version>
+      MODIFIER_LIST[public final]
+      PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Flexible]
+        MODIFIER_LIST[public]
+        VALUE_PARAMETER_LIST
+      CLASS_BODY
+        FUNCTION[fqName=Flexible.flexibleUnion, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=flexibleUnion]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+              TYPE_REFERENCE
+                UNION_TYPE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=kotlin]
+                      REFERENCE_EXPRESSION[referencedName=String]
+                        isClassRef: true
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Foo]
+                        isClassRef: true
+          TYPE_REFERENCE
+            UNION_TYPE
+              upperBound: (kotlin.String? | Foo)
+              TYPE_REFERENCE
+                USER_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=kotlin]
+                  REFERENCE_EXPRESSION[referencedName=String]
+                    isClassRef: true
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=Foo]
+                    isClassRef: true
+        FUNCTION[fqName=Flexible.flexibleUnionArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=flexibleUnionArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+              TYPE_REFERENCE
+                UNION_TYPE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=kotlin]
+                      REFERENCE_EXPRESSION[referencedName=String]
+                        isClassRef: true
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Foo]
+                        isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              upperBound: kotlin.collections.List<(kotlin.String | Foo) .. (kotlin.String? | Foo)>?
+              USER_TYPE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                REFERENCE_EXPRESSION[referencedName=collections]
+              REFERENCE_EXPRESSION[referencedName=MutableList]
+                isClassRef: true
+              TYPE_ARGUMENT_LIST
+                TYPE_PROJECTION[projectionKind=NONE]
+                  TYPE_REFERENCE
+                    UNION_TYPE
+                      upperBound: (kotlin.String? | Foo)
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=kotlin]
+                          REFERENCE_EXPRESSION[referencedName=String]
+                            isClassRef: true
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          REFERENCE_EXPRESSION[referencedName=Foo]
+                            isClassRef: true
+        FUNCTION[fqName=Flexible.flexibleTypeParameterUnion, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=false, mayHaveContract=false, name=flexibleTypeParameterUnion]
+          MODIFIER_LIST[public final]
+          TYPE_PARAMETER_LIST
+            TYPE_PARAMETER[fqName=null, name=T]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+              TYPE_REFERENCE
+                UNION_TYPE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=T]
+                        isClassRef: true
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Foo]
+                        isClassRef: true
+          TYPE_REFERENCE
+            UNION_TYPE
+              TYPE_REFERENCE
+                NULLABLE_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=T]
+                      isClassRef: true
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=Foo]
+                    isClassRef: true
+        FUNCTION[fqName=Flexible.annotatedFlexibleArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=annotatedFlexibleArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+              TYPE_REFERENCE
+                MODIFIER_LIST[]
+                  ANNOTATION_ENTRY[hasValueArguments=false, shortName=Ann]
+                    valueArguments: [ ]
+                    CONSTRUCTOR_CALLEE
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          REFERENCE_EXPRESSION[referencedName=Ann]
+                            isClassRef: true
+                USER_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=kotlin]
+                  REFERENCE_EXPRESSION[referencedName=String]
+                    isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              upperBound: kotlin.collections.List<@Ann kotlin.String .. kotlin.String?>?
+              USER_TYPE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                REFERENCE_EXPRESSION[referencedName=collections]
+              REFERENCE_EXPRESSION[referencedName=MutableList]
+                isClassRef: true
+              TYPE_ARGUMENT_LIST
+                TYPE_PROJECTION[projectionKind=NONE]
+                  TYPE_REFERENCE
+                    MODIFIER_LIST[]
+                      ANNOTATION_ENTRY[hasValueArguments=false, shortName=Ann]
+                        valueArguments: [ ]
+                        CONSTRUCTOR_CALLEE
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION[referencedName=Ann]
+                                isClassRef: true
+                    USER_TYPE
+                      upperBound: kotlin.String?
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=kotlin]
+                      REFERENCE_EXPRESSION[referencedName=String]
+                        isClassRef: true
+        FUNCTION[fqName=Flexible.innerFlexible, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=innerFlexible]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+              TYPE_REFERENCE
+                USER_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=Outer]
+                      isClassRef: true
+                    TYPE_ARGUMENT_LIST
+                      TYPE_PROJECTION[projectionKind=NONE]
+                        TYPE_REFERENCE
+                          USER_TYPE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION[referencedName=kotlin]
+                            REFERENCE_EXPRESSION[referencedName=String]
+                              isClassRef: true
+                  REFERENCE_EXPRESSION[referencedName=Inner]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=kotlin]
+                          REFERENCE_EXPRESSION[referencedName=Int]
+                            isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              upperBound: Outer.Inner<kotlin.Int, kotlin.String>?
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=Outer]
+                  isClassRef: true
+                TYPE_ARGUMENT_LIST
+                  TYPE_PROJECTION[projectionKind=NONE]
+                    TYPE_REFERENCE
+                      USER_TYPE
+                        USER_TYPE
+                          REFERENCE_EXPRESSION[referencedName=kotlin]
+                        REFERENCE_EXPRESSION[referencedName=String]
+                          isClassRef: true
+              REFERENCE_EXPRESSION[referencedName=Inner]
+                isClassRef: true
+              TYPE_ARGUMENT_LIST
+                TYPE_PROJECTION[projectionKind=NONE]
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=kotlin]
+                      REFERENCE_EXPRESSION[referencedName=Int]
+                        isClassRef: true
+        FUNCTION[fqName=Flexible.innerFlexibleUnion, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=innerFlexibleUnion]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+              TYPE_REFERENCE
+                UNION_TYPE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=Outer]
+                          isClassRef: true
+                        TYPE_ARGUMENT_LIST
+                          TYPE_PROJECTION[projectionKind=NONE]
+                            TYPE_REFERENCE
+                              USER_TYPE
+                                USER_TYPE
+                                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                                REFERENCE_EXPRESSION[referencedName=String]
+                                  isClassRef: true
+                      REFERENCE_EXPRESSION[referencedName=Inner]
+                        isClassRef: true
+                      TYPE_ARGUMENT_LIST
+                        TYPE_PROJECTION[projectionKind=NONE]
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              USER_TYPE
+                                REFERENCE_EXPRESSION[referencedName=kotlin]
+                              REFERENCE_EXPRESSION[referencedName=Int]
+                                isClassRef: true
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Foo]
+                        isClassRef: true
+          TYPE_REFERENCE
+            UNION_TYPE
+              upperBound: (Outer.Inner<kotlin.Int, kotlin.String>? | Foo)
+              TYPE_REFERENCE
+                USER_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=Outer]
+                      isClassRef: true
+                    TYPE_ARGUMENT_LIST
+                      TYPE_PROJECTION[projectionKind=NONE]
+                        TYPE_REFERENCE
+                          USER_TYPE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION[referencedName=kotlin]
+                            REFERENCE_EXPRESSION[referencedName=String]
+                              isClassRef: true
+                  REFERENCE_EXPRESSION[referencedName=Inner]
+                    isClassRef: true
+                  TYPE_ARGUMENT_LIST
+                    TYPE_PROJECTION[projectionKind=NONE]
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=kotlin]
+                          REFERENCE_EXPRESSION[referencedName=Int]
+                            isClassRef: true
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=Foo]
+                    isClassRef: true
+
+
+Foo.class:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/Foo, fqName=Foo, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Foo, superNames=[RichError]]
+      classFileMajorVersion: <current_major_version>
+      MODIFIER_LIST[public final error]
+      PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Foo]
+        MODIFIER_LIST[public]
+        VALUE_PARAMETER_LIST
+      SUPER_TYPE_LIST
+        SUPER_TYPE_ENTRY
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=RichError]
+                isClassRef: true
+      CLASS_BODY
+        FUNCTION[fqName=Foo.equals, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=equals]
+          MODIFIER_LIST[public open operator MustUseReturnValue]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=other]
+              TYPE_REFERENCE
+                NULLABLE_TYPE
+                  USER_TYPE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=kotlin]
+                    REFERENCE_EXPRESSION[referencedName=Any]
+                      isClassRef: true
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Boolean]
+                isClassRef: true
+        FUNCTION[fqName=Foo.hashCode, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=hashCode]
+          MODIFIER_LIST[public open MustUseReturnValue]
+          VALUE_PARAMETER_LIST
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Int]
+                isClassRef: true
+        FUNCTION[fqName=Foo.toString, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=toString]
+          MODIFIER_LIST[public open MustUseReturnValue]
+          VALUE_PARAMETER_LIST
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=String]
+                isClassRef: true
+
+
+Level.class:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/Level, fqName=Level, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Level, superNames=[Enum]]
+      classFileMajorVersion: <current_major_version>
+      MODIFIER_LIST[public final enum]
+      PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Level]
+        MODIFIER_LIST[private]
+        VALUE_PARAMETER_LIST
+      SUPER_TYPE_LIST
+        SUPER_TYPE_ENTRY
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Enum]
+                isClassRef: true
+              TYPE_ARGUMENT_LIST
+                TYPE_PROJECTION[projectionKind=NONE]
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Level]
+                        isClassRef: true
+      CLASS_BODY
+        ENUM_ENTRY[classId=null, fqName=Level.LOW, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=LOW, superNames=[]]
+        ENUM_ENTRY[classId=null, fqName=Level.HIGH, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=HIGH, superNames=[]]
+
+
+Nested.class:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/Nested, fqName=Nested, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Nested, superNames=[Annotation]]
+      classFileMajorVersion: <current_major_version>
+      MODIFIER_LIST[public final annotation]
+      PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Nested]
+        MODIFIER_LIST[public]
+        VALUE_PARAMETER_LIST
+          VALUE_PARAMETER[fqName=Nested.count, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=count]
+            MODIFIER_LIST[public final]
+            TYPE_REFERENCE
+              USER_TYPE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                REFERENCE_EXPRESSION[referencedName=Int]
+                  isClassRef: true
+      SUPER_TYPE_LIST
+        SUPER_TYPE_ENTRY
+          TYPE_REFERENCE
+            USER_TYPE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=kotlin]
+              REFERENCE_EXPRESSION[referencedName=Annotation]
+                isClassRef: true
+      CLASS_BODY
+
+
+Outer.class:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/Outer, fqName=Outer, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Outer, superNames=[]]
+      classFileMajorVersion: <current_major_version>
+      MODIFIER_LIST[public final]
+      TYPE_PARAMETER_LIST
+        TYPE_PARAMETER[fqName=null, name=A]
+      PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Outer]
+        MODIFIER_LIST[public]
+        VALUE_PARAMETER_LIST
+      CLASS_BODY
+        CLASS[classId=/Outer.Inner, fqName=Outer.Inner, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Inner, superNames=[]]
+          classFileMajorVersion: <current_major_version>
+          MODIFIER_LIST[public final inner]
+          TYPE_PARAMETER_LIST
+            TYPE_PARAMETER[fqName=null, name=B]
+          PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Inner]
+            MODIFIER_LIST[public]
+            VALUE_PARAMETER_LIST
+          CLASS_BODY
+
+
+UnionTypeBeansKt.class:
+  FILE[kind=Facade[packageFqName=<root>, facadeFqName=UnionTypeBeansKt]]
+    facadeFqName: UnionTypeBeansKt
+    partSimpleName: "UnionTypeBeansKt"
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    FUNCTION[fqName=isUnion, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=isUnion]
+      contract: [ effect:Returns(TRUE) -> param(0) is KotlinUnionTypeBean(primaryType=KotlinClassTypeBean(classId=kotlin/String, arguments=[], nullable=false, abbreviatedType=null), errorTypes=[KotlinClassTypeBean(classId=/Foo, arguments=[], nullable=false, abbreviatedType=null)], abbreviatedType=null) ]
+      origin: Facade(className=UnionTypeBeansKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+      MODIFIER_LIST[public]
+      VALUE_PARAMETER_LIST
+        VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+          TYPE_REFERENCE
+            NULLABLE_TYPE
+              USER_TYPE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                REFERENCE_EXPRESSION[referencedName=Any]
+                  isClassRef: true
+      TYPE_REFERENCE
+        USER_TYPE
+          USER_TYPE
+            REFERENCE_EXPRESSION[referencedName=kotlin]
+          REFERENCE_EXPRESSION[referencedName=Boolean]
+            isClassRef: true
+    FUNCTION[fqName=isUnionArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=isUnionArgument]
+      contract: [ effect:Returns(TRUE) -> param(0) is KotlinClassTypeBean(classId=kotlin/collections/List, arguments=[KotlinTypeArgumentBean(projectionKind=NONE, type=KotlinUnionTypeBean(primaryType=KotlinClassTypeBean(classId=kotlin/String, arguments=[], nullable=false, abbreviatedType=null), errorTypes=[KotlinClassTypeBean(classId=/Foo, arguments=[], nullable=false, abbreviatedType=null)], abbreviatedType=null))], nullable=false, abbreviatedType=null) ]
+      origin: Facade(className=UnionTypeBeansKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+      MODIFIER_LIST[public]
+      VALUE_PARAMETER_LIST
+        VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+          TYPE_REFERENCE
+            NULLABLE_TYPE
+              USER_TYPE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                REFERENCE_EXPRESSION[referencedName=Any]
+                  isClassRef: true
+      TYPE_REFERENCE
+        USER_TYPE
+          USER_TYPE
+            REFERENCE_EXPRESSION[referencedName=kotlin]
+          REFERENCE_EXPRESSION[referencedName=Boolean]
+            isClassRef: true
+    TYPEALIAS[classId=/L, fqName=L, isTopLevel=true, name=L]
+      MODIFIER_LIST[public]
+      TYPE_PARAMETER_LIST
+        TYPE_PARAMETER[fqName=null, name=T]
+      TYPE_REFERENCE
+        USER_TYPE
+          USER_TYPE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=kotlin]
+            REFERENCE_EXPRESSION[referencedName=collections]
+          REFERENCE_EXPRESSION[referencedName=List]
+            isClassRef: true
+          TYPE_ARGUMENT_LIST
+            TYPE_PROJECTION[projectionKind=NONE]
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=T]
+                    isClassRef: true

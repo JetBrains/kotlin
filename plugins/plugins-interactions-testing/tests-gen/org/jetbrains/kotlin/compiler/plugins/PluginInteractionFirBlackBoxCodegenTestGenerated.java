@@ -24,13 +24,43 @@ public class PluginInteractionFirBlackBoxCodegenTestGenerated extends AbstractPl
 
   @Test
   public void testAllFilesPresentInBox() {
-    KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/plugins-interactions-testing/testData/box"), Pattern.compile("^(.+)\\.kt$"), Pattern.compile("^(.+)\\.fir\\.kts?$"), true);
+    KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/plugins-interactions-testing/testData/box"), Pattern.compile("^(.+)\\.kt$"), null, true);
   }
 
   @Test
   @TestMetadata("lombokEqualsAndHashCodeAndSerialization.kt")
   public void testLombokEqualsAndHashCodeAndSerialization() {
     run("lombokEqualsAndHashCodeAndSerialization.kt");
+  }
+
+  @Test
+  @TestMetadata("lombokExplicitBuilderClassAndSerialization.kt")
+  public void testLombokExplicitBuilderClassAndSerialization() {
+    run("lombokExplicitBuilderClassAndSerialization.kt");
+  }
+
+  @Test
+  @TestMetadata("lombokExplicitBuilderClassDefaultAndSerialization.kt")
+  public void testLombokExplicitBuilderClassDefaultAndSerialization() {
+    run("lombokExplicitBuilderClassDefaultAndSerialization.kt");
+  }
+
+  @Test
+  @TestMetadata("lombokExplicitBuilderClassNoArgsConstructorAndSerialization.kt")
+  public void testLombokExplicitBuilderClassNoArgsConstructorAndSerialization() {
+    run("lombokExplicitBuilderClassNoArgsConstructorAndSerialization.kt");
+  }
+
+  @Test
+  @TestMetadata("lombokExplicitBuilderClassSingularAndSerialization.kt")
+  public void testLombokExplicitBuilderClassSingularAndSerialization() {
+    run("lombokExplicitBuilderClassSingularAndSerialization.kt");
+  }
+
+  @Test
+  @TestMetadata("lombokLogAndDataFrame.kt")
+  public void testLombokLogAndDataFrame() {
+    run("lombokLogAndDataFrame.kt");
   }
 
   @Test

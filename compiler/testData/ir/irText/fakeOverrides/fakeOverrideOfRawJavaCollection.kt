@@ -1,4 +1,5 @@
-// IGNORE_BACKEND: JKLIB
+// DUMP_IR_DIFFERENCE: JKLIB
+// ^ JKlib tests compile against JDK 17 instead of the mock JDK.
 // SKIP_KT_DUMP
 // ISSUE: KT-65448
 // TARGET_BACKEND: JVM

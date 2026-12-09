@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -8,15 +8,16 @@ package org.jetbrains.kotlin.analysis.api.fir.components
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.parentOfType
 import com.intellij.psi.util.parentsOfType
+import org.jetbrains.kotlin.analysis.api.components.scopeContext
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSessionBoundOwner
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirFileSymbol
 import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirPsiJavaClassSymbol
 import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirSymbol
-import org.jetbrains.kotlin.analysis.api.impl.base.components.KaBaseSessionComponent
-import org.jetbrains.kotlin.analysis.api.impl.base.components.withPsiValidityAssertion
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsVisibilityChecker
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.lifetime.assertIsValidAndAccessible
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaDanglingFileModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.symbols.*
@@ -42,12 +43,12 @@ import org.jetbrains.kotlin.psi.KtExpression
 
 internal class KaFirVisibilityChecker(
     override val analysisSessionProvider: () -> KaFirSession,
-) : KaBaseSessionComponent<KaFirSession>(), KaInternalsVisibilityChecker, KaFirSessionComponent {
+) : KaFirSessionComponent(), KaInternalsVisibilityChecker {
     override fun createUseSiteVisibilityChecker(
         useSiteFile: KaFileSymbol,
         receiverExpression: KtExpression?,
         position: PsiElement,
-    ): KaUseSiteVisibilityChecker = withPsiValidityAssertion(receiverExpression, position) {
+    ): KaUseSiteVisibilityChecker = entryPointImplementation(receiverExpression, position) {
         require(useSiteFile is KaFirFileSymbol)
 
         val dispatchReceiver = receiverExpression?.getOrBuildFirSafe<FirExpression>(analysisSession.resolutionFacade)
@@ -61,10 +62,10 @@ internal class KaFirVisibilityChecker(
             dispatchReceiver,
             useSiteFile,
             analysisSession,
-            token,
         )
     }
 
+    context(analysisSession: KaFirSession)
     private fun collectContainingDeclarations(position: PsiElement): List<FirDeclaration> {
         val nonLocalLazilyResolvedContainers = collectUseSiteContainers(position, resolutionFacade).orEmpty()
         val closestNonLocalElement = nonLocalLazilyResolvedContainers.lastOrNull()?.psi ?: return nonLocalLazilyResolvedContainers
@@ -76,7 +77,8 @@ internal class KaFirVisibilityChecker(
         return nonLocalLazilyResolvedContainers + localFullyResolvedContainers
     }
 
-    override fun isVisibleInClass(symbol: KaCallableSymbol, classSymbol: KaClassSymbol): Boolean = symbol.withValidityAssertion {
+    override fun isVisibleInClass(symbol: KaCallableSymbol, classSymbol: KaClassSymbol): Boolean = entryPointImplementation {
+        symbol.assertIsValidAndAccessible()
         if (symbol is KaReceiverParameterSymbol) {
             // Receiver parameters are local
             return false
@@ -94,7 +96,7 @@ internal class KaFirVisibilityChecker(
         return memberFir.symbol.isVisibleInClass(parentClassFir.symbol, memberFir.symbol.resolvedStatus)
     }
 
-    override fun isPublicApi(symbol: KaDeclarationSymbol): Boolean = withValidityAssertion {
+    override fun isPublicApi(symbol: KaDeclarationSymbol): Boolean = entryPointImplementation {
         if (symbol is KaReceiverParameterSymbol) {
             return isPublicApi(symbol.owningCallableSymbol)
         }
@@ -108,16 +110,16 @@ internal class KaFirVisibilityChecker(
     }
 }
 
+@Suppress("DEPRECATION")
 private class KaFirUseSiteVisibilityChecker(
     private val position: PsiElement,
     private val positionModule: KaModule,
     private val containingDeclarations: List<FirDeclaration>,
     private val dispatchReceiver: FirExpression?,
     private val useSiteFile: KaFirFileSymbol,
-    private val analysisSession: KaFirSession,
-    override val token: KaLifetimeToken,
-) : org.jetbrains.kotlin.analysis.api.components.KaUseSiteVisibilityChecker {
-    override fun isVisible(candidateSymbol: KaDeclarationSymbol): Boolean = withValidityAssertion {
+    override val analysisSession: KaFirSession,
+) : org.jetbrains.kotlin.analysis.api.components.KaUseSiteVisibilityChecker, KaFirSessionBoundOwner {
+    override fun isVisible(candidateSymbol: KaDeclarationSymbol): Boolean = entryPointImplementation {
         require(candidateSymbol is KaFirSymbol<*>)
 
         if (candidateSymbol is KaFirPsiJavaClassSymbol) {
@@ -184,6 +186,7 @@ private class KaFirUseSiteVisibilityChecker(
     }
 
     // Handle a special case: public members of "exposed" non-public super interfaces from implicit receivers (see KT-78597)
+    context(analysisSession: KaFirSession)
     private fun isVisibleFromSuperInterfaceOfImplicitReceiver(
         candidateSymbol: KaDeclarationSymbol,
         explicitDispatchReceiver: FirExpression?,
@@ -196,22 +199,20 @@ private class KaFirUseSiteVisibilityChecker(
             return false
         }
 
-        with(analysisSession) {
-            val containingSymbol = candidateSymbol.containingSymbol as? KaClassSymbol ?: return false
-            if (containingSymbol.classKind != KaClassKind.INTERFACE) return false
+        val containingSymbol = candidateSymbol.containingSymbol as? KaClassSymbol ?: return false
+        if (containingSymbol.classKind != KaClassKind.INTERFACE) return false
 
-            // `position` may be a leaf PsiElement
-            val ktPosition = position.parentOfType<KtElement>(withSelf = true) ?: return false
+        // `position` may be a leaf PsiElement
+        val ktPosition = position.parentOfType<KtElement>(withSelf = true) ?: return false
 
-            val scopeContext = ktPosition.containingKtFile.scopeContext(ktPosition)
-            for (implicitReceiver in scopeContext.implicitReceivers) {
-                val classSymbol = implicitReceiver.type.symbol as? KaClassSymbol ?: continue
-                if (classSymbol.isSubClassOf(containingSymbol)) {
-                    return true
-                }
+        val scopeContext = ktPosition.containingKtFile.scopeContext(ktPosition)
+        for (implicitReceiver in scopeContext.implicitReceivers) {
+            val classSymbol = implicitReceiver.type.symbol as? KaClassSymbol ?: continue
+            if (classSymbol.isSubClassOf(containingSymbol)) {
+                return true
             }
-
-            return false
         }
+
+        return false
     }
 }

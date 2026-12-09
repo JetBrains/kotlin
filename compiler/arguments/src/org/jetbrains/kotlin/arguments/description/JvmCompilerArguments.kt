@@ -285,6 +285,54 @@ The default value is 1.""".asReleaseDependent()
         )
     }
 
+    @OptIn(ExperimentalArgumentApi::class)
+    compilerArgument {
+        name = "Xadd-reads"
+        compilerName = "additionalJavaModuleReads"
+        description =
+            "Additional modules to be read by <module>, or the unnamed module if <other-module> is ALL-UNNAMED. Can be specified more than once.".asReleaseDependent()
+        valueType = StringArrayType.defaultNull
+        valueDescription = "<module>=<other-module>(,<other-module>)*".asReleaseDependent()
+        argumentType = StringListType.defaultEmpty
+        delimiter = KotlinCompilerArgument.Delimiter.None
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20,
+        )
+    }
+
+    @OptIn(ExperimentalArgumentApi::class)
+    compilerArgument {
+        name = "Xadd-exports"
+        compilerName = "additionalJavaModuleExports"
+        description =
+            "Export <package> of <module> to additional modules, or to the unnamed module if <other-module> is ALL-UNNAMED. Can be specified more than once.".asReleaseDependent()
+        valueType = StringArrayType.defaultNull
+        valueDescription = "<module>/<package>=<other-module>(,<other-module>)*".asReleaseDependent()
+        argumentType = StringListType.defaultEmpty
+        delimiter = KotlinCompilerArgument.Delimiter.None
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20,
+        )
+    }
+
+    @OptIn(ExperimentalArgumentApi::class)
+    compilerArgument {
+        name = "Xpatch-module"
+        compilerName = "javaModulePatches"
+        description =
+            "Override or augment <module> with the classes and sources in .jar files or directories. Can be specified once for each module.".asReleaseDependent()
+        valueType = StringArrayType.defaultNull
+        valueDescription = "<module>=<path>(<path-separator><path>)*".asReleaseDependent()
+        argumentType = StringListType.defaultEmpty
+        delimiter = KotlinCompilerArgument.Delimiter.None
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20,
+        )
+    }
+
     compilerArgument {
         name = "Xno-call-assertions"
         description = "Don't generate not-null assertions for arguments of platform types.".asReleaseDependent()
@@ -821,9 +869,19 @@ This works like '--enable-preview' in Java. All class files are marked as compil
     compilerArgument {
         name = "Xdebug"
         compilerName = "enableDebugMode"
-        description = """Enable debug mode for compilation.
+        description = ReleaseDependent(
+            current = """Enable debug mode for compilation.
+Currently, this option has no effect.""",
+            valueInVersions = mapOf(
+                KotlinReleaseVersion.v1_8_0..KotlinReleaseVersion.v2_1_0 to
+                        """Enable debug mode for compilation.
+Currently this includes spilling all variables in a suspending context regardless of whether they are alive.""",
+                KotlinReleaseVersion.v2_1_20..KotlinReleaseVersion.v2_5_0 to
+                        """Enable debug mode for compilation.
 Currently this includes spilling all variables in a suspending context regardless of whether they are alive.
-If API Level >= 2.2 -- no-op.""".asReleaseDependent()
+If API Level >= 2.2 -- no-op.""",
+            )
+        )
         valueType = BooleanType.defaultFalse
 
         lifecycle(
@@ -948,6 +1006,16 @@ The default value is 'inline'.""",
 
         lifecycle(
             introducedVersion = KotlinReleaseVersion.v2_5_0,
+        )
+    }
+
+    compilerArgument {
+        name = "Xuse-nio-jvm-dependencies-index"
+        description = "Use NIO-based entries for classpath roots in java-direct class lookups.".asReleaseDependent()
+        valueType = BooleanType.defaultTrue
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20,
         )
     }
 

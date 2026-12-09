@@ -12,7 +12,7 @@ import com.intellij.psi.impl.source.tree.LazyParseablePsiElement
 import com.intellij.psi.impl.source.tree.TreeUtil
 import com.intellij.psi.search.PsiSearchScopeUtil
 import com.intellij.psi.search.SearchScope
-import com.intellij.psi.tree.IElementType
+import com.intellij.psi.tree.TokenSet
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.elementType
 import org.jetbrains.kotlin.KtNodeTypes
@@ -21,7 +21,6 @@ import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.lexer.KtTokens.PLUS
 import org.jetbrains.kotlin.psi.*
-import org.jetbrains.kotlin.utils.addToStdlib.skipNext
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
@@ -157,7 +156,9 @@ fun PsiElement.siblings(forward: Boolean = true, withItself: Boolean = true): Se
             var next: PsiElement? = this@siblings
             return object : Iterator<PsiElement> {
                 init {
-                    if (!withItself) skipNext()
+                    if (!withItself) {
+                        val _ = next()
+                    }
                 }
 
                 override fun hasNext(): Boolean = next != null
@@ -186,10 +187,12 @@ fun PsiElement.prevLeaf(skipEmptyElements: Boolean = false): PsiElement? = PsiTr
 fun PsiElement.nextLeaf(skipEmptyElements: Boolean = false): PsiElement? = PsiTreeUtil.nextLeaf(this, skipEmptyElements)
 
 /** The preceding leaf elements as a lazy sequence, nearest first. */
+@Suppress("unused") // Used in IntelliJ IDEA
 val PsiElement.prevLeafs: Sequence<PsiElement>
     get() = generateSequence({ prevLeaf() }, { it.prevLeaf() })
 
 /** The following leaf elements as a lazy sequence, nearest first. */
+@Suppress("unused") // Used in IntelliJ IDEA
 val PsiElement.nextLeafs: Sequence<PsiElement>
     get() = generateSequence({ nextLeaf() }, { it.nextLeaf() })
 
@@ -203,6 +206,7 @@ fun PsiElement.prevLeaf(filter: (PsiElement) -> Boolean): PsiElement? {
 }
 
 /** Returns the nearest following leaf that satisfies [filter], or `null` if there is none. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun PsiElement.nextLeaf(filter: (PsiElement) -> Boolean): PsiElement? {
     var leaf = nextLeaf()
     while (leaf != null && !filter(leaf)) {
@@ -215,6 +219,7 @@ fun PsiElement.nextLeaf(filter: (PsiElement) -> Boolean): PsiElement? {
  * Returns the nearest ancestor that is an instance of one of [parentClasses], or `null` if there is none. When [strict] is `false`, this
  * element itself is also considered.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun <T : PsiElement> PsiElement.getParentOfTypes(strict: Boolean = false, vararg parentClasses: Class<out T>): T? {
     return getParentOfTypesAndPredicate(strict, *parentClasses) { true }
 }
@@ -243,6 +248,7 @@ fun <T : PsiElement> PsiElement.getParentOfTypesAndPredicate(
 }
 
 /** Returns the nearest ancestor of type [T] (including this element), or `null` if there is none. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun <T : PsiElement> PsiElement.getNonStrictParentOfType(parentClass: Class<T>): T? {
     return PsiTreeUtil.getParentOfType(this, parentClass, false)
 }
@@ -258,6 +264,7 @@ inline fun <reified T : PsiElement, reified V : PsiElement> PsiElement.getParent
 }
 
 /** Returns the nearest strict ancestor that is a [T], [V], or [U], or `null` if there is none. */
+@Suppress("unused") // Used in IntelliJ IDEA
 inline fun <reified T : PsiElement, reified V : PsiElement, reified U : PsiElement> PsiElement.getParentOfTypes3(): PsiElement? {
     return PsiTreeUtil.getParentOfType(this, T::class.java, V::class.java, U::class.java)
 }
@@ -297,11 +304,13 @@ inline fun <reified T : PsiElement> PsiElement.getChildrenOfType(): Array<T> {
 }
 
 /** Returns the next sibling that is neither whitespace nor a comment, or `null`. Considers this element if [withItself]. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun PsiElement.getNextSiblingIgnoringWhitespaceAndComments(withItself: Boolean = false): PsiElement? {
     return siblings(withItself = withItself).filter { it !is PsiWhiteSpace && it !is PsiComment }.firstOrNull()
 }
 
 /** Returns the next sibling that is not whitespace, or `null`. Considers this element if [withItself]. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun PsiElement.getNextSiblingIgnoringWhitespace(withItself: Boolean = false): PsiElement? {
     return siblings(withItself = withItself).filter { it !is PsiWhiteSpace }.firstOrNull()
 }
@@ -312,14 +321,17 @@ fun PsiElement.getPrevSiblingIgnoringWhitespaceAndComments(withItself: Boolean =
 }
 
 /** Returns the previous sibling that is not whitespace, or `null`. Considers this element if [withItself]. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun PsiElement.getPrevSiblingIgnoringWhitespace(withItself: Boolean = false): PsiElement? {
     return siblings(withItself = withItself, forward = false).filter { it !is PsiWhiteSpace }.firstOrNull()
 }
 
 /** Returns the next sibling of the same type [T], or `null` if there is none. */
+@Suppress("unused") // Used in IntelliJ IDEA
 inline fun <reified T : PsiElement> T.nextSiblingOfSameType() = PsiTreeUtil.getNextSiblingOfType(this, T::class.java)
 
 /** Returns the previous sibling of the same type [T], or `null` if there is none. */
+@Suppress("unused") // Used in IntelliJ IDEA
 inline fun <reified T : PsiElement> T.prevSiblingOfSameType() = PsiTreeUtil.getPrevSiblingOfType(this, T::class.java)
 
 /** Returns `true` if this element is an ancestor of [element]. When [strict] is `false`, an element is its own ancestor. */
@@ -370,6 +382,7 @@ inline fun <reified T : PsiElement> PsiElement.getParentOfTypeAndBranch(strict: 
  * candidate's branches contain this element, returns `null` without checking higher ancestors. When [strict] is `false`, this element
  * itself is also considered as the candidate.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 inline fun <reified T : PsiElement> PsiElement.getParentOfTypeAndBranches(
     strict: Boolean = false,
     noinline branches: T.() -> Iterable<PsiElement?>
@@ -384,9 +397,11 @@ tailrec fun PsiElement.getOutermostParentContainedIn(container: PsiElement): Psi
 }
 
 /** Returns `true` if this element lies within, or is equal to, any of the given [elements]. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun PsiElement.isInsideOf(elements: Iterable<PsiElement>): Boolean = elements.any { it.isAncestor(this) }
 
 /** Returns a copy of this range with leading and trailing whitespace elements removed. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun PsiChildRange.trimWhiteSpaces(): PsiChildRange {
     if (first == null) return this
     return PsiChildRange(
@@ -395,9 +410,10 @@ fun PsiChildRange.trimWhiteSpaces(): PsiChildRange {
 }
 
 /**
- * See [unwrap()][org.jetbrains.kotlin.fir.builder.AbstractRawFirBuilder.unwrap]
+ * See unwrap() in FIR builders
  */
-val UNWRAPPABLE_TOKEN_TYPES: Set<IElementType> = setOf(PARENTHESIZED, LABELED_EXPRESSION, ANNOTATED_EXPRESSION)
+@KtImplementationDetail
+val UNWRAPPABLE_TOKEN_TYPES: TokenSet = TokenSet.create(PARENTHESIZED, LABELED_EXPRESSION, ANNOTATED_EXPRESSION)
 
 /**
  * Returns the operand this operation applies to, but only when that operand is wrapped in parentheses, a label, or annotations; returns
@@ -415,6 +431,7 @@ fun PsiElement.getAssignmentLhsIfUnwrappable(): PsiElement? =
         // In `(x)++` or `(x) = ...` the LHS source is the first child
         else -> children.firstOrNull()
     }.takeIf {
+        @OptIn(KtImplementationDetail::class)
         it?.elementType in UNWRAPPABLE_TOKEN_TYPES
     }
 
@@ -517,6 +534,7 @@ inline fun <reified T : PsiElement> PsiElement.forEachDescendantOfTypeInPreorder
 }
 
 /** Returns `true` if this element or any descendant of type [T] satisfies [predicate]. */
+@Suppress("unused") // Used in IntelliJ IDEA
 inline fun <reified T : PsiElement> PsiElement.anyDescendantOfType(noinline predicate: (T) -> Boolean = { true }): Boolean {
     return findDescendantOfType(predicate) != null
 }
@@ -525,6 +543,7 @@ inline fun <reified T : PsiElement> PsiElement.anyDescendantOfType(noinline pred
  * Returns `true` if this element or any descendant of type [T] satisfies [predicate]. [canGoInside] controls traversal into children but
  * does not prevent the current element from being tested.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 inline fun <reified T : PsiElement> PsiElement.anyDescendantOfType(
     crossinline canGoInside: (PsiElement) -> Boolean,
     noinline predicate: (T) -> Boolean = { true }
@@ -620,14 +639,6 @@ val PsiElement.startOffset: Int
 val PsiElement.endOffset: Int
     get() = textRange.endOffset
 
-/** The start offset of this element's source, excluding any leading comments. */
-val KtPureElement.pureStartOffset: Int
-    get() = psiOrParent.textRangeWithoutComments.startOffset
-
-/** The end offset of this element's source. */
-val KtPureElement.pureEndOffset: Int
-    get() = psiOrParent.textRangeWithoutComments.endOffset
-
 /** The start offset of this element, skipping leading comments and the whitespace that follows them. */
 val PsiElement.startOffsetSkippingComments: Int
     get() {
@@ -638,6 +649,7 @@ val PsiElement.startOffsetSkippingComments: Int
     }
 
 /** Returns the offset of this element relative to the start of [ancestor] (which must be an ancestor of this element). */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun PsiElement.getStartOffsetIn(ancestor: PsiElement): Int {
     var offset = 0
     var parent = this
@@ -649,6 +661,7 @@ fun PsiElement.getStartOffsetIn(ancestor: PsiElement): Int {
 }
 
 /** Returns `true` if [offset] lies strictly inside this range (excluding both endpoints). */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun TextRange.containsInside(offset: Int): Boolean = startOffset < offset && offset < endOffset
 
 /** The text range spanning this child range, or `null` if the range is empty. */
@@ -657,12 +670,6 @@ val PsiChildRange.textRange: TextRange?
         if (isEmpty) return null
         return TextRange(first!!.startOffset, last!!.endOffset)
     }
-
-/** Returns the concatenated text of all elements in this range, or an empty string if the range is empty. */
-fun PsiChildRange.getText(): String {
-    if (isEmpty) return ""
-    return this.map { it.text }.joinToString("")
-}
 
 /** Returns the top-level elements that together cover the given [range] within this file. */
 fun PsiFile.elementsInRange(range: TextRange): List<PsiElement> {
@@ -710,6 +717,7 @@ fun PsiElement.startsWithComment(): Boolean = firstChild is PsiComment
 fun PsiElement.getElementTextWithContext(): String = org.jetbrains.kotlin.utils.getElementTextWithContext(this)
 
 /** Returns this element's text together with its source location, for use in diagnostics and log messages. */
+@Suppress("unused") // Used externally
 fun PsiElement.getTextWithLocation(): String = "'${this.text}' at ${PsiDiagnosticUtils.atLocation(this)}"
 
 @Deprecated(
@@ -718,7 +726,7 @@ fun PsiElement.getTextWithLocation(): String = "'${this.text}' at ${PsiDiagnosti
         "file.replaceFileAnnotationList(annotationList)",
         "org.jetbrains.kotlin.idea.base.psi.replaceFileAnnotationList",
     ),
-    level = DeprecationLevel.ERROR,
+    level = DeprecationLevel.HIDDEN,
 )
 @OptIn(KtIdeApi::class)
 fun replaceFileAnnotationList(file: KtFile, annotationList: KtFileAnnotationList): KtFileAnnotationList {
@@ -733,7 +741,7 @@ operator fun SearchScope.contains(element: PsiElement): Boolean = PsiSearchScope
 @Deprecated(
     message = "Use only in 'kotlin' repo until the alternative method from 'com.intellij.psi' package becomes available from the IJ platform",
     replaceWith = ReplaceWith("this.createSmartPointer()", "com.intellij.psi.createSmartPointer"),
-    level = DeprecationLevel.ERROR,
+    level = DeprecationLevel.HIDDEN,
 )
 fun <E : PsiElement> E.createSmartPointer(): SmartPsiElementPointer<E> =
     SmartPointerManager.getInstance(project).createSmartPsiElementPointer(this)
@@ -745,6 +753,7 @@ fun PsiElement.before(element: PsiElement) = textRange.endOffset <= element.text
 inline fun <reified T : PsiElement> PsiElement.getLastParentOfTypeInRow() = parents.takeWhile { it is T }.lastOrNull() as? T
 
 /** Like [getLastParentOfTypeInRow], but the chain may start at this element itself. */
+@Suppress("unused") // Used in IntelliJ IDEA
 inline fun <reified T : PsiElement> PsiElement.getLastParentOfTypeInRowWithSelf() = parentsWithSelf
     .takeWhile { it is T }.lastOrNull() as? T
 
@@ -752,21 +761,25 @@ inline fun <reified T : PsiElement> PsiElement.getLastParentOfTypeInRowWithSelf(
 fun KtModifierListOwner.hasExpectModifier() = hasModifier(KtTokens.EXPECT_KEYWORD)
 
 /** Returns `true` if this modifier list contains the `expect` modifier. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtModifierList.hasExpectModifier() = hasModifier(KtTokens.EXPECT_KEYWORD)
 
 /** Returns `true` if this declaration has the `actual` modifier. */
 fun KtModifierListOwner.hasActualModifier() = hasModifier(KtTokens.ACTUAL_KEYWORD)
 
 /** Returns `true` if this modifier list contains the `actual` modifier. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtModifierList.hasActualModifier() = hasModifier(KtTokens.ACTUAL_KEYWORD)
 
 /** Returns `true` if this modifier list contains the `suspend` modifier. */
 fun KtModifierList.hasSuspendModifier() = hasModifier(KtTokens.SUSPEND_KEYWORD)
 
 /** Returns `true` if this modifier list contains the `fun` modifier (a functional interface). */
+@Suppress("unused") // Used externally
 fun KtModifierList.hasFunModifier() = hasModifier(KtTokens.FUN_KEYWORD)
 
 /** Returns `true` if this modifier list contains the `value` modifier (a value class). */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtModifierList.hasValueModifier() = hasModifier(KtTokens.VALUE_KEYWORD)
 
 /** Returns `true` if this declaration has the `inner` modifier. */
@@ -797,15 +810,6 @@ fun ASTNode.leaves(forward: Boolean = true): Sequence<ASTNode> {
     } else {
         return generateSequence(TreeUtil.prevLeaf(this)) { TreeUtil.prevLeaf(it) }
     }
-}
-
-/** Returns the nearest PSI element for this node, walking up to a parent node if this node has no PSI of its own. */
-fun ASTNode.closestPsiElement(): PsiElement? {
-    var node = this
-    while (node.psi == null) {
-        node = node.treeParent
-    }
-    return node.psi
 }
 
 /**
@@ -846,19 +850,4 @@ fun PsiElement?.unwrapParenthesesLabelsAndAnnotations(): PsiElement? {
             else -> return unwrapped
         }
     }
-}
-
-/**
- * Walks up through immediately enclosing parentheses, labels, and annotations, returning the first parent outside that wrapper chain.
- */
-fun PsiElement.unwrapParenthesesLabelsAndAnnotationsDeeply(): PsiElement {
-    var current: PsiElement = this
-    var unwrapped: PsiElement?
-
-    do {
-        unwrapped = current.parent?.unwrapParenthesesLabelsAndAnnotations()
-        current = current.parent
-    } while (unwrapped != current)
-
-    return unwrapped
 }

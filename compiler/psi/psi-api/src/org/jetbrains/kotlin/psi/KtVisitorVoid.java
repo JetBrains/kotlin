@@ -87,6 +87,10 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
         super.visitImportList(importList, null);
     }
 
+    public void visitFileAnnotationList(@NotNull KtFileAnnotationList fileAnnotationList) {
+        super.visitFileAnnotationList(fileAnnotationList, null);
+    }
+
     public void visitClassBody(@NotNull KtClassBody classBody) {
         super.visitClassBody(classBody, null);
     }
@@ -106,6 +110,10 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
 
     public void visitAnnotationEntry(@NotNull KtAnnotationEntry annotationEntry) {
         super.visitAnnotationEntry(annotationEntry, null);
+    }
+
+    public void visitAnnotationUseSiteTarget(@NotNull KtAnnotationUseSiteTarget annotationTarget) {
+        super.visitAnnotationUseSiteTarget(annotationTarget, null);
     }
 
     public void visitConstructorCalleeExpression(@NotNull KtConstructorCalleeExpression constructorCalleeExpression) {
@@ -374,6 +382,10 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
         super.visitPropertyAccessor(accessor, null);
     }
 
+    public void visitBackingField(@NotNull KtBackingField backingField) {
+        super.visitBackingField(backingField, null);
+    }
+
     public void visitTypeConstraintList(@NotNull KtTypeConstraintList list) {
         super.visitTypeConstraintList(list, null);
     }
@@ -399,7 +411,7 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
      */
     @kotlin.Deprecated(
             message = "This method is obsolete because 'KtSelfType' is obsolete.",
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     public void visitSelfType(@NotNull KtSelfType type) {
@@ -412,6 +424,10 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
 
     public void visitStringTemplateExpression(@NotNull KtStringTemplateExpression expression) {
         super.visitStringTemplateExpression(expression, null);
+    }
+
+    public void visitStringInterpolationPrefix(@NotNull KtStringInterpolationPrefix prefix) {
+        super.visitStringInterpolationPrefix(prefix, null);
     }
 
     public void visitNamedDeclaration(@NotNull KtNamedDeclaration declaration) {
@@ -513,7 +529,7 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
-    public Void visitConstructor(@NotNull KtConstructor<?> constructor, Void data) {
+    public final Void visitConstructor(@NotNull KtConstructor<?> constructor, Void data) {
         visitConstructor(constructor);
         return null;
     }
@@ -573,6 +589,12 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
+    public final Void visitImportAlias(@NotNull KtImportAlias importAlias, Void data) {
+        visitImportAlias(importAlias);
+        return null;
+    }
+
+    @Override
     public final Void visitImportDirective(@NotNull KtImportDirective importDirective, Void data) {
         visitImportDirective(importDirective);
         return null;
@@ -584,6 +606,21 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
         return null;
     }
 
+    /**
+     * @deprecated Override {@link #visitFileAnnotationList(KtFileAnnotationList)} instead.
+     * This method will become final.
+     */
+    @kotlin.Deprecated(
+            message = "Override 'visitFileAnnotationList(KtFileAnnotationList)' instead. This method will become final.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
+    @Override
+    public Void visitFileAnnotationList(@NotNull KtFileAnnotationList fileAnnotationList, Void data) {
+        visitFileAnnotationList(fileAnnotationList);
+        return null;
+    }
+
     @Override
     public final Void visitClassBody(@NotNull KtClassBody classBody, Void data) {
         visitClassBody(classBody);
@@ -592,7 +629,7 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
 
     @Override
     @KtExperimentalApi
-    public Void visitCompanionBlock(@NotNull KtCompanionBlock companionBlock, Void data) {
+    public final Void visitCompanionBlock(@NotNull KtCompanionBlock companionBlock, Void data) {
         visitCompanionBlock(companionBlock);
         return null;
     }
@@ -612,6 +649,21 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     @Override
     public final Void visitAnnotationEntry(@NotNull KtAnnotationEntry annotationEntry, Void data) {
         visitAnnotationEntry(annotationEntry);
+        return null;
+    }
+
+    /**
+     * @deprecated Override {@link #visitAnnotationUseSiteTarget(KtAnnotationUseSiteTarget)} instead.
+     * This method will become final.
+     */
+    @kotlin.Deprecated(
+            message = "Override 'visitAnnotationUseSiteTarget(KtAnnotationUseSiteTarget)' instead. This method will become final.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
+    @Override
+    public Void visitAnnotationUseSiteTarget(@NotNull KtAnnotationUseSiteTarget annotationTarget, Void data) {
+        visitAnnotationUseSiteTarget(annotationTarget);
         return null;
     }
 
@@ -690,13 +742,13 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
-    public Void visitContextParameterList(@NotNull KtContextParameterList contextParameterList, Void data) {
+    public final Void visitContextParameterList(@NotNull KtContextParameterList contextParameterList, Void data) {
         visitContextParameterList(contextParameterList);
         return null;
     }
 
     @Override
-    public Void visitContextReceiver(@NotNull KtContextReceiver contextReceiver, Void data) {
+    public final Void visitContextReceiver(@NotNull KtContextReceiver contextReceiver, Void data) {
         visitContextReceiver(contextReceiver);
         return null;
     }
@@ -925,7 +977,7 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
 
     @KtExperimentalApi
     @Override
-    public Void visitErrorSafeQualifiedExpression(@NotNull KtErrorSafeQualifiedExpression expression, Void data) {
+    public final Void visitErrorSafeQualifiedExpression(@NotNull KtErrorSafeQualifiedExpression expression, Void data) {
         visitErrorSafeQualifiedExpression(expression);
         return null;
     }
@@ -996,6 +1048,21 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
         return null;
     }
 
+    /**
+     * @deprecated Override {@link #visitBackingField(KtBackingField)} instead.
+     * This method will become final.
+     */
+    @kotlin.Deprecated(
+            message = "Override 'visitBackingField(KtBackingField)' instead. This method will become final.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
+    @Override
+    public Void visitBackingField(@NotNull KtBackingField backingField, Void data) {
+        visitBackingField(backingField);
+        return null;
+    }
+
     @Override
     public final Void visitTypeConstraintList(@NotNull KtTypeConstraintList list, Void data) {
         visitTypeConstraintList(list);
@@ -1015,7 +1082,7 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
-    public Void visitDynamicType(@NotNull KtDynamicType type, Void data) {
+    public final Void visitDynamicType(@NotNull KtDynamicType type, Void data) {
         visitDynamicType(type);
         return null;
     }
@@ -1031,7 +1098,7 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
      */
     @kotlin.Deprecated(
             message = "This method is obsolete because 'KtSelfType' is obsolete.",
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     @Override
@@ -1053,6 +1120,21 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
         return null;
     }
 
+    /**
+     * @deprecated Override {@link #visitStringInterpolationPrefix(KtStringInterpolationPrefix)} instead.
+     * This method will become final.
+     */
+    @kotlin.Deprecated(
+            message = "Override 'visitStringInterpolationPrefix(KtStringInterpolationPrefix)' instead. This method will become final.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
+    @Override
+    public Void visitStringInterpolationPrefix(@NotNull KtStringInterpolationPrefix prefix, Void data) {
+        visitStringInterpolationPrefix(prefix);
+        return null;
+    }
+
     @Override
     public final Void visitNamedDeclaration(@NotNull KtNamedDeclaration declaration, Void data) {
         visitNamedDeclaration(declaration);
@@ -1066,14 +1148,14 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
-    public Void visitIntersectionType(@NotNull KtIntersectionType intersectionType, Void data) {
+    public final Void visitIntersectionType(@NotNull KtIntersectionType intersectionType, Void data) {
         visitIntersectionType(intersectionType);
         return null;
     }
 
     @KtExperimentalApi
     @Override
-    public Void visitUnionType(@NotNull KtUnionType unionType, Void data) {
+    public final Void visitUnionType(@NotNull KtUnionType unionType, Void data) {
         visitUnionType(unionType);
         return null;
     }
@@ -1157,19 +1239,19 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
-    public Void visitPackageDirective(@NotNull KtPackageDirective directive, Void data) {
+    public final Void visitPackageDirective(@NotNull KtPackageDirective directive, Void data) {
         visitPackageDirective(directive);
         return null;
     }
 
     @Override
-    public Void visitScriptInitializer(@NotNull KtScriptInitializer initializer, Void data) {
+    public final Void visitScriptInitializer(@NotNull KtScriptInitializer initializer, Void data) {
         visitScriptInitializer(initializer);
         return null;
     }
 
     @Override
-    public Void visitClassInitializer(@NotNull KtClassInitializer initializer, Void data) {
+    public final Void visitClassInitializer(@NotNull KtClassInitializer initializer, Void data) {
         visitClassInitializer(initializer);
         return null;
     }

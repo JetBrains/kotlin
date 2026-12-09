@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.testFederation
 import org.jetbrains.kotlin.testFederation.TestSubset.*
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import kotlin.test.assertTrue
 
@@ -15,6 +16,7 @@ import kotlin.test.assertTrue
  * Provides tests with different selection annotations for the Test Federation functional tests.
  * The functional tests run this class and check which tests ran.
  */
+@Tag("pseudo")
 class PseudoTest {
     companion object {
         @JvmStatic
@@ -69,12 +71,6 @@ class PseudoTest {
         if (testFederationSubsets.containsNone(ContractTestsForGradle, AllTests) && autoSmokeTestPercentage == 0) {
             error("Expected ContractTestsForGradle or AllTests in requested subsets, but was: $testFederationSubsets")
         }
-    }
-
-    @NightlyTest
-    @Test
-    fun `nightly test`() {
-        assertTrue(testFederationNightly)
     }
 
     @MustRunAlways

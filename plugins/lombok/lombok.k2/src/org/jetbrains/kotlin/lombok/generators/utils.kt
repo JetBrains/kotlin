@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.lombok.generators
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
+import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -15,12 +16,15 @@ import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.containingClassForStaticMemberAttr
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.extensions.FirExtension
+import org.jetbrains.kotlin.fir.extensions.PluginTypeResolver
+import org.jetbrains.kotlin.fir.java.MutableJavaTypeParameterStack
 import org.jetbrains.kotlin.fir.java.declarations.FirJavaMethod
 import org.jetbrains.kotlin.fir.java.declarations.buildJavaMethod
 import org.jetbrains.kotlin.fir.java.declarations.buildJavaValueParameter
+import org.jetbrains.kotlin.fir.java.resolveIfJavaType
 import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.getSuperClassSymbolOrAny
@@ -43,6 +47,7 @@ import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.types.AbstractTypeChecker.equalTypes
 import org.jetbrains.kotlin.utils.addToStdlib.forEachZipped
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
@@ -95,6 +100,7 @@ fun createJavaOrKotlinMemberFunction(
     symbol: FirNamedFunctionSymbol? = null,
     typeParameters: Collection<FirTypeParameter> = emptyList(),
     isOverride: Boolean = false,
+    isOperator: Boolean = false,
     source: KtSourceElement? = null,
 ): FirNamedFunctionSymbol {
     return if (owner.hasJavaOrigin) {
@@ -127,6 +133,7 @@ fun createJavaOrKotlinMemberFunction(
 
             status {
                 this@status.isOverride = isOverride
+                this@status.isOperator = isOperator
             }
 
             // `DeclarationBuildingContext.source` falls back to a fake element over the owner's source only while it
@@ -160,7 +167,7 @@ fun FirClassSymbol<*>.createJavaMethod(
         this.dispatchReceiverType = dispatchReceiverType
         this.name = name
         symbol = methodSymbol ?: FirNamedFunctionSymbol(CallableId(classId, name))
-        status = FirResolvedDeclarationStatusImpl(visibility, modality, visibility.toEffectiveVisibility(this@createJavaMethod)).apply {
+        status = FirResolvedCallableDeclarationStatusImpl(visibility, modality, visibility.toEffectiveVisibility(this@createJavaMethod)).apply {
             this.isStatic = isStatic
             this.isOverride = isOverride
         }
@@ -238,7 +245,7 @@ val FirClassSymbol<*>.supportsGeneratedConstructor: Boolean
  *    annotations only ever generated members that repeat what the object already does (KT-88507).
  *
  * A local class is a plain class: `@EqualsAndHashCode` supports one, and `@Builder` is stopped for it in
- * `extractBuilderWithDeclarations` instead, a local class holding neither the companion object a `builder()`
+ * `extractBuilderDescriptions` instead, a local class holding neither the companion object a `builder()`
  * needs nor the builder class itself (KT-88848).
  */
 val FirClassSymbol<*>.isPlainClass: Boolean
@@ -276,14 +283,13 @@ val FirNamedFunctionSymbol.hasCanEqualJvmSignature: Boolean
  * Members are requested only up to TYPES: this runs within the STATUS phase of [this], and a phase can only request a
  * lazy resolve into a strictly earlier one. Matching parameter types needs nothing later.
  */
-@OptIn(SymbolInternals::class)
 fun FirClassSymbol<*>.findSuperclassCanEqual(session: FirSession): FirNamedFunctionSymbol? {
     var superClassSymbol = getSuperClassSymbolOrAny(session)
     while (superClassSymbol != null && superClassSymbol.classId != StandardClassIds.Any) {
         var canEqual: FirNamedFunctionSymbol? = null
         superClassSymbol.processAllDeclaredCallables(session, memberRequiredPhase = FirResolvePhase.TYPES) {
             if (canEqual == null && it is FirNamedFunctionSymbol && it.hasCanEqualJvmSignature &&
-                it.fir.status.visibility != Visibilities.Private
+                @OptIn(SymbolInternals::class) it.fir.status.visibility != Visibilities.Private
             ) {
                 canEqual = it
             }
@@ -312,9 +318,8 @@ val FirValueParameterSymbol.isAnyOrJavaObjectType: Boolean
 val FirValueParameterSymbol.erasesToJavaObject: Boolean
     get() = matchesJavaObjectType { it.erasesToJavaObject }
 
-@OptIn(SymbolInternals::class)
 private inline fun FirValueParameterSymbol.matchesJavaObjectType(matchesResolvedType: (ConeKotlinType) -> Boolean): Boolean =
-    when (val typeRef = fir.returnTypeRef) {
+    when (@OptIn(SymbolInternals::class) val typeRef = fir.returnTypeRef) {
         is FirResolvedTypeRef -> matchesResolvedType(typeRef.coneType)
         is FirJavaTypeRef -> ((typeRef.type as? JavaClassifierType)?.classifier as? JavaClass)?.fqName ==
                 LombokNames.JAVA_OBJECT_ID.asSingleFqName()
@@ -328,11 +333,11 @@ private inline fun FirValueParameterSymbol.matchesJavaObjectType(matchesResolved
  * The bounds are read as they are rather than via `resolvedBounds`: this runs from `getCallableNamesForClass`,
  * which is too early to request a lazy resolve. A bound that is not resolved yet does not match.
  */
-@OptIn(SymbolInternals::class)
 private val ConeKotlinType.erasesToJavaObject: Boolean
     get() {
         val type = lowerBoundIfFlexible()
         return if (type is ConeTypeParameterType) {
+            @OptIn(SymbolInternals::class)
             type.lookupTag.typeParameterSymbol.fir.bounds.all { it is FirResolvedTypeRef && it.coneType.erasesToJavaObject }
         } else {
             type.isAnyOrNullableAny
@@ -340,15 +345,20 @@ private val ConeKotlinType.erasesToJavaObject: Boolean
     }
 
 /**
- * Whether `@ToString` and `@EqualsAndHashCode` leave [this] property out of what they generate unless it is
- * explicitly opted in with their `@Include`.
+ * Whether Lombok leaves [this] property out of what it generates.
+ * `@ToString` and `@EqualsAndHashCode` can explicitly opt in with their `@Include` annotation.
  *
- * A `$` prefix marks a name as generated or internal by convention - Lombok's own generated fields use it - so
- * such a field is never part of a class's rendering or identity by default. See the "small print" of both
- * features: "any variables that start with a $ symbol are excluded automatically. You can only include them by
- * using the @Include annotation." An `@Exclude` on one is therefore redundant, which both checkers report.
+ * For the `@ToString` and `@EqualsAndHashCode` annotations, a `$` prefix marks a property as generated or internal by convention,
+ * so such a field is never part of a class's rendering or identity by default.
+ * Both features have this in their descriptions: "any variables that start with a $ symbol are excluded automatically.
+ * You can only include them by using the `@Include` annotation."
+ * An `@Exclude` on one is therefore redundant, which is reported by a checker.
+ *
+ * For the `@Builder` annotation, a `$` prefix also marks a property as generated or internal by convention,
+ * so such a field is never part of the generated builder.
+ * This behavior is ***NOT*** documented in the feature description and there is no way to explicitly include the field.
  */
-val FirPropertySymbol.isExcludedByDollarPrefix: Boolean
+val FirVariableSymbol<*>.isExcludedByDollarPrefix: Boolean
     get() = name.asString().startsWith('$')
 
 /**
@@ -388,23 +398,61 @@ fun ConeLombokAnnotations.CallSuper.shouldCallSuper(
 abstract class LombokDeclarationKey : GeneratedDeclarationKey()
 
 /**
- * Rewrites the bounds of [newTypeParameters], copied from [originalTypeParameters] (matched by index), so that they
+ * Rewrites the bounds of [newTypeParameters], copied from [originalTypeParameterSymbols] (matched by index), so that they
  * refer to the copies instead of the originals.
  */
 fun remapTypeParameterBounds(
     newTypeParameters: Collection<FirTypeParameter>,
-    originalTypeParameters: Collection<FirTypeParameterRef>,
-    session: FirSession
+    originalTypeParameterSymbols: Collection<FirTypeParameterSymbol>,
+    typeResolver: PluginTypeResolver?,
+    session: FirSession,
 ) {
     val substitution = buildMap {
-        originalTypeParameters.forEachZipped(newTypeParameters) { original, copy -> this[original.symbol] = copy.symbol.toConeType() }
+        originalTypeParameterSymbols.forEachZipped(newTypeParameters) { original, copy -> this[original] = copy.symbol.toConeType() }
     }
     val substitutor = substitutorByMap(substitution, session)
 
     for (typeParameter in newTypeParameters) {
         val remappedBounds = typeParameter.bounds.map { bound ->
-            bound.withReplacedConeType(substitutor.substituteOrNull(bound.coneType))
+            val type = if (typeResolver != null && bound is FirUserTypeRef) typeResolver.resolveUserType(bound) else bound
+            type.withReplacedConeType(substitutor.substituteOrNull(type.coneType))
         }
         typeParameter.replaceBounds(remappedBounds)
+    }
+}
+
+internal fun FirClassSymbol<*>.primaryConstructorParameters(): List<FirValueParameter>? {
+    @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+    val primaryConstructor = fir.declarations.filterIsInstance<FirConstructor>().firstOrNull { it.isPrimary } ?: return null
+    return primaryConstructor.valueParameters
+}
+
+@OptIn(DirectDeclarationsAccess::class)
+internal fun containsExplicitConstructor(classSymbol: FirClassSymbol<*>): Boolean {
+    return classSymbol.declarationSymbols.any { it is FirConstructorSymbol && it.source?.kind is KtRealSourceElementKind }
+}
+
+fun FirNamedFunctionSymbol.clashesByParametersWith(session: FirSession, other: FirNamedFunctionSymbol): Boolean {
+    return valueParameterSymbols.size == other.valueParameterSymbols.size &&
+            valueParameterSymbols.zip(other.valueParameterSymbols).all { [oldSymbol, newSymbol] ->
+                @OptIn(SymbolInternals::class)
+                oldSymbol.fir.returnTypeRef.equalWhenResolved(session, newSymbol.fir.returnTypeRef)
+            }
+}
+
+fun FirTypeRef.equalWhenResolved(session: FirSession, other: FirTypeRef): Boolean {
+    return when (this) {
+        is FirResolvedTypeRef if other is FirResolvedTypeRef -> {
+            equalTypes(session.typeContext, coneType, other.coneType)
+        }
+        is FirJavaTypeRef if other is FirJavaTypeRef -> {
+            val javaTypeParameterStack = MutableJavaTypeParameterStack()
+            equalTypes(
+                session.typeContext,
+                resolveIfJavaType(session, javaTypeParameterStack, source = null).coneType,
+                other.resolveIfJavaType(session, javaTypeParameterStack, source = null).coneType
+            )
+        }
+        else -> false
     }
 }

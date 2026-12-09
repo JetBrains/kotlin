@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.resolver.AbstractResolveAllByPsiTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.resolver.AbstractResolveAllByPsiTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -360,6 +360,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveAllByPsiTestGenerated
   @TestMetadata("unaryOperators.kt")
   public void testUnaryOperators() {
     run("unaryOperators.kt");
+  }
+
+  @Test
+  @TestMetadata("whereClauseAnnotations.kt")
+  public void testWhereClauseAnnotations() {
+    run("whereClauseAnnotations.kt");
   }
 
   @Nested
@@ -1447,6 +1453,18 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveAllByPsiTestGenerated
     @TestMetadata("classLiteralWithArguments.kt")
     public void testClassLiteralWithArguments() {
       run("classLiteralWithArguments.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionType.kt")
+    public void testDanglingContextInFunctionType() {
+      run("danglingContextInFunctionType.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypePositions.kt")
+    public void testDanglingContextInFunctionTypePositions() {
+      run("danglingContextInFunctionTypePositions.kt");
     }
 
     @Test

@@ -12,10 +12,14 @@ import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileSystem
 import com.intellij.psi.PsiElementFinder
+import com.intellij.psi.PsiManager
 import com.intellij.psi.search.DelegatingGlobalSearchScope
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.ProjectScope
 import com.intellij.util.io.URLUtil.JAR_SEPARATOR
+import org.jetbrains.kotlin.K1Deprecation
+import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
+import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.FirModuleData
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionConfiguration
@@ -32,6 +36,7 @@ import org.jetbrains.kotlin.load.java.createJavaClassFinder
 import org.jetbrains.kotlin.load.kotlin.KotlinClassFinder
 import org.jetbrains.kotlin.load.kotlin.PackagePartProvider
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
+import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
 import java.io.File
 import java.nio.file.InvalidPathException
@@ -48,62 +53,69 @@ class PsiBasedProjectFileSearchScope(
 open class VfsBasedProjectEnvironment(
     val project: Project,
     val knownFileSystems: List<VirtualFileSystem>,
-    private val getPackagePartProviderFn: (GlobalSearchScope) -> PackagePartProvider
+    private val getPackagePartProviderFn: (JvmClasspath) -> PackagePartProvider
 ) : JvmCompilationEnvironment {
 
     constructor(
         project: Project,
         fileSystem: VirtualFileSystem,
-        getPackagePartProviderFn: (GlobalSearchScope) -> PackagePartProvider
+        getPackagePartProviderFn: (JvmClasspath) -> PackagePartProvider
     ) : this(project, listOf(fileSystem), getPackagePartProviderFn)
 
-    private val indexedClasspathRoots = HashMap<JvmClasspathRootId, VirtualFile>()
+    private val indexedClasspathRoots = HashMap<JvmClasspathRootId, () -> VirtualFile?>()
 
-    /**
-     * Records the classpath roots of this compilation, so that a [JvmClasspathRootId] can be resolved among them
-     * instead of being looked for in a file system. Every root is already handed to the project by the same loops
-     * (`KotlinCoreEnvironment.updateClasspathFromRootsIndex` and its counterpart in `JvmFrontendPipelinePhase`),
-     * so this costs nothing — and it is what lets a build system name a root of its own file system, which no
-     * amount of probing could find.
-     */
     fun registerIndexedClasspathRoots(roots: Iterable<VirtualFile>) {
         for (root in roots) {
-            indexedClasspathRoots[root.asJvmClasspathRootId()] = root
+            indexedClasspathRoots[root.asJvmClasspathRootId()] = { root }
+        }
+    }
+
+    fun registerIndexedClasspathRoots(rootIds: Iterable<JvmClasspathRootId>, findRoot: (JvmClasspathRootId) -> VirtualFile?) {
+        for (rootId in rootIds) {
+            indexedClasspathRoots[rootId] = { findRoot(rootId) }
         }
     }
 
     override fun getKotlinClassFinder(classpath: JvmClasspath): KotlinClassFinder =
-        VirtualFileFinderFactory.getInstance(project).create(psiSearchScope(classpath))
+        (VirtualFileFinderFactory.getInstance(project) as? CliVirtualFileFinderFactory
+            ?: error("VfsBasedProjectEnvironment requires CliVirtualFileFinderFactory to filter Kotlin classes by JvmClasspath"))
+            .create(classpath)
 
     override fun getJavaModuleResolver(): JavaModuleResolver =
         JavaModuleResolver.getInstance(project)
 
     override fun getPackagePartProvider(classpath: JvmClasspath): PackagePartProvider =
-        getPackagePartProviderFn(psiSearchScope(classpath))
+        getPackagePartProviderFn(classpath)
 
     /**
      * A (maybe temporary) mechanism for extending the classpath handled by package providers; nop by default
      */
     open fun updateClasspath(classpath: List<File>) {}
 
-    /**
-     * The only place where a [JvmClasspath] becomes an IntelliJ scope: the PSI infrastructure indexes all binaries
-     * at once and restricts a lookup afterwards, so every view this environment hands out is index + scope.
-     */
-    fun psiSearchScope(classpath: JvmClasspath): GlobalSearchScope = when (classpath) {
-        is JvmClasspath.Roots -> classPathScope(classpath.roots)
-        is JvmClasspath.ProjectLibraries -> {
-            val libraries = ProjectScope.getLibrariesScope(project)
-            when {
-                classpath.excludedRoots.isEmpty() -> libraries
-                else -> libraries.intersectWith(GlobalSearchScope.notScope(classPathScope(classpath.excludedRoots)))
+    /** Search scope for the PSI Java view; K2 Kotlin lookups use [JvmClasspath] directly. */
+    @K1Deprecation
+    fun psiSearchScope(classpath: JvmClasspath): GlobalSearchScope {
+        ensurePsiClasspathRootsRegistered()
+        return when (classpath) {
+            is JvmClasspath.Roots -> classPathScope(classpath.roots)
+            is JvmClasspath.ProjectLibraries -> {
+                val libraries = ProjectScope.getLibrariesScope(project)
+                when {
+                    classpath.excludedRoots.isEmpty() -> libraries
+                    else -> libraries.intersectWith(GlobalSearchScope.notScope(classPathScope(classpath.excludedRoots)))
+                }
             }
         }
     }
 
+    /**
+     * Adds the classpath roots to the PSI Java view if the environment deferred that (see `JvmClasspathIndexes.defersPsiClasspath`.
+     */
+    open fun ensurePsiClasspathRootsRegistered() {}
+
     private fun classPathScope(roots: List<JvmClasspathRootId>): GlobalSearchScope =
         roots
-            .mapNotNull { indexedClasspathRoots[it] ?: findRootInFileSystems(it) }
+            .mapNotNull { rootId -> indexedClasspathRoots[rootId].let { if (it != null) it() else findRootInFileSystems(rootId) } }
             .takeIf { it.isNotEmpty() }
             ?.let { ClassPathScope(project, it) }
             ?: GlobalSearchScope.EMPTY_SCOPE
@@ -196,6 +208,7 @@ open class VfsBasedProjectEnvironment(
 fun VfsBasedProjectEnvironment.psiJavaInterop(
     withJavaSources: Boolean = true,
 ): FirJavaInterop = object : FirJavaInterop {
+    @OptIn(K1Deprecation::class)
     override fun createBinaryJavaFacade(
         session: FirSession,
         moduleData: FirModuleData,
@@ -220,7 +233,7 @@ fun VfsBasedProjectEnvironment.psiJavaInterop(
         val psiFinderExtensionPoint = PsiElementFinder.EP.getPoint(project)
         psiFinderExtensionPoint.unregisterFinders<FirJavaElementFinder>()
 
-        val firJavaElementFinder = FirJavaElementFinder(session, project)
+        val firJavaElementFinder = FirJavaElementFinder(session, PsiManager.getInstance(project))
         session.register(FirJavaElementFinder::class, firJavaElementFinder)
         // see comment and TODO in KotlinCoreEnvironment.registerKotlinLightClassSupport (KT-64296)
         @Suppress("DEPRECATION")
@@ -231,18 +244,38 @@ fun VfsBasedProjectEnvironment.psiJavaInterop(
     }
 }
 
+fun VfsBasedProjectEnvironment.computeKtSources(configuration: CompilerConfiguration): List<KtFile> {
+    return createSourceFilesFromSourceRoots(
+        configuration,
+        project,
+        getSourceRootsCheckingForDuplicates(configuration),
+    )
+}
 
-fun KotlinCoreEnvironment.toVfsBasedProjectEnvironment(): VfsBasedProjectEnvironment =
-    VfsBasedProjectEnvironment(
+fun KotlinCoreEnvironment.toVfsBasedProjectEnvironment(): VfsBasedProjectEnvironment {
+    val coreEnvironment = this
+    return object : VfsBasedProjectEnvironment(
         project,
         listOfNotNull(
             projectEnvironment.jarFileSystem,
             projectEnvironment.environment.jrtFileSystem,
             projectEnvironment.environment.localFileSystem,
         ),
-    ) { createPackagePartProvider(it) }.also {
-        it.registerIndexedClasspathRoots(indexedClasspathRoots)
+        { createPackagePartProvider(it) },
+    ) {
+        override fun ensurePsiClasspathRootsRegistered() {
+            coreEnvironment.ensurePsiClasspathRootsRegistered()
+        }
+
+        override fun updateClasspath(classpath: List<File>) {
+            if (coreEnvironment.updateClasspath(classpath.map(::JvmClasspathRoot)) != null) {
+                registerIndexedClasspathRoots(coreEnvironment.indexedClasspathRootIds, coreEnvironment::findIndexedClasspathRoot)
+            }
+        }
+    }.also {
+        it.registerIndexedClasspathRoots(indexedClasspathRootIds, coreEnvironment::findIndexedClasspathRoot)
     }
+}
 
 
 inline fun <reified T : PsiElementFinder> ExtensionPoint<PsiElementFinder>.unregisterFinders() {

@@ -1,7 +1,5 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
-import com.github.jengelman.gradle.plugins.shadow.transformers.ComponentsXmlResourceTransformer
 import org.gradle.internal.jvm.Jvm
-import org.gradle.kotlin.dsl.support.serviceOf
 
 description = "Shaded Maven dependencies resolver"
 
@@ -34,11 +32,11 @@ dependencies {
 
     embedded(libs.guava) { isTransitive = false }
     embedded(libs.guava.failureaccess) { isTransitive = false }
-    embedded("org.apache.maven.resolver:maven-resolver-connector-basic:1.9.27")
-    embedded("org.apache.maven.resolver:maven-resolver-transport-file:1.9.27")
-    embedded("org.apache.maven.resolver:maven-resolver-transport-http:1.9.27")
-    embedded("org.apache.maven.resolver:maven-resolver-impl:1.9.27")
-    embedded("org.apache.maven:maven-core:3.9.16")
+    embedded("org.apache.maven.resolver:maven-resolver-connector-basic:2.0.26")
+    embedded("org.apache.maven.resolver:maven-resolver-transport-file:2.0.26")
+    embedded("org.apache.maven.resolver:maven-resolver-transport-apache:2.0.26")
+    embedded("org.apache.maven.resolver:maven-resolver-impl:2.0.26")
+    embedded("org.apache.maven:maven-core:3.10.2")
     embedded(libs.apache.commons.io)
 
     testImplementation(platform(libs.junit.bom))
@@ -46,11 +44,14 @@ dependencies {
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)
 
-    testRuntimeOnly("org.slf4j:slf4j-nop:1.7.36")
+    testRuntimeOnly("org.slf4j:slf4j-nop:2.0.17")
     testImplementation(project(":kotlin-scripting-dependencies-maven-all"))
 
     constraints {
         embedded(libs.apache.commons.lang)
+        embedded("org.ow2.asm:asm:9.11.1") {
+            because("CVE-2026-110260, see KT-91295")
+        }
     }
 }
 
@@ -84,8 +85,6 @@ val relocatedJar = tasks.register<ShadowJar>("relocatedJar") {
     destinationDirectory.set(layout.buildDirectory.dir("libs"))
     archiveClassifier.set("relocated")
 
-    transform(ComponentsXmlResourceTransformer())
-
     if (kotlinBuildProperties.relocation) {
         (packagesToRelocate + mavenPackagesToRelocate).forEach {
             relocate(it, "$kotlinEmbeddableRootPackage.$it")
@@ -93,48 +92,11 @@ val relocatedJar = tasks.register<ShadowJar>("relocatedJar") {
     }
 }
 
-val normalizeComponentsXmlEndings = tasks.register("normalizeComponentsXmlEndings") {
-    dependsOn(relocatedJar)
-    val outputFile = layout.buildDirectory.file("$name/${ComponentsXmlResourceTransformer.COMPONENTS_XML_PATH}")
-    val relocatedJarFile = relocatedJar.map { it.singleOutputFile(layout) }
-    val archiveOperations = serviceOf<ArchiveOperations>()
-    outputs.file(outputFile)
-
-    doFirst {
-        val componentsXml = archiveOperations.zipTree(relocatedJarFile.get()).matching {
-            include { it.path == ComponentsXmlResourceTransformer.COMPONENTS_XML_PATH }
-        }.single().readText()
-        val processedComponentsXml = componentsXml.replace("\r\n", "\n")
-        val outputAsFile = outputFile.get().asFile
-        outputAsFile.parentFile.mkdirs()
-        outputAsFile.writeText(processedComponentsXml)
-    }
-}
-
-val normalizedJar = tasks.register<Jar>("normalizeJar") {
-    dependsOn(relocatedJar)
-    dependsOn(normalizeComponentsXmlEndings)
-
-    archiveClassifier.set("normalized")
-
-    from {
-        zipTree(relocatedJar.get().singleOutputFile(layout)).matching {
-            exclude(ComponentsXmlResourceTransformer.COMPONENTS_XML_PATH)
-        }
-    }
-
-    into(ComponentsXmlResourceTransformer.COMPONENTS_XML_PATH.substringBeforeLast("/")) {
-        from {
-            normalizeComponentsXmlEndings.map { it.singleOutputFile(layout) }
-        }
-    }
-}
-
 val proguard = tasks.register<CacheableProguardTask>("proguard") {
-    dependsOn(normalizedJar)
+    dependsOn(relocatedJar)
     configuration("dependencies-maven.pro")
 
-    injars(mapOf("filter" to "!META-INF/versions/**,!kotlinx/coroutines/debug/**"), normalizedJar.get().outputs.files)
+    injars(mapOf("filter" to "!META-INF/versions/**,!kotlinx/coroutines/debug/**"), relocatedJar.get().outputs.files)
 
     outjars(layout.buildDirectory.file(jarBaseName.map { "libs/$it-$version-after-proguard.jar" }))
 
@@ -165,7 +127,7 @@ val proguard = tasks.register<CacheableProguardTask>("proguard") {
 }
 
 val resultJar = tasks.register<Jar>("resultJar") {
-    val pack = if (kotlinBuildProperties.proguard) proguard else normalizedJar
+    val pack = if (kotlinBuildProperties.proguard) proguard else relocatedJar
     dependsOn(pack)
     setupPublicJar(jarBaseName)
     from {

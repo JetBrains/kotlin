@@ -11,7 +11,7 @@
         <entry key="$PROJECT_DIR$/compiler/testData/codegen/box">
           <value>
             <array>
-              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min}/codegen/{box,boxWithInlineAnonymousFunctions,es6Box,es6BoxWithInlineAnonymousFunctions,swcBox}/$TEST_DATA_FILE$_v5.js" />
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/codegen/{box,boxWithInlineAnonymousFunctions,es6Box,es6BoxWithInlineAnonymousFunctions,swcBox}/$TEST_DATA_FILE$_v5.js" />
               <option value="$PROJECT_DIR$/js/js.translator/testData/out/codegen/wasmBox/$TEST_DATA_FILE$.wat" />
             </array>
           </value>
@@ -19,35 +19,42 @@
         <entry key="$PROJECT_DIR$/compiler/testData/codegen/boxInline">
           <value>
             <array>
-              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min}/codegen/{boxInline,boxInlineWithInlineAnonymousFunctions,es6BoxInline,es6BoxInlineWithInlineAnonymousFunctions,swcBoxInline}/$TEST_DATA_FILE$_v5.js" />
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/codegen/{boxInline,boxInlineWithInlineAnonymousFunctions,es6BoxInline,es6BoxInlineWithInlineAnonymousFunctions,swcBoxInline}/$TEST_DATA_FILE$_v5.js" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/compiler/testData/codegen/boxWasmJsInterop">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/codegen/{boxWasmJsInteropJs,boxWasmJsInteropEs6}/$TEST_DATA_FILE$_v5.js" />
             </array>
           </value>
         </entry>
         <entry key="$PROJECT_DIR$/compiler/testData/debug/localVariables">
           <value>
             <array>
-              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min}/debug/localVariables/$TEST_DATA_FILE$_v5.js" />
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/debug/localVariables/$TEST_DATA_FILE$_v5.js" />
             </array>
           </value>
         </entry>
         <entry key="$PROJECT_DIR$/compiler/testData/debug/stepping">
           <value>
             <array>
-              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min}/debug/{stepping,steppingWithInlinedFunInKlib,steppingSplit,steppingSplitWithInlinedFunInKlib,steppingWithInlineAnonymousFunctions}/$TEST_DATA_FILE$_v5.js" />
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-per-module,out-per-file,out-per-class}/debug/{stepping,steppingEs6,steppingWithInlinedFunInKlib,steppingSplit,steppingSplitWithInlinedFunInKlib,steppingWithInlineAnonymousFunctions}/$TEST_DATA_FILE$_v5.js" />
             </array>
           </value>
         </entry>
         <entry key="$PROJECT_DIR$/js/js.translator/testData/box">
           <value>
             <array>
-              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min}/{box,psiBox,lightTreeBox,boxWithInlineAnonymousFunctions,es6Box,es6BoxWithInlineAnonymousFunctions,swcBox}/$TEST_DATA_FILE$_v5.js" />
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/{box,psiBox,lightTreeBox,boxWithInlineAnonymousFunctions,es6Box,es6BoxWithInlineAnonymousFunctions,swcBox}/$TEST_DATA_FILE$_v5.js" />
             </array>
           </value>
         </entry>
         <entry key="$PROJECT_DIR$/js/js.translator/testData/lineNumbers">
           <value>
             <array>
-              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min}/{lineNumbers,lineNumbersInlined}/$TEST_DATA_FILE${-lib,}_v5-lines.js" />
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/{lineNumbers,lineNumbersInlined}/$TEST_DATA_FILE${-lib,}_v5-lines.js" />
             </array>
           </value>
         </entry>
@@ -61,8 +68,8 @@
         <entry key="$PROJECT_DIR$/js/js.translator/testData/typescript-export/js">
           <value>
             <array>
-              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min}/typescript-export/{es5,es5-whole-file,es5-withInlinedFunInKlib,es6,es6-whole-file}/$TEST_DATA_FILE$-JS_TESTS{.d.ts,_v5.js}" />
-              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min}/typescript-export/{es5,es5-whole-file,es5-withInlinedFunInKlib,es6,es6-whole-file}/$TEST_DATA_FILE$__main.{js,mjs}" />
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/typescript-export/{es5,es5-whole-file,es5-withInlinedFunInKlib,es6,es6-whole-file}/$TEST_DATA_FILE$-JS_TESTS{.d.ts,_v5.js}" />
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/typescript-export/{es5,es5-whole-file,es5-withInlinedFunInKlib,es6,es6-whole-file}/$TEST_DATA_FILE$__main.{js,mjs}" />
               <option value="$PROJECT_DIR$/js/js.translator/testData/typescript-export/js/$TEST_DATA_FILE$__main.{ts,mts}" />
               <option value="$PROJECT_DIR$/js/js.translator/testData/typescript-export/js/$TEST_DATA_FILE$-lib_v5{.aa,}.d.{ts,mts}" />
             </array>
@@ -78,14 +85,14 @@
         <entry key="$PROJECT_DIR$/plugins/js-plain-objects/compiler-plugin/testData/box">
           <value>
             <array>
-              <option value="$PROJECT_DIR$/plugins/js-plain-objects/compiler-plugin/build/{out,out-min,out-per-module,out-per-module-min}/codegen/serializationBoxIr/plugins/js-plain-objects/compiler-plugin/testData/box/$TEST_DATA_FILE$_v5.js{.map,}" />
+              <option value="$PROJECT_DIR$/plugins/js-plain-objects/compiler-plugin/build/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/codegen/serializationBoxIr/plugins/js-plain-objects/compiler-plugin/testData/box/$TEST_DATA_FILE$_v5.js{.map,}" />
             </array>
           </value>
         </entry>
         <entry key="$PROJECT_DIR$/plugins/kotlinx-serialization/testData/boxIr">
           <value>
             <array>
-              <option value="$PROJECT_DIR$/plugins/kotlinx-serialization/build/{out,out-min,out-per-module,out-per-module-min}/codegen/{serializationBoxFirWithInlinedFunInKlib,serializationBoxFir}/$TEST_DATA_FILE$_v5.js" />
+              <option value="$PROJECT_DIR$/plugins/kotlinx-serialization/build/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/codegen/{serializationBoxFirWithInlinedFunInKlib,serializationBoxFir}/$TEST_DATA_FILE$_v5.js" />
             </array>
           </value>
         </entry>
@@ -111,12 +118,13 @@
         <option value="$PROJECT_DIR$/analysis/low-level-api-fir/testData" />
         <option value="$PROJECT_DIR$/analysis/stubs/testData" />
         <option value="$PROJECT_DIR$/analysis/symbol-light-classes/testData" />
-        <option value="$PROJECT_DIR$/compiler/fir/analysis-tests/legacy-fir-tests/testData" />
+        <option value="$PROJECT_DIR$/compiler/fir/analysis-tests/testData" />
         <option value="$PROJECT_DIR$/compiler/fir/raw-fir/testData" />
         <option value="$PROJECT_DIR$/compiler/psi/psi-impl/testData" />
         <option value="$PROJECT_DIR$/compiler/testData" />
         <option value="$PROJECT_DIR$/compiler/tests-spec/testData" />
         <option value="$PROJECT_DIR$/js/js.translator/testData" />
+        <option value="$PROJECT_DIR$/libraries/tools/kotlin-documentation-model/analyzer/src/testData" />
         <option value="$PROJECT_DIR$/libraries/tools/kotlinp/jvm/testData" />
         <option value="$PROJECT_DIR$/native/native.tests/cli-tests/testData" />
         <option value="$PROJECT_DIR$/native/native.tests/testData" />
@@ -207,6 +215,14 @@
             </array>
           </value>
         </entry>
+        <entry key="JsStepping.*">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="ES5" />
+            </array>
+          </value>
+        </entry>
         <entry key="JsES6.*BoxCodegen.*">
           <value>
             <array>
@@ -224,6 +240,14 @@
           </value>
         </entry>
         <entry key="JsES6.*Codegen.*">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="ES6" />
+            </array>
+          </value>
+        </entry>
+        <entry key="JsES6Stepping.*">
           <value>
             <array>
               <option value="JS" />

@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.util.FirElementFinder
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.LLFirExceptionHandler
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.fir.*
+import org.jetbrains.kotlin.fir.syntax.FirPsiSyntaxComponent
 import org.jetbrains.kotlin.fir.caches.FirCachesFactory
 import org.jetbrains.kotlin.fir.declarations.FirHiddenDeprecationProvider
 import org.jetbrains.kotlin.fir.declarations.SealedClassInheritorsProvider
@@ -40,12 +41,13 @@ import org.jetbrains.kotlin.fir.resolve.transformers.FirJumpingPhaseComputationS
 import org.jetbrains.kotlin.fir.scopes.FirLookupDefaultStarImportsInSourcesSettingHolder
 import org.jetbrains.kotlin.fir.scopes.SubstitutionScopeKeyFactory
 import org.jetbrains.kotlin.fir.session.FirSessionConfigurator
+import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
 
 @SessionConfiguration
 internal fun LLFirSession.registerIdeComponents(
     project: Project,
     languageVersionSettings: LanguageVersionSettings,
-    annotationSearchScope: GlobalSearchScope
+    annotationSearchScope: Lazy<GlobalSearchScope>,
 ) {
     register(FirCachesFactory::class, FirThreadSafeCachesFactory(project))
     register(SealedClassInheritorsProvider::class, LLSealedInheritorsProvider(project))
@@ -58,6 +60,7 @@ internal fun LLFirSession.registerIdeComponents(
         createLookupDefaultStarImportsInSourcesSettingHolder(languageVersionSettings)
     )
     register(LLCheckersFactory::class, LLCheckersFactory(this))
+    register(FirSyntaxComponent::class, FirPsiSyntaxComponent) // The Analysis API must work only with PSI.
     registerResolveExtensionTool()
     register(FirHiddenDeprecationProvider::class, LLHiddenDeprecationProvider(this))
 
@@ -105,7 +108,7 @@ internal fun FirSessionConfigurator.registerCompilerPluginExtensions(project: Pr
 
     val pluginsProvider = KotlinCompilerPluginsProvider.getInstance(project) ?: return
     pluginsProvider
-        .getRegisteredExtensions(module, FirExtensionRegistrarAdapter)
+        .getRegisteredExtensions(module, FirExtensionRegistrarAdapter::class.java)
         .forEach(::applyExtensionRegistrar)
 }
 
@@ -115,8 +118,9 @@ private fun FirSessionConfigurator.applyExtensionRegistrar(registrar: FirExtensi
 }
 
 @SessionConfiguration
-internal fun LLFirSession.registerCompilerPluginServices(project: Project, resolutionScope: GlobalSearchScope) {
-    val annotationsResolver = project.createAnnotationResolver(resolutionScope)
+internal fun LLFirSession.registerCompilerPluginServices(project: Project, resolutionScope: Lazy<GlobalSearchScope>) {
+    // The annotations resolver is lazy because it requires the resolution scope, which is computed lazily. See `LLFirSessionFactory`.
+    val annotationsResolver = lazy(LazyThreadSafetyMode.PUBLICATION) { project.createAnnotationResolver(resolutionScope.value) }
 
     // We need FirRegisteredPluginAnnotations and FirPredicateBasedProvider during extensions' registration process
     register(FirRegisteredPluginAnnotations::class, LLFirIdeRegisteredPluginAnnotations(this, annotationsResolver))

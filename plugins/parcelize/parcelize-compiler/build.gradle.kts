@@ -1,5 +1,7 @@
-import TestCompilePaths.PARCELIZE_COMPILER_PLUGIN_CLASSPATH
 import org.jetbrains.kotlin.build.androidsdkprovisioner.ProvisioningType
+import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
+import org.jetbrains.kotlin.testFederation.Domain.Jvm
+import org.jetbrains.kotlin.testFederation.testFederation
 import java.util.zip.ZipFile
 
 description = "Parcelize compiler plugin"
@@ -11,6 +13,7 @@ plugins {
     id("android-sdk-provisioner")
     id("java-test-fixtures")
     id("test-inputs-check")
+    id("test-data-manager")
 }
 
 /**
@@ -51,6 +54,7 @@ val robolectricClasspath = configurations.create("robolectricClasspath") {
 val robolectricDependency = configurations.create("robolectricDependency")
 
 val parcelizeRuntimeForTests = configurations.create("parcelizeRuntimeForTests")
+val parcelizeCommonRuntimeForTests = configurations.create("parcelizeCommonRuntimeForTests")
 val layoutLib = configurations.create("layoutLib")
 val layoutLibApi = configurations.create("layoutLibApi")
 
@@ -65,15 +69,17 @@ dependencies {
     embedded(project(":plugins:parcelize:parcelize-compiler:parcelize.cli")) { isTransitive = false }
 
     testFixturesApi(platform(libs.junit.bom))
-    testFixturesApi(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
 
     testFixturesApi(project(":plugins:parcelize:parcelize-compiler:parcelize.cli"))
 
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
+    testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
     testFixturesApi(project(":compiler:incremental-compilation-impl"))
     testFixturesApi(testFixtures(project(":compiler:incremental-compilation-impl")))
+    testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
 
     testRuntimeOnly(commonDependency("org.codehaus.woodstox:stax2-api"))
     testRuntimeOnly(commonDependency("com.fasterxml:aalto-xml"))
@@ -90,10 +96,11 @@ dependencies {
 
     // This dependency is an `.aar` file.
     robolectricClasspath("androidx.test:monitor:1.8.0")
-    robolectricClasspath(project(":plugins:parcelize:parcelize-runtime")) { isTransitive = false }
+    robolectricClasspath(project(":plugins:parcelize:parcelize-runtime", configuration = "androidRuntimeElements")) { isTransitive = false }
 
-    parcelizeRuntimeForTests(project(":plugins:parcelize:parcelize-runtime")) { isTransitive = false }
+    parcelizeRuntimeForTests(project(":plugins:parcelize:parcelize-runtime", configuration = "androidRuntimeElements")) { isTransitive = false }
     parcelizeRuntimeForTests(commonDependency("org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm")) { isTransitive = false }
+    parcelizeCommonRuntimeForTests(project(":plugins:parcelize:parcelize-runtime", configuration = "commonMainMetadataElements")) { isTransitive = false }
 
     layoutLib("org.jetbrains.intellij.deps.android.tools:layoutlib:26.5.0") { isTransitive = false }
     layoutLibApi("com.android.tools.layoutlib:layoutlib-api:26.5.0") { isTransitive = false }
@@ -121,6 +128,10 @@ val prepareRobolectricDependencies = tasks.register("prepareRobolectricDependenc
 
 projectTests {
     testTask(defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_21_0)) {
+        testFederation {
+            contractTestsFor(Jvm, AnalysisApi)
+        }
+
         val robolectricDependencies = prepareRobolectricDependencies.map { it.destinationDir }
         inputs.files(robolectricDependencies)
             .withNormalizer(ClasspathNormalizer::class)
@@ -130,7 +141,8 @@ projectTests {
             provideToThisTaskAsSystemProperty(ProvisioningType.PLATFORM_JAR)
         }
 
-        addClasspathProperty(parcelizeRuntimeForTests, PARCELIZE_COMPILER_PLUGIN_CLASSPATH)
+        addClasspathProperty(parcelizeRuntimeForTests, "parcelizeRuntime.classpath")
+        addClasspathProperty(parcelizeCommonRuntimeForTests, "parcelizeCommonRuntime.classpath")
         addClasspathProperty(robolectricClasspath, "robolectric.classpath")
         addClasspathProperty(layoutLib, "layoutLib.path")
         addClasspathProperty(layoutLibApi, "layoutLibApi.path")
@@ -152,6 +164,7 @@ projectTests {
     testData(isolated, "testData")
 
     withJvmStdlibAndReflect()
+    withStdlibCommon()
     withTestJar()
     withMockJdkAnnotationsJar()
 }

@@ -40,15 +40,9 @@ import org.jetbrains.org.objectweb.asm.commons.Method
 import java.lang.invoke.LambdaMetafactory
 
 class IndyLambdaMetafactoryLowering(val backendContext: JvmBackendContext) : FileLoweringPass, IrElementTransformerVoid() {
-    private val inlineLambdaToScope = mutableMapOf<IrFunction, IrDeclaration>()
-
 
     override fun lower(irFile: IrFile) {
-        irFile.findRichInlineLambdas(backendContext) { argument, _, _, scope ->
-            inlineLambdaToScope[argument.invokeFunction] = scope
-        }
         irFile.transformChildrenVoid()
-        inlineLambdaToScope.clear()
     }
 
 

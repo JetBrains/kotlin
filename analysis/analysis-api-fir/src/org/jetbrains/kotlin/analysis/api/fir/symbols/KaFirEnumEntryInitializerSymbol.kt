@@ -7,10 +7,10 @@ package org.jetbrains.kotlin.analysis.api.fir.symbols
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirEnumEntryInitializerSymbolPointer
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirPsiSymbolPointer
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.createOwnerPointer
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaBasePsiSymbolPointer
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.KaEnumEntryInitializerSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
@@ -26,13 +26,13 @@ internal class KaFirEnumEntryInitializerSymbol(
     }
 
     /**
-     * [KaFirEnumEntryInitializerSymbol] is the required return type instead of [KaEnumEntryInitializerSymbol] to fulfill return type
-     * subtyping requirements, as [KaEnumEntryInitializerSymbol] is not a subtype of
+     * [KaFirEnumEntryInitializerSymbol] is the required return type instead of `KaEnumEntryInitializerSymbol` to fulfill return type
+     * subtyping requirements, as `KaEnumEntryInitializerSymbol` is not a subtype of
      * [org.jetbrains.kotlin.analysis.api.symbols.KaAnonymousObjectSymbol]. (It cannot be a subtype in the general Analysis API because enum
      * entry initializers are classes in FE10.)
      */
-    override fun createPointer(): KaSymbolPointer<KaFirEnumEntryInitializerSymbol> = withValidityAssertion {
-        KaBasePsiSymbolPointer.createForSymbolFromSource<KaFirEnumEntryInitializerSymbol>(this)
+    override fun createPointer(): KaSymbolPointer<KaFirEnumEntryInitializerSymbol> = entryPointImplementation {
+        KaFirPsiSymbolPointer.createForSymbolFromSource<KaFirEnumEntryInitializerSymbol>(this)
             ?: KaFirEnumEntryInitializerSymbolPointer(createOwnerPointer(), this)
     }
 }

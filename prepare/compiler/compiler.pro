@@ -47,6 +47,7 @@
 -dontwarn kotlinx.coroutines.future.FutureKt
 -dontwarn kotlinx.serialization.**
 -dontwarn net.sf.cglib.**
+-dontwarn io.opentelemetry.common.**
 -dontwarn io.opentelemetry.context.**
 -dontwarn org.apache.hadoop.io.compress.*
 -dontwarn org.apache.xerces.dom.**
@@ -256,6 +257,10 @@
     public protected *;
 }
 
+-keep class org.jetbrains.org.objectweb.asm.TypeReference {
+    public static org.jetbrains.org.objectweb.asm.TypeReference newExceptionReference(int);
+}
+
 -keepclassmembers class org.jetbrains.org.objectweb.asm.ClassReader {
     *** SKIP_CODE;
     *** SKIP_DEBUG;
@@ -266,6 +271,10 @@
     ** getBasePath();
 }
 
+# for analysis api
+-keep class com.intellij.mock.MockComponentManager {
+    public void registerService(java.lang.Class);
+}
 
 # for building kotlin-build-common-test
 -keep class org.jetbrains.kotlin.build.SerializationUtilsKt { *; }
@@ -395,6 +404,7 @@
 -keepclassmembers class com.intellij.util.containers.ContainerUtil {
     public static java.util.concurrent.ConcurrentMap createConcurrentSoftMap();
     public static java.util.concurrent.ConcurrentMap createConcurrentWeakMap();
+    public static java.util.concurrent.ConcurrentMap createConcurrentWeakKeySoftValueMap();
     public static java.util.Map createSoftValueMap();
 }
 -keep class com.intellij.codeInsight.PsiEquivalenceUtil {
@@ -444,5 +454,13 @@
 -dontwarn fleet.com.intellij.multiplatform.util.fastutil.ints.**
 -dontwarn org.jetbrains.kotlin.kmp.parser.utils.**
 -keep class com.intellij.platform.syntax.parser.SyntaxTreeBuilder {
+    public *;
+}
+
+# required for `IdeaCoreLoggerFactory` in the maven plugin
+-keep class com.intellij.openapi.diagnostic.Logger {
+    public *;
+}
+-keep class org.apache.log4j.Level {
     public *;
 }

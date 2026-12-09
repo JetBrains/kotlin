@@ -15,8 +15,10 @@ import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeLookupTag
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.ConeUnionType
 import org.jetbrains.kotlin.fir.types.classLikeLookupTagIfAny
 import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.types.typeAnnotations
 
@@ -116,9 +118,8 @@ class LLSubstitutionScopeKeyFactory(private val session: LLFirSession) : Substit
             return true
         }
 
-        for (typeProjection in type.typeArguments) {
-            val type = typeProjection.type ?: continue
-            if (isAnnotated(type)) {
+        type.forEachNestedType { _, nestedType ->
+            if (isAnnotated(nestedType)) {
                 return true
             }
         }
@@ -138,15 +139,33 @@ class LLSubstitutionScopeKeyFactory(private val session: LLFirSession) : Substit
             consumer += stack.createAnnotation(lookupTag)
         }
 
-        for ([index, typeArgument] in type.typeArguments.withIndex()) {
-            val type = typeArgument.type ?: continue
-
+        type.forEachNestedType { index, nestedType ->
             stack.push(index)
             try {
-                recordAnnotations(type, stack, consumer)
+                recordAnnotations(nestedType, stack, consumer)
             } finally {
                 stack.pop(index)
             }
+        }
+    }
+
+    /**
+     * Calls [action] for each type nested in [this] type with its position: the type arguments, or the components of a union type,
+     * which has no type arguments of its own.
+     */
+    private inline fun ConeKotlinType.forEachNestedType(action: (index: Int, type: ConeKotlinType) -> Unit) {
+        val unionType = lowerBoundIfFlexible() as? ConeUnionType
+        if (unionType != null) {
+            action(0, unionType.primaryType)
+            for ([index, errorType] in unionType.richErrorTypes.withIndex()) {
+                action(index + 1, errorType)
+            }
+            return
+        }
+
+        for ([index, typeArgument] in typeArguments.withIndex()) {
+            val type = typeArgument.type ?: continue
+            action(index, type)
         }
     }
 

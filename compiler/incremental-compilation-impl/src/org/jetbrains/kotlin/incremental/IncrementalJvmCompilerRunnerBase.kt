@@ -10,12 +10,14 @@ import org.jetbrains.kotlin.build.GeneratedFile
 import org.jetbrains.kotlin.build.GeneratedJvmClass
 import org.jetbrains.kotlin.build.report.BuildReporter
 import org.jetbrains.kotlin.build.report.debug
+import org.jetbrains.kotlin.build.report.events.ScopeExpansionReason
+import org.jetbrains.kotlin.build.report.metrics.BuildAttribute
 import org.jetbrains.kotlin.build.report.info
 import org.jetbrains.kotlin.build.report.metrics.BuildPerformanceMetric
 import org.jetbrains.kotlin.build.report.metrics.BuildTimeMetric
+import org.jetbrains.kotlin.build.report.reportMarkDirty
 import org.jetbrains.kotlin.build.report.reportPerformanceData
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
-import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.DATA_PATH
 import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.FILE_IDS_TO_PATHS_FILENAME
 import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.LOOKUPS_FILENAME
 import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.SUBTYPES_FILENAME
@@ -25,12 +27,14 @@ import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorImpl
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
+import org.jetbrains.kotlin.cli.jvm.modules.isInJavaModulePatchPaths
+import org.jetbrains.kotlin.cli.jvm.modules.parseJavaModulePatch
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
 import org.jetbrains.kotlin.config.Services
 import org.jetbrains.kotlin.incremental.DifferenceCalculatorForPackageFacade.Companion.getVisibleTypeAliasFqNames
 import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
 import org.jetbrains.kotlin.incremental.components.ICFileMappingTracker
-import org.jetbrains.kotlin.incremental.components.ICJvmMetadataTracker
+import org.jetbrains.kotlin.incremental.components.ICJvmCommonMetadataTracker
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.incremental.components.SubtypeTracker
 import org.jetbrains.kotlin.incremental.javaInterop.JavaInteropCoordinator
@@ -59,7 +63,7 @@ abstract class IncrementalJvmCompilerRunnerBase(
     outputDirs: Collection<File>?,
     kotlinSourceFilesExtensions: Set<String>,
     icFeatures: IncrementalCompilationFeatures,
-    private val generateCompilerRefIndex: Boolean = false,
+    private val compilerRefIndexDirectory: File? = null,
     compilationCanceledStatus: CompilationCanceledStatus? = null,
     pluginsLoader: PluginsLoader?,
 ) : IncrementalCompilerRunner<K2JVMCompilerArguments, IncrementalJvmCachesManager>(
@@ -77,12 +81,11 @@ abstract class IncrementalJvmCompilerRunnerBase(
 
     protected val messageCollector = MessageCollectorImpl()
     internal val javaInteropCoordinator = JavaInteropCoordinator.getImplementation(
-        icFeatures.usePreciseJavaTracking,
         reporter,
         messageCollector,
     )
 
-    private val subtypeTracker = if (generateCompilerRefIndex) SubtypeTrackerImpl() else null
+    private val subtypeTracker = if (compilerRefIndexDirectory != null) SubtypeTrackerImpl() else null
 
     override fun createCacheManager(icContext: IncrementalCompilationContext, args: K2JVMCompilerArguments) =
         IncrementalJvmCachesManager(
@@ -100,9 +103,7 @@ abstract class IncrementalJvmCompilerRunnerBase(
     ) {
         updateIncrementalCache(
             generatedFiles, caches.platformCache, changesCollector,
-            @OptIn(K1Deprecation::class)
-            services[JavaClassesTracker::class.java] as? JavaClassesTrackerImpl,
-            services[ICJvmMetadataTracker::class.java] as? ICJvmMetadataTrackerImpl
+            services[ICJvmCommonMetadataTracker::class.java] as? ICJvmCommonMetadataTrackerImpl
         )
     }
 
@@ -116,7 +117,8 @@ abstract class IncrementalJvmCompilerRunnerBase(
         caches: IncrementalJvmCachesManager,
         generatedFiles: List<GeneratedFile>,
         services: Services,
-    ): Iterable<File> {
+        dirtySources: Set<File>,
+    ): List<File> {
         if (generatedFiles.isEmpty()) return emptyList()
 
         val cache = caches.platformCache
@@ -161,7 +163,9 @@ abstract class IncrementalJvmCompilerRunnerBase(
 
         result.addAll(cache.getObsoleteMultifileClasses().flatMap(::partsByFacadeName))
 
-        return result
+        val filteredResult = result.filter { it !in dirtySources }
+        reporter.reportMarkDirty(filteredResult, ScopeExpansionReason.SHARED_CLASS_NAME)
+        return filteredResult
     }
 
     override fun runWithNoDirtyKotlinSources(caches: IncrementalJvmCachesManager): Boolean =
@@ -192,12 +196,63 @@ abstract class IncrementalJvmCompilerRunnerBase(
             val targetToCache = mapOf(targetId to caches.platformCache)
             val incrementalComponents = IncrementalCompilationComponentsImpl(targetToCache)
             register(IncrementalCompilationComponents::class.java, incrementalComponents)
-            register(ICJvmMetadataTracker::class.java, ICJvmMetadataTrackerImpl())
+            register(ICJvmCommonMetadataTracker::class.java, ICJvmCommonMetadataTrackerImpl())
             @OptIn(K1Deprecation::class)
             javaInteropCoordinator.makeJavaClassesTracker(caches.platformCache)?.let {
                 register(JavaClassesTracker::class.java, it)
             }
         }
+
+    /**
+     * The sources are members of a module patched with `-Xpatch-module` when one of the sources compiled is in a patch path and no
+     * `module-info.java` is among them (see `ClasspathRootsResolver`). That module and whether a patch path has classes are not tracked
+     * otherwise, so they are compared with the last successful build. A change to a `module-info.java` among the sources causes a
+     * rebuild by itself (see `JvmSourcesToCompileCalculator`).
+     */
+    override fun untrackedInputs(allSourceFiles: List<File>, args: K2JVMCompilerArguments): Map<BuildAttribute, String> {
+        val patches = javaModulePatches(args)
+        if (patches.isEmpty()) return emptyMap()
+        val patchedModules = patchesWithSources(patches, javaModuleSources(allSourceFiles, args)).keys
+        return mapOf(BuildAttribute.JAVA_MODULE_PATCH_CHANGED to "$patchedModules ${hasClasses(patches)}")
+    }
+
+    /**
+     * An incremental round compiles only some of the sources, so the build is compiled incrementally only when that cannot change the
+     * module of the sources: no patch path contains sources, or all Kotlin sources are in the patch paths of the one module that does.
+     * The classes in a patch path are not tracked, so a patch path with classes causes a rebuild too.
+     */
+    override fun rebuildReason(allSourceFiles: List<File>, args: K2JVMCompilerArguments): BuildAttribute? {
+        val patches = javaModulePatches(args)
+        if (patches.isEmpty()) return null
+        if (hasClasses(patches)) return BuildAttribute.JAVA_MODULE_PATCH_WITH_CLASSES
+
+        val patchesWithSources = patchesWithSources(patches, javaModuleSources(allSourceFiles, args)).values
+        val kotlinSources = allSourceFiles.filter { it.isKotlinFile(kotlinSourceFilesExtensions) }
+        val isIncremental = when (patchesWithSources.size) {
+            0 -> true
+            1 -> kotlinSources.all(isInJavaModulePatchPaths(patchesWithSources.single()))
+            else -> false
+        }
+        return BuildAttribute.JAVA_MODULE_PATCH_WITH_SOURCES_OUTSIDE.takeUnless { isIncremental }
+    }
+
+    private fun javaModulePatches(args: K2JVMCompilerArguments): Map<String, List<File>> =
+        args.javaModulePatches.mapNotNull(::parseJavaModulePatch)
+            .associate { [module, paths] -> module to paths.map(::File) }
+
+    // Like the compiler, the Java files in the Java source roots too, whether or not they are listed as sources.
+    private fun javaModuleSources(allSourceFiles: List<File>, args: K2JVMCompilerArguments): List<File> =
+        allSourceFiles + javaSourceRoots(args).flatMap { root -> root.walk().filter { it.isFile && it.extension == "java" } }
+
+    // The Java source roots of the compiler: -Xjava-source-roots, and the Java files and directories among the free arguments.
+    private fun javaSourceRoots(args: K2JVMCompilerArguments): List<File> =
+        (args.javaSourceRoots.toList() + args.freeArgs.filter { it.endsWith(".java") || File(it).isDirectory }).map(::File)
+
+    private fun patchesWithSources(patches: Map<String, List<File>>, sources: List<File>): Map<String, List<File>> =
+        patches.filterValues { paths -> sources.any(isInJavaModulePatchPaths(paths)) }
+
+    private fun hasClasses(patches: Map<String, List<File>>): Boolean =
+        patches.values.flatten().any { path -> path.isFile || path.walk().any { it.extension == "class" } }
 
     override fun performWorkBeforeCompilation(compilationMode: CompilationMode, args: K2JVMCompilerArguments) {
         super.performWorkBeforeCompilation(compilationMode, args)
@@ -242,12 +297,12 @@ abstract class IncrementalJvmCompilerRunnerBase(
         compilationMode: CompilationMode,
     ) {
         super.generateCompilerRefIndexIfNeeded(services, sourceFilesPathConverter, compilationMode)
-        if (!generateCompilerRefIndex) return
+        val criDir = compilerRefIndexDirectory ?: return
 
         reporter.info { "Generating Compiler Reference Index..." }
 
         val serializer = CriDataSerializerImpl()
-        val criDir = File(workingDir, DATA_PATH).apply { mkdirs() }
+        criDir.mkdirs()
 
         val lookupsFile = File(criDir, LOOKUPS_FILENAME)
         val fileIdsToPathsFile = File(criDir, FILE_IDS_TO_PATHS_FILENAME)
@@ -260,7 +315,7 @@ abstract class IncrementalJvmCompilerRunnerBase(
         }
 
         val lookupTracker = services[LookupTracker::class.java] as LookupTrackerImpl
-        val lookupData = serializer.serializeLookups(lookupTracker.lookups.toHashMap(), sourceFilesPathConverter)
+        val lookupData = serializer.serializeLookups(lookupTracker.lookups.asMap(), sourceFilesPathConverter)
         // TODO KT-82000 Find better approach for generating CRI data with IC instead of appending new data
         // TODO write better tests for this case
         lookupsFile.appendBytes(lookupData.lookups)
@@ -270,6 +325,6 @@ abstract class IncrementalJvmCompilerRunnerBase(
         subtypesFile.appendBytes(serializer.serializeSubtypes(subtypes))
 
         reporter.info { "Compiler Reference Index data saved to ${lookupsFile.path}, ${fileIdsToPathsFile.path}, ${subtypesFile.path}" }
-        reporter.debug { "Lookups stored: ${lookupTracker.lookups.size()}, subtypes stored: ${subtypes.size}" }
+        reporter.debug { "Lookups stored: ${lookupTracker.lookups.keys.size}, subtypes stored: ${subtypes.size}" }
     }
 }

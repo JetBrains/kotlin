@@ -727,6 +727,12 @@ public class JvmProtoComparisonTestGenerated extends AbstractJvmProtoComparisonT
     }
 
     @Test
+    @TestMetadata("membersReordered")
+    public void testMembersReordered() {
+      runTest("jps/jps-plugin/testData/comparison/unchanged/membersReordered/");
+    }
+
+    @Test
     @TestMetadata("unchangedClass")
     public void testUnchangedClass() {
       runTest("jps/jps-plugin/testData/comparison/unchanged/unchangedClass/");
@@ -736,6 +742,20 @@ public class JvmProtoComparisonTestGenerated extends AbstractJvmProtoComparisonT
     @TestMetadata("unchangedPackageFacade")
     public void testUnchangedPackageFacade() {
       runTest("jps/jps-plugin/testData/comparison/unchanged/unchangedPackageFacade/");
+    }
+
+    @Nested
+    @TestMetadata("jps/jps-plugin/testData/comparison/unchanged/membersReordered")
+    @TestDataPath("$PROJECT_ROOT")
+    public class MembersReordered {
+      private void run(String fileName) {
+        runTest("jps/jps-plugin/testData/comparison/unchanged/membersReordered/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInMembersReordered() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/comparison/unchanged/membersReordered"), Pattern.compile("^([^.]+)$"), null, true);
+      }
     }
 
     @Nested

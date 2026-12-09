@@ -61,8 +61,9 @@ internal fun checkLightClassesDeclarationMatching(
             processLightClass(lightClass, file, declarations, lightElementsWithoutDeclaration)
         }
 
-        val names = declarations.filter { !it.value && it.key !is KtClassOrObject && it.key !is KtConstructor<*> }
-            .mapNotNull { it.key.name }
+        // Primary constructors aren't reported: many have no light constructor to match (annotation, value and enum classes)
+        val names = declarations.filter { !it.value && it.key !is KtClassOrObject && it.key !is KtPrimaryConstructor }
+            .mapNotNull { if (it.key is KtSecondaryConstructor) "<init>" else it.key.name }
         if (names.isNotEmpty()) {
             declarationsWithoutLightElementsNames.add(
                 file.name + names.sorted().joinToString(prefix = "[", postfix = "]", separator = ";")

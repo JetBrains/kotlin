@@ -117,7 +117,6 @@ val distCompilerPluginProjects = listOf(
     ":kotlin-allopen-compiler-plugin",
     ":kotlin-atomicfu-compiler-plugin",
     ":plugins:parcelize:parcelize-compiler",
-    ":plugins:parcelize:parcelize-runtime",
     ":kotlin-noarg-compiler-plugin",
     ":kotlin-power-assert-compiler-plugin",
     ":kotlin-sam-with-receiver-compiler-plugin",
@@ -176,6 +175,7 @@ dependencies {
     distCompilerPluginProjects.forEach {
         compilerPlugins(project(it)) { isTransitive = false }
     }
+    compilerPlugins(project(":plugins:parcelize:parcelize-runtime", configuration = "androidRuntimeElements")) { isTransitive = false }
     distCompilerPluginProjectsCompat.forEach {
         compilerPluginsCompat(
             project(
@@ -331,7 +331,7 @@ val proguard = tasks.register<CacheableProguardTask>("proguard") {
             !META-INF/versions/**,
             **.class,**.properties,**.kt,**.kotlin_*,**.jnilib,**.so,**.dll,**.txt,**.caps,
             custom-formatters.js,
-            META-INF/services/**,META-INF/native/**,META-INF/extensions/**,META-INF/MANIFEST.MF,
+            META-INF/services/**,META-INF/native/**,META-INF/extensions/**,META-INF/analysis-api/**,META-INF/MANIFEST.MF,
             messages/**""".trimIndent()),
         packCompiler.map { it.outputs.files.singleFile }
     )
@@ -432,10 +432,10 @@ val distKotlinc = distTask<Sync>("distKotlinc") {
             rename {
                 // We want to migrate all compiler plugin in 'dist' to have 'kotlin-' prefix
                 // 'kotlin-serialization-compiler-plugin' is a new jar and should have such prefix from the start
-                if (!it.startsWith("kotlin-serialization")) {
-                    it.removePrefix("kotlin-")
-                } else {
-                    it
+                when {
+                    it.startsWith("parcelize-runtime-android") -> it.replaceFirst("parcelize-runtime-android", "parcelize-runtime")
+                    !it.startsWith("kotlin-serialization") -> it.removePrefix("kotlin-")
+                    else -> it
                 }
             }
         }

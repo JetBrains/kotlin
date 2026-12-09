@@ -18,11 +18,16 @@ import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.createBlockBody
 import org.jetbrains.kotlin.ir.expressions.impl.IrDelegatingConstructorCallImpl
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
-import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.types.getClass
+import org.jetbrains.kotlin.ir.types.makeNullable
+import org.jetbrains.kotlin.ir.types.starProjectedType
+import org.jetbrains.kotlin.ir.types.typeOrFail
+import org.jetbrains.kotlin.ir.util.allTypeParameters
 import org.jetbrains.kotlin.ir.util.constructors
+import org.jetbrains.kotlin.ir.util.erasedUpperBound
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.lombok.generators.ConstructorGeneratorKey
@@ -47,14 +52,16 @@ object ConstructorBodyBuilder : IrBodyBuilder<ConstructorGeneratorKey>() {
      * can be called by that name - the no-args one when the factory takes no parameters, and otherwise the primary
      * one, the parameters of which the factory copies (see `RequiredArgsConstructorGeneratorPart`).
      */
-    @OptIn(UnsafeDuringIrConstructionAPI::class)
     override fun IrBlockBodyBuilder.build(key: ConstructorGeneratorKey, declaration: IrSimpleFunction) {
         // The return type is the constructed type already, carrying the factory's own type parameters as its
         // arguments - the very ones the constructor call has to be given.
+        @OptIn(UnsafeDuringIrConstructionAPI::class)
         val constructedClass = declaration.returnType.classOrNull?.owner
             ?: error("No constructed class for ${declaration.render()}")
 
         val regularParameters = declaration.parameters.filter { it.kind == IrParameterKind.Regular }
+
+        @OptIn(UnsafeDuringIrConstructionAPI::class)
         val constructor = if (regularParameters.isEmpty()) {
             constructedClass.constructors.firstOrNull(IrConstructor::takesNoArguments)
                 ?: error("No no-args constructor for ${constructedClass.render()}")
@@ -81,23 +88,38 @@ object ConstructorBodyBuilder : IrBodyBuilder<ConstructorGeneratorKey>() {
      * does it; `AbstractConstructorGeneratorPart` only generates when it exists, hence the error for the
      * impossible case.
      */
-    @OptIn(UnsafeDuringIrConstructionAPI::class)
     fun buildConstructorBody(context: IrPluginContext, constructor: IrConstructor) {
         val ownerClass = constructor.parent as? IrClass ?: return
 
-        val superClass = ownerClass.superTypes.mapNotNull(IrType::getClass).singleOrNull { it.kind == ClassKind.CLASS }
-            ?: context.irBuiltIns.anyClass.owner
+        val superType = ownerClass.superTypes.singleOrNull { it.getClass()?.kind == ClassKind.CLASS }
 
+        @OptIn(UnsafeDuringIrConstructionAPI::class)
+        val superClass = superType?.getClass() ?: context.irBuiltIns.anyClass.owner
+
+        @OptIn(UnsafeDuringIrConstructionAPI::class)
         val superConstructor = superClass.constructors.firstOrNull(IrConstructor::takesNoArguments)
             ?: error("No no-args superclass constructor for ${ownerClass.render()}")
+
+        // The class's type arguments come from the supertype (`Base<String>` gives `<String>`);
+        // a generic Java constructor's own type parameters like U in `public <U> constructor(...)`
+        // can't be inferred from no arguments, so they get their erased upper bound, as javac infers them
+        // (`Number?` for `<U extends Number>`, `Any?` for an unbounded one).
+        val superTypeArguments = (superType as? IrSimpleType)?.arguments.orEmpty()
+            .take(superClass.typeParameters.size)
+            .map { it.typeOrFail }
+        val constructorTypeArguments = superConstructor.typeParameters.map {
+            it.erasedUpperBound.symbol.starProjectedType.makeNullable()
+        }
 
         constructor.body = context.irFactory.createBlockBody(
             constructor.startOffset, constructor.endOffset,
             listOf(
                 IrDelegatingConstructorCallImpl(
                     constructor.startOffset, constructor.endOffset, context.irBuiltIns.unitType,
-                    superConstructor.symbol, typeArgumentsCount = 0,
-                )
+                    superConstructor.symbol, typeArgumentsCount = superConstructor.allTypeParameters.size,
+                ).apply {
+                    (superTypeArguments + constructorTypeArguments).forEachIndexed { index, type -> typeArguments[index] = type }
+                }
             )
         )
     }

@@ -76,22 +76,12 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>all-open</plugin>
-                    </compilerPlugins>
-
-                    <pluginOptions>
-                        <option>all-open:annotation=test.AllOpen</option>
-                    </pluginOptions>
+                    <allOpen>
+                        <annotations>
+                            <annotation>test.AllOpen</annotation>
+                        </annotations>
+                    </allOpen>
                 </configuration>
-
-                <dependencies>
-                    <dependency>
-                        <groupId>org.jetbrains.kotlin</groupId>
-                        <artifactId>kotlin-maven-allopen</artifactId>
-                        <version>${kotlin.version}</version>
-                    </dependency>
-                </dependencies>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

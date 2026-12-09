@@ -37,13 +37,13 @@ fun Test(int: Int, %composer: Composer?, %changed: Int) {
     Example(<block>{
       class <no name provided> : Consumer {
         @Composable
-        @FunctionKeyMeta(key = -1259324577, startOffset = 225, endOffset = 249)
+        @FunctionKeyMeta(key = -352593455, startOffset = 225, endOffset = 249)
         override fun invoke(<unused var>: Int, %composer: Composer?, %changed: Int) {
           %composer = %composer.startRestartGroup(<>)
           sourceInformation(%composer, "C(invoke):Test.kt")
           val %dirty = %changed
           if (%changed and 0b00110000 == 0) {
-            %dirty = %dirty or if (%composer.changed(<this>)) 0b00100000 else 0b00010000
+            %dirty = %dirty or %composer.changed(<this>) as Int + 1 shl 4
           }
           if (%composer.shouldExecute(%dirty and 0b00010001 != 0b00010000, %dirty and 0b0001)) {
             if (isTraceInProgress()) {
@@ -63,7 +63,7 @@ fun Test(int: Int, %composer: Composer?, %changed: Int) {
         }
       }
       <no name provided>()
-    }, %composer, 0)
+    }, %composer, 0b0110)
     if (isTraceInProgress()) {
       traceEventEnd()
     }

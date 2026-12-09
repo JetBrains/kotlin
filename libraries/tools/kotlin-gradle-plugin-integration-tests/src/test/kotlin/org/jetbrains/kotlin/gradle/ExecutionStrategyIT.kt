@@ -12,8 +12,10 @@ import org.jetbrains.kotlin.gradle.tasks.AbstractKotlinCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.util.checkedReplace
+import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInBuildToolsApi
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInCompilerInfrastructure
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import kotlin.io.path.absolutePathString
@@ -95,6 +97,7 @@ class ExecutionStrategyJvmIT : ExecutionStrategyIT() {
 
 @MustRunOnChangesInBuildToolsApi
 abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
+    @TestMetadata("kotlinBuiltins")
     @DisplayName("Compilation via Kotlin daemon")
     @GradleTest
     fun testDaemon(gradleVersion: GradleVersion) {
@@ -105,6 +108,7 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
         )
     }
 
+    @TestMetadata("kotlinBuiltins")
     @DisplayName("Compilation via Kotlin daemon with fallback strategy")
     @GradleTest
     fun testDaemonFallbackStrategy(gradleVersion: GradleVersion) {
@@ -116,6 +120,7 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
         )
     }
 
+    @TestMetadata("kotlinBuiltins")
     @DisplayName("Compilation via Kotlin daemon with disabled fallback strategy")
     @GradleTest
     fun testDaemonFallbackStrategyDisabled(gradleVersion: GradleVersion) {
@@ -144,6 +149,7 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
         }
     }
 
+    @TestMetadata("kotlinBuiltins")
     @DisplayName("Compilation via Kotlin daemon with disabled fallback strategy via task property")
     @GradleTest
     fun testDaemonFallbackStrategyDisabledTaskProperty(gradleVersion: GradleVersion) {
@@ -182,6 +188,7 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
         }
     }
 
+    @TestMetadata("kotlinBuiltins")
     @DisplayName("Compilation inside Gradle daemon configured via task property")
     @GradleTest
     fun testInProcessTaskProperty(gradleVersion: GradleVersion) {
@@ -201,6 +208,7 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
         }
     }
 
+    @TestMetadata("kotlinBuiltins")
     @DisplayName("Compilation inside Gradle daemon")
     @GradleTest
     fun testInProcess(gradleVersion: GradleVersion) {
@@ -210,6 +218,7 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
         )
     }
 
+    @TestMetadata("kotlinBuiltins")
     @DisplayName("KT-75820: The legacy in-process mode properly reports compilation warnings/errors")
     @GradleTest
     @MustRunOnChangesInCompilerInfrastructure
@@ -235,10 +244,19 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
                 // ensure warnings are properly parsed
                 if (gradleVersion == GradleVersion.version(TestVersions.Gradle.G_8_14)) {
                     assertOutputContains("w: ${mainKt.toRealPath().toUri()}:9:5 'constructor(): A' is deprecated. deprecated for test")
-                } else {
+                } else if (gradleVersion <= GradleVersion.version(TestVersions.Gradle.G_9_8)) {
                     assertOutputContains(
                         """
                         Problem found: Kotlin compiler: DEPRECATION (id: kotlin:compiler:warning:DEPRECATION)
+                          Kotlin compiler warning
+                            'constructor(): A' is deprecated. deprecated for test.
+                            Location: ${mainKt.toRealPath().absolutePathString().normalizePath()}
+                        """.trimIndent().normalizeLineEndings()
+                    )
+                } else {
+                    assertOutputContains(
+                        """
+                        Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
                           Kotlin compiler warning
                             'constructor(): A' is deprecated. deprecated for test.
                             Location: ${mainKt.toRealPath().absolutePathString().normalizePath()}
@@ -351,6 +369,7 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
     protected abstract fun BuildResult.checkOutputAfterChange(project: TestProject)
 }
 
+@MustRunOnChangesInBuildToolsApi
 class NoActiveThreadsAfterCompilerInvocationIT : KGPDaemonsBaseTest() {
     @DisplayName("KT-84152: [BTA] In-process compilation should not leave active threads")
     @Disabled("FIXME: cover with tests when KT-84566 is fixed")

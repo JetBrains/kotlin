@@ -11,17 +11,17 @@ import com.intellij.openapi.util.TextRange
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.TokenSet
 import com.intellij.util.diff.FlyweightCapableTreeStructure
-import org.jetbrains.kotlin.ElementTypeUtils.isExpression
+import org.jetbrains.kotlin.KtLightSourceElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.lexer.KtTokens.*
 import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
-import org.jetbrains.kotlin.resolve.source.getAssignmentLhsIfUnwrappable
 import org.jetbrains.kotlin.util.getChildren
 import org.jetbrains.kotlin.utils.addToStdlib.runUnless
 
-object LightTreePositioningStrategies {
+@Suppress("UNUSED") // Most strategies are only accessed via `kindToStrategy`, where they are registered by `registerAs`
+object LightTreePositioningStrategies : PositioningStrategyRegistry<LightTreePositioningStrategy>() {
     val DEFAULT = object : LightTreePositioningStrategy() {
         override fun mark(
             node: LighterASTNode,
@@ -50,7 +50,10 @@ object LightTreePositioningStrategies {
             }
             return super.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.DEFAULT)
+
+    val SYNTAX_ERROR = DEFAULT
+        .registerAs(PositioningStrategyKinds.SYNTAX_ERROR)
 
     val SUPERTYPES_LIST = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -62,7 +65,7 @@ object LightTreePositioningStrategies {
             val target = tree.supertypesList(node) ?: node
             return markElement(target, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.SUPERTYPES_LIST)
 
     val VAL_OR_VAR_NODE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -74,7 +77,7 @@ object LightTreePositioningStrategies {
             val target = tree.valOrVarKeyword(node) ?: node
             return markElement(target, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.VAL_OR_VAR_NODE)
 
     val COMPANION_OBJECT: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -86,7 +89,7 @@ object LightTreePositioningStrategies {
             val target = tree.companionKeyword(node) ?: node
             return markElement(target, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.COMPANION_OBJECT)
 
     val SECONDARY_CONSTRUCTOR_DELEGATION_CALL: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -122,7 +125,7 @@ object LightTreePositioningStrategies {
                 else -> error("unexpected element $node")
             }
         }
-    }
+    }.registerAs(PositioningStrategyKinds.SECONDARY_CONSTRUCTOR_DELEGATION_CALL)
 
     val DECLARATION_RETURN_TYPE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -133,8 +136,11 @@ object LightTreePositioningStrategies {
         ): List<TextRange> = markElement(getElementToMark(node, tree), startOffset, endOffset, tree, node)
 
         @OptIn(DiagnosticLossRisk::class)
-        override fun isValid(node: LighterASTNode, tree: FlyweightCapableTreeStructure<LighterASTNode>): Boolean =
-            super.isValid(getElementToMark(node, tree), tree)
+        override fun isValid(element: KtSourceElement): Boolean {
+            require(element is KtLightSourceElement)
+            val elementToMark = getElementToMark(element.lighterASTNode, element.treeStructure)
+            return !hasSyntaxErrors(elementToMark, element.treeStructure)
+        }
 
         private fun getElementToMark(node: LighterASTNode, tree: FlyweightCapableTreeStructure<LighterASTNode>): LighterASTNode {
             val [returnTypeRef, nameIdentifierOrPlaceHolder] = when {
@@ -147,7 +153,7 @@ object LightTreePositioningStrategies {
             }
             return returnTypeRef ?: (nameIdentifierOrPlaceHolder ?: node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.DECLARATION_RETURN_TYPE)
 
     val DECLARATION_START_TO_NAME: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
 
@@ -184,7 +190,7 @@ object LightTreePositioningStrategies {
                 markRange(startNode, endNode ?: node, startOffset, endOffset, tree, node)
             }
         }
-    }
+    }.registerAs(PositioningStrategyKinds.DECLARATION_START_TO_NAME)
 
     private open class BaseDeclarationNameStrategy : LightTreePositioningStrategy() {
         override fun mark(
@@ -249,9 +255,10 @@ object LightTreePositioningStrategies {
             }
             return markElement(nameIdentifier, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.DECLARATION_NAME)
 
     val DECLARATION_NAME_ONLY: LightTreePositioningStrategy = BaseDeclarationNameStrategy()
+        .registerAs(PositioningStrategyKinds.DECLARATION_NAME_ONLY)
 
     val ACTUAL_DECLARATION_NAME: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -266,7 +273,7 @@ object LightTreePositioningStrategies {
             }
             return DEFAULT.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.ACTUAL_DECLARATION_NAME)
 
     val CONTEXT_KEYWORD: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -277,7 +284,7 @@ object LightTreePositioningStrategies {
         ): List<TextRange> = tree.findDescendantByType(node, KtNodeTypes.CONTEXT_PARAMETER_LIST)?.getChildren(tree)?.firstOrNull()
             ?.let { markElement(it, startOffset, endOffset, tree, node) }
             ?: super.mark(node, startOffset, endOffset, tree)
-    }
+    }.registerAs(PositioningStrategyKinds.CONTEXT_KEYWORD)
 
     val DECLARATION_SIGNATURE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -336,7 +343,7 @@ object LightTreePositioningStrategies {
             }
             return super.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.DECLARATION_SIGNATURE)
 
     val CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -371,7 +378,7 @@ object LightTreePositioningStrategies {
             }
             return DECLARATION_SIGNATURE.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
 
 
     val DECLARATION_SIGNATURE_OR_DEFAULT: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
@@ -386,7 +393,7 @@ object LightTreePositioningStrategies {
             } else {
                 DEFAULT.mark(node, startOffset, endOffset, tree)
             }
-    }
+    }.registerAs(PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT)
 
     private fun FlyweightCapableTreeStructure<LighterASTNode>.referenceIfShort(node: LighterASTNode): LighterASTNode? {
         return when (node.tokenType) {
@@ -421,7 +428,7 @@ object LightTreePositioningStrategies {
                 LAST_CHILD.mark(node, startOffset, endOffset, tree)
             }
         }
-    }
+    }.registerAs(PositioningStrategyKinds.VARIABLE_INITIALIZER)
 
     val LAST_CHILD: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -513,69 +520,95 @@ object LightTreePositioningStrategies {
     }
 
     val VISIBILITY_MODIFIER: LightTreePositioningStrategy = ModifierSetBasedLightTreePositioningStrategy(VISIBILITY_MODIFIERS)
+        .registerAs(PositioningStrategyKinds.VISIBILITY_MODIFIER)
 
     val MODALITY_MODIFIER: LightTreePositioningStrategy = ModifierSetBasedLightTreePositioningStrategy(MODALITY_MODIFIERS)
+        .registerAs(PositioningStrategyKinds.MODALITY_MODIFIER)
 
     val ABSTRACT_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(ABSTRACT_KEYWORD)
+            .registerAs(PositioningStrategyKinds.ABSTRACT_MODIFIER)
 
     val OPEN_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(OPEN_KEYWORD)
+            .registerAs(PositioningStrategyKinds.OPEN_MODIFIER)
 
     val OVERRIDE_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(OVERRIDE_KEYWORD)
+            .registerAs(PositioningStrategyKinds.OVERRIDE_MODIFIER)
 
     val PRIVATE_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(PRIVATE_KEYWORD)
+            .registerAs(PositioningStrategyKinds.PRIVATE_MODIFIER)
 
     val LATEINIT_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(LATEINIT_KEYWORD)
+            .registerAs(PositioningStrategyKinds.LATEINIT_MODIFIER)
 
     val VARIANCE_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(IN_KEYWORD, OUT_KEYWORD)
+            .registerAs(PositioningStrategyKinds.VARIANCE_MODIFIER)
 
     val CONST_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(CONST_KEYWORD)
+            .registerAs(PositioningStrategyKinds.CONST_MODIFIER)
 
     val FUN_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(FUN_KEYWORD)
+            .registerAs(PositioningStrategyKinds.FUN_MODIFIER)
 
     val SUSPEND_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(SUSPEND_KEYWORD)
+            .registerAs(PositioningStrategyKinds.SUSPEND_MODIFIER)
 
     private val SUSPEND_OR_FUN_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(SUSPEND_KEYWORD, FUN_KEYWORD)
 
     val INLINE_OR_VALUE_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(INLINE_KEYWORD, VALUE_KEYWORD)
+            .registerAs(PositioningStrategyKinds.INLINE_OR_VALUE_MODIFIER)
+
+    val VALUE_MODIFIER: LightTreePositioningStrategy =
+        ModifierSetBasedLightTreePositioningStrategy(VALUE_KEYWORD)
+            .registerAs(PositioningStrategyKinds.VALUE_MODIFIER)
 
     val INNER_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(INNER_KEYWORD)
+            .registerAs(PositioningStrategyKinds.INNER_MODIFIER)
 
     val DATA_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(DATA_KEYWORD)
+            .registerAs(PositioningStrategyKinds.DATA_MODIFIER)
 
     val OPERATOR_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(OPERATOR_KEYWORD)
+            .registerAs(PositioningStrategyKinds.OPERATOR_MODIFIER)
 
     val INFIX_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(INFIX_KEYWORD)
+            .registerAs(PositioningStrategyKinds.INFIX_MODIFIER)
 
     val ENUM_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(ENUM_KEYWORD)
+            .registerAs(PositioningStrategyKinds.ENUM_MODIFIER)
 
     val TAILREC_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(TAILREC_KEYWORD)
+            .registerAs(PositioningStrategyKinds.TAILREC_MODIFIER)
 
     val EXTERNAL_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(EXTERNAL_KEYWORD)
+            .registerAs(PositioningStrategyKinds.EXTERNAL_MODIFIER)
 
     val EXPECT_ACTUAL_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(EXPECT_KEYWORD, ACTUAL_KEYWORD)
+            .registerAs(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
 
     val OBJECT_KEYWORD: LightTreePositioningStrategy = keywordStrategy { objectKeyword(it) }
+        .registerAs(PositioningStrategyKinds.OBJECT_KEYWORD)
 
     val FIELD_KEYWORD: LightTreePositioningStrategy = keywordStrategy { fieldKeyword(it) }
+        .registerAs(PositioningStrategyKinds.FIELD_KEYWORD)
 
     val PROPERTY_DELEGATE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -587,7 +620,7 @@ object LightTreePositioningStrategies {
             val delegate = tree.findChildByType(node, KtNodeTypes.PROPERTY_DELEGATE)
             return markElement(delegate ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.PROPERTY_DELEGATE)
 
     val PROPERTY_DELEGATE_BY_KEYWORD: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -600,12 +633,14 @@ object LightTreePositioningStrategies {
                 ?.let { tree.byKeyword(it) }
             return markElement(byKeyword ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.PROPERTY_DELEGATE_BY_KEYWORD)
 
     val INLINE_PARAMETER_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(NOINLINE_KEYWORD, CROSSINLINE_KEYWORD)
+            .registerAs(PositioningStrategyKinds.INLINE_PARAMETER_MODIFIER)
 
     val INLINE_FUN_MODIFIER: LightTreePositioningStrategy = InlineFunLightTreePositioningStrategy()
+        .registerAs(PositioningStrategyKinds.INLINE_FUN_MODIFIER)
 
     val OPERATOR: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -616,7 +651,7 @@ object LightTreePositioningStrategies {
         ): List<TextRange> {
             return markElement(tree.operationReference(node) ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.OPERATOR)
 
     val REFERENCE_OR_OPERATOR: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -635,7 +670,7 @@ object LightTreePositioningStrategies {
             }
             return OPERATOR.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.REFERENCE_OR_OPERATOR)
 
     val PARAMETER_DEFAULT_VALUE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -647,7 +682,7 @@ object LightTreePositioningStrategies {
             val defaultValueElement = tree.defaultValue(node) ?: node
             return markElement(defaultValueElement, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.PARAMETER_DEFAULT_VALUE)
 
     val PARAMETERS_WITH_DEFAULT_VALUE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -662,7 +697,7 @@ object LightTreePositioningStrategies {
                 ?: listOf(node)
             return newNodes.flatMap { markElement(it, startOffset, endOffset, tree, node) }
         }
-    }
+    }.registerAs(PositioningStrategyKinds.PARAMETERS_WITH_DEFAULT_VALUE)
 
     val PARAMETER_VARARG_MODIFIER: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -674,7 +709,7 @@ object LightTreePositioningStrategies {
             val modifier = tree.modifierList(node)?.let { modifierList -> tree.findChildByType(modifierList, VARARG_KEYWORD) }
             return markElement(modifier ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.PARAMETER_VARARG_MODIFIER)
 
     val NAME_OF_NAMED_ARGUMENT: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -687,7 +722,7 @@ object LightTreePositioningStrategies {
                 markElement(valueArgumentName, startOffset, endOffset, tree, node)
             } ?: markElement(node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.NAME_OF_NAMED_ARGUMENT)
 
     val VALUE_ARGUMENTS_LIST: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -704,7 +739,7 @@ object LightTreePositioningStrategies {
                 node
             )
         }
-    }
+    }.registerAs(PositioningStrategyKinds.VALUE_ARGUMENTS_LIST)
 
     val DOT_BY_QUALIFIED: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -726,7 +761,7 @@ object LightTreePositioningStrategies {
             // Fallback to mark the callee reference.
             return REFERENCE_BY_QUALIFIED.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.DOT_BY_QUALIFIED)
 
     val SELECTOR_BY_QUALIFIED: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -765,7 +800,7 @@ object LightTreePositioningStrategies {
             }
             return super.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.SELECTOR_BY_QUALIFIED)
 
     private fun FlyweightCapableTreeStructure<LighterASTNode>.referencedTypeExpression(node: LighterASTNode): LighterASTNode? {
         return when (node.tokenType) {
@@ -797,11 +832,13 @@ object LightTreePositioningStrategies {
                 else -> DEFAULT.mark(node, startOffset, endOffset, tree)
             }
         }
-    }
+    }.registerAs(PositioningStrategyKinds.FUN_INTERFACE)
 
 
     val REFERENCE_BY_QUALIFIED: LightTreePositioningStrategy = FindReferencePositioningStrategy(false)
+        .registerAs(PositioningStrategyKinds.REFERENCE_BY_QUALIFIED)
     val REFERENCED_NAME_BY_QUALIFIED: LightTreePositioningStrategy = FindReferencePositioningStrategy(true)
+        .registerAs(PositioningStrategyKinds.REFERENCED_NAME_BY_QUALIFIED)
 
     val RECEIVER_OF_DOT_QUALIFIED: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -817,7 +854,7 @@ object LightTreePositioningStrategies {
             }
             return super.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.RECEIVER_OF_DOT_QUALIFIED)
 
     /**
      * @param locateReferencedName see doc on [referenceExpression]
@@ -944,7 +981,7 @@ object LightTreePositioningStrategies {
         ): List<TextRange> {
             return markElement(tree.whenKeyword(node) ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.WHEN_EXPRESSION)
 
     val WHEN_GUARD = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -955,7 +992,7 @@ object LightTreePositioningStrategies {
         ): List<TextRange> {
             return markElement(tree.findChildByType(node, KtNodeTypes.WHEN_ENTRY_GUARD) ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.WHEN_GUARD)
 
     val IF_EXPRESSION = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -966,7 +1003,18 @@ object LightTreePositioningStrategies {
         ): List<TextRange> {
             return markElement(tree.ifKeyword(node) ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.IF_EXPRESSION)
+
+    val TRY_KEYWORD = object : LightTreePositioningStrategy() {
+        override fun mark(
+            node: LighterASTNode,
+            startOffset: Int,
+            endOffset: Int,
+            tree: FlyweightCapableTreeStructure<LighterASTNode>
+        ): List<TextRange> {
+            return markElement(tree.findChildByType(node, KtTokens.TRY_KEYWORD) ?: node, startOffset, endOffset, tree, node)
+        }
+    }.registerAs(PositioningStrategyKinds.TRY_KEYWORD)
 
     val ELSE_ENTRY = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -977,7 +1025,7 @@ object LightTreePositioningStrategies {
         ): List<TextRange> {
             return markElement(tree.elseKeyword(node) ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.ELSE_ENTRY)
 
     val ARRAY_ACCESS = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -988,7 +1036,7 @@ object LightTreePositioningStrategies {
         ): List<TextRange> {
             return markElement(tree.findChildByType(node, KtNodeTypes.INDICES)!!, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.ARRAY_ACCESS)
 
     val SAFE_ACCESS = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -999,7 +1047,7 @@ object LightTreePositioningStrategies {
         ): List<TextRange> {
             return markElement(tree.safeAccess(node) ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.SAFE_ACCESS)
 
     private val OPERATION_TO_END = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1024,10 +1072,13 @@ object LightTreePositioningStrategies {
     }
 
     val AS_TYPE = OPERATION_TO_END
+        .registerAs(PositioningStrategyKinds.AS_TYPE)
 
     val USELESS_ELVIS = OPERATION_TO_END
+        .registerAs(PositioningStrategyKinds.USELESS_ELVIS)
 
     val USELESS_ELVIS_LEFT = START_TO_OPERATOR
+        .registerAs(PositioningStrategyKinds.USELESS_ELVIS_LEFT)
 
     val RETURN_WITH_LABEL = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1042,9 +1093,10 @@ object LightTreePositioningStrategies {
             }
             return markElement(tree.returnKeyword(node) ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.RETURN_WITH_LABEL)
 
     val WHOLE_ELEMENT = object : LightTreePositioningStrategy() {}
+        .registerAs(PositioningStrategyKinds.WHOLE_ELEMENT)
 
     val LONG_LITERAL_SUFFIX = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1058,10 +1110,11 @@ object LightTreePositioningStrategies {
             }
             return super.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.LONG_LITERAL_SUFFIX)
 
     val REIFIED_MODIFIER: LightTreePositioningStrategy =
         ModifierSetBasedLightTreePositioningStrategy(REIFIED_KEYWORD)
+            .registerAs(PositioningStrategyKinds.REIFIED_MODIFIER)
 
     val TYPE_PARAMETERS_LIST: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1072,7 +1125,7 @@ object LightTreePositioningStrategies {
         ): List<TextRange> {
             return markElement(tree.typeParametersList(node) ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.TYPE_PARAMETERS_LIST)
 
     val FUNCTION_TYPE_RECEIVER: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1088,7 +1141,7 @@ object LightTreePositioningStrategies {
                 ?: node
             return markElement(target, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.FUNCTION_TYPE_RECEIVER)
 
     val NAME_IDENTIFIER: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1111,7 +1164,7 @@ object LightTreePositioningStrategies {
             }
             return DEFAULT.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.NAME_IDENTIFIER)
 
     val REDUNDANT_NULLABLE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1145,7 +1198,7 @@ object LightTreePositioningStrategies {
             val firstChild = ref.get().firstOrNull() ?: return null
             return if (firstChild.tokenType != KtNodeTypes.NULLABLE_TYPE) null else firstChild
         }
-    }
+    }.registerAs(PositioningStrategyKinds.REDUNDANT_NULLABLE)
 
     val QUESTION_MARK_BY_TYPE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1165,7 +1218,7 @@ object LightTreePositioningStrategies {
             }
             return super.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.QUESTION_MARK_BY_TYPE)
 
     val ANNOTATION_USE_SITE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1180,7 +1233,7 @@ object LightTreePositioningStrategies {
             }
             return super.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.ANNOTATION_USE_SITE)
 
     val IMPORT_LAST_NAME: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1195,7 +1248,7 @@ object LightTreePositioningStrategies {
             }
             return markElement(nodeToMark, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.IMPORT_LAST_NAME)
 
     val IMPORT_LAST_BUT_ONE_NAME: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1208,7 +1261,7 @@ object LightTreePositioningStrategies {
             val nodeToMark = references.elementAtOrNull(references.size - 2) ?: node
             return markElement(nodeToMark, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.IMPORT_LAST_BUT_ONE_NAME)
 
     val IMPORT_ALIAS: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1224,7 +1277,7 @@ object LightTreePositioningStrategies {
             }
             return IMPORT_LAST_NAME.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.IMPORT_ALIAS)
 
 
     val SPREAD_OPERATOR: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
@@ -1237,7 +1290,7 @@ object LightTreePositioningStrategies {
             return tree.findChildByType(node, MUL)?.let { markElement(it, startOffset, endOffset, tree, node) }
                 ?: super.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.SPREAD_OPERATOR)
 
     val DECLARATION_WITH_BODY: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1260,24 +1313,27 @@ object LightTreePositioningStrategies {
         //body of block node is in the separate tree, so here is hack - mark last symbol of block
         private fun lastSymbol(range: TextRange): TextRange =
             if (range.isEmpty) range else TextRange.create(range.endOffset - 1, range.endOffset)
-    }
+    }.registerAs(PositioningStrategyKinds.DECLARATION_WITH_BODY)
 
     val UNREACHABLE_CODE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
-        override fun markKtDiagnostic(element: KtSourceElement, diagnostic: KtDiagnostic): List<TextRange> {
+        override fun markDiagnostic(diagnostic: KtDiagnosticWithSource): List<TextRange> {
+            val element = diagnostic.element
+            require(element is KtLightSourceElement)
+
             @Suppress("UNCHECKED_CAST")
-            val typed = diagnostic as KtDiagnosticWithParameters2<Set<KtSourceElement>, Set<KtSourceElement>>
+            val (reachable = a, unreachable = b) = diagnostic as KtDiagnosticWithParameters2<Set<KtLightSourceElement>, Set<KtLightSourceElement>>
             with(UnreachableCodeLightTreeHelper(element.treeStructure)) {
-                val reachable = typed.a.map { it.lighterASTNode }.toSet()
-                val unreachable = typed.b.map { it.lighterASTNode }.toSet()
-                if (!element.lighterASTNode.hasChildrenInSet(reachable)) {
-                    return super.markKtDiagnostic(element, diagnostic)
+                val reachableNodes = reachable.map { it.lighterASTNode }.toSet()
+                val unreachableNodes = unreachable.map { it.lighterASTNode }.toSet()
+                if (!element.lighterASTNode.hasChildrenInSet(reachableNodes)) {
+                    return super.markDiagnostic(diagnostic)
                 }
 
-                val nodesToMark = element.lighterASTNode.getLeavesOrReachableChildren(reachable, unreachable)
-                    .removeReachableElementsWithMeaninglessSiblings(reachable)
+                val nodesToMark = element.lighterASTNode.getLeavesOrReachableChildren(reachableNodes, unreachableNodes)
+                    .removeReachableElementsWithMeaninglessSiblings(reachableNodes)
 
                 if (nodesToMark.isEmpty()) {
-                    return super.markKtDiagnostic(element, diagnostic)
+                    return super.markDiagnostic(diagnostic)
                 }
 
                 val ranges = nodesToMark.flatMap {
@@ -1287,7 +1343,7 @@ object LightTreePositioningStrategies {
                 return ranges.mergeAdjacentTextRanges()
             }
         }
-    }
+    }.registerAs(PositioningStrategyKinds.UNREACHABLE_CODE)
 
     val NOT_SUPPORTED_IN_INLINE_MOST_RELEVANT: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1307,7 +1363,7 @@ object LightTreePositioningStrategies {
             }
             return markElement(nodeToMark ?: node, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.NOT_SUPPORTED_IN_INLINE_MOST_RELEVANT)
 
     val LABEL: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1319,7 +1375,7 @@ object LightTreePositioningStrategies {
             val nodeToMark = tree.findChildByType(node, KtNodeTypes.LABEL_QUALIFIER) ?: node
             return markElement(nodeToMark, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.LABEL)
 
     val COMMAS: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1340,8 +1396,8 @@ object LightTreePositioningStrategies {
         }
 
         @OptIn(DiagnosticLossRisk::class)
-        override fun isValid(node: LighterASTNode, tree: FlyweightCapableTreeStructure<LighterASTNode>): Boolean = true
-    }
+        override fun isValid(element: KtSourceElement): Boolean = true
+    }.registerAs(PositioningStrategyKinds.COMMAS)
 
     val NON_FINAL_MODIFIER_OR_NAME: LightTreePositioningStrategy = ModifierSetBasedLightTreePositioningStrategy(
         TokenSet.create(
@@ -1349,7 +1405,7 @@ object LightTreePositioningStrategies {
             OPEN_KEYWORD,
             SEALED_KEYWORD
         )
-    )
+    ).registerAs(PositioningStrategyKinds.NON_FINAL_MODIFIER_OR_NAME)
 
     val DELEGATED_SUPERTYPE_BY_KEYWORD: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1365,7 +1421,7 @@ object LightTreePositioningStrategies {
             val byKeyword = parent.getChildren(tree).firstOrNull { it.tokenType == BY_KEYWORD } ?: node
             return markElement(byKeyword, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.DELEGATED_SUPERTYPE_BY_KEYWORD)
 
     val CALL_ELEMENT_WITH_DOT: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1388,7 +1444,7 @@ object LightTreePositioningStrategies {
 
             return listOf(TextRange(dotRange.startOffset, callElementRange.endOffset))
         }
-    }
+    }.registerAs(PositioningStrategyKinds.CALL_ELEMENT_WITH_DOT)
 
     val TYPEALIAS_TYPE_REFERENCE: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1400,7 +1456,7 @@ object LightTreePositioningStrategies {
             val nodeToMark = tree.findChildByType(node, KtNodeTypes.TYPE_REFERENCE) ?: node
             return markElement(nodeToMark, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.TYPEALIAS_TYPE_REFERENCE)
 
     val SUPERTYPE_INITIALIZED_IN_EXPECTED_CLASS_DIAGNOSTIC: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1423,7 +1479,7 @@ object LightTreePositioningStrategies {
             }
             return markElement(nodeToMark, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.SUPERTYPE_INITIALIZED_IN_EXPECTED_CLASS_DIAGNOSTIC)
 
     val TYPE_ARGUMENT_LIST_OR_SELF: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1436,7 +1492,7 @@ object LightTreePositioningStrategies {
 
             return markElement(nodeToMark, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.TYPE_ARGUMENT_LIST_OR_SELF)
 
     val TYPE_ARGUMENT_LIST_OR_WITHOUT_RECEIVER: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1451,7 +1507,7 @@ object LightTreePositioningStrategies {
 
             return markElement(nodeToMark, startOffset, endOffset, tree, node)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.TYPE_ARGUMENT_LIST_OR_WITHOUT_RECEIVER)
 
     val PACKAGE_DIRECTIVE_NAME_EXPRESSION: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1466,7 +1522,7 @@ object LightTreePositioningStrategies {
             }
             return super.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.PACKAGE_DIRECTIVE_NAME_EXPRESSION)
 
     val OUTERMOST_PARENTHESES_IN_ASSIGNMENT_LHS: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1478,7 +1534,26 @@ object LightTreePositioningStrategies {
             val parenthesized = node.getAssignmentLhsIfUnwrappable(tree) ?: return super.mark(node, startOffset, endOffset, tree)
             return super.mark(parenthesized, parenthesized.startOffset, parenthesized.endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.OUTERMOST_PARENTHESES_IN_ASSIGNMENT_LHS)
+
+    /**
+     * Marks the brackets of a destructuring declaration together with its entries, e.g., `(a, b)` in `val (a, b) = pair`.
+     */
+    val DESTRUCTURING_DECLARATION_ENTRIES: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
+        override fun mark(
+            node: LighterASTNode,
+            startOffset: Int,
+            endOffset: Int,
+            tree: FlyweightCapableTreeStructure<LighterASTNode>
+        ): List<TextRange> {
+            val opening = tree.findChildByType(node, DESTRUCTURING_OPENING_BRACKETS)
+                ?: return super.mark(node, startOffset, endOffset, tree)
+            val closing = tree.findChildByType(node, DESTRUCTURING_CLOSING_BRACKETS)
+                ?: tree.findLastChildByType(node, KtNodeTypes.DESTRUCTURING_DECLARATION_ENTRY)
+                ?: opening
+            return markRange(opening, closing, startOffset, endOffset, tree, node)
+        }
+    }.registerAs(PositioningStrategyKinds.DESTRUCTURING_DECLARATION_ENTRIES)
 
     val DEPRECATION: LightTreePositioningStrategy = object : LightTreePositioningStrategy() {
         override fun mark(
@@ -1490,17 +1565,8 @@ object LightTreePositioningStrategies {
             if (node.tokenType == KtNodeTypes.TYPE_REFERENCE) return SELECTOR_BY_QUALIFIED.mark(node, startOffset, endOffset, tree)
             return REFERENCED_NAME_BY_QUALIFIED.mark(node, startOffset, endOffset, tree)
         }
-    }
+    }.registerAs(PositioningStrategyKinds.DEPRECATION)
 }
-
-fun KtSourceElement.hasValOrVar(): Boolean =
-    treeStructure.valOrVarKeyword(lighterASTNode) != null
-
-fun KtSourceElement.hasVar(): Boolean =
-    treeStructure.findChildByType(lighterASTNode, VAR_KEYWORD) != null
-
-fun KtSourceElement.hasPrimaryConstructor(): Boolean =
-    treeStructure.primaryConstructor(lighterASTNode) != null
 
 private fun FlyweightCapableTreeStructure<LighterASTNode>.companionKeyword(node: LighterASTNode): LighterASTNode? =
     modifierList(node)?.let { findChildByType(it, COMPANION_KEYWORD) }
@@ -1512,6 +1578,9 @@ private fun FlyweightCapableTreeStructure<LighterASTNode>.safeAccess(node: Light
     findChildByType(node, ALL_SAFE_ACCESSES)
 
 private val DOT_OR_SAFE_ACCESSES = TokenSet.orSet(ALL_SAFE_ACCESSES, TokenSet.create(DOT))
+
+private val DESTRUCTURING_OPENING_BRACKETS = TokenSet.create(LPAR, LBRACKET)
+private val DESTRUCTURING_CLOSING_BRACKETS = TokenSet.create(RPAR, RBRACKET)
 
 private fun FlyweightCapableTreeStructure<LighterASTNode>.dotOrSafeAccess(node: LighterASTNode): LighterASTNode? =
     findChildByType(node, DOT_OR_SAFE_ACCESSES)
@@ -1537,21 +1606,8 @@ private fun FlyweightCapableTreeStructure<LighterASTNode>.fieldKeyword(node: Lig
 private fun FlyweightCapableTreeStructure<LighterASTNode>.byKeyword(node: LighterASTNode): LighterASTNode? =
     findChildByType(node, BY_KEYWORD)
 
-fun FlyweightCapableTreeStructure<LighterASTNode>.nameIdentifier(node: LighterASTNode): LighterASTNode? =
-    findChildByType(node, IDENTIFIER)
-
 private fun FlyweightCapableTreeStructure<LighterASTNode>.operationReference(node: LighterASTNode): LighterASTNode? =
     findChildByType(node, KtNodeTypes.OPERATION_REFERENCE)
-
-fun LighterASTNode.isExpression(): Boolean {
-    return isExpression()
-}
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.getChildrenArray(node: LighterASTNode): Array<LighterASTNode?> {
-    val childrenRef = Ref<Array<LighterASTNode?>>()
-    getChildren(node, childrenRef)
-    return childrenRef.get() ?: emptyArray()
-}
 
 /**
  * @param locateReferencedName whether to remove any nested parentheses while locating the reference element. This is useful for diagnostics
@@ -1581,55 +1637,17 @@ private fun FlyweightCapableTreeStructure<LighterASTNode>.referenceExpression(
     return result
 }
 
-fun FlyweightCapableTreeStructure<LighterASTNode>.unwrapParenthesesLabelsAndAnnotations(node: LighterASTNode): LighterASTNode {
-    var unwrapped = node
-    while (true) {
-        unwrapped = when (unwrapped.tokenType) {
-            KtNodeTypes.PARENTHESIZED -> firstChildExpression(unwrapped) ?: return unwrapped
-            KtNodeTypes.LABELED_EXPRESSION -> lastChildExpression(unwrapped) ?: return unwrapped
-            KtNodeTypes.ANNOTATED_EXPRESSION -> firstChildExpression(unwrapped) ?: return unwrapped
-            else -> return unwrapped
-        }
-    }
-}
-
 private fun FlyweightCapableTreeStructure<LighterASTNode>.findExpressionDeep(node: LighterASTNode): LighterASTNode? =
     findFirstDescendant(node) { it.isExpression() }
 
-private fun FlyweightCapableTreeStructure<LighterASTNode>.rightParenthesis(node: LighterASTNode): LighterASTNode? =
-    findChildByType(node, RPAR)
-
 private fun FlyweightCapableTreeStructure<LighterASTNode>.objectKeyword(node: LighterASTNode): LighterASTNode? =
     findChildByType(node, OBJECT_KEYWORD)
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.valOrVarKeyword(node: LighterASTNode): LighterASTNode? =
-    findChildByType(node, VAL_VAR)
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.visibilityModifier(declaration: LighterASTNode): LighterASTNode? =
-    modifierList(declaration)?.let { findChildByType(it, VISIBILITY_MODIFIERS) }
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.modalityModifier(declaration: LighterASTNode): LighterASTNode? =
-    modifierList(declaration)?.let { findChildByType(it, MODALITY_MODIFIERS) }
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.overrideModifier(declaration: LighterASTNode): LighterASTNode? =
-    modifierList(declaration)?.let { findChildByType(it, OVERRIDE_KEYWORD) }
 
 fun FlyweightCapableTreeStructure<LighterASTNode>.inlineModifier(declaration: LighterASTNode): LighterASTNode? =
     modifierList(declaration)?.let { findChildByType(it, INLINE_KEYWORD) }
 
 fun FlyweightCapableTreeStructure<LighterASTNode>.typeParametersList(declaration: LighterASTNode): LighterASTNode? =
     findChildByType(declaration, KtNodeTypes.TYPE_PARAMETER_LIST)
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.annotations(node: LighterASTNode): List<LighterASTNode>? {
-    val typeReference = findChildByType(node, KtNodeTypes.TYPE_REFERENCE) ?: return null
-    val modifiers = modifierList(typeReference) ?: return null
-    return collectDescendantsOfType(modifiers, KtNodeTypes.ANNOTATION_ENTRY)
-}
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.userType(node: LighterASTNode): LighterASTNode? {
-    val typeReference = findChildByType(node, KtNodeTypes.TYPE_REFERENCE) ?: return null
-    return findChildByType(typeReference, KtNodeTypes.USER_TYPE)
-}
 
 private fun FlyweightCapableTreeStructure<LighterASTNode>.supertypesList(node: LighterASTNode): LighterASTNode? =
     findChildByType(node, KtNodeTypes.SUPER_TYPE_LIST)
@@ -1652,9 +1670,6 @@ private fun FlyweightCapableTreeStructure<LighterASTNode>.setter(node: LighterAS
 
 private fun FlyweightCapableTreeStructure<LighterASTNode>.accessorNamePlaceholder(node: LighterASTNode): LighterASTNode =
     findChildByType(node, GET_KEYWORD) ?: findChildByType(node, SET_KEYWORD)!!
-
-private fun FlyweightCapableTreeStructure<LighterASTNode>.modifierList(node: LighterASTNode): LighterASTNode? =
-    findChildByType(node, KtNodeTypes.MODIFIER_LIST)
 
 private fun FlyweightCapableTreeStructure<LighterASTNode>.primaryConstructor(node: LighterASTNode): LighterASTNode? =
     findChildByType(node, KtNodeTypes.PRIMARY_CONSTRUCTOR)
@@ -1712,26 +1727,6 @@ private fun FlyweightCapableTreeStructure<LighterASTNode>.defaultValue(node: Lig
     return null
 }
 
-fun FlyweightCapableTreeStructure<LighterASTNode>.selector(node: LighterASTNode): LighterASTNode? {
-    val childrenRef = Ref<Array<LighterASTNode?>>()
-    getChildren(node, childrenRef)
-    val children = childrenRef.get() ?: return null
-    var dotOrDoubleColonFound = false
-    for (child in children) {
-        if (child == null) continue
-        val tokenType = child.tokenType
-        if (tokenType == DOT || tokenType == COLONCOLON || tokenType == SAFE_ACCESS || tokenType == ERROR_SAFE_ACCESS) {
-            dotOrDoubleColonFound = true
-            continue
-        }
-        if (dotOrDoubleColonFound && child.isExpression()) {
-            return child
-        }
-    }
-    return null
-
-}
-
 fun FlyweightCapableTreeStructure<LighterASTNode>.firstChildExpression(node: LighterASTNode): LighterASTNode? {
     val childrenRef = Ref<Array<LighterASTNode?>>()
     getChildren(node, childrenRef)
@@ -1742,24 +1737,6 @@ fun FlyweightCapableTreeStructure<LighterASTNode>.lastChildExpression(node: Ligh
     val childrenRef = Ref<Array<LighterASTNode?>>()
     getChildren(node, childrenRef)
     return childrenRef.get()?.lastOrNull { it?.isExpression() == true }
-}
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.findChildByType(node: LighterASTNode, type: IElementType): LighterASTNode? {
-    val childrenRef = Ref<Array<LighterASTNode?>>()
-    getChildren(node, childrenRef)
-    return childrenRef.get()?.firstOrNull { it?.tokenType == type }
-}
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.findChildrenByType(node: LighterASTNode, type: IElementType): List<LighterASTNode> {
-    val childrenRef = Ref<Array<LighterASTNode?>>()
-    getChildren(node, childrenRef)
-    return childrenRef.get()?.filter { it?.tokenType == type }?.filterNotNull().orEmpty()
-}
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.findLastChildByType(node: LighterASTNode, type: IElementType): LighterASTNode? {
-    val childrenRef = Ref<Array<LighterASTNode?>>()
-    getChildren(node, childrenRef)
-    return childrenRef.get()?.lastOrNull { it?.tokenType == type }
 }
 
 fun FlyweightCapableTreeStructure<LighterASTNode>.findDescendantByType(
@@ -1795,54 +1772,6 @@ fun FlyweightCapableTreeStructure<LighterASTNode>.findFirstDescendant(
         ?: nodes?.firstNotNullOfOrNull { child -> child?.let { findFirstDescendant(it, predicate) } }
 }
 
-fun FlyweightCapableTreeStructure<LighterASTNode>.findLastDescendant(
-    node: LighterASTNode,
-    predicate: (LighterASTNode) -> Boolean
-): LighterASTNode? {
-    val childrenRef = Ref<Array<LighterASTNode?>>()
-    getChildren(node, childrenRef)
-    val nodes = childrenRef.get()
-    return nodes?.lastOrNull { it != null && predicate(it) }
-        ?: run {
-            for (child in nodes.reversed()) {
-                val result = child?.let { findLastDescendant(it, predicate) }
-                if (result != null) {
-                    return result
-                }
-            }
-            return null
-        }
-}
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.collectDescendantsOfType(
-    node: LighterASTNode, type: IElementType,
-    predicate: (LighterASTNode) -> Boolean = { true }
-): List<LighterASTNode> {
-    val result = mutableListOf<LighterASTNode>()
-
-    fun FlyweightCapableTreeStructure<LighterASTNode>.collectDescendantByType(node: LighterASTNode) {
-        val childrenRef = Ref<Array<LighterASTNode?>>()
-        getChildren(node, childrenRef)
-
-        val childrenRefGet = childrenRef.get()
-        if (childrenRefGet != null) {
-            for (child in childrenRefGet) {
-                if (child?.tokenType == type && predicate(child)) {
-                    result.add(child)
-                }
-
-                if (child != null) {
-                    collectDescendantByType(child)
-                }
-            }
-        }
-    }
-
-    collectDescendantByType(node)
-
-    return result
-}
-
 fun FlyweightCapableTreeStructure<LighterASTNode>.traverseDescendants(
     node: LighterASTNode,
     acceptor: (LighterASTNode) -> Boolean
@@ -1866,12 +1795,6 @@ fun FlyweightCapableTreeStructure<LighterASTNode>.traverseDescendants(
     traverse(node)
 }
 
-fun FlyweightCapableTreeStructure<LighterASTNode>.findChildByType(node: LighterASTNode, type: TokenSet): LighterASTNode? {
-    val childrenRef = Ref<Array<LighterASTNode?>>()
-    getChildren(node, childrenRef)
-    return childrenRef.get()?.firstOrNull { it?.tokenType in type }
-}
-
 private fun FlyweightCapableTreeStructure<LighterASTNode>.findParentOfType(
     node: LighterASTNode,
     type: IElementType,
@@ -1885,9 +1808,6 @@ private fun FlyweightCapableTreeStructure<LighterASTNode>.findParentOfType(
     }
     return null
 }
-
-fun FlyweightCapableTreeStructure<LighterASTNode>.getAncestors(node: LighterASTNode): Sequence<LighterASTNode> =
-    generateSequence(getParent(node)) { getParent(it) }
 
 private fun FlyweightCapableTreeStructure<LighterASTNode>.firstChild(node: LighterASTNode): LighterASTNode? {
     val childrenRef = Ref<Array<LighterASTNode>>()

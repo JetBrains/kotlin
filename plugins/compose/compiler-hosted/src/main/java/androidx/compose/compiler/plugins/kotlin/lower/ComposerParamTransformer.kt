@@ -167,6 +167,8 @@ class ComposerParamTransformer(
 
     override fun visitRichFunctionReference(expression: IrRichFunctionReference): IrExpression {
         if (!expression.type.isKComposableFunction() && !expression.type.isSyntheticComposableFunction()) {
+            // Composable fun interface method can be declared in another module, so it has to be transformed here.
+            expression.overriddenFunctionSymbol = expression.overriddenFunctionSymbol.owner.withComposerParamIfNeeded().symbol
             return super.visitRichFunctionReference(expression)
         }
 
@@ -193,6 +195,7 @@ class ComposerParamTransformer(
         } else {
             expression.invokeFunction.isComposableReferenceInvoke = true
         }
+        expression.invokeFunction.composableReferenceBoundParameterCount = expression.boundValues.size
 
         return super.visitRichFunctionReference(expression)
     }
@@ -573,11 +576,10 @@ class ComposerParamTransformer(
         if (parameters[index].defaultValue != null) return true
 
         return overriddenSymbols.any {
-            // ComposableFunInterfaceLowering copies extension receiver as a value
-            // parameter, which breaks indices for overrides. fun interface cannot
-            // have parameters defaults, however, so we can skip here if mismatch is detected.
-            it.owner.parameters.size == parameters.size &&
-                    it.owner.hasDefaultForParam(index)
+            require(it.owner.parameters.size == parameters.size) {
+                "Expected ${it.owner.render()} to have the parameters of ${render()}"
+            }
+            it.owner.hasDefaultForParam(index)
         }
     }
 

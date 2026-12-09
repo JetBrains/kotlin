@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.PLUGIN_CLASSPATH_CONFIGURATION_NAME
 import org.jetbrains.kotlin.gradle.testbase.GradleProjectBuildScriptInjectionContext
-import org.jetbrains.kotlin.gradle.uklibs.applyJvm
+import org.jetbrains.kotlin.gradle.testbase.applyJvm
 
 /**
  * Selects compiler version for BTA via [org.jetbrains.kotlin.gradle.dsl.KotlinTopLevelExtension.compilerVersion]

@@ -25,11 +25,16 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.PackageResolvedS
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftPMDependency
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftPMImportExtension
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.include
+import org.jetbrains.kotlin.gradle.testbase.PublisherConfiguration
+import org.jetbrains.kotlin.gradle.testbase.addPublishedProjectToRepositories
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.include
+import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.gradle.util.ProcessRunResult
 import org.jetbrains.kotlin.gradle.util.assertProcessRunResult
 import org.jetbrains.kotlin.gradle.util.runProcess
+import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInSwiftExport
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import java.nio.file.Path
@@ -39,6 +44,7 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.readLines
+import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -49,6 +55,7 @@ import kotlin.test.assertTrue
 @DisplayName("Tests for the Swift package integration of the export DSL")
 @SwiftExportGradlePluginTests
 @OptIn(ExperimentalSwiftExportDsl::class)
+@MustRunOnChangesInSwiftExport // smoke tests
 class SwiftPackageExportIT : KGPBaseTest() {
 
     @DisplayName("A dependency with a different public API per target is exported for every destination")
@@ -209,6 +216,53 @@ class SwiftPackageExportIT : KGPBaseTest() {
                 exportedPackage.resolve("Sources").directoryNames(),
             )
             assertEquals(setOf("AfterKotlin.xcframework"), exportedPackage.directoryNames().filter { it.endsWith(".xcframework") }.toSet())
+        }
+    }
+
+    @DisplayName("KT-91285: A consumer depends on the product by its custom name")
+    @GradleTest
+    fun testCustomProductName(
+        gradleVersion: GradleVersion,
+    ) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            settingsBuildScriptInjection {
+                settings.rootProject.name = "shared"
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    iosSimulatorArm64()
+                    sourceSets.commonMain.get().compileSource("fun sharedApi(): Int = 1")
+                }
+                export.swift {
+                    moduleName.set("Shared")
+                    swiftPackageIntegration {
+                        outputDirectory.set(project.layout.projectDirectory.dir("package"))
+                        // Not a Swift identifier: a product name doesn't have to be one.
+                        productName.set("Shared-Kit")
+                    }
+                }
+            }
+
+            build(":exportDebugSwiftPackage")
+
+            val exportedPackage = projectPath.resolve("package/Debug")
+            assertEquals(listOf("Shared-Kit"), describeSwiftPackage(exportedPackage).products.map { it.name })
+
+            val consumer = consumerOf(
+                exportedPackage,
+                """
+                import Shared
+
+                print(sharedApi())
+                """,
+                productName = "Shared-Kit",
+            )
+            consumer.swiftBuild(SwiftDestination.IOS_SIMULATOR).assertProcessRunResult {
+                assertTrue(isSuccessful, "The consumer of the product with a custom name failed to build")
+            }
         }
     }
 
@@ -451,6 +505,53 @@ class SwiftPackageExportIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("A consumer of the Release package links in an optimised build")
+    @GradleTest
+    fun testReleasePackageLinksInOptimisedConsumer(
+        gradleVersion: GradleVersion,
+    ) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            settingsBuildScriptInjection {
+                settings.rootProject.name = "shared"
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    iosArm64()
+                    iosSimulatorArm64()
+                    sourceSets.commonMain.get().compileSource("fun sharedApi(): Int = 1")
+                }
+                export.swift {
+                    moduleName.set("Shared")
+                    swiftPackageIntegration {
+                        outputDirectory.set(project.layout.projectDirectory.dir("package"))
+                    }
+                }
+            }
+
+            build(":exportReleaseSwiftPackage") {
+                assertTasksExecuted(":exportReleaseSwiftPackage")
+            }
+
+            val consumer = consumerOf(
+                projectPath.resolve("package/Release"),
+                """
+                import Shared
+
+                print(sharedApi())
+                """,
+            )
+            // KT-90738: an optimised build of KotlinRuntimeSupport lost the link anchor the Kotlin binary references.
+            listOf(SwiftDestination.IOS, SwiftDestination.IOS_SIMULATOR).forEach { destination ->
+                val build = consumer.swiftBuild(destination, extraArguments = listOf("-c", "release"))
+                assertTrue(build.isSuccessful, "The Release consumer failed to build for $destination:\n$build\n${build.output}")
+            }
+        }
+    }
+
+    @TestMetadata("emptyxcode")
     @DisplayName("The packages of the SwiftPM import are dependencies of the exported package")
     @GradleTest
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
@@ -544,6 +645,79 @@ class SwiftPackageExportIT : KGPBaseTest() {
             )
             val build = consumer.swiftBuild(SwiftDestination.IOS_SIMULATOR)
             assertTrue(build.isSuccessful, "The consumer of the exported package failed to build:\n$build\n${build.output}")
+        }
+    }
+
+    @DisplayName("KT-90972: SwiftPM-import types in the API of a published dependency are exported")
+    @GradleTest
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    fun testSwiftPMImportTypesOfPublishedDependency(
+        gradleVersion: GradleVersion,
+    ) {
+        val producer = project("empty", gradleVersion) {
+            createLocalSwiftPackage(projectPath.resolve("../localSwiftPackage"), packageName = "LocalSwiftPackage")
+
+            plugins {
+                kotlin("multiplatform")
+            }
+            settingsBuildScriptInjection {
+                settings.rootProject.name = "producer"
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    iosSimulatorArm64()
+                    sourceSets.appleMain.get().compileSource(
+                        """
+                            @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+                            package producer
+                            import swiftPMImport.org.test.producer.LocalHelper
+                            fun roundTrip(helper: LocalHelper): LocalHelper = helper
+                        """.trimIndent()
+                    )
+                    with(swiftImport) {
+                        localSwiftPackage(
+                            directory = project.layout.projectDirectory.dir("../localSwiftPackage"),
+                            products = listOf("LocalSwiftPackage"),
+                        )
+                    }
+                }
+            }
+        }.publish(publisherConfiguration = PublisherConfiguration(group = "org.test"))
+
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            settingsBuildScriptInjection {
+                settings.rootProject.name = "shared"
+            }
+            addPublishedProjectToRepositories(producer)
+            // The published cinterop klib is named <project>-<target>Cinterop-swiftPMImportMain-<version>.klib,
+            // unlike the -cinterop-swiftPMImport file of a project dependency.
+            val producerCoordinate = producer.rootCoordinate
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    iosSimulatorArm64()
+                    sourceSets.commonMain.get().dependencies {
+                        api(producerCoordinate)
+                    }
+                }
+                export.swift {
+                    moduleName.set("Shared")
+                    swiftPackageIntegration()
+                }
+            }
+
+            build(":iosSimulatorArm64SwiftPackageExport")
+
+            // A declaration with an untranslatable type fails the export, so it only shows up when the type is reexported.
+            val producerSwift = projectPath
+                .resolve("build/SwiftPackageExport/iosSimulatorArm64/output/files/OrgTestProducer/OrgTestProducer.swift")
+            val roundTripSignature = Regex("""func roundTrip\(\s*helper: (\S+)\s*\)\s*->\s*(\S+)""")
+            assertEquals(
+                listOf(listOf("LocalHelper", "LocalHelper")),
+                roundTripSignature.findAll(producerSwift.readText()).map { it.groupValues.drop(1) }.toList(),
+            )
         }
     }
 
@@ -714,7 +888,7 @@ class SwiftPackageExportIT : KGPBaseTest() {
     }
 
     /** A consumer package that depends on the exported package at [packagePath] and runs [main]. */
-    private fun TestProject.consumerOf(packagePath: Path, main: String): Path {
+    private fun TestProject.consumerOf(packagePath: Path, main: String, productName: String = "SharedLibrary"): Path {
         val consumer = projectPath.resolve("consumer")
         consumer.resolve("Sources/Consumer").createDirectories()
         consumer.resolve("Package.swift").writeText(
@@ -726,7 +900,7 @@ class SwiftPackageExportIT : KGPBaseTest() {
                 platforms: [.iOS("18.0"), .macOS("15.0")],
                 dependencies: [.package(name: "Shared", path: "${packagePath.toAbsolutePath()}")],
                 targets: [
-                    .executableTarget(name: "Consumer", dependencies: [.product(name: "SharedLibrary", package: "Shared")])
+                    .executableTarget(name: "Consumer", dependencies: [.product(name: "$productName", package: "Shared")])
                 ]
             )
             """.trimIndent()

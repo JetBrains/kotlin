@@ -26,9 +26,6 @@ import org.jetbrains.kotlin.fir.resolve.toTypeParameterSymbol
 import org.jetbrains.kotlin.fir.types.typeContext
 import org.jetbrains.kotlin.utils.DFS
 
-/**
- * @see org.jetbrains.kotlin.resolve.FiniteBoundRestrictionChecker
- */
 object FirFiniteBoundRestrictionChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {

@@ -1,3 +1,7 @@
+import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
+import org.jetbrains.kotlin.testFederation.Domain.Jvm
+import org.jetbrains.kotlin.testFederation.testFederation
+
 description = "Kotlin AllOpen Compiler Plugin"
 
 plugins {
@@ -6,6 +10,7 @@ plugins {
     kotlin("jvm")
     id("java-test-fixtures")
     id("test-inputs-check")
+    id("test-data-manager")
 }
 
 dependencies {
@@ -19,13 +24,19 @@ dependencies {
     testFixturesImplementation(project(":kotlin-allopen-compiler-plugin.cli"))
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
 
+    testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
+    testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
+    testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
+
+    testRuntimeOnly(project(":analysis:analysis-api-fir"))
+    testRuntimeOnly(project(":analysis:analysis-api-standalone:analysis-api-standalone-fir"))
+
     testRuntimeOnly(commonDependency("org.codehaus.woodstox:stax2-api"))
     testRuntimeOnly(commonDependency("com.fasterxml:aalto-xml"))
 
     testFixturesApi(platform(libs.junit.bom))
-    testFixturesApi(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
-    testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
 }
 
 optInToExperimentalCompilerApi()
@@ -42,7 +53,11 @@ sourcesJar()
 javadocJar()
 
 projectTests {
-    testTask(defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_17_0))
+    testTask(defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_17_0)) {
+        testFederation {
+            contractTestsFor(Jvm, AnalysisApi)
+        }
+    }
 
     testGenerator("org.jetbrains.kotlin.allopen.TestGeneratorKt", generateTestsInBuildDirectory = true)
 

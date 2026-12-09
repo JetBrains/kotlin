@@ -58,6 +58,10 @@ public val KaAnnotated.throwsAnnotation: Throws?
         Throws()
     }
 
+context(session: KaSession)
+public val KaFunctionSymbol.hasEffectiveThrows: Boolean
+    get() = throwsAnnotation != null || allOverriddenSymbols.any { it.throwsAnnotation != null }
+
 private val ObjCNameClassId = ClassId.topLevel(FqName("kotlin.native.ObjCName"))
 
 public class ObjCNameAnnotation(
@@ -150,7 +154,7 @@ private suspend fun SequenceScope<KaClassLikeSymbol>.allRequiredOptInClassIds(sy
 }
 
 context(session: KaSession)
-private suspend fun SequenceScope<KaClassLikeSymbol>.allRequiredOptInClassIds(symbol: KaClassLikeSymbol): Unit = with(session) {
+private suspend fun SequenceScope<KaClassLikeSymbol>.allRequiredOptInClassIds(symbol: KaClassLikeSymbol): Unit {
     // Add supertype opt-in markers
     (symbol as? KaClassSymbol)?.superTypes.orEmpty().mapNotNull { type ->
         type.symbol as? KaClassSymbol
@@ -170,11 +174,11 @@ context(session: KaSession)
 private suspend fun SequenceScope<KaClassLikeSymbol>.allRequiredOptInClassIds(
     type: KaType,
     shouldExpand: Boolean = true,
-): Unit = with(session) {
+): Unit {
     if (shouldExpand) {
         allRequiredOptInClassIds(type.fullyExpandedType, shouldExpand = false)
         type.abbreviation?.let { allRequiredOptInClassIds(it, shouldExpand = false) }
-        return@with
+        return
     }
     when (type) {
         is KaFunctionType -> {
@@ -192,7 +196,7 @@ private suspend fun SequenceScope<KaClassLikeSymbol>.allRequiredOptInClassIds(
 }
 
 context(session: KaSession)
-private suspend fun SequenceScope<KaClassLikeSymbol>.allRequiredOptInClassIds(symbol: KaCallableSymbol): Unit = with(session) {
+private suspend fun SequenceScope<KaClassLikeSymbol>.allRequiredOptInClassIds(symbol: KaCallableSymbol): Unit {
     // Add opt-in markers from lexical scope
     symbol.containingDeclaration?.let { allRequiredOptInClassIds(it) }
 
@@ -213,14 +217,14 @@ private suspend fun SequenceScope<KaClassLikeSymbol>.allRequiredOptInClassIds(sy
 }
 
 /**
- * Recursively resolves the upper bound, returning `null` for no (a.k.a `Any?`) or multiple upper bounds.
+ * Recursively resolves the upper bound.
  */
 context(session: KaSession)
 public tailrec fun KaTypeParameterSymbol.resolveUpperBound(
     isMarkedNullable: Boolean = false,
-): KaType? {
-    val type = upperBounds.singleOrNull()
-    if (type !is KaTypeParameterType) return if (isMarkedNullable) type?.withNullability(true) else type
+): KaType {
+    val type = upperBounds.singleOrNull() ?: builtinTypes.nullableAny
+    if (type !is KaTypeParameterType) return if (isMarkedNullable) type.withNullability(true) else type
     return type.symbol.resolveUpperBound(isMarkedNullable || type.isMarkedNullable)
 }
 
@@ -228,7 +232,7 @@ public tailrec fun KaTypeParameterSymbol.resolveUpperBound(
  * Returns the upper bound in case `this` is a `KaTypeParameterType`.
  */
 context(session: KaSession)
-public fun KaType.resolveUpperBound(): KaType? {
+public fun KaType.resolveUpperBound(): KaType {
     if (this !is KaTypeParameterType) return this
     return symbol.resolveUpperBound(isMarkedNullable)
 }

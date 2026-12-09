@@ -35,6 +35,7 @@ object CompilerModules {
         ":compiler:resolution.common.js",
         ":compiler:backend.common.jvm",
         ":compiler:plugin-api",
+        ":compiler:incremental-compilation-klib:api",
         ":core:metadata",
         ":core:metadata.jvm",
         ":core:deserialization.common",
@@ -46,10 +47,17 @@ object CompilerModules {
         ":core:compiler.common.wasm",
         ":core:compiler.common.web",
         ":core:util.runtime",
+        ":core:error.handling",
         ":core:names",
+        ":core:names.jvm",
         ":core:language.model",
+        ":core:language.syntax",
         ":core:language.targets",
         ":core:language.targets.jvm",
+        ":core:language.targets.js",
+        ":core:language.targets.wasm",
+        ":core:language.targets.native",
+        ":core:language.targets.common",
         ":core:language.version-settings",
         ":core:reflection.common.jvm",
         ":compiler:frontend.common.jvm",
@@ -63,6 +71,7 @@ object CompilerModules {
         ":wasm:wasm.config",
         ":native:base",
         ":native:native.config",
+        ":native:kotlin-konan-targets",
         ":native:kotlin-native-utils",
     )
 
@@ -111,14 +120,7 @@ object CompilerModules {
         ":compiler",
         ":core:descriptors.runtime",
         ":core:descriptors.jvm",
-        ":compiler:resolution",
-        ":compiler:serialization",
-        ":compiler:frontend",
-        ":compiler:frontend.java",
-        ":compiler:container",
         ":core:deserialization",
-        ":compiler:frontend:cfg",
-        ":compiler:ir.psi2ir",
         ":native:frontend.native",
         ":wasm:wasm.frontend",
     )
@@ -195,17 +197,39 @@ object CompilerModules {
         ":compiler:ir.validation",
     )
 
-    val analysisApiSurfaceDependencies = listOf(
+    val analysisApiSyntaxSurfaceDependencies = listOf(
+        ":core:error.handling",
         ":core:names",
+        ":core:names.jvm",
         ":core:language.model",
+        ":core:language.syntax",
+        ":compiler:compiler.version",
+    )
+
+    val analysisApiSurfaceDependencies = analysisApiSyntaxSurfaceDependencies + listOf(
         ":core:language.targets",
         ":core:language.targets.jvm",
+        ":core:language.targets.js",
+        ":core:language.targets.wasm",
+        ":core:language.targets.native",
+        ":core:language.targets.common",
+        ":native:kotlin-konan-targets",
         ":core:language.version-settings",
+    )
+
+    val analysisApiSyntaxSurfaceModules = arrayOf(
         ":compiler:psi:psi-api",
+        ":compiler:psi:psi-utils",
+    )
+
+    val analysisApiSyntaxImplementationModules = arrayOf(
+        ":compiler:psi:psi-impl",
+        ":compiler:psi:parser",
     )
 
     val cliCompilerModules = arrayOf(
         ":compiler:arguments.common",
+        ":compiler:cli-arguments",
         ":compiler:cli-base",
         ":compiler:cli",
         ":compiler:cli-jvm",
@@ -236,6 +260,28 @@ object CompilerModules {
     )
 
     /**
+     * The array of modules shipped in the 'kotlin-analysis-api-implementation-cli-options' artifact.
+     */
+    val analysisApiImplementationCliOptionsModules = arrayOf(
+        ":compiler:arguments.common",
+        ":compiler:cli-arguments",
+    )
+
+    /**
+     * The array of modules shipped in the 'kotlin-analysis-api-implementation-light-classes' artifact.
+     */
+    val analysisApiImplementationLightClassesModules = arrayOf(
+        ":analysis:light-classes-surface",
+    )
+
+    /**
+     * The array of modules shipped in the 'kotlin-analysis-api-scripting-support' artifact.
+     */
+    val analysisApiScriptingSupportModules = arrayOf(
+        ":analysis:low-level-api-fir-scripting",
+    )
+
+    /**
      * The array of Analysis API modules that aren't part of [commonCompilerModules] (e.g., `:compiler:psi:psi-api`).
      * It only covers production modules, so modules that hold nothing but tests have to be listed separately.
      */
@@ -243,6 +289,8 @@ object CompilerModules {
         *analysisApiSurfaceModules,
         *analysisApiPlatformInterfaceModules,
         *analysisApiStandaloneModules,
+        *analysisApiScriptingSupportModules,
+        *analysisApiImplementationLightClassesModules,
         ":analysis:analysis-api-fir",
         ":analysis:analysis-api-fir-diagnostics",
         ":analysis:analysis-internal-utils",
@@ -267,8 +315,13 @@ object CompilerModules {
     val analysisApiArtifacts = listOf(
         ":prepare:analysis-api:kotlin-analysis-api",
         ":prepare:analysis-api:kotlin-analysis-api-surface",
+        ":prepare:analysis-api:kotlin-analysis-api-syntax-surface",
         ":prepare:analysis-api:kotlin-analysis-api-platform-interface",
         ":prepare:analysis-api:kotlin-analysis-api-implementation",
+        ":prepare:analysis-api:kotlin-analysis-api-scripting-support",
+        ":prepare:analysis-api:kotlin-analysis-api-implementation-cli-options",
+        ":prepare:analysis-api:kotlin-analysis-api-implementation-light-classes",
+        ":prepare:analysis-api:kotlin-analysis-api-syntax-implementation",
         ":prepare:analysis-api:kotlin-analysis-api-fir-diagnostics",
         ":prepare:analysis-api:kotlin-analysis-api-standalone-surface",
         ":prepare:analysis-api:kotlin-analysis-api-standalone-implementation",
@@ -381,9 +434,14 @@ object CompilerModules {
     ":kotlin-compiler-runner-unshaded",
     ":daemon-common",
     ":core:names",
+    ":core:names.jvm",
     ":core:language.model",
     ":core:language.targets",
     ":core:language.targets.jvm",
+    ":core:language.targets.js",
+    ":core:language.targets.wasm",
+    ":core:language.targets.native",
+    ":core:language.targets.common",
     ":core:language.version-settings",
     ":core:compiler.common",
     ":core:compiler.common.jvm",
@@ -398,7 +456,6 @@ object CompilerModules {
     ":core:deserialization.common",
     ":core:deserialization.common.jvm",
     ":compiler:frontend.common.jvm",
-    ":compiler:frontend.java",
     ":core:metadata",
     ":core:metadata.jvm",
     ":kotlin-preloader",
@@ -409,10 +466,12 @@ object CompilerModules {
     ":wasm:wasm.config",
     ":native:native.config",
     ":core:util.runtime",
+    ":core:error.handling",
     ":compiler:compiler.version",
     ":compiler:build-tools:kotlin-build-statistics",
     ":kotlin-build-common",
     ":compiler:arguments.common",
+    ":compiler:cli-arguments",
     )
 
     val kotlinJpsPluginMavenDependencies = listOf(
@@ -420,12 +479,13 @@ object CompilerModules {
         ":kotlin-util-io",
         ":kotlin-util-klib",
         ":kotlin-util-klib-metadata",
+        ":native:kotlin-konan-targets",
         ":native:kotlin-native-utils",
         ":compiler:build-tools:kotlin-build-tools-api",
         ":compiler:build-tools:kotlin-build-tools-api-jps",
     )
 
-    val compilerArtifactsForIde = listOfNotNull(
+    val compilerArtifactsForIde = analysisApiArtifacts + listOf(
         ":prepare:ide-plugin-dependencies:allopen-compiler-plugin-for-ide",
         ":prepare:ide-plugin-dependencies:compose-compiler-plugin-for-ide",
         ":prepare:ide-plugin-dependencies:js-plain-objects-compiler-plugin-for-ide",
@@ -433,6 +493,8 @@ object CompilerModules {
         ":prepare:ide-plugin-dependencies:incremental-compilation-impl-tests-for-ide",
         ":prepare:ide-plugin-dependencies:js-ir-runtime-for-ide",
         ":prepare:ide-plugin-dependencies:kotlin-build-common-tests-for-ide",
+        ":prepare:ide-plugin-dependencies:kotlin-build-common-for-ide",
+        ":prepare:ide-plugin-dependencies:kotlin-daemon-client-for-ide",
         ":prepare:ide-plugin-dependencies:kotlin-compiler-cli-for-ide",
         ":prepare:ide-plugin-dependencies:kotlin-gradle-statistics-for-ide",
         ":prepare:ide-plugin-dependencies:kotlin-jps-common-for-ide",
@@ -451,7 +513,6 @@ object CompilerModules {
         ":prepare:ide-plugin-dependencies:kotlin-compiler-tests-for-ide",
         ":prepare:ide-plugin-dependencies:low-level-api-fir-for-ide",
         ":prepare:ide-plugin-dependencies:analysis-api-for-ide",
-        ":prepare:ide-plugin-dependencies:analysis-api-impl-base-for-ide",
         ":prepare:ide-plugin-dependencies:analysis-api-k2-for-ide",
         ":prepare:ide-plugin-dependencies:analysis-api-platform-interface-for-ide",
         ":prepare:ide-plugin-dependencies:symbol-light-classes-for-ide",
@@ -468,6 +529,8 @@ object CompilerModules {
         ":kotlin-scripting-jvm",
         ":kotlin-scripting-compiler",
         ":kotlin-scripting-compiler-impl",
+        ":kotlin-power-assert-compiler-plugin",
+        ":kotlin-tooling-core",
         ":plugins:parcelize:parcelize-runtime",
         ":plugins:jvm-abi-gen",
         ":kotlin-stdlib-common",

@@ -38,14 +38,15 @@ import org.jetbrains.kotlin.gradle.testbase.boot
 import org.jetbrains.kotlin.gradle.testbase.buildScriptInjection
 import org.jetbrains.kotlin.gradle.testbase.plugins
 import org.jetbrains.kotlin.gradle.testing.prettyPrinted
-import org.jetbrains.kotlin.gradle.uklibs.GradleMetadata
-import org.jetbrains.kotlin.gradle.uklibs.PublishedProject
-import org.jetbrains.kotlin.gradle.uklibs.Variant
-import org.jetbrains.kotlin.gradle.uklibs.VariantFile
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.GradleMetadata
+import org.jetbrains.kotlin.gradle.testbase.PublishedProject
+import org.jetbrains.kotlin.gradle.testbase.Variant
+import org.jetbrains.kotlin.gradle.testbase.VariantFile
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.testbase.build
-import org.jetbrains.kotlin.gradle.uklibs.dumpKlibMetadataSignatures
+import org.jetbrains.kotlin.gradle.testbase.dumpKlibMetadataSignatures
 import org.jetbrains.kotlin.gradle.util.runProcess
+import org.jetbrains.kotlin.gradle.utils.normalizedAbsolutePath
 import java.io.Closeable
 import java.io.File
 import java.nio.file.Path
@@ -1411,7 +1412,7 @@ data class XcodebuildPIFFrameworksBuildPhase(
 
 fun dumpXcodebuildPIF(appPath: Path): List<XcodebuildPIFEntry> {
     val outputFile = File.createTempFile("xcodebuild-pif", ".json")
-    return runAppleToolCommand(appPath, listOf("xcodebuild", "-dumpPIF", outputFile.absolutePath), outputFile)
+    return runAppleToolCommand(appPath, listOf("xcodebuild", "-dumpPIF", outputFile.normalizedAbsolutePath().toString()), outputFile)
 }
 
 data class ApplicationRun(

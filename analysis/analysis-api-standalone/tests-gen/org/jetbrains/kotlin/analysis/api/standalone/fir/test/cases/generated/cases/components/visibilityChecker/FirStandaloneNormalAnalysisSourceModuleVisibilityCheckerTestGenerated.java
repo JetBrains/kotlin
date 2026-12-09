@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.visibilityChecker.AbstractVisibilityCheckerTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.visibilityChecker.AbstractVisibilityCheckerTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Test;
 
@@ -53,6 +53,42 @@ public class FirStandaloneNormalAnalysisSourceModuleVisibilityCheckerTestGenerat
   @TestMetadata("classTypeParameter.kt")
   public void testClassTypeParameter() {
     run("classTypeParameter.kt");
+  }
+
+  @Test
+  @TestMetadata("companionBlockPrivateFromCompanionObject.kt")
+  public void testCompanionBlockPrivateFromCompanionObject() {
+    run("companionBlockPrivateFromCompanionObject.kt");
+  }
+
+  @Test
+  @TestMetadata("companionBlockPrivateFromMember.kt")
+  public void testCompanionBlockPrivateFromMember() {
+    run("companionBlockPrivateFromMember.kt");
+  }
+
+  @Test
+  @TestMetadata("companionBlockPrivateFromOutside.kt")
+  public void testCompanionBlockPrivateFromOutside() {
+    run("companionBlockPrivateFromOutside.kt");
+  }
+
+  @Test
+  @TestMetadata("companionBlockProtectedFromSubclass.kt")
+  public void testCompanionBlockProtectedFromSubclass() {
+    run("companionBlockProtectedFromSubclass.kt");
+  }
+
+  @Test
+  @TestMetadata("companionBlockProtectedFromSubclassCompanionBlock.kt")
+  public void testCompanionBlockProtectedFromSubclassCompanionBlock() {
+    run("companionBlockProtectedFromSubclassCompanionBlock.kt");
+  }
+
+  @Test
+  @TestMetadata("companionBlockProtectedFromUnrelatedClass.kt")
+  public void testCompanionBlockProtectedFromUnrelatedClass() {
+    run("companionBlockProtectedFromUnrelatedClass.kt");
   }
 
   @Test
@@ -227,6 +263,18 @@ public class FirStandaloneNormalAnalysisSourceModuleVisibilityCheckerTestGenerat
   @TestMetadata("privateMemberFunctionInSourceModule.kt")
   public void testPrivateMemberFunctionInSourceModule() {
     run("privateMemberFunctionInSourceModule.kt");
+  }
+
+  @Test
+  @TestMetadata("privateMemberInClassLevelDanglingAnnotation.kt")
+  public void testPrivateMemberInClassLevelDanglingAnnotation() {
+    run("privateMemberInClassLevelDanglingAnnotation.kt");
+  }
+
+  @Test
+  @TestMetadata("privateMemberInFileLevelDanglingAnnotation.kt")
+  public void testPrivateMemberInFileLevelDanglingAnnotation() {
+    run("privateMemberInFileLevelDanglingAnnotation.kt");
   }
 
   @Test

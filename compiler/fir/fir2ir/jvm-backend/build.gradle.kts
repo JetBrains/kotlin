@@ -24,7 +24,6 @@ dependencies {
     implementation(project(":compiler:backend.jvm"))
     implementation(project(":compiler:ir.actualization"))
 
-    compileOnly(intellijCore())
     compileOnly(libs.intellij.asm)
 }
 

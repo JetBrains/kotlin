@@ -23,11 +23,12 @@ import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.asJava.classes.lazyPub
 import org.jetbrains.kotlin.asJava.elements.KtLightIdentifier
-import org.jetbrains.kotlin.light.classes.symbol.annotations.hasDeprecatedAnnotation
+import org.jetbrains.kotlin.asJava.getLightClassQualifiedName
 import org.jetbrains.kotlin.light.classes.symbol.parameters.SymbolLightTypeParameterList
 import org.jetbrains.kotlin.light.classes.symbol.utils.*
 import org.jetbrains.kotlin.load.java.structure.LightClassOriginKind
 import org.jetbrains.kotlin.psi.KtClassOrObject
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.stubs.KotlinClassOrObjectStub
 import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
 
@@ -67,7 +68,7 @@ internal abstract class SymbolLightClassForClassLike<SType : KaClassSymbol> prot
         get() = classOrObjectDeclaration?.isTopLevel() ?: withClassSymbol { it.isTopLevel }
 
     private val _isDeprecated: Boolean by lazyPub {
-        withClassSymbol { it.hasDeprecatedAnnotation() }
+        withClassSymbol { it.isDeprecated }
     }
 
     override fun isDeprecated(): Boolean = _isDeprecated
@@ -81,7 +82,7 @@ internal abstract class SymbolLightClassForClassLike<SType : KaClassSymbol> prot
     abstract override fun getImplementsList(): PsiReferenceList?
 
     private val _typeParameterList: PsiTypeParameterList? by lazyPub {
-        hasTypeParameters().ifTrue {
+        withClassSymbol { it.typeParameters.isNotEmpty() }.ifTrue {
             SymbolLightTypeParameterList(
                 owner = this,
                 symbolWithTypeParameterPointer = symbolPointer,
@@ -91,7 +92,7 @@ internal abstract class SymbolLightClassForClassLike<SType : KaClassSymbol> prot
         }
     }
 
-    override fun hasTypeParameters(): Boolean = withClassSymbol { it.typeParameters.isNotEmpty() }
+    override fun hasTypeParameters(): Boolean = _typeParameterList != null
 
     override fun getTypeParameterList(): PsiTypeParameterList? = _typeParameterList
 
@@ -166,12 +167,13 @@ internal abstract class SymbolLightClassForClassLike<SType : KaClassSymbol> prot
     override val originKind: LightClassOriginKind get() = LightClassOriginKind.SOURCE
 
     /**
-     * [org.jetbrains.kotlin.psi.KtNamedDeclarationStub.getFqName] is needed to properly cover the case
-     * with the class inside a script.
-     * In this case the qualified name has to include the script name.
+     * @see getLightClassQualifiedName
      */
-    override fun getQualifiedName(): String? {
-        return classOrObjectDeclaration?.fqName?.asString() ?: withClassSymbol { it.classId?.asFqNameString() }
+    override fun getQualifiedName(): String? = _qualifiedName
+
+    @OptIn(KtImplementationDetail::class)
+    private val _qualifiedName: String? by lazyPub {
+        classOrObjectDeclaration?.getLightClassQualifiedName() ?: withClassSymbol { it.classId?.asFqNameString() }
     }
 
     override fun getInterfaces(): Array<PsiClass> = PsiClassImplUtil.getInterfaces(this)

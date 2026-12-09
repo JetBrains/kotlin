@@ -14,17 +14,20 @@ fun main(args: Array<String>) {
     val testsRoot = args[0]
     generateTestGroupSuiteWithJUnit5(args) {
         testGroup(testsRoot, "plugins/assign-plugin/testData") {
-            testClass<AbstractFirPsiAssignmentPluginDiagnosticTest> {
-                model("diagnostics", excludedPattern = TestGeneratorUtil.KT_OR_KTS_WITH_FIR_PREFIX)
+            testClass<AbstractFirAssignmentPluginDiagnosticTest> {
+                model("diagnostics")
+            }
+            testClass<AbstractLLAssignmentPluginDiagnosticTest> {
+                model("diagnostics")
             }
             testClass<AbstractFirLightTreeBlackBoxCodegenTestForAssignmentPlugin> {
-                model("codegen", excludedPattern = TestGeneratorUtil.KT_OR_KTS_WITH_FIR_PREFIX)
+                model("codegen")
             }
             testClass<AbstractExpressionTypeTestForAssignment> {
-                model("analysisApi/expressionType", excludedPattern = TestGeneratorUtil.KT_OR_KTS_WITH_FIR_PREFIX)
+                model("analysisApi/expressionType")
             }
             testClass<AbstractGetOrBuildFirTestForAssignment> {
-                model("analysisApi/getOrBuildFir", excludedPattern = TestGeneratorUtil.KT_OR_KTS_WITH_FIR_PREFIX)
+                model("analysisApi/getOrBuildFir")
             }
         }
     }

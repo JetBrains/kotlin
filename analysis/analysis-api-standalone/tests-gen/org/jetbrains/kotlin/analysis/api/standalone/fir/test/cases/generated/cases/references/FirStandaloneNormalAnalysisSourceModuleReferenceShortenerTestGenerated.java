@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.references.AbstractReferenceShortenerTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.references.AbstractReferenceShortenerTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -735,6 +735,56 @@ public class FirStandaloneNormalAnalysisSourceModuleReferenceShortenerTestGenera
   }
 
   @Nested
+  @TestMetadata("analysis/analysis-api/testData/components/referenceShortener/shortenRange/companionBlocks")
+  @TestDataPath("$PROJECT_ROOT")
+  public class CompanionBlocks {
+    private void run(String fileName) {
+      runTest("analysis/analysis-api/testData/components/referenceShortener/shortenRange/companionBlocks/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInCompanionBlocks() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/referenceShortener/shortenRange/companionBlocks"), Pattern.compile("^(.+)\\.(kt)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("callFromOtherPackage.kt")
+    public void testCallFromOtherPackage() {
+      run("callFromOtherPackage.kt");
+    }
+
+    @Test
+    @TestMetadata("callInsideCompanionBlock.kt")
+    public void testCallInsideCompanionBlock() {
+      run("callInsideCompanionBlock.kt");
+    }
+
+    @Test
+    @TestMetadata("callInsideOwner.kt")
+    public void testCallInsideOwner() {
+      run("callInsideOwner.kt");
+    }
+
+    @Test
+    @TestMetadata("callInsideSubclass.kt")
+    public void testCallInsideSubclass() {
+      run("callInsideSubclass.kt");
+    }
+
+    @Test
+    @TestMetadata("companionBlockShadowedByCompanionObject.kt")
+    public void testCompanionBlockShadowedByCompanionObject() {
+      run("companionBlockShadowedByCompanionObject.kt");
+    }
+
+    @Test
+    @TestMetadata("companionExtensionFromOtherPackage.kt")
+    public void testCompanionExtensionFromOtherPackage() {
+      run("companionExtensionFromOtherPackage.kt");
+    }
+  }
+
+  @Nested
   @TestMetadata("analysis/analysis-api/testData/components/referenceShortener/shortenRange/conflicts")
   @TestDataPath("$PROJECT_ROOT")
   public class Conflicts {
@@ -1029,6 +1079,110 @@ public class FirStandaloneNormalAnalysisSourceModuleReferenceShortenerTestGenera
       public void testTypePartialSelection() {
         run("typePartialSelection.kt");
       }
+    }
+  }
+
+  @Nested
+  @TestMetadata("analysis/analysis-api/testData/components/referenceShortener/shortenRange/danglingContextSection")
+  @TestDataPath("$PROJECT_ROOT")
+  public class DanglingContextSection {
+    private void run(String fileName) {
+      runTest("analysis/analysis-api/testData/components/referenceShortener/shortenRange/danglingContextSection/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInDanglingContextSection() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/referenceShortener/shortenRange/danglingContextSection"), Pattern.compile("^(.+)\\.(kt)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("danglingContextInDeclaration.kt")
+    public void testDanglingContextInDeclaration() {
+      run("danglingContextInDeclaration.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInDeclarationFunctionTypeParameter.kt")
+    public void testDanglingContextInDeclarationFunctionTypeParameter() {
+      run("danglingContextInDeclarationFunctionTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInDeclarationInClass.kt")
+    public void testDanglingContextInDeclarationInClass() {
+      run("danglingContextInDeclarationInClass.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInDeclarationNamed.kt")
+    public void testDanglingContextInDeclarationNamed() {
+      run("danglingContextInDeclarationNamed.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInDeclarationNullable.kt")
+    public void testDanglingContextInDeclarationNullable() {
+      run("danglingContextInDeclarationNullable.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInDeclarationSeveral.kt")
+    public void testDanglingContextInDeclarationSeveral() {
+      run("danglingContextInDeclarationSeveral.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionType.kt")
+    public void testDanglingContextInFunctionType() {
+      run("danglingContextInFunctionType.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypeNamed.kt")
+    public void testDanglingContextInFunctionTypeNamed() {
+      run("danglingContextInFunctionTypeNamed.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypeNullable.kt")
+    public void testDanglingContextInFunctionTypeNullable() {
+      run("danglingContextInFunctionTypeNullable.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypeNullableNested.kt")
+    public void testDanglingContextInFunctionTypeNullableNested() {
+      run("danglingContextInFunctionTypeNullableNested.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypeNullableNullableType.kt")
+    public void testDanglingContextInFunctionTypeNullableNullableType() {
+      run("danglingContextInFunctionTypeNullableNullableType.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypeWithReceiver.kt")
+    public void testDanglingContextInFunctionTypeWithReceiver() {
+      run("danglingContextInFunctionTypeWithReceiver.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypeWithType.kt")
+    public void testDanglingContextInFunctionTypeWithType() {
+      run("danglingContextInFunctionTypeWithType.kt");
+    }
+
+    @Test
+    @TestMetadata("unclosedContextInDeclaration.kt")
+    public void testUnclosedContextInDeclaration() {
+      run("unclosedContextInDeclaration.kt");
+    }
+
+    @Test
+    @TestMetadata("unclosedContextInFunctionType.kt")
+    public void testUnclosedContextInFunctionType() {
+      run("unclosedContextInFunctionType.kt");
     }
   }
 

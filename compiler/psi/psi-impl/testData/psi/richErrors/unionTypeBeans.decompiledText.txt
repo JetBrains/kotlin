@@ -1,0 +1,121 @@
+Abbreviations.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final class Abbreviations public constructor() {
+      public final fun suspendInAliasArgument(l: kotlin.collections.List<suspend () -> kotlin.Unit> /* from: L<kotlin.coroutines.SuspendFunction0<kotlin.Unit>> */): kotlin.Unit { /* compiled code */ }
+
+      public final fun suspendUnionInAliasArgument(l: kotlin.collections.List<(suspend () -> kotlin.Unit) | Foo> /* from: L<kotlin.coroutines.SuspendFunction0<kotlin.Unit> | Foo> */): kotlin.Unit { /* compiled code */ }
+
+      public final fun annotatedInAliasArgument(l: kotlin.collections.List<@Ann kotlin.String> /* from: L<kotlin.String> */): kotlin.Unit { /* compiled code */ }
+
+      public final fun annotatedUnionInAliasArgument(l: kotlin.collections.List<@Ann (kotlin.String | Foo)> /* from: L<kotlin.String | Foo> */): kotlin.Unit { /* compiled code */ }
+
+      public final fun annotationWithArgumentsInAliasArgument(l: kotlin.collections.List<@AnnWithArguments(name = "name", count = 1, level = Level.HIGH) kotlin.String> /* from: L<kotlin.String> */): kotlin.Unit { /* compiled code */ }
+
+      public final fun extensionInAliasArgument(l: kotlin.collections.List<kotlin.String.() -> kotlin.Unit> /* from: L<kotlin.Function1<kotlin.String, kotlin.Unit>> */): kotlin.Unit { /* compiled code */ }
+
+      public final fun namedParameterInAliasArgument(l: kotlin.collections.List<(kotlin.String) -> kotlin.Unit> /* from: L<kotlin.Function1<kotlin.String, kotlin.Unit>> */): kotlin.Unit { /* compiled code */ }
+
+      public final fun nestedAnnotationInAliasArgument(l: kotlin.collections.List<@AnnWithNested(nested = Nested(count = 1)) kotlin.String> /* from: L<kotlin.String> */): kotlin.Unit { /* compiled code */ }
+  }
+
+Ann.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  @kotlin.annotation.Target(allowedTargets = [kotlin.annotation.AnnotationTarget.TYPE])
+  public final annotation class Ann public constructor() : kotlin.Annotation {
+  }
+
+AnnWithArguments.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  @kotlin.annotation.Target(allowedTargets = [kotlin.annotation.AnnotationTarget.TYPE])
+  public final annotation class AnnWithArguments public constructor(
+      public final val name: kotlin.String,
+
+      public final val count: kotlin.Int,
+
+      public final val level: Level,
+  ) : kotlin.Annotation {
+  }
+
+AnnWithNested.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  @kotlin.annotation.Target(allowedTargets = [kotlin.annotation.AnnotationTarget.TYPE])
+  public final annotation class AnnWithNested public constructor(
+      public final val nested: Nested,
+  ) : kotlin.Annotation {
+  }
+
+Flexible.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final class Flexible public constructor() {
+      public final fun flexibleUnion(x: kotlin.String | Foo): (kotlin.String | Foo) /* platform type */ { /* compiled code */ }
+
+      public final fun flexibleUnionArgument(x: kotlin.String | Foo): kotlin.collections.MutableList<(kotlin.String | Foo) /* platform type */> /* platform type */ { /* compiled code */ }
+
+      public final fun <T> flexibleTypeParameterUnion(x: T | Foo): T? | Foo { /* compiled code */ }
+
+      public final fun annotatedFlexibleArgument(x: @Ann kotlin.String): kotlin.collections.MutableList<@Ann kotlin.String /* platform type */> /* platform type */ { /* compiled code */ }
+
+      public final fun innerFlexible(x: Outer<kotlin.String>.Inner<kotlin.Int>): Outer<kotlin.String>.Inner<kotlin.Int> /* platform type */ { /* compiled code */ }
+
+      public final fun innerFlexibleUnion(x: Outer<kotlin.String>.Inner<kotlin.Int> | Foo): (Outer<kotlin.String>.Inner<kotlin.Int> | Foo) /* platform type */ { /* compiled code */ }
+  }
+
+Foo.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final error class Foo public constructor() : kotlin.RichError {
+      public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+      public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+      public open fun toString(): kotlin.String { /* compiled code */ }
+  }
+
+Level.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final enum class Level private constructor() : kotlin.Enum<Level> {
+      LOW,
+
+      HIGH;
+  }
+
+Nested.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final annotation class Nested public constructor(
+      public final val count: kotlin.Int,
+  ) : kotlin.Annotation {
+  }
+
+Outer.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final class Outer<A> public constructor() {
+      public final inner class Inner<B> public constructor() {
+      }
+  }
+
+UnionTypeBeansKt.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public fun isUnion(x: kotlin.Any?): kotlin.Boolean { contract { /* compiled contract */ }; /* compiled code */ }
+
+  public fun isUnionArgument(x: kotlin.Any?): kotlin.Boolean { contract { /* compiled contract */ }; /* compiled code */ }
+
+  public typealias L<T> = kotlin.collections.List<T>

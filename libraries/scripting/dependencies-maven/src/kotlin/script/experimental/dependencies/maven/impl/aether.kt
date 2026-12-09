@@ -5,7 +5,8 @@
 
 package kotlin.script.experimental.dependencies.maven.impl
 
-import org.apache.maven.repository.internal.MavenRepositorySystemUtils
+import org.apache.maven.repository.supplier.RepositorySystemSupplier
+import org.apache.maven.repository.supplier.SessionBuilderSupplier
 import org.apache.maven.settings.Settings
 import org.eclipse.aether.RepositorySystem
 import org.eclipse.aether.RepositorySystemSession
@@ -13,7 +14,6 @@ import org.eclipse.aether.artifact.Artifact
 import org.eclipse.aether.collection.CollectRequest
 import org.eclipse.aether.collection.CollectResult
 import org.eclipse.aether.collection.DependencyCollectionException
-import org.eclipse.aether.connector.basic.BasicRepositoryConnectorFactory
 import org.eclipse.aether.graph.Dependency
 import org.eclipse.aether.graph.DependencyFilter
 import org.eclipse.aether.repository.LocalRepository
@@ -22,10 +22,6 @@ import org.eclipse.aether.repository.RemoteRepository
 import org.eclipse.aether.resolution.ArtifactRequest
 import org.eclipse.aether.resolution.ArtifactResolutionException
 import org.eclipse.aether.resolution.ArtifactResult
-import org.eclipse.aether.spi.connector.RepositoryConnectorFactory
-import org.eclipse.aether.spi.connector.transport.TransporterFactory
-import org.eclipse.aether.transport.file.FileTransporterFactory
-import org.eclipse.aether.transport.http.HttpTransporterFactory
 import org.eclipse.aether.util.filter.DependencyFilterUtils
 import org.eclipse.aether.util.graph.visitor.FilteringDependencyVisitor
 import org.eclipse.aether.util.graph.visitor.TreeDependencyVisitor
@@ -34,6 +30,8 @@ import org.eclipse.aether.util.repository.DefaultAuthenticationSelector
 import org.eclipse.aether.util.repository.DefaultMirrorSelector
 import org.eclipse.aether.util.repository.DefaultProxySelector
 import java.io.File
+import java.nio.file.Path
+import java.nio.file.Paths
 import kotlin.script.experimental.api.IterableResultsCollector
 import kotlin.script.experimental.api.ResultWithDiagnostics
 import kotlin.script.experimental.api.ScriptDiagnostic
@@ -59,8 +57,8 @@ internal class AetherResolveSession(
     settingsFactory: () -> Settings = ::createMavenSettings,
 ) {
 
-    private val localRepoPath by lazy {
-        localRepoDirectory?.absolutePath ?: settings.localRepository
+    private val localRepoPath: Path by lazy {
+        localRepoDirectory?.toPath()?.toAbsolutePath() ?: Paths.get(settings.localRepository)
     }
 
     private val remotes by lazy {
@@ -102,33 +100,21 @@ internal class AetherResolveSession(
     }
 
     private val repositorySystem: RepositorySystem by lazy {
-        @Suppress("DEPRECATION")
-        val locator = MavenRepositorySystemUtils.newServiceLocator()
-        locator.addService(
-            RepositoryConnectorFactory::class.java,
-            BasicRepositoryConnectorFactory::class.java
-        )
-        locator.addService(
-            TransporterFactory::class.java,
-            HttpTransporterFactory::class.java
-        )
-        locator.addService(
-            TransporterFactory::class.java,
-            FileTransporterFactory::class.java
-        )
-
-        locator.getService(RepositorySystem::class.java)
+        // Supplies a Maven 3 repository system with the basic connector and the file and HTTP (Apache) transporters
+        RepositorySystemSupplier().get()
     }
 
+    // The session (and the repository system) are kept open for the lifetime of this object, since it has no close API
     private val repositorySystemSession: RepositorySystemSession by lazy {
-        val localRepo = LocalRepository(localRepoPath)
-        MavenRepositorySystemUtils.newSession().also {
-            it.localRepositoryManager = repositorySystem.newLocalRepositoryManager(it, localRepo)
-
+        SessionBuilderSupplier(repositorySystem).get()
+            .withLocalRepositories(LocalRepository(localRepoPath))
             // Important, otherwise some artefacts resolution may fail with something like:
             // "Failed to determine Java version for profile ..."
-            it.setSystemProperty("java.version", System.getProperty("java.version"))
-        }
+            .setSystemProperty("java.version", System.getProperty("java.version"))
+            // Resolver 2.x enables the remote repository prefixes filter by default; it fetches an additional
+            // prefixes file from each remote and logs via the user's slf4j binding. Keep the previous behavior.
+            .setConfigProperty("aether.remoteRepositoryFilter.prefixes", false)
+            .build()
     }
 
     fun resolve(
@@ -162,7 +148,7 @@ internal class AetherResolveSession(
         return IterableResultsCollector<File>().run {
             for (artifactResult in artifactResults) {
                 if (artifactResult.isResolved) {
-                    addValue(artifactResult.artifact.file)
+                    addValue(artifactResult.artifact.path.toFile())
                 } else {
                     for (exception in artifactResult.exceptions) {
                         addDiagnostic(
@@ -213,7 +199,7 @@ internal class AetherResolveSession(
         )
     }
 
-    private fun Collection<ArtifactResult>.toFiles() = map { it.artifact.file }
+    private fun Collection<ArtifactResult>.toFiles() = map { it.artifact.path.toFile() }
 
     private fun resolveArtifacts(artifacts: List<Artifact>): List<File> {
         val requests = artifacts.map { artifact ->

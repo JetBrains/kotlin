@@ -12,13 +12,9 @@ import org.jetbrains.kotlin.analysis.api.components.KaWhenMissingCase
 import org.jetbrains.kotlin.analysis.api.expressions.expressionType
 import org.jetbrains.kotlin.analysis.api.expressions.returnType
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
-import org.jetbrains.kotlin.analysis.api.impl.base.components.KaBaseSessionComponent
-import org.jetbrains.kotlin.analysis.api.impl.base.components.withPsiValidityAssertion
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsExpressionInformationProvider
-import org.jetbrains.kotlin.analysis.api.resolution.KaVariableAccessCall
-import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall
-import org.jetbrains.kotlin.analysis.api.resolution.symbols
-import org.jetbrains.kotlin.analysis.api.resolution.tryResolveSymbols
+import org.jetbrains.kotlin.analysis.api.resolution.*
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
@@ -27,7 +23,6 @@ import org.jetbrains.kotlin.analysis.api.types.classId
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirFile
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirSafe
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.ContextCollector
-import org.jetbrains.kotlin.diagnostics.WhenMissingCase
 import org.jetbrains.kotlin.fir.expressions.FirWhenExpression
 import org.jetbrains.kotlin.fir.resolve.transformers.FirWhenExhaustivenessComputer
 import org.jetbrains.kotlin.fir.withSession
@@ -42,12 +37,12 @@ import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 @KaImplementationDetail
 internal class KaFirExpressionInformationProvider(
     override val analysisSessionProvider: () -> KaFirSession,
-) : KaBaseSessionComponent<KaFirSession>(), KaInternalsExpressionInformationProvider, KaFirSessionComponent {
+) : KaFirSessionComponent(), KaInternalsExpressionInformationProvider {
     override fun targetSymbol(returnExpression: KtReturnExpression): KaCallableSymbol? =
-        with(analysisSession) { returnExpression.resolveSymbol() }
+        returnExpression.resolveSuccessfulSymbol(session = analysisSession)
 
     override fun computeMissingCases(whenExpression: KtWhenExpression): List<KaWhenMissingCase> =
-        whenExpression.withPsiValidityAssertion {
+        entryPointImplementation(whenExpression) {
             val firWhenExpression =
                 whenExpression.getOrBuildFirSafe<FirWhenExpression>(analysisSession.resolutionFacade) ?: return emptyList()
             val compilerMissingCases = withSession(analysisSession.resolutionFacade.useSiteFirSession) {
@@ -56,20 +51,18 @@ internal class KaFirExpressionInformationProvider(
             return compilerMissingCases.map { it.toKaWhenMissingCase() }
         }
 
-    override fun isUsedAsExpression(expression: KtExpression): Boolean = expression.withPsiValidityAssertion {
-        context(analysisSession) {
-            isUsed(expression, null)
-        }
+    override fun isUsedAsExpression(expression: KtExpression): Boolean = entryPointImplementation(expression) {
+        isUsed(expression, null)
     }
 
-    override fun isUsedAsResultOfLambda(expression: KtExpression): Boolean = expression.withPsiValidityAssertion {
+    override fun isUsedAsResultOfLambda(expression: KtExpression): Boolean = entryPointImplementation(expression) {
         val additionalInfoCollector = AdditionalInfoCollector()
-            .also { collector -> context(analysisSession) { isUsed(expression, collector) } }
+            .also { collector -> isUsed(expression, collector, session = analysisSession) }
         additionalInfoCollector.isUsedAsResultOfLambda
     }
 
     override fun isStableForSmartCasting(expression: KtExpression): Boolean =
-        expression.withPsiValidityAssertion {
+        entryPointImplementation(expression) {
             val firFile = expression.containingKtFile.getOrBuildFirFile(resolutionFacade)
             val context = ContextCollector.process(resolutionFacade, firFile, targetElement = expression)
                 ?: errorWithAttachment("Cannot find context for ${expression::class}") {
@@ -337,7 +330,7 @@ internal class KaFirExpressionInformationProvider(
 
         /** See [doesDoubleColonUseLHS] */
         is KtDoubleColonExpression ->
-            parent.lhs == child && with(analysisSession) { doesDoubleColonUseLHS(child) }
+            parent.lhs == child && doesDoubleColonUseLHS(child, session = analysisSession)
 
         // Parentheses are ignored for this analysis.
         is KtParenthesizedExpression ->
@@ -508,15 +501,3 @@ private fun doesNamedFunctionUseBody(namedFunction: KtNamedFunction, body: PsiEl
 
 context(session: KaSession)
 private fun returnsUnit(declaration: KtDeclarationWithReturnType): Boolean = declaration.returnType.classId == KaStandardTypeClassIds.UNIT
-
-internal fun WhenMissingCase.toKaWhenMissingCase(): KaWhenMissingCase = when (this) {
-    is WhenMissingCase.Unknown -> KaWhenMissingCase.UnknownCase
-    is WhenMissingCase.ConditionTypeIsExpect.SealedClass -> KaWhenMissingCase.ExpectTypeCase.ExpectSealedClassCase
-    is WhenMissingCase.ConditionTypeIsExpect.SealedInterface -> KaWhenMissingCase.ExpectTypeCase.ExpectSealedInterfaceCase
-    is WhenMissingCase.ConditionTypeIsExpect.Enum -> KaWhenMissingCase.ExpectTypeCase.ExpectEnumCase
-    is WhenMissingCase.NullIsMissing -> KaWhenMissingCase.NullCase
-    is WhenMissingCase.BooleanIsMissing.TrueIsMissing -> KaWhenMissingCase.BooleanCase(true)
-    is WhenMissingCase.BooleanIsMissing.FalseIsMissing -> KaWhenMissingCase.BooleanCase(false)
-    is WhenMissingCase.IsTypeCheckIsMissing -> KaWhenMissingCase.TypeCase(classId, isSingleton, ownTypeParametersCount)
-    is WhenMissingCase.EnumCheckIsMissing -> KaWhenMissingCase.EnumEntryCase(callableId)
-}

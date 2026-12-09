@@ -7,13 +7,12 @@ package org.jetbrains.kotlin.ir.backend.js.ic
 
 import org.jetbrains.kotlin.backend.common.IrBuiltInsForLinker
 import org.jetbrains.kotlin.backend.common.IrModuleDependencies
-import org.jetbrains.kotlin.backend.common.linkage.issues.checkNoUnboundSymbols
-import org.jetbrains.kotlin.backend.common.linkage.partial.partialLinkageConfig
 import org.jetbrains.kotlin.backend.common.serialization.DeserializationStrategy
-import org.jetbrains.kotlin.backend.common.serialization.checkIsFunctionInterface
-import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
+import org.jetbrains.kotlin.backend.common.serialization.IrLinkerInternalApi
+import org.jetbrains.kotlin.backend.common.serialization.SignatureAndKind
 import org.jetbrains.kotlin.builtins.KotlinBuiltIns
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.config.perfManager
@@ -27,8 +26,6 @@ import org.jetbrains.kotlin.ir.backend.js.lower.serialization.ir.JsIrLinker
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
-import org.jetbrains.kotlin.ir.util.ExternalDependenciesGenerator
-import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.library.*
 import org.jetbrains.kotlin.library.metadata.DeserializedKlibModuleOrigin
@@ -70,7 +67,7 @@ internal class LoadedJsIr(
 
     private fun collectSignatureProviders(lib: KotlinLibraryFile, irModule: IrModuleFragment): List<FileSignatureProvider> {
         val moduleDeserializer = linker.moduleDeserializer(irModule)
-        val deserializers = moduleDeserializer.fileDeserializers()
+        val deserializers = moduleDeserializer.fileDeserializers.values
         val providers = ArrayList<FileSignatureProvider>(deserializers.size)
         val sourceFiles = getIrFileNames(irModule)
 
@@ -96,10 +93,9 @@ internal class LoadedJsIr(
 
     fun loadUnboundSymbols() {
         signatureProvidersImpl.clear()
-        ExternalDependenciesGenerator(linker.symbolTable, listOf(linker)).generateUnboundSymbolsAsDependencies()
-        linker.postProcess(irBuiltIns, inOrAfterLinkageStep = true)
-        linker.checkNoUnboundSymbols(linker.symbolTable, "at the end of IR linkage process")
-        linker.clear()
+        linker.drainDeserializationQueue()
+        linker.finalizeIrLinkage(irBuiltIns)
+        linker.clearInternedData()
     }
 
     fun collectSymbolsReplacedWithStubs(): Set<IrSymbol> {
@@ -123,7 +119,7 @@ internal class JsIrLinkerLoader(
     private val orderedLibraries: List<KotlinLibrary>,
     private val mainModuleFriends: Collection<KotlinLibrary>,
     private val icContext: PlatformDependentICContext<*, *, *, *>,
-    private val stubbedSignatures: Set<IdSignature>,
+    private val stubbedSignatures: Set<SignatureAndKind>,
     private val loadBodiesOnlyForMainModule: Boolean,
     private val mainLibrary: KotlinLibrary,
 ) {
@@ -132,13 +128,13 @@ internal class JsIrLinkerLoader(
         val irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
             compilerConfiguration.diagnosticsCollector,
             compilerConfiguration.languageVersionSettings,
+            compilerConfiguration.parseTreeKind,
         )
         return JsIrLinker(
             configuration = compilerConfiguration,
             symbolTable = symbolTable,
-            partialLinkageConfig = compilerConfiguration.partialLinkageConfig,
             irDiagnosticReporter = irDiagnosticReporter,
-            friendModules = mapOf(mainLibrary.uniqueName to mainModuleFriends.map { it.uniqueName })
+            friendModules = mapOf(mainLibrary to mainModuleFriends)
         )
     }
 
@@ -198,13 +194,12 @@ internal class JsIrLinkerLoader(
                 else -> DeserializationStrategy.EXPLICITLY_EXPORTED
             }
             val modified = modifiedFiles[libraryFile]?.keys?.mapTo(hashSetOf()) { it.path } ?: emptySet()
-            libraryFile to linker.deserializeIrModuleHeader(descriptor, module, {
-                when (it) {
-                    in modified -> modifiedStrategy
-                    else -> DeserializationStrategy.WITH_INLINE_BODIES
-                }
-            })
+            libraryFile to linker.createAndRegisterModuleDeserializer(descriptor, module) { filePath: String ->
+                if (filePath in modified) modifiedStrategy else DeserializationStrategy.WITH_INLINE_BODIES
+            }.moduleFragment
         }
+
+        linker.finalizeInitialization()
 
         @OptIn(InternalSymbolFinderAPI::class)
         val irBuiltIns = IrBuiltInsForLinker(linker, compilerConfiguration.languageVersionSettings)
@@ -215,25 +210,15 @@ internal class JsIrLinkerLoader(
                 val moduleDeserializer = linker.moduleDeserializer(loadingIrModule)
                 for (loadingSrcFileSignatures in loadingSrcFiles.values) {
                     for (loadingSignature in loadingSrcFileSignatures.getExportedSignatures()) {
-                        if (checkIsFunctionInterface(loadingSignature)) {
-                            // The signature may refer to function type interface properties (e.g. name) or methods.
-                            // It is impossible to detect (without hacks) here which binary symbol is required.
-                            // However, when loading a property or a method the entire function type interface is loaded.
-                            // And vice versa, a loading of function type interface loads properties and methods as well.
-                            // Therefore, load the top level signature only - it must be the signature of function type interface.
-                            val topLevelSignature = loadingSignature.topLevelSignature()
-                            moduleDeserializer.tryDeserializeIrSymbol(topLevelSignature, BinarySymbolData.SymbolKind.CLASS_SYMBOL)
-                        } else if (loadingSignature in moduleDeserializer) {
-                            moduleDeserializer.addModuleReachableTopLevel(loadingSignature.topLevelSignature())
-                        }
+                        @OptIn(IrLinkerInternalApi::class)
+                        moduleDeserializer.findAndEnqueueSymbolOrNull(loadingSignature)
                     }
                 }
+            }
 
-                for (stubbedSignature in stubbedSignatures) {
-                    if (stubbedSignature in moduleDeserializer) {
-                        moduleDeserializer.addModuleReachableTopLevel(stubbedSignature.topLevelSignature())
-                    }
-                }
+            for (stubbedSignature in stubbedSignatures) {
+                @OptIn(IrLinkerInternalApi::class)
+                linker.findAndEnqueueSymbolOrUnbound(stubbedSignature)
             }
         }
 

@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.condition.OS
@@ -44,7 +44,7 @@ class ApplePrivacyManifestIT : KGPBaseTest() {
             frameworks = "Contents/Frameworks",
             frameworksFolderPath = "My.app/Contents/Frameworks",
             resourcesFolderPath = "My.app/Contents/Resources",
-            sdkName = "macosx",
+            platformName = "macosx",
             expectedPrivacyManifestPlacement = "My.app/Contents/Resources/KotlinMultiplatformPrivacyManifest.bundle/Contents/Resources/PrivacyInfo.xcprivacy",
             expectedInfoPlistPlacement = "My.app/Contents/Resources/KotlinMultiplatformPrivacyManifest.bundle/Contents/Info.plist",
             expectedInfoPlistContent = "info",
@@ -65,7 +65,7 @@ class ApplePrivacyManifestIT : KGPBaseTest() {
             frameworks = "Frameworks",
             frameworksFolderPath = "My.app/Frameworks",
             resourcesFolderPath = "My.app",
-            sdkName = "iphoneos",
+            platformName = "iphoneos",
             expectedPrivacyManifestPlacement = "My.app/KotlinMultiplatformPrivacyManifest.bundle/PrivacyInfo.xcprivacy",
             expectedInfoPlistPlacement = "My.app/KotlinMultiplatformPrivacyManifest.bundle/Info.plist",
             expectedInfoPlistContent = "info",
@@ -86,7 +86,7 @@ class ApplePrivacyManifestIT : KGPBaseTest() {
             frameworks = "Frameworks",
             frameworksFolderPath = "My.app/Frameworks",
             resourcesFolderPath = "My.app",
-            sdkName = "iphoneos",
+            platformName = "iphoneos",
             expectedPrivacyManifestPlacement = "My.app/KotlinMultiplatformPrivacyManifest.bundle/PrivacyInfo.xcprivacy",
             expectedInfoPlistPlacement = "My.app/KotlinMultiplatformPrivacyManifest.bundle/Info.plist",
             expectedInfoPlistContent = """
@@ -124,7 +124,7 @@ class ApplePrivacyManifestIT : KGPBaseTest() {
             frameworks = "Frameworks",
             frameworksFolderPath = "My.app/Frameworks",
             resourcesFolderPath = "My.app",
-            sdkName = "iphoneos",
+            platformName = "iphoneos",
             expectedPrivacyManifestPlacement = "My.app/KotlinMultiplatformPrivacyManifest.bundle/PrivacyInfo.xcprivacy",
             expectedInfoPlistPlacement = "My.app/KotlinMultiplatformPrivacyManifest.bundle/Info.plist",
             expectedInfoPlistContent = "info",
@@ -151,7 +151,7 @@ class ApplePrivacyManifestIT : KGPBaseTest() {
         temp: File,
         frameworksFolderPath: String,
         resourcesFolderPath: String,
-        sdkName: String,
+        platformName: String,
         expectedPrivacyManifestPlacement: String,
         expectedInfoPlistPlacement: String,
         expectedInfoPlistContent: String,
@@ -202,7 +202,7 @@ class ApplePrivacyManifestIT : KGPBaseTest() {
                 "ENABLE_USER_SCRIPT_SANDBOXING" to "NO",
                 "CONFIGURATION" to "Debug",
                 "ARCHS" to "arm64",
-                "SDK_NAME" to sdkName,
+                "PLATFORM_NAME" to platformName,
                 "FRAMEWORKS_FOLDER_PATH" to frameworksFolderPath,
                 "UNLOCALIZED_RESOURCES_FOLDER_PATH" to resourcesFolderPath,
                 "TARGET_BUILD_DIR" to embedAndSignOutputs.canonicalPath,
@@ -397,7 +397,7 @@ class ApplePrivacyManifestIT : KGPBaseTest() {
         afterMutatingPrivacyManifest: (File) -> (Unit),
     ) {
         val project = project("empty", gradleVersion, buildOptions) {
-            val applePrivacyManifestClasspath = System.getProperty("applePrivacyManifestPluginClasspath").split(":").map {
+            val applePrivacyManifestClasspath = System.getProperty("applePrivacyManifestPluginClasspath").split(File.pathSeparator).map {
                 File(it)
             }
             addKgpToBuildScriptCompilationClasspath()

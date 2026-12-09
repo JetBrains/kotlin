@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.backend.common.serialization
 
-import org.jetbrains.kotlin.backend.common.linkage.IrDeserializer
 import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.backend.common.serialization.signature.PublicIdSignatureComputer
 import org.jetbrains.kotlin.ir.*
@@ -15,9 +14,9 @@ import org.jetbrains.kotlin.ir.types.IrTypeSystemContextImpl
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.library.KotlinAbiVersion
 import org.jetbrains.kotlin.library.KotlinLibrary
-import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.utils.putToMultiMap
 
 fun IrSymbol.kind(): BinarySymbolData.SymbolKind {
     return when (this) {
@@ -29,6 +28,14 @@ fun IrSymbol.kind(): BinarySymbolData.SymbolKind {
         is IrEnumEntrySymbol -> BinarySymbolData.SymbolKind.ENUM_ENTRY_SYMBOL
         is IrTypeAliasSymbol -> BinarySymbolData.SymbolKind.TYPEALIAS_SYMBOL
         is IrTypeParameterSymbol -> BinarySymbolData.SymbolKind.TYPE_PARAMETER_SYMBOL
+
+        is IrVariableSymbol -> BinarySymbolData.SymbolKind.VARIABLE_SYMBOL
+        is IrValueParameterSymbol -> BinarySymbolData.SymbolKind.VALUE_PARAMETER_SYMBOL
+        is IrReturnableBlockSymbol -> BinarySymbolData.SymbolKind.RETURNABLE_BLOCK_SYMBOL
+        is IrAnonymousInitializerSymbol -> BinarySymbolData.SymbolKind.ANONYMOUS_INIT_SYMBOL
+        is IrLocalDelegatedPropertySymbol -> BinarySymbolData.SymbolKind.LOCAL_DELEGATED_PROPERTY_SYMBOL
+        is IrFileSymbol -> BinarySymbolData.SymbolKind.FILE_SYMBOL
+
         else -> error("Unexpected symbol kind $this")
     }
 }
@@ -70,6 +77,7 @@ class CompatibilityMode(val abiVersion: KotlinAbiVersion) {
     }
 }
 
+@OptIn(IrLinkerInternalApi::class)
 abstract class IrModuleDeserializer(
     val moduleFragment: IrModuleFragment,
     val libraryAbiVersion: KotlinAbiVersion,
@@ -84,25 +92,23 @@ abstract class IrModuleDeserializer(
      * Null value means that the set of packages is unknown (or not feasible to be provided).
      * In that case the module may be probed for every sought signature, just in case.
      */
-    abstract fun getDefinedPackageNames(): Set<FqName>?
+    abstract val contributedPackageNames: Set<FqName>?
 
     open val preferLinkingToTheCurrentModule: Boolean get() = true
 
+    /**
+     * Looks up the symbol with the given [SignatureAndKind.signature] and [SignatureAndKind.kind] in this module and schedules
+     * the corresponding declaration for deserialization.
+     *
+     * The declaration is not necessarily deserialized by this call, so the returned symbol may be unbound.
+     * It becomes bound when the deserialization queue of this module is processed, see [deserializeReachableDeclarations].
+     *
+     * @return The symbol, or `null` if this module does not contain a declaration with the given [signatureAndKind].
+     */
+    @IrLinkerInternalApi
+    abstract fun findAndEnqueueSymbolOrNull(signatureAndKind: SignatureAndKind): IrSymbol?
+
     abstract operator fun contains(idSig: IdSignature): Boolean
-    abstract fun tryDeserializeIrSymbol(idSig: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol?
-    abstract fun deserializedSymbolNotFound(idSig: IdSignature): Nothing
-
-    open fun referenceSimpleFunctionByLocalSignature(file: IrFile, idSignature: IdSignature): IrSimpleFunctionSymbol =
-        error("Unsupported operation")
-
-    open fun referencePropertyByLocalSignature(file: IrFile, idSignature: IdSignature): IrPropertySymbol =
-        error("Unsupported operation")
-
-    open fun declareIrSymbol(symbol: IrSymbol) {
-        val signature = symbol.signature
-        require(signature != null) { "Symbol is not public API" }
-        deserializeIrSymbolOrFail(signature, symbol.kind())
-    }
 
     abstract val klib: KotlinLibrary
 
@@ -120,24 +126,34 @@ abstract class IrModuleDeserializer(
      */
     open fun deserializeReachableDeclarations() { error("Unsupported Operation") }
 
-    open val strategyResolver: (String) -> DeserializationStrategy = { DeserializationStrategy.ONLY_DECLARATION_HEADERS }
+    open val strategyResolver: DeserializationStrategyResolver = DeserializationStrategy.ONLY_REFERENCED_DECLARATION_HEADERS
 
-    open fun fileDeserializers(): Collection<IrFileDeserializer> = emptyList()
+    open val fileDeserializers: Map<IrFile, IrFileDeserializer> get() = emptyMap()
 
     val compatibilityMode: CompatibilityMode get() = CompatibilityMode(libraryAbiVersion)
 
-    open fun getAllMatchingSignatures(callableId: CallableId, signatureKind: IrDeserializer.TopLevelSymbolKind): List<IdSignature> {
-        return this.fileDeserializers().flatMap {
-            it.getAllMatchingSignatures(callableId, signatureKind)
-        }
-    }
+    /**
+     * Collects signatures of all top-level callables matching the given [topLevelCallableId]
+     * that are defined in this module, and adds them to [output].
+     *
+     * **This is an internal API of the linker.** It is only supposed to be called by [KotlinIrLinker]
+     * and overridden by implementations of [IrModuleDeserializer]. Everyone else should use
+     * [KotlinIrLinker.getAllMatchingSignatures] instead.
+     *
+     * If there are no matching callables in this module, [output] is left unchanged.
+     */
+    @IrLinkerInternalApi
+    abstract fun collectAllMatchingSignatures(
+        topLevelCallableId: TopLevelCallableIdAndKind,
+        output: MutableCollection<IdSignature>,
+    )
+
+    @IrLinkerInternalApi
+    abstract fun finalizeInitialization()
 }
 
-fun IrModuleDeserializer.deserializeIrSymbolOrFail(idSig: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol =
-    tryDeserializeIrSymbol(idSig, symbolKind) ?: deserializedSymbolNotFound(idSig)
-
 // Used to resolve built in symbols like `kotlin.ir.internal.*` or `kotlin.FunctionN`
-@OptIn(InternalSymbolFinderAPI::class)
+@OptIn(IrLinkerInternalApi::class)
 class IrModuleDeserializerWithBuiltIns(
     moduleFragment: IrModuleFragment,
     private val symbolTable: SymbolTable,
@@ -164,40 +180,46 @@ class IrModuleDeserializerWithBuiltIns(
         )
     }
 
-    private val irBuiltInsMap = syntheticProvider.operatorsPackageFragment.declarations.associate {
+    private val irBuiltInsMap: Map<SignatureAndKind, IrSymbol> = syntheticProvider.operatorsPackageFragment.declarations.associate {
         val symbol = (it as IrSymbolOwner).symbol
-        symbol.signature to symbol
+        symbol.signatureAndKind to symbol
     }
 
-    private val builtinPackageNames: Set<FqName> =
-        syntheticProvider.operatorsPackageFragment.declarations
-            .map { it.getPackageFragment().packageFqName }
-            .toSet()
+    // TODO(KT-91417): Drop this legacy map after completely migrating to signature+symbolKind addressing scheme.
+    private val legacyIrBuiltInsMap: Map<IdSignature, IrSymbol> = irBuiltInsMap.mapKeys { it.key.signature }
 
-    override fun getDefinedPackageNames() = delegate.getDefinedPackageNames()?.plus(builtinPackageNames)
+    override val contributedPackageNames: Set<FqName> = buildSet {
+        this += syntheticProvider.operatorsPackageFragment.packageFqName
+        delegate.contributedPackageNames?.let { addAll(it) }
+    }
 
-    private val irBuiltInsCallableIdMap: Map<CallableId, MutableList<IdSignature>> by lazy {
-        buildMap {
+    private val irBuiltInsCallableIdMap: Map<TopLevelCallableIdAndKind, List<IdSignature>> by lazy {
+        buildMap<TopLevelCallableIdAndKind, MutableList<IdSignature>> {
             syntheticProvider.operatorsPackageFragment.declarations.forEach {
                 val symbol = (it as IrSymbolOwner).symbol
-                val callableId = CallableId(it.getPackageFragment().packageFqName, (it as IrDeclarationWithName).name)
-                getOrPut(callableId) { mutableListOf() } += symbol.signature!!
+                putToMultiMap(TopLevelCallableIdAndKind(symbol), symbol.signature!!)
             }
         }
     }
 
+    override fun findAndEnqueueSymbolOrNull(signatureAndKind: SignatureAndKind): IrSymbol? {
+        irBuiltInsMap[signatureAndKind]?.let { return it }
+
+        val [topLevelSignature, topLevelKind] = signatureAndKind.topLevelOrNull() ?: return null
+        if (checkIsFunctionInterface(topLevelSignature) && topLevelKind == CLASS_SYMBOL) {
+            computeFunctionClass(topLevelSignature)
+            return referenceDeserializedSymbol(symbolTable, signatureAndKind)
+        }
+
+        return delegate.findAndEnqueueSymbolOrNull(signatureAndKind)
+    }
+
     override operator fun contains(idSig: IdSignature): Boolean {
         val topLevel = idSig.topLevelSignature()
-        if (topLevel in irBuiltInsMap) return true
+        if (topLevel in legacyIrBuiltInsMap) return true
 
         return checkIsFunctionInterface(topLevel) || idSig in delegate
     }
-
-    override fun referenceSimpleFunctionByLocalSignature(file: IrFile, idSignature: IdSignature) : IrSimpleFunctionSymbol =
-        delegate.referenceSimpleFunctionByLocalSignature(file, idSignature)
-
-    override fun referencePropertyByLocalSignature(file: IrFile, idSignature: IdSignature): IrPropertySymbol =
-        delegate.referencePropertyByLocalSignature(file, idSignature)
 
     override fun deserializeReachableDeclarations() {
         delegate.deserializeReachableDeclarations()
@@ -221,40 +243,17 @@ class IrModuleDeserializerWithBuiltIns(
         }
     }
 
-    override fun tryDeserializeIrSymbol(idSig: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol? {
-        irBuiltInsMap[idSig]?.let { return it }
-
-        val topLevel = idSig.topLevelSignature()
-        if (checkIsFunctionInterface(topLevel)) {
-            computeFunctionClass(topLevel)
-            return referenceDeserializedSymbol(symbolTable, null, symbolKind, idSig)
-        }
-
-        return delegate.tryDeserializeIrSymbol(idSig, symbolKind)
-    }
-
-    override fun deserializedSymbolNotFound(idSig: IdSignature): Nothing = delegate.deserializedSymbolNotFound(idSig)
-
-    override fun declareIrSymbol(symbol: IrSymbol) {
-        val signature = symbol.signature
-        if (signature != null && checkIsFunctionInterface(signature))
-            computeFunctionClass(signature)
-        else delegate.declareIrSymbol(symbol)
-    }
-
     override val klib: KotlinLibrary
         get() = delegate.klib
 
-    override val strategyResolver: (String) -> DeserializationStrategy
-        get() = delegate.strategyResolver
+    override val strategyResolver get() = delegate.strategyResolver
 
     override fun addModuleReachableTopLevel(topLevelDeclarationSignature: IdSignature) {
         delegate.addModuleReachableTopLevel(topLevelDeclarationSignature)
     }
 
-    override fun fileDeserializers(): Collection<IrFileDeserializer> {
-        return delegate.fileDeserializers()
-    }
+    override val fileDeserializers: Map<IrFile, IrFileDeserializer>
+        get() = delegate.fileDeserializers
 
     override fun postProcess() {
         delegate.postProcess()
@@ -267,8 +266,13 @@ class IrModuleDeserializerWithBuiltIns(
         irBuiltIns.functionFactory = syntheticFunctionClassGenerator
     }
 
-    override fun getAllMatchingSignatures(callableId: CallableId, signatureKind: IrDeserializer.TopLevelSymbolKind): List<IdSignature> {
-        irBuiltInsCallableIdMap[callableId]?.let { return it }
-        return super.getAllMatchingSignatures(callableId, signatureKind)
+    override fun collectAllMatchingSignatures(
+        topLevelCallableId: TopLevelCallableIdAndKind,
+        output: MutableCollection<IdSignature>,
+    ) {
+        irBuiltInsCallableIdMap[topLevelCallableId]?.let { output += it }
+        delegate.collectAllMatchingSignatures(topLevelCallableId, output)
     }
+
+    override fun finalizeInitialization() = delegate.finalizeInitialization()
 }

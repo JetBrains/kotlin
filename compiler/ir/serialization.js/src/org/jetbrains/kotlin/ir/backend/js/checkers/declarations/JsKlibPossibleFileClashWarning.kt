@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.ir.backend.js.checkers.declarations
 
-import com.intellij.util.containers.without
 import org.jetbrains.kotlin.backend.common.checkers.CommonKlibDiagnosticContext
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.backend.js.checkers.*
@@ -61,7 +60,7 @@ object JsKlibFileClashChecker : JsKlibModuleChecker<IrModuleFragment> {
                 reporter.at(firstFileWithThisSensitivePath, firstFileWithThisSensitivePath).report(
                     JsKlibErrors.CLASHED_FILES_IN_CASE_INSENSITIVE_FS,
                     clashedFilesByCaseSensitiveData
-                        .without(key)
+                        .minus(key)
                         .values
                         .flatten()
                         .map { it.file.fileEntry }

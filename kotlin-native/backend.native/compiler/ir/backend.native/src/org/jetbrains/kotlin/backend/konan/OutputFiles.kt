@@ -4,6 +4,7 @@
  */
 package org.jetbrains.kotlin.backend.konan
 
+import org.jetbrains.kotlin.konan.target.isCache
 import org.jetbrains.kotlin.util.prefixBaseNameIfNot
 import org.jetbrains.kotlin.util.suffixIfNot
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
@@ -73,15 +74,17 @@ class OutputFiles(val outputName: String, target: KonanTarget, val produce: Comp
 
     val inlineFunctionBodiesFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.INLINE_FUNCTION_BODIES_FILE_NAME)
 
-    val classFieldsFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.CLASS_FIELDS_FILE_NAME)
+    val classInfoFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.CLASS_INFO_FILE_NAME)
 
     val eagerInitializedPropertiesFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.EAGER_INITIALIZED_PROPERTIES_FILE_NAME)
 
-    val trivialGettersFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.TRIVIAL_GETTERS_FILE_NAME)
+    val rawValGettersFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.RAW_VAL_GETTERS_FILE_NAME)
 
     val objCAdaptersFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.OBJC_ADAPTERS_FILE_NAME)
 
     val partialLinkageIssuesFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.PARTIAL_LINKAGE_ISSUES_FILE_NAME)
+
+    val classHierarchyFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.CLASS_HIERARCHY_FILE_NAME)
 
     private fun String.fullOutputName() = prefixBaseNameIfNeeded(prefix).suffixIfNeeded(suffix)
 

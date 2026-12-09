@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.compilerFacility.AbstractCompilerFacilityTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compilerFacility.AbstractCompilerFacilityTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -87,6 +87,24 @@ public class FirIdeNormalAnalysisLibrarySourceModuleCompilerFacilityTestGenerate
   }
 
   @Test
+  @TestMetadata("companionBlockDelegatedProperty.kt")
+  public void testCompanionBlockDelegatedProperty() {
+    run("companionBlockDelegatedProperty.kt");
+  }
+
+  @Test
+  @TestMetadata("companionBlocks.kt")
+  public void testCompanionBlocks() {
+    run("companionBlocks.kt");
+  }
+
+  @Test
+  @TestMetadata("companionBlocksFromLibrary.kt")
+  public void testCompanionBlocksFromLibrary() {
+    run("companionBlocksFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("defaultImpls.kt")
   public void testDefaultImpls() {
     run("defaultImpls.kt");
@@ -108,6 +126,24 @@ public class FirIdeNormalAnalysisLibrarySourceModuleCompilerFacilityTestGenerate
   @TestMetadata("dependencyBetweenBinaryLibraries.kt")
   public void testDependencyBetweenBinaryLibraries() {
     run("dependencyBetweenBinaryLibraries.kt");
+  }
+
+  @Test
+  @TestMetadata("explicitInlineValueClass.kt")
+  public void testExplicitInlineValueClass() {
+    run("explicitInlineValueClass.kt");
+  }
+
+  @Test
+  @TestMetadata("explicitInlineValueClassFromAbiJar.kt")
+  public void testExplicitInlineValueClassFromAbiJar() {
+    run("explicitInlineValueClassFromAbiJar.kt");
+  }
+
+  @Test
+  @TestMetadata("explicitInlineValueClassFromLibrary.kt")
+  public void testExplicitInlineValueClassFromLibrary() {
+    run("explicitInlineValueClassFromLibrary.kt");
   }
 
   @Test
@@ -478,6 +514,18 @@ public class FirIdeNormalAnalysisLibrarySourceModuleCompilerFacilityTestGenerate
     }
 
     @Test
+    @TestMetadata("insideCompanionBlockFunction.kt")
+    public void testInsideCompanionBlockFunction() {
+      run("insideCompanionBlockFunction.kt");
+    }
+
+    @Test
+    @TestMetadata("insideCompanionExtension.kt")
+    public void testInsideCompanionExtension() {
+      run("insideCompanionExtension.kt");
+    }
+
+    @Test
     @TestMetadata("insideLocalObject.kt")
     public void testInsideLocalObject() {
       run("insideLocalObject.kt");
@@ -487,6 +535,18 @@ public class FirIdeNormalAnalysisLibrarySourceModuleCompilerFacilityTestGenerate
     @TestMetadata("intersectionOverrideFromSourceSession.kt")
     public void testIntersectionOverrideFromSourceSession() {
       run("intersectionOverrideFromSourceSession.kt");
+    }
+
+    @Test
+    @TestMetadata("javaModuleDoesNotReadSourceModule.kt")
+    public void testJavaModuleDoesNotReadSourceModule() {
+      run("javaModuleDoesNotReadSourceModule.kt");
+    }
+
+    @Test
+    @TestMetadata("javaModuleReadsSourceModule.kt")
+    public void testJavaModuleReadsSourceModule() {
+      run("javaModuleReadsSourceModule.kt");
     }
 
     @Test
@@ -583,6 +643,12 @@ public class FirIdeNormalAnalysisLibrarySourceModuleCompilerFacilityTestGenerate
     @TestMetadata("resultNothingSmartCast.kt")
     public void testResultNothingSmartCast() {
       run("resultNothingSmartCast.kt");
+    }
+
+    @Test
+    @TestMetadata("similarOverloadsFromDifferentLibraries.kt")
+    public void testSimilarOverloadsFromDifferentLibraries() {
+      run("similarOverloadsFromDifferentLibraries.kt");
     }
 
     @Test

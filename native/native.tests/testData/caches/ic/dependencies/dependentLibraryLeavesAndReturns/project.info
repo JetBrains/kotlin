@@ -1,0 +1,23 @@
+// DISABLE_NATIVE: targetFamily=MINGW
+
+
+// The per-file cache of x holds the vtable of x.X, which is laid out over its superclass y.Y: the only own slot is X.own().
+// Then x leaves the link for one step, and y.Y gets a virtual method in that step, which y.yv() calls.
+// Nobody walks the dependency of x.kt on y.kt in that step, because x is not in the link.
+// When x comes back, its cache must be rebuilt: the old vtable of X has X.own() in the slot of Y.added(),
+// so y.yv() would return "x".
+//
+// The klib of x is the same in all the steps: nothing from y is inlined into it.
+
+MODULES: y, x, main
+
+STEP 0:
+    libs: y, x, main
+
+// main does not depend on x anymore, so x is not in the link. y changes the class that x inherits from.
+STEP 1:
+    libs: y, main
+
+// main depends on x again. The klib of x is the one from step 0.
+STEP 2:
+    libs: main

@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.gradle.internals.KOTLIN_NATIVE_IGNORE_DISABLED_TARGE
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeOutputKind
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.util.capitalize
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.gradle.util.runProcess
@@ -429,12 +429,15 @@ class GeneralNativeIT : KGPBaseTest() {
                 }
             }
 
-            build("clean")
-
             buildGradle.appendText(
                 """kotlin.targets["host"].compilations["main"].kotlinOptions.verbose = true"""
             )
+            // verbose only affects logging, so it is not a task input
             build(":compileKotlinHost") {
+                assertTasksUpToDate(":compileKotlinHost")
+            }
+
+            build(":compileKotlinHost", "--rerun") {
                 extractNativeTasksCommandLineArgumentsFromOutput(":compileKotlinHost") {
                     assertCommandLineArgumentsContain("-verbose")
                 }
@@ -932,7 +935,7 @@ class GeneralNativeIT : KGPBaseTest() {
 
     @DisplayName("Checks binary options dsl")
     @GradleTest
-    @TestMetadata("native-binaries")
+    @TestMetadata("native-binaries/executables")
     fun testBinaryOptionsDSL(gradleVersion: GradleVersion) {
         nativeProject("native-binaries/executables", gradleVersion) {
             buildGradleKts.appendText(
@@ -952,7 +955,7 @@ class GeneralNativeIT : KGPBaseTest() {
 
     @DisplayName("Checks binary options property")
     @GradleTest
-    @TestMetadata("native-binaries")
+    @TestMetadata("native-binaries/executables")
     fun testBinaryOptionsProperty(gradleVersion: GradleVersion) {
         nativeProject("native-binaries/executables", gradleVersion) {
             build(
@@ -968,7 +971,7 @@ class GeneralNativeIT : KGPBaseTest() {
 
     @DisplayName("Checks binary options priority")
     @GradleTest
-    @TestMetadata("native-binaries")
+    @TestMetadata("native-binaries/executables")
     fun testBinaryOptionsPriority(gradleVersion: GradleVersion) {
         nativeProject("native-binaries/executables", gradleVersion) {
             buildGradleKts.appendText(
@@ -1061,7 +1064,7 @@ class GeneralNativeIT : KGPBaseTest() {
     // KT-52303
     @DisplayName("Checks that changing build dir applied to binaries")
     @GradleTest
-    @TestMetadata("native-binaries")
+    @TestMetadata("native-binaries/executables")
     fun testBuildDirChangeAppliedToBinaries(gradleVersion: GradleVersion) {
         nativeProject("native-binaries/executables", gradleVersion) {
             buildGradleKts.appendText(
@@ -1117,7 +1120,7 @@ class GeneralNativeIT : KGPBaseTest() {
 
     @DisplayName("Test compiler arguments for K/Native Tasks")
     @GradleTest
-    @TestMetadata("native-binaries")
+    @TestMetadata("native-libraries")
     fun testCompilerArgumentsLogLevel(gradleVersion: GradleVersion) {
         nativeProject("native-libraries", gradleVersion) {
             val updatedBuildOptions = buildOptions.copy(
@@ -1141,7 +1144,6 @@ class GeneralNativeIT : KGPBaseTest() {
     }
 
     @DisplayName("KT-72705: native compile task should not use project's version as an input property")
-    @TestMetadata("emptyKts")
     @OsCondition(enabledOnCI = [OS.MAC])
     @GradleTest
     fun testKotlinNativeCompileTaskDontUseProjectVersionAsAnInput(gradleVersion: GradleVersion) {

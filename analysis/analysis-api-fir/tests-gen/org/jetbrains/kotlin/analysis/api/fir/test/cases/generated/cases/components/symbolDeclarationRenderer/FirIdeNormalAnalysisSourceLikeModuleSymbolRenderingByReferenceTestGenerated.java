@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
 import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
-import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.symbolDeclarationRenderer.AbstractSymbolRenderingByReferenceTest;
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.symbolDeclarationRenderer.AbstractSymbolRenderingByReferenceTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -48,6 +48,38 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolRenderingByReferenceTestG
   @Test
   public void testAllFilesPresentInSymbolByReference() {
     KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/renderer/symbolByReference"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+  }
+
+  @Nested
+  @TestMetadata("analysis/analysis-api/testData/components/renderer/symbolByReference/companionBlocks")
+  @TestDataPath("$PROJECT_ROOT")
+  public class CompanionBlocks {
+    private void run(String fileName) {
+      runTest("analysis/analysis-api/testData/components/renderer/symbolByReference/companionBlocks/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInCompanionBlocks() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/renderer/symbolByReference/companionBlocks"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("javaStaticMembers.kt")
+    public void testJavaStaticMembers() {
+      run("javaStaticMembers.kt");
+    }
+
+    @Test
+    @TestMetadata("libraryClass.kt")
+    public void testLibraryClass() {
+      run("libraryClass.kt");
+    }
+
+    @Test
+    @TestMetadata("libraryEnum.kt")
+    public void testLibraryEnum() {
+      run("libraryEnum.kt");
+    }
   }
 
   @Nested

@@ -11,9 +11,11 @@ import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalMainFunctionArgumentsDsl
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBrowserDsl
+import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.includeBuild
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.includeBuild
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -23,6 +25,7 @@ import kotlin.test.assertTrue
     // Temp smoke test until KT-80311. Only check the latest Gradle for faster CI and simpler tests.
     minVersion = TestVersions.Gradle.MAX_SUPPORTED
 )
+@MustRunOnChangesInGradle
 class ProjectIsolationJsIT : KGPBaseTest() {
 
     override val defaultBuildOptions: BuildOptions
@@ -51,7 +54,84 @@ class ProjectIsolationJsIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("Installing the npm dependencies of the shared npm projects should be compatible with project isolation")
+    @GradleTest
+    fun testSharedNpmProjectInstall(gradleVersion: GradleVersion) {
+        project(
+            "emptyKts",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview),
+        ) {
+            applyKotlinEcosystemSettingsPlugin()
+            plugins {
+                kotlin("multiplatform").apply(false)
+            }
+
+            includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "lib") {
+                buildScriptInjection {
+                    project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                    kotlinMultiplatform.apply {
+                        js { nodejs() }
+                        wasmJs { nodejs() }
+                        sourceSets.getByName("commonMain").dependencies {
+                            npm("is-even", "1.0.0")
+                        }
+                    }
+                }
+            }
+
+            includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "app") {
+                buildScriptInjection {
+                    project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                    kotlinMultiplatform.apply {
+                        js { nodejs() }
+                        wasmJs { nodejs() }
+                        sourceSets.getByName("commonMain").dependencies {
+                            implementation(project(":lib"))
+                        }
+                    }
+                }
+            }
+
+            val installTasks = listOf(
+                ":kotlinJsSetupSharedNpmProject",
+                ":kotlinWasmJsSetupSharedNpmProject",
+                ":kotlinInstallJsNpmDependencies",
+                ":kotlinInstallWasmJsNpmDependencies",
+            )
+
+            build(":kotlinNpmInstall", NODE_JS_TOOLCHAIN_DOWNLOAD) {
+                assertConfigurationCacheStored()
+                assertTasksExecuted(installTasks)
+                for (platform in listOf("js", "wasmJs")) {
+                    val isEven = projectPath.resolve("build/$platform/shared-npm-project/node_modules/is-even/package.json")
+                    assertFileExists(isEven)
+                    assertEquals("1.0.0", fromSrcPackageJson(isEven.toFile())?.version, "version of $isEven")
+                }
+            }
+
+            // The lock files were stored after the previous install, which changed the input of the install tasks.
+            build(":kotlinNpmInstall", NODE_JS_TOOLCHAIN_DOWNLOAD) {
+                assertConfigurationCacheReused()
+                assertTasksExecuted(":kotlinInstallJsNpmDependencies", ":kotlinInstallWasmJsNpmDependencies")
+            }
+
+            build(":kotlinNpmInstall", NODE_JS_TOOLCHAIN_DOWNLOAD) {
+                assertConfigurationCacheReused()
+                assertTasksUpToDate(installTasks)
+            }
+
+            build(":kotlinUpgradePackageLock", NODE_JS_TOOLCHAIN_DOWNLOAD) {
+                assertTasksExecuted(":kotlinUpgradeJsPackageLock", ":kotlinUpgradeWasmJsPackageLock")
+                // The npm dependencies are unchanged, so the upgraded lock files are identical to the already stored ones.
+                assertTasksUpToDate(":kotlinStoreJsPackageLock", ":kotlinStoreWasmJsPackageLock")
+            }
+        }
+    }
+
     companion object {
+        private const val NODE_JS_TOOLCHAIN_DOWNLOAD = "-Pkotlin.js.nodeJsToolchainMode=download"
+
         internal fun BuildOptions.sharedNpmDependenciesPerProject(): BuildOptions =
             copy(freeArgs = freeArgs + "-Pkotlin.internal.npm.sharedNpmDependenciesProjectMode=PER-PROJECT")
 

@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.analysis.test.framework.base
 import com.intellij.mock.MockApplication
 import com.intellij.mock.MockProject
 import com.intellij.openapi.util.Disposer
+import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.openapi.vfs.VirtualFileFilter
 import com.intellij.psi.AbstractFileViewProvider
 import com.intellij.psi.impl.PsiManagerEx
 import com.intellij.psi.stubs.StubElement
@@ -61,8 +63,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.TestInfo
 import java.io.IOException
 import java.nio.file.Path
-import kotlin.io.path.exists
-import kotlin.io.path.nameWithoutExtension
 
 /**
  * The base class for all Analysis API-based tests.
@@ -215,19 +215,38 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
     /**
      * Runs the given [action] with an assertion that fails the test on any attempt to load the AST of [file].
      *
+     * The assertion throws [AstLoadingAssertionError] itself rather than letting [com.intellij.psi.impl.source.PsiFileImpl] report the
+     * access via `Logger.error`. The logger dumps each error with its stack trace to stderr, even when the test expects the error and
+     * catches it (see `AbstractLLStubBasedTest.computeAstLoadingAware`), which floods the test log.
+     *
      * @see com.intellij.psi.impl.source.PsiFileImpl.loadTreeElement
      * @see com.intellij.psi.impl.PsiManagerEx.isAssertOnFileLoading
      */
     protected fun <T> withAstLoadingAssertion(file: KtFile, action: () -> T): T {
         val virtualFile = file.virtualFile
         val disposable = Disposer.newDisposable("AST loading assertion")
-        (file.manager as PsiManagerEx).setAssertOnFileLoadingFilter({ it == virtualFile }, disposable)
+        val filter = VirtualFileFilter {
+            if (it == virtualFile) {
+                throw AstLoadingAssertionError(it)
+            }
+
+            false
+        }
+
+        (file.manager as PsiManagerEx).setAssertOnFileLoadingFilter(filter, disposable)
         return try {
             action()
         } finally {
             Disposer.dispose(disposable)
         }
     }
+
+    /**
+     * Thrown by [withAstLoadingAssertion] on an attempt to load the AST of [file].
+     */
+    protected class AstLoadingAssertionError(file: VirtualFile) : AssertionError(
+        "AST loading is not allowed for '${file.presentableUrl}' in the stub-based part of the test"
+    )
 
     /**
      * Computes [KtClassOrObject.isLocal] for every class stub of the stub-based [file] without loading its AST.
@@ -286,6 +305,7 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
          * so the environment is already initialized (see [AnalysisApiEnvironmentManager][org.jetbrains.kotlin.analysis.test.framework.services.AnalysisApiEnvironmentManager]).
          */
         override fun preprocessModuleStructure(moduleStructure: TestModuleStructure) {
+            @Suppress("UnstableApiUsage")
             val application = testServices.environmentManager.getApplication() as MockApplication
             val project = testServices.environmentManager.getProject() as MockProject
 
@@ -364,7 +384,8 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
      * Checks whether the [actual] string matches the content of the test output file.
      *
      * If [actual] is `null`, asserts that the corresponding test output file does not exist. If the file exists, it will be deleted
-     * (in UPDATE mode or CHECK mode locally) and an assertion error is raised (in CHECK mode). Only the write-target file is checked —
+     * (in UPDATE mode, or in CHECK mode in a plain local test run) and an assertion error is raised (in CHECK mode).
+     * `checkTestData` and TeamCity runs never modify files. Only the write-target file is checked —
      * fallback files in the variant chain are not affected.
      *
      * If a non-empty [variantChain] is specified, the function will firstly check whether test output files with any of the
@@ -375,7 +396,7 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
      * test output file.
      *
      * If none of the test output files exist, the function creates an output file, writes the content of [actual] to it, and throws
-     * an exception.
+     * an exception. In `checkTestData` and on TeamCity, it only throws.
      *
      * If a [subdirectoryName] is specified, the test output file will be resolved in the given subdirectory, instead of as a sibling of the
      * test data. The purpose of this setting is to allow tests to define multiple sets of output files, e.g. for tests that share the same
@@ -407,7 +428,8 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
      * Checks whether the [actual] string matches the content of the test output file.
      *
      * If [actual] is `null`, asserts that the corresponding test output file does not exist. If the file exists, it will be deleted
-     * (in UPDATE mode or CHECK mode locally) and an assertion error is raised (in CHECK mode). Only the write-target file is checked —
+     * (in UPDATE mode, or in CHECK mode in a plain local test run) and an assertion error is raised (in CHECK mode).
+     * `checkTestData` and TeamCity runs never modify files. Only the write-target file is checked —
      * fallback files in the variant chain are not affected.
      *
      * If a non-empty [variantChain] is specified, the function will firstly check whether test output files with any of the
@@ -420,7 +442,7 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
      * Before comparing [actual] against the content of test files, applies [sanitizer] to [actual] and the text of the output files.
      *
      * If none of the test output files exist, the function creates an output file, writes the sanitized content of [actual] to it,
-     * and throws an exception.
+     * and throws an exception. In `checkTestData` and on TeamCity, it only throws.
      *
      * If a [subdirectoryName] is specified, the test output file will be resolved in the given subdirectory, instead of as a sibling of the
      * test data. The purpose of this setting is to allow tests to define multiple sets of output files, e.g. for tests that share the same
@@ -440,14 +462,8 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
         variantChain: TestVariantChain = this.variantChain,
         sanitizer: (String) -> String = testServices.testOutputSanitizerOrDefault
     ) {
-        val resolvedPath = if (subdirectoryName != null) {
-            testDataPath.resolveSibling(subdirectoryName).resolve(testDataPath.fileName)
-        } else {
-            testDataPath
-        }
-
         ManagedTestAssertions.assertEqualsToTestDataFile(
-            testDataPath = resolvedPath,
+            testDataPath = resolveTestDataPath(subdirectoryName),
             actual = actual,
             variantChain = variantChain,
             extension = extension,
@@ -456,50 +472,31 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
     }
 
     /**
-     * Returns the test output file with any of the [variantChain] if it exists, or the non-variant (default) test output file.
+     * Returns the test output file [assertEqualsToTestOutputFile] compares with: the file of the most specific variant of [testPrefixes]
+     * that exists, or the non-variant (default) test output file.
      *
      * If a [subdirectoryName] is specified, the test output file will be resolved in the given subdirectory, instead of as a sibling of the
      * test data.
      *
      * @see assertEqualsToTestOutputFile
+     * @see ManagedTestAssertions.findExpectedFile
      */
     protected fun getTestOutputFile(
         extension: String = "txt",
         subdirectoryName: String? = null,
         testPrefixes: List<String> = variantChain,
-    ): Path {
-        for (variant in testPrefixes) {
-            findVariantTestOutputFile(extension, subdirectoryName, variant)?.let { return it }
-        }
-        return getDefaultTestOutputFile(extension, subdirectoryName)
-    }
+    ): Path = ManagedTestAssertions.findExpectedFile(resolveTestDataPath(subdirectoryName), testPrefixes, extension)
 
     /**
-     * Returns the default test output file without a variant. The file is resolved in the given [subdirectoryName] directory, or as a
-     * sibling of the test data file if no [subdirectoryName] is provided.
+     * The test data path whose sibling files are the test output files: the test data itself, or its namesake in the given
+     * [subdirectoryName].
      */
-    private fun getDefaultTestOutputFile(extension: String, subdirectoryName: String?): Path =
-        buildTestOutputFilePath(extension, subdirectoryName, variant = null)
-
-    /**
-     * Returns the test output file with the given [variant] if it exists. The file is resolved in the given [subdirectoryName]
-     * directory, or as a sibling of the test data file if no [subdirectoryName] is provided.
-     */
-    private fun findVariantTestOutputFile(extension: String, subdirectoryName: String?, variant: String): Path? =
-        buildTestOutputFilePath(extension, subdirectoryName, variant).takeIf { it.exists() }
-
-    private fun buildTestOutputFilePath(extension: String, subdirectoryName: String?, variant: String?): Path {
-        val extensionWithDot = "." + extension.removePrefix(".")
-        val baseName = testDataPath.nameWithoutExtension
-        val directoryPath = subdirectoryName?.let { testDataPath.resolveSibling(it) } ?: testDataPath.parent
-
-        val relativePath = if (variant != null) {
-            "$baseName.$variant$extensionWithDot"
+    private fun resolveTestDataPath(subdirectoryName: String?): Path =
+        if (subdirectoryName != null) {
+            testDataPath.resolveSibling(subdirectoryName).resolve(testDataPath.fileName)
         } else {
-            baseName + extensionWithDot
+            testDataPath
         }
-        return directoryPath.resolve(relativePath)
-    }
 
     private val configure: TestConfigurationBuilder.() -> Unit = {
         globalDefaults {

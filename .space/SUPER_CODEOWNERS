@@ -1,0 +1,32 @@
+# This file declares ownership for super approvers.
+# It's format is the same as for `CODEOWNERS`. For additional information refer to it.
+
+# SPACE_OWNER: "Kotlin Compiler Super Approvers"
+
+/compiler/ "Kotlin Compiler Super Approvers"
+/core/ "Kotlin Compiler Super Approvers"
+/generators/ "Kotlin Compiler Super Approvers"
+/js/ "Kotlin Compiler Super Approvers"
+/kotlin-native/ "Kotlin Compiler Super Approvers"
+/native/ "Kotlin Compiler Super Approvers"
+
+/plugins/allopen/ "Kotlin Compiler Super Approvers"
+/plugins/assign-plugin/ "Kotlin Compiler Super Approvers"
+/plugins/atomicfu/ "Kotlin Compiler Super Approvers"
+# /plugins/compose/ "Google Compose"
+/plugins/plugin-sandbox/ "Kotlin Compiler Super Approvers"
+/plugins/jvm-abi-gen/ "Kotlin Compiler Super Approvers"
+/plugins/kapt/ "Kotlin Compiler Super Approvers"
+/plugins/kotlinx-serialization/ "Kotlin Compiler Super Approvers"
+/plugins/js-plain-objects/ "Kotlin Compiler Super Approvers"
+/plugins/lombok/ "Kotlin Compiler Super Approvers"
+/plugins/noarg/ "Kotlin Compiler Super Approvers"
+# /plugins/parcelize/ "Parcelize"
+/plugins/power-assert/ "Kotlin Compiler Super Approvers"
+/plugins/sam-with-receiver/ "Kotlin Compiler Super Approvers"
+/plugins/scripting/ "Kotlin Compiler Super Approvers"
+/plugins/plugins-interactions-testing/ "Kotlin Compiler Super Approvers"
+/plugins/kotlin-dataframe/ "Kotlin Compiler Super Approvers"
+/plugins/test-plugins/ "Kotlin Compiler Super Approvers"
+
+/wasm/ "Kotlin Compiler Super Approvers"

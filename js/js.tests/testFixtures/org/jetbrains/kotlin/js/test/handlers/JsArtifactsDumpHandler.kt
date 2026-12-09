@@ -32,6 +32,8 @@ object JsArtifactsDumpHandler {
         TranslationMode.PER_MODULE_PROD_MINIMIZED_NAMES,
         TranslationMode.PER_FILE_DEV,
         TranslationMode.PER_FILE_PROD_MINIMIZED_NAMES,
+        TranslationMode.PER_CLASS_DEV,
+        TranslationMode.PER_CLASS_PROD_MINIMIZED_NAMES,
     )
 
     class Suppressor(testServices: TestServices) : TestFailureSuppressor(testServices) {
@@ -40,7 +42,10 @@ object JsArtifactsDumpHandler {
             return failedAssertions.map {
                 val cause = it.cause as? ScriptExecutionException ?: return@map it
                 it.withReplacedCause(
-                    ScriptExecutionException(cause.stdout.replacePaths(testServices), cause.stderr.replacePaths(testServices)).apply {
+                    ScriptExecutionException(
+                        pointAtDumpedArtifacts(cause.stdout, testServices),
+                        pointAtDumpedArtifacts(cause.stderr, testServices),
+                    ).apply {
                         stackTrace = cause.stackTrace
                     }
                 )
@@ -59,11 +64,12 @@ object JsArtifactsDumpHandler {
         }
     }
 
-    private fun String.replacePaths(testServices: TestServices): String = supportedTranslationModes.fold(this) { s, translationMode ->
-        val outputDir = getOutputDir(translationMode, testServices)
-        val artifactDir = JsEnvironmentConfigurator.getJsArtifactsOutputDir(testServices, translationMode)
-        s.replace(artifactDir.absolutePath + "/", outputDir.absolutePath + "/")
-    }
+    fun pointAtDumpedArtifacts(text: String, testServices: TestServices): String =
+        supportedTranslationModes.fold(text) { s, translationMode ->
+            val outputDir = getOutputDir(translationMode, testServices)
+            val artifactDir = JsEnvironmentConfigurator.getJsArtifactsOutputDir(testServices, translationMode)
+            s.replace(artifactDir.absolutePath + "/", outputDir.absolutePath + "/")
+        }
 
     private fun getOutputDir(translationMode: TranslationMode, testServices: TestServices): File {
         val prefix = when (translationMode) {
@@ -76,6 +82,9 @@ object JsArtifactsDumpHandler {
             TranslationMode.PER_FILE_DEV -> "out-per-file"
             TranslationMode.PER_FILE_PROD -> unreachableBranch(translationMode)
             TranslationMode.PER_FILE_PROD_MINIMIZED_NAMES -> "out-per-file-min"
+            TranslationMode.PER_CLASS_DEV -> "out-per-class"
+            TranslationMode.PER_CLASS_PROD -> unreachableBranch(translationMode)
+            TranslationMode.PER_CLASS_PROD_MINIMIZED_NAMES -> "out-per-class-min"
         }
         return testServices.compiledTestOutputDirectory(
             prefix,

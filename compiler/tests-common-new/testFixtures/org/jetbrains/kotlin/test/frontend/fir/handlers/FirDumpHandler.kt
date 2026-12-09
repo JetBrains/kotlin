@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.fir.extensions.generatedNestedClassifiers
 import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.renderer.*
 import org.jetbrains.kotlin.fir.symbols.lazyDeclarationResolver
-import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.CHECK_BYTECODE_LISTING
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.DISABLE_TYPEALIAS_EXPANSION
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.DISABLE_FIR_DUMP_HANDLER
@@ -25,7 +24,7 @@ import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.RENDER_SPEC
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.USE_LATEST_LANGUAGE_VERSION
 import org.jetbrains.kotlin.test.directives.TestDumpDirectives
 import org.jetbrains.kotlin.test.directives.assertEqualsToDump
-import org.jetbrains.kotlin.test.directives.getClassifiedDumpFile
+import org.jetbrains.kotlin.test.directives.getOwnDumpFile
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
 import org.jetbrains.kotlin.test.frontend.fir.FirOutputArtifact
@@ -40,7 +39,6 @@ class FirDumpHandler(
     testServices: TestServices
 ) : FirAnalysisHandler(testServices) {
     private val dumper: MultiModuleInfoDumper = MultiModuleInfoDumper()
-    private var byteCodeListingEnabled = false
 
     override val directiveContainers: List<DirectivesContainer>
         get() = listOf(TestDumpDirectives, FirDiagnosticsDirectives)
@@ -49,9 +47,8 @@ class FirDumpHandler(
         if (module.directives.shouldSkip()) return
         for (part in info.partsForDependsOnModules) {
             val currentModule = part.module
-            byteCodeListingEnabled = byteCodeListingEnabled || CHECK_BYTECODE_LISTING in module.directives
             val isFirDumpEnabled = FirDiagnosticsDirectives.FIR_DUMP in currentModule.directives ||
-                    testServices.moduleStructure.getClassifiedDumpFile(getDumpExtension()).exists()
+                    testServices.getOwnDumpFile(getDumpExtension()).exists()
 
             if (!isFirDumpEnabled) return
 
@@ -84,7 +81,7 @@ class FirDumpHandler(
         assertEqualsToDump(getDumpExtension(), actualText)
     }
 
-    private fun getDumpExtension(): String = if (byteCodeListingEnabled) ".fir2.txt" else ".fir.txt"
+    private fun getDumpExtension(): String = ".fir.txt"
 
     private class FirClassMemberRendererWithGeneratedDeclarations(val session: FirSession) : FirClassMemberRenderer() {
         override fun render(regularClass: FirRegularClass) {

@@ -6,11 +6,8 @@
 package org.jetbrains.kotlin.backend.common.serialization
 
 import org.jetbrains.kotlin.backend.common.serialization.IrDeserializationSettings.DeserializeFunctionBodies
-import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
-import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.library.KotlinAbiVersion
@@ -20,6 +17,8 @@ import org.jetbrains.kotlin.library.components.irOrFail
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.protobuf.CodedInputStream
 import org.jetbrains.kotlin.protobuf.ExtensionRegistryLite
+import org.jetbrains.kotlin.utils.pollFirst
+import org.jetbrains.kotlin.utils.putToMultiMap
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrFile as ProtoFile
 
 /**
@@ -30,32 +29,40 @@ import org.jetbrains.kotlin.backend.common.serialization.proto.IrFile as ProtoFi
  *   Type aliases don't need to be (de)serialized anymore. See KT-86632.
  *   The only case for enabling it is the klib tool and its ability to dump (even older) KLIBs.
  */
+@OptIn(IrLinkerInternalApi::class)
 abstract class BasicIrModuleDeserializer(
     val linker: KotlinIrLinker,
     moduleFragment: IrModuleFragment,
     override val klib: KotlinLibrary,
-    override val strategyResolver: (String) -> DeserializationStrategy,
+    override val strategyResolver: DeserializationStrategyResolver,
     libraryAbiVersion: KotlinAbiVersion,
     private val allowErrorNodes: Boolean = false,
     private val deserializeTypeAliases: Boolean = false,
 ) : IrModuleDeserializer(moduleFragment, libraryAbiVersion) {
 
-    private val fileToDeserializerMap = mutableMapOf<IrFile, IrFileDeserializer>()
+    /**
+     * The cache of all [IrFileDeserializer]s by [IrFile].
+     */
+    final override val fileDeserializers: Map<IrFile, IrFileDeserializer>
+        field = mutableMapOf<IrFile, IrFileDeserializer>()
+
+    /**
+     * The cache of all [IrFileDeserializer]s by their package [FqName]. The list of deserializers retrieved for a certain
+     * package [FqName] follows the order of [FileDeserializationState]s in [fileDeserializationStates].
+     */
+    private val fileDeserializersByPackage: MutableMap<FqName, MutableList<IrFileDeserializer>> = hashMapOf()
+
+    final override val contributedPackageNames: Set<FqName>
+        get() = fileDeserializersByPackage.keys
 
     private val moduleDeserializationState = ModuleDeserializationState()
 
     protected val fileDeserializationStates: List<FileDeserializationState>
 
-    private val _definedPackageNames = mutableSetOf<FqName>()
-    override fun getDefinedPackageNames(): Set<FqName>? = _definedPackageNames
-
-    protected val moduleReversedFileIndex = hashMapOf<IdSignature, FileDeserializationState>()
+    protected val moduleReversedFileIndex: Map<IdSignature, FileDeserializationState>
+        field = hashMapOf()
 
     protected val ir: KlibIrComponent get() = klib.irOrFail
-
-    override fun fileDeserializers(): Collection<IrFileDeserializer> {
-        return fileToDeserializerMap.values.filterNot { strategyResolver(it.file.fileEntry.name).onDemand }
-    }
 
     init {
         val fileCount = ir.irFileCount
@@ -66,7 +73,6 @@ abstract class BasicIrModuleDeserializer(
                 val fileReader = IrLibraryFileFromBytes(IrKlibBytesSource(ir, i))
                 val file = fileReader.createFile(moduleFragment, fileProto, linker.fileEntryDeserializer)
 
-                _definedPackageNames += file.packageFqName
                 this += deserializeIrFile(
                     fileProto,
                     file,
@@ -83,30 +89,34 @@ abstract class BasicIrModuleDeserializer(
         }
     }
 
-    override fun referenceSimpleFunctionByLocalSignature(file: IrFile, idSignature: IdSignature): IrSimpleFunctionSymbol =
-        fileToDeserializerMap[file]?.symbolDeserializer?.referenceSimpleFunctionByLocalSignature(idSignature)
-            ?: error("No deserializer for file $file in module ${moduleFragment.name}")
+    override fun collectAllMatchingSignatures(
+        topLevelCallableId: TopLevelCallableIdAndKind,
+        output: MutableCollection<IdSignature>,
+    ) {
+        fileDeserializersByPackage[topLevelCallableId.packageFqName]?.forEach { fileDeserializer ->
+            fileDeserializer.collectAllMatchingSignatures(topLevelCallableId, output)
+        }
+    }
 
-    override fun referencePropertyByLocalSignature(file: IrFile, idSignature: IdSignature): IrPropertySymbol =
-        fileToDeserializerMap[file]?.symbolDeserializer?.referencePropertyByLocalSignature(idSignature)
-            ?: error("No deserializer for file $file in module ${moduleFragment.name}")
+    override fun finalizeInitialization() {
+        for (fileState in fileDeserializationStates) {
+            fileState.enqueueDeclarationsToFinalizeInitialization(moduleDeserializationState::enqueueFile)
+        }
+    }
+
+    override fun findAndEnqueueSymbolOrNull(signatureAndKind: SignatureAndKind): IrSymbol? {
+        val topLevel = signatureAndKind.topLevelOrNull() ?: return null
+
+        val fileLocalDeserializationState = moduleReversedFileIndex[topLevel.signature] ?: return null
+
+        fileLocalDeserializationState.addIdSignature(topLevel.signature)
+        moduleDeserializationState.enqueueFile(fileLocalDeserializationState)
+
+        return fileLocalDeserializationState.fileDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signatureAndKind.signature, signatureAndKind.kind)
+    }
 
     // TODO: fix to topLevel checker
     override fun contains(idSig: IdSignature): Boolean = idSig.topLevelSignature() in moduleReversedFileIndex
-
-    override fun tryDeserializeIrSymbol(idSig: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol? {
-        val topLevelSignature = idSig.topLevelSignature()
-        val fileLocalDeserializationState = moduleReversedFileIndex[topLevelSignature] ?: return null
-
-        fileLocalDeserializationState.addIdSignature(topLevelSignature)
-        moduleDeserializationState.enqueueFile(fileLocalDeserializationState)
-
-        return fileLocalDeserializationState.fileDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(idSig, symbolKind)
-    }
-
-    override fun deserializedSymbolNotFound(idSig: IdSignature): Nothing {
-        error("No file for ${idSig.topLevelSignature()} (@ $idSig) in module ${moduleFragment.name}")
-    }
 
     private fun deserializeIrFile(
         fileProto: ProtoFile, file: IrFile, fileReader: IrLibraryFileFromBytes,
@@ -114,7 +124,7 @@ abstract class BasicIrModuleDeserializer(
     ): FileDeserializationState {
         val fileStrategy = strategyResolver(file.fileEntry.name)
 
-        val fileDeserializationState = FileDeserializationStateImpl(
+        val fileDeserializationState = FileDeserializationState(
             linker,
             fileIndex,
             file,
@@ -124,27 +134,22 @@ abstract class BasicIrModuleDeserializer(
                 allowErrorNodes = allowErrorNodes,
                 deserializeFunctionBodies = when {
                     fileStrategy.needBodies -> DeserializeFunctionBodies.ALL
-                    fileStrategy.inlineBodies -> DeserializeFunctionBodies.ONLY_INLINE
+                    fileStrategy.needOnlyInlineBodies -> DeserializeFunctionBodies.ONLY_INLINE
                     else -> DeserializeFunctionBodies.NONE
                 },
                 fixSwappedKProperty2TypeParameterOrder = moduleDeserializer.compatibilityMode.swappedKProperty2TypeParameterOrder,
                 deserializeTypeAliases = deserializeTypeAliases,
+                eagerlyDeserializeExplicitlyExportedDeclarations = fileStrategy.explicitlyExported,
+                deserializeAllTopLevelDeclarations = fileStrategy.theWholeWorld,
             ),
             moduleDeserializer,
         )
 
-        fileToDeserializerMap[file] = fileDeserializationState.fileDeserializer
+        fileDeserializers[file] = fileDeserializationState.fileDeserializer
+        fileDeserializersByPackage.putToMultiMap(file.packageFqName, fileDeserializationState.fileDeserializer)
 
-        val topLevelDeclarations = fileDeserializationState.fileDeserializer.reversedSignatureIndex.keys
-        topLevelDeclarations.forEach {
-            moduleReversedFileIndex.putIfAbsent(it, fileDeserializationState) // TODO Why not simple put?
-        }
-
-        if (fileStrategy.theWholeWorld) {
-            fileDeserializationState.enqueueAllDeclarations()
-        }
-        if (fileStrategy.theWholeWorld || fileStrategy.explicitlyExported) {
-            moduleDeserializationState.enqueueFile(fileDeserializationState)
+        for ([signature, _] in fileDeserializationState.fileDeserializer.topLevelDeclarationIndex.keys) {
+            moduleReversedFileIndex[signature] = fileDeserializationState
         }
 
         return fileDeserializationState
@@ -206,8 +211,8 @@ abstract class BasicIrModuleDeserializer(
          * Run deserialization of top-level declarations previously scheduled for deserialization in the current module.
          */
         fun deserializeReachableDeclarations() {
-            while (filesWithPendingTopLevels.isNotEmpty()) {
-                val pendingFileDeserializationState = filesWithPendingTopLevels.first()
+            while (true) {
+                val pendingFileDeserializationState = filesWithPendingTopLevels.pollFirst() ?: break
 
                 if (pendingFileDeserializationState.fileDeserializer.deserializeFileImplicitDataIfFirstUse()) {
                     // Schedule the IR file for processing by the PL engine only when the implicit file data
@@ -218,8 +223,6 @@ abstract class BasicIrModuleDeserializer(
                     linker.partialLinkageSupport.enqueueFile(pendingFileDeserializationState.file)
                 }
                 pendingFileDeserializationState.deserializeAllFileReachableTopLevel()
-
-                filesWithPendingTopLevels.remove(pendingFileDeserializationState)
             }
         }
     }

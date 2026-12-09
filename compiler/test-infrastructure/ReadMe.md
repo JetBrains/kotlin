@@ -156,7 +156,7 @@ There are many other services, you can find them by looking at inheritors of `Te
 
 #### Compiler configuration provider
 
-[CompilerConfiguration](../config/src/org/jetbrains/kotlin/config/CompilerConfiguration.java) is main class which configures how specific module will be analyzed or compiled and for its setup there is a special service named [CompilerConfigurationProvider](../tests-common-new/testFixtures/org/jetbrains/kotlin/test/services/CompilerConfigurationProvider.kt). It creates `CompilerConfiguration` which is based on list of [EnvironmentConfigurators](testFixtures/org/jetbrains/kotlin/test/services/AbstractEnvironmentConfigurator.kt) which can be registered in test. So if you want to customize compiler configuration you need to modify existing configurator (e.g. [JvmEnvironmentConfigurator](../tests-common-new/testFixtures/org/jetbrains/kotlin/test/services/configuration/JvmEnvironmentConfigurator.kt)) or write your own. Main method of `EnvironmentConfigurator` is `configureCompilerConfiguration` which takes compiler configuration and test module, so you can configure configuration (sorry for tautology) using directives which are applied to specific module.
+[CompilerConfiguration](../config/src/org/jetbrains/kotlin/config/CompilerConfiguration.java) is main class which configures how specific module will be analyzed or compiled and for its setup there is a special service named [CompilerConfigurationProvider](../tests-common-new/testFixtures/org/jetbrains/kotlin/test/services/CompilerConfigurationProvider.kt). It creates `CompilerConfiguration` which is based on list of [EnvironmentConfigurators](testFixtures/org/jetbrains/kotlin/test/services/AbstractEnvironmentConfigurator.kt) which can be registered in test. So if you want to customize compiler configuration you need to modify existing configurator (e.g. [JvmEnvironmentConfigurator](../jvm.tests/testFixtures/org/jetbrains/kotlin/test/services/configuration/JvmEnvironmentConfigurator.kt)) or write your own. Main method of `EnvironmentConfigurator` is `configureCompilerConfiguration` which takes compiler configuration and test module, so you can configure configuration (sorry for tautology) using directives which are applied to specific module.
 
 There are also two additional methods which can be used to provide some simple mapping:
 1. from some value directive to configuration key of same type
@@ -385,7 +385,7 @@ The IR dumps will appear next to the generated `.js` or `.wat` file.
 
 # Massive testdata updating
 
-There is a handler [UpdateTestDataHandler](../tests-common-new/testFixtures/org/jetbrains/kotlin/test/backend/handlers/UpdateTestDataHandler.kt),
+There is a handler [UpdateTestDataHandler](testFixtures/org/jetbrains/kotlin/test/backend/handlers/UpdateTestDataHandler.kt),
 which can be used to update all testData. It is disabled by default. It can be enabled by either changing code,
 or by passing system property `kotlin.test.update.test.data`.
 
@@ -393,6 +393,10 @@ For example, to update all IR text test data by the output of the JVM backend, y
 ```bash
 ./gradlew -Pkotlin.test.update.test.data=true :compiler:fir:fir2ir:test --tests "org.jetbrains.kotlin.test.runners.ir.FirPsiJvmIrTextTestGenerated" --continue
 ```
+
+It leaves alone the files written by the managed assertions of a test implementing `ManagedTest`, such as the `.kt` file with the inline
+diagnostics of a diagnostic test and its dumps (e.g., `.fir.txt`): the [test data manager](../../analysis/AGENTS.md#working-with-test-data)
+updates them. Other files of such a test are still updated by the handler.
 
 # Code style
 

@@ -14,12 +14,14 @@ import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
-import org.jetbrains.kotlin.diagnostics.visibilityModifier
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.SessionHolder
 import org.jetbrains.kotlin.fir.analysis.checkers.*
+import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.context.findClosest
-import org.jetbrains.kotlin.fir.analysis.checkers.syntax.FirDeclarationSyntaxChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.syntax.FirExplicitApiDeclarationChecker.isExplicitVisibilityRequired
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.*
@@ -32,29 +34,26 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.toEffectiveVisibility
 import org.jetbrains.kotlin.fir.types.typeContext
-import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
-import org.jetbrains.kotlin.psi.KtDeclaration
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 
-object RedundantVisibilityModifierSyntaxChecker : FirDeclarationSyntaxChecker<FirDeclaration, KtDeclaration>() {
-
+object RedundantVisibilityModifierSyntaxChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    override fun checkPsiOrLightTree(
-        element: FirDeclaration,
-        source: KtSourceElement,
-    ) {
-        if (element is FirPropertyAccessor || element is FirValueParameter) {
+    override fun check(declaration: FirDeclaration) {
+        if (declaration.source == null) return
+
+        if (declaration is FirPropertyAccessor || declaration is FirValueParameter) {
             return
         }
 
-        if (element is FirConstructor && element.source?.kind is KtFakeSourceElementKind) {
+        if (declaration is FirConstructor && declaration.source?.kind is KtFakeSourceElementKind) {
             return
         }
 
-        when (element) {
-            is FirProperty -> checkPropertyAndReport(element)
+        when (declaration) {
+            is FirProperty -> checkPropertyAndReport(declaration)
             else -> {
-                val defaultVisibility = element.symbol.resolvedStatus?.defaultVisibility ?: Visibilities.DEFAULT_VISIBILITY
-                checkElementAndReport(element, defaultVisibility)
+                val defaultVisibility = declaration.symbol.resolvedStatus?.defaultVisibility ?: Visibilities.DEFAULT_VISIBILITY
+                checkElementAndReport(declaration, defaultVisibility)
             }
         }
     }
@@ -129,15 +128,25 @@ object RedundantVisibilityModifierSyntaxChecker : FirDeclarationSyntaxChecker<Fi
             return
         }
 
-        // In explicit API mode, `public` is explicitly required.
-        val explicitApiMode = context.languageVersionSettings.getFlag(AnalysisFlags.explicitApiMode)
-        if (explicitApiMode != ExplicitApiMode.DISABLED && explicitVisibility == Visibilities.Public) {
+        if (isRequiredByExplicitApi(element, explicitVisibility)) {
             return
         }
 
         if (explicitVisibility == implicitVisibility) {
             reportElement(element)
         }
+    }
+
+    /**
+     * A modifier that explicit API mode forces to write can't also be redundant.
+     * This applies to `public` and any other modifier the explicit API checker would report as missing.
+     */
+    context(context: CheckerContext)
+    private fun isRequiredByExplicitApi(element: FirMemberDeclaration, explicitVisibility: Visibility?): Boolean {
+        if (explicitVisibility == null) return false
+        if (context.languageVersionSettings.getFlag(AnalysisFlags.explicitApiMode) == ExplicitApiMode.DISABLED) return false
+
+        return explicitVisibility == Visibilities.Public || isExplicitVisibilityRequired(element)
     }
 
     private val FirElement.isPropertyFromParameter: Boolean
@@ -148,6 +157,7 @@ object RedundantVisibilityModifierSyntaxChecker : FirDeclarationSyntaxChecker<Fi
         reporter.reportOn(element.source, FirErrors.REDUNDANT_VISIBILITY_MODIFIER)
     }
 
+    context(context: CheckerContext)
     private fun FirProperty.canMakeSetterMoreAccessible(setterImplicitVisibility: Visibility?): Boolean {
         if (!isOverride) {
             return false
@@ -164,16 +174,14 @@ object RedundantVisibilityModifierSyntaxChecker : FirDeclarationSyntaxChecker<Fi
         return setterImplicitVisibility != visibility
     }
 
+    context(context: CheckerContext)
     private val FirProperty.hasSetterWithImplicitVisibility: Boolean
         get() {
             val theSetter = setter ?: return false
-
-            if (source?.lighterASTNode == theSetter.source?.lighterASTNode) {
-                return true
-            }
-
-            val theSource = theSetter.source ?: return true
-            return theSource.explicitVisibility == null
+            val setterSource = theSetter.source ?: return true
+            // The setter isn't declared explicitly (its source is the property itself, a constructor parameter, etc.)
+            if (setterSource.syntaxId != KotlinSyntaxNodeTypeIds.PROPERTY_ACCESSOR) return true
+            return setterSource.explicitVisibility == null
         }
 
     context(context: CheckerContext)
@@ -300,8 +308,6 @@ object RedundantVisibilityModifierSyntaxChecker : FirDeclarationSyntaxChecker<Fi
     }
 }
 
+context(sessionHolder: SessionHolder)
 val KtSourceElement.explicitVisibility: Visibility?
-    get() {
-        val visibilityModifier = treeStructure.visibilityModifier(lighterASTNode)
-        return (visibilityModifier?.tokenType as? KtModifierKeywordToken)?.toVisibilityOrNull()
-    }
+    get() = extractModifierList()?.visibility

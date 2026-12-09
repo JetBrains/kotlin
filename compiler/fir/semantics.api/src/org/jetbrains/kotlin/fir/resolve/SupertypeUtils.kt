@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -12,7 +12,9 @@ import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.FirTypeAlias
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
+import org.jetbrains.kotlin.fir.declarations.fullyExpandedClass
 import org.jetbrains.kotlin.fir.declarations.utils.expandedConeType
+import org.jetbrains.kotlin.fir.declarations.utils.isRichError
 import org.jetbrains.kotlin.fir.declarations.utils.superConeTypes
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
 import org.jetbrains.kotlin.fir.diagnostics.DiagnosticKind
@@ -22,9 +24,9 @@ import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.scopes.FirScope
 import org.jetbrains.kotlin.fir.scopes.FirTypeScope
 import org.jetbrains.kotlin.fir.symbols.impl.*
-import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.TypeApproximatorConfiguration
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.types.model.CaptureStatus
@@ -32,11 +34,10 @@ import org.jetbrains.kotlin.utils.SmartList
 import org.jetbrains.kotlin.utils.SmartSet
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.addToStdlib.popLast
-import kotlin.Pair
 
 abstract class SupertypeSupplier {
     abstract fun forClass(firClass: FirClass, useSiteSession: FirSession): List<ConeClassLikeType>
-    abstract fun expansionForTypeAlias(typeAlias: FirTypeAlias, useSiteSession: FirSession): ConeClassLikeType?
+    abstract fun expansionForTypeAlias(typeAlias: FirTypeAlias, useSiteSession: FirSession): ConeSimpleKotlinType?
 
     object Default : SupertypeSupplier() {
         override fun forClass(firClass: FirClass, useSiteSession: FirSession): List<ConeClassLikeType> {
@@ -47,7 +48,7 @@ abstract class SupertypeSupplier {
             return firClass.superConeTypes
         }
 
-        override fun expansionForTypeAlias(typeAlias: FirTypeAlias, useSiteSession: FirSession): ConeClassLikeType? {
+        override fun expansionForTypeAlias(typeAlias: FirTypeAlias, useSiteSession: FirSession): ConeSimpleKotlinType? {
             typeAlias.lazyResolveToPhase(FirResolvePhase.SUPER_TYPES)
             return typeAlias.expandedConeType
         }
@@ -141,40 +142,6 @@ fun FirClass.isSubclassOf(
     }
 }
 
-fun FirClass.isThereLoopInSupertypes(session: FirSession): Boolean {
-    val visitedSymbols: MutableSet<FirClassifierSymbol<*>> = SmartSet.create()
-    val inProcess: MutableSet<FirClassifierSymbol<*>> = mutableSetOf()
-
-    var isThereLoop = false
-
-    fun dfs(current: FirClassifierSymbol<*>) {
-        if (current in visitedSymbols) return
-        if (!inProcess.add(current)) {
-            isThereLoop = true
-            return
-        }
-
-        when (val fir = current.fir) {
-            is FirClass -> {
-                fir.superConeTypes.forEach {
-                    it.lookupTag.toSymbol(session)?.let(::dfs)
-                }
-            }
-            is FirTypeAlias -> {
-                fir.expandedConeType?.lookupTag?.toSymbol(session)?.let(::dfs)
-            }
-            else -> {}
-        }
-
-        visitedSymbols.add(current)
-        inProcess.remove(current)
-    }
-
-    dfs(symbol)
-
-    return isThereLoop
-}
-
 fun lookupSuperTypes(
     symbol: FirClassLikeSymbol<*>,
     lookupInterfaces: Boolean,
@@ -244,7 +211,8 @@ private fun computeNonTrivialTypeArgumentForScopeSubstitutor(
 fun ConeClassLikeType.computePartialExpansion(
     useSiteSession: FirSession,
     supertypeSupplier: SupertypeSupplier
-): ConeClassLikeType = fullyExpandedType(useSiteSession) { supertypeSupplier.expansionForTypeAlias(it, useSiteSession) }
+): ConeClassLikeType? =
+    fullyExpandedType(useSiteSession) { supertypeSupplier.expansionForTypeAlias(it, useSiteSession) } as? ConeClassLikeType
 
 private fun FirClassLikeSymbol<*>.collectSuperTypes(
     list: MutableList<ConeClassLikeType>,
@@ -293,7 +261,7 @@ inline fun FirClassLikeSymbol<*>.forEachSupertypeWithInheritor(
                     val superClassTypes =
                         supertypeSupplier.forClass(next.fir, useSiteSession).mapNotNull {
                             it.computePartialExpansion(useSiteSession, supertypeSupplier)
-                                .takeIf { type -> lookupInterfaces || type.isClassBasedType(useSiteSession) }
+                                ?.takeIf { type -> lookupInterfaces || type.isClassBasedType(useSiteSession) }
                         }
                     superClassTypes.forEach {
                         onSupertypeAndInheritor(substitutor.substituteOrSelf(it) as ConeClassLikeType, next)
@@ -310,8 +278,8 @@ inline fun FirClassLikeSymbol<*>.forEachSupertypeWithInheritor(
                     }
                 }
                 is FirTypeAliasSymbol -> {
-                    val expansion = supertypeSupplier
-                        .expansionForTypeAlias(next.fir, useSiteSession)
+                    // A type alias to a union type has no supertypes to traverse
+                    val expansion = (supertypeSupplier.expansionForTypeAlias(next.fir, useSiteSession) as? ConeClassLikeType)
                         ?.computePartialExpansion(useSiteSession, supertypeSupplier)
                         ?: return@act emptyList()
                     listOf(expansion to substitutor)
@@ -381,5 +349,41 @@ fun FirClassLikeSymbol<*>.getSuperTypes(
 ): List<ConeClassLikeType> {
     return SmartList<ConeClassLikeType>().also {
         collectSuperTypes(it, SmartSet.create(), recursive, lookupInterfaces, substituteSuperTypes, useSiteSession, supertypeSupplier)
+    }
+}
+
+fun ConeKotlinType.isBoundedByRichError(session: FirSession): Boolean {
+    if (this is ConeUnionType) return this.primaryType.isNothing
+    if (isMarkedNullable) return false
+    val symbol = unwrapToSimpleTypeUsingLowerBound().toSymbol(session) ?: return false
+    return symbol.isBoundedByRichError(session)
+}
+
+private fun FirClassifierSymbol<*>.isBoundedByRichError(session: FirSession): Boolean {
+    return when (this) {
+        is FirRegularClassSymbol -> isRichError || classId == StandardClassIds.RichError
+        // Typealias should only be encountered during first round of supertype resolution.
+        // We return true to not produce bogus errors. If the typealias expansion is not bounded by RichError,
+        // we'll produce the errors during the second round in breakLoops.
+        is FirTypeAliasSymbol -> true
+        // It's safe to access fir because own type parameters and containing class type parameter bounds are guaranteed to be resolved
+        // before resolving the rest of callable signatures.
+        is FirTypeParameterSymbol -> fir.bounds.any { bound ->
+            // We can only encounter unresolved bounds during the first round of type parameter bound resolution,
+            // and even in the second round in red code like `T : T | RichError`.
+            // When the bound is unresolved,
+            // we return true so that we don't produce error types (Non-rich error component must appear first).
+            // Otherwise, the topological sort could be incorrect as we'd miss dependencies in error types.
+            val coneType = bound.coneTypeOrNull
+                // We need to expand typealiases to check for errorness, but using `fullyExpandedType` as is can lead to stack overlow
+                // in recursive type parameters (T : TA<T>) because we call `isBoundedByRichError` in
+                // `AbstractConeSubstitutor.substituteUnionType`.
+                // Because type arguments can't influence error-ness, we replace all type arguments with star projections.
+                ?.withArguments { ConeStarProjection }
+                ?.fullyExpandedType(session)
+                ?: return@isBoundedByRichError true
+            coneType.isBoundedByRichError(session)
+        }
+        is FirAnonymousObjectSymbol -> false
     }
 }

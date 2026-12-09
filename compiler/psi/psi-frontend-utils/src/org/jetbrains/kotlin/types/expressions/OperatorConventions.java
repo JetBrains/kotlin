@@ -44,20 +44,15 @@ public class OperatorConventions {
     public static final ImmutableBiMap<KtSingleValueToken, Name> BINARY_OPERATION_NAMES =
             ImmutableBiMap.copyOf(OperatorTokens.BINARY_OPERATION_NAMES);
 
-    public static final ImmutableSet<KtSingleValueToken> NOT_OVERLOADABLE =
-            ImmutableSet.of(KtTokens.ANDAND, KtTokens.OROR, KtTokens.ELVIS, KtTokens.EQEQEQ, KtTokens.EXCLEQEQEQ);
-    
     public static final ImmutableSet<KtSingleValueToken> INCREMENT_OPERATIONS =
             ImmutableSet.copyOf(OperatorTokens.INCREMENT_OPERATIONS);
 
     public static final ImmutableSet<KtSingleValueToken> COMPARISON_OPERATIONS =
             ImmutableSet.copyOf(OperatorTokens.COMPARISON_OPERATIONS);
 
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static final ImmutableSet<KtSingleValueToken> EQUALS_OPERATIONS =
             ImmutableSet.copyOf(OperatorTokens.EQUALS_OPERATIONS);
-
-    public static final ImmutableSet<KtSingleValueToken> IDENTITY_EQUALS_OPERATIONS =
-            ImmutableSet.copyOf(OperatorTokens.IDENTITY_EQUALS_OPERATIONS);
 
     public static final ImmutableSet<KtSingleValueToken> IN_OPERATIONS =
             ImmutableSet.copyOf(OperatorTokens.IN_OPERATIONS);
@@ -70,6 +65,12 @@ public class OperatorConventions {
 
     public static final Name ASSIGN_METHOD = Name.identifier("assign");
 
+    /**
+     * Maps {@code &&} and {@code ||} to the names {@code and} and {@code or}.
+     *
+     * @deprecated {@code &&} and {@code ||} can't be overloaded, so this map is obsolete and will be removed.
+     */
+    @Deprecated
     public static final ImmutableBiMap<KtSingleValueToken, Name> BOOLEAN_OPERATIONS = ImmutableBiMap.<KtSingleValueToken, Name>builder()
              .put(KtTokens.ANDAND, AND)
              .put(KtTokens.OROR, OR)
@@ -78,6 +79,7 @@ public class OperatorConventions {
     public static final ImmutableSet<Name> CONVENTION_NAMES =
             ImmutableSet.copyOf(OperatorTokens.CONVENTION_NAMES);
 
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static Name getNameForOperationSymbol(@NotNull KtToken token) {
         return OperatorTokens.operationName(token);
@@ -88,6 +90,7 @@ public class OperatorConventions {
         return OperatorTokens.operationName(token, unaryOperations, binaryOperations);
     }
 
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static KtToken getOperationSymbolForName(@NotNull Name name) {
         return OperatorTokens.operationToken(name);

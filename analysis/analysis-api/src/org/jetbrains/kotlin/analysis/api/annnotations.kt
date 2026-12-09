@@ -96,7 +96,7 @@ public annotation class KaContextParameterApi
  * Marks an API as only available in the K2 implementation of the Analysis API.
  * In the K1 implementation, the behavior is undefined.
  */
-@Deprecated("The annotation is obsolete since K1 doesn't provide any implementations anymore", level = DeprecationLevel.ERROR)
+@Deprecated("The annotation is obsolete since K1 doesn't provide any implementations anymore", level = DeprecationLevel.HIDDEN)
 @Target(
     AnnotationTarget.CLASS,
     AnnotationTarget.PROPERTY,
@@ -116,17 +116,6 @@ public annotation class KaK1Unsupported
     AnnotationTarget.FUNCTION,
 )
 internal annotation class KaNoContextParameterBridgeRequired
-
-/**
- * Marks a context parameter bridge that wasn't auto-generated.
- *
- * @see KaContextParameterApi
- */
-@Target(
-    AnnotationTarget.PROPERTY,
-    AnnotationTarget.FUNCTION,
-)
-internal annotation class KaCustomContextParameterBridge
 
 /**
  * Marks a class designed as a service provider interface.

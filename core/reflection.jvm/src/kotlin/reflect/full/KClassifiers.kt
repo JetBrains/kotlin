@@ -24,6 +24,7 @@ import kotlin.reflect.KClassifier
 import kotlin.reflect.KType
 import kotlin.reflect.KTypeProjection
 import kotlin.reflect.jvm.internal.KClassImpl
+import kotlin.reflect.jvm.internal.computeArrayClassifier
 import kotlin.reflect.jvm.internal.types.AbstractKType
 import kotlin.reflect.jvm.internal.types.SimpleKType
 import kotlin.reflect.jvm.internal.types.allTypeParameters
@@ -67,8 +68,11 @@ internal fun KClassifier.createTypeImpl(
         return createK1KType(arguments, nullable, mutableCollectionClass)
     }
 
+    val classifier =
+        if (this is KClass<*> && java.isArray && !java.componentType.isPrimitive) computeArrayClassifier(arguments) else this
+
     return SimpleKType(
-        this,
+        classifier,
         arguments,
         nullable,
         lazyOf(annotations),
@@ -96,11 +100,10 @@ internal fun checkArgumentsSize(parametersSize: Int, argumentsSize: Int) {
 @SinceKotlin("1.1")
 val KClassifier.starProjectedType: KType
     get() {
-        val descriptor = (this as? KClassImpl<*>)?.descriptor
-            ?: return createTypeImpl()
-
-        val typeParameters = descriptor.typeConstructor.parameters
-        if (typeParameters.isEmpty()) return createTypeImpl() // TODO: optimize, get defaultType from ClassDescriptor
-
-        return createTypeImpl(typeParameters.map { KTypeProjection.STAR })
+        val typeParametersSize = when {
+            useK1Implementation -> (this as? KClassImpl<*>)?.descriptor?.typeConstructor?.parameters?.size ?: 0
+            this is KClass<*> -> allTypeParameters().size
+            else -> 0
+        }
+        return createTypeImpl(List(typeParametersSize) { KTypeProjection.STAR })
     }

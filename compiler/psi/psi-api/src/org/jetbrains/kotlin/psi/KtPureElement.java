@@ -28,6 +28,7 @@ public interface KtPureElement {
      * Returns this or parent source element (for synthetic element declarations).
      * Use it only for the purposes of source attribution.
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @NotNull
     KtElement getPsiOrParent();
 

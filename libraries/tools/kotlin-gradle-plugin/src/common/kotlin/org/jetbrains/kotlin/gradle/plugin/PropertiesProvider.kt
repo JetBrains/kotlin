@@ -10,9 +10,10 @@ package org.jetbrains.kotlin.gradle.plugin
 import org.gradle.api.Project
 import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
-import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.compilerRunner.KotlinCompilerArgumentsLogLevel
+import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode
+import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
 import org.jetbrains.kotlin.gradle.fus.internal.isCiBuild
 import org.jetbrains.kotlin.gradle.internal.properties.PropertiesBuildService
 import org.jetbrains.kotlin.gradle.internal.testing.TCServiceMessageOutputStreamHandler.Companion.IGNORE_TCSM_OVERFLOW
@@ -34,7 +35,6 @@ import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLI
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_JS_YARN
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_JVM_ADD_CLASSES_VARIANT
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_ALLOW_MATCHING_BY_REQUESTED_COORDINATES_IN_GMDT
-import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_ENABLE_UKLIBS
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_PUBLICATION_STRATEGY
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_RESOLUTION_STRATEGY
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_SEPARATE_COMPILATION
@@ -44,6 +44,7 @@ import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLI
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_ANDROID_SOURCE_SET_LAYOUT_ANDROID_STYLE_NO_WARN
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_APPLY_DEFAULT_HIERARCHY_TEMPLATE
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_COMPUTE_TRANSFORMED_LIBRARY_CHECKSUM
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_COMPUTE_TRANSFORMED_LIBRARY_VERSION_CHECKSUM
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_ENABLE_CINTEROP_COMMONIZATION
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_ENABLE_OPTIMISTIC_NUMBER_COMMONIZATION
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_ENABLE_PLATFORM_INTEGER_COMMONIZATION
@@ -64,11 +65,16 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinIrJsGeneratedTSValidation
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrOutputGranularity
 import org.jetbrains.kotlin.gradle.targets.wasm.WasmCompilationMode
 import org.jetbrains.kotlin.gradle.targets.wasm.WasmCompilationMode.Companion.toArgument
+import org.jetbrains.kotlin.gradle.targets.wasm.wasiadapter.toolchain.WasiAdapterToolchainMode
+import org.jetbrains.kotlin.gradle.targets.wasm.wasmtools.toolchain.WasmToolsToolchainMode
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsToolchainMode
+import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.CInteropProcess
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
 import org.jetbrains.kotlin.gradle.utils.NativeCompilerDownloader
 import org.jetbrains.kotlin.gradle.utils.localProperties
+import org.jetbrains.kotlin.internal.KgpBuildConstants
+import org.jetbrains.kotlin.internal.compilerRunner.native.toNativeMaxWorkersOrNull
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toUpperCaseAsciiOnly
 import org.jetbrains.kotlin.util.prefixIfNot
@@ -120,6 +126,9 @@ internal class PropertiesProvider private constructor(private val project: Proje
 
     val buildReportJsonDir: String?
         get() = property(PropertyNames.KOTLIN_BUILD_REPORT_JSON_DIR).orNull
+
+    val icEventReport: Boolean
+        get() = booleanProperty("kotlin.build.report.ic_event") ?: false
 
     val buildReportVerbose: Boolean
         get() = booleanProperty("kotlin.build.report.verbose") ?: false
@@ -239,19 +248,12 @@ internal class PropertiesProvider private constructor(private val project: Proje
     val kmpPublicationStrategy: KmpPublicationStrategy
         get() = this.get(KOTLIN_KMP_PUBLICATION_STRATEGY)?.let {
             KmpPublicationStrategy.fromProperty(it)
-        } ?: if (enableUKlibs)
-            KmpPublicationStrategy.UklibPublicationInASingleComponentWithKMPPublication
-        else KmpPublicationStrategy.StandardKMPPublication
+        } ?: KmpPublicationStrategy.StandardKMPPublication
 
     val kmpResolutionStrategy: KmpResolutionStrategy
         get() = this.get(KOTLIN_KMP_RESOLUTION_STRATEGY)?.let {
             KmpResolutionStrategy.fromProperty(it)
-        } ?: if (enableUKlibs)
-            KmpResolutionStrategy.InterlibraryUklibAndPSMResolution_PreferUklibs
-        else KmpResolutionStrategy.StandardKMPResolution
-
-    private val enableUKlibs: Boolean
-        get() = booleanProperty(KOTLIN_KMP_ENABLE_UKLIBS) ?: false
+        } ?: KmpResolutionStrategy.StandardKMPResolution
 
     /**
      * By default, the Source Set Visibility algorithm considers only end-resolved artifact coordinates.
@@ -275,6 +277,10 @@ internal class PropertiesProvider private constructor(private val project: Proje
     // This property disables -${checksum} output path suffix in the GMT transformed output klib to make them testable
     val computeTransformedLibraryChecksum: Boolean
         get() = booleanProperty(KOTLIN_MPP_COMPUTE_TRANSFORMED_LIBRARY_CHECKSUM) ?: true
+
+    // KT-91297: This property uses actual dependency versions in GMT output paths instead of hashing them to help with testability
+    val computeTransformedLibraryVersionChecksum: Boolean
+        get() = booleanProperty(KOTLIN_MPP_COMPUTE_TRANSFORMED_LIBRARY_VERSION_CHECKSUM) ?: true
 
     val mppEnableOptimisticNumberCommonization: Boolean
         get() = booleanProperty(KOTLIN_MPP_ENABLE_OPTIMISTIC_NUMBER_COMMONIZATION) ?: true
@@ -414,6 +420,18 @@ internal class PropertiesProvider private constructor(private val project: Proje
     val nativeParallelThreads: Int?
         get() = this.property(PropertyNames.KOTLIN_NATIVE_PARALLEL_THREADS).orNull?.toInt()
 
+    val nativeCompileMaxWorkers: Int?
+        get() = nativeMaxWorkers(PropertyNames.KOTLIN_NATIVE_COMPILE_MAX_WORKERS)
+
+    val nativeLinkMaxWorkers: Int?
+        get() = nativeMaxWorkers(PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS)
+
+    val nativeCommonizeCInteropMaxWorkers: Int?
+        get() = nativeMaxWorkers(PropertyNames.KOTLIN_NATIVE_COMMONIZE_CINTEROP_MAX_WORKERS)
+
+    private fun nativeMaxWorkers(propertyName: String): Int? =
+        this.property(propertyName).orNull?.toNativeMaxWorkersOrNull()
+
     val nativeEnableReleaseBinaryCache: Boolean
         get() = booleanProperty(PropertyNames.KOTLIN_NATIVE_ENABLE_RELEASE_BINARY_CACHE) ?: false
 
@@ -449,10 +467,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
         get() = booleanProperty(PropertyNames.KOTLIN_OPTIONS_SUPPRESS_FREEARGS_MODIFICATION_WARNING) ?: false
 
     val jvmTargetValidationMode: JvmTargetValidationMode
-        get() = enumProperty(
-            "kotlin.jvm.target.validation.mode",
-            if (GradleVersion.current().baseVersion >= GradleVersion.version("8.0")) JvmTargetValidationMode.ERROR else JvmTargetValidationMode.WARNING
-        )
+        get() = enumProperty("kotlin.jvm.target.validation.mode", JvmTargetValidationMode.ERROR)
 
     val kotlinDaemonJvmArgs: String?
         get() = property("kotlin.daemon.jvmargs").orNull
@@ -544,8 +559,14 @@ internal class PropertiesProvider private constructor(private val project: Proje
     val cocoapodsSwiftPMMigrationNowarn: Boolean
         get() = booleanProperty(PropertyNames.KOTLIN_NATIVE_COCOAPODS_SWIFTPM_MIGRATION_NOWARN) ?: false
 
-    val appleCreateSymbolicLinkToFrameworkInBuiltProductsDir: Boolean
-        get() = booleanProperty(PropertyNames.KOTLIN_APPLE_CREATE_SYMBOLIC_LINK_TO_FRAMEWORK_IN_BUILT_PRODUCTS_DIR) ?: true
+    val createSymbolicLinkToFrameworkInBuiltProductsDir: Boolean
+        get() = propertyWithDeprecatedVariant(
+            PropertyNames.KOTLIN_NATIVE_CREATE_SYMBOLIC_LINK_TO_FRAMEWORK_IN_BUILT_PRODUCTS_DIR,
+            PropertyNames.KOTLIN_APPLE_CREATE_SYMBOLIC_LINK_TO_FRAMEWORK_IN_BUILT_PRODUCTS_DIR_DEPRECATED,
+        )?.toBoolean() ?: true
+
+    val createSymbolicLinkToFrameworkForXcodeIndexing: Boolean
+        get() = booleanProperty(PropertyNames.KOTLIN_NATIVE_CREATE_SYMBOLIC_LINK_TO_FRAMEWORK_FOR_XCODE_INDEXING) ?: true
 
     val appleCopyDsymDuringArchiving: Boolean
         get() = booleanProperty(PropertyNames.KOTLIN_APPLE_COPY_DSYM_DURING_ARCHIVING) ?: true
@@ -632,24 +653,24 @@ internal class PropertiesProvider private constructor(private val project: Proje
             .orElse(KotlinCompilerArgumentsLogLevel.DEFAULT)
 
     /**
+     * When enabled (default): common sources are compiled incrementally, and [enableJvmClasspathMetadata] keeps them
+     * from seeing platform declarations. See KT-86703.
      * When disabled: in k2, if a common source is dirty, the whole module is rebuilt.
-     * When enabled: common sources are compiled incrementally, and [enableJvmClasspathMetadata] keeps them from seeing
-     * platform declarations. See KT-86703.
      */
     val enableJvmIncrementalCompilationOfCommonSources: Provider<Boolean>
-        get() = booleanProvider(PropertyNames.KOTLIN_JVM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(false)
+        get() = booleanProvider(PropertyNames.KOTLIN_JVM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(true)
 
     /**
      * When disabled: in k2, if a common source is dirty, the whole module is rebuilt.
-     * When enabled: regular IC logic is used, and common sources might see platform declarations. There is no
-     * counterpart of [enableJvmClasspathMetadata] to prevent this. See KT-62686.
+     * When enabled: common sources are compiled incrementally, and the common fragment metadata stored in the
+     * incremental compilation cache keeps them from seeing platform declarations. See KT-90585.
      */
-    val enableJsUnsafeOptimizationsForMultiplatform: Provider<Boolean>
-        get() = booleanProvider(PropertyNames.KOTLIN_JS_UNSAFE_MULTIPLATFORM_INCREMENTAL_COMPILATION).orElse(false)
+    val enableJsIncrementalCompilationOfCommonSources: Provider<Boolean>
+        get() = booleanProvider(PropertyNames.KOTLIN_JS_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(false)
 
-    /** See [enableJsUnsafeOptimizationsForMultiplatform] */
-    val enableWasmUnsafeOptimizationsForMultiplatform: Provider<Boolean>
-        get() = booleanProvider(PropertyNames.KOTLIN_WASM_UNSAFE_MULTIPLATFORM_INCREMENTAL_COMPILATION).orElse(false)
+    /** See [enableJsIncrementalCompilationOfCommonSources] */
+    val enableWasmIncrementalCompilationOfCommonSources: Provider<Boolean>
+        get() = booleanProvider(PropertyNames.KOTLIN_WASM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(false)
 
     /**
      * Context: assume that incremental compilation of a.kt makes b.kt dirty (for example, because some function needs to be re-inlined)
@@ -659,6 +680,10 @@ internal class PropertiesProvider private constructor(private val project: Proje
      */
     val enableMonotonousIncrementalCompileSetExpansion: Boolean
         get() = booleanProperty(PropertyNames.KOTLIN_MONOTONOUS_COMPILE_SET_EXPANSION) ?: true
+
+    /** See [org.jetbrains.kotlin.incremental.IncrementalCompilationFeatures.enableErrorRecoveryRound] */
+    val enableErrorRecoveryRound: Provider<Boolean>
+        get() = booleanProvider(PropertyNames.KOTLIN_JVM_ENABLE_ERROR_RECOVERY_ROUND).orElse(true)
 
     /**
      * Enables incremental compilation of common KMP sources targeting JVM (KT-86703).
@@ -741,6 +766,14 @@ internal class PropertiesProvider private constructor(private val project: Proje
         get() = booleanProperty(PropertyNames.FUNCTIONAL_TEST_MODE_PROPERTY) ?: false
 
     /**
+     * Registers the `dumpKotlinImportModels` diagnostic task, which writes every import model
+     * the project serves to the build directory as serialized `Result` bytes and a readable
+     * protobuf text form.
+     */
+    val dumpKotlinImportModels: Boolean
+        get() = booleanProperty(PropertyNames.KOTLIN_INTERNAL_DUMP_KOTLIN_IMPORT_MODELS) ?: false
+
+    /**
      * Affects classpath snapshot transformation.
      *
      * If enabled, we'd additionally record the expanded types of top-level type aliases, which is required for correct
@@ -763,6 +796,18 @@ internal class PropertiesProvider private constructor(private val project: Proje
     val playwrightBrowsersPath: Provider<String>
         get() = property(PropertyNames.KOTLIN_PLAYWRIGHT_BROWSERS_PATH)
 
+    /**
+     * The Node.js version used by default for JS and WasmJS,
+     * and both by the Node.js toolchain and the (to-be-deprecated) [org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsEnvSpec].
+     *
+     * This property is temporary and will be replaced with a settings plugin DSL in KT-90504.
+     */
+    @OptIn(ExperimentalNodeJsToolchainDsl::class)
+    val nodejsDefaultVersion: Provider<NodeJsVersion>
+        get() = property(PropertyNames.KOTLIN_NODEJS_DEFAULT_VERSION)
+            .orElse(KgpBuildConstants.DEFAULT_NODE_JS_VERSION)
+            .map(::NodeJsVersion)
+
     val nodeJsToolchainMode: NodeJsToolchainMode
         get() = property(PropertyNames.KOTLIN_JS_NODEJS_TOOLCHAIN_MODE).orNull
             ?.let { NodeJsToolchainMode.valueOf(it.toUpperCaseAsciiOnly()) }
@@ -771,7 +816,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
                     project.reportDiagnosticOncePerBuild(
                         KotlinToolingDiagnostics.ExperimentalFeatureWarning(
                             "Node.js toolchain",
-                            "https://kotl.in/experimantal-nodejs-toolchain",
+                            "https://kotl.in/experimental-nodejs-toolchain",
                         ),
                         key = "NodeJsToolchain"
                     )
@@ -786,6 +831,56 @@ internal class PropertiesProvider private constructor(private val project: Proje
 
     val nodeJsToolchainPreinstalledExecutablePath: Provider<String>
         get() = property(PropertyNames.KOTLIN_JS_NODEJS_TOOLCHAIN_PREINSTALLED_EXECUTABLE_PATH)
+
+    val wasiAdapterToolchainMode: WasiAdapterToolchainMode
+        get() = property(PropertyNames.KOTLIN_WASM_WASI_ADAPTER_TOOLCHAIN_MODE).orNull
+            ?.let { WasiAdapterToolchainMode.valueOf(it.toUpperCaseAsciiOnly()) }
+            ?.also { mode ->
+                if (mode != WasiAdapterToolchainMode.DISABLE) {
+                    project.reportDiagnosticOncePerBuild(
+                        KotlinToolingDiagnostics.ExperimentalFeatureWarning(
+                            "Wasi Adapter toolchain",
+                            "https://kotl.in/experimental-wasm-toolchains",
+                        ),
+                        key = "WasiAdapterToolchain"
+                    )
+                }
+            }
+            ?: WasiAdapterToolchainMode.DOWNLOAD
+
+    val wasiAdapterToolchainInstallationDir: Provider<String>
+        get() = property(PropertyNames.KOTLIN_WASM_WASI_ADAPTER_TOOLCHAIN_INSTALLATION_DIR)
+
+    val wasiAdapterToolchainDefaultDownloadUrl: Provider<String>
+        get() = property(PropertyNames.KOTLIN_WASM_WASI_ADAPTER_TOOLCHAIN_DOWNLOAD_URL)
+
+    val wasiAdapterToolchainPreinstalledExecutablePath: Provider<String>
+        get() = property(PropertyNames.KOTLIN_WASM_WASI_ADAPTER_TOOLCHAIN_PREINSTALLED_EXECUTABLE_PATH)
+
+    val wasmToolsToolchainMode: WasmToolsToolchainMode
+        get() = property(PropertyNames.KOTLIN_WASM_WASM_TOOLS_TOOLCHAIN_MODE).orNull
+            ?.let { WasmToolsToolchainMode.valueOf(it.toUpperCaseAsciiOnly()) }
+            ?.also { mode ->
+                if (mode != WasmToolsToolchainMode.DISABLE) {
+                    project.reportDiagnosticOncePerBuild(
+                        KotlinToolingDiagnostics.ExperimentalFeatureWarning(
+                            "Wasm Tools toolchain",
+                            "https://kotl.in/experimental-wasm-toolchains",
+                        ),
+                        key = "WasmToolsToolchain"
+                    )
+                }
+            }
+            ?: WasmToolsToolchainMode.DOWNLOAD
+
+    val wasmToolsToolchainInstallationDir: Provider<String>
+        get() = property(PropertyNames.KOTLIN_WASM_WASM_TOOLS_TOOLCHAIN_INSTALLATION_DIR)
+
+    val wasmToolsToolchainDefaultDownloadUrl: Provider<String>
+        get() = property(PropertyNames.KOTLIN_WASM_WASM_TOOLS_TOOLCHAIN_DOWNLOAD_URL)
+
+    val wasmToolsToolchainPreinstalledExecutablePath: Provider<String>
+        get() = property(PropertyNames.KOTLIN_WASM_WASM_TOOLS_TOOLCHAIN_PREINSTALLED_EXECUTABLE_PATH)
 
     /**
      * Connection URL of the debug session hosted by the IDE, set when the browser tests are being debugged.
@@ -804,6 +899,18 @@ internal class PropertiesProvider private constructor(private val project: Proje
     val npmSharedDependenciesProjectMode: Provider<String>
         get() = property(PropertyNames.NPM_SHARED_DEPENDENCIES_PROJECT_MODE)
 
+    /**
+     * Opt in to npm dependency resolution for JS and WasmJS that is compatible with Isolated Projects.
+     *
+     * Set with `kotlin.npmIsolatedProjectsSupport`. Defaults to [Off][WebIsolatedProjectsSupport.Off].
+     *
+     * See [WebIsolatedProjectsSupport] for what each value does.
+     */
+    val webIsolatedProjectsSupport: WebIsolatedProjectsSupport
+        get() = property(PropertyNames.KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT).orNull
+            ?.let { WebIsolatedProjectsSupport.valueOf(it) }
+            ?: WebIsolatedProjectsSupport.Off
+
     private fun propertyWithDeprecatedVariant(propName: String, deprecatedPropName: String): String? {
         val deprecatedProperty = get(deprecatedPropName)
         if (deprecatedProperty != null) {
@@ -818,7 +925,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
     private fun booleanProvider(propName: String): Provider<Boolean> =
         getProvider(propName).map { it.toBoolean() }
 
-    private inline fun <reified T: Enum<T>> String.toEnumValue(): T =
+    private inline fun <reified T : Enum<T>> String.toEnumValue(): T =
         enumValueOf<T>(this.toUpperCaseAsciiOnly())
 
     private inline fun <reified T : Enum<T>> enumProperty(
@@ -861,6 +968,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
         val KOTLIN_JS_STDLIB_DOM_API_INCLUDED = property("kotlin.js.stdlib.dom.api.included")
         val KOTLIN_JS_YARN = property("kotlin.js.yarn")
         val KOTLIN_MPP_COMPUTE_TRANSFORMED_LIBRARY_CHECKSUM = property("${KOTLIN_INTERNAL_NAMESPACE}.mpp.computeTransformedLibraryChecksum")
+        val KOTLIN_MPP_COMPUTE_TRANSFORMED_LIBRARY_VERSION_CHECKSUM = property("${KOTLIN_INTERNAL_NAMESPACE}.mpp.computeTransformedLibraryVersionChecksum")
         val KOTLIN_MPP_ENABLE_GRANULAR_SOURCE_SETS_METADATA = property("kotlin.mpp.enableGranularSourceSetsMetadata")
         val KOTLIN_MPP_ENABLE_COMPATIBILITY_METADATA_VARIANT = property("kotlin.mpp.enableCompatibilityMetadataVariant")
         val KOTLIN_MPP_ENABLE_CINTEROP_COMMONIZATION = property("kotlin.mpp.enableCInteropCommonization")
@@ -874,15 +982,28 @@ internal class PropertiesProvider private constructor(private val project: Proje
         val KOTLIN_NATIVE_DEPENDENCY_PROPAGATION = property("kotlin.native.enableDependencyPropagation")
         val KOTLIN_NATIVE_PARALLEL_THREADS = property("kotlin.native.parallelThreads")
         val KOTLIN_NATIVE_INCREMENTAL_COMPILATION = property("kotlin.incremental.native")
+        val KOTLIN_NATIVE_LINK_MAX_WORKERS = property("kotlin.native.linkMaxWorkers")
+        val KOTLIN_NATIVE_COMPILE_MAX_WORKERS = property("kotlin.native.compileMaxWorkers")
+        val KOTLIN_NATIVE_COMMONIZE_CINTEROP_MAX_WORKERS = property("kotlin.native.commonizeCInteropMaxWorkers")
         val KOTLIN_MPP_ENABLE_OPTIMISTIC_NUMBER_COMMONIZATION = property("kotlin.mpp.enableOptimisticNumberCommonization")
         val KOTLIN_MPP_ENABLE_PLATFORM_INTEGER_COMMONIZATION = property("kotlin.mpp.enablePlatformIntegerCommonization")
         val KOTLIN_JS_KARMA_BROWSERS = property("kotlin.js.browser.karma.browsers")
         val KOTLIN_JS_GENERATE_RICH_TYPESCRIPT_DECLARATIONS = property("kotlin.js.generateRichTypeScriptDeclarations")
         val KOTLIN_PLAYWRIGHT_BROWSERS_PATH = property("kotlin.gradle.playwright.browsers.path")
+        val KOTLIN_NODEJS_DEFAULT_VERSION = property("kotlin.defaultNodeJsVersion")
         val KOTLIN_JS_NODEJS_TOOLCHAIN_MODE = property("kotlin.js.nodeJsToolchainMode")
         val KOTLIN_JS_NODEJS_TOOLCHAIN_INSTALLATION_DIR = property("kotlin.js.nodeJsToolchainInstallationDir")
         val KOTLIN_JS_NODEJS_TOOLCHAIN_DOWNLOAD_URL = property("kotlin.js.nodeJsToolchainDownloadUrl")
         val KOTLIN_JS_NODEJS_TOOLCHAIN_PREINSTALLED_EXECUTABLE_PATH = property("kotlin.js.nodeJsToolchainPreinstalledExecutablePath")
+        val KOTLIN_WASM_WASI_ADAPTER_TOOLCHAIN_MODE = property("kotlin.wasm.wasiAdapterToolchainMode")
+        val KOTLIN_WASM_WASI_ADAPTER_TOOLCHAIN_INSTALLATION_DIR = property("kotlin.wasm.wasiAdapterToolchainInstallationDir")
+        val KOTLIN_WASM_WASI_ADAPTER_TOOLCHAIN_DOWNLOAD_URL = property("kotlin.wasm.wasiAdapterToolchainDownloadUrl")
+        val KOTLIN_WASM_WASI_ADAPTER_TOOLCHAIN_PREINSTALLED_EXECUTABLE_PATH = property("kotlin.wasm.wasiAdapterToolchainPreinstalledExecutablePath")
+
+        val KOTLIN_WASM_WASM_TOOLS_TOOLCHAIN_MODE = property("kotlin.wasm.wasmToolsToolchainMode")
+        val KOTLIN_WASM_WASM_TOOLS_TOOLCHAIN_INSTALLATION_DIR = property("kotlin.wasm.wasmToolsToolchainInstallationDir")
+        val KOTLIN_WASM_WASM_TOOLS_TOOLCHAIN_DOWNLOAD_URL = property("kotlin.wasm.wasmToolsToolchainDownloadUrl")
+        val KOTLIN_WASM_WASM_TOOLS_TOOLCHAIN_PREINSTALLED_EXECUTABLE_PATH = property("kotlin.wasm.wasmToolsToolchainPreinstalledExecutablePath")
         val KOTLIN_JS_IDE_DEBUG_SESSION_URL = property("kotlin.internal.js.ideDebugSessionUrl")
         val KOTLIN_BUILD_REPORT_SINGLE_FILE = property("kotlin.build.report.single_file")
         val KOTLIN_BUILD_REPORT_HTTP_URL = property("kotlin.build.report.http.url")
@@ -907,8 +1028,12 @@ internal class PropertiesProvider private constructor(private val project: Proje
         val KOTLIN_USER_HOME_DIR = property("kotlin.user.home")
         val KOTLIN_PROJECT_PERSISTENT_DIR = property("kotlin.project.persistent.dir")
         val KOTLIN_PROJECT_PERSISTENT_DIR_GRADLE_DISABLE_WRITE = property("kotlin.project.persistent.dir.gradle.disableWrite")
-        val KOTLIN_APPLE_CREATE_SYMBOLIC_LINK_TO_FRAMEWORK_IN_BUILT_PRODUCTS_DIR =
+        val KOTLIN_NATIVE_CREATE_SYMBOLIC_LINK_TO_FRAMEWORK_IN_BUILT_PRODUCTS_DIR =
+            property("kotlin.native.createSymbolicLinkToFrameworkInBuiltProductsDir")
+        val KOTLIN_APPLE_CREATE_SYMBOLIC_LINK_TO_FRAMEWORK_IN_BUILT_PRODUCTS_DIR_DEPRECATED =
             property("kotlin.apple.createSymbolicLinkToFrameworkInBuiltProductsDir")
+        val KOTLIN_NATIVE_CREATE_SYMBOLIC_LINK_TO_FRAMEWORK_FOR_XCODE_INDEXING =
+            property("kotlin.native.createSymbolicLinkToFrameworkForXcodeIndexing")
         val KOTLIN_APPLE_COPY_DSYM_DURING_ARCHIVING = property("kotlin.apple.copyDsymDuringArchiving")
         val KOTLIN_APPLE_XCODE_COMPATIBILITY_NOWARN = property("kotlin.apple.xcodeCompatibility.nowarn")
         val KOTLIN_NATIVE_COCOAPODS_SWIFTPM_MIGRATION_NOWARN = property("kotlin.native.cocoapods.swiftpmMigration.nowarn")
@@ -922,13 +1047,17 @@ internal class PropertiesProvider private constructor(private val project: Proje
         val KOTLIN_ARCHIVES_TASK_OUTPUT_AS_FRIEND_ENABLED = property("kotlin.build.archivesTaskOutputAsFriendModule")
         val KOTLIN_KMP_PUBLICATION_STRATEGY = property("${KOTLIN_INTERNAL_NAMESPACE}.kmp.kmpPublicationStrategy")
         val KOTLIN_KMP_RESOLUTION_STRATEGY = property("${KOTLIN_INTERNAL_NAMESPACE}.kmp.kmpResolutionStrategy")
-        val KOTLIN_KMP_ENABLE_UKLIBS = property("${KOTLIN_INTERNAL_NAMESPACE}.kmp.enableUKlibs")
         val KOTLIN_KMP_STRICT_RESOLVE_IDE_DEPENDENCIES = property("${KOTLIN_INTERNAL_NAMESPACE}.kmp.strictResolveIdeDependencies")
         val KOTLIN_KMP_ALLOW_MATCHING_BY_REQUESTED_COORDINATES_IN_GMDT =
             property("${KOTLIN_INTERNAL_NAMESPACE}.kmp.allowMatchingByRequestedCoordinatesInMetadataTransformations")
         val KOTLIN_INCREMENTAL_FIR = property("kotlin.incremental.jvm.fir")
         val KOTLIN_JVM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES =
             property("kotlin.jvm.enableIncrementalCompilationOfCommonSources")
+        val KOTLIN_JS_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES =
+            property("kotlin.js.enableIncrementalCompilationOfCommonSources")
+        val KOTLIN_WASM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES =
+            property("kotlin.wasm.enableIncrementalCompilationOfCommonSources")
+        val KOTLIN_JVM_ENABLE_ERROR_RECOVERY_ROUND = property("kotlin.jvm.enableErrorRecoveryRound")
         val KOTLIN_KMP_UNRESOLVED_DEPENDENCIES_DIAGNOSTIC = property("kotlin.kmp.unresolvedDependenciesDiagnostic")
         val KOTLIN_KMP_EAGER_UNRESOLVED_DEPENDENCIES_DIAGNOSTIC = property("kotlin.kmp.eagerUnresolvedDependenciesDiagnostic")
         val KOTLIN_DISPLAY_DIAGNOSTICS_IN_IDE_BUILD_LOG = property("kotlin.displayDiagnosticsInIdeBuildLog")
@@ -955,16 +1084,6 @@ internal class PropertiesProvider private constructor(private val project: Proje
             property("$KOTLIN_INTERNAL_NAMESPACE.mpp.createArchiveTasksForCustomCompilations")
         val KOTLIN_COMPILER_ARGUMENTS_LOG_LEVEL = property("$KOTLIN_INTERNAL_NAMESPACE.compiler.arguments.log.level")
 
-        /**
-         * Replaced by the per-target properties, kept only to report
-         * [org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.DeprecatedErrorGradleProperties] on its usage.
-         */
-        val KOTLIN_UNSAFE_MULTIPLATFORM_INCREMENTAL_COMPILATION =
-            property("$KOTLIN_INTERNAL_NAMESPACE.incremental.enableUnsafeOptimizationsForMultiplatform")
-        val KOTLIN_JS_UNSAFE_MULTIPLATFORM_INCREMENTAL_COMPILATION =
-            property("$KOTLIN_INTERNAL_NAMESPACE.js.enableUnsafeOptimizationsForMultiplatform")
-        val KOTLIN_WASM_UNSAFE_MULTIPLATFORM_INCREMENTAL_COMPILATION =
-            property("$KOTLIN_INTERNAL_NAMESPACE.wasm.enableUnsafeOptimizationsForMultiplatform")
         val KOTLIN_INTERNAL_JVM_CLASSPATH_METADATA =
             property("$KOTLIN_INTERNAL_NAMESPACE.jvm.enableKmpClasspathMetadataForIncrementalCompilation")
         val KOTLIN_MONOTONOUS_COMPILE_SET_EXPANSION = property("$KOTLIN_INTERNAL_NAMESPACE.incremental.enableMonotonousCompileSetExpansion")
@@ -979,7 +1098,10 @@ internal class PropertiesProvider private constructor(private val project: Proje
 
         val FUNCTIONAL_TEST_MODE_PROPERTY = "$KOTLIN_INTERNAL_NAMESPACE.functionalTestMode"
 
+        val KOTLIN_INTERNAL_DUMP_KOTLIN_IMPORT_MODELS = property("$KOTLIN_INTERNAL_NAMESPACE.dumpKotlinImportModels")
+
         val NPM_SHARED_DEPENDENCIES_PROJECT_MODE = property("$KOTLIN_INTERNAL_NAMESPACE.npm.sharedNpmDependenciesProjectMode")
+        val KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT = property("kotlin.npmIsolatedProjectsSupport")
     }
 
     companion object {

@@ -58,7 +58,14 @@ abstract class CustomKlibCompilerFirstStageFacade(
         val customArgs = module.languageVersionSettings.getCustomizedLanguageFeatures().entries.mapNotNull { [feature, state] ->
             val featureSinceVersion = feature.sinceVersion
 
-            if (featureSinceVersion == null || featureSinceVersion < module.customKlibCompilerDefaultLanguageVersion) {
+            // Always pass the intra-module inliner, even if it is already stable in the custom compiler version:
+            // tests may disable it to check the behavior without inlining before KLIB serialization, and the compiler
+            // rejects the explicitly enabled cross-module inliner unless the intra-module inliner is explicitly enabled too.
+            val isIntraModuleInliner = feature == LanguageFeature.IrIntraModuleInlinerBeforeKlibSerialization
+
+            if (!isIntraModuleInliner &&
+                (featureSinceVersion == null || featureSinceVersion < module.customKlibCompilerDefaultLanguageVersion)
+            ) {
                 // Pass only those language features that were already stable in the custom compiler version.
                 // Otherwise, we might have a false positively ignored (grey) test because the custom compiler does not know
                 // the specified language feature and the compilation ends with an error, but not because the compiler actually

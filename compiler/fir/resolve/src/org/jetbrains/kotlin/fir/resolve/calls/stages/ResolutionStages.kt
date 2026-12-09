@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanionExtension
+import org.jetbrains.kotlin.fir.declarations.utils.isDeserializedEnumEntryWithDeprecations
 import org.jetbrains.kotlin.fir.declarations.utils.isInfix
 import org.jetbrains.kotlin.fir.declarations.utils.isOperator
 import org.jetbrains.kotlin.fir.declarations.utils.modality
@@ -51,7 +52,6 @@ import org.jetbrains.kotlin.types.AbstractNullabilityChecker
 import org.jetbrains.kotlin.types.AbstractTypeChecker
 import org.jetbrains.kotlin.types.TypeApproximatorConfiguration
 import org.jetbrains.kotlin.types.model.TypeVariableTypeConstructorMarker
-import org.jetbrains.kotlin.types.model.anySuperTypeConstructor
 import org.jetbrains.kotlin.types.model.typeConstructor
 import org.jetbrains.kotlin.util.OnlyForDefaultLanguageFeatureDisabled
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
@@ -117,9 +117,8 @@ object CheckExtensionReceiver : ResolutionStage() {
 
         if (receiverClassSymbol != expectedReceiverType.toClassSymbol()) {
             sink.reportDiagnostic(
-                InapplicableWrongReceiver(
-                    expectedReceiverType,
-                    receiverClassSymbol.toLookupTag().constructClassType()
+                InapplicableCompanionExtensionReceiver(
+                    receiverClassSymbol.classId
                 )
             )
         }
@@ -210,7 +209,7 @@ object CheckDispatchReceiver : ResolutionStage() {
 
         if (smartcastedReceiver != null &&
             !smartcastedReceiver.isStable &&
-            (isCandidateFromUnstableSmartcast || (isReceiverUnsafe && !smartcastedReceiver.smartcastType.coneType.canBeNull()))
+            (isCandidateFromUnstableSmartcast || (isReceiverUnsafe && !smartcastedReceiver.smartcastType.coneType.isUnsafeAsDispatchReceiver()))
         ) {
             val dispatchReceiverType = (candidate.symbol as? FirCallableSymbol<*>)?.dispatchReceiverType?.let {
                 context.session.typeApproximator.approximateToSuperType(
@@ -239,19 +238,8 @@ object CheckDispatchReceiver : ResolutionStage() {
             }
             sink.yieldDiagnostic(InapplicableUnsafeReceiver(actualType))
         } else if (isCandidateFromUnstableSmartcast) {
-            sink.yieldDiagnostic(InapplicableWrongReceiver(actualType = dispatchReceiverValueType))
+            sink.yieldDiagnostic(InapplicableWrongReceiver())
         }
-    }
-
-    /**
-     * A receiver is unsafe if it's a union type, or it has a union type as supertype while not being a subtype of `NonError?`.
-     *
-     * A notable counterexample is `T & NonError` where `T : X | MyError` which is the type of the safe receiver in `t|.someCall()`.
-     */
-    context(context: ResolutionContext)
-    private fun ConeKotlinType.isUnsafeUnion(): Boolean {
-        return unionSuperTypeOrNull(context.session) != null &&
-                !isSubtypeOf(StandardTypes.NullableNonError, context.session)
     }
 }
 
@@ -995,6 +983,7 @@ internal object CheckVisibility : ResolutionStage() {
         if (!visibilityChecker.isVisible(declaration, candidate)) {
             sink.yieldVisibilityError(candidate.callInfo)
         } else {
+            // TODO (KT-92010): typealias-to-sam case is missed
             (declaration as? FirConstructor)?.typeAliasConstructorInfo?.typeAliasSymbol?.let { typeAlias ->
                 if (!visibilityChecker.isVisible(typeAlias.fir, candidate)) {
                     sink.yieldVisibilityError(candidate.callInfo)
@@ -1085,6 +1074,15 @@ internal object CheckHiddenDeclaration : ResolutionStage() {
     override suspend fun check(candidate: Candidate) {
         val symbol = candidate.symbol
 
+        // During the deprecation period, for deserialized enum entries
+        // we must ignore that they are HIDDEN. Otherwise, we will
+        // report UNRESOLVED_REFERENCE for them instead of (downgraded)
+        // DEPRECATION_ERROR_MIGRATION_PERIOD_WARNING.
+        @OptIn(OnlyForDefaultLanguageFeatureDisabled::class)
+        if ((symbol as? FirEnumEntrySymbol)?.isDeserializedEnumEntryWithDeprecations == true &&
+            LanguageFeature.ReportDeprecationsOnDeserializedEnumEntries.isDisabled()
+        ) return
+
         if (symbol !is FirCallableSymbol<*>) {
             if (symbol.isDeprecatedHidden(candidate.callInfo) && LanguageFeature.SkipHiddenObjectsInResolution.isEnabled()) {
                 sink.reportDiagnostic(HiddenCandidate)
@@ -1093,6 +1091,8 @@ internal object CheckHiddenDeclaration : ResolutionStage() {
         }
 
         if (symbol.isDeprecatedHidden(candidate.callInfo) ||
+            // TODO: KT-86427. We only report diagnostics for fake typealias constructors here and miss the real constructors.
+            //  We also miss typealias-to-SAM constructors.
             (symbol is FirConstructorSymbol && symbol.typeAliasConstructorInfo?.typeAliasSymbol?.isDeprecatedHidden(candidate.callInfo) == true) ||
             isHiddenForThisCallSite(symbol, candidate.callInfo, candidate)
         ) {

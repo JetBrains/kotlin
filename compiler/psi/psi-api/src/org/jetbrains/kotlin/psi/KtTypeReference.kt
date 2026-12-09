@@ -51,6 +51,42 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
     val typeElement: KtTypeElement?
         get() = KtStubbedPsiUtil.getStubOrPsiChild(this, KtTokenSets.TYPE_ELEMENT_TYPES, KtTypeElement.ARRAY_FACTORY)
 
+    /**
+     * The context parameter list of an incomplete function type, or `null` if there is none.
+     *
+     * In valid code, the context parameter list belongs to the [KtFunctionType] (see [KtFunctionType.getContextParameterList]). When no
+     * function type follows the list, the parser leaves the list directly under the type reference, and the [typeElement] (if any) is the
+     * type after the list. In a nullable type like `(context(Int))?`, the list is under the [KtNullableType] instead
+     * (see [KtNullableType.getDanglingContextParameterList]).
+     *
+     * ### Example:
+     *
+     * ```kotlin
+     * val x: context(Int) String
+     * //     ^__________^
+     * ```
+     */
+    val danglingContextParameterList: KtContextParameterList?
+        get() = getStubOrPsiChild(KtNodeTypes.CONTEXT_PARAMETER_LIST, KtContextParameterList::class.java)
+
+    /**
+     * The receiver of an incomplete function type, or `null` if there is none.
+     *
+     * In valid code, the receiver belongs to the [KtFunctionType] (see [KtFunctionType.getReceiver]). When no parameter list follows the
+     * dot after the receiver type, the parser leaves the receiver directly under the type reference. In a nullable type like
+     * `(context(Int) (String).)?`, the receiver is under the [KtNullableType] instead
+     * (see [KtNullableType.getDanglingFunctionTypeReceiver]).
+     *
+     * ### Example:
+     *
+     * ```kotlin
+     * val x: context(Int) (String).
+     * //                  ^______^
+     * ```
+     */
+    val danglingFunctionTypeReceiver: KtFunctionTypeReceiver?
+        get() = getStubOrPsiChild(KtNodeTypes.FUNCTION_TYPE_RECEIVER, KtFunctionTypeReceiver::class.java)
+
     override fun getAnnotations(): List<KtAnnotation> {
         return modifierList?.annotations.orEmpty()
     }
@@ -63,6 +99,7 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
      * Returns `true` if this type reference is wrapped in parentheses (as in `(Int) -> String` written as `((Int)) -> String`, or a
      * parenthesized nullable function type).
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun hasParentheses(): Boolean {
         return findChildByType<PsiElement>(KtTokens.LPAR) != null && findChildByType<PsiElement>(KtTokens.RPAR) != null
     }
@@ -77,6 +114,7 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
      * Returns fully qualified presentable text for the underlying type based on stubs when provided.
      * No decompilation happens if [KtTypeReference] represents compiled code.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun getTypeText(): String {
         return stub?.let { getTypeText(typeElement, ::getQualifiedName) } ?: text
     }
@@ -113,14 +151,21 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
                 }
             }
             is KtFunctionType -> buildString {
-                if (hasModifier(KtTokens.SUSPEND_KEYWORD)) {
+                // `suspend` belongs to the type reference or the nullable type of this function type
+                if ((typeElement.parent as? KtModifierListOwner)?.hasModifier(KtTokens.SUSPEND_KEYWORD) == true) {
                     append("suspend ")
                 }
                 val contextReceivers = typeElement.contextReceiversTypeReferences
                 if (contextReceivers.isNotEmpty()) {
                     append(contextReceivers.joinToString(", ", "context(", ")") { getTypeText(it.typeElement, nameFunction) ?: "" })
                 }
-                typeElement.receiverTypeReference?.let { append(getTypeText(it.typeElement, nameFunction)) }
+                typeElement.receiverTypeReference?.let {
+                    // Unlike a union component, a receiver needs parentheses around a definitely non-null type too
+                    val receiver = it.typeElement
+                    val receiverText = getParenthesizedTypeText(receiver, nameFunction)
+                    append(if (receiver is KtIntersectionType) "($receiverText)" else receiverText)
+                    append(".")
+                }
                 append(typeElement.parameters.joinToString(", ", "(", ")") { param ->
                     param.name?.let { "$it: " }.orEmpty() + getTypeText(param.typeReference?.typeElement, nameFunction).orEmpty()
                 })
@@ -133,25 +178,18 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
                 typeElement.getLeftTypeRef()?.typeElement,
                 nameFunction
             ) + " & " + getTypeText(typeElement.getRightTypeRef()?.typeElement, nameFunction)
-            is KtUnionType -> typeElement.types.joinToString(" | ") { getTypeText(it.typeElement, nameFunction) ?: "" }
-            is KtNullableType -> {
-                val innerType = typeElement.innerType
-                buildString {
-                    val parenthesisRequired = innerType is KtFunctionType || innerType is KtUnionType
-                    if (parenthesisRequired) {
-                        append("(")
-                    }
-                    append(getTypeText(innerType, nameFunction))
-                    append("?")
-                    if (parenthesisRequired) {
-                        append(")")
-                    }
-                }
-            }
+            is KtUnionType -> typeElement.types.joinToString(" | ") { getParenthesizedTypeText(it.typeElement, nameFunction) }
+            is KtNullableType -> getParenthesizedTypeText(typeElement.innerType, nameFunction) + "?"
             is KtDynamicType -> "dynamic"
             null -> null
             else -> error("Unsupported type $typeElement")
         }
+    }
+
+    @OptIn(KtExperimentalApi::class)
+    private fun getParenthesizedTypeText(typeElement: KtTypeElement?, nameFunction: (KtUserType) -> String?): String {
+        val text = getTypeText(typeElement, nameFunction).orEmpty()
+        return if (typeElement is KtFunctionType || typeElement is KtUnionType) "($text)" else text
     }
 
     companion object {

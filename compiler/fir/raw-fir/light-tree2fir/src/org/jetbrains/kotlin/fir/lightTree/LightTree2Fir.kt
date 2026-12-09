@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.KtSourceFileLinesMapping
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.builder.isScript
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.lightTree.converter.LightTreeRawFirDeclarationBuilder
@@ -24,7 +25,7 @@ class LightTree2Fir(
 ) : AbstractTree2Fir() {
     override fun buildFirFile(code: CharSequence, sourceFile: KtSourceFile, linesMapping: KtSourceFileLinesMapping): FirFile {
         val errorListener = makeErrorListener(sourceFile)
-        val lightTree = KotlinLightParser.buildLightTree(code, sourceFile, errorListener)
+        val lightTree = KotlinLightParser.buildLightTree(code, sourceFile.isScript(), errorListener)
         return buildFirFile(lightTree, sourceFile, linesMapping)
     }
 

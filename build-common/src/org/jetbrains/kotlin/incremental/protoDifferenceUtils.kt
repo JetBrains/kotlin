@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.incremental
 
-import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.incremental.ProtoCompareGenerated.ProtoBufClassKind
 import org.jetbrains.kotlin.incremental.ProtoCompareGenerated.ProtoBufPackageKind
 import org.jetbrains.kotlin.incremental.storage.ProtoMapValue
@@ -21,14 +21,13 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.protobuf.MessageLite
 import org.jetbrains.kotlin.serialization.deserialization.ProtoEnumFlags
-import org.jetbrains.kotlin.serialization.deserialization.descriptorVisibility
 import org.jetbrains.kotlin.serialization.deserialization.getClassId
 
 data class Difference(
     val isClassAffected: Boolean = false,
     val areSubclassesAffected: Boolean = false,
     val changedMembersNames: Set<String> = emptySet(),
-    val changedSupertypes: Set<FqName> = emptySet()
+    val changedSupertypes: Set<FqName> = emptySet(),
 )
 
 sealed class ProtoData
@@ -54,7 +53,7 @@ internal val MessageLite.isPrivate: Boolean
             is ProtoBuf.EnumEntry -> return false // EnumEntry doesn't have a visibility flag
             else -> error("Unknown message: $this")
         }
-        return DescriptorVisibilities.isPrivate(ProtoEnumFlags.descriptorVisibility(visibility))
+        return Visibilities.isPrivate(ProtoEnumFlags.visibility(visibility))
     }
 
 private fun MessageLite.name(nameResolver: NameResolver): String {
@@ -71,109 +70,24 @@ private fun MessageLite.name(nameResolver: NameResolver): String {
 internal fun List<MessageLite>.names(nameResolver: NameResolver): List<String> = map { it.name(nameResolver) }
 
 abstract class DifferenceCalculator {
-    protected abstract val compareObject: ProtoCompareGenerated
-
     abstract fun difference(): Difference
-
-    protected fun calcDifferenceForMembers(oldList: List<MessageLite>, newList: List<MessageLite>): Collection<String> {
-        val result = hashSetOf<String>()
-
-        val oldMap =
-            oldList.groupBy {
-                it.getHashCode(
-                    compareObject::oldGetIndexOfString,
-                    compareObject::oldGetIndexOfClassId,
-                    compareObject::oldGetTypeById
-                )
-            }
-        val newMap =
-            newList.groupBy {
-                it.getHashCode(
-                    compareObject::newGetIndexOfString,
-                    compareObject::newGetIndexOfClassId,
-                    compareObject::newGetTypeById
-                )
-            }
-
-        val hashes = oldMap.keys + newMap.keys
-        for (hash in hashes) {
-            val oldMembers = oldMap[hash]
-            val newMembers = newMap[hash]
-
-            val differentMembers = when {
-                newMembers == null -> oldMembers!!.names(compareObject.oldNameResolver)
-                oldMembers == null -> newMembers.names(compareObject.newNameResolver)
-                else -> calcDifferenceForEqualHashes(oldMembers, newMembers)
-            }
-            result.addAll(differentMembers)
-        }
-
-        return result
-    }
-
-    private fun calcDifferenceForEqualHashes(
-        oldList: List<MessageLite>,
-        newList: List<MessageLite>
-    ): Collection<String> {
-        val result = hashSetOf<String>()
-        val newSet = HashSet(newList)
-
-        oldList.forEach { oldMember ->
-            val newMember = newSet.firstOrNull { compareObject.checkEquals(oldMember, it) }
-            if (newMember != null) {
-                newSet.remove(newMember)
-            } else {
-                result.add(oldMember.name(compareObject.oldNameResolver))
-            }
-        }
-
-        newSet.forEach { newMember ->
-            result.add(newMember.name(compareObject.newNameResolver))
-        }
-
-        return result
-    }
-
-    protected fun calcDifferenceForNames(
-        oldList: List<Int>,
-        newList: List<Int>
-    ): Collection<String> {
-        val oldNames = oldList.map { compareObject.oldNameResolver.getString(it) }.toSet()
-        val newNames = newList.map { compareObject.newNameResolver.getString(it) }.toSet()
-        return oldNames.union(newNames) - oldNames.intersect(newNames)
-    }
-
-    private fun MessageLite.getHashCode(stringIndexes: (Int) -> Int, fqNameIndexes: (Int) -> Int, typeTable: (Int) -> ProtoBuf.Type): Int {
-        return when (this) {
-            is ProtoBuf.Constructor -> hashCode(stringIndexes, fqNameIndexes, typeTable)
-            is ProtoBuf.Function -> hashCode(stringIndexes, fqNameIndexes, typeTable)
-            is ProtoBuf.Property -> hashCode(stringIndexes, fqNameIndexes, typeTable)
-            is ProtoBuf.TypeAlias -> hashCode(stringIndexes, fqNameIndexes, typeTable)
-            else -> error("Unknown message: $this")
-        }
-    }
-
-    private fun ProtoCompareGenerated.checkEquals(old: MessageLite, new: MessageLite): Boolean {
-        return when {
-            old is ProtoBuf.Constructor && new is ProtoBuf.Constructor -> checkEquals(old, new)
-            old is ProtoBuf.Function && new is ProtoBuf.Function -> checkEquals(old, new)
-            old is ProtoBuf.Property && new is ProtoBuf.Property -> checkEquals(old, new)
-            old is ProtoBuf.TypeAlias && new is ProtoBuf.TypeAlias -> checkEquals(old, new)
-            else -> error("Unknown message: $this")
-        }
-    }
 }
 
 class DifferenceCalculatorForClass(
     private val oldData: ClassProtoData,
-    private val newData: ClassProtoData
+    private val newData: ClassProtoData,
 ) : DifferenceCalculator() {
-    override val compareObject = ProtoCompareGenerated(
+
+    private val compareObject = ProtoCompareGenerated(
         oldNameResolver = oldData.nameResolver,
         newNameResolver = newData.nameResolver,
         oldTypeTable = oldData.proto.typeTableOrNull,
         newTypeTable = newData.proto.typeTableOrNull
     )
+
+    private val memberDiffer = MemberDiffer { old, new ->
+        compareObject.checkEquals(old.proto, new.proto)
+    }
 
     override fun difference(): Difference {
         (val oldProto = proto, val oldNameResolver = nameResolver) = oldData
@@ -191,9 +105,9 @@ class DifferenceCalculatorForClass(
         fun Int.newToNames() = names.add(newNameResolver.getString(this))
 
         fun calcDifferenceForNonPrivateMembers(members: (ProtoBuf.Class) -> List<MessageLite>): Collection<String> {
-            val oldMembers = members(oldProto).filterNot { it.isPrivate }
-            val newMembers = members(newProto).filterNot { it.isPrivate }
-            return calcDifferenceForMembers(oldMembers, newMembers)
+            val oldMembers = members(oldProto).nonPrivateMembers(oldData)
+            val newMembers = members(newProto).nonPrivateMembers(newData)
+            return memberDiffer.findChangedNames(oldMembers, newMembers)
         }
 
         for (kind in diff) {
@@ -237,18 +151,21 @@ class DifferenceCalculatorForClass(
                     areSubclassesAffected = true
                 }
                 ProtoBufClassKind.VERSION_REQUIREMENT_LIST,
-                ProtoBufClassKind.VERSION_REQUIREMENT_TABLE -> {
+                ProtoBufClassKind.VERSION_REQUIREMENT_TABLE,
+                    -> {
                     // TODO
                 }
                 ProtoBufClassKind.FLAGS,
                 ProtoBufClassKind.FQ_NAME,
-                ProtoBufClassKind.TYPE_PARAMETER_LIST -> {
+                ProtoBufClassKind.TYPE_PARAMETER_LIST,
+                    -> {
                     isClassAffected = true
                     areSubclassesAffected = true
                 }
 
                 ProtoBufClassKind.SUPERTYPE_LIST,
-                ProtoBufClassKind.SUPERTYPE_ID_LIST -> {
+                ProtoBufClassKind.SUPERTYPE_ID_LIST,
+                    -> {
                     isClassAffected = true
                     areSubclassesAffected = true
 
@@ -288,7 +205,8 @@ class DifferenceCalculatorForClass(
                     changedSupertypes.addAll(elements)
                 }
                 ProtoBufClassKind.JVM_EXT_CLASS_MODULE_NAME,
-                ProtoBufClassKind.JVM_EXT_CLASS_LOCAL_VARIABLE_LIST -> {
+                ProtoBufClassKind.JVM_EXT_CLASS_LOCAL_VARIABLE_LIST,
+                    -> {
                     // Not affected, local variables are not accessible outside of a file
                 }
                 ProtoBufClassKind.JAVA_EXT_IS_PACKAGE_PRIVATE_CLASS -> {
@@ -304,11 +222,13 @@ class DifferenceCalculatorForClass(
                 }
                 ProtoBufClassKind.INLINE_CLASS_UNDERLYING_PROPERTY_NAME,
                 ProtoBufClassKind.INLINE_CLASS_UNDERLYING_TYPE,
-                ProtoBufClassKind.INLINE_CLASS_UNDERLYING_TYPE_ID -> {
+                ProtoBufClassKind.INLINE_CLASS_UNDERLYING_TYPE_ID,
+                    -> {
                     isClassAffected = true
                 }
                 ProtoBufClassKind.CONTEXT_RECEIVER_TYPE_LIST,
-                ProtoBufClassKind.CONTEXT_RECEIVER_TYPE_ID_LIST -> {
+                ProtoBufClassKind.CONTEXT_RECEIVER_TYPE_ID_LIST,
+                    -> {
                     isClassAffected = true
                     areSubclassesAffected = true
                 }
@@ -320,7 +240,8 @@ class DifferenceCalculatorForClass(
                 }
                 ProtoBufClassKind.ANNOTATION_LIST,
                 ProtoBufClassKind.KLIB_EXT_CLASS_ANNOTATION_LIST,
-                ProtoBufClassKind.BUILT_INS_EXT_CLASS_ANNOTATION_LIST -> {
+                ProtoBufClassKind.BUILT_INS_EXT_CLASS_ANNOTATION_LIST,
+                    -> {
                     isClassAffected = true
                     areSubclassesAffected = true
                 }
@@ -328,6 +249,15 @@ class DifferenceCalculatorForClass(
         }
 
         return Difference(isClassAffected, areSubclassesAffected, names, changedSupertypes)
+    }
+
+    private fun calcDifferenceForNames(
+        oldList: List<Int>,
+        newList: List<Int>,
+    ): Collection<String> {
+        val oldNames = oldList.map { compareObject.oldNameResolver.getString(it) }.toSet()
+        val newNames = newList.map { compareObject.newNameResolver.getString(it) }.toSet()
+        return oldNames.union(newNames) - oldNames.intersect(newNames)
     }
 
     companion object {
@@ -352,14 +282,19 @@ class DifferenceCalculatorForClass(
 
 class DifferenceCalculatorForPackageFacade(
     private val oldData: PackagePartProtoData,
-    private val newData: PackagePartProtoData
+    private val newData: PackagePartProtoData,
 ) : DifferenceCalculator() {
-    override val compareObject = ProtoCompareGenerated(
+
+    private val compareObject = ProtoCompareGenerated(
         oldNameResolver = oldData.nameResolver,
         newNameResolver = newData.nameResolver,
         oldTypeTable = oldData.proto.typeTableOrNull,
         newTypeTable = newData.proto.typeTableOrNull
     )
+
+    private val memberDiffer = MemberDiffer { old, new ->
+        compareObject.checkEquals(old.proto, new.proto)
+    }
 
     override fun difference(): Difference {
         val oldProto = oldData.proto
@@ -370,9 +305,9 @@ class DifferenceCalculatorForPackageFacade(
         val names = hashSetOf<String>()
 
         fun calcDifferenceForNonPrivateMembers(members: (ProtoBuf.Package) -> List<MessageLite>): Collection<String> {
-            val oldMembers = members(oldProto).filterNot { it.isPrivate }
-            val newMembers = members(newProto).filterNot { it.isPrivate }
-            return calcDifferenceForMembers(oldMembers, newMembers)
+            val oldMembers = members(oldProto).nonPrivateMembers(oldData)
+            val newMembers = members(newProto).nonPrivateMembers(newData)
+            return memberDiffer.findChangedNames(oldMembers, newMembers)
         }
 
         for (kind in diff) {
@@ -386,7 +321,8 @@ class DifferenceCalculatorForPackageFacade(
                     names.addAll(calcDifferenceForNonPrivateMembers(ProtoBuf.Package::getTypeAliasList))
                 ProtoBufPackageKind.VERSION_REQUIREMENT_TABLE,
                 ProtoBufPackageKind.JVM_EXT_PACKAGE_MODULE_NAME,
-                ProtoBufPackageKind.JVM_EXT_PACKAGE_LOCAL_VARIABLE_LIST -> {
+                ProtoBufPackageKind.JVM_EXT_PACKAGE_LOCAL_VARIABLE_LIST,
+                    -> {
                     // Not affected, local variables are not accessible outside of a file
                 }
                 ProtoBufPackageKind.BUILT_INS_EXT_PACKAGE_FQ_NAME -> {
@@ -437,6 +373,65 @@ class DifferenceCalculatorForPackageFacade(
     }
 }
 
+private class Member(val proto: MessageLite, val origin: ProtoData) {
+    val name: String = proto.name(origin.nameResolver)
+}
+
+private class MemberDiffer(private val areEqual: (old: Member, new: Member) -> Boolean) {
+
+    fun findChangedNames(oldList: List<Member>, newList: List<Member>): Collection<String> {
+        val changedNames = hashSetOf<String>()
+
+        val oldMembersByName = oldList.groupBy { it.name }
+        val newMembersByName = newList.groupBy { it.name }
+
+        for (name in oldMembersByName.keys + newMembersByName.keys) {
+            val oldMembersWithSameName = oldMembersByName[name]
+            val newMembersWithSameName = newMembersByName[name]
+
+            if (oldMembersWithSameName == null || newMembersWithSameName == null) {
+                changedNames.add(name)
+                continue
+            }
+
+            if (oldMembersWithSameName.size != newMembersWithSameName.size) {
+                changedNames.add(name)
+                continue
+            }
+
+            if (areNotEqual(oldMembersWithSameName, newMembersWithSameName)) {
+                changedNames.add(name)
+            }
+        }
+
+        return changedNames
+    }
+
+    private fun areNotEqual(oldMembers: List<Member>, newMembers: List<Member>): Boolean {
+        val unmatchedNewMembers = newMembers.toMutableList()
+        for (oldMember in oldMembers) {
+            val matchingIndex = unmatchedNewMembers.indexOfFirst { newMember -> areEqual(oldMember, newMember) }
+            if (matchingIndex == -1) return true
+            unmatchedNewMembers.removeAt(matchingIndex)
+        }
+
+        return false
+    }
+}
+
+private fun List<MessageLite>.nonPrivateMembers(origin: ProtoData): List<Member> =
+    filterNot { it.isPrivate }.map { Member(it, origin) }
+
+private fun ProtoCompareGenerated.checkEquals(old: MessageLite, new: MessageLite): Boolean {
+    return when {
+        old is ProtoBuf.Constructor && new is ProtoBuf.Constructor -> checkEquals(old, new)
+        old is ProtoBuf.Function && new is ProtoBuf.Function -> checkEquals(old, new)
+        old is ProtoBuf.Property && new is ProtoBuf.Property -> checkEquals(old, new)
+        old is ProtoBuf.TypeAlias && new is ProtoBuf.TypeAlias -> checkEquals(old, new)
+        else -> error("Unknown messages: $old, $new")
+    }
+}
+
 private val ProtoBuf.Class.isSealed: Boolean
     get() = ProtoBuf.Modality.SEALED == Flags.MODALITY.get(flags)
 
@@ -448,6 +443,12 @@ val ProtoBuf.Class.typeTableOrNull: ProtoBuf.TypeTable?
 
 val ProtoBuf.Package.typeTableOrNull: ProtoBuf.TypeTable?
     get() = if (hasTypeTable()) typeTable else null
+
+private val ProtoData.nameResolver: NameResolver
+    get() = when (this) {
+        is ClassProtoData -> nameResolver
+        is PackagePartProtoData -> nameResolver
+    }
 
 internal fun ClassProtoData.getCompanionObjectName(): String? {
     return if (proto.hasCompanionObjectName()) {

@@ -432,6 +432,38 @@ interface KotlinDependencyHandler : HasProject {
     ): Dependency
 
     /**
+     * Declares a dependency on a NPM module located in a local [directory]
+     * that is added to [dependencies](https://docs.npmjs.com/cli/v10/configuring-npm/package-json#dependencies).
+     *
+     * NPM dependencies should not be applied to Gradle dependency scopes such as [api], [implementation], and so on.
+     * Calling [npmDirectory] will automatically add it to the enclosing dependency collector.
+     *
+     * [directory] is resolved lazily, so it may be provided by a value
+     * that is not yet known when the declaration is made:
+     * ```
+     * kotlin.sourceSets["jsMain"].dependencies {
+     *     npmDirectory("is-odd-even", project.layout.buildDirectory.dir("npm/is-odd-even"))
+     * }
+     * ```
+     *
+     * If [directory] has no value, then the build fails when the declaration is used.
+     *
+     * The dependency is declared with the NPM
+     * [local path](https://docs.npmjs.com/cli/v10/configuring-npm/package-json#local-paths) notation
+     * using the absolute path of the [directory].
+     *
+     * Creating NPM dependencies is only relevant for Kotlin entities that target JS or WasmJS.
+     *
+     * @param name The NPM dependency name
+     * @param directory The provider of the directory where dependency files are located
+     */
+    @ExperimentalKotlinGradlePluginApi
+    fun npmDirectory(
+        name: String,
+        directory: Provider<Directory>,
+    )
+
+    /**
      * **Deprecated** - deriving the NPM dependency name from the [directory] is deprecated.
      * Declare the name explicitly instead:
      * ```
@@ -550,7 +582,7 @@ interface KotlinDependencyHandler : HasProject {
      * that are not yet known when the declaration is made:
      * ```
      * kotlin.sourceSets["jsMain"].dependencies {
-     *     npmDev("is-odd-even", project.layout.buildDirectory.dir("npm/is-odd-even"))
+     *     npmDevDirectory("is-odd-even", project.layout.buildDirectory.dir("npm/is-odd-even"))
      * }
      * ```
      *
@@ -666,7 +698,7 @@ interface KotlinDependencyHandler : HasProject {
      * that are not yet known when the declaration is made:
      * ```
      * kotlin.sourceSets["jsMain"].dependencies {
-     *     npmOptional("is-odd-even", project.layout.buildDirectory.dir("npm/is-odd-even"))
+     *     npmOptionalDirectory("is-odd-even", project.layout.buildDirectory.dir("npm/is-odd-even"))
      * }
      * ```
      *

@@ -5,7 +5,18 @@
 
 package org.jetbrains.kotlin.incremental
 
+import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.openapi.vfs.local.CoreLocalFileSystem
 import org.jetbrains.kotlin.cli.common.ExitCode
+import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
+import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndexImpl
+import org.jetbrains.kotlin.cli.jvm.index.JvmIndexKotlinClassFinder
+import org.jetbrains.kotlin.cli.jvm.index.virtualFile
+import org.jetbrains.kotlin.jvm.environment.JvmClasspath
+import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.VirtualFileBasedApi
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.test.compileJavaFiles
 import org.jetbrains.org.objectweb.asm.ClassReader
 import org.jetbrains.org.objectweb.asm.ClassVisitor
@@ -13,6 +24,7 @@ import org.jetbrains.org.objectweb.asm.ClassWriter
 import org.jetbrains.org.objectweb.asm.Opcodes
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
 /**
@@ -29,6 +41,48 @@ import java.io.File
  * library that session may not see.
  */
 class IncrementalJavaClassFromPreviousOutputTest : AbstractIncrementalJvmCompilerRunnerTest() {
+
+    /** A class in a rejected output root must not prevent the libraries session from finding a later library class. */
+    @Test
+    @OptIn(VirtualFileBasedApi::class)
+    fun testLibrarySessionContinuesPastPreviousOutputClass_KT88892(@TempDir tempDir: File) {
+        val outputRoot = File(tempDir, "out").apply { mkdirs() }
+        val libraryRoot = File(tempDir, "library").apply { mkdirs() }
+        val outputClass = File(outputRoot, "p/Shadow.class").apply {
+            parentFile.mkdirs()
+            writeBytes(ByteArray(0))
+        }
+        val libraryClass = File(libraryRoot, "p/Shadow.class").apply {
+            parentFile.mkdirs()
+            writeBytes(ByteArray(0))
+        }
+        fun localVirtualFile(file: File): VirtualFile = checkNotNull(
+            CoreLocalFileSystem().findFileByPath(file.absolutePath.replace('\\', '/'))
+        )
+
+        val outputRootFile = localVirtualFile(outputRoot)
+        val libraryRootFile = localVirtualFile(libraryRoot)
+        val rootRegistry = JavaRootRegistry()
+        val index = JvmDependenciesIndexImpl(
+            listOf(
+                rootRegistry.javaRoot(outputRootFile, JavaRoot.RootType.BINARY),
+                rootRegistry.javaRoot(libraryRootFile, JavaRoot.RootType.BINARY),
+            ),
+            rootRegistry.vfsEntries,
+        )
+        val classId = ClassId.fromString("p/Shadow")
+        val outputRootId = JvmClasspathRootId.of(outputRoot.toPath())
+        val outputFinder = JvmIndexKotlinClassFinder(index, JvmClasspath.Roots(listOf(outputRootId)), false, null)
+        val librariesFinder = JvmIndexKotlinClassFinder(
+            index,
+            JvmClasspath.ProjectLibraries(excludedRoots = listOf(outputRootId)),
+            false,
+            null,
+        )
+
+        assertEquals(outputClass.absolutePath.replace('\\', '/'), outputFinder.findBinaryClassFile(classId)?.virtualFile?.path)
+        assertEquals(libraryClass.absolutePath.replace('\\', '/'), librariesFinder.findBinaryClassFile(classId)?.virtualFile?.path)
+    }
 
     /**
      * The reference as `javac` records it. The `InnerClasses` attribute tells the reader `p/Lib$Nested` is

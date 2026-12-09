@@ -8,16 +8,15 @@ package org.jetbrains.kotlin.backend.wasm
 import org.jetbrains.kotlin.backend.common.compilationException
 import org.jetbrains.kotlin.backend.common.ir.KlibSharedVariablesManager
 import org.jetbrains.kotlin.backend.common.linkage.partial.createPartialLinkageSupportForLowerings
-import org.jetbrains.kotlin.backend.common.linkage.partial.partialLinkageConfig
 import org.jetbrains.kotlin.backend.common.lower.InnerClassesSupport
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.JsModuleAndQualifierReference
 import org.jetbrains.kotlin.backend.wasm.utils.WasmInlineClassesUtils
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.config.phaseConfig
 import org.jetbrains.kotlin.config.phaser.PhaseConfig
-import org.jetbrains.kotlin.descriptors.ModuleDescriptor
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
 import org.jetbrains.kotlin.ir.backend.js.JsCommonBackendContext
@@ -30,7 +29,7 @@ import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFileSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
-import org.jetbrains.kotlin.ir.symbols.impl.DescriptorlessExternalPackageFragmentSymbol
+import org.jetbrains.kotlin.ir.symbols.impl.IrExternalPackageFragmentSymbolImpl
 import org.jetbrains.kotlin.ir.types.IrTypeSystemContext
 import org.jetbrains.kotlin.ir.types.IrTypeSystemContextImpl
 import org.jetbrains.kotlin.ir.util.SymbolTable
@@ -63,7 +62,7 @@ class WasmBackendContext(
     fun getExcludedPackageFragmentOrCreate(fqName: FqName, module: IrModuleFragment): IrPackageFragment =
         excludedDeclarations.getOrPut(fqName) {
             IrExternalPackageFragmentImpl(
-                DescriptorlessExternalPackageFragmentSymbol(),
+                IrExternalPackageFragmentSymbolImpl(),
                 fqName,
                 module,
             )
@@ -130,12 +129,10 @@ class WasmBackendContext(
     override val diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
         configuration.diagnosticsCollector,
         configuration.languageVersionSettings,
+        configuration.parseTreeKind,
     )
 
-    override val partialLinkageSupport = createPartialLinkageSupportForLowerings(
-        configuration.partialLinkageConfig,
-        diagnosticReporter
-    )
+    override val partialLinkageSupport = createPartialLinkageSupportForLowerings(diagnosticReporter)
 
     override val externalPackageFragment = mutableMapOf<IrFileSymbol, IrFile>()
 
@@ -143,7 +140,7 @@ class WasmBackendContext(
 
     override val bodilessBuiltInsPackageFragment: IrPackageFragment by lazy {
         IrExternalPackageFragmentImpl(
-            DescriptorlessExternalPackageFragmentSymbol(),
+            IrExternalPackageFragmentSymbolImpl(),
             FqName("kotlin"),
             module = irBuiltIns.moduleFragment,
         )

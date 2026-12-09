@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.codegen.inline
 
-import com.intellij.openapi.vfs.VirtualFile
-import org.jetbrains.kotlin.analyzer.ModuleInfo
 import org.jetbrains.kotlin.codegen.*
 import org.jetbrains.kotlin.codegen.optimization.common.intConstant
 import org.jetbrains.kotlin.codegen.optimization.common.intConstantOrError
@@ -14,13 +12,14 @@ import org.jetbrains.kotlin.codegen.optimization.common.isMeaningful
 import org.jetbrains.kotlin.codegen.optimization.common.nodeType
 import org.jetbrains.kotlin.codegen.state.GenerationState
 import org.jetbrains.kotlin.codegen.state.KotlinTypeMapperBase
+import org.jetbrains.kotlin.config.JvmTarget
+import org.jetbrains.kotlin.config.isJvmTargetValhallaCompatible
+import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.load.java.JvmAbi
-import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.jvm.AsmTypes
 import org.jetbrains.kotlin.resolve.jvm.JvmClassName
-import org.jetbrains.kotlin.types.model.KotlinTypeMarker
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.org.objectweb.asm.*
 import org.jetbrains.org.objectweb.asm.commons.InstructionAdapter
@@ -99,21 +98,19 @@ internal fun getMethodNode(classData: ByteArray, classType: Type, method: Method
 fun argumentsSize(descriptor: String, isStatic: Boolean): Int =
     (Type.getArgumentsAndReturnSizes(descriptor) shr 2) - (if (isStatic) 1 else 0)
 
-internal fun findVirtualFile(state: GenerationState, classId: ClassId): VirtualFile? {
-    val moduleInfo = state.module.getCapability(ModuleInfo.Capability)
-    return VirtualFileFinder.getInstance(state.project, moduleInfo).findVirtualFileWithHeader(classId)
-}
+internal fun findClassBytes(state: GenerationState, classId: ClassId): ByteArray? =
+    state.virtualFileFinder.findBinaryClassBytes(classId)
 
-internal fun findVirtualFileImprecise(state: GenerationState, internalClassName: String): VirtualFile? {
+internal fun findClassBytesImprecise(state: GenerationState, internalClassName: String): ByteArray? {
     val packageFqName = JvmClassName.byInternalName(internalClassName).packageFqName
     val classNameWithDollars = internalClassName.substringAfterLast("/", internalClassName)
     //TODO: we cannot construct proper classId at this point, we need to read InnerClasses info from class file
     // we construct valid.package.name/RelativeClassNameAsSingleName that should work in compiler, but fails for inner classes in IDE
-    return findVirtualFile(state, ClassId(packageFqName, Name.identifier(classNameWithDollars)))
+    return findClassBytes(state, ClassId(packageFqName, Name.identifier(classNameWithDollars)))
 }
 
 fun classFileContainsMethod(classId: ClassId, state: GenerationState, method: Method): Boolean? {
-    val bytes = findVirtualFile(state, classId)?.contentsToByteArray() ?: return null
+    val bytes = findClassBytes(state, classId) ?: return null
     var found = false
     ClassReader(bytes).accept(object : ClassVisitor(Opcodes.API_VERSION) {
         override fun visitMethod(
@@ -461,9 +458,7 @@ internal fun loadClassBytesByInternalName(state: GenerationState, internalName: 
 
     state.inlineCache.getClassBytes(internalName)?.let { return it }
 
-    val file = findVirtualFileImprecise(state, internalName) ?: throw RuntimeException("Couldn't find virtual file for $internalName")
-
-    return file.contentsToByteArray()
+    return findClassBytesImprecise(state, internalName) ?: throw RuntimeException("Couldn't find class file for $internalName")
 }
 
 fun generateFinallyMarker(v: InstructionAdapter, depth: Int, start: Boolean) {
@@ -506,7 +501,7 @@ fun addInlineMarker(v: InstructionAdapter, isStartNotEnd: Boolean) {
     )
 }
 
-fun generateResumePathUnboxing(v: InstructionAdapter, inlineClass: KotlinTypeMarker, typeMapper: KotlinTypeMapperBase) {
+fun generateResumePathUnboxing(v: InstructionAdapter, inlineClass: IrType, typeMapper: KotlinTypeMapperBase) {
     addBeforeUnboxInlineClassMarker(v)
     StackValue.unboxInlineClass(AsmTypes.OBJECT_TYPE, inlineClass, v, typeMapper)
     // Suspend functions always returns Any?, but the unboxing disrupts type analysis of the bytecode.
@@ -709,3 +704,16 @@ fun resolveCatchStoreInstruction(insn: AbstractInsnNode): AbstractInsnNode? {
 // gets the current compilation's minor version.
 internal fun regeneratedClassVersion(originalVersion: Int, classFileVersion: Int): Int =
     (classFileVersion and 0xFFFF.inv()) or maxOf(originalVersion and 0xFFFF, classFileVersion and 0xFFFF)
+
+// Identity classes have `ACC_IDENTITY` (JEP 401) in the `InnerClasses` entries of a Valhalla-compatible class file, and reflection reads a
+// nested class's identity from them. A class file of an older version has no such flag, and the classes of its entries except interfaces
+// were identity classes when it was compiled.
+internal fun regeneratedInnerClassAccess(access: Int, originalVersion: Int, classFileVersion: Int): Int =
+    if (access and Opcodes.ACC_INTERFACE == 0 && !originalVersion.isValhallaCompatible() && classFileVersion.isValhallaCompatible())
+        access or Opcodes.ACC_SUPER
+    else access
+
+private fun Int.isValhallaCompatible(): Boolean {
+    val jvmTarget = JvmTarget.entries.find { it.majorVersion == this and 0xFFFF } ?: return false
+    return isJvmTargetValhallaCompatible(jvmTarget, isJvmPreviewEnabled = this ushr 16 == 0xFFFF)
+}

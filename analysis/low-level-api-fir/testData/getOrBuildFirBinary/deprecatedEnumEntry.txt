@@ -1,0 +1,8 @@
+KT element: KtEnumEntry
+KT element text:
+@kotlin.Deprecated(message = "e", level = kotlin.DeprecationLevel.ERROR)
+    DeprecatedEntry,
+FIR element: FirEnumEntryImpl
+
+FIR element rendered:
+@R|kotlin/Deprecated|(message = String(e), level = kotlin/DeprecationLevel.ERROR) public final static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E, IsDeserializedEnumEntryWithDeprecationsKey=true] enum entry DeprecatedEntry: R|E|

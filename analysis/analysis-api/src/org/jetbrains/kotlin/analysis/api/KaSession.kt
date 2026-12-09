@@ -146,12 +146,32 @@ public interface KaSession : KaLifetimeOwner,
     /**
      * The [KaSession] of the current analysis context.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.session.useSiteSession' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "useSiteSession",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.session.useSiteSession",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val useSiteSession: KaSession
         get() = this
 
     /**
      * Returns the restored [KaSymbol] (possibly a new symbol instance) if the pointer is still valid, or `null` otherwise.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.pointers.restoreSymbol' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.restoreSymbol()",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.symbols.pointers.restoreSymbol",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public fun <S : KaSymbol> KaSymbolPointer<S>.restoreSymbol(): S? = withValidityAssertion {
         @OptIn(KaImplementationDetail::class)
         restoreSymbol(useSiteSession)
@@ -160,6 +180,16 @@ public interface KaSession : KaLifetimeOwner,
     /**
      * Returns the restored [KaType] (possibly a new type instance) if the pointer is still valid, or `null` otherwise.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.types.restore' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.restore()",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.types.restore",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     @KaExperimentalApi
     public fun <T : KaType> KaTypePointer<T>.restore(): T? = withValidityAssertion {
         @OptIn(KaImplementationDetail::class)
@@ -178,7 +208,7 @@ public interface KaSession : KaLifetimeOwner,
         "element.kaModule",
         imports = ["org.jetbrains.kotlin.analysis.api.projectStructure.kaModule"],
     ),
-    level = DeprecationLevel.ERROR,
+    level = DeprecationLevel.HIDDEN,
 )
 public fun KaSession.getModule(element: PsiElement): KaModule = element.kaModule
 
@@ -190,7 +220,7 @@ public fun KaSession.getModule(element: PsiElement): KaModule = element.kaModule
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.session' endpoint instead.",
     replaceWith = ReplaceWith("useSiteModule", "org.jetbrains.kotlin.analysis.api.session.useSiteModule"),
-    level = DeprecationLevel.ERROR,
+    level = DeprecationLevel.HIDDEN,
 )
 @KaContextParameterApi
 context(session: KaSession)
@@ -203,11 +233,12 @@ public val useSiteModule: KaModule
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.session' endpoint instead.",
     replaceWith = ReplaceWith("useSiteSession", "org.jetbrains.kotlin.analysis.api.session.useSiteSession"),
-    level = DeprecationLevel.ERROR,
+    level = DeprecationLevel.HIDDEN,
 )
 @KaContextParameterApi
 context(session: KaSession)
 public val useSiteSession: KaSession
+    @Suppress("DEPRECATION")
     get() = with(session) { useSiteSession }
 
 /**
@@ -216,11 +247,12 @@ public val useSiteSession: KaSession
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols.pointers' endpoint instead.",
     replaceWith = ReplaceWith("this.restoreSymbol()", "org.jetbrains.kotlin.analysis.api.symbols.pointers.restoreSymbol"),
-    level = DeprecationLevel.ERROR,
+    level = DeprecationLevel.HIDDEN,
 )
 @KaContextParameterApi
 context(session: KaSession)
 public fun <S : KaSymbol> KaSymbolPointer<S>.restoreSymbol(): S? {
+    @Suppress("DEPRECATION")
     return with(session) {
         restoreSymbol()
     }

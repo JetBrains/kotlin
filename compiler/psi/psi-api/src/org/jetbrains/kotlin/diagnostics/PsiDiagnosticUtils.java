@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.diagnostics;
 
-import com.intellij.lang.ASTNode;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.util.TextRange;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -14,8 +13,8 @@ import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiInvalidElementAccessException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.kotlin.psi.KtExpression;
-import org.jetbrains.kotlin.psi.psiUtil.PsiUtilsKt;
+
+import java.util.List;
 
 // TODO: extract PSI-independent parts, specifically coordinate classes
 
@@ -41,22 +40,6 @@ public class PsiDiagnosticUtils {
         }
 
         return "at offset: " + (offset != -1 ? offset : "<unknown>") + " file: " + (file != null ? file : "<unknown>");
-    }
-
-    /** Returns a human-readable description of the source location of the given {@code expression}. */
-    public static String atLocation(KtExpression expression) {
-        return atLocation(expression.getNode());
-    }
-
-    /** Returns a human-readable description of the source location of the given AST {@code node}. */
-    public static String atLocation(@NotNull ASTNode node) {
-        int startOffset = node.getStartOffset();
-        PsiElement element = PsiUtilsKt.closestPsiElement(node);
-        if (element != null) {
-            return atLocation(element);
-        }
-
-        return "at offset " + startOffset + " (line and file unknown: no PSI element)";
     }
 
     /** Returns a human-readable description of the location of {@code textRange} within {@code file}. */
@@ -177,5 +160,30 @@ public class PsiDiagnosticUtils {
 
             return start + " - " + end;
         }
+    }
+
+    /** Returns the line and column for given range. */
+    @NotNull
+    public static LineAndColumn getLineAndColumnInPsiFile(PsiFile file, TextRange range) {
+        Document document = file.getViewProvider().getDocument();
+        return offsetToLineAndColumn(document, range.getStartOffset());
+    }
+
+    /** Returns the line and column range for given ranges. */
+    @NotNull
+    public static LineAndColumnRange getLineAndColumnRange(PsiFile file, List<TextRange> textRanges) {
+        if (textRanges.isEmpty()) return LineAndColumnRange.NONE;
+        TextRange firstRange = DiagnosticRangeUtils.firstRange(textRanges);
+        return getLineAndColumnRangeInPsiFile(file, firstRange);
+    }
+
+    /** Returns the line and column for given range. */
+    @NotNull
+    public static LineAndColumnRange getLineAndColumnRangeInPsiFile(PsiFile file, TextRange range) {
+        Document document = file.getViewProvider().getDocument();
+        return new LineAndColumnRange(
+                offsetToLineAndColumn(document, range.getStartOffset()),
+                offsetToLineAndColumn(document, range.getEndOffset())
+        );
     }
 }

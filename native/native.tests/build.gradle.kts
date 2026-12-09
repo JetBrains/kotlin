@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.testFederation.testFederation
+
 plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
@@ -17,13 +19,13 @@ dependencies {
     testFixturesApi(testFixtures(project(":compiler:tests-common")))
     testFixturesApi(testFixtures(project(":compiler:tests-integration")))
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
+    testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure")))
     testFixturesApi(project(":native:kotlin-native-utils"))
     testFixturesApi(project(":native:executors"))
     testFixturesApi(project(":native:binary-options"))
 
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
-    testFixturesImplementation(project(":compiler:container"))
     testFixturesImplementation(project(":compiler:ir.serialization.native"))
     testFixturesImplementation(project(":compiler:fir:fir-native"))
     testFixturesImplementation(project(":core:compiler.common.native"))
@@ -87,8 +89,16 @@ projectTests {
     }
     // Tasks that run different sorts of tests. Most frequent use case: running specific tests at TeamCity.
     nativeTestTask("infrastructureTest", "infrastructure")
-    nativeTestTask("stdlibTest", "stdlib")
-    nativeTestTask("kotlinTestLibraryTest", "kotlin-test")
+    nativeTestTask("stdlibTest", "stdlib") {
+        testFederation {
+            smokeTests()
+        }
+    }
+    nativeTestTask("kotlinTestLibraryTest", "kotlin-test") {
+        testFederation {
+            smokeTests()
+        }
+    }
     nativeTestTask("partialLinkageTest", "partial-linkage")
     nativeTestTask("cinteropTest", "cinterop")
     nativeTestTask("debuggerTest", "debugger")
@@ -108,12 +118,16 @@ projectTests {
         )
     ) {
         options {
-            // See [org.jetbrains.kotlin.konan.test.KlibCrossCompilationIdentityTest.FULL_CROSS_DIST_ENABLED_PROPERTY]
+            // See [org.jetbrains.kotlin.konan.test.klib.AbstractFirKlibCrossCompilationIdentityTestBase.FULL_CROSS_DIST_ENABLED_PROPERTY]
             // See also kotlin-native/build-tools/src/main/kotlin/org/jetbrains/kotlin/nativeFullCrossDist.kt
             systemProperty(
                 "kotlin.native.internal.fullCrossDistEnabled",
                 kotlinBuildProperties.stringProperty("kotlin.native.pathToDarwinDist").orNull != null
             )
+        }
+
+        testFederation {
+            smokeTests()
         }
     }
 

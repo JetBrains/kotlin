@@ -9,6 +9,7 @@ plugins {
     id("d8-configuration")
     id("binaryen-configuration")
     id("nodejs-configuration")
+    id("wasmtime-configuration")
     id("test-inputs-check")
 }
 
@@ -72,6 +73,9 @@ fun Project.customCompilerTest(
         with(binaryenKotlinBuild) {
             setupBinaryen()
         }
+        with(wasmtimeKotlinBuild) {
+            setupWasmtime()
+        }
         val buildFeatures = project.serviceOf<BuildFeatures>()
         if (!buildFeatures.isolatedProjects.active.get()) {
             with(wasmNodeJsKotlinBuild) {
@@ -90,7 +94,9 @@ fun Project.customFirstStageTest(rawVersion: String): TaskProvider<out Task> {
         taskName = "testCustomFirstStage_$version",
         tag = "custom-first-stage",
         enableGroupingTestEngine = true,
-    )
+    ) {
+        groupingEngineSettings(batchSize = 100, simultaneousBatches = 8)
+    }
 }
 
 fun Project.customSecondStageTest(rawVersion: String): TaskProvider<out Task> {
@@ -102,7 +108,9 @@ fun Project.customSecondStageTest(rawVersion: String): TaskProvider<out Task> {
         // The custom-second-stage tests are migrated to the two-stage grouping test infrastructure
         // (`AbstractCustomWasmJsCompilerSecondStageTest`), so the grouping test engine must be enabled.
         enableGroupingTestEngine = true,
-    )
+    ) {
+        groupingEngineSettings(batchSize = 100, simultaneousBatches = 8)
+    }
 }
 
 fun Project.customStagesAggregateTest(rawVersion: String): TaskProvider<out Task> {
@@ -122,14 +130,16 @@ customFirstStageTest("2.1.0")
 customFirstStageTest("2.2.0")
 customFirstStageTest("2.3.0")
 customFirstStageTest("2.4.0")
+customFirstStageTest("2.5.0")
 // TODO: Add a new task for the "custom-first-stage" test here.
 
 /* Custom-second-stage test task for the two compiler major versions: previous one and the latest one . */
 // TODO: Keep updating the following compiler versions to be the previous one and latest one(as as soon it's released).
 customSecondStageTest("2.4.0")
+customSecondStageTest("2.5.0")
 
 // TODO: Keep updating the following compiler version to be the previous major one.
-customStagesAggregateTest("2.4.0")
+customStagesAggregateTest("2.5.0")
 
 tasks.test {
     // The default test task does not resolve the necessary dependencies and does not set up the environment.

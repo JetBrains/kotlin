@@ -2,7 +2,9 @@
 public final class _2Kt$sameName$$inlined$call$1 {
     // source: '1.kt'
     enclosing method _2Kt.sameName(J)Ljava/lang/String;
+    public final static field INSTANCE: _2Kt$sameName$$inlined$call$1
     inner (anonymous) class _2Kt$sameName$$inlined$call$1
+    static method <clinit>(): void
     public method <init>(): void
     public final method invoke(): java.lang.Object
 }
@@ -11,7 +13,9 @@ public final class _2Kt$sameName$$inlined$call$1 {
 public final class _2Kt$sameName$$inlined$call$2 {
     // source: '1.kt'
     enclosing method _2Kt.sameName(I)Ljava/lang/String;
+    public final static field INSTANCE: _2Kt$sameName$$inlined$call$2
     inner (anonymous) class _2Kt$sameName$$inlined$call$2
+    static method <clinit>(): void
     public method <init>(): void
     public final method invoke(): java.lang.Object
 }

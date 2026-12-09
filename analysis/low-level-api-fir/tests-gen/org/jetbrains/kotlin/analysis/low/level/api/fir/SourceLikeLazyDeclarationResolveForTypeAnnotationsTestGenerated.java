@@ -1006,6 +1006,12 @@ public class SourceLikeLazyDeclarationResolveForTypeAnnotationsTestGenerated ext
     }
 
     @Test
+    @TestMetadata("unionType.kt")
+    public void testUnionType() {
+      run("unionType.kt");
+    }
+
+    @Test
     @TestMetadata("unresolvedAnnotations.kt")
     public void testUnresolvedAnnotations() {
       run("unresolvedAnnotations.kt");
@@ -1049,6 +1055,12 @@ public class SourceLikeLazyDeclarationResolveForTypeAnnotationsTestGenerated ext
     @Test
     public void testAllFilesPresentInProperty() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/lazyResolveTypeAnnotations/property"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("constPropertyWithAnnotatedType.kt")
+    public void testConstPropertyWithAnnotatedType() {
+      run("constPropertyWithAnnotatedType.kt");
     }
 
     @Test
@@ -1097,6 +1109,12 @@ public class SourceLikeLazyDeclarationResolveForTypeAnnotationsTestGenerated ext
     @TestMetadata("explicitBackingFieldWithAnnotatedImplicitType.kt")
     public void testExplicitBackingFieldWithAnnotatedImplicitType() {
       run("explicitBackingFieldWithAnnotatedImplicitType.kt");
+    }
+
+    @Test
+    @TestMetadata("explicitBackingFieldWithAnnotatedPropertyType.kt")
+    public void testExplicitBackingFieldWithAnnotatedPropertyType() {
+      run("explicitBackingFieldWithAnnotatedPropertyType.kt");
     }
 
     @Test
@@ -1376,6 +1394,12 @@ public class SourceLikeLazyDeclarationResolveForTypeAnnotationsTestGenerated ext
     }
 
     @Test
+    @TestMetadata("setterWithAnnotatedReturnType.kt")
+    public void testSetterWithAnnotatedReturnType() {
+      run("setterWithAnnotatedReturnType.kt");
+    }
+
+    @Test
     @TestMetadata("typeParameterAnnotationsInLocalClass.kt")
     public void testTypeParameterAnnotationsInLocalClass() {
       run("typeParameterAnnotationsInLocalClass.kt");
@@ -1631,6 +1655,12 @@ public class SourceLikeLazyDeclarationResolveForTypeAnnotationsTestGenerated ext
     @TestMetadata("simpleScript.kts")
     public void testSimpleScript() {
       run("simpleScript.kts");
+    }
+
+    @Test
+    @TestMetadata("unionType.kt")
+    public void testUnionType() {
+      run("unionType.kt");
     }
 
     @Test

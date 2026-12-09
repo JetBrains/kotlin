@@ -26,19 +26,20 @@ import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.impl.PsiFileFactoryImpl
 import com.intellij.testFramework.LightVirtualFile
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
+import org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
+import org.jetbrains.kotlin.cli.common.messages.SyntaxErrorReporter
 import org.jetbrains.kotlin.cli.create
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.codegen.state.GenerationState
 import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils
 import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.resolve.AnalyzingUtils
+import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 import java.nio.charset.StandardCharsets
 
 class SourceFile(
@@ -68,7 +69,14 @@ class SourceFile(
 
         if (!ignoreParseErrors) {
             try {
-                AnalyzingUtils.checkForSyntacticErrors(ktFile)
+                SyntaxErrorReporter.reportSyntaxErrors(ktFile) { element, _ ->
+                    throw IllegalArgumentException(
+                        element.errorDescription + "; looking at " +
+                                element.node.elementType + " '" +
+                                element.text + PsiDiagnosticUtils.atLocation(element)
+                    )
+
+                }
             } catch (e: Exception) {
                 throw TestsCompilerError(e)
             }
@@ -97,7 +105,7 @@ abstract class KotlinCompilerFacade(val environment: KotlinCoreEnvironment) {
     abstract fun compile(
         platformFiles: List<SourceFile>,
         commonFiles: List<SourceFile>,
-    ): GenerationState
+    ): JvmIrCodegenFactory.BackendOutput
 
     companion object {
         const val TEST_MODULE_NAME = "test-module"
@@ -107,7 +115,8 @@ abstract class KotlinCompilerFacade(val environment: KotlinCoreEnvironment) {
             updateConfiguration: CompilerConfiguration.() -> Unit,
             registerExtensions: Project.(CompilerConfiguration) -> Unit,
         ): KotlinCompilerFacade {
-            val configuration = CompilerConfiguration.create().apply {
+            // `K2CompilerFacade` currently builds FIR from Kt PSI files (`buildResolveAndCheckFirFromKtFiles`), KT-91411
+            val configuration = CompilerConfiguration.create(parseTreeKind = PsiParseTreeKind).apply {
                 put(CommonConfigurationKeys.MODULE_NAME, TEST_MODULE_NAME)
                 put(CommonConfigurationKeys.VERIFY_IR, IrVerificationMode.ERROR)
                 this.targetPlatform = JvmPlatforms.unspecifiedJvmPlatform
@@ -119,9 +128,7 @@ abstract class KotlinCompilerFacade(val environment: KotlinCoreEnvironment) {
             }
 
             @OptIn(CoreEnvironmentDeprecation::class)
-            val environment = KotlinCoreEnvironment.createForTests(
-                disposable, configuration, EnvironmentConfigFiles.JVM_CONFIG_FILES
-            )
+            val environment = KotlinCoreEnvironment.create(disposable, configuration)
 
             ComposePluginRegistrar.checkCompilerConfiguration(configuration)
 

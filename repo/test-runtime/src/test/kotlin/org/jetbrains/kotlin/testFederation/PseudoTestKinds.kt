@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DynamicContainer.dynamicContainer
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.RepeatedTest
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import org.junit.jupiter.api.TestTemplate
@@ -23,6 +24,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import java.util.stream.Stream
 
+@Tag("pseudo")
 class PseudoParameterizedTest {
     @ParameterizedTest
     @ValueSource(ints = [1, 2])
@@ -39,6 +41,7 @@ class PseudoParameterizedTest {
     fun contract(value: Int) = println("Executed: contract $value")
 }
 
+@Tag("pseudo")
 class PseudoRepeatedTest {
     @RepeatedTest(2)
     fun domain() = println("Executed: domain")
@@ -52,6 +55,7 @@ class PseudoRepeatedTest {
     fun contract() = println("Executed: contract")
 }
 
+@Tag("pseudo")
 @ExtendWith(PseudoTemplateContextProvider::class)
 class PseudoTemplateTest {
     @TestTemplate
@@ -73,6 +77,7 @@ class PseudoTemplateContextProvider : TestTemplateInvocationContextProvider {
         Stream.of(object : TestTemplateInvocationContext {}, object : TestTemplateInvocationContext {})
 }
 
+@Tag("pseudo")
 class PseudoDynamicTest {
     @TestFactory
     fun domain() = listOf(
@@ -95,6 +100,7 @@ class PseudoDynamicTest {
     ).also { println("Created: contract") }
 }
 
+@Tag("pseudo")
 class PseudoDynamicContainerTest {
     @TestFactory
     fun domain(): DynamicContainer = dynamicContainer(
@@ -123,6 +129,7 @@ class PseudoDynamicContainerTest {
     ).also { println("Created: contract") }
 }
 
+@Tag("pseudo")
 class PseudoNestedTest {
     @Nested
     inner class DomainTests {
@@ -145,6 +152,7 @@ class PseudoNestedTest {
     }
 }
 
+@Tag("pseudo")
 open class PseudoLifecycleTest {
     companion object {
         @JvmStatic

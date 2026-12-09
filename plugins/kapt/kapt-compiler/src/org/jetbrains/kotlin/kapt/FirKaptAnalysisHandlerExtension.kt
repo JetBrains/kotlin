@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.kapt
 
 import com.intellij.openapi.Disposable
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.common.fir.FirDiagnosticsCompilerResultsReporter
@@ -23,15 +22,14 @@ import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.fir.builder.FirSyntaxErrors
 import org.jetbrains.kotlin.fir.extensions.FirAnalysisHandlerExtension
 import org.jetbrains.kotlin.kapt.base.*
-import org.jetbrains.kotlin.kapt.base.util.ClassTrackingURLClassLoader
 import org.jetbrains.kotlin.kapt.base.util.KaptBaseError
 import org.jetbrains.kotlin.kapt.base.util.KaptLogger
 import org.jetbrains.kotlin.kapt.base.util.info
+import org.jetbrains.kotlin.kapt.base.util.runMemoryLeakDetection
 import org.jetbrains.kotlin.kapt.stubs.KaptStubConverter
 import org.jetbrains.kotlin.kapt.stubs.KaptStubConverter.KaptStub
 import org.jetbrains.kotlin.kapt.util.CompilerConfigurationBackedKaptLogger
 import org.jetbrains.kotlin.kapt3.diagnostic.KaptError
-import org.jetbrains.kotlin.utils.kapt.MemoryLeakDetector
 import java.io.File
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -51,7 +49,7 @@ open class FirKaptAnalysisHandlerExtension(
         return configuration[KAPT_OPTIONS] != null && !configuration.skipBodies
     }
 
-    override fun doAnalysis(project: Project, configuration: CompilerConfiguration): Boolean {
+    override fun doAnalysis(configuration: CompilerConfiguration): Boolean {
         val optionsBuilder = configuration[KAPT_OPTIONS]!!
         logger = kaptLogger ?: CompilerConfigurationBackedKaptLogger(
             KaptFlag.VERBOSE in optionsBuilder.flags,
@@ -60,7 +58,6 @@ open class FirKaptAnalysisHandlerExtension(
         )
 
         optionsBuilder.apply {
-            projectBaseDir = projectBaseDir ?: project.basePath?.let(::File)
             val contentRoots = configuration.contentRoots
             compileClasspath.addAll(contentRoots.filterIsInstance<JvmClasspathRoot>().map { it.file })
             compileClasspath.addAll(contentRoots.filterIsInstance<JvmModulePathRoot>().map { it.file })
@@ -78,7 +75,6 @@ open class FirKaptAnalysisHandlerExtension(
         if (options.mode.generateStubs) {
             val updatedConfiguration = configuration.copy().apply {
                 skipBodies = true
-                parserMode = ParserMode.LightTree
 
                 /*
                  * Later the KAPT pipeline registers extensions once again, so the extensions storage
@@ -148,21 +144,7 @@ open class FirKaptAnalysisHandlerExtension(
 
         logger.info { "Annotation processing took $annotationProcessingTime ms" }
 
-        if (options.detectMemoryLeaks != DetectMemoryLeaksMode.NONE) {
-            MemoryLeakDetector.add(processors.classLoader) { (it as? ClassTrackingURLClassLoader)?.definedClasses }
-
-            val isParanoid = options.detectMemoryLeaks == DetectMemoryLeaksMode.PARANOID
-            val [leakDetectionTime, leaks] = measureTimeMillis { MemoryLeakDetector.process(isParanoid) }
-            logger.info { "Leak detection took $leakDetectionTime ms" }
-
-            for (leak in leaks) {
-                logger.warn(buildString {
-                    appendLine("Memory leak detected!")
-                    appendLine("Location: '${leak.className}', static field '${leak.fieldName}'")
-                    append(leak.description)
-                })
-            }
-        }
+        runMemoryLeakDetection(options, processors, logger)
     }
 
     private fun contextForStubGeneration(disposable: Disposable, configuration: CompilerConfiguration): KaptContextForStubGeneration? {

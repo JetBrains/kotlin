@@ -9,7 +9,7 @@ import com.ibm.icu.text.SpoofChecker
 import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.code.tools.FileMatcher
 import org.jetbrains.kotlin.repoTestFixtures.isGitIgnored
-import org.jetbrains.kotlin.testFederation.isTestFederationIgnored
+import org.jetbrains.kotlin.repoTestFixtures.isTestFederationIgnored
 import org.junit.jupiter.api.Test
 import java.io.File
 import kotlin.test.fail
@@ -50,18 +50,12 @@ class SymbolsTest {
         val filesWhereConfusableLettersAllowed = FileMatcher(
             File("."),
             listOf(
-                "ChangeLog.md",
                 "compiler/psi/psi-api/tests/org/jetbrains/kotlin/psi/PsiApiTest.kt",
                 "compiler/testData/codegen/box/function/referenceBigArity.kt",
                 "compiler/testData/codegen/boxWasmJsInterop/wasmJsStringBuiltins/jsOperationsJsString.kt",
                 "compiler/testData/codegen/bytecodeText/accessorNaming.kt",
                 "compiler/testData/diagnostics/tests/syntheticExtensions/javaProperties/OnlyAscii.kt",
                 "compiler/testData/diagnostics/testsWithJsStdLib/name/nonASCIIName.kt",
-                "compiler/tests-spec/testData/psi/linked/expressions/constant-literals/integer-literals/binary-integer-literals/p-1/neg/1.2.kt",
-                "compiler/tests-spec/testData/psi/linked/expressions/constant-literals/integer-literals/binary-integer-literals/p-1/neg/1.2.txt",
-                "compiler/tests-spec/testData/psi/linked/expressions/constant-literals/integer-literals/hexadecimal-integer-literals/p-1/neg/1.2.kt",
-                "compiler/tests-spec/testData/psi/linked/expressions/constant-literals/integer-literals/hexadecimal-integer-literals/p-1/neg/1.2.txt",
-                "docs/changelogs",
                 "js/js.parser/src/org/jetbrains/kotlin/js/parser/sourcemaps/ECMA426BasedSourceMapParser.kt",
                 "kotlin-native/backend.native/tests/samples/win32/src/win32Main/kotlin/MessageBox.kt",
                 "kotlin-native/performance/ring/src/commonMain/kotlin/org/jetbrains/ring/zdf-win.kt",
@@ -148,7 +142,7 @@ class SymbolsTest {
         for (file in gitTrackedFiles()) {
             if (!file.isFile) continue
             if (file.extension in binaryExtensions) continue
-            if (file.toRepositoryPath().isTestFederationIgnored) continue
+            if (file.isTestFederationIgnored()) continue
 
             val bytes = file.readBytes()
             val text = bytes.toString(Charsets.UTF_8)

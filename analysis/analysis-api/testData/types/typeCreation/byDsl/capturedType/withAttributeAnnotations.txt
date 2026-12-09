@@ -1,0 +1,15 @@
+KaType
+KaCapturedType:
+  abbreviation: null
+  annotations: [
+    MyAnno()
+      psi: null
+  ]
+  projection: *
+  isMarkedNullable: false
+  isNullable: true
+  hasFlexibleNullability: false
+  isRaw: false
+
+Rendered type:
+CapturedType(*)

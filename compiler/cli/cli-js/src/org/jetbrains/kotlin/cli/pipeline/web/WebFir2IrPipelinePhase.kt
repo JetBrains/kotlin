@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.builtins.DefaultBuiltIns
 import org.jetbrains.kotlin.builtins.KotlinBuiltIns
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.hasMessageCollectorErrors
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
 import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
@@ -21,7 +22,6 @@ import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.fir.backend.Fir2IrConfiguration
 import org.jetbrains.kotlin.fir.backend.Fir2IrExtensions
 import org.jetbrains.kotlin.fir.backend.Fir2IrVisibilityConverter
-import org.jetbrains.kotlin.fir.descriptors.FirModuleDescriptor
 import org.jetbrains.kotlin.fir.pipeline.*
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
 import org.jetbrains.kotlin.ir.backend.js.checkers.JsKlibCheckers
@@ -77,7 +77,7 @@ object WebFir2IrPipelinePhase : PipelinePhase<WebFrontendPipelineArtifact, WebFi
         var builtInsModule: KotlinBuiltIns? = null
         val dependencies = mutableListOf<ModuleDescriptorImpl>()
 
-        val librariesDescriptors = resolvedLibraries.map { resolvedLibrary ->
+        for (resolvedLibrary in resolvedLibraries) {
             val storageManager = LockBasedStorageManager("ModulesStructure")
 
             val moduleName = special("<${resolvedLibrary.uniqueName}>")
@@ -100,8 +100,6 @@ object WebFir2IrPipelinePhase : PipelinePhase<WebFrontendPipelineArtifact, WebFi
 
             val isBuiltIns = resolvedLibrary.isJsStdlib || resolvedLibrary.isWasmStdlib
             if (isBuiltIns) builtInsModule = moduleDescriptor.builtIns
-
-            moduleDescriptor
         }
 
         val firResult = AllModulesFrontendOutput(firOutputs)
@@ -115,9 +113,7 @@ object WebFir2IrPipelinePhase : PipelinePhase<WebFrontendPipelineArtifact, WebFi
             typeSystemContextProvider = ::IrTypeSystemContextImpl,
             createSpecialAnnotationsProvider = null,
             extraActualDeclarationExtractorsInitializer = { emptyList() },
-        ) { irModuleFragment ->
-            (irModuleFragment.descriptor as? FirModuleDescriptor)?.let { it.allDependencyModules = librariesDescriptors }
-        }
+        )
     }
 }
 
@@ -127,7 +123,11 @@ private fun runWebKlibCallCheckers(
     configuration: CompilerConfiguration,
     fir2IrActualizedResult: Fir2IrActualizedResult,
 ) {
-    val irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(diagnosticReporter, configuration.languageVersionSettings)
+    val irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
+        diagnosticReporter,
+        configuration.languageVersionSettings,
+        configuration.parseTreeKind,
+    )
 
     val irModuleFragment = fir2IrActualizedResult.irModuleFragment
 

@@ -10,11 +10,13 @@ import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationDescriptor
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationDescriptorImpl
 import org.jetbrains.kotlin.descriptors.annotations.Annotations
+import org.jetbrains.kotlin.descriptors.impl.EmptyPackageFragmentDescriptor
 import org.jetbrains.kotlin.descriptors.impl.TypeAliasConstructorDescriptor
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.ObsoleteDescriptorBasedAPI
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
+import org.jetbrains.kotlin.ir.declaringSourceSetModule
 import org.jetbrains.kotlin.ir.symbols.*
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
@@ -31,7 +33,6 @@ import org.jetbrains.kotlin.serialization.deserialization.descriptors.Deserializ
 import org.jetbrains.kotlin.storage.LockBasedStorageManager
 import org.jetbrains.kotlin.storage.StorageManager
 import org.jetbrains.kotlin.types.*
-import org.jetbrains.kotlin.types.error.ErrorUtils
 import org.jetbrains.kotlin.utils.filterIsInstanceAnd
 import org.jetbrains.kotlin.utils.findIsInstanceAnd
 import org.jetbrains.kotlin.utils.memoryOptimizedMap
@@ -77,7 +78,7 @@ fun IrDeclaration.toIrBasedDescriptor(): DeclarationDescriptor = when (this) {
     is IrProperty -> toIrBasedDescriptor()
     is IrField -> toIrBasedDescriptor()
     is IrTypeAlias -> toIrBasedDescriptor()
-    is IrScript -> toIrBasedDescriptor()
+    is IrScript -> error("ScriptDescriptor is not implemented") // See also KT-60631
     else -> error("Unknown declaration kind")
 }
 
@@ -1148,7 +1149,14 @@ private fun getContainingDeclaration(declaration: IrDeclaration): DeclarationDes
         parent.correspondingPropertySymbol?.owner?.let { return it.toIrBasedDescriptor() }
     }
     val parentDescriptor = (parent as IrSymbolOwner).let {
-        if (it is IrDeclaration) it.toIrBasedDescriptor() else it.symbol.descriptor
+        when (it) {
+            is IrDeclaration -> it.toIrBasedDescriptor()
+            is IrPackageFragment -> {
+                val module = (it as? IrFile)?.declaringSourceSetModule ?: it.module
+                EmptyPackageFragmentDescriptor(module.descriptor, it.packageFqName)
+            }
+            else -> error("Unexpected declaration parent: $it")
+        }
     }
     return if (parent is IrClass && parent.isFileClass) {
         // JVM IR adds facade classes for IR of functions/properties loaded both from sources and dependencies. However, these shouldn't
@@ -1182,9 +1190,9 @@ private fun makeKotlinType(
 ): SimpleType =
     when (classifier) {
         is IrTypeParameterSymbol ->
-            classifier.toIrBasedDescriptorIfPossible().defaultType.makeNullableAsSpecified(hasQuestionMark)
+            classifier.owner.toIrBasedDescriptor().defaultType.makeNullableAsSpecified(hasQuestionMark)
         is IrClassSymbol -> {
-            val classDescriptor = classifier.toIrBasedDescriptorIfPossible()
+            val classDescriptor = classifier.owner.toIrBasedDescriptor()
             val kotlinTypeArguments = arguments.memoryOptimizedMapIndexed { index, it ->
                 when (it) {
                     is IrTypeProjection -> TypeProjectionImpl(it.variance, it.type.toIrBasedKotlinType(builtins))
@@ -1215,38 +1223,12 @@ private fun makeKotlinType(
         }
         is IrScriptSymbol -> {
             TypeUtils.makeUnsubstitutedType(
-                classifier.toIrBasedDescriptorIfPossible(),
+                null,
                 MemberScope.Empty,
                 KotlinTypeFactory.EMPTY_REFINED_TYPE_FACTORY
             ).makeNullableAsSpecified(hasQuestionMark)
         }
     }
-
-/* When IR-based descriptors are used from Psi2Ir, symbols may be unbound, thus we may need to resort to real descriptors. */
-@OptIn(ObsoleteDescriptorBasedAPI::class)
-private fun IrClassSymbol.toIrBasedDescriptorIfPossible(): ClassDescriptor =
-    if (isBound) owner.toIrBasedDescriptor() else descriptor
-
-@OptIn(ObsoleteDescriptorBasedAPI::class)
-private fun IrTypeParameterSymbol.toIrBasedDescriptorIfPossible(): TypeParameterDescriptor =
-    if (isBound) owner.toIrBasedDescriptor() else descriptor
-
-@OptIn(ObsoleteDescriptorBasedAPI::class)
-private fun IrSimpleFunctionSymbol.toIrBasedDescriptorIfPossible(): FunctionDescriptor =
-    if (isBound) owner.toIrBasedDescriptor() else descriptor
-
-@OptIn(ObsoleteDescriptorBasedAPI::class)
-private fun IrPropertySymbol.toIrBasedDescriptorIfPossible(): PropertyDescriptor =
-    if (isBound) owner.toIrBasedDescriptor() else descriptor
-
-// this is a temporary solution for scripts
-// TODO: implement IR-based descriptors for scripts, see KT-60631
-@OptIn(ObsoleteDescriptorBasedAPI::class)
-private fun IrScriptSymbol.toIrBasedDescriptorIfPossible(): ScriptDescriptor = descriptor
-
-// see comment above to IrScriptSymbol.toIrBasedDescriptorIfPossible()
-@OptIn(ObsoleteDescriptorBasedAPI::class)
-private fun IrScript.toIrBasedDescriptor() = descriptor
 
 private fun IrElement.toConstantValue(): ConstantValue<*> {
     return when (this) {
@@ -1283,15 +1265,6 @@ private fun IrElement.toConstantValue(): ConstantValue<*> {
 
 private fun IrAnnotation.toAnnotationDescriptor(): AnnotationDescriptor {
     val annotationClass = classSymbol.owner
-
-    @OptIn(ObsoleteDescriptorBasedAPI::class)
-    if (annotationClass.symbol.descriptor == ErrorUtils.errorClass || type is IrErrorType) {
-        // This should be possible only in case of KAPT3 where IR generated by psi2ir/fir2ir can have annotations with unresolved types.
-        // Apparently annotations with unresolved types is a useful feature for KAPT3 in the "correct error types" mode, see kt32596.kt.
-        // This hack ensures that KAPT3 can obtain the original element (PSI or FIR) to generate the annotation name.
-        return AnnotationDescriptorImpl(type.toKotlinType(), emptyMap(), source)
-    }
-
     assert(annotationClass.isAnnotationClass) {
         "Expected call to constructor of annotation class but was: ${this.dump()}"
     }

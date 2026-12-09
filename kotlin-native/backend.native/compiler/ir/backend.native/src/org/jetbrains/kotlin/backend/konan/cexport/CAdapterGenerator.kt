@@ -13,11 +13,13 @@ import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationDescriptor
 import org.jetbrains.kotlin.descriptors.konan.allParameters
 import org.jetbrains.kotlin.K1Deprecation
+import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.metadata.CurrentKlibModuleOrigin
 import org.jetbrains.kotlin.library.metadata.DeserializedKlibModuleOrigin
 import org.jetbrains.kotlin.library.metadata.SyntheticModulesOrigin
 import org.jetbrains.kotlin.library.metadata.klibModuleOrigin
 import org.jetbrains.kotlin.backend.konan.descriptors.isDeserializedAndHasCompanionExtensionReceiver
+import org.jetbrains.kotlin.descriptors.konan.explicitParameters
 import org.jetbrains.kotlin.ir.ObsoleteDescriptorBasedAPI
 import org.jetbrains.kotlin.ir.util.referenceFunction
 import org.jetbrains.kotlin.name.FqName
@@ -386,10 +388,10 @@ internal class CAdapterGenerator(
                 CurrentKlibModuleOrigin, SyntheticModulesOrigin -> Int.MAX_VALUE
             }
 
-    fun buildExports(moduleDescriptor: ModuleDescriptor): CAdapterExportedElements {
+    fun buildExports(moduleDescriptor: ModuleDescriptor, klibModuleDescriptors: Map<KotlinLibrary, ModuleDescriptor>): CAdapterExportedElements {
         scopes.push(ExportedElementScope(ScopeKind.TOP, "kotlin"))
         moduleDescriptors += moduleDescriptor
-        moduleDescriptors += moduleDescriptor.getExportedDependencies(context.config)
+        moduleDescriptors += klibModuleDescriptors.getExportedDependencies(context.config)
 
         currentPackageFragments = moduleDescriptors.flatMap { it.getPackageFragments() }.toSet()
                 .sortedWith(

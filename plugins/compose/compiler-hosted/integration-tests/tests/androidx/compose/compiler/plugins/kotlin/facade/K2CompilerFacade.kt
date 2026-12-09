@@ -25,7 +25,6 @@ import org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory
 import org.jetbrains.kotlin.cli.common.fir.FirDiagnosticsCompilerResultsReporter
 import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.javaInterop
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFir2IrPipelinePhase.convertToIrAndActualizeForJvm
@@ -55,6 +54,8 @@ import org.jetbrains.kotlin.fir.resolve.providers.impl.syntheticFunctionInterfac
 import org.jetbrains.kotlin.fir.session.FirJvmSessionFactory
 import org.jetbrains.kotlin.fir.session.KmpModuleKind
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.jvm.environment.JvmClasspath
+import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.platform.CommonPlatforms
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
@@ -197,24 +198,21 @@ class K2CompilerFacade(environment: KotlinCoreEnvironment) : KotlinCompilerFacad
     override fun compile(
         platformFiles: List<SourceFile>,
         commonFiles: List<SourceFile>,
-    ): GenerationState {
+    ): JvmIrCodegenFactory.BackendOutput {
         val frontendResult = frontend(platformFiles, commonFiles)
-        val irModuleFragment = frontendResult.irModuleFragment
         val components = frontendResult.components
 
         val generationState = GenerationState(
-            project,
-            irModuleFragment.descriptor,
+            VirtualFileFinder.getInstance(project),
             configuration,
             ClassBuilderFactories.TEST,
             jvmBackendClassResolver = FirJvmBackendClassResolver(components),
         )
 
         val backendInput = JvmIrCodegenFactory.BackendInput(
-            irModuleFragment,
+            frontendResult.irModuleFragment,
             frontendResult.pluginContext.irBuiltIns,
             frontendResult.symbolTable,
-            components.irProviders,
             debuggerExtensions = null,
             FirJvmBackendExtension(
                 components,
@@ -225,7 +223,6 @@ class K2CompilerFacade(environment: KotlinCoreEnvironment) : KotlinCompilerFacad
             ),
             frontendResult.pluginContext,
         )
-        JvmIrCodegenFactory(configuration).generateModule(generationState, backendInput)
-        return generationState
+        return JvmIrCodegenFactory(configuration).generateModule(generationState, backendInput)
     }
 }

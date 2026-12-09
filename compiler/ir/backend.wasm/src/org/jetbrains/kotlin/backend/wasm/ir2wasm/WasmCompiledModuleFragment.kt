@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.backend.wasm.ir2wasm
 
-import com.intellij.util.containers.reverse
 import org.jetbrains.kotlin.backend.common.compilationException
 import org.jetbrains.kotlin.backend.common.serialization.Hash128Bits
 import org.jetbrains.kotlin.backend.common.serialization.cityHash128
@@ -14,6 +13,8 @@ import org.jetbrains.kotlin.backend.wasm.*
 import org.jetbrains.kotlin.backend.wasm.utils.fitsLatin1
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
+import org.jetbrains.kotlin.utils.addToStdlib.reverse
+import org.jetbrains.kotlin.wasm.WasmSpecialExportNames
 import org.jetbrains.kotlin.wasm.ir.*
 import org.jetbrains.kotlin.wasm.ir.source.location.SourceLocation
 import java.util.*
@@ -71,9 +72,9 @@ class WasmCompiledModuleFragment(
         createAssociatedObjectGetter(definedDeclarations = definedDeclarations, wasmElements = wasmElements)
 
         val mainFunctionsExportName = if (wasmCommandModuleInitialization)
-            wasmInitializeExportName
+            WasmSpecialExportNames.INITIALIZE
         else
-            wasmStartExportName
+            WasmSpecialExportNames.START
 
         val mainFunctions = selectMainFunctions()
         mainFunctions.forEach { mainFunction ->
@@ -364,7 +365,7 @@ class WasmCompiledModuleFragment(
         val vtableSeed = Hash128Bits(0xc3a5c85c97cb3127U, 0xb492b66fbe98f273U)
         val getStableId: (WasmStructDeclaration) -> Hash128Bits = fun(declaration: WasmStructDeclaration): Hash128Bits {
             val gcType = gcTypesReversed[declaration]
-            val signatureString = (gcType ?: vtTypeReversed.getValue(declaration)).toString()
+            val signatureString = (gcType ?: vtTypeReversed.getValue(declaration)).renderForLinkage()
             val signatureHash = cityHash128(signatureString.toByteArray())
             return if (gcType != null) signatureHash else vtableSeed.combineWith(signatureHash)
         }
@@ -382,7 +383,7 @@ class WasmCompiledModuleFragment(
             }
 
             if (firstGroupGcTypeSignature != null) {
-                val mixin64BitIndex = firstGroupGcTypeSignature.toString().cityHash64().toULong()
+                val mixin64BitIndex = firstGroupGcTypeSignature.renderForLinkage().cityHash64().toULong()
 
                 val mixIn = WasmStructDeclaration(
                     name = "mixin_type",
@@ -487,7 +488,7 @@ class WasmCompiledModuleFragment(
         } else {
             // Need to export the memory in order to pass complex objects to the host language.
             // Export name "memory" is a WASI ABI convention.
-            val exportMemory = WasmExport.Memory("memory", memory)
+            val exportMemory = WasmExport.Memory(WasmSpecialExportNames.MEMORY, memory)
             exports.add(exportMemory)
         }
         return listOf(memory)
@@ -604,7 +605,12 @@ class WasmCompiledModuleFragment(
     private fun createStartUnitTestsFunction(definedDeclarations: DefinedDeclarationsResolver, exports: MutableList<WasmExport<*>>) {
         if (!definedDeclarations.functions.containsKey(Synthetics.Functions.runRootSuitesBuiltIn.value)) return
 
-        val startUnitTestsFunction = WasmFunction.Defined("startUnitTests", Synthetics.FunctionHeapTypes.parameterlessNoReturnFunctionType)
+        val startUnitTestsExportName = if (isWasmJsTarget)
+            WasmSpecialExportNames.START_UNIT_TESTS_EXPORT_NAME_WASM_JS
+        else
+            WasmSpecialExportNames.START_UNIT_TESTS_EXPORT_NAME_WASM_WASI
+
+        val startUnitTestsFunction = WasmFunction.Defined(startUnitTestsExportName, Synthetics.FunctionHeapTypes.parameterlessNoReturnFunctionType)
         with(WasmExpressionBuilder(startUnitTestsFunction.instructions)) {
             forEachLinkerData { linkerData ->
                 linkerData.testFunctionDeclarators.forEach { declarator ->
@@ -613,7 +619,7 @@ class WasmCompiledModuleFragment(
             }
             buildCall(Synthetics.Functions.runRootSuitesBuiltIn, serviceCodeLocation)
         }
-        exports.add(WasmExport.Function("startUnitTests", startUnitTestsFunction))
+        exports.add(WasmExport.Function(startUnitTestsExportName, startUnitTestsFunction))
         definedDeclarations.functions[Synthetics.Functions.startUnitTestsFunction.value] = startUnitTestsFunction
     }
 

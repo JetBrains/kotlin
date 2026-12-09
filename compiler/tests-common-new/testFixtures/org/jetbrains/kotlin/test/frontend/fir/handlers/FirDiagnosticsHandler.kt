@@ -6,20 +6,21 @@
 package org.jetbrains.kotlin.test.frontend.fir.handlers
 
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiErrorElement
 import org.jetbrains.kotlin.*
-import org.jetbrains.kotlin.checkers.utils.TypeOfCall
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.common.fir.SequentialPositionFinder
 import org.jetbrains.kotlin.cli.pipeline.metadata.MetadataFrontendPipelineArtifact
 import org.jetbrains.kotlin.config.AnalysisFlag
 import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.config.LanguageVersionSettings
+import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.diagnostics.*
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticRenderers.TO_STRING
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
 import org.jetbrains.kotlin.diagnostics.rendering.BaseDiagnosticRendererFactory
-import org.jetbrains.kotlin.diagnostics.rendering.Renderers
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
@@ -41,21 +42,22 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.RenderingInternals
 import org.jetbrains.kotlin.fir.symbols.lazyDeclarationResolver
+import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
+import org.jetbrains.kotlin.fir.syntax.syntaxComponent
 import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.fir.util.ListMultimap
-import org.jetbrains.kotlin.fir.util.Multimap
-import org.jetbrains.kotlin.fir.util.listMultimapOf
-import org.jetbrains.kotlin.fir.util.plusAssign
+import org.jetbrains.kotlin.utils.ListMultiMap
+import org.jetbrains.kotlin.utils.MultiMap
+import org.jetbrains.kotlin.utils.listMultiMapOf
+import org.jetbrains.kotlin.utils.plusAssign
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitorVoid
 import org.jetbrains.kotlin.name.FqNameUnsafe
 import org.jetbrains.kotlin.platform.isCommon
 import org.jetbrains.kotlin.platform.isJs
 import org.jetbrains.kotlin.platform.jvm.isJvm
 import org.jetbrains.kotlin.platform.konan.isNative
-import org.jetbrains.kotlin.psi.KtBinaryExpression
-import org.jetbrains.kotlin.psi.KtElement
-import org.jetbrains.kotlin.psi.KtQualifiedExpression
-import org.jetbrains.kotlin.resolve.AnalyzingUtils
+import org.jetbrains.kotlin.psi.KtTreeVisitorVoid
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
+import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.backend.handlers.assertFileDoesntExist
 import org.jetbrains.kotlin.test.directives.*
@@ -87,21 +89,34 @@ class FullDiagnosticsRenderer(private val directive: SimpleDirective) {
     fun assertCollectedDiagnostics(testServices: TestServices, expectedExtension: String) {
         val directives = testServices.moduleStructure.allDirectives
         if (TestDumpDirectives.DUMP_CLASSIFIER in directives) return
+        // The mode without type alias expansion is a sanity check of the diagnostics, its dumps aren't checked, see `FirDumpHandler`
+        if (ConfigurationDirectives.DISABLE_TYPEALIAS_EXPANSION in directives) return
 
+        // A test implementing `ManagedTest` compares its variant of the dump, see `ManagedTestData.assertEqualsToDump`
+        val managedTestData = testServices.managedTestData
         val testDataFile = testServices.moduleStructure.originalTestDataFiles.first()
         val expectedFile = testDataFile.parentFile.resolve("${testDataFile.nameWithoutExtension.removeSuffix(".fir")}$expectedExtension")
 
         if (directive !in directives) {
             if (DiagnosticsDirectives.RENDER_ALL_DIAGNOSTICS_FULL_TEXT !in directives) {
-                testServices.assertions.assertFileDoesntExist(expectedFile, directive)
+                if (managedTestData != null) {
+                    managedTestData.assertEqualsToDump(expectedExtension, actual = null)
+                } else {
+                    testServices.assertions.assertFileDoesntExist(expectedFile, directive)
+                }
             }
             return
         }
-        if (dumper.isEmpty() && !expectedFile.exists()) {
+        val ownFile = managedTestData?.dumpWriteTargetFile(expectedExtension) ?: expectedFile
+        if (dumper.isEmpty() && !ownFile.exists()) {
             return
         }
         val resultDump = dumper.generateResultingDump()
-        testServices.assertions.assertEqualsToFile(expectedFile, resultDump)
+        if (managedTestData != null) {
+            managedTestData.assertEqualsToDump(expectedExtension, resultDump)
+        } else {
+            testServices.assertions.assertEqualsToFile(expectedFile, resultDump)
+        }
     }
 
     fun storeFullDiagnosticRender(module: TestModule, diagnostics: List<KtDiagnostic>, file: TestFile, testServices: TestServices) {
@@ -204,7 +219,16 @@ class FirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandler(tes
             .groupBy(keySelector = { it.start..it.end }, valueTransform = { it.tag })
             .mapValues { [_, value] -> value.toSet() }
 
-        val consumer = DebugDiagnosticConsumer(result, diagnosedRangesToDiagnosticNames)
+        val syntax = firFile.moduleData.session.syntaxComponent
+        val consumer = DebugDiagnosticConsumer(
+            syntax, result,
+            diagnosedRangesToDiagnosticNames,
+            NonSuppressingDiagnosticContext(
+                containingFile = null,
+                languageVersionSettings = LanguageVersionSettingsImpl.DEFAULT,
+                parseTreeKind = firFile.moduleData.session.syntaxComponent.parseTreeKind,
+            ),
+        )
         val shouldRenderDynamic = DiagnosticsDirectives.MARK_DYNAMIC_CALLS in module.directives
 
         object : FirDefaultVisitorVoid() {
@@ -271,13 +295,13 @@ class FirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandler(tes
                 val target = when (calleeDeclaration.name) {
                     OperatorNameConventions.INVOKE -> when {
                         isInvokeCallWithDynamicReceiver -> source
-                        else -> source?.parentAsSourceElement ?: source
+                        else -> source?.parentAsSourceElement(syntax = syntax) ?: source
                     }
                     in OperatorNameConventions.ALL_BINARY_OPERATION_NAMES,
                     in OperatorNameConventions.UNARY_OPERATION_NAMES,
                     in OperatorNameConventions.ASSIGNMENT_OPERATIONS,
                     OperatorNameConventions.GET, OperatorNameConventions.SET -> {
-                        source?.operatorSignIfBinary ?: source
+                        source?.operatorSignIfBinary(syntax = syntax) ?: source
                     }
                     else -> {
                         source
@@ -345,7 +369,10 @@ class FirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandler(tes
         report(KtDebugInfoDiagnostics.CALL, element) {
             val resolvedSymbol = (reference as? FirResolvedNamedReference)?.resolvedSymbol
             val fqName = resolvedSymbol?.fqNameUnsafe()
-            Renderers.renderCallInfo(fqName, getTypeOfCall(reference, resolvedSymbol))
+            buildString {
+                append("fqName: ${fqName?.asString() ?: "fqName is unknown"}; ")
+                append("typeCall: ${getTypeOfCall(reference, resolvedSymbol)}")
+            }
         }
     }
 
@@ -436,28 +463,23 @@ private fun ConeKotlinType.isFunctionTypeWithDynamicReceiver(session: FirSession
     return hasExplicitDynamicReceiver || hasImplicitDynamicReceiver
 }
 
-private val KtSourceElement.parentAsSourceElement: KtSourceElement?
-    get() = when (elementType) {
-        KtNodeTypes.REFERENCE_EXPRESSION -> when (this) {
-            is KtPsiSourceElement -> psi.parent.toKtPsiSourceElement(kind)
-            is KtLightSourceElement -> treeStructure.getParent(lighterASTNode)?.toKtLightSourceElement(treeStructure, kind)
-        }
-        else -> null
-    }
+context(syntax: FirSyntaxComponent<*>)
+private fun KtSourceElement.parentAsSourceElement(): KtSourceElement? = when (syntaxId) {
+    KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION -> with(syntax) { findParentSource(kind) }
+    else -> null
+}
 
-private val KtSourceElement.operatorSignIfBinary: KtSourceElement?
-    get() = when (elementType) {
-        KtNodeTypes.BINARY_EXPRESSION -> when (this) {
-            is KtPsiSourceElement -> (psi as? KtBinaryExpression)?.operationReference?.toKtPsiSourceElement(kind)
-            is KtLightSourceElement -> treeStructure.findChildByType(lighterASTNode, KtNodeTypes.OPERATION_REFERENCE)
-                ?.toKtLightSourceElement(treeStructure, kind)
-        }
-        else -> null
-    }
+context(syntax: FirSyntaxComponent<*>)
+private fun KtSourceElement.operatorSignIfBinary(): KtSourceElement? = when (syntaxId) {
+    KotlinSyntaxNodeTypeIds.BINARY_EXPRESSION -> with(syntax) { findOperationReferenceSource(kind) }
+    else -> null
+}
 
 private class DebugDiagnosticConsumer(
+    private val syntax: FirSyntaxComponent<*>,
     private val result: MutableList<KtDiagnostic>,
-    private val diagnosedRangesToDiagnosticNames: Map<IntRange, Set<String>>
+    private val diagnosedRangesToDiagnosticNames: Map<IntRange, Set<String>>,
+    private val diagnosticContext: DiagnosticContext,
 ) {
     private companion object {
         private val allowedKindsForDebugInfo = setOf(
@@ -490,7 +512,7 @@ private class DebugDiagnosticConsumer(
 
         // Lambda argument is always (?) duplicated by function literal
         // Block expression is always (?) duplicated by single block expression
-        if (sourceElement.elementType == KtNodeTypes.LAMBDA_ARGUMENT || sourceElement.elementType == KtNodeTypes.BLOCK) return
+        if (sourceElement.syntaxId == KotlinSyntaxNodeTypeIds.LAMBDA_ARGUMENT || sourceElement.syntaxId == KotlinSyntaxNodeTypeIds.BLOCK) return
 
         val availableDiagnostics = diagnosedRangesToDiagnosticNames[sourceElement.startOffset..sourceElement.endOffset]
         val noDiagnosticInTestDataFile = availableDiagnostics == null || factory.name !in availableDiagnostics
@@ -502,8 +524,8 @@ private class DebugDiagnosticConsumer(
             sourceElement,
             factory.severity,
             factory,
-            factory.defaultPositioningStrategy,
-            DiagnosticContext.Default,
+            factory.defaultPositioningStrategyKind,
+            diagnosticContext,
         )
 
         result.add(diagnostic)
@@ -514,7 +536,7 @@ private class DebugDiagnosticConsumer(
 
         // Lambda argument is always (?) duplicated by function literal
         // Block expression is always (?) duplicated by single block expression
-        if (sourceElement.elementType == KtNodeTypes.LAMBDA_ARGUMENT || sourceElement.elementType == KtNodeTypes.BLOCK) return
+        if (sourceElement.syntaxId == KotlinSyntaxNodeTypeIds.LAMBDA_ARGUMENT || sourceElement.syntaxId == KotlinSyntaxNodeTypeIds.BLOCK) return
 
         // Unfortunately I had to repeat positioning strategy logic here
         // (we need to check diagnostic range before applying it)
@@ -530,34 +552,19 @@ private class DebugDiagnosticConsumer(
             argumentFactory(),
             factory.severity,
             factory,
-            factory.defaultPositioningStrategy,
-            DiagnosticContext.Default,
+            factory.defaultPositioningStrategyKind,
+            diagnosticContext,
         )
 
         result.add(diagnostic)
     }
 
     private fun KtDiagnosticFactory1<String>.getPositionedElement(sourceElement: KtSourceElement): KtSourceElement {
-        val elementType = sourceElement.elementType
+        val elementTypeId = sourceElement.syntaxId
         return if (this === KtDebugInfoDiagnostics.CALL
-            && (elementType == KtNodeTypes.DOT_QUALIFIED_EXPRESSION || elementType == KtNodeTypes.SAFE_ACCESS_EXPRESSION)
+            && (elementTypeId == KotlinSyntaxNodeTypeIds.DOT_QUALIFIED_EXPRESSION || elementTypeId == KotlinSyntaxNodeTypeIds.SAFE_ACCESS_EXPRESSION)
         ) {
-            if (sourceElement is KtPsiSourceElement) {
-                val psi = (sourceElement.psi as KtQualifiedExpression).selectorExpression
-                psi?.let { KtRealPsiSourceElement(it) } ?: sourceElement
-            } else {
-                val tree = sourceElement.treeStructure
-                val selector = tree.selector(sourceElement.lighterASTNode)
-                if (selector == null) {
-                    sourceElement
-                } else {
-                    val startDelta = tree.getStartOffset(selector) - tree.getStartOffset(sourceElement.lighterASTNode)
-                    val endDelta = tree.getEndOffset(selector) - tree.getEndOffset(sourceElement.lighterASTNode)
-                    KtLightSourceElement(
-                        selector, sourceElement.startOffset + startDelta, sourceElement.endOffset + endDelta, tree
-                    )
-                }
-            }
+            with(syntax) { sourceElement.findSelectorOfQualifiedSource() } ?: sourceElement
         } else {
             sourceElement
         }
@@ -625,7 +632,7 @@ fun KtDiagnostic.toMetaInfos(
     }
 }
 
-typealias DiagnosticsMap = Multimap<FirFile, DiagnosticWithKmpCompilationMode, List<DiagnosticWithKmpCompilationMode>>
+typealias DiagnosticsMap = MultiMap<FirFile, DiagnosticWithKmpCompilationMode, List<DiagnosticWithKmpCompilationMode>>
 
 data class DiagnosticWithKmpCompilationMode(val diagnostic: KtDiagnostic, val kmpCompilationMode: KmpCompilationMode)
 
@@ -659,6 +666,11 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
         return cache.getOrPut(info) { computeDiagnostics(info) }
     }
 
+    /** Forgets the diagnostics computed so far, together with the frontend artifacts they were computed for. */
+    fun clearCache() {
+        cache.clear()
+    }
+
     val containsErrorDiagnostics: Boolean
         get() = cache.values.any { info ->
             info.values.any { it.diagnostic.severity == Severity.ERROR }
@@ -672,12 +684,9 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
         val allFiles = info.partsForDependsOnModules.flatMap { it.firFilesByTestFile.values }
         val platformPart = info.partsForDependsOnModules.last()
         val lazyDeclarationResolver = platformPart.session.lazyDeclarationResolver
-        val result = listMultimapOf<FirFile, DiagnosticWithKmpCompilationMode>()
+        val result = listMultiMapOf<FirFile, DiagnosticWithKmpCompilationMode>()
 
         lazyDeclarationResolver.disableLazyResolveContractChecksInside {
-            val configuration =
-                testServices.compilerConfigurationProvider.getCompilerConfiguration(platformPart.module, CompilationStage.FIRST)
-
             fun processDiagnosticsFromCliPhase(diagnosticsCollector: BaseDiagnosticsCollector, mode: KmpCompilationMode) {
                 val diagnosticsPerFirFile = buildMap {
                     for ([sourceFile, diagnostics] in diagnosticsCollector.diagnosticsByFile) {
@@ -739,7 +748,7 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
                 }
             }
 
-            val lostDiagnostics = listMultimapOf<FirFile, DiagnosticWithKmpCompilationMode>()
+            val lostDiagnostics = listMultiMapOf<FirFile, DiagnosticWithKmpCompilationMode>()
             for (file in allFiles) {
                 val diagnostics = result[file]
                 if (diagnostics.none { it.diagnostic.severity == Severity.ERROR }) {
@@ -769,19 +778,26 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
         }
     }
 
+    // syntax errors can't be suppressed anyway
+    private val psiDiagnosticContext = NonSuppressingDiagnosticContext(
+        containingFile = null,
+        languageVersionSettings = LanguageVersionSettingsImpl.DEFAULT,
+        parseTreeKind = PsiParseTreeKind,
+    )
+
     protected fun collectSyntaxDiagnostics(
         part: FirOutputPartForDependsOnModule,
-        destination: ListMultimap<FirFile, DiagnosticWithKmpCompilationMode>,
+        destination: ListMultiMap<FirFile, DiagnosticWithKmpCompilationMode>,
     ) {
         for ([_, firFile] in part.firFilesByTestFile) {
             val syntaxErrors = if (firFile.psi != null) {
-                AnalyzingUtils.getSyntaxErrorRanges(firFile.psi!!).map {
+                getSyntaxErrorRanges(firFile.psi!!).map {
                     @OptIn(InternalDiagnosticFactoryMethod::class)
                     FirSyntaxErrors.SYNTAX.on(
                         KtRealPsiSourceElement(it),
                         it.errorDescription,
-                        positioningStrategy = null,
-                        DiagnosticContext.Default, // syntax errors couldn't be suppressed anyway
+                        positioningStrategyKind = null,
+                        psiDiagnosticContext,
                     )!!
                 }
             } else {
@@ -794,6 +810,16 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
                 syntaxErrors.map { DiagnosticWithKmpCompilationMode(it, KmpCompilationMode.PLATFORM) }
             )
         }
+    }
+
+    private fun getSyntaxErrorRanges(root: PsiElement): List<PsiErrorElement> {
+        val r: MutableList<PsiErrorElement> = ArrayList()
+        root.acceptChildren(object : KtTreeVisitorVoid() {
+            override fun visitErrorElement(element: PsiErrorElement) {
+                r.add(element)
+            }
+        })
+        return r
     }
 }
 
@@ -821,6 +847,7 @@ private fun FirSession.turnOnMetadataCompilationAnalysisFlag(body: () -> Unit) {
 }
 
 val TestServices.firDiagnosticCollectorService: FirDiagnosticCollectorService by TestServices.testServiceAccessor()
+val TestServices.firDiagnosticCollectorServiceIfRegistered: FirDiagnosticCollectorService? by TestServices.nullableTestServiceAccessor()
 
 private object KtDebugInfoDiagnostics : KtDiagnosticsContainer() {
     val DYNAMIC by debugInfo0()
@@ -849,8 +876,7 @@ private object KtDebugInfoDiagnostics : KtDiagnosticsContainer() {
                 KtDiagnosticFactory0(
                     "DEBUG_INFO_${prop.name}",
                     Severity.INFO,
-                    SourceElementPositioningStrategies.DEFAULT,
-                    KtElement::class,
+                    PositioningStrategyKinds.DEFAULT,
                     this@KtDebugInfoDiagnostics.getRendererFactory()
                 )
             )
@@ -863,11 +889,18 @@ private object KtDebugInfoDiagnostics : KtDiagnosticsContainer() {
                 KtDiagnosticFactory1(
                     "DEBUG_INFO_${prop.name}",
                     Severity.INFO,
-                    SourceElementPositioningStrategies.DEFAULT,
-                    KtElement::class,
+                    PositioningStrategyKinds.DEFAULT,
                     this@KtDebugInfoDiagnostics.getRendererFactory()
                 )
             )
         }
     }
+}
+
+private enum class TypeOfCall(val nameToRender: String) {
+    VARIABLE_THROUGH_INVOKE("variable&invoke"),
+    PROPERTY_GETTER("variable"),
+    FUNCTION("function"),
+    UNRESOLVED("unresolved"),
+    OTHER("other")
 }

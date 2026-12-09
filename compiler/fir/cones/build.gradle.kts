@@ -13,8 +13,6 @@ plugins {
 dependencies {
     api(project(":core:compiler.common"))
     api(kotlinxCollectionsImmutable())
-
-    compileOnly(intellijCore())
 }
 
 sourceSets {

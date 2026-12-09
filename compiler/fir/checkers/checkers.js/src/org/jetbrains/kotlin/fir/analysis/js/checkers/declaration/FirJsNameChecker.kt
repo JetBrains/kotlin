@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.fir.analysis.diagnostics.js.FirJsErrors
 import org.jetbrains.kotlin.fir.analysis.js.checkers.getJsName
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isExtension
-import org.jetbrains.kotlin.fir.declarations.utils.isOverride
 import org.jetbrains.kotlin.name.JsStandardClassIds
 
 object FirJsNameChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
@@ -37,13 +36,6 @@ object FirJsNameChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
 
         if (declaration.symbol.getAnnotationStringParameter(JsStandardClassIds.Annotations.JsNative, context.session) != null) {
             reporter.reportOn(jsNameSource, FirJsErrors.JS_NAME_PROHIBITED_FOR_NAMED_NATIVE)
-        }
-
-        if (
-            declaration is FirCallableDeclaration && declaration.isOverride ||
-            declaration is FirPropertyAccessor && declaration.propertySymbol.isOverride
-        ) {
-            reporter.reportOn(jsNameSource, FirJsErrors.JS_NAME_PROHIBITED_FOR_OVERRIDE)
         }
 
         when (declaration) {

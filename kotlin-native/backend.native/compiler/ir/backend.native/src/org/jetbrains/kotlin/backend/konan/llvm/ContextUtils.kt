@@ -169,6 +169,8 @@ internal interface ContextUtils : RuntimeAware {
     fun linkageOf(irFunction: IrSimpleFunction): LLVMLinkage {
         if (isExternal(irFunction) || irFunction.isExported)
             return LLVMLinkage.LLVMExternalLinkage
+        if (irFunction.isImplementationOfExportedFakeOverride)
+            return LLVMLinkage.LLVMExternalLinkage
         if (context.config.producePerFileCache) {
             val originalFunction = irFunction.originalConstructor ?: irFunction
             if (originalFunction.isCalledFromExportedInlineFunction)
@@ -230,6 +232,23 @@ internal interface ContextUtils : RuntimeAware {
     val IrClass.llvmTypeInfoPtr: LLVMValueRef
         get() = typeInfoPtr.llvm
 
+    val IrClass.objectBodyType: ObjectBodyType
+        get() {
+            return if (isExternal(this)) {
+                runtime.addedLLVMExternalObjectBodyTypes.getOrPut(this) {
+                    val classBodyTypeName = if (KonanBinaryInterface.isExported(this)) {
+                        this.computeClassBodyTypeName()
+                    } else {
+                        this.computePrivateClassBodyTypeName(file.path)
+                    }
+
+                    generationState.dependenciesTracker.add(this)
+                    createClassBody(classBodyTypeName, this)
+                }
+            } else {
+                generationState.llvmDeclarations.forClass(this).bodyType
+            }
+        }
 }
 
 /**

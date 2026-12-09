@@ -17,6 +17,7 @@
 package org.jetbrains.kotlin.maven;
 
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.project.MavenProject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.maven.kapt.AnnotationProcessingManager;
@@ -50,6 +51,22 @@ public class Util {
         System.arraycopy(second, 0, result, first.length, second.length);
 
         return result;
+    }
+
+    static boolean getBooleanProperty(MavenProject project, String propertyName, boolean defaultValue) {
+        // System property has priority
+        String sysProp = System.getProperty(propertyName);
+        if (sysProp != null) {
+            return Boolean.parseBoolean(sysProp);
+        }
+
+        // Then check project properties
+        String projectProp = project.getProperties().getProperty(propertyName);
+        if (projectProp != null) {
+            return Boolean.parseBoolean(projectProp);
+        }
+
+        return defaultValue;
     }
 
     @NotNull

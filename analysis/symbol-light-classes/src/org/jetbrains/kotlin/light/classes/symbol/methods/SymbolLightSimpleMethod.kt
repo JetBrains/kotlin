@@ -11,7 +11,6 @@ import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.mutate
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.components.asPsiType
-import org.jetbrains.kotlin.analysis.api.session.useSiteSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.asJava.builder.LightMemberOrigin
@@ -55,7 +54,10 @@ internal open class SymbolLightSimpleMethod protected constructor(
     override fun getName(): String = _name
 
     private val _typeParameterList: PsiTypeParameterList? by lazyPub {
-        hasTypeParameters().ifTrue {
+        val hasTypeParameters = withFunctionSymbol { it.typeParameters.isNotEmpty() } ||
+                containingClass.isDefaultImplsForInterfaceWithTypeParameters
+
+        hasTypeParameters.ifTrue {
             SymbolLightTypeParameterList(
                 owner = this,
                 symbolWithTypeParameterPointer = symbolPointer,
@@ -65,9 +67,7 @@ internal open class SymbolLightSimpleMethod protected constructor(
         }
     }
 
-    override fun hasTypeParameters(): Boolean {
-        return withFunctionSymbol { it.typeParameters.isNotEmpty() } || containingClass.isDefaultImplsForInterfaceWithTypeParameters
-    }
+    override fun hasTypeParameters(): Boolean = _typeParameterList != null
 
     override fun getTypeParameterList(): PsiTypeParameterList? = _typeParameterList
     override fun getTypeParameters(): Array<PsiTypeParameter> = _typeParameterList?.typeParameters ?: PsiTypeParameter.EMPTY_ARRAY
@@ -195,7 +195,7 @@ internal open class SymbolLightSimpleMethod protected constructor(
     private val _returnedType: PsiType by lazyPub {
         withFunctionSymbol { functionSymbol ->
             val ktType = if (functionSymbol.isSuspend) {
-                useSiteSession.builtinTypes.nullableAny // Any?
+                builtinTypes.nullableAny // Any?
             } else {
                 functionSymbol.returnType.takeUnless { isVoidType(it) } ?: return@withFunctionSymbol PsiTypes.voidType()
             }
@@ -248,6 +248,7 @@ internal open class SymbolLightSimpleMethod protected constructor(
             val isNonMaterializableInlineClassFunction = !suppressInlineClass &&
                     // Static methods should be materialized even inside inline classes if possible
                     !staticsFromCompanion &&
+                    !functionSymbol.isCompanion &&
                     containingClass.isInlineClass &&
                     // Overrides are materialized by default
                     !functionSymbol.isOverride

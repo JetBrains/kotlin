@@ -38,7 +38,7 @@ open class WasmLinkerDataCodegenContext(
         wasmFileFragment.stringLiteralId.getOrPut(string) { WasmSymbol() }
 
     fun referenceTypeId(irClass: IrClassSymbol): Long =
-        cityHash64(irClass.getReferenceKey().toString().encodeToByteArray()).toLong()
+        cityHash64(irClass.getReferenceKey().renderForLinkage().encodeToByteArray()).toLong()
 
     fun addUsedAsWasmRawFunctionReference(irFunction: IrFunctionSymbol) {
         wasmFileFragment.wasmReferencedFunctions.add(irFunction.getReferenceKey())

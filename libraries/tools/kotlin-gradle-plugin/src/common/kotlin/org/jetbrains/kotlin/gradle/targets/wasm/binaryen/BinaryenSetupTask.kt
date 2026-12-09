@@ -9,11 +9,13 @@ import org.gradle.api.tasks.Internal
 import org.gradle.work.DisableCachingByDefault
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.targets.js.AbstractSetupTask
+import org.jetbrains.kotlin.gradle.targets.web.ObsoleteJsAndWasmToolingProvisioning
 import org.jetbrains.kotlin.gradle.utils.getFile
 import java.io.File
 import javax.inject.Inject
 
 @DisableCachingByDefault
+@ObsoleteJsAndWasmToolingProvisioning
 abstract class BinaryenSetupTask
 @Inject
 @InternalKotlinGradlePluginApi
@@ -40,7 +42,7 @@ constructor(
     override fun extract(archive: File) {
         fs.copy {
             it.from(archiveOperations.tarTree(archive))
-            it.into(destinationProvider.getFile().parentFile)
+            it.into(destinationDirectory.getFile().parentFile)
         }
 
         if (!isWindows.get()) {
@@ -48,6 +50,7 @@ constructor(
         }
     }
 
+    @ObsoleteJsAndWasmToolingProvisioning
     companion object {
         @InternalKotlinGradlePluginApi
         const val BASE_NAME: String = "binaryenSetup"

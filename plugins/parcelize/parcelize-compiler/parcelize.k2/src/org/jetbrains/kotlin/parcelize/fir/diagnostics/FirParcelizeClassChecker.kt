@@ -6,32 +6,28 @@
 package org.jetbrains.kotlin.parcelize.fir.diagnostics
 
 import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.diagnostics.SourceElementPositioningStrategies
+import org.jetbrains.kotlin.diagnostics.PositioningStrategyKinds
 import org.jetbrains.kotlin.diagnostics.reportOn
-import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassChecker
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
+import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
+import org.jetbrains.kotlin.fir.isMetadataCompilation
 import org.jetbrains.kotlin.fir.resolve.isSubclassOf
 import org.jetbrains.kotlin.fir.resolve.lookupSuperTypes
-import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.parcelize.ParcelizeNames.CREATOR_NAME
+import org.jetbrains.kotlin.parcelize.ParcelizeNames.INTERNAL_PARCELABLE_ID
 import org.jetbrains.kotlin.parcelize.ParcelizeNames.OLD_PARCELER_ID
 import org.jetbrains.kotlin.parcelize.ParcelizeNames.PARCELABLE_ID
-import org.jetbrains.kotlin.parcelize.ParcelizeNames.PARCELER_CLASS_IDS
-import org.jetbrains.kotlin.parcelize.fir.parcelizeService
-import kotlin.contracts.ExperimentalContracts
-import kotlin.contracts.contract
+import org.jetbrains.kotlin.parcelize.fir.isParcelize
 
 object FirParcelizeClassChecker : FirClassChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -48,6 +44,11 @@ object FirParcelizeClassChecker : FirClassChecker(MppCheckerKind.Platform) {
 
         when (klass) {
             is FirRegularClass -> {
+                if (klass.isExpect) {
+                    reporter.reportOn(source, KtErrorsParcelize.PARCELABLE_CANT_BE_EXPECT_DECLARATION, context)
+                    return
+                }
+
                 if (classKind == ClassKind.ANNOTATION_CLASS) {
                     reporter.reportOn(source, KtErrorsParcelize.PARCELABLE_CANT_BE_ANNOTATION_CLASS, context)
                     return
@@ -84,19 +85,16 @@ object FirParcelizeClassChecker : FirClassChecker(MppCheckerKind.Platform) {
             reporter.reportOn(source, KtErrorsParcelize.PARCELABLE_SHOULD_BE_INSTANTIABLE, context)
         }
 
+        val parcelableId = if (context.session.isMetadataCompilation) INTERNAL_PARCELABLE_ID else PARCELABLE_ID
         val supertypes = lookupSuperTypes(klass, lookupInterfaces = true, deep = true, context.session, substituteTypes = false)
-        if (supertypes.none { it.classId == PARCELABLE_ID }) {
+        if (supertypes.none { it.classId == parcelableId }) {
             reporter.reportOn(source, KtErrorsParcelize.NO_PARCELABLE_SUPERTYPE, context)
         }
 
+        val parcelableType = parcelableId.constructClassLikeType()
         klass.delegateFieldsMap?.forEach { [index, _] ->
             val superTypeRef = klass.superTypeRefs[index]
             val superType = superTypeRef.coneType
-            val parcelableType = ConeClassLikeTypeImpl(
-                PARCELABLE_ID.toLookupTag(),
-                ConeTypeProjection.EMPTY_ARRAY,
-                isMarkedNullable = false
-            )
             if (superType.isSubtypeOf(parcelableType, context.session)) {
                 reporter.reportOn(superTypeRef.source, KtErrorsParcelize.PARCELABLE_DELEGATE_IS_NOT_ALLOWED, context)
             }
@@ -114,50 +112,12 @@ object FirParcelizeClassChecker : FirClassChecker(MppCheckerKind.Platform) {
         if (klass !is FirRegularClass || !klass.isCompanion) return
         if (klass.isSubclassOf(OLD_PARCELER_ID.toLookupTag(), context.session, isStrict = true)) {
             val strategy = if (klass.name == SpecialNames.NO_NAME_PROVIDED) {
-                SourceElementPositioningStrategies.OBJECT_KEYWORD
+                PositioningStrategyKinds.OBJECT_KEYWORD
             } else {
-                SourceElementPositioningStrategies.NAME_IDENTIFIER
+                PositioningStrategyKinds.NAME_IDENTIFIER
             }
-            reporter.reportOn(klass.source, KtErrorsParcelize.DEPRECATED_PARCELER, context, positioningStrategy = strategy)
+            reporter.reportOn(klass.source, KtErrorsParcelize.DEPRECATED_PARCELER, context, positioningStrategyKind = strategy)
         }
     }
 }
 
-@OptIn(ExperimentalContracts::class)
-fun FirClassSymbol<*>?.isParcelize(session: FirSession): Boolean {
-    contract {
-        returns(true) implies (this@isParcelize != null)
-    }
-
-    if (this == null) return false
-    val parcelizeAnnotations = session.parcelizeService.parcelizeAnnotations
-    return checkParcelizeClassSymbols(this, session) { symbol ->
-        symbol.resolvedAnnotationsWithClassIds.any { it.toAnnotationClassId(session) in parcelizeAnnotations }
-    }
-}
-
-/**
- * Check all related [FirClassSymbol]s to the provided [symbol] which are valid locations for a
- * `Parcelize` annotation to be present. This commonizes class symbol navigation between checker and
- * generator, even though [predicate] implementation is different.
- */
-inline fun checkParcelizeClassSymbols(
-    symbol: FirClassSymbol<*>,
-    session: FirSession,
-    predicate: (FirClassSymbol<*>) -> Boolean,
-): Boolean {
-    if (predicate(symbol)) return true
-    return symbol.resolvedSuperTypeRefs.any { superTypeRef ->
-        val superTypeSymbol = superTypeRef.coneType.toRegularClassSymbol(session)
-            ?.takeIf { it.rawStatus.modality == Modality.SEALED }
-            ?: return@any false
-        predicate(superTypeSymbol)
-    }
-}
-
-fun FirRegularClass.hasCustomParceler(session: FirSession): Boolean {
-    val companion = companionObjectSymbol ?: return false
-    return lookupSuperTypes(companion, lookupInterfaces = true, deep = true, useSiteSession = session).any {
-        it.classId in PARCELER_CLASS_IDS
-    }
-}

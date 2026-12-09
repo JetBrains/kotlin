@@ -8,12 +8,22 @@ package org.jetbrains.kotlin.lombok.config
 import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
+import org.jetbrains.kotlin.fir.declarations.FirConstructor
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
+import org.jetbrains.kotlin.fir.declarations.FirVariable
 import org.jetbrains.kotlin.fir.declarations.getBooleanArgument
 import org.jetbrains.kotlin.fir.declarations.getCompilerRequiredAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.getStringArgument
 import org.jetbrains.kotlin.fir.declarations.getStringArrayArgument
+import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
+import org.jetbrains.kotlin.fir.expressions.unexpandedClassId
+import org.jetbrains.kotlin.fir.java.declarations.FirJavaField
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.lombok.generators.hasJavaOrigin
 import org.jetbrains.kotlin.lombok.config.LombokConfigNames.ACCESS
 import org.jetbrains.kotlin.lombok.config.LombokConfigNames.BUILDER_CLASS_NAME
@@ -72,6 +82,9 @@ import org.jetbrains.kotlin.lombok.config.LombokConfigNames.FIELD_DEFAULTS_FINAL
 import org.jetbrains.kotlin.lombok.config.LombokConfigNames.LEVEL
 import org.jetbrains.kotlin.lombok.config.LombokConfigNames.MAKE_FINAL
 import org.jetbrains.kotlin.lombok.config.LombokConfigNames.TO_STRING_DO_NOT_USE_GETTERS_CONFIG
+import org.jetbrains.kotlin.lombok.generators.containsExplicitConstructor
+import org.jetbrains.kotlin.lombok.generators.equalWhenResolved
+import org.jetbrains.kotlin.lombok.generators.primaryConstructorParameters
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
@@ -84,12 +97,20 @@ import org.jetbrains.kotlin.utils.addToStdlib.runIf
  * keeping processors' code unaware about configuration origin.
  */
 
-abstract class ConeAnnotationCompanion<T : ConeLombokAnnotation>(val classId: ClassId) {
+/**
+ * [alternativeClassIds] are other locations of the same annotation, e.g., `lombok.experimental.SuperBuilder`
+ * besides `lombok.SuperBuilder`; [classId] is looked up first.
+ */
+abstract class ConeAnnotationCompanion<T : ConeLombokAnnotation>(
+    val classId: ClassId,
+    val alternativeClassIds: List<ClassId> = emptyList(),
+) {
     abstract fun extract(annotation: FirAnnotation, session: FirSession): T
 
     fun getOrNull(symbol: FirBasedSymbol<*>, session: FirSession): T? {
-        return symbol.getCompilerRequiredAnnotationByClassId(classId)
-            ?.let { this.extract(it, session) }
+        val annotation = symbol.getCompilerRequiredAnnotationByClassId(classId)
+            ?: alternativeClassIds.firstNotNullOfOrNull { symbol.getCompilerRequiredAnnotationByClassId(it) }
+        return annotation?.let { this.extract(it, session) }
     }
 }
 
@@ -110,7 +131,7 @@ fun parseCallSuperMode(config: LombokConfig, configKey: String, default: CallSup
 
 class GlobalConfig(
     val accessorsFluent: Boolean,
-    val accessorsChain: Boolean,
+    val accessorsChain: Boolean?,
     val accessorsPrefix: List<String>,
     val getterNoIsPrefix: Boolean,
     val builderClassName: String,
@@ -149,7 +170,7 @@ class GlobalConfig(
         fun extract(config: LombokConfig): GlobalConfig {
             return GlobalConfig(
                 accessorsFluent = config.getBoolean(ACCESSORS_FLUENT_CONFIG) ?: false,
-                accessorsChain = config.getBoolean(ACCESSORS_CHAIN_CONFIG) ?: false,
+                accessorsChain = config.getBoolean(ACCESSORS_CHAIN_CONFIG),
                 accessorsPrefix = config.getMultiString(ACCESSORS_PREFIX_CONFIG) ?: emptyList(),
                 getterNoIsPrefix = config.getBoolean(GETTER_NO_IS_PREFIX_CONFIG) ?: false,
                 builderClassName = config.getString(BUILDER_CLASS_NAME_CONFIG) ?: "*Builder",
@@ -195,7 +216,6 @@ class GlobalConfig(
     }
 }
 
-@OptIn(DirectDeclarationsAccess::class)
 object ConeLombokAnnotations {
     sealed class ConeLombokAnnotation(val annotation: FirAnnotation)
 
@@ -221,7 +241,7 @@ object ConeLombokAnnotations {
     class Getter(accessLevel: AccessLevel, annotation: FirAnnotation) : AbstractAccessor(accessLevel, annotation) {
         companion object : ConeAnnotationCompanion<Getter>(LombokNames.GETTER_ID) {
             override fun extract(annotation: FirAnnotation, session: FirSession): Getter = Getter(
-                accessLevel = annotation.getAccessLevel(VALUE),
+                accessLevel = @OptIn(DirectDeclarationsAccess::class) annotation.getAccessLevel(VALUE),
                 annotation = annotation,
             )
         }
@@ -230,7 +250,7 @@ object ConeLombokAnnotations {
     class Setter(accessLevel: AccessLevel, annotation: FirAnnotation) : AbstractAccessor(accessLevel, annotation) {
         companion object : ConeAnnotationCompanion<Setter>(LombokNames.SETTER_ID) {
             override fun extract(annotation: FirAnnotation, session: FirSession): Setter = Setter(
-                accessLevel = annotation.getAccessLevel(VALUE),
+                accessLevel = @OptIn(DirectDeclarationsAccess::class) annotation.getAccessLevel(VALUE),
                 annotation = annotation,
             )
         }
@@ -239,7 +259,7 @@ object ConeLombokAnnotations {
     class With(val accessLevel: AccessLevel, annotation: FirAnnotation) : ConeLombokAnnotation(annotation) {
         companion object : ConeAnnotationCompanion<With>(LombokNames.WITH_ID) {
             override fun extract(annotation: FirAnnotation, session: FirSession): With = With(
-                accessLevel = annotation.getAccessLevel(VALUE),
+                accessLevel = @OptIn(DirectDeclarationsAccess::class) annotation.getAccessLevel(VALUE),
                 annotation = annotation,
             )
         }
@@ -248,6 +268,35 @@ object ConeLombokAnnotations {
     interface ConstructorAnnotation {
         val accessLevel: AccessLevel
         val staticName: String?
+
+        fun getVariablesForParameters(classSymbol: FirClassSymbol<*>): List<FirVariable>
+
+        fun matchesGivenFunction(session: FirSession, classSymbol: FirClassSymbol<*>, functionSymbol: FirFunctionSymbol<*>): Boolean {
+            if (functionSymbol is FirNamedFunctionSymbol && functionSymbol.name.asString() != staticName) return false
+            return matchesFunctionParameters(session, classSymbol, functionSymbol)
+        }
+
+        fun hidesExplicitConstructor(session: FirSession, classSymbol: FirClassSymbol<*>, constructor: FirConstructor): Boolean {
+            if (staticName == null) return false
+            return matchesFunctionParameters(session, classSymbol, constructor.symbol)
+        }
+
+        @OptIn(SymbolInternals::class)
+        private fun matchesFunctionParameters(
+            session: FirSession, classSymbol: FirClassSymbol<*>, functionSymbol: FirFunctionSymbol<*>
+        ): Boolean {
+            val variables = getVariablesForParameters(classSymbol)
+            if (variables.size != functionSymbol.valueParameterSymbols.size) return false
+            return variables.zip(functionSymbol.valueParameterSymbols).all { [first, second] ->
+                first.returnTypeRef.equalWhenResolved(
+                    session, if (second.hasJavaOrigin) second.fir.returnTypeRef else second.resolvedReturnTypeRef
+                )
+            }
+        }
+
+        fun generatesPlainNoArgsConstructor(classSymbol: FirClassSymbol<*>): Boolean {
+            return staticName == null && getVariablesForParameters(classSymbol).isEmpty()
+        }
     }
 
     class NoArgsConstructor(
@@ -256,10 +305,12 @@ object ConeLombokAnnotations {
         val force: Boolean,
         annotation: FirAnnotation,
     ) : ConstructorAnnotation, ConeLombokAnnotation(annotation) {
+        override fun getVariablesForParameters(classSymbol: FirClassSymbol<*>): List<FirVariable> = emptyList()
+
         companion object : ConeAnnotationCompanion<NoArgsConstructor>(LombokNames.NO_ARGS_CONSTRUCTOR_ID) {
             override fun extract(annotation: FirAnnotation, session: FirSession): NoArgsConstructor {
                 return NoArgsConstructor(
-                    accessLevel = annotation.getAccessLevel(ACCESS),
+                    accessLevel = @OptIn(DirectDeclarationsAccess::class) annotation.getAccessLevel(ACCESS),
                     staticName = annotation.getNonBlankStringArgument(STATIC_NAME),
                     force = annotation.getBooleanArgument(FORCE) ?: false,
                     annotation = annotation,
@@ -273,10 +324,29 @@ object ConeLombokAnnotations {
         override val staticName: String? = null,
         annotation: FirAnnotation,
     ) : ConstructorAnnotation, ConeLombokAnnotation(annotation) {
+        override fun getVariablesForParameters(classSymbol: FirClassSymbol<*>): List<FirVariable> {
+            val actualClassId = annotation.unexpandedClassId
+
+            return buildList {
+                for (declaration in @OptIn(DirectDeclarationsAccess::class, SymbolInternals::class) classSymbol.fir.declarations) {
+                    if (declaration !is FirJavaField || declaration.isStatic) continue
+
+                    when (actualClassId) {
+                        // @Value doesn't use only fields with initializers...
+                        Value.classId -> if (declaration.hasInitializer) continue
+                        // ... but @Builder and @AllArgsConstructor don't use only FINAL fields with initializers (KT-54054)
+                        Builder.classId, classId -> if (declaration.hasInitializer && !declaration.isVar) continue
+                    }
+
+                    add(declaration)
+                }
+            }
+        }
+
         companion object : ConeAnnotationCompanion<AllArgsConstructor>(LombokNames.ALL_ARGS_CONSTRUCTOR_ID) {
             override fun extract(annotation: FirAnnotation, session: FirSession): AllArgsConstructor {
                 return AllArgsConstructor(
-                    accessLevel = annotation.getAccessLevel(ACCESS),
+                    accessLevel = @OptIn(DirectDeclarationsAccess::class) annotation.getAccessLevel(ACCESS),
                     staticName = annotation.getNonBlankStringArgument(STATIC_NAME),
                     annotation = annotation,
                 )
@@ -289,10 +359,26 @@ object ConeLombokAnnotations {
         override val staticName: String? = null,
         annotation: FirAnnotation,
     ) : ConstructorAnnotation, ConeLombokAnnotation(annotation) {
+        override fun getVariablesForParameters(classSymbol: FirClassSymbol<*>): List<FirVariable> {
+            if (!classSymbol.hasJavaOrigin) return classSymbol.primaryConstructorParameters().orEmpty()
+
+            @OptIn(DirectDeclarationsAccess::class, SymbolInternals::class)
+            return classSymbol.fir.declarations
+                .filterIsInstance<FirJavaField>()
+                .filter { it.isFieldRequired() }
+        }
+
+        private fun FirJavaField.isFieldRequired(): Boolean {
+            if (isStatic) return false
+            if (hasInitializer) return false
+            if (isVal) return true
+            return annotations.any { it.unexpandedClassId?.asSingleFqName() in LombokNames.NON_NULL_ANNOTATIONS }
+        }
+
         companion object : ConeAnnotationCompanion<RequiredArgsConstructor>(LombokNames.REQUIRED_ARGS_CONSTRUCTOR_ID) {
             override fun extract(annotation: FirAnnotation, session: FirSession): RequiredArgsConstructor {
                 return RequiredArgsConstructor(
-                    accessLevel = annotation.getAccessLevel(ACCESS),
+                    accessLevel = @OptIn(DirectDeclarationsAccess::class) annotation.getAccessLevel(ACCESS),
                     staticName = annotation.getNonBlankStringArgument(STATIC_NAME),
                     annotation = annotation,
                 )
@@ -304,11 +390,17 @@ object ConeLombokAnnotations {
         fun asSetter(): Setter = Setter(accessLevel = AccessLevel.PUBLIC, annotation = annotation)
         fun asGetter(): Getter = Getter(accessLevel = AccessLevel.PUBLIC, annotation = annotation)
 
-        fun asRequiredArgsConstructor(): RequiredArgsConstructor = RequiredArgsConstructor(
-            accessLevel = AccessLevel.PUBLIC,
-            staticName = staticConstructor,
-            annotation = annotation,
-        )
+        fun asRequiredArgsConstructor(classSymbol: FirClassSymbol<*>): RequiredArgsConstructor? {
+            // Only for Java case with existing explicit constructor and without given static name,
+            // @Data does nothing with constructors
+            return runIf(!classSymbol.hasJavaOrigin || !containsExplicitConstructor(classSymbol) || staticConstructor != null) {
+                RequiredArgsConstructor(
+                    accessLevel = AccessLevel.PUBLIC,
+                    staticName = staticConstructor,
+                    annotation = annotation,
+                )
+            }
+        }
 
         fun toEqualsAndHashCode(): EqualsAndHashCode {
             return EqualsAndHashCode(null, null, annotation)
@@ -334,7 +426,7 @@ object ConeLombokAnnotations {
     ) : ConeLombokAnnotation(annotation) {
         companion object : ConeAnnotationCompanion<FieldDefaults>(LombokNames.FIELD_DEFAULTS_ID) {
             override fun extract(annotation: FirAnnotation, session: FirSession): FieldDefaults = FieldDefaults(
-                level = annotation.getAccessLevel(LEVEL, defaultAccessLevel = AccessLevel.NONE),
+                level = @OptIn(DirectDeclarationsAccess::class) annotation.getAccessLevel(LEVEL, defaultAccessLevel = AccessLevel.NONE),
                 makeFinal = annotation.getBooleanArgument(MAKE_FINAL) ?: false,
                 annotation = annotation,
             )
@@ -344,11 +436,10 @@ object ConeLombokAnnotations {
     class Value(val staticConstructor: String?, annotation: FirAnnotation) : ConeLombokAnnotation(annotation) {
         fun asGetter(): Getter = Getter(accessLevel = AccessLevel.PUBLIC, annotation = annotation)
 
-        fun asAllArgsConstructor(): AllArgsConstructor = AllArgsConstructor(
-            accessLevel = AccessLevel.PUBLIC,
-            staticName = staticConstructor,
-            annotation = annotation,
-        )
+        fun asAllArgsConstructor(classSymbol: FirClassSymbol<*>): AllArgsConstructor? =
+            runIf(!containsExplicitConstructor(classSymbol)) {
+                AllArgsConstructor(accessLevel = AccessLevel.PUBLIC, staticName = staticConstructor, annotation = annotation)
+            }
 
         companion object : ConeAnnotationCompanion<Value>(LombokNames.VALUE_ID) {
             override fun extract(annotation: FirAnnotation, session: FirSession): Value = Value(
@@ -371,8 +462,10 @@ object ConeLombokAnnotations {
         val hasSpecifiedBuilderClassName: Boolean,
         annotation: FirAnnotation,
     ) : ConeLombokAnnotation(annotation) {
-        abstract class BuilderConeAnnotationCompanion<T : AbstractBuilder>(annotationName: ClassId) :
-            ConeAnnotationCompanion<T>(annotationName) {
+        abstract class BuilderConeAnnotationCompanion<T : AbstractBuilder>(
+            annotationName: ClassId,
+            alternativeAnnotationNames: List<ClassId> = emptyList(),
+        ) : ConeAnnotationCompanion<T>(annotationName, alternativeAnnotationNames) {
             protected fun getBuildMethodName(annotation: FirAnnotation): String =
                 annotation.getStringArgument(BUILD_METHOD_NAME) ?: "build"
 
@@ -442,6 +535,11 @@ object ConeLombokAnnotations {
         hasSpecifiedBuilderClassName,
         annotation,
     ) {
+        fun asAllArgsConstructor(classSymbol: FirClassSymbol<*>): AllArgsConstructor? =
+            runIf(!containsExplicitConstructor(classSymbol)) {
+                AllArgsConstructor(accessLevel = AccessLevel.PACKAGE, annotation = annotation)
+            }
+
         companion object : BuilderConeAnnotationCompanion<Builder>(LombokNames.BUILDER_ID) {
             override fun extract(annotation: FirAnnotation, session: FirSession): Builder {
                 val specifiedBuilderClassName = annotation.getStringArgument(BUILDER_CLASS_NAME)
@@ -450,7 +548,7 @@ object ConeLombokAnnotations {
                     buildMethodName = getBuildMethodName(annotation),
                     builderMethodName = getBuilderMethodName(annotation),
                     requiresToBuilder = getRequiresToBuilder(annotation),
-                    accessLevel = annotation.getAccessLevel(ACCESS),
+                    accessLevel = @OptIn(DirectDeclarationsAccess::class) annotation.getAccessLevel(ACCESS),
                     setterPrefix = getSetterPrefix(annotation),
                     hasSpecifiedBuilderClassName = specifiedBuilderClassName != null,
                     annotation = annotation,
@@ -477,7 +575,10 @@ object ConeLombokAnnotations {
         hasSpecifiedBuilderClassName,
         annotation,
     ) {
-        companion object : BuilderConeAnnotationCompanion<SuperBuilder>(LombokNames.SUPER_BUILDER_ID) {
+        companion object : BuilderConeAnnotationCompanion<SuperBuilder>(
+            LombokNames.SUPER_BUILDER_ID,
+            listOf(LombokNames.EXPERIMENTAL_SUPER_BUILDER_ID),
+        ) {
             override fun extract(annotation: FirAnnotation, session: FirSession): SuperBuilder {
                 return SuperBuilder(
                     builderClassName = null,
@@ -519,6 +620,7 @@ object ConeLombokAnnotations {
             val DEFAULT_GET_METHOD_NAME = Name.identifier("getLogger")
         }
 
+        @OptIn(DirectDeclarationsAccess::class)
         val accessLevel: AccessLevel = annotation.getAccessLevel(ACCESS, defaultAccessLevel = AccessLevel.PRIVATE)
         val topic: String = runIf(initializeTopic) { annotation.getStringArgument(TOPIC) } ?: ""
     }

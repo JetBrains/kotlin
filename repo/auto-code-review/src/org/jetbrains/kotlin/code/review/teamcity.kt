@@ -22,7 +22,7 @@ suspend fun main(args: Array<String>) {
     val baseRevString = args[2]
 
     val gitTree = GitWorkingTree(repoRoot, GitCLI)
-    val agent = LocalClaudeAgent.create(gitTree.project, LocalClaudeAgent.AuthMethod.LocalConfiguration)
+    val agent = LocalClaudeAgent.create(gitTree.project, AgentConfiguration())
 
     val headSha1 = gitTree.findHead()
     val baseRev = GitRevision(baseRevString)
@@ -93,8 +93,8 @@ private class GitHubRenderingContext(val repository: String, val sha1: GitSHA1) 
         return "[${path.fileName}:$line](https://github.com/$repository/blob/${sha1.sha1}/$path?plain=1#L$line)"
     }
 
-    override fun markdownLink(path: ProjectFilePath, title: String): String {
-        return "[$title](https://github.com/$repository/blob/${sha1.sha1}/$path#${slugifyMarkdownTitle(title)})"
+    override fun markdownLink(path: ProjectFilePath, heading: String, linkText: String): String {
+        return "[$linkText](https://github.com/$repository/blob/${sha1.sha1}/$path#${slugifyMarkdownTitle(heading)})"
     }
 
     override fun localLink(text: String, title: String): String? {

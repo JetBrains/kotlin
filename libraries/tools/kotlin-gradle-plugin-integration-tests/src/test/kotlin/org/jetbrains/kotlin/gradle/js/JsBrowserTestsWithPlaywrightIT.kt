@@ -30,7 +30,8 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.BuildOptions.ConfigurationCacheValue
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.condition.OS
 import org.junit.jupiter.api.io.TempDir
@@ -54,6 +55,7 @@ import kotlin.test.assertEquals
     enabledOnCI = [OS.LINUX, OS.MAC]
 )
 @JsBrowserGradlePluginTests
+@MustRunOnChangesInGradle
 class JsBrowserTestsWithPlaywrightIT : KGPBaseTest() {
     override val defaultBuildOptions: BuildOptions
         get() = super.defaultBuildOptions.copy().disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
@@ -173,7 +175,7 @@ class JsBrowserTestsWithPlaywrightIT : KGPBaseTest() {
                 assertOutputContains("post-processed test output")
                 // since post process bundle is served via file scheme, instead http.
                 // we shouldn't expect HTTP server to be started
-                assertOutputDoesNotContain("Starting HTTP server")
+                assertOutputDoesNotContain("HTTP server for js tests started at")
             }
         }
     }

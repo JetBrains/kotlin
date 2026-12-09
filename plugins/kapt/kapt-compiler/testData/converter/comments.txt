@@ -35,12 +35,6 @@ public abstract @interface Anno {
 public abstract interface Base {
 
     /**
-     * Inherited doc comment.
-     */
-    public default void inherited() {
-    }
-
-    /**
      * synthetic class
      */
     @kotlin.Metadata()
@@ -53,6 +47,12 @@ public abstract interface Base {
         public static void inherited(@org.jetbrains.annotations.NotNull()
         Base $this) {
         }
+    }
+
+    /**
+     * Inherited doc comment.
+     */
+    public default void inherited() {
     }
 }
 
@@ -114,7 +114,7 @@ public enum EnumError {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<EnumError> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -135,12 +135,12 @@ public enum EnumError {
  */
 @kotlin.Metadata()
 public final class Obj {
-    @org.jetbrains.annotations.NotNull()
-    public static final Obj INSTANCE = null;
 
     private Obj() {
         super();
     }
+    @org.jetbrains.annotations.NotNull()
+    public static final Obj INSTANCE = null;
 }
 
 ////////////////////
@@ -187,18 +187,6 @@ public final class Obj {
 @kotlin.Metadata()
 public final class Test {
 
-    /**
-     * prop.
-     */
-    @org.jetbrains.annotations.NotNull()
-    public final java.lang.String prop = "";
-
-    /**
-     * prop2.
-     */
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String prop2 = "";
-
     public Test() {
         super();
     }
@@ -223,11 +211,17 @@ public final class Test {
     }
 
     /**
+     * prop.
+     */
+    @org.jetbrains.annotations.NotNull()
+    public final java.lang.String prop = "";
+
+    /**
      * prop2.
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getProp2() {
-        return null;
+        throw null;
     }
 
     /**
@@ -239,11 +233,17 @@ public final class Test {
     }
 
     /**
+     * prop2.
+     */
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String prop2 = "";
+
+    /**
      * get.
      */
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getProp3() {
-        return null;
+        throw null;
     }
 
     /**
@@ -278,17 +278,17 @@ public final class Test {
  */
 @kotlin.Metadata()
 public final class Test2 {
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String a = null;
 
     public Test2(@org.jetbrains.annotations.NotNull()
     java.lang.String a) {
         super();
     }
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String a = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 }
 
@@ -314,17 +314,17 @@ public final class Test2 {
  */
 @kotlin.Metadata()
 public final class Test3 {
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String a = null;
 
     protected Test3(@org.jetbrains.annotations.NotNull()
     java.lang.String a) {
         super();
     }
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String a = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 }
 

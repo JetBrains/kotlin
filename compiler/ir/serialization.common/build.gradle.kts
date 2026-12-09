@@ -4,15 +4,17 @@ plugins {
     kotlin("jvm")
     id("gradle-plugin-compiler-dependency-configuration")
     id("java-test-fixtures")
+    id("test-inputs-check")
+}
+
+projectTests {
+    testTask()
 }
 
 dependencies {
     api(project(":compiler:ir.tree"))
     api(project(":kotlin-util-klib"))
-    implementation(project(":compiler:serialization"))
-    implementation(project(":compiler:resolution"))
     implementation(project(":core:descriptors"))
-    implementation(project(":core:deserialization"))
     implementation(project(":core:deserialization.common"))
     implementation(project(":kotlin-util-klib-metadata"))
     implementation(project(":kotlin-tooling-core"))
@@ -21,12 +23,16 @@ dependencies {
     implementation(project(":compiler:psi:psi-api"))
     implementation(project(":compiler:frontend.common-psi"))
     implementation(project(":compiler:psi:psi-frontend-utils"))
+    implementation(project(":compiler:incremental-compilation-klib:api"))
     compileOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
     compileOnly(libs.intellij.fastutil)
 
     compileOnly(intellijCore())
     compileOnly(project(":compiler:cli-base"))
     compileOnly(project(":compiler:fir:diagnostic-renderers"))
+
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testRuntimeOnly(testFixtures(project(":compiler:tests-common-new")))
 
     testFixturesApi(libs.junit.jupiter.api)
     testFixturesImplementation(project(":core:descriptors"))
@@ -38,7 +44,6 @@ optInToObsoleteDescriptorBasedAPI()
 
 sourceSets {
     "main" { projectDefault() }
-    "test" {}
+    "test" { projectDefault() }
     "testFixtures" { projectDefault() }
 }
-

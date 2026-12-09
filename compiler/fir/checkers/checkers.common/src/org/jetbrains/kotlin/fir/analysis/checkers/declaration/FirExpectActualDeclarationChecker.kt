@@ -10,27 +10,28 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory3
-import org.jetbrains.kotlin.diagnostics.SourceElementPositioningStrategies
+import org.jetbrains.kotlin.diagnostics.PositioningStrategyKinds
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.containsErrorTypes
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.getModifierList
+import org.jetbrains.kotlin.fir.analysis.checkers.extractModifierList
 import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
-import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.mpp.RegularClassSymbolMarker
 import org.jetbrains.kotlin.resolve.calls.mpp.AbstractExpectActualChecker
 import org.jetbrains.kotlin.resolve.multiplatform.ExpectActualIncompatibility
 import org.jetbrains.kotlin.resolve.multiplatform.ExpectActualMatchingCompatibility
 import org.jetbrains.kotlin.resolve.multiplatform.MemberIncompatibility
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.utils.addToStdlib.partitionIsInstance
+import kotlin.contracts.ExperimentalContracts
+import kotlin.contracts.contract
 
 @Suppress("DuplicatedCode")
 object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppCheckerKind.Platform) {
@@ -44,7 +45,7 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
                 reporter.reportOn(
                     declaration.source,
                     FirErrors.NOT_A_MULTIPLATFORM_COMPILATION,
-                    positioningStrategy = SourceElementPositioningStrategies.EXPECT_ACTUAL_MODIFIER
+                    positioningStrategyKind = PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER
                 )
             }
             return
@@ -55,7 +56,7 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
         // - backing fields (fields can't be declared in expect declaration)
         // - property accessors (they will be checked as part of the properties checking)
         // - functions and setters parameters (they will be checked as part of the properties/functions checking)
-        // This if is added because hasModifier(KtTokens.ACTUAL_KEYWORD) mistakenly returns `true` for these declarations (KT-63751)
+        // This if is added because hasModifier(KotlinSyntaxTokenIds.ACTUAL_MODIFIER) mistakenly returns `true` for these declarations (KT-63751)
         if (declaration is FirBackingField || declaration is FirPropertyAccessor || declaration is FirValueParameter) return
 
         if (declaration.isExpect) {
@@ -69,9 +70,10 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
         }
     }
 
+    context(context: CheckerContext)
     private fun containsExpectOrActualModifier(declaration: FirMemberDeclaration): Boolean {
-        return declaration.source.getModifierList()?.let { modifiers ->
-            KtTokens.EXPECT_KEYWORD in modifiers || KtTokens.ACTUAL_KEYWORD in modifiers
+        return declaration.source.extractModifierList()?.let { modifiers ->
+            KotlinSyntaxTokenIds.EXPECT_MODIFIER in modifiers || KotlinSyntaxTokenIds.ACTUAL_MODIFIER in modifiers
         } ?: false
     }
 
@@ -398,14 +400,23 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
                 declaration !is FirEnumEntrySymbol
     }
 
+    @OptIn(ExperimentalContracts::class)
+    private fun FirBasedSymbol<*>.isPrimaryConstructorOfInlineOrValueClass(session: FirSession): Boolean {
+        contract { returns(true) implies (this@isPrimaryConstructorOfInlineOrValueClass is FirConstructorSymbol) }
+        if (this !is FirConstructorSymbol) return false
+        val constructedClass = getConstructedClass(session) ?: return false
+        return constructedClass.isValue && this.isPrimary
+    }
+
     // Ideally, this function shouldn't exist KT-63751
+    context(context: CheckerContext)
     private fun FirElement.hasActualModifier(): Boolean {
         return when (source?.kind) {
             null -> false
             is KtFakeSourceElementKind.DataClassGeneratedMembers -> false
             is KtFakeSourceElementKind.EnumGeneratedDeclaration -> false
             KtFakeSourceElementKind.ImplicitConstructor -> false
-            else -> hasModifier(KtTokens.ACTUAL_KEYWORD)
+            else -> hasModifier(KotlinSyntaxTokenIds.ACTUAL_MODIFIER)
         }
     }
 
@@ -413,7 +424,7 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
         symbol: FirBasedSymbol<*>,
         actualContainingClass: FirRegularClassSymbol,
         platformSession: FirSession
-    ): Boolean = (actualContainingClass.isInlineOrValue) &&
+    ): Boolean = (actualContainingClass.isValue) &&
             symbol is FirPropertySymbol &&
             actualContainingClass.primaryConstructorIfAny(platformSession)?.valueParameterSymbols.orEmpty()
                 .contains(symbol.correspondingValueParameterFromPrimaryConstructor)

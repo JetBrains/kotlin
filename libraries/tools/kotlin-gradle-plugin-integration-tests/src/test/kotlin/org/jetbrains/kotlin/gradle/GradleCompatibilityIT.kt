@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.internals.MINIMALLY_SUPPORTED_GRADLE_VERSION
 import org.jetbrains.kotlin.gradle.testbase.GradleTest
 import org.jetbrains.kotlin.gradle.testbase.GradleTestVersions
+import org.jetbrains.kotlin.gradle.testbase.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.GradleWithJdkTest
 import org.jetbrains.kotlin.gradle.testbase.JdkVersions
 import org.jetbrains.kotlin.gradle.testbase.JvmGradlePluginTests
@@ -28,6 +29,7 @@ import org.jetbrains.kotlin.gradle.testbase.buildScriptReturn
 import org.jetbrains.kotlin.gradle.testbase.plugins
 import org.jetbrains.kotlin.gradle.testbase.project
 import org.jetbrains.kotlin.gradle.utils.setInvisibleIfSupported
+import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
@@ -40,6 +42,7 @@ import kotlin.test.assertEquals
 @JvmGradlePluginTests
 @MustRunOnChangesInGradle
 class GradleCompatibilityIT : KGPBaseTest() {
+    @TestMetadata("kotlinProject")
     @DisplayName("Proper Gradle plugin variant is used")
     @GradleTestVersions(
         additionalVersions = [
@@ -51,6 +54,7 @@ class GradleCompatibilityIT : KGPBaseTest() {
         project("kotlinProject", gradleVersion) {
             build("help") {
                 val expectedVariant = when (gradleVersion) {
+                    GradleVersion.version(TestVersions.Gradle.G_9_9) -> "gradle96"
                     GradleVersion.version(TestVersions.Gradle.G_9_8) -> "gradle96"
                     GradleVersion.version(TestVersions.Gradle.G_9_7) -> "gradle96"
                     GradleVersion.version(TestVersions.Gradle.G_9_6) -> "gradle96"
@@ -69,6 +73,7 @@ class GradleCompatibilityIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("kotlinProject")
     @DisplayName("Proper message is produced on an incompatible Gradle version")
     @GradleTestVersions(
         minVersion = TestVersions.Gradle.MIN_UNSUPPORTED_VERSION_TO_CHECK,

@@ -17,11 +17,8 @@ org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProvide
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProvider.findFilesForScript(FqName)
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProvider.getAllClassesByClassId(ClassId)
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProvider.getAllTypeAliasesByClassId(ClassId)
-org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProvider.getTopLevelCallableFiles(CallableId)
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProvider.getTopLevelCallableNamesInPackage(FqName)
-org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProvider.getTopLevelFunctions(CallableId)
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProvider.getTopLevelKotlinClassLikeDeclarationNamesInPackage(FqName)
-org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProvider.getTopLevelProperties(CallableId)
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProviderFactory.Companion.getInstance(Project)
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProviderFactory.createDeclarationProvider(GlobalSearchScope, KaModule?)
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDeclarationProviderMerger.Companion.getInstance(Project)
@@ -63,8 +60,7 @@ org.jetbrains.kotlin.analysis.api.platform.packages.KotlinCompositePackageProvid
 org.jetbrains.kotlin.analysis.api.platform.packages.KotlinCompositePackageProvider.Companion.factory
 org.jetbrains.kotlin.analysis.api.platform.packages.KotlinEmptyPackageProvider
 org.jetbrains.kotlin.analysis.api.platform.packages.KotlinForwardDeclarationsPackageProviderFactory.Companion.getInstance(Project)
-org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackagePartProviderFactory
-org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackagePartProviderFactory.Companion.getInstance(Project)
+org.jetbrains.kotlin.analysis.api.platform.packages.KotlinModuleMappingFileProvider.Companion.getInstance(Project)
 org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackageProviderBase
 org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackageProviderFactory.Companion.getInstance(Project)
 org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackageProviderFactory.createPackageProvider(GlobalSearchScope)

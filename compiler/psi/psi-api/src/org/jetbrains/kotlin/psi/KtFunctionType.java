@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.psi;
 
-import com.google.common.collect.Lists;
 import com.intellij.lang.ASTNode;
 import kotlin.DeprecationLevel;
 import kotlin.ReplaceWith;
@@ -13,11 +12,10 @@ import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.KtNodeTypes;
-import org.jetbrains.kotlin.lexer.KtToken;
-import org.jetbrains.kotlin.lexer.KtTokens;
 import org.jetbrains.kotlin.psi.stubs.KotlinFunctionTypeStub;
 import org.jetbrains.kotlin.resolution.KtResolvable;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -33,9 +31,6 @@ import java.util.List;
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
 public class KtFunctionType extends KtElementImplStub<KotlinFunctionTypeStub> implements KtTypeElement, KtResolvable {
 
-    /** The token that separates the parameter list from the return type in a function type (the {@code ->} arrow). */
-    public static final KtToken RETURN_TYPE_SEPARATOR = KtTokens.ARROW;
-
     @KtImplementationDetail
     public KtFunctionType(@NotNull ASTNode node) {
         super(node);
@@ -49,7 +44,7 @@ public class KtFunctionType extends KtElementImplStub<KotlinFunctionTypeStub> im
     @NotNull
     @Override
     public List<KtTypeReference> getTypeArgumentsAsTypes() {
-        List<KtTypeReference> result = Lists.newArrayList();
+        List<KtTypeReference> result = new ArrayList<>();
         List<KtTypeReference> contextReceiversTypeRefs = getContextReceiversTypeReferences();
         if (contextReceiversTypeRefs != null) {
             result.addAll(contextReceiversTypeRefs);
@@ -117,7 +112,7 @@ public class KtFunctionType extends KtElementImplStub<KotlinFunctionTypeStub> im
                     expression = "contextParameterList",
                     imports = {}
             ),
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     @Nullable

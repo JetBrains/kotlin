@@ -24,10 +24,10 @@ import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.psi.search.GlobalSearchScope
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCliJavaFileManagerImpl
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndexImpl
 import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
 import org.jetbrains.kotlin.load.java.structure.impl.JavaClassImpl
@@ -217,11 +217,7 @@ class KotlinCliJavaFileManagerTest {
         )
 
         @OptIn(CoreEnvironmentDeprecation::class)
-        val environment =  KotlinCoreEnvironment.createForParallelTests(
-            testRootDisposable,
-            configuration,
-            EnvironmentConfigFiles.JVM_CONFIG_FILES
-        )
+        val environment = KotlinCoreEnvironment.create(testRootDisposable, configuration)
         return environment.project
     }
 
@@ -232,15 +228,16 @@ class KotlinCliJavaFileManagerTest {
         File(fooPackageDir, "$className.java").writeText(text)
 
         // Initialize classpath/index in the manager
-        VirtualFileFinder.getInstance(project, module = null)
+        VirtualFileFinder.getInstance(project)
 
         val coreJavaFileManager = project.getService(CoreJavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
 
         val root = StandardFileSystems.local().findFileByPath(javaFilesDir.path)!!
+        val rootRegistry = JavaRootRegistry()
         coreJavaFileManager.initialize(
-            JvmDependenciesIndexImpl(listOf(JavaRoot(root, JavaRoot.RootType.SOURCE))),
+            JvmDependenciesIndexImpl(listOf(rootRegistry.javaRoot(root, JavaRoot.RootType.SOURCE)), rootRegistry.vfsEntries),
             emptyList(),
-            SingleJavaFileRootsIndex(emptyList()),
+            SingleJavaFileRootsIndex(emptyList(), rootRegistry),
             usePsiClassFilesReading = false,
             javaModuleFinder = object : JavaModuleFinder {
                 // Should not matter for those tests

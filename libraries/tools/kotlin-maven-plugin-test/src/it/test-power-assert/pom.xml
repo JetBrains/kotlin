@@ -66,22 +66,12 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>power-assert</plugin>
-                    </compilerPlugins>
-
-                    <pluginOptions>
-                        <option>power-assert:function=kotlin.assert</option>
-                    </pluginOptions>
+                    <powerAssert>
+                        <functions>
+                            <function>kotlin.assert</function>
+                        </functions>
+                    </powerAssert>
                 </configuration>
-
-                <dependencies>
-                    <dependency>
-                        <groupId>org.jetbrains.kotlin</groupId>
-                        <artifactId>kotlin-maven-power-assert</artifactId>
-                        <version>${kotlin.version}</version>
-                    </dependency>
-                </dependencies>
             </plugin>
         </plugins>
     </build>

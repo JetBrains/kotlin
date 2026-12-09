@@ -11,17 +11,26 @@ import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments
 import org.jetbrains.kotlin.buildtools.api.arguments.MetadataArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.JsModuleKind
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.JvmTarget
+import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain.Companion.js
+import org.jetbrains.kotlin.buildtools.api.js.operations.JsDtsGenerationOperation
 import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmPlatformToolchain.Companion.jvm
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmSnapshotBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.DiscoverScriptExtensionsOperation
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmClasspathSnapshottingOperation
+import org.jetbrains.kotlin.buildtools.api.klib.KlibSnapshotGranularity
+import org.jetbrains.kotlin.buildtools.api.klib.operations.KlibSnapshottingOperation
 import org.jetbrains.kotlin.buildtools.api.metadata.KotlinMetadataPlatformToolchain.Companion.metadata
 import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.BtaVersionsOnlyCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.DefaultStrategyAgnosticCompilationTest
+import org.jetbrains.kotlin.buildtools.tests.compilation.model.assumeJsDtsGenerationIsSupported
+import org.jetbrains.kotlin.buildtools.tests.compilation.model.assumeJsIsSupported
+import org.jetbrains.kotlin.buildtools.tests.compilation.model.assumeKlibSnapshottingIsSupported
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.supportsMetadata
+import org.jetbrains.kotlin.buildtools.tests.compilation.util.unwrap
 import org.jetbrains.kotlin.testFederation.MustRunAlways
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -167,7 +176,7 @@ class BuildersCompatibilitySmokeTest : BaseCompilationTest() {
         val version = KotlinToolingVersion(kotlinToolchain.getCompilerVersion())
         assumeTrue(
             version >= KotlinToolingVersion(2, 4, 0, "snapshot")
-                    || kotlinToolchain::class.simpleName == "KotlinToolchainsV1Adapter"
+                    || kotlinToolchain.unwrap()::class.simpleName == "KotlinToolchainsV1Adapter"
         )
 
         val classpath = listOf(workingDirectory.resolve("greet-script-template"))
@@ -194,5 +203,83 @@ class BuildersCompatibilitySmokeTest : BaseCompilationTest() {
 
         assertEquals(renderer1, operation1[DiscoverScriptExtensionsOperation.COMPILER_MESSAGE_RENDERER])
         assertEquals(renderer2, operation2[DiscoverScriptExtensionsOperation.COMPILER_MESSAGE_RENDERER])
+    }
+
+    @DisplayName("Modifying JsDtsGenerationOperation builder after build does not affect the built operation")
+    @BtaVersionsOnlyCompilationTest
+    fun testJsDtsGenerationBuilderImmutability(kotlinToolchain: KotlinToolchains) {
+        kotlinToolchain.assumeJsDtsGenerationIsSupported()
+
+        val builder = kotlinToolchain.js.jsDtsGenerationOperationBuilder(listOf(Paths.get("main.klib")), Paths.get("dts")).apply {
+            this[JsDtsGenerationOperation.MODULE_KIND] = JsModuleKind.ES
+            this[JsDtsGenerationOperation.COMPILE_LONG_AS_BIG_INT] = true
+        }
+        val operation1 = builder.build()
+
+        builder[JsDtsGenerationOperation.MODULE_KIND] = JsModuleKind.COMMONJS
+        builder[JsDtsGenerationOperation.COMPILE_LONG_AS_BIG_INT] = false
+        val operation2 = builder.build()
+
+        assertEquals(JsModuleKind.ES, operation1[JsDtsGenerationOperation.MODULE_KIND])
+        assertEquals(true, operation1[JsDtsGenerationOperation.COMPILE_LONG_AS_BIG_INT])
+        assertEquals(JsModuleKind.COMMONJS, operation2[JsDtsGenerationOperation.MODULE_KIND])
+        assertEquals(false, operation2[JsDtsGenerationOperation.COMPILE_LONG_AS_BIG_INT])
+    }
+
+    @DisplayName("JsDtsGenerationOperation: toBuilder round-trip does not affect the original operation")
+    @BtaVersionsOnlyCompilationTest
+    fun testJsDtsGenerationToBuilderOperationImmutability(kotlinToolchain: KotlinToolchains) {
+        kotlinToolchain.assumeJsDtsGenerationIsSupported()
+
+        val original = kotlinToolchain.js.jsDtsGenerationOperationBuilder(listOf(Paths.get("main.klib")), Paths.get("dts")).apply {
+            this[JsDtsGenerationOperation.MODULE_KIND] = JsModuleKind.ES
+            this[JsDtsGenerationOperation.COMPILE_LONG_AS_BIG_INT] = true
+        }.build()
+
+        val newBuilder = original.toBuilder()
+        newBuilder[JsDtsGenerationOperation.MODULE_KIND] = JsModuleKind.COMMONJS
+        newBuilder[JsDtsGenerationOperation.COMPILE_LONG_AS_BIG_INT] = false
+        val modified = newBuilder.build()
+
+        assertEquals(JsModuleKind.ES, original[JsDtsGenerationOperation.MODULE_KIND])
+        assertEquals(true, original[JsDtsGenerationOperation.COMPILE_LONG_AS_BIG_INT])
+        assertEquals(JsModuleKind.COMMONJS, modified[JsDtsGenerationOperation.MODULE_KIND])
+        assertEquals(false, modified[JsDtsGenerationOperation.COMPILE_LONG_AS_BIG_INT])
+    }
+
+    @DisplayName("Modifying KlibSnapshottingOperation builder after build does not affect the built operation")
+    @BtaVersionsOnlyCompilationTest
+    fun testKlibSnapshottingBuilderImmutability(kotlinToolchain: KotlinToolchains) {
+        kotlinToolchain.assumeJsIsSupported()
+        kotlinToolchain.assumeKlibSnapshottingIsSupported()
+
+        val builder = kotlinToolchain.js.jsKlibSnapshottingOperationBuilder(Paths.get("main.klib")).apply {
+            this[KlibSnapshottingOperation.GRANULARITY] = KlibSnapshotGranularity.FILE_LEVEL
+        }
+        val operation1 = builder.build()
+
+        builder[KlibSnapshottingOperation.GRANULARITY] = KlibSnapshotGranularity.FILE_MEMBER_LEVEL
+        val operation2 = builder.build()
+
+        assertEquals(KlibSnapshotGranularity.FILE_LEVEL, operation1[KlibSnapshottingOperation.GRANULARITY])
+        assertEquals(KlibSnapshotGranularity.FILE_MEMBER_LEVEL, operation2[KlibSnapshottingOperation.GRANULARITY])
+    }
+
+    @DisplayName("KlibSnapshottingOperation: toBuilder round-trip does not affect the original operation")
+    @BtaVersionsOnlyCompilationTest
+    fun testKlibSnapshottingToBuilderOperationImmutability(kotlinToolchain: KotlinToolchains) {
+        kotlinToolchain.assumeJsIsSupported()
+        kotlinToolchain.assumeKlibSnapshottingIsSupported()
+
+        val original = kotlinToolchain.js.jsKlibSnapshottingOperationBuilder(Paths.get("main.klib")).apply {
+            this[KlibSnapshottingOperation.GRANULARITY] = KlibSnapshotGranularity.FILE_LEVEL
+        }.build()
+
+        val newBuilder = original.toBuilder()
+        newBuilder[KlibSnapshottingOperation.GRANULARITY] = KlibSnapshotGranularity.FILE_MEMBER_LEVEL
+        val modified = newBuilder.build()
+
+        assertEquals(KlibSnapshotGranularity.FILE_LEVEL, original[KlibSnapshottingOperation.GRANULARITY])
+        assertEquals(KlibSnapshotGranularity.FILE_MEMBER_LEVEL, modified[KlibSnapshottingOperation.GRANULARITY])
     }
 }

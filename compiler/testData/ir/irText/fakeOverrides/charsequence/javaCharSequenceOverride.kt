@@ -4,6 +4,7 @@
 // WITH_STDLIB
 
 // KT-85832 Reflection: KClass.members for interface with explicit toString contains abstract toString
+// KT-89566 Reflection: original methods from explicit java.lang/java.util supertypes (instead of Kotlin mapped builtin classes) are absent in the new implementation
 // KOTLIN_REFLECT_DUMP_MISMATCH
 
 // FILE: Java1.java
@@ -137,15 +138,20 @@ abstract class L : Java1(), A {         // Kotlin ← Java, Kotlin2 ← Java2, J
     override fun codePoints(): IntStream {
         return null!!
     }
+    override fun isEmpty(): Boolean {
+        return false
+    }
 }
 
 abstract class M : Java1(), java.lang.CharSequence {    //Kotlin ← Java1, Java2
     override fun chars(): IntStream {
         return null!!
     }
-
     override fun codePoints(): IntStream {
         return null!!
+    }
+    override fun isEmpty(): Boolean {
+        return false
     }
 }
 

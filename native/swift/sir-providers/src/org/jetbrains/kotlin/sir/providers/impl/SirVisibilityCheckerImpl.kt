@@ -15,17 +15,13 @@ import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.sir.SirAvailability
 import org.jetbrains.kotlin.sir.SirVisibility
 import org.jetbrains.kotlin.sir.providers.SirSession
 import org.jetbrains.kotlin.sir.providers.SirVisibilityChecker
 import org.jetbrains.kotlin.sir.providers.sirModule
-import org.jetbrains.kotlin.sir.providers.utils.UnsupportedDeclarationReporter
-import org.jetbrains.kotlin.sir.providers.utils.deprecatedAnnotation
-import org.jetbrains.kotlin.sir.providers.utils.hasNonPublicOptIns
-import org.jetbrains.kotlin.sir.providers.utils.isAbstract
-import org.jetbrains.kotlin.sir.providers.utils.isFromTemporarilyIgnoredPackage
-import org.jetbrains.kotlin.sir.providers.utils.resolveUpperBound
+import org.jetbrains.kotlin.sir.providers.utils.*
 import org.jetbrains.kotlin.sir.providers.withSessions
 import org.jetbrains.kotlin.sir.util.SirPlatformModule
 import org.jetbrains.kotlin.types.Variance
@@ -311,7 +307,7 @@ context(ka: KaSession, sirSession: SirSession)
 private fun hasUnboundInputTypeParameters(
     type: KaType,
     isReturnType: Boolean
-): Boolean = (type.resolveUpperBound()?.fullyExpandedType as? KaClassType)?.let { classType ->
+): Boolean = (type.resolveUpperBound().fullyExpandedType as? KaClassType)?.let { classType ->
     if (sirSession.isTypeSupported(classType)) return@let false
     if (classType.classId in SirTypeProviderImpl.FLOW_CLASS_IDS) return@let false
     if (classType is KaFunctionType) {
@@ -327,10 +323,24 @@ private fun hasUnboundInputTypeParameters(
     }
     val typeParameters = classType.symbol.typeParameters
     if (typeParameters.isEmpty()) return@let false
+    val supportedTypeParameters = when (sirSession.collectionsV2) {
+        false -> emptySet()
+        true -> {
+            val types = sequence {
+                val defaultType = classType.symbol.defaultType
+                yield(defaultType)
+                yieldAll(defaultType.allSupertypes)
+            }
+            val listElementTypeParam = types.filterIsInstance<KaClassType>().firstOrNull { it.classId == StandardClassIds.List }
+                ?.typeArguments?.single()?.type?.let { it as? KaTypeParameterType }?.symbol
+            setOfNotNull(listElementTypeParam)
+        }
+    }
     typeParameters.zipIfSizesAreEqual(classType.typeArguments)?.any { [param, arg] ->
         if (param.variance == Variance.IN_VARIANCE) return@any false
-        val upperBound = param.resolveUpperBound() ?: ka.builtinTypes.nullableAny
-        val type = arg.type?.let { it.resolveUpperBound() ?: ka.builtinTypes.nullableAny }
+        if (param in supportedTypeParameters) return@any false
+        val upperBound = param.resolveUpperBound()
+        val type = arg.type?.resolveUpperBound()
         type?.let { it != upperBound } ?: false // .type == null indicates star projection
     } ?: false
 } ?: false

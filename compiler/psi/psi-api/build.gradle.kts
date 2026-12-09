@@ -11,15 +11,13 @@ plugins {
 }
 
 dependencies {
-    api(project(":core:compiler.common"))
-    api(project(":compiler:util"))
-    api(project(":compiler:frontend.common"))
-    api(project(":core:deserialization.common"))
+    api(project(":core:names"))
+    api(project(":core:language.model"))
+    implementation(project(":core:error.handling"))
+    implementation(project(":core:language.syntax"))
 
-    compileOnly(project(":kotlin-util-klib"))
     compileOnly(intellijCore())
-    compileOnly(libs.guava)
-    compileOnly(libs.intellij.fastutil)
+    compileOnly(libs.org.jetbrains.annotations)
 
     testFixturesApi(platform(libs.junit.bom))
     testFixturesImplementation(libs.junit.jupiter.api)
@@ -28,6 +26,7 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 
     testFixturesImplementation(testFixtures(project(":compiler:tests-common")))
+    testFixturesImplementation(project(":compiler:frontend.common-psi"))
     testImplementation(testFixtures(project(":compiler:tests-common")))
     testFixturesCompileOnly(intellijCore())
     testCompileOnly(intellijCore())

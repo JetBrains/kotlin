@@ -8,8 +8,8 @@ package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.diagnosticFactoriesStorage
-import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoots
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.config.scriptingHostConfiguration
@@ -44,6 +44,7 @@ import org.jetbrains.kotlin.fir.session.FirJvmSessionFactory.registerLibrarySess
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.java.structure.JavaAnnotation
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
@@ -52,6 +53,7 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.FirScriptingCompilerExtens
 import org.jetbrains.kotlin.scripting.compiler.plugin.fir.FirScriptCompilationComponent
 import java.io.File
 import kotlin.script.experimental.host.ScriptingHostConfiguration
+import org.jetbrains.kotlin.syntax.ParseTreeKind
 
 @OptIn(SessionConfiguration::class, PrivateSessionConstructor::class)
 internal fun createScriptingAdditionalLibrariesSession(
@@ -67,7 +69,7 @@ internal fun createScriptingAdditionalLibrariesSession(
         ?.let { paths -> JvmClasspath.Roots(paths.map(JvmClasspathRootId::of)) }
         ?: sessionFactoryContext.librariesClasspath
 
-    registerCliCompilerAndCommonComponents(compilerConfiguration.languageVersionSettings, false)
+    registerCliCompilerAndCommonComponents(compilerConfiguration.languageVersionSettings, false, compilerConfiguration.parseTreeKind)
     registerLibrarySessionComponents(sessionFactoryContext)
     register(FirBuiltinSyntheticFunctionInterfaceProvider::class, sharedLibrarySession.syntheticFunctionInterfacesSymbolProvider)
 
@@ -112,13 +114,18 @@ internal fun createScriptingAdditionalLibrariesSession(
 /**
  * Creates a source session for resolving the file annotations of a script, reusing the dependency providers of the [contextSession]
  * as is. The [contextSession] could be of any kind, including the Analysis API one.
+ *
+ * The [parseTreeKind] must match the raw FIR builder that converts the script in the created session, see [defaultParseTreeKind].
+ * It's determined by the script source and not by the [contextSession], so it may differ from the parse tree kind of the latter:
+ * e.g., a [org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource] is converted via PSI even if the [contextSession] is a LightTree one.
  */
 @OptIn(SessionConfiguration::class, PrivateSessionConstructor::class)
 internal fun createScriptAnnotationResolutionSession(
     contextSession: FirSession,
     hostConfiguration: ScriptingHostConfiguration,
+    parseTreeKind: ParseTreeKind,
 ): FirSession {
-    val configuration = CompilerConfiguration.create().apply {
+    val configuration = CompilerConfiguration.create(parseTreeKind = parseTreeKind).apply {
         languageVersionSettings = contextSession.languageVersionSettings
         scriptingHostConfiguration = hostConfiguration
     }
@@ -132,8 +139,10 @@ internal fun createScriptAnnotationResolutionSession(
     return FirCliSession(FirSession.Kind.Source).apply session@{
         moduleData.bindSession(this@session)
         registerModuleData(moduleData)
-        registerCliCompilerAndCommonComponents(configuration.languageVersionSettings, isMetadataCompilation = false)
-        registerResolveComponents()
+        registerCliCompilerAndCommonComponents(
+            configuration.languageVersionSettings, isMetadataCompilation = false, configuration.parseTreeKind,
+        )
+        registerResolveComponents(configuration.parseTreeKind)
         registerCliCompilerOnlyResolveComponents(
             configuration.diagnosticFactoriesStorage ?: error("diagnosticFactoriesStorage is not registered in the configuration")
         )
@@ -175,6 +184,10 @@ internal object NoJavaModulesResolver : JavaModuleResolver {
         fileFromOurModule: VirtualFile?, referencedFile: VirtualFile, referencedPackage: FqName?,
     ): JavaModuleResolver.AccessError? = null
 
+    override fun checkAccessibility(
+        fileFromOurModule: VirtualFile?, referencedClassFile: BinaryClassFileHandle, referencedPackage: FqName?,
+    ): JavaModuleResolver.AccessError? = null
+
     override fun getAnnotationsForModuleOwnerOfClass(classId: ClassId): List<JavaAnnotation>? = null
 }
 
@@ -199,15 +212,13 @@ internal fun createScriptSourceSession(
     }
 
 internal fun configureLibrarySessionIfNeeded(
-    state: K2ScriptingCompilerEnvironment,
+    state: ScriptCompilerState,
     compilerConfiguration: CompilerConfiguration,
     classpath: List<File>,
 ): FirSession? {
-    (state as? K2ScriptingCompilerEnvironmentInternal)
-        ?: error("Expected the state of type K2ScriptingCompilerEnvironmentInternal, got ${state::class}")
     // needed for class finders for now anyway
     compilerConfiguration.addJvmClasspathRoots(classpath)
-    state.compilerContext.environment.updateClasspath(classpath.map(::JvmClasspathRoot))
+    state.projectEnvironment.updateClasspath(classpath)
     val [libModuleData, _] = state.moduleDataProvider.addNewLibraryModuleDataIfNeeded(classpath.map(File::toPath))
     return libModuleData?.let {
         createScriptingAdditionalLibrariesSession(

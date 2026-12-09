@@ -71,6 +71,11 @@ object JsEnvironmentConfigurationDirectives : SimpleDirectivesContainer() {
         applicability = DirectiveApplicability.Global
     )
 
+    val SPLIT_PER_CLASS by directive(
+        description = "",
+        applicability = DirectiveApplicability.Global
+    )
+
     val JS_DROP_REGION_COMMENTS by directive(
         description = "",
         applicability = DirectiveApplicability.Global
@@ -189,14 +194,13 @@ object JsEnvironmentConfigurationDirectives : SimpleDirectivesContainer() {
     )
 
     // Directives for IR tests
-
-    val RUN_IR_DCE by directive(
-        description = "Enables dead code elimination on IR",
+    val ONLY_DEV by directive(
+        description = "Disable DCE build",
         applicability = DirectiveApplicability.Global
     )
 
     val ONLY_IR_DCE by directive(
-        description = "Disable non DCE build",
+        description = "Disable non-DCE build",
         applicability = DirectiveApplicability.Global
     )
 
@@ -223,6 +227,11 @@ object JsEnvironmentConfigurationDirectives : SimpleDirectivesContainer() {
     val ES6_MODE by directive(
         description = "Enables the Kotlin/JS compilation with ES-classes",
         applicability = DirectiveApplicability.Global
+    )
+
+    val USE_CONST_AND_LET_FOR_VARIABLES by directive(
+        description = "Enables generating variables as `const'/'let' instead of 'var'",
+        applicability = DirectiveApplicability.Global,
     )
 
     val ES_MODULES by directive(

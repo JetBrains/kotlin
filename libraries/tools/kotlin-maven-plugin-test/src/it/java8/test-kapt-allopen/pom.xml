@@ -53,21 +53,12 @@
                         <arg>-Xskip-metadata-version-check</arg>
                         <arg>-Xskip-prerelease-check</arg>
                     </args>
-                    <compilerPlugins>
-                        <plugin>all-open</plugin>
-                    </compilerPlugins>
-                    <pluginOptions>
-                        <option>all-open:annotation=coffee.AllOpen</option>
-                    </pluginOptions>
+                    <allOpen>
+                        <annotations>
+                            <annotation>coffee.AllOpen</annotation>
+                        </annotations>
+                    </allOpen>
                 </configuration>
-
-                <dependencies>
-                    <dependency>
-                        <groupId>org.jetbrains.kotlin</groupId>
-                        <artifactId>kotlin-maven-allopen</artifactId>
-                        <version>${kotlin.version}</version>
-                    </dependency>
-                </dependencies>
 
                 <executions>
                     <execution>

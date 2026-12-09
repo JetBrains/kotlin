@@ -20,7 +20,7 @@ public final class ResolvedKt {
 
     @org.jetbrains.annotations.Nullable()
     public static final kotlin.io.encoding.Base64 getBase64() {
-        return null;
+        throw null;
     }
 
     public static final void setBase64(@org.jetbrains.annotations.Nullable()
@@ -54,7 +54,7 @@ public final class UnresolvedKt {
 
     @org.jetbrains.annotations.Nullable()
     public static final Base65 getBase65() {
-        return null;
+        throw null;
     }
 
     public static final void setBase65(@org.jetbrains.annotations.Nullable()

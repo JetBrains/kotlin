@@ -5,8 +5,7 @@ where advanced options include:
                              Add light debug information for optimized builds. This option is skipped in debug builds.
                              It's enabled by default on Darwin platforms where collected debug information is stored in a .dSYM file.
                              Currently this option is disabled by default on other platforms.
-  -Xallocator=std | mimalloc | custom
-                             Allocator used at runtime.
+  -Xallocator=std | custom   Allocator used at runtime.
   -Xauto-cache-dir=<path>    Path to the directory where caches for auto-cacheable dependencies should be put.
   -Xauto-cache-from=<path>   Path to the root directory from which dependencies are to be cached automatically.
                              By default caches will be placed into the kotlin-native system cache directory.
@@ -36,7 +35,8 @@ where advanced options include:
                              Add an additional header import to the framework header.
   -Xg-generate-debug-trampoline={disable|enable}
                              Generate trampolines to make debugger breakpoint resolution more accurate (inlines, 'when', etc.).
-  -Xgc=<gc>                  GC to use – 'noop', 'stms', and 'cms' are currently supported. This works only with '-memory-model experimental'.
+  -Xgc=<gc>                  GC to use – 'noop', 'stms', and 'cms' are currently supported.
+                             The option is deprecated since Kotlin 1.9.20. It will be removed in one of the future releases. Use '-Xbinary=gc=<gc>'
   -Xheader-klib-path         Save a klib that only contains the public ABI to the given path.
   -Xic-cache-dir=<path>      Path to the directory where incremental build caches should be put.
   -Xinclude=<path>           A path to an intermediate library that should be processed in the same manner as source files.
@@ -111,7 +111,6 @@ where advanced options include:
                              Allow contracts on some operators and accessors, and allow checks for erased types.
   -Xallow-holdsin-contract   Allow contracts that specify a condition that holds true inside a lambda argument.
   -Xallow-kotlin-package     Allow compiling code in the 'kotlin' package, and allow not requiring 'kotlin.stdlib' in 'module-info'.
-  -Xallow-pre-17-runtime-jdk Temporarily allow running Kotlin compiler with JDK older than JDK 17. This option will not work starting Kotlin 2.5.20-Beta1. See https://jb.gg/kotlin-compiler-jdk-17-migration for more details.
   -Xallow-reified-type-in-catch Allow 'catch' parameters to have reified types.
   -Xallow-returns-result-of  Allows to use `returnsResultOf()` in `contract {}` block of function body. This contract provides additional information for return value checker. Enabling this feature will force compiler to produce pre-release binaries, because this functions with this contract cannot be read correctly by Kotlin 2.3 and lower.
   -Xannotation-default-target=first-only|first-only-warn|param-property
@@ -237,6 +236,7 @@ where advanced options include:
   -Xreport-perf              Report detailed performance statistics.
   -Xreturn-value-checker={check|full|disable|default}
                              Set improved unused return value checker mode. Use 'check' to run checker only and use 'full' to also enable automatic annotation insertion. 'default' mode is based on the current language version: Since Kotlin 2.5, checker is enabled by default.
+  -Xrich-errors              Enable experimental language support for Rich Errors.
   -Xseparate-kmp-compilation Enables the separated compilation scheme, in which common source sets are analyzed against their own dependencies
   -Xskip-metadata-version-check Allow loading classes with bad metadata versions and pre-release classes.
   -Xskip-prerelease-check    Allow loading pre-release classes.
@@ -246,8 +246,6 @@ where advanced options include:
   -Xsuppress-version-warnings Suppress warnings about outdated, inconsistent, or experimental language or API versions.
   -Xuse-fir-ic               Compile using frontend IR internal incremental compilation.
                              The option is deprecated since Kotlin $ABI_VERSION$. It will be removed in one of the future releases.
-  -Xuse-fir-lt               Compile using the LightTree parser with the frontend IR.
-                             The option is deprecated since Kotlin 2.4.20. It will be removed in one of the future releases. The light tree mode is enabled by default, and it will become the only available mode in one of the future releases.
   -Xverbose-phases           Be verbose while performing the given backend phases.
   -Xverify-ir={none|warning|error}
                              IR verification mode (no verification by default).

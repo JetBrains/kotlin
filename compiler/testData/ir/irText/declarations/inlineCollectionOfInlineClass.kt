@@ -1,4 +1,5 @@
-// IGNORE_BACKEND: JKLIB
+// DUMP_IR_DIFFERENCE: JKLIB
+// ^ JKlib tests compile against JDK 17 instead of the mock JDK.
 // KT-64271
 
 inline class IT(val x: Int)

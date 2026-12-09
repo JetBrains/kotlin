@@ -93,6 +93,13 @@ public abstract interface class kotlin/Function {
 public abstract interface annotation class kotlin/IgnorableReturnValue : java/lang/annotation/Annotation {
 }
 
+public final class kotlin/InitializedPropertyAssignmentException : java/lang/RuntimeException {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public fun <init> (Ljava/lang/Throwable;)V
+}
+
 public abstract interface annotation class kotlin/IntroducedAt : java/lang/annotation/Annotation {
 	public abstract fun version ()Ljava/lang/String;
 }
@@ -3395,9 +3402,8 @@ public final class kotlin/coroutines/jvm/internal/TailCallAsyncStackTraceEntryKt
 	public static final fun wrapContinuation (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I[Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
 }
 
-public final class kotlin/coroutines/jvm/internal/TailCallBaseContinuationImpl : kotlin/coroutines/jvm/internal/BaseContinuationImpl {
+public final class kotlin/coroutines/jvm/internal/TailCallBaseContinuationImpl {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I[Ljava/lang/Object;Lkotlin/coroutines/Continuation;)V
-	public fun getContext ()Lkotlin/coroutines/CoroutineContext;
 	public final fun getDeclaringClass ()Ljava/lang/String;
 	public final fun getFileName ()Ljava/lang/String;
 	public final fun getLineNumber ()I
@@ -3427,6 +3433,9 @@ public abstract interface annotation class kotlin/experimental/ExperimentalObjCN
 }
 
 public abstract interface annotation class kotlin/experimental/ExperimentalObjCRefinement : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class kotlin/experimental/ExperimentalRichErrors : java/lang/annotation/Annotation {
 }
 
 public abstract interface annotation class kotlin/experimental/ExperimentalTypeInference : java/lang/annotation/Annotation {
@@ -4814,6 +4823,10 @@ public abstract interface class kotlin/properties/ReadOnlyProperty {
 public abstract interface class kotlin/properties/ReadWriteProperty : kotlin/properties/ReadOnlyProperty {
 	public abstract fun getValue (Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;
 	public abstract fun setValue (Ljava/lang/Object;Lkotlin/reflect/KProperty;Ljava/lang/Object;)V
+}
+
+public final class kotlin/properties/internal/Uninitialized {
+	public static final fun getUninitializedSentinelObject ()Ljava/lang/Object;
 }
 
 public final class kotlin/random/PlatformRandomKt {

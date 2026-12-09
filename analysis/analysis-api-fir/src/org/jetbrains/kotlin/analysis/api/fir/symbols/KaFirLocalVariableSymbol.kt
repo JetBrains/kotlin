@@ -10,11 +10,12 @@ import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.entryName
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.hasNonLocalEntries
 import org.jetbrains.kotlin.analysis.api.fir.parameterName
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaCannotCreateSymbolPointerForLocalLibraryDeclarationException
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirScriptParameterSymbolPointer
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.createOwnerPointer
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaCannotCreateSymbolPointerForLocalLibraryDeclarationException
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.KaLocalVariableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
@@ -38,7 +39,7 @@ internal sealed class KaFirLocalOrErrorVariableSymbol(
 ) : KaLocalVariableSymbol(), KaFirKtBasedSymbol<KtDeclaration, FirVariableSymbol<*>> {
     constructor(declaration: KtDeclaration, session: KaFirSession) : this(
         backingPsi = declaration,
-        lazyFirSymbol = lazyFirSymbol(declaration, session),
+        lazyFirSymbol = lazyFirSymbol(declaration, analysisSession = session),
         analysisSession = session,
     )
 
@@ -49,22 +50,22 @@ internal sealed class KaFirLocalOrErrorVariableSymbol(
     )
 
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion { psiOrSymbolAnnotationList() }
+        get() = entryPointImplementation { psiOrSymbolAnnotationList() }
 
     override val typeParameters: List<KaTypeParameterSymbol>
-        get() = withValidityAssertion { emptyList() }
+        get() = entryPointImplementation { emptyList() }
 
     override val returnType: KaType
-        get() = withValidityAssertion { firSymbol.returnType(builder) }
+        get() = entryPointImplementation { createReturnType() }
 
     override val isLateInit: Boolean
         // Note that for loop parameters having the `lateinit` keyword, the NON-PSI version returns `false`.
         // This happens because `lateinit` is not propagated to the FIR status of the loop parameter symbol.
         // See changes in KT-76578
-        get() = withValidityAssertion { backingPsi?.hasModifier(KtTokens.LATEINIT_KEYWORD) ?: firSymbol.isLateInit }
+        get() = entryPointImplementation { backingPsi?.hasModifier(KtTokens.LATEINIT_KEYWORD) ?: firSymbol.isLateInit }
 
     override val isDelegated: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (backingPsi != null) {
                 (backingPsi as? KtProperty)?.hasDelegate() == true
             } else {
@@ -72,7 +73,7 @@ internal sealed class KaFirLocalOrErrorVariableSymbol(
             }
         }
 
-    override fun createPointer(): KaSymbolPointer<KaLocalVariableSymbol> = withValidityAssertion {
+    override fun createPointer(): KaSymbolPointer<KaLocalVariableSymbol> = entryPointImplementation {
         psiBasedSymbolPointerOfTypeIfSource<KaLocalVariableSymbol>()?.let { return it }
 
         if (firSymbol.fir.source?.kind is KtFakeSourceElementKind.ScriptParameter) {
@@ -96,28 +97,9 @@ internal class KaFirLocalVariableSymbol : KaFirLocalOrErrorVariableSymbol {
     }
 
     constructor(declaration: KtDestructuringDeclarationEntry, session: KaFirSession) : super(declaration, session) {
-        val parent = declaration.parent
-
-        /**
-         *  [KtDestructuringDeclaration] in incorrect positions (like class-level)
-         *  still produce [KtDestructuringDeclarationEntry],
-         *  but their parent is [com.intellij.psi.PsiErrorElement],
-         *  so for them [KaFirKotlinPropertySymbol.create] should be used instead.
-         */
-        assert(parent is KtDestructuringDeclaration)
-
-        /**
-         * Top-level destructuring declarations inside [KtScript] produce non-local
-         * properties for each corresponding [KtDestructuringDeclarationEntry],
-         * so [KaFirKotlinPropertySymbol.create] should be used in this case.
-         *
-         * This assertion checks that this is not the case here.
-         *
-         * In the case of the script, the first parent for [KtDestructuringDeclarationEntry]
-         * will be [KtDestructuringDeclaration] (previous assertion),
-         * the second one is [KtBlockExpression] and the third one is [KtScript].
-         */
-        assert(parent.parent?.parent !is KtScript)
+        // Entries of top-level, member, and script top-level destructuring declarations are properties,
+        // so [KaFirKotlinPropertySymbol.create] should be used for them instead
+        assert(!declaration.destructuringDeclaration.hasNonLocalEntries)
     }
 
     constructor(symbol: FirPropertySymbol, session: KaFirSession) : super(symbol, session) {
@@ -125,7 +107,7 @@ internal class KaFirLocalVariableSymbol : KaFirLocalOrErrorVariableSymbol {
     }
 
     override val name: Name
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             when (val backingPsi = backingPsi) {
                 null -> firSymbol.name
                 is KtProperty -> backingPsi.nameAsSafeName
@@ -137,7 +119,7 @@ internal class KaFirLocalVariableSymbol : KaFirLocalOrErrorVariableSymbol {
         }
 
     override val isVal: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             when (backingPsi) {
                 null -> firSymbol.isVal
                 is KtProperty -> !backingPsi.isVar
@@ -153,15 +135,15 @@ internal class KaFirErrorVariableSymbol : KaFirLocalOrErrorVariableSymbol {
     constructor(symbol: FirErrorPropertySymbol, session: KaFirSession) : super(symbol, session)
 
     override val name: Name
-        get() = withValidityAssertion { FirErrorPropertySymbol.NAME }
+        get() = entryPointImplementation { FirErrorPropertySymbol.NAME }
 
     /**
      * Technically, the error PSI may have `var` modifier, but FIR doesn't propagate this information
      * and all [org.jetbrains.kotlin.fir.declarations.FirErrorProperty] has `val` modifier.
      */
     override val isVal: Boolean
-        get() = withValidityAssertion { true }
+        get() = entryPointImplementation { true }
 
     override val realPsi: PsiElement?
-        get() = withValidityAssertion { null }
+        get() = entryPointImplementation { null }
 }

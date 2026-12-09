@@ -14,7 +14,6 @@ All tests run in master builds, even if they were not required for merging the c
 - [Running individual tests on changes in another domain](#running-individual-tests-on-changes-in-another-domain)
 - [Always running tests](#always-running-tests)
 - [`^test:` commit command](#test-commit-command)
-- [Nightly tests](#nightly-tests)
 - [Running a subset of a test task](#running-a-subset-of-a-test-task)
 - [Local testing](#local-testing)
     - [Checking which files belong to each domain](#checking-which-files-belong-to-each-domain)
@@ -31,7 +30,7 @@ A domain is **changed** when at least one file belonging to it is changed or it 
 A Domain is a **CI ownership and impact unit**, not an architecture concept.
 
 A test task belongs to the domains of its project directory. When a domain is changed, all its tests must run and pass
-before the commit can be merged to master. Other test filters, such as `@NightlyTest`, still apply.
+before the commit can be merged to master. Other test filters still apply.
 
 ## Which tests are required for merging to master?
 
@@ -44,7 +43,7 @@ The following tests must run and pass before a commit can be merged to master:
 - All tests in domains listed in the `^test:` commit command.
 - Tests selected by `testFederation { smokeTests { includeAutoSamples(percentage = ...) } }`
 
-Other test filters still apply. In particular, `@NightlyTest` tests are not required for merging to master.
+Other test filters still apply.
 
 Running all tests in a domain does **not** make that domain changed. Changed files and the `^test:` commit command mark domains as changed.
 `mustRunAllTestsOnChangesIn` does **not** make a domain changed, so it does not trigger `@MustRunOnChangesInXYZ` tests in other domains.
@@ -55,6 +54,7 @@ Use `include` and `exclude` in [domains.yaml](./domains.yaml) to specify which f
 
 ```yaml
 Js:
+  team: "Kotlin JS"
   include:
     - "js"
     - "compiler/ir/backend.js"
@@ -87,6 +87,15 @@ Native:
     - "!native/swift/baz"  # has no effect: 'native/swift/baz' is inside the excluded directory 'native/swift'
     - "!js"                # has no effect: 'exclude' entries cannot add paths to a domain
 ```
+
+Every domain also declares its owners as its first two entries, before `include`:
+
+```yaml
+Jvm:
+  team: "Kotlin JVM"
+```
+
+`team` (required) is the Space team responsible for the domain, named as in `.space/CODEOWNERS`.
 
 ## Running all tests on changes in another domain
 
@@ -137,7 +146,7 @@ class MyImportantJsTests {
 ```
 
 The annotation can be placed on a test method, a test class, an abstract test class, or another annotation.
-Other test filters, such as `@NightlyTest`, still apply.
+Other test filters still apply.
 
 This annotation adds a reason to run a test. The test still runs whenever all tests in its own domain must run.
 
@@ -147,7 +156,8 @@ See [Extra: Contract tests](#extra-contract-tests) for why these tests are usefu
 ## Always running tests
 
 Use `@MustRunAlways` to require a test to run and pass regardless of which domains are changed.
-These tests are required for merging to master unless all changed files are ignored. Other test filters, such as `@NightlyTest`, still apply.
+These tests are required for merging to master unless all changed files are ignored. Other test filters still apply.
+
 With JUnit 5 (or higher), the annotation can be placed:
 
 - on the test method directly
@@ -199,7 +209,7 @@ Tests annotated with `@MustRunAlways` must be fast and stable, because they run 
 ## `^test:` commit command
 
 Add `^test:` to a commit message to require all tests in the listed domains to run and pass before merging to master.
-Use `^test: *` to require all tests in all domains. Other test filters, such as `@NightlyTest`, still apply.
+Use `^test: *` to require all tests in all domains.
 
 ```
 ^test: Gradle, AnalysisApi
@@ -216,33 +226,6 @@ The command marks the listed domains as changed, so it triggers `@MustRunOnChang
 Unlike file-based changes, command-listed domains are added after `mustRunAllTestsOnChangesIn` expansion, so they do not require
 all tests in domains that declare a dependency on them.
 
-## Nightly tests
-
-Use `@NightlyTest` for tests that run only when nightly tests are enabled. These tests are not required for merging to master.
-The annotation can be placed on a test method or a test class.
-
-Nightly tests are enabled by default in local Gradle runs. Use `-Pnightly=false` to disable them locally.
-
-```kotlin
-class MyTests {
-    @NightlyTest
-    @Test
-    fun `my long nightly test`() {
-        superLongOperation()
-    }
-
-    @Test
-    fun `my regular test`() {
-        // ...
-    }
-}
-```
-
-When all tests in this class are selected, `my regular test` runs before merging to master. `my long nightly test` runs only when
-nightly tests are enabled. `@MustRunAlways` and `@MustRunOnChangesInXYZ` do not override this restriction.
-
-Long-running tests or tests that have not yet proven stable can be marked with `@NightlyTest` if they are not required for merging to master.
-
 ## Running a subset of a test task
 
 Test Federation allows a Gradle test task to run one or more **test subsets**. 
@@ -255,7 +238,7 @@ We define the following test subsets:
   - selects every test in the task
 - `SmokeTests`:
   - selects tests annotated with `@MustRunAlways`
-  - selects tests included in `testFederation { smokeTests { ... } }` DSL
+  - selects tests specified via `testFederation { smokeTests { ... } }` DSL
 - `ContractTestsFor<Domain>`
   - selects tests annotated with `@MustRunOnChangesIn<Domain>`
 
@@ -265,33 +248,40 @@ relevant `ContractTestsFor<Domain>` subsets otherwise.
 Test subsets may overlap. For example, the same test may declare both `@MustRunOnChangesInJs` and `@MustRunOnChagesInWasm`, so it would be
 selected by both `ContractTestsForJs` and `ContractTestsForWasm`.
 
-Other test filters, such as `@NightlyTest`, still apply regardless of the requested subsets.
+Other test filters still apply regardless of the requested subsets.
 
-### Customizing test subsets
+### Declaring test subsets
 
-The `testFederation { }` extension allows customizing the subsets' content, as well as their behavior.
-
-Use `includeAutoSamples()` to configure additional auto-sampling when the task's test framework supports it.
-It selects an approximate percentage of tests using a hash of each test's identity, and requires a JUnit 5 task:
+Every test task should declare which test subsets it supports. `AllTests` is implicitly declared; `SmokeTests` and `ContractTestsFor<Domain>` have to be declared explicitly with the `testFederation { }` extension:
 
 ```kotlin
-testTask {
-    testFederation {
-        smokeTests {
-            // Sample 5% of all tests and add them to the SmokeTest subset
-            includeAutoSamples(percentage = 5)
+testFederation {
+    // Declare the SmokeTests subset
+    smokeTests()
 
-            // Execute all tests when SmokeTests subset is requested
-            includeAll()
+    // Declare the ContractTestsForJvm subset
+    contractTestsFor(Jvm)
+}
+```
 
-            // If only SmokeTests subset was requested, skip the task
-            skip()
-        }
+The contract tests of a task's own domain are plain tests (e.g. `ContractTestsForJvm` in the `Jvm` domain).
+They need no declaration, and declaring them is an error.
 
-        contractTests {
-            // If only ContractTests* subsets were requested, skip the task
-            skip()
-        }
+The [testLifecycleTask.dump.txt](testLifecycleTask.dump.txt) lists the declared subsets of every test lifecycle task.
+
+### Customizing the smoke tests
+
+The `SmokeTests` subset normally only selects tests annotated with `@MustRunAlways`, but it may be customized.
+
+#### Auto-sampling smoke tests
+
+Use `includeAutoSamples()` to configure additional auto-sampling when the task's test framework supports it.
+It selects an approximate percentage of tests using a hash of each test's identity:
+
+```kotlin
+testFederation {
+    smokeTests {
+        includeAutoSamples(percentage = 5)
     }
 }
 ```
@@ -299,30 +289,33 @@ testTask {
 The auto-sampling selection is stable: it uses the fully qualified name and unique ID of each test.
 Choose fast and stable tests because the selected tests are required for merging to master even for unrelated changes.
 
-To require all tests in a task regardless of which subsets are requested:
+#### Running all tests as smoke tests
+
+Sometimes, all tests within a module are fast and stable. In such cases, you may add all tests to the `SmokeTests` subset:
 
 ```kotlin
-tasks.withType<Test>().configureEach {
-    testFederation {
-        smokeTests { includeAll() }
+testFederation {
+    smokeTests {
+        includeAll() 
     }
 }
 ```
 
-Other test filters still apply.
+This effectively makes `SmokeTests` equivalent to `AllTests`, making build cache entry reusable between those two runs.
 
-You can also skip the task completely when only smoke or contract tests are requested:
+### Opting out of partial subsets
+
+If a test task does not support partial execution (because it's JUnit 4, for example), it should be marked as not compatible with Test Federation:
 
 ```kotlin
-tasks.withType<Test>().configureEach {
-    testFederation {
-        smokeTests { skip() }
-        contractTests { skip() }
-    }
+testFederation {
+    notCompatibleWithTestFederation("<reason>")
 }
 ```
 
-This may be useful if your task does not support partial execution
+How it works:
+  - When a partial subset (like `SmokeTests`) is requested, the test execution is skipped.
+  - When `AllTests` subset is requested, the tests are executed normally.
 
 ## Local testing
 

@@ -8,9 +8,12 @@ package org.jetbrains.kotlin.lombok.checkers
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.DeclarationCheckers
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirPropertyChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.ExpressionCheckers
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirBasicExpressionChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirFunctionCallChecker
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectGenerator
@@ -27,15 +30,28 @@ class FirLombokCheckersExtension(session: FirSession) : FirAdditionalCheckersExt
             FirLombokToStringChecker,
             FirLombokConstructorsChecker,
             FirLombokEqualsAndHashCodeChecker,
-            FirLombokBuilderChecker,
+            FirLombokBuilderClassChecker,
             FirLombokCompanionObjectChecker,
             FirLombokSerializableCompanionObjectChecker,
+            FirLombokConflictingDeclarationsChecker,
+        )
+
+        override val propertyCheckers: Set<FirPropertyChecker> = setOf(
+            FirLombokBuilderPropertyChecker
+        )
+
+        override val functionCheckers: Set<FirFunctionChecker> = setOf(
+            FirLombokBuilderFunctionChecker
         )
     }
 
     override val expressionCheckers: ExpressionCheckers = object : ExpressionCheckers() {
         override val basicExpressionCheckers: Set<FirBasicExpressionChecker> = setOf(
             FirLombokExpressionAnnotationChecker
+        )
+
+        override val functionCallCheckers: Set<FirFunctionCallChecker> = setOf(
+            FirLombokBuilderSetterCallChecker
         )
     }
 

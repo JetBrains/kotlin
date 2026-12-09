@@ -115,6 +115,16 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
         JvmCompilerArgument("X_ABI_STABILITY", KotlinReleaseVersion(1, 4, 30))
 
     /**
+     * Export <package> of <module> to additional modules, or to the unnamed module if <other-module> is ALL-UNNAMED. Can be specified more than once.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_ADD_EXPORTS: JvmCompilerArgument<List<String>> =
+        JvmCompilerArgument("X_ADD_EXPORTS", KotlinReleaseVersion(2, 5, 20))
+
+    /**
      * Root modules to resolve in addition to the initial modules, or all modules on the module path if <module> is ALL-MODULE-PATH.
      *
      * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
@@ -123,6 +133,16 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
     @ExperimentalCompilerArgument
     public val X_ADD_MODULES: JvmCompilerArgument<List<String>> =
         JvmCompilerArgument("X_ADD_MODULES", KotlinReleaseVersion(1, 1, 4))
+
+    /**
+     * Additional modules to be read by <module>, or the unnamed module if <other-module> is ALL-UNNAMED. Can be specified more than once.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_ADD_READS: JvmCompilerArgument<List<String>> =
+        JvmCompilerArgument("X_ADD_READS", KotlinReleaseVersion(2, 5, 20))
 
     /**
      * Allow the set of source files to be empty.
@@ -196,8 +216,7 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
 
     /**
      * Enable debug mode for compilation.
-     * Currently this includes spilling all variables in a suspending context regardless of whether they are alive.
-     * If API Level >= 2.2 -- no-op.
+     * Currently, this option has no effect.
      *
      * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
      */
@@ -572,6 +591,16 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
         JvmCompilerArgument("X_OUTPUT_BUILTINS_METADATA", KotlinReleaseVersion(2, 1, 20))
 
     /**
+     * Override or augment <module> with the classes and sources in .jar files or directories. Can be specified once for each module.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_PATCH_MODULE: JvmCompilerArgument<List<String>> =
+        JvmCompilerArgument("X_PATCH_MODULE", KotlinReleaseVersion(2, 5, 20))
+
+    /**
      * Select the code generation scheme for SAM conversions.
      * -Xsam-conversions=indy          Generate SAM conversions using 'invokedynamic' with 'LambdaMetafactory.metafactory'.
      * -Xsam-conversions=class         Generate SAM conversions as explicit classes.
@@ -727,6 +756,16 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
     @RemovedCompilerArgument
     public val X_USE_K2_KAPT: JvmCompilerArgument<Boolean?> =
         JvmCompilerArgument("X_USE_K2_KAPT", KotlinReleaseVersion(2, 1, 0))
+
+    /**
+     * Use NIO-based entries for classpath roots in java-direct class lookups.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_USE_NIO_JVM_DEPENDENCIES_INDEX: JvmCompilerArgument<Boolean> =
+        JvmCompilerArgument("X_USE_NIO_JVM_DEPENDENCIES_INDEX", KotlinReleaseVersion(2, 5, 20))
 
     /**
      * Use the old implementation for reading class files. This may slow down the compilation and cause problems with Groovy interop.

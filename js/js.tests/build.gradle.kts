@@ -3,6 +3,9 @@ import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
 import org.jetbrains.kotlin.gradle.targets.js.KotlinJsCompilerAttribute
+import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
+import org.jetbrains.kotlin.testFederation.Domain.CommonBackend
+import org.jetbrains.kotlin.testFederation.Domain.Frontend
 import org.jetbrains.kotlin.testFederation.testFederation
 import java.util.*
 
@@ -48,11 +51,10 @@ dependencies {
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils")))
     testFixturesApi(testFixtures(project(":compiler:tests-compiler-utils")))
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
-    testFixturesApi(testFixtures(project(":compiler:fir:analysis-tests")))
+    testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
     testFixturesApi(testFixtures(project(":kotlin-util-klib")))
     testFixturesApi(testFixtures(project(":compiler:ir.backend.common")))
 
-    testCompileOnly(project(":compiler:frontend"))
     testCompileOnly(project(":compiler:cli"))
     testCompileOnly(project(":compiler:cli-js"))
     testCompileOnly(project(":compiler:util"))
@@ -63,12 +65,13 @@ dependencies {
     testFixturesApi(project(":js:typescript-export-standalone"))
     testFixturesApi(project(":compiler:incremental-compilation-impl"))
     testFixturesImplementation(project(":kotlin-util-klib-metadata"))
+    testFixturesImplementation(project(":compiler:psi:psi-frontend-utils"))
+    testFixturesImplementation(project(":compiler:psi:parser"))
     testFixturesImplementation(project(":wasm:wasm.frontend"))
     testFixturesApi(testFixtures(project(":kotlin-build-common")))
     testFixturesApi(testFixtures(project(":generators:test-generator")))
 
     testFixturesApi(intellijCore())
-    testFixturesApi(project(":compiler:frontend"))
     testFixturesApi(project(":compiler:cli"))
     testFixturesApi(project(":compiler:util"))
 
@@ -159,14 +162,26 @@ projectTests {
             useJUnitPlatform { excludeTags(swcTag) }
         }
         setUpJsBoxTests()
+
+        testFederation {
+            contractTestsFor(Frontend, CommonBackend, AnalysisApi)
+        }
     }
 
     jsTestTask(taskName = "jsTest", tag = "!es6 & !jsNightlyOnly & !$swcTag", skipInLocalBuild = true) {
         setUpJsBoxTests()
+
+        testFederation {
+            contractTestsFor(Frontend, CommonBackend, AnalysisApi)
+        }
     }
 
     jsTestTask(taskName = "jsES6Test", tag = "es6 & !jsNightlyOnly & !$swcTag", skipInLocalBuild = true) {
         setUpJsBoxTests()
+
+        testFederation {
+            contractTestsFor(AnalysisApi)
+        }
     }
 
     jsTestTask(taskName = "jsES5InlineAnonymousFunctionsTest", tag = "!es6 & jsInlineAnonymousFunctions", skipInLocalBuild = true) {
@@ -174,6 +189,10 @@ projectTests {
     }
 
     jsTestTask(taskName = "jsES6InlineAnonymousFunctionsTest", tag = "es6 & jsInlineAnonymousFunctions", skipInLocalBuild = true) {
+        setUpJsBoxTests()
+    }
+
+    jsTestTask(taskName = "jsES6ConstLetTest", tag = "jsConstLet", skipInLocalBuild = true) {
         setUpJsBoxTests()
     }
 
@@ -188,6 +207,11 @@ projectTests {
         useJsIrBoxTests(buildDir = layout.buildDirectory)
         include("org/jetbrains/kotlin/incremental/*")
         forwardProperties()
+
+        testFederation {
+            smokeTests()
+            contractTestsFor(Frontend, CommonBackend, AnalysisApi)
+        }
     }
 
     testData(project(":compiler").isolated, "testData/diagnostics")

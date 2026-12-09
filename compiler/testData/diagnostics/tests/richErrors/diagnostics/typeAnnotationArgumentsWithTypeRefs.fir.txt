@@ -1,0 +1,26 @@
+FILE: typeAnnotationArgumentsWithTypeRefs.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    @R|kotlin/annotation/Target|(allowedTargets = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|) [evaluated = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|)]) public final annotation class Ann : R|kotlin/Annotation| {
+        public constructor(values: R|kotlin/Array<kotlin/String>|): R|Ann| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val values: R|kotlin/Array<kotlin/String>| = R|<local>/values|
+            public get(): R|kotlin/Array<kotlin/String>|
+
+    }
+    public abstract interface I : R|kotlin/Any| {
+    }
+    public final class C : R|@R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  I| {
+        public constructor(): R|C| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final typealias U = R|union(primary={@R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  TB=} @R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  kotlin/String, errors=E1)|
+    public final typealias TB = R|kotlin/String|

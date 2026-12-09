@@ -12,21 +12,7 @@ import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.childrenOfType
 import com.intellij.util.AstLoadingFilter
 import org.jetbrains.kotlin.*
-import org.jetbrains.kotlin.KtNodeTypes.ANNOTATED_EXPRESSION
-import org.jetbrains.kotlin.KtNodeTypes.ARRAY_ACCESS_EXPRESSION
-import org.jetbrains.kotlin.KtNodeTypes.BOOLEAN_CONSTANT
-import org.jetbrains.kotlin.KtNodeTypes.CHARACTER_CONSTANT
-import org.jetbrains.kotlin.KtNodeTypes.ESCAPE_STRING_TEMPLATE_ENTRY
-import org.jetbrains.kotlin.KtNodeTypes.FLOAT_CONSTANT
-import org.jetbrains.kotlin.KtNodeTypes.INTEGER_CONSTANT
-import org.jetbrains.kotlin.KtNodeTypes.LABELED_EXPRESSION
-import org.jetbrains.kotlin.KtNodeTypes.LITERAL_STRING_TEMPLATE_ENTRY
-import org.jetbrains.kotlin.KtNodeTypes.LONG_STRING_TEMPLATE_ENTRY
-import org.jetbrains.kotlin.KtNodeTypes.NULL
-import org.jetbrains.kotlin.KtNodeTypes.PARENTHESIZED
-import org.jetbrains.kotlin.KtNodeTypes.SAFE_ACCESS_EXPRESSION
-import org.jetbrains.kotlin.KtNodeTypes.SHORT_STRING_TEMPLATE_ENTRY
-import org.jetbrains.kotlin.KtNodeTypes.STRING_INTERPOLATION_PREFIX
+import org.jetbrains.kotlin.KtNodeTypes.*
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.builtins.StandardNames.BACKING_FIELD
 import org.jetbrains.kotlin.descriptors.*
@@ -162,6 +148,10 @@ open class PsiRawFirBuilder(
             GTEQ -> FirOperation.GT_EQ
             else -> error("Unknown element type: $this")
         }
+    }
+
+    override fun KtSourceElement.isChildInParentheses(): Boolean {
+        return (this as KtPsiSourceElement).psi.parent is KtParenthesizedExpression
     }
 
     /**
@@ -571,7 +561,7 @@ open class PsiRawFirBuilder(
                 val contractDescription = if (!hasContractEffectList() && mayHaveContract()) {
                     buildOrLazy(
                         build = {
-                            val blockSourcePsi = block.source?.psi
+                            val blockSourcePsi = (block.source as? KtPsiSourceElement)?.psi
                             val diagnostic = when {
                                 blockSourcePsi == null || !isCallTheFirstStatement(blockSourcePsi) -> ConeContractShouldBeFirstStatement
                                 functionCallHasLabel(blockSourcePsi) -> ConeContractMayNotHaveLabel
@@ -638,7 +628,7 @@ open class PsiRawFirBuilder(
                 if (defaultVisibility != null && defaultVisibility != Visibilities.Unknown) defaultVisibility else property.getVisibility()
             // Downward propagation of `inline`, `external` and `expect` modifiers (from property to its accessors)
             val status =
-                FirDeclarationStatusImpl(accessorVisibility, this?.modality).apply {
+                FirCallableDeclarationStatusImpl(accessorVisibility, this?.modality).apply {
                     isInline = property.hasModifier(INLINE_KEYWORD) ||
                             this@toFirPropertyAccessor?.hasModifier(INLINE_KEYWORD) == true
                     isExternal = property.hasModifier(EXTERNAL_KEYWORD) ||
@@ -747,8 +737,8 @@ open class PsiRawFirBuilder(
             declaration: KtDeclaration?,
             property: KtProperty,
             isStatic: Boolean,
-        ): FirDeclarationStatus {
-            return FirDeclarationStatusImpl(componentVisibility, declaration?.modality).apply {
+        ): FirCallableDeclarationStatus {
+            return FirCallableDeclarationStatusImpl(componentVisibility, declaration?.modality).apply {
                 isInline = property.hasModifier(INLINE_KEYWORD) ||
                         declaration?.hasModifier(INLINE_KEYWORD) == true
                 isExternal = property.hasModifier(EXTERNAL_KEYWORD) ||
@@ -873,7 +863,7 @@ open class PsiRawFirBuilder(
 
         private fun KtParameter.toFirProperty(firParameter: FirValueParameter): FirProperty {
             require(hasValOrVar())
-            val status = FirDeclarationStatusImpl(getVisibility(), modality).apply {
+            val status = FirCallableDeclarationStatusImpl(getVisibility(), modality).apply {
                 isExpect = hasExpectModifier() || this@PsiRawFirBuilder.context.containerIsExpect
                 isActual = hasActualModifier()
                 isOverride = hasModifier(OVERRIDE_KEYWORD)
@@ -1029,34 +1019,7 @@ open class PsiRawFirBuilder(
                     bounds += extendsBound.convert<FirTypeRef>()
                 }
                 val owner = parameter.getStrictParentOfType<KtTypeParameterListOwner>() ?: return@buildTypeParameter
-                for (typeConstraint in owner.typeConstraints) {
-                    val subjectName = typeConstraint.subjectTypeParameterName?.getReferencedNameAsName()
-
-                    if (subjectName == parameterName) {
-                        bounds += typeConstraint.boundTypeReference.toFirOrErrorType()
-                    }
-
-                    for (entry in typeConstraint.annotationEntries) {
-                        annotations += buildErrorAnnotationCall {
-                            source = entry.toFirSourceElement()
-                            useSiteTarget = entry.useSiteTarget?.getAnnotationUseSiteTarget()
-                            annotationTypeRef = entry.typeReference.toFirOrErrorType()
-                            diagnostic = ConeSimpleDiagnostic(
-                                "Type parameter annotations are not allowed inside where clauses",
-                                DiagnosticKind.AnnotationInWhereClause,
-                            )
-                            val name = (annotationTypeRef as? FirUserTypeRef)?.qualifier?.last()?.name
-                                ?: Name.special("<no-annotation-name>")
-                            calleeReference = buildSimpleNamedReference {
-                                source = (entry.typeReference?.typeElement as? KtUserType)?.referenceExpression?.toFirSourceElement()
-                                this.name = name
-                            }
-                            entry.extractArgumentsTo(this)
-                            typeArguments.appendTypeArguments(entry.typeArguments)
-                            containingDeclarationSymbol = context.containerSymbol
-                        }
-                    }
-                }
+                addTypeConstraints(owner.typeConstraints.filter { it.subjectTypeParameterName?.getReferencedNameAsName() == parameterName })
                 addDefaultBoundIfNecessary()
             }
         }
@@ -1065,20 +1028,57 @@ open class PsiRawFirBuilder(
             throw AssertionError("KtTypeParameter should be process via extractTypeParameter")
         }
 
-        private fun <T> KtTypeParameterListOwner.fillDanglingConstraintsTo(to: T) where T : FirDeclaration, T : FirTypeParameterRefsOwner {
+        /**
+         * @see FirDeclarationOrigin.Synthetic.DanglingTypeParameter
+         */
+        private fun KtTypeParameterListOwner.convertDanglingTypeParameters(declarationSymbol: FirBasedSymbol<*>): List<FirTypeParameter> {
             val typeParamNames = typeParameters.mapNotNull { it.nameAsName }.toSet()
-            val result = typeConstraints.mapNotNull { constraint ->
-                constraint.subjectTypeParameterName?.getReferencedNameAsName()?.let { name ->
-                    if (!typeParamNames.contains(name)) {
-                        DanglingTypeConstraint(name, constraint.subjectTypeParameterName!!.toFirSourceElement())
-                    } else {
-                        null
+            val constraintsByName = typeConstraints.groupBy { it.subjectTypeParameterName?.getReferencedNameAsName() }
+            return constraintsByName.mapNotNull { [name, constraints] ->
+                if (name == null || name in typeParamNames) return@mapNotNull null
+                buildTypeParameter {
+                    source = constraints.first().subjectTypeParameterName?.toFirSourceElement(KtFakeSourceElementKind.DanglingTypeParameter)
+                    moduleData = baseModuleData
+                    origin = FirDeclarationOrigin.Synthetic.DanglingTypeParameter
+                    this.name = name
+                    symbol = FirTypeParameterSymbol()
+                    containingDeclarationSymbol = declarationSymbol
+                    variance = Variance.INVARIANT
+                    isReified = false
+                    addTypeConstraints(constraints)
+                }
+            }
+        }
+
+        /**
+         * Adds the bounds and the annotations of [constraints] on this type parameter.
+         * Annotations are not allowed in `where` clauses, so they become error annotation calls in
+         * [constraintAnnotations][FirTypeParameterBuilder.constraintAnnotations].
+         */
+        private fun FirTypeParameterBuilder.addTypeConstraints(constraints: List<KtTypeConstraint>) {
+            for (typeConstraint in constraints) {
+                bounds += typeConstraint.boundTypeReference.toFirOrErrorType()
+
+                for (entry in typeConstraint.annotationEntries) {
+                    constraintAnnotations += buildErrorAnnotationCall {
+                        source = entry.toFirSourceElement()
+                        useSiteTarget = entry.useSiteTarget?.getAnnotationUseSiteTarget()
+                        annotationTypeRef = entry.typeReference.toFirOrErrorType()
+                        diagnostic = ConeSimpleDiagnostic(
+                            "Type parameter annotations are not allowed inside where clauses",
+                            DiagnosticKind.AnnotationInWhereClause,
+                        )
+                        val name = (annotationTypeRef as? FirUserTypeRef)?.qualifier?.last()?.name
+                            ?: Name.special("<no-annotation-name>")
+                        calleeReference = buildSimpleNamedReference {
+                            source = (entry.typeReference?.typeElement as? KtUserType)?.referenceExpression?.toFirSourceElement()
+                            this.name = name
+                        }
+                        entry.extractArgumentsTo(this)
+                        typeArguments.appendTypeArguments(entry.typeArguments)
+                        containingDeclarationSymbol = context.containerSymbol
                     }
                 }
-
-            }
-            if (result.isNotEmpty()) {
-                to.danglingTypeConstraints = result
             }
         }
 
@@ -1141,7 +1141,7 @@ open class PsiRawFirBuilder(
                 }
 
                 isVar = false
-                status = FirDeclarationStatusImpl(Visibilities.Private, Modality.FINAL)
+                status = FirCallableDeclarationStatusImpl(Visibilities.Private, Modality.FINAL)
                 isLocal = context.inLocalContext
                 dispatchReceiverType = currentDispatchReceiverType()
             }
@@ -1328,12 +1328,10 @@ open class PsiRawFirBuilder(
                 }
 
                 val explicitVisibility = this?.constructorExplicitVisibility
-                val status = FirDeclarationStatusImpl(explicitVisibility ?: constructorDefaultVisibility(owner), Modality.FINAL).apply {
+                val status = FirCallableDeclarationStatusImpl(explicitVisibility ?: constructorDefaultVisibility(owner), Modality.FINAL).apply {
                     isExpect = this@toFirConstructor?.hasExpectModifier() == true || this@PsiRawFirBuilder.context.containerIsExpect
                     isActual = this@toFirConstructor?.hasActualModifier() == true || isImplicitlyActual
 
-                    // a warning about an inner script class is reported on the class itself
-                    isInner = !owner.isScriptMember && owner.hasInnerModifier()
                     isFromSealedClass = owner.hasModifier(SEALED_KEYWORD) && explicitVisibility !== Visibilities.Private
                     isFromEnumClass = owner.hasModifier(ENUM_KEYWORD)
                 }
@@ -1748,7 +1746,7 @@ open class PsiRawFirBuilder(
                     origin = FirDeclarationOrigin.Source
                     returnTypeRef = delegatedEnumSelfTypeRef
                     name = nameAsSafeName
-                    status = FirDeclarationStatusImpl(Visibilities.Public, Modality.FINAL).apply {
+                    status = FirCallableDeclarationStatusImpl(Visibilities.Public, Modality.FINAL).apply {
                         isStatic = true
                         isExpect = containingClassIsExpectClass
                     }
@@ -1773,7 +1771,7 @@ open class PsiRawFirBuilder(
                                     classKind = ClassKind.ENUM_ENTRY
                                     scopeProvider = this@PsiRawFirBuilder.baseScopeProvider
                                     symbol = FirAnonymousObjectSymbol(this@PsiRawFirBuilder.context.packageFqName)
-                                    status = FirDeclarationStatusImpl(Visibilities.Local, Modality.FINAL)
+                                    status = FirClassLikeDeclarationStatusImpl(Visibilities.Local, Modality.FINAL)
 
                                     val delegatedEntrySelfType = buildResolvedTypeRef {
                                         coneType =
@@ -1887,7 +1885,7 @@ open class PsiRawFirBuilder(
                         }
                         else -> throw AssertionError("Unexpected class or object: ${classOrObject.text}")
                     }
-                    val status = FirDeclarationStatusImpl(
+                    val status = FirClassLikeDeclarationStatusImpl(
                         if (isLocal) Visibilities.Local else classOrObject.getVisibility(publicByDefault = true),
                         classOrObject.modality,
                     ).apply {
@@ -1897,12 +1895,13 @@ open class PsiRawFirBuilder(
                         isCompanion = (classOrObject as? KtObjectDeclaration)?.isCompanion() == true
                         isData = classOrObject.hasModifier(DATA_KEYWORD)
                         isInline = classOrObject.hasModifier(INLINE_KEYWORD)
-                        isValue = classOrObject.hasModifier(VALUE_KEYWORD)
+                        isValue = classOrObject.hasModifier(VALUE_KEYWORD) || classOrObject.hasModifier(INLINE_KEYWORD)
                         isFun = classOrObject.hasModifier(FUN_KEYWORD)
                         isExternal = classOrObject.hasModifier(EXTERNAL_KEYWORD)
                         isRichError = classOrObject.hasModifier(ERROR_KEYWORD)
                     }
                     val firTypeParameters = classOrObject.convertTypeParameters(classSymbol)
+                    firTypeParameters += classOrObject.convertDanglingTypeParameters(classSymbol)
 
                     context.withCapturedTypeParameters(
                         status = status.isInner || isLocal,
@@ -1986,20 +1985,9 @@ open class PsiRawFirBuilder(
                             }
 
                             if (classOrObject.hasModifier(ENUM_KEYWORD)) {
-                                generateValuesFunction(
-                                    baseModuleData,
-                                    context.packageFqName,
-                                    context.className,
-                                    classIsExpect
-                                )
-                                generateValueOfFunction(
-                                    baseModuleData, context.packageFqName, context.className,
-                                    classIsExpect
-                                )
-                                generateEntriesGetter(
-                                    baseModuleData, context.packageFqName, context.className,
-                                    classIsExpect
-                                )
+                                generateValuesFunction(baseModuleData, classIsExpect)
+                                generateValueOfFunction(baseModuleData, classIsExpect)
+                                generateEntriesGetter(baseModuleData, classIsExpect)
                             }
 
                             initCompanionObjectSymbolAttr()
@@ -2009,8 +1997,6 @@ open class PsiRawFirBuilder(
                             companionBlockCollector.toCompanionBlockInfoOrNull()?.let { companionBlocks = it }
                             this.delegateFieldsMap = delegatedFieldsMap
                         }
-                    }.also {
-                        classOrObject.fillDanglingConstraintsTo(it)
                     }
                 }
             }.also {
@@ -2077,7 +2063,7 @@ open class PsiRawFirBuilder(
                             classKind = ClassKind.CLASS
                             scopeProvider = baseScopeProvider
                             symbol = anonymousObjectSymbol
-                            status = FirDeclarationStatusImpl(Visibilities.Local, Modality.FINAL)
+                            status = FirClassLikeDeclarationStatusImpl(Visibilities.Local, Modality.FINAL)
                             typeParameters += firTypeParameters
                             context.appendOuterTypeParameters(ignoreLastLevel = true, typeParameters)
                             val delegatedSelfType = objectDeclaration.toDelegatedSelfType(this)
@@ -2126,7 +2112,7 @@ open class PsiRawFirBuilder(
                         scopeProvider = this@PsiRawFirBuilder.baseScopeProvider
                         name = typeAlias.nameAsSafeName
                         val isLocal = context.inLocalContext
-                        status = FirDeclarationStatusImpl(
+                        status = FirClassLikeDeclarationStatusImpl(
                             if (isLocal) Visibilities.Local else typeAlias.getVisibility(publicByDefault = true),
                             Modality.FINAL
                         ).apply {
@@ -2203,7 +2189,7 @@ open class PsiRawFirBuilder(
                         val isSuspend = function.hasModifier(SUSPEND_KEYWORD)
 
                         if (isExpect || isActual || isOverride || isOperator || isInfix || isInline || isTailRec || isExternal || isSuspend) {
-                            status = FirResolvedDeclarationStatusImpl.DEFAULT_STATUS_FOR_STATUSLESS_DECLARATIONS.copy(
+                            status = FirResolvedCallableDeclarationStatusImpl.DEFAULT_STATUS_FOR_STATUSLESS_DECLARATIONS.copy(
                                 isExpect = isExpect,
                                 isActual = isActual,
                                 isOverride = isOverride,
@@ -2229,7 +2215,7 @@ open class PsiRawFirBuilder(
                         symbol = functionSymbol as FirNamedFunctionSymbol
                         dispatchReceiverType = runIf(!isLocalFunction && !isCompanionBlockMember) { currentDispatchReceiverType() }
                         isLocal = context.inLocalContext
-                        status = FirDeclarationStatusImpl(
+                        status = FirCallableDeclarationStatusImpl(
                             if (isLocalFunction) Visibilities.Local else function.getVisibility(),
                             function.modality,
                         ).apply {
@@ -2259,6 +2245,7 @@ open class PsiRawFirBuilder(
                     function.extractAnnotationsTo(this)
 
                     function.extractTypeParametersTo(this, functionSymbol)
+                    typeParameters += function.convertDanglingTypeParameters(functionSymbol)
                     contextParameters.addContextParameters(function.modifierList?.contextParameterLists.orEmpty(), functionSymbol)
                     for (valueParameter in function.valueParameters) {
                         valueParameters += valueParameter.toFirValueParameter(
@@ -2286,8 +2273,6 @@ open class PsiRawFirBuilder(
                     context.firFunctionTargets.removeLast()
                 }.build().also {
                     bindFunctionTarget(target, it)
-                    function.fillDanglingConstraintsTo(it)
-
                     if (!isLocalFunction && isCompanionBlockMember) {
                         it.initContainingClassAttr()
                     }
@@ -2438,10 +2423,9 @@ open class PsiRawFirBuilder(
                     origin = FirDeclarationOrigin.Source
                     returnTypeRef = selfTypeRef
                     val explicitVisibility = constructorExplicitVisibility
-                    status = FirDeclarationStatusImpl(explicitVisibility ?: constructorDefaultVisibility(owner), Modality.FINAL).apply {
+                    status = FirCallableDeclarationStatusImpl(explicitVisibility ?: constructorDefaultVisibility(owner), Modality.FINAL).apply {
                         isExpect = hasExpectModifier() || this@PsiRawFirBuilder.context.containerIsExpect
                         isActual = hasActualModifier()
-                        isInner = owner.hasInnerModifier()
                         isFromSealedClass = owner.hasModifier(SEALED_KEYWORD) && explicitVisibility !== Visibilities.Private
                         isFromEnumClass = owner.hasModifier(ENUM_KEYWORD)
                     }
@@ -2523,6 +2507,7 @@ open class PsiRawFirBuilder(
             ownerRegularOrAnonymousObjectSymbol: FirClassSymbol<*>?,
             context: Context<T>,
         ): FirProperty {
+            val isLocal = isLocal
             val isInsideScript = context.containingScriptSymbol != null && context.className == FqName.ROOT
             val propertyName = when {
                 (isLocal || isInsideScript) && isSingleUnderscore -> SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
@@ -2557,13 +2542,13 @@ open class PsiRawFirBuilder(
                     }
 
                     initializer = propertyInitializer
-                    isLocal = context.inLocalContext
+                    this.isLocal = isLocal || context.inLocalContext
 
                     val propertyAnnotations = mutableListOf<FirAnnotationCall>()
                     for (annotationEntry in annotationEntries) {
                         propertyAnnotations += annotationEntry.convert<FirAnnotationCall>()
                     }
-                    if (this@toFirProperty.isLocal) {
+                    if (isLocal) {
                         symbol = propertySymbol
 
                         extractTypeParametersTo(this, symbol)
@@ -2575,7 +2560,7 @@ open class PsiRawFirBuilder(
                             isStatic = false,
                         )
 
-                        status = FirDeclarationStatusImpl(Visibilities.Local, Modality.FINAL).apply {
+                        status = FirCallableDeclarationStatusImpl(Visibilities.Local, Modality.FINAL).apply {
                             isLateInit = hasModifier(LATEINIT_KEYWORD)
                         }
 
@@ -2608,6 +2593,7 @@ open class PsiRawFirBuilder(
                             dispatchReceiverType = currentDispatchReceiverType()
                         }
                         extractTypeParametersTo(this, symbol)
+                        typeParameters += convertDanglingTypeParameters(symbol)
                         context.withCapturedTypeParameters(true, propertySource, this.typeParameters) {
                             backingField = this@toFirProperty.fieldDeclaration.toFirBackingField(
                                 this@toFirProperty,
@@ -2639,7 +2625,7 @@ open class PsiRawFirBuilder(
                                 isCompanionBlockMember,
                             )
 
-                            status = FirDeclarationStatusImpl(getVisibility(), modality).apply {
+                            status = FirCallableDeclarationStatusImpl(getVisibility(), modality).apply {
                                 isExpect = hasExpectModifier() || this@PsiRawFirBuilder.context.containerIsExpect
                                 isActual = hasActualModifier()
                                 isOverride = hasModifier(OVERRIDE_KEYWORD)
@@ -2693,18 +2679,14 @@ open class PsiRawFirBuilder(
                         }
                     }
                     annotations += when {
-                        this@toFirProperty.isLocal -> propertyAnnotations
+                        isLocal -> propertyAnnotations
                         else -> propertyAnnotations.filterStandalonePropertyRelevantAnnotations(isVar)
                     }
 
                     contextParameters.addContextParameters(this@toFirProperty.modifierList?.contextParameterLists.orEmpty(), propertySymbol)
                 }.also {
-                    if (!isLocal) {
-                        fillDanglingConstraintsTo(it)
-
-                        if (isCompanionBlockMember) {
-                            it.initContainingClassAttr()
-                        }
+                    if (!isLocal && isCompanionBlockMember) {
+                        it.initContainingClassAttr()
                     }
                 }
             }
@@ -2778,27 +2760,55 @@ open class PsiRawFirBuilder(
             // `getModifierList()` only returns the first one, so we have to get all modifier list children.
             val allModifierLists = allModifierLists.toMutableList()
 
+            // A nullable type with a dangling context parameter list is kept as a whole, see the `is KtNullableType` branch below
             fun KtTypeElement?.unwrapNullable(): KtTypeElement? =
                 when (this) {
                     is KtNullableType -> {
                         allModifierLists += this.allModifierLists
-                        this.innerType.unwrapNullable()
+                        if (this.danglingContextParameterList != null) this else this.innerType.unwrapNullable()
                     }
                     else -> this
                 }
 
-            val firTypeBuilder = when (val unwrappedElement = typeElement.unwrapNullable()) {
+            // In incomplete code like `context(A)` or `context(A) B`, no function type follows the context parameter list, so the parser
+            // leaves the list directly under the type reference (or under the nullable type in `(context(A))?`). Such a type is an error,
+            // and the incomplete function type is kept as its partially resolved type ref: the type element becomes its return type, so
+            // its source moves from the type reference to the type element.
+            fun buildIncompleteFunctionType(
+                source: KtPsiSourceElement,
+                contextParameterList: KtContextParameterList,
+                receiver: KtFunctionTypeReceiver?,
+                isNullable: Boolean,
+                returnTypeRef: FirTypeRef?,
+            ): FirErrorTypeRefBuilder = FirErrorTypeRefBuilder().apply {
+                this.source = source
+                diagnostic = ConeSyntaxDiagnostic("Incomplete code")
+                partiallyResolvedTypeRef = buildFunctionTypeRef {
+                    this.source = source.fakeElement(KtFakeSourceElementKind.IncompleteFunctionType)
+                    isMarkedNullable = isNullable
+                    isSuspend = allModifierLists.any { it.hasSuspendModifier() }
+                    receiverTypeRef = receiver?.typeReference?.toFirType()
+                    this.returnTypeRef = returnTypeRef ?: buildErrorTypeRef { diagnostic = ConeSyntaxDiagnostic("Incomplete code") }
+                    contextParameterList.convertContextParameterTypesTo(contextParameterTypeRefs)
+                }
+            }
+
+            fun convertTypeElement(
+                unwrappedElement: KtTypeElement?,
+                typeElementSource: KtPsiSourceElement,
+                isNullable: Boolean,
+            ): FirAnnotationContainerBuilder = when (unwrappedElement) {
                 is KtDynamicType -> FirDynamicTypeRefBuilder().apply {
-                    this.source = source
+                    this.source = typeElementSource
                     isMarkedNullable = isNullable
                 }
                 is KtUserType -> {
                     val referenceExpression = unwrappedElement.referenceExpression
                     if (referenceExpression != null) {
-                        convertKtTypeElement(source, isNullable, unwrappedElement, referenceExpression)
+                        convertKtTypeElement(typeElementSource, isNullable, unwrappedElement, referenceExpression)
                     } else {
                         FirErrorTypeRefBuilder().apply {
-                            this.source = source
+                            this.source = typeElementSource
                             diagnostic = ConeSyntaxDiagnostic("Incomplete user type")
 
                             val qualifier = unwrappedElement.qualifier
@@ -2816,7 +2826,7 @@ open class PsiRawFirBuilder(
                 }
                 is KtFunctionType -> {
                     FirFunctionTypeRefBuilder().apply {
-                        this.source = source
+                        this.source = typeElementSource
                         isMarkedNullable = isNullable
                         isSuspend = allModifierLists.any { it.hasSuspendModifier() }
                         receiverTypeRef = unwrappedElement.receiverTypeReference?.toFirType()
@@ -2834,33 +2844,55 @@ open class PsiRawFirBuilder(
                             }
                         }
 
-                        val contextReceiverList = unwrappedElement.contextParameterList
-                        contextReceiverList?.contextReceivers()?.mapNotNullTo(contextParameterTypeRefs) {
-                            it.typeReference()?.toFirType()
-                        }
-                        contextReceiverList?.contextParameters?.mapNotNullTo(contextParameterTypeRefs) {
-                            it.typeReference?.toFirType()
-                        }
+                        unwrappedElement.contextParameterList?.convertContextParameterTypesTo(contextParameterTypeRefs)
                     }
                 }
                 is KtIntersectionType -> FirIntersectionTypeRefBuilder().apply {
-                    this.source = source
+                    this.source = typeElementSource
                     isMarkedNullable = isNullable
                     leftType = unwrappedElement.getLeftTypeRef().toFirOrErrorType()
                     rightType = unwrappedElement.getRightTypeRef().toFirOrErrorType()
                 }
                 is KtUnionType -> FirUnionTypeRefBuilder().apply {
-                    this.source = source
+                    this.source = typeElementSource
                     isMarkedNullable = isNullable
                     unwrappedElement.types.mapTo(types) { it.toFirOrErrorType() }
                 }
+                // `(context(A) B)?`: the same as `context(A) B`, but the list is under the nullable type
+                is KtNullableType -> buildIncompleteFunctionType(
+                    typeElementSource,
+                    unwrappedElement.danglingContextParameterList!!,
+                    unwrappedElement.danglingFunctionTypeReceiver,
+                    isNullable = true,
+                    returnTypeRef = unwrappedElement.innerType?.let {
+                        convertTypeElement(it.unwrapNullable(), it.toFirSourceElement(), it is KtNullableType).build() as FirTypeRef
+                    },
+                )
                 null -> FirErrorTypeRefBuilder().apply {
-                    this.source = source
+                    this.source = typeElementSource
                     diagnostic = ConeSyntaxDiagnostic("Incomplete code")
                 }
                 else -> errorWithAttachment("Unexpected type element: ${unwrappedElement::class.simpleName}") {
                     withPsiEntry("unwrappedElement", unwrappedElement)
                 }
+            }
+
+            val danglingContextParameterList = danglingContextParameterList
+            val typeElementSource = when {
+                danglingContextParameterList != null && typeElement != null -> typeElement.toFirSourceElement()
+                else -> source
+            }
+            val typeElementBuilder = convertTypeElement(typeElement.unwrapNullable(), typeElementSource, isNullable)
+
+            val firTypeBuilder = when (danglingContextParameterList) {
+                null -> typeElementBuilder
+                else -> buildIncompleteFunctionType(
+                    source,
+                    danglingContextParameterList,
+                    danglingFunctionTypeReceiver,
+                    isNullable = false,
+                    returnTypeRef = if (typeElement != null) typeElementBuilder.build() as FirTypeRef else null,
+                )
             }
 
             for (modifierList in allModifierLists) {
@@ -2870,6 +2902,12 @@ open class PsiRawFirBuilder(
             }
 
             return firTypeBuilder.build() as FirTypeRef
+        }
+
+        @OptIn(KtExperimentalApi::class)
+        private fun KtContextParameterList.convertContextParameterTypesTo(destination: MutableList<FirTypeRef>) {
+            contextReceivers().mapNotNullTo(destination) { it.typeReference()?.toFirType() }
+            contextParameters.mapNotNullTo(destination) { it.typeReference?.toFirType() }
         }
 
         private fun convertKtTypeElement(
@@ -3048,7 +3086,7 @@ open class PsiRawFirBuilder(
                                 else -> createNoTypeForParameterTypeRef(parameterSource)
                             }
                             isVar = false
-                            status = FirResolvedDeclarationStatusImpl(Visibilities.Local, Modality.FINAL, EffectiveVisibility.Local)
+                            status = FirResolvedCallableDeclarationStatusImpl(Visibilities.Local, Modality.FINAL, EffectiveVisibility.Local)
                             isLocal = true
                             this.name = name
                             symbol = FirLocalPropertySymbol()
@@ -3113,7 +3151,7 @@ open class PsiRawFirBuilder(
                         delegate = null
                         isVar = false
                         symbol = FirLocalPropertySymbol()
-                        status = FirDeclarationStatusImpl(Visibilities.Local, Modality.FINAL)
+                        status = FirCallableDeclarationStatusImpl(Visibilities.Local, Modality.FINAL)
                         isLocal = true
                         receiverParameter = ktSubjectExpression.receiverTypeReference?.let {
                             createReceiverParameter({ it.toFirType() }, context, moduleData, symbol)
@@ -3137,7 +3175,7 @@ open class PsiRawFirBuilder(
                     delegate = null
                     isVar = false
                     symbol = FirLocalPropertySymbol()
-                    status = FirDeclarationStatusImpl(Visibilities.Local, Modality.FINAL)
+                    status = FirCallableDeclarationStatusImpl(Visibilities.Local, Modality.FINAL)
                     isLocal = true
                 }
             }
@@ -3454,7 +3492,7 @@ open class PsiRawFirBuilder(
                         firOperation,
                         leftArgument.annotations,
                         expression.right,
-                        expression.left?.elementType in UNWRAPPABLE_TOKEN_TYPES,
+                        expression.left?.elementType in @OptIn(KtImplementationDetail::class) UNWRAPPABLE_TOKEN_TYPES,
                     ) {
                         (this as KtExpression).toFirExpression(
                             sourceWhenInvalidExpression = expression,

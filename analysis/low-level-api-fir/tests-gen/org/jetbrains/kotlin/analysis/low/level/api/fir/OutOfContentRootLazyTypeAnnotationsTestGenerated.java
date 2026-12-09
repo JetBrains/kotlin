@@ -598,6 +598,12 @@ public class OutOfContentRootLazyTypeAnnotationsTestGenerated extends AbstractOu
     }
 
     @Test
+    @TestMetadata("unionType.kt")
+    public void testUnionType() {
+      run("unionType.kt");
+    }
+
+    @Test
     @TestMetadata("unresolvedAnnotations.kt")
     public void testUnresolvedAnnotations() {
       run("unresolvedAnnotations.kt");
@@ -635,6 +641,12 @@ public class OutOfContentRootLazyTypeAnnotationsTestGenerated extends AbstractOu
     @Test
     public void testAllFilesPresentInProperty() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/lazyResolveTypeAnnotations/property"), Pattern.compile("^(.+)\\.(kt)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("constPropertyWithAnnotatedType.kt")
+    public void testConstPropertyWithAnnotatedType() {
+      run("constPropertyWithAnnotatedType.kt");
     }
 
     @Test
@@ -677,6 +689,12 @@ public class OutOfContentRootLazyTypeAnnotationsTestGenerated extends AbstractOu
     @TestMetadata("explicitBackingFieldWithAnnotatedImplicitType.kt")
     public void testExplicitBackingFieldWithAnnotatedImplicitType() {
       run("explicitBackingFieldWithAnnotatedImplicitType.kt");
+    }
+
+    @Test
+    @TestMetadata("explicitBackingFieldWithAnnotatedPropertyType.kt")
+    public void testExplicitBackingFieldWithAnnotatedPropertyType() {
+      run("explicitBackingFieldWithAnnotatedPropertyType.kt");
     }
 
     @Test
@@ -821,6 +839,12 @@ public class OutOfContentRootLazyTypeAnnotationsTestGenerated extends AbstractOu
     @TestMetadata("receiverAsImplicitReturnTypePropagation.kt")
     public void testReceiverAsImplicitReturnTypePropagation() {
       run("receiverAsImplicitReturnTypePropagation.kt");
+    }
+
+    @Test
+    @TestMetadata("setterWithAnnotatedReturnType.kt")
+    public void testSetterWithAnnotatedReturnType() {
+      run("setterWithAnnotatedReturnType.kt");
     }
 
     @Test
@@ -983,6 +1007,12 @@ public class OutOfContentRootLazyTypeAnnotationsTestGenerated extends AbstractOu
     @TestMetadata("simple.kt")
     public void testSimple() {
       run("simple.kt");
+    }
+
+    @Test
+    @TestMetadata("unionType.kt")
+    public void testUnionType() {
+      run("unionType.kt");
     }
 
     @Test

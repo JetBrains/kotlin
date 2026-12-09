@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.fir.components.bridges
 
 import org.jetbrains.kotlin.analysis.api.components.KaBuiltinTypes
@@ -11,7 +13,6 @@ import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.components.KaFirSessionComponent
 import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirSymbol
 import org.jetbrains.kotlin.analysis.api.fir.symbols.dispatchReceiverType
-import org.jetbrains.kotlin.analysis.api.impl.base.components.KaBaseSessionComponent
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassifierSymbol
@@ -42,13 +43,12 @@ import org.jetbrains.kotlin.analysis.api.types.withNullability as withNullabilit
  * Routes the legacy [KaTypeProvider] surface through the new public `context(session: KaSession)` type endpoints, which in turn reach the
  * [org.jetbrains.kotlin.analysis.api.internals.KaInternalsTypeProvider] proxy.
  *
- * The deprecated/hidden members ([withNullability] with [KaTypeNullability][org.jetbrains.kotlin.analysis.api.types.KaTypeNullability],
- * [dispatchReceiverType]) and [collectImplicitReceiverTypes] (KT-75549) are intentionally not migrated to endpoints; they keep their
- * original bodies here.
+ * The deprecated [dispatchReceiverType] and [collectImplicitReceiverTypes] (KT-75549) are intentionally not migrated to endpoints; they
+ * keep their original bodies here.
  */
 internal class KaTypeProviderBridge(
     override val analysisSessionProvider: () -> KaFirSession,
-) : KaBaseSessionComponent<KaFirSession>(), KaTypeProvider, KaFirSessionComponent {
+) : KaFirSessionComponent(), KaTypeProvider {
     override val builtinTypes: KaBuiltinTypes
         get() = context(analysisSession) {
             // The endpoint returns the new types.KaBuiltinTypes. Its only implementation also extends the legacy
@@ -57,13 +57,13 @@ internal class KaTypeProviderBridge(
         }
 
     override fun KaType.approximateToDenotableSupertype(allowLocalDenotableTypes: Boolean): KaType? =
-        context(analysisSession) { approximateToDenotableSupertypeEndpoint(allowLocalDenotableTypes) }
+        approximateToDenotableSupertypeEndpoint(allowLocalDenotableTypes, session = analysisSession)
 
     override fun KaType.approximateToDenotableSubtype(): KaType? =
-        context(analysisSession) { approximateToDenotableSubtypeEndpoint() }
+        approximateToDenotableSubtypeEndpoint(session = analysisSession)
 
     override fun KaType.approximateToDenotableSupertype(position: KtElement): KaType? =
-        context(analysisSession) { approximateToDenotableSupertypeEndpoint(position) }
+        approximateToDenotableSupertypeEndpoint(position, session = analysisSession)
 
     override val KaType.augmentedByWarningLevelAnnotations: KaType
         get() = context(analysisSession) { augmentedByWarningLevelAnnotationsEndpoint }
@@ -87,16 +87,16 @@ internal class KaTypeProviderBridge(
         get() = context(analysisSession) { receiverTypeEndpoint }
 
     override fun KaType.withNullability(isMarkedNullable: Boolean): KaType =
-        context(analysisSession) { withNullabilityEndpoint(isMarkedNullable) }
+        withNullabilityEndpoint(isMarkedNullable, session = analysisSession)
 
     override fun KaType.hasCommonSubtypeWith(that: KaType): Boolean =
-        context(analysisSession) { hasCommonSubtypeWithEndpoint(that) }
+        hasCommonSubtypeWithEndpoint(that, session = analysisSession)
 
     override fun KaType.directSupertypes(shouldApproximate: Boolean): Sequence<KaType> =
-        context(analysisSession) { directSupertypesEndpoint(shouldApproximate) }
+        directSupertypesEndpoint(shouldApproximate, session = analysisSession)
 
     override fun KaType.allSupertypes(shouldApproximate: Boolean): Sequence<KaType> =
-        context(analysisSession) { allSupertypesEndpoint(shouldApproximate) }
+        allSupertypesEndpoint(shouldApproximate, session = analysisSession)
 
     override val KaType.arrayElementType: KaType?
         get() = context(analysisSession) { arrayElementTypeEndpoint }
@@ -123,7 +123,7 @@ internal class KaTypeProviderBridge(
                     check(firSymbol is FirCallableSymbol<*>) {
                         "Fir declaration should be FirCallableDeclaration; instead it was ${firSymbol::class}"
                     }
-                    return firSymbol.dispatchReceiverType(analysisSession.firSymbolBuilder)
+                    return firSymbol.dispatchReceiverType(analysisSession = analysisSession)
                 }
             }
         }

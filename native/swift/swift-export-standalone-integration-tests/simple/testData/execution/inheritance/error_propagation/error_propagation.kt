@@ -24,6 +24,13 @@ fun callMightThrowCatching(t: Thrower, prefix: String): String = try {
     "throwable:" + (e.message ?: "?")
 }
 
+// KT-92014: inherits `@Throws` from `Thrower.mightThrow` without repeating it, so a Swift override must still be
+// able to throw, and an exception from a `super` call must reach the Kotlin caller.
+open class InheritedThrower : Thrower() {
+    override fun mightThrow(prefix: String): String =
+        if (prefix == "fail") throw MyKotlinException("inherited-boom") else prefix + "-inherited-ok"
+}
+
 // A Kotlin super that throws: used to check that a Kotlin exception let-propagate by a Swift override
 // (which called `super`) comes home to Kotlin as the ORIGINAL Kotlin exception (identity preserved).
 open class SuperThrower {

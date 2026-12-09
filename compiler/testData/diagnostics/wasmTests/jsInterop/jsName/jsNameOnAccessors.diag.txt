@@ -1,0 +1,29 @@
+/jsNameOnAccessors.kt:16:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:21:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:24:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:25:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:29:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:32:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:33:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:36:28: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:38:5: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:38:26: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:45:5: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:49:5: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:52:5: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:53:5: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameOnAccessors.kt:55:1: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.

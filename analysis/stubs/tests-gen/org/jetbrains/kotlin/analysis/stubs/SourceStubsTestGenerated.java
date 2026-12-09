@@ -521,6 +521,18 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
   }
 
   @Test
+  @TestMetadata("enumEntryNamedLikeModifier.kt")
+  public void testEnumEntryNamedLikeModifier() {
+    run("enumEntryNamedLikeModifier.kt");
+  }
+
+  @Test
+  @TestMetadata("enumEntryNamedLikeModifierWithModifiers.kt")
+  public void testEnumEntryNamedLikeModifierWithModifiers() {
+    run("enumEntryNamedLikeModifierWithModifiers.kt");
+  }
+
+  @Test
   @TestMetadata("EnumEntrySemicolonInlineMember.kt")
   public void testEnumEntrySemicolonInlineMember() {
     run("EnumEntrySemicolonInlineMember.kt");
@@ -2315,6 +2327,18 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
       }
 
       @Test
+      @TestMetadata("unsignedDefaults.kt")
+      public void testUnsignedDefaults() {
+        run("unsignedDefaults.kt");
+      }
+
+      @Test
+      @TestMetadata("unsignedDefaultsFromOldMetadata.kt")
+      public void testUnsignedDefaultsFromOldMetadata() {
+        run("unsignedDefaultsFromOldMetadata.kt");
+      }
+
+      @Test
       @TestMetadata("unsignedLiterals.kt")
       public void testUnsignedLiterals() {
         run("unsignedLiterals.kt");
@@ -2386,6 +2410,12 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     }
 
     @Test
+    @TestMetadata("contextFunctions.kt")
+    public void testContextFunctions() {
+      run("contextFunctions.kt");
+    }
+
+    @Test
     @TestMetadata("contextParametersOnCallableMembers.kt")
     public void testContextParametersOnCallableMembers() {
       run("contextParametersOnCallableMembers.kt");
@@ -2419,6 +2449,18 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     @TestMetadata("contextReceiversOnTopLevelCallables.kt")
     public void testContextReceiversOnTopLevelCallables() {
       run("contextReceiversOnTopLevelCallables.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionType.kt")
+    public void testDanglingContextInFunctionType() {
+      run("danglingContextInFunctionType.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypeAnnotated.kt")
+    public void testDanglingContextInFunctionTypeAnnotated() {
+      run("danglingContextInFunctionTypeAnnotated.kt");
     }
 
     @Test
@@ -2990,6 +3032,18 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     }
 
     @Test
+    @TestMetadata("destructuringEntryFqNames.kt")
+    public void testDestructuringEntryFqNames() {
+      run("destructuringEntryFqNames.kt");
+    }
+
+    @Test
+    @TestMetadata("destructuringEntryFqNamesScript.kts")
+    public void testDestructuringEntryFqNamesScript() {
+      run("destructuringEntryFqNamesScript.kts");
+    }
+
+    @Test
     @TestMetadata("freezeKt79951.kt")
     public void testFreezeKt79951() {
       run("freezeKt79951.kt");
@@ -3466,6 +3520,24 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     }
 
     @Test
+    @TestMetadata("expectFullValueClassWithNoConstructor.kt")
+    public void testExpectFullValueClassWithNoConstructor() {
+      run("expectFullValueClassWithNoConstructor.kt");
+    }
+
+    @Test
+    @TestMetadata("expectInlineClassWithNoConstructor.kt")
+    public void testExpectInlineClassWithNoConstructor() {
+      run("expectInlineClassWithNoConstructor.kt");
+    }
+
+    @Test
+    @TestMetadata("expectJvmInlineValueClassWithNoConstructor.kt")
+    public void testExpectJvmInlineValueClassWithNoConstructor() {
+      run("expectJvmInlineValueClassWithNoConstructor.kt");
+    }
+
+    @Test
     @TestMetadata("inlineClassOldSyntax.kt")
     public void testInlineClassOldSyntax() {
       run("inlineClassOldSyntax.kt");
@@ -3505,6 +3577,24 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     @TestMetadata("inlineValueClass.kt")
     public void testInlineValueClass() {
       run("inlineValueClass.kt");
+    }
+
+    @Test
+    @TestMetadata("inlineValueClassWithAnnotation.kt")
+    public void testInlineValueClassWithAnnotation() {
+      run("inlineValueClassWithAnnotation.kt");
+    }
+
+    @Test
+    @TestMetadata("inlineValueClassWithFullValueClasses.kt")
+    public void testInlineValueClassWithFullValueClasses() {
+      run("inlineValueClassWithFullValueClasses.kt");
+    }
+
+    @Test
+    @TestMetadata("inlineValueClassWithJvmInline.kt")
+    public void testInlineValueClassWithJvmInline() {
+      run("inlineValueClassWithJvmInline.kt");
     }
 
     @Nested
@@ -3554,6 +3644,12 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
       @TestMetadata("jvmAbiInlineValueClass.kt")
       public void testJvmAbiInlineValueClass() {
         run("jvmAbiInlineValueClass.kt");
+      }
+
+      @Test
+      @TestMetadata("jvmAbiInlineValueClassWithFullValueClasses.kt")
+      public void testJvmAbiInlineValueClassWithFullValueClasses() {
+        run("jvmAbiInlineValueClassWithFullValueClasses.kt");
       }
     }
   }
@@ -4195,6 +4291,24 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     @TestMetadata("local.kt")
     public void testLocal() {
       run("local.kt");
+    }
+
+    @Test
+    @TestMetadata("localClassFollowedByCallNamedLikeModifier.kt")
+    public void testLocalClassFollowedByCallNamedLikeModifier() {
+      run("localClassFollowedByCallNamedLikeModifier.kt");
+    }
+
+    @Test
+    @TestMetadata("localClassFollowedByCallNamedLikeModifierScript.kts")
+    public void testLocalClassFollowedByCallNamedLikeModifierScript() {
+      run("localClassFollowedByCallNamedLikeModifierScript.kts");
+    }
+
+    @Test
+    @TestMetadata("localClassFollowedByCallNamedLikeModifierWithErrors.kt")
+    public void testLocalClassFollowedByCallNamedLikeModifierWithErrors() {
+      run("localClassFollowedByCallNamedLikeModifierWithErrors.kt");
     }
 
     @Test
@@ -5106,6 +5220,12 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     }
 
     @Test
+    @TestMetadata("errorClassDeclarations.kt")
+    public void testErrorClassDeclarations() {
+      run("errorClassDeclarations.kt");
+    }
+
+    @Test
     @TestMetadata("errorModifierSmoke.kt")
     public void testErrorModifierSmoke() {
       run("errorModifierSmoke.kt");
@@ -5118,6 +5238,18 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     }
 
     @Test
+    @TestMetadata("unionTypeAliases.kt")
+    public void testUnionTypeAliases() {
+      run("unionTypeAliases.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeBeans.kt")
+    public void testUnionTypeBeans() {
+      run("unionTypeBeans.kt");
+    }
+
+    @Test
     @TestMetadata("unionTypeParsingErrors.kt")
     public void testUnionTypeParsingErrors() {
       run("unionTypeParsingErrors.kt");
@@ -5127,6 +5259,12 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     @TestMetadata("unionTypeSemanticErrors.kt")
     public void testUnionTypeSemanticErrors() {
       run("unionTypeSemanticErrors.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeSignatures.kt")
+    public void testUnionTypeSignatures() {
+      run("unionTypeSignatures.kt");
     }
 
     @Test

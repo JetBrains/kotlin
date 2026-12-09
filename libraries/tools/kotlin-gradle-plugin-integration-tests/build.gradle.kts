@@ -5,16 +5,26 @@ import org.jetbrains.kotlin.build.androidsdkprovisioner.ProvisioningType
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.AbstractKotlinCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
+import org.jetbrains.kotlin.gradle.testbase.GRADLE_VERSION_FILTER_PROPERTY
+import org.jetbrains.kotlin.gradle.testbase.TestVersions
+import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.testFederation.Domain
+import org.jetbrains.kotlin.testFederation.Domain.*
+import org.jetbrains.kotlin.testFederation.testFederation
 import java.nio.file.Paths
 
 plugins {
+    // For src/integrationTestingVersions/TestVersions.kt sharing
+    id("gradle-integration-tests-common-configuration") apply false
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
     kotlin("plugin.serialization")
+    id("kgp-build-utils")
     id("android-sdk-provisioner")
     id("kotlin-git.gradle-build-conventions.file-leak-detector-downloader")
     id("kgp-jacoco-offline")
+    `jvm-test-suite`
 }
 
 
@@ -31,6 +41,9 @@ jvmToolchains {
 }
 
 kotlin {
+    sourceSets.test.configure {
+        kotlin.srcDir("src/integrationTestingVersions")
+    }
     compilerOptions {
         optIn.addAll(
             "org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi",
@@ -85,18 +98,6 @@ tasks.withType<KotlinJvmCompile>().configureEach {
     }
 }
 
-tasks.withType(AbstractKotlinCompile::class.java).configureEach {
-    friendPaths.from(
-        configurations.testCompileClasspath.map { configuration ->
-            configuration.incoming.artifacts.artifacts.filter { artifact ->
-                (artifact.id.componentIdentifier as? ProjectComponentIdentifier)?.projectPath == ":kotlin-gradle-plugin" ||
-                        (artifact.id.componentIdentifier as? ProjectComponentIdentifier)?.projectPath == ":gradle:kotlin-gradle-ecosystem-plugin"
-            }.also { assert(it.isNotEmpty()) }.map { artifact ->
-                artifact.file
-            }
-        }
-    )
-}
 
 val configurationToBeConsumedInTests: MutableMap<String, Configuration> = mutableMapOf()
 
@@ -130,6 +131,7 @@ dependencies {
     testImplementation(project(":kotlin-gradle-plugin-idea"))
     testImplementation(testFixtures(project(":kotlin-gradle-plugin-idea")))
     testImplementation(project(":kotlin-gradle-plugin-idea-proto"))
+    testImplementation(project(":kotlin-import-models"))
     // the IDE side of the Kotlin/JS browser debug session, used to drive the session in JsBrowserDebugSessionIT
     testImplementation(project(":kotlin-gradle-plugin-idea-browser-debug"))
     testImplementation(project(":gradle:kotlin-gradle-ecosystem-plugin"))
@@ -146,6 +148,7 @@ dependencies {
 
     testImplementation(project(":compiler:build-tools:kotlin-build-statistics"))
     testImplementation(project(":compiler:build-tools:kotlin-build-tools-api"))
+    testImplementation(project(":kotlin-ic-event-report"))
     testRuntimeOnly(project(":compiler:build-tools:kotlin-build-tools-impl"))
     testImplementation(project(":kotlin-compiler-embeddable"))
     testRuntimeOnly(libs.org.tukaani.xz)
@@ -212,6 +215,10 @@ tasks.register<Delete>("cleanTestKitCache") {
 val parcelizeRuntimeKmpPublication =
     ":plugins:parcelize:parcelize-runtime:publishKotlinMultiplatformPublicationToMavenLocal"
 
+val parcelizeRuntimeNativePublications = listOf(
+    "IosX64", "AndroidNativeArm32", "AndroidNativeArm64", "AndroidNativeX86", "AndroidNativeX64",
+).map { ":plugins:parcelize:parcelize-runtime:publish${it}PublicationToMavenLocal" }
+
 val cleanUserHomeKonanDir = tasks.register("cleanUserHomeKonanDir", Delete::class) {
     description = "Only runs on CI. " +
             "Deletes ~/.konan dir before tests, to ensure that no test inadvertently creates this directory during execution."
@@ -222,9 +229,10 @@ val cleanUserHomeKonanDir = tasks.register("cleanUserHomeKonanDir", Delete::clas
     val userHomeKonanDir = Paths.get("${System.getProperty("user.home")}/.konan")
     delete(userHomeKonanDir)
 
-    // Publishing the root KMP metadata commonizes the Native distribution and may use ~/.konan.
+    // Publishing KMP metadata and Native variants may use ~/.konan.
     // Clean afterward so failures only report default-home usage by the tests themselves.
     mustRunAfter(parcelizeRuntimeKmpPublication)
+    mustRunAfter(parcelizeRuntimeNativePublications)
 
     doLast {
         logger.info("Default .konan directory user's home has been deleted: $userHomeKonanDir")
@@ -258,33 +266,11 @@ fun Test.applyKotlinNativeConfiguration() {
 
 val KGP_TEST_TASKS_GROUP = "Kotlin Gradle Plugin Verification"
 
-if (!project.kotlinBuildProperties.hideExtraTestTasksInGradleIntegrationTests.get()) {
-    // Disabling test task as it does nothing
-    tasks.test {
-        enabled = false
-        group = null
-        description = "Disabled - use KGP specific tasks in the '$KGP_TEST_TASKS_GROUP' group instead."
-    }
-}
-
 val memoryPerGradleTestWorkerMb = 6000
 val maxParallelTestForks =
     (totalMaxMemoryForTestsMb / memoryPerGradleTestWorkerMb).coerceIn(1, Runtime.getRuntime().availableProcessors())
 
-// Must be in sync with TestVersions.kt KTI-1612
-val gradleVersions = listOf(
-    "8.13", // check org.jetbrains.kotlin.gradle.GradleCompatibilityIT.testIncompatibleGradleVersion
-    "8.14.5",
-    "9.0.0",
-    "9.1.0",
-    "9.2.1",
-    "9.3.1",
-    "9.4.1",
-    "9.5.1",
-    "9.6.1",
-    "9.7.0",
-    "9.8.1",
-)
+val gradleVersions = TestVersions.Gradle.entries.map { it.version }.distinct()
 
 // Keep in sync with testTags.kt
 enum class JunitTag(
@@ -297,9 +283,16 @@ enum class JunitTag(
      * - They are run with specialised TC config (e.g. Swift tags).
      */
     val includeInBatchedGradleVersionTests: Boolean = parent == null,
+
+    val maxParallelForks: Int = 0,
+
+    /**
+     * Create separate tasks when @NightlyTest annotation is used.
+     */
+    val nightlyTestSeparateTasks: Boolean = false,
 ) {
     JvmKGP,
-    DaemonsKGP,
+    DaemonsKGP(maxParallelForks = 1),
     JsKGP,
     JsBrowserKGP,
     WasmKGP,
@@ -307,7 +300,7 @@ enum class JunitTag(
     WasmWasiKGP(parent = WasmKGP),
     NativeKGP,
     MppKGP,
-    AndroidKGP,
+    AndroidKGP(nightlyTestSeparateTasks = true),
     OtherKGP,
     SwiftExportKGP(includeInBatchedGradleVersionTests = false),
     SwiftPMImportKGP(includeInBatchedGradleVersionTests = false);
@@ -327,6 +320,28 @@ enum class JunitTag(
     }
 }
 
+val JunitTag.contractedDomains: List<Domain>
+    get() = when (this) {
+        JunitTag.JvmKGP -> listOf(BuildToolsApi, CompilerInfrastructure, CoreLibs, Frontend)
+        JunitTag.DaemonsKGP -> listOf(BuildToolsApi, CompilerInfrastructure, Native)
+        JunitTag.JsKGP -> listOf(BuildToolsApi, CommonBackend, Js)
+        JunitTag.JsBrowserKGP -> emptyList()
+        JunitTag.WasmKGP, JunitTag.WasmJsKGP -> listOf(BuildToolsApi, Wasm)
+        JunitTag.WasmWasiKGP -> listOf(Wasm)
+        JunitTag.NativeKGP -> listOf(CompilerInfrastructure, CompilerPlugins, Frontend, Native)
+        JunitTag.MppKGP -> listOf(
+            BuildInfrastructure, BuildToolsApi, CommonBackend, CompilerInfrastructure,
+            CompilerPlugins, CoreLibs, Frontend, Js, Jvm, Native, Wasm,
+        )
+        JunitTag.AndroidKGP -> listOf(BuildToolsApi, CompilerPlugins, CoreLibs, Frontend, Jvm)
+        JunitTag.OtherKGP -> listOf(AnalysisApi, BuildToolsApi, CompilerInfrastructure, CompilerPlugins, Frontend)
+        JunitTag.SwiftExportKGP -> listOf(SwiftExport)
+        JunitTag.SwiftPMImportKGP -> listOf(Native)
+    }
+
+val Collection<JunitTag>.contractedDomains: List<Domain>
+    get() = flatMap { it.contractedDomains }.distinct()
+
 if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
     val junitTags = JunitTag.entries.filter { it.includeInBatchedGradleVersionTests }
     val gradleVersionTaskGroup = "Kotlin Gradle Plugin Verification grouped by Gradle version"
@@ -344,7 +359,6 @@ if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
         description = "Runs all tests for Kotlin Gradle plugins of the 'master' quality gate against all supported Gradle versions"
     }
 
-
     val testsGroupedByGradleVersionNightly = tasks.register("testsGroupedByGradleVersion_nightly") {
         group = gradleVersionTaskGroup
         description = "Runs all tests for Kotlin Gradle plugins of the 'nightly' quality gate against all supported Gradle versions"
@@ -356,12 +370,18 @@ if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
             useJUnitPlatform {
                 includeTags(*masterJunitTags.map { it.name }.toTypedArray())
             }
+            testFederation {
+                contractTestsFor(masterJunitTags.contractedDomains)
+            }
         }
 
         val testForGradleVersionNightly = tasks.register<Test>("testsForGradle_${gradleVersion.replace(".", "_")}_nightly") {
             description = "Runs all tests for Kotlin Gradle plugins of the 'nightly' quality gate against Gradle $gradleVersion"
             useJUnitPlatform {
                 includeTags(*(masterJunitTags + nightlyJunitTags).map { it.name }.toTypedArray())
+            }
+            testFederation {
+                contractTestsFor((masterJunitTags + nightlyJunitTags).contractedDomains)
             }
         }
 
@@ -372,9 +392,10 @@ if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
 
                 classpath = sourceSets["test"].runtimeClasspath
                 testClassesDirs = sourceSets["test"].output.classesDirs
-                systemProperty("gradle.integration.tests.gradle.version.filter", gradleVersion)
-                systemProperty("gradle.integration.tests.gradle.versions", gradleVersions.joinToString(";"))
+                systemProperty(GRADLE_VERSION_FILTER_PROPERTY, gradleVersion)
                 systemProperty("junit.jupiter.extensions.autodetection.enabled", "true")
+
+                applyIntegrationTestConfiguration()
             }
         }
 
@@ -389,28 +410,71 @@ if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
 
     junitTags.forEach { junitTag ->
         val taskPrefix = "kgp${junitTag.name.substringBefore("KGP")}"
-        val tasksByGradleVersion = gradleVersions.map { gradleVersion ->
-            tasks.register<Test>("${taskPrefix}TestsForGradle_${gradleVersion.replace(".", "_")}") {
+
+        fun registerTestForGradleTestTask(junitTag: JunitTag, gradleVersion: String, isNightly: Boolean): TaskProvider<Test> {
+            if (isNightly) {
+                check(junitTag.nightlyTestSeparateTasks) {
+                    "Nightly tests for ${junitTag.name} should have the nightlyTestSeparateTasks flag set"
+                }
+            }
+
+            val nightlyTaskPostfix = if (isNightly) "_Nightly" else ""
+            val testsForGradleNameTaskName = "${taskPrefix}TestsForGradle_${gradleVersion.replace(".", "_")}$nightlyTaskPostfix"
+            return tasks.register<Test>(testsForGradleNameTaskName) {
                 group = gradleVersionTaskGroup
-                description = "Runs all tests for Kotlin Gradle plugins against Gradle $gradleVersion"
-                maxParallelForks = maxParallelTestForks
+                description = if (isNightly) {
+                    "Runs all nightly tests for Kotlin Gradle plugins against Gradle $gradleVersion"
+                } else {
+                    "Runs all non-nightly tests for Kotlin Gradle plugins against Gradle $gradleVersion"
+                }
+                maxParallelForks = if (junitTag.maxParallelForks > 0) junitTag.maxParallelForks else maxParallelTestForks
 
                 classpath = sourceSets["test"].runtimeClasspath
                 testClassesDirs = sourceSets["test"].output.classesDirs
-                systemProperty("gradle.integration.tests.gradle.version.filter", gradleVersion)
-                systemProperty("gradle.integration.tests.gradle.versions", gradleVersions.joinToString(";"))
+                systemProperty(GRADLE_VERSION_FILTER_PROPERTY, gradleVersion)
                 systemProperty("junit.jupiter.extensions.autodetection.enabled", "true")
 
                 useJUnitPlatform {
                     includeTags(junitTag.name)
                     excludeTags(junitTag.excludedTags)
+
+                    if (isNightly) {
+                        excludeTags("!nightly")
+                    } else {
+                        if (junitTag.nightlyTestSeparateTasks) {
+                            // Do not exclude the tag while nightlyTestSeparateTasks=false intentionally.
+                            // Once the @NightlyTest is used for the first time, make it an explicit that setup is needed.
+                            // See @NightlyTest for details.
+                            excludeTags("nightly")
+                        }
+                    }
                 }
+                testFederation {
+                    contractTestsFor(junitTag.contractedDomains)
+                }
+
+                applyIntegrationTestConfiguration()
             }
         }
 
+        val tasksByGradleVersion: List<TaskProvider<Test>> = gradleVersions.map { gradleVersion ->
+            registerTestForGradleTestTask(junitTag, gradleVersion, isNightly = false)
+        }
         tasks.register("${taskPrefix}TestsGroupedByGradleVersion") {
+            description = "Tests for ${junitTag.name} grouped by Gradle version"
             group = gradleVersionTaskGroup
             dependsOn(tasksByGradleVersion)
+        }
+
+        if (junitTag.nightlyTestSeparateTasks) {
+            val tasksByGradleVersionNightly: List<TaskProvider<Test>> = gradleVersions.map { gradleVersion ->
+                registerTestForGradleTestTask(junitTag, gradleVersion, isNightly = true)
+            }
+            tasks.register("${taskPrefix}TestsGroupedByGradleVersionNightly") {
+                description = "Nightly tests for ${junitTag.name} grouped by Gradle version"
+                group = gradleVersionTaskGroup
+                dependsOn(tasksByGradleVersionNightly)
+            }
         }
     }
 }
@@ -425,7 +489,13 @@ if (!project.kotlinBuildProperties.hideExtraTestTasksInGradleIntegrationTests.ge
         testClassesDirs = sourceSets["test"].output.classesDirs
         useJUnitPlatform {
             excludeTags(JunitTag.DaemonsKGP.name)
+            useJUnitPlatform { excludeTags("nightly") }
         }
+        testFederation {
+            contractTestsFor((JunitTag.entries - JunitTag.DaemonsKGP).contractedDomains)
+        }
+
+        applyIntegrationTestConfiguration()
     }
 }
 
@@ -434,13 +504,36 @@ class TaskConfiguration(
     val taskName: String,
     val junitTag: JunitTag,
     val maxParallelForks: Int,
+    val gradleVersionFilter: TestVersions.Gradle?,
 )
 
 fun JunitTag.taskConfiguration(
     description: String,
     taskName: String,
     maxParallelForks: Int = maxParallelTestForks,
-) = TaskConfiguration(description, taskName, this, maxParallelForks)
+    gradleVersionFilter: TestVersions.Gradle? = null,
+) = TaskConfiguration(description, taskName, this, maxParallelForks, gradleVersionFilter)
+
+fun registerTestTask(junitTask: TaskConfiguration) = tasks.register<Test>(junitTask.taskName) {
+    group = KGP_TEST_TASKS_GROUP
+    description = junitTask.description
+    maxParallelForks = junitTask.maxParallelForks
+
+    junitTask.gradleVersionFilter?.let {
+        systemProperty(GRADLE_VERSION_FILTER_PROPERTY, it.version)
+    }
+
+    useJUnitPlatform {
+        includeTags(junitTask.junitTag.name)
+        excludeTags(junitTask.junitTag.excludedTags)
+    }
+
+    applyIntegrationTestConfiguration()
+
+    testFederation {
+        contractTestsFor(junitTask.junitTag.contractedDomains)
+    }
+}
 
 if (!project.kotlinBuildProperties.hideExtraTestTasksInGradleIntegrationTests.get()) {
     val perTagJunitTasks = JunitTag.entries.map { junitTag ->
@@ -500,23 +593,31 @@ if (!project.kotlinBuildProperties.hideExtraTestTasksInGradleIntegrationTests.ge
                 maxParallelForks = 1,
             )
         }
-    }.associateWith { junitTask ->
-        tasks.register<Test>(junitTask.taskName) {
-            group = KGP_TEST_TASKS_GROUP
-            description = junitTask.description
-            maxParallelForks = junitTask.maxParallelForks
-
-            useJUnitPlatform {
-                includeTags(junitTask.junitTag.name)
-                excludeTags(junitTask.junitTag.excludedTags)
-            }
-        }
-    }
+    }.associateWith(::registerTestTask)
 
     tasks.named<Task>("check") {
         // Tests of child tags are already run by the parent tag task
         dependsOn(perTagJunitTasks.filterKeys { it.junitTag.parent == null }.values)
     }
+
+    registerTestTask(
+        JunitTag.SwiftPMImportKGP.taskConfiguration(
+            description = "Run SwiftPM import tests with the maximum supported Gradle version",
+            taskName = "kgpSwiftPMImportTestsWithMaxGradleVersion",
+            gradleVersionFilter = TestVersions.Gradle.MAX_SUPPORTED,
+        )
+    )
+}
+
+excludeGradleEmbeddedStdlibFromTestTasksRuntimeClasspath()
+
+if (!project.kotlinBuildProperties.hideExtraTestTasksInGradleIntegrationTests.get()) {
+    registerKgpTestCoverageDataVariant(
+        configurationName = "integrationTestCoverageDataElements",
+        suiteName = "integrationTest",
+        execFile = layout.buildDirectory.file("jacoco/coverage.exec"),
+        testTask = tasks.named("kgpAllParallelTests"),
+    )
 }
 
 val kgpTestingUtilities = configurations.detachedConfiguration(
@@ -526,8 +627,32 @@ val kgpTestingUtilities = configurations.detachedConfiguration(
     it.isTransitive = false
 }
 
-tasks.withType<Test>().configureEach {
+val buildScriptInjectionsJar = tasks.register<Jar>("buildScriptInjectionsJar") {
+    description = "Packages test classes into a JAR for build script injections (see `testGradleBuildInjection.kt`)."
+    // A JAR is better than the classes dirs.
+    // Using classes dirs means Gradle spends 2+ seconds resolving buildscript classpath on every build that uses build script injection.
+    from(kotlin.target.compilations.named("test").map { it.output.classesDirs })
+    destinationDirectory.set(temporaryDir)
+    archiveBaseName.set("test-classes")
+}
+
+/**
+ * Configures this test task to run the KGP integration tests of the default 'test' suite: the IT runtime
+ * classpath, the dependencies on the KGP installations, the system properties expected by the tests, and
+ * so on.
+ *
+ * Used by the 'test' task of the default suite (see the `testing` block below) and by the other tasks
+ * that run the same tests: `kgpAllParallelTests`, the per-tag `kgp*Tests` tasks, and the TeamCity
+ * tasks. Test tasks of other suites, such as 'archTest', are not integration test tasks and must not
+ * be configured this way.
+ */
+fun Test.applyIntegrationTestConfiguration() {
     shardTestsByMethod(kotlinBuildProperties.booleanProperty("kotlin.test.gradle.it.shardByMethod", false).get())
+
+    systemProperty(
+        "kotlin.test.update.test.data",
+        kotlinBuildProperties.booleanProperty("kotlin.test.update.test.data", false).get(),
+    )
 
     // Disable KONAN_DATA_DIR env variable for all integration tests
     // because we are using `konan.data.dir` gradle property instead
@@ -560,36 +685,28 @@ tasks.withType<Test>().configureEach {
 
     dependsOn(":kotlin-gradle-plugin:validatePlugins")
     dependsOnKotlinGradlePluginInstall()
-    // These tests only consume the Parcelize runtime's root metadata and JVM variant. Using its
-    // aggregate `install` task here would compile and publish every JS, Wasm, and Native target.
+    // Publish only the Parcelize runtime variants consumed by the selected tests.
     dependsOn(parcelizeRuntimeKmpPublication)
     dependsOn(":plugins:parcelize:parcelize-runtime:publishJvmPublicationToMavenLocal")
+    dependsOn(":plugins:parcelize:parcelize-runtime:publishAndroidPublicationToMavenLocal")
+    dependsOn(":plugins:parcelize:parcelize-runtime:publishJsPublicationToMavenLocal")
+    if (HostManager.hostIsMac && (name == "test" || name == "kgpAllParallelTests" || name.startsWith("kgpNativeTests"))) {
+        dependsOn(parcelizeRuntimeNativePublications)
+    }
     dependsOn(":gradle:android-test-fixes:install")
     dependsOn(":gradle:gradle-warnings-detector:install")
     dependsOn(":gradle:kotlin-compiler-args-properties:install")
     dependsOn(":examples:annotation-processor-example:install")
     dependsOn(":kotlin-dom-api-compat:install")
     dependsOn(cleanUserHomeKonanDir)
-    configurationToBeConsumedInTests.values.forEach {
-        dependsOn(it)
-    }
 
     systemProperty("kotlinVersion", kotlinBuildProperties.kotlinVersion.get())
     systemProperty("runnerGradleVersion", gradle.gradleVersion)
     systemProperty("composeVersion", composeRuntimeSnapshot.versions.runtime.version.get())
     systemProperty("composeSnapshotId", composeRuntimeSnapshot.versions.snapshot.id.get())
 
-    val classpathVariables = configurationToBeConsumedInTests
-        .mapKeys { (configurationName, _) -> "${configurationName}Classpath" }
-        .mapValues { (_, configuration) -> provider { configuration.files.joinToString(":") } }
-
-    doFirst {
-        for ((variableName, classpath) in classpathVariables) {
-            systemProperty(
-                variableName,
-                classpath.get(),
-            )
-        }
+    configurationToBeConsumedInTests.forEach { (configurationName, configuration) ->
+        addClasspathProperty(configuration, "${configurationName}Classpath")
     }
 
     // Add kotlin.gradle.autoDebugIT=false to local.properties to opt out of implicit withDebug when debugging the tests in IDE
@@ -601,13 +718,6 @@ tasks.withType<Test>().configureEach {
     val runAllIntegrationTestsOnMacos = kotlinBuildProperties.booleanProperty("runAllIntegrationTestsOnMacos", false).get()
     if (runAllIntegrationTestsOnMacos) {
         systemProperty("runAllIntegrationTestsOnMacos", runAllIntegrationTestsOnMacos)
-    }
-    /**
-     * We run all tests on macOS once a week and this property makes sure that tests that are correctly marked @BrokenOnMacosTest are skipped in this run
-     */
-    val skipIntegrationTestsMarkedBroken = kotlinBuildProperties.booleanProperty("skipIntegrationTestsMarkedBroken", false).get()
-    if (skipIntegrationTestsMarkedBroken) {
-        systemProperty("skipIntegrationTestsMarkedBroken", skipIntegrationTestsMarkedBroken)
     }
 
     val installCocoapods = project.findProperty("installCocoapods") as String?
@@ -630,12 +740,8 @@ tasks.withType<Test>().configureEach {
     val mavenLocalRepo = project.providers.systemProperty("maven.repo.local").orNull
 
     // This is a classpath that the injections will see
-    val buildScriptInjectionsClasspath = files(
-        kgpTestingUtilities,
-        kotlin.target.compilations.getByName("test").output.classesDirs,
-    )
-    doFirst {
-        systemProperty("buildScriptInjectionsClasspath", buildScriptInjectionsClasspath.joinToString(":"))
+    addClasspathProperty("buildScriptInjectionsClasspath") {
+        from(kgpTestingUtilities, buildScriptInjectionsJar)
     }
 
     val testKitBuildCacheDirectory = layout.buildDirectory.dir("testKitCache/caches/build-cache-1")
@@ -713,13 +819,68 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-excludeGradleEmbeddedStdlibFromTestTasksRuntimeClasspath()
+testing {
+    suites {
+        named<JvmTestSuite>("test") {
+            // Only the default suite's compilation: other suites (e.g. archTest) don't have KGP on their classpath, and
+            // friendPaths is an @Input filtered by file existence, so applying it there makes the build cache key unstable.
+            val suiteSourceSet = sources
+            project.tasks.named(suiteSourceSet.getCompileTaskName("kotlin"), AbstractKotlinCompile::class.java).configure {
+                friendPaths.from(
+                    project.configurations.named(suiteSourceSet.compileClasspathConfigurationName).map { configuration ->
+                        configuration.incoming.artifacts.artifacts.filter { artifact ->
+                            (artifact.id.componentIdentifier as? ProjectComponentIdentifier)?.projectPath == ":kotlin-gradle-plugin" ||
+                                    (artifact.id.componentIdentifier as? ProjectComponentIdentifier)?.projectPath == ":gradle:kotlin-gradle-ecosystem-plugin"
+                        }.also { assert(it.isNotEmpty()) }.map { artifact ->
+                            artifact.file
+                        }
+                    }
+                )
+            }
 
-if (!project.kotlinBuildProperties.hideExtraTestTasksInGradleIntegrationTests.get()) {
-    registerKgpTestCoverageDataVariant(
-        configurationName = "integrationTestCoverageDataElements",
-        suiteName = "integrationTest",
-        execFile = layout.buildDirectory.file("jacoco/coverage.exec"),
-        testTask = tasks.named("kgpAllParallelTests"),
-    )
+            targets.configureEach {
+                testTask.configure {
+                    applyIntegrationTestConfiguration()
+                    testFederation {
+                        contractTestsFor(JunitTag.entries.contractedDomains)
+                    }
+
+                    if (!project.kotlinBuildProperties.hideExtraTestTasksInGradleIntegrationTests.get()) {
+                        // Disabling test task as it does nothing
+                        enabled = false
+                        group = null
+                        description = "Disabled - use KGP specific tasks in the '$KGP_TEST_TASKS_GROUP' group instead."
+                    }
+                }
+            }
+        }
+
+        register<JvmTestSuite>("archTest") {
+            useJUnitJupiter()
+
+            dependencies {
+                compileOnly(project(":kotlin-gradle-plugin-annotations")) // required for the opt-in markers configured for all compilations
+                implementation(libs.archunit)
+                implementation(project(":kotlin-gradle-plugin-arch-test-utils"))
+                implementation("org.jetbrains.kotlin:kotlin-test-junit5")
+                implementation(libs.junit.jupiter.api)
+                implementation(libs.junit.jupiter.params)
+            }
+
+            targets.configureEach {
+                testTask.configure {
+                    shouldRunAfter(project.tasks.named("test"))
+                    javaLauncher.convention(project.getToolchainLauncherFor(JdkMajorVersion.JDK_17_0))
+                    configureArchUnit(
+                        task = this,
+                        sources = files(project.sourceSets.test.map { it.output.classesDirs }),
+                    )
+                }
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.named("archTest"))
 }

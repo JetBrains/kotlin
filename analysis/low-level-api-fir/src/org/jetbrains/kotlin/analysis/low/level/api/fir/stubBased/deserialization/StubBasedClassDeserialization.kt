@@ -23,11 +23,13 @@ import org.jetbrains.kotlin.fir.declarations.builder.buildNamedFunction
 import org.jetbrains.kotlin.fir.declarations.builder.buildOuterClassTypeParameterRef
 import org.jetbrains.kotlin.fir.declarations.builder.buildRegularClass
 import org.jetbrains.kotlin.fir.declarations.comparators.FirMemberDeclarationComparator
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusWithLazyEffectiveVisibility
-import org.jetbrains.kotlin.fir.declarations.utils.*
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedClassLikeDeclarationStatusWithLazyEffectiveVisibility
+import org.jetbrains.kotlin.fir.declarations.utils.addDeclaration
+import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
+import org.jetbrains.kotlin.fir.declarations.utils.isValue
+import org.jetbrains.kotlin.fir.declarations.utils.sourceElement
 import org.jetbrains.kotlin.fir.deserialization.addCloneForArrayIfNeeded
-import org.jetbrains.kotlin.fir.correspondingProperty
 import org.jetbrains.kotlin.fir.deserialization.applyKDoc
 import org.jetbrains.kotlin.fir.deserialization.deserializationExtension
 import org.jetbrains.kotlin.fir.deserialization.toLazyEffectiveVisibility
@@ -51,7 +53,6 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.*
-import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinClassStubImpl
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinFullValueClassRepresentation
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinInlineClassRepresentation
@@ -61,7 +62,7 @@ import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.rethrowIntellijPlatformExceptionIfNeeded
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
-import java.util.Properties
+import java.util.*
 
 internal val KtModifierListOwner.visibility: Visibility
     get() = with(modifierList) {
@@ -137,7 +138,7 @@ internal fun deserializeClassToSymbol(
     }
     val modality = classOrObject.modality
     val visibility = classOrObject.visibility
-    val status = FirResolvedDeclarationStatusWithLazyEffectiveVisibility(
+    val status = FirResolvedClassLikeDeclarationStatusWithLazyEffectiveVisibility(
         visibility,
         modality,
         visibility.toLazyEffectiveVisibility(parentContext?.outerClassSymbol, session, forClass = true)
@@ -147,10 +148,11 @@ internal fun deserializeClassToSymbol(
         isInner = classOrObject.hasModifier(KtTokens.INNER_KEYWORD)
         isCompanion = (classOrObject as? KtObjectDeclaration)?.isCompanion() == true
         isData = classOrObject.hasModifier(KtTokens.DATA_KEYWORD)
-        isInline = classOrObject.hasModifier(KtTokens.INLINE_KEYWORD)
         isValue = classOrObject.hasModifier(KtTokens.VALUE_KEYWORD)
+        isInline = classOrObject.hasModifier(KtTokens.INLINE_KEYWORD)
         isFun = classOrObject.hasModifier(KtTokens.FUN_KEYWORD)
         isExternal = classOrObject.hasModifier(KtTokens.EXTERNAL_KEYWORD)
+        isRichError = classOrObject.hasModifier(KtTokens.ERROR_KEYWORD)
     }
     val annotationDeserializer = defaultAnnotationDeserializer ?: StubBasedAnnotationDeserializer(session)
     val context =
@@ -259,12 +261,10 @@ internal fun deserializeClassToSymbol(
         if (classKind == ClassKind.ENUM_CLASS) {
             generateValuesFunction(
                 moduleData,
-                classId.packageFqName,
-                classId.relativeClassName,
                 origin = initialOrigin
             )
-            generateValueOfFunction(moduleData, classId.packageFqName, classId.relativeClassName, origin = initialOrigin)
-            generateEntriesGetter(moduleData, classId.packageFqName, classId.relativeClassName, origin = initialOrigin)
+            generateValueOfFunction(moduleData, origin = initialOrigin)
+            generateEntriesGetter(moduleData, origin = initialOrigin)
         }
 
         addCloneForArrayIfNeeded(classId, context.dispatchReceiver, session)
@@ -299,12 +299,12 @@ internal fun deserializeClassToSymbol(
             }
         }
 
-        if (isInlineOrValue) {
+        if (isValue) {
             valueClassRepresentation = if (classOrObject is KtObjectDeclaration) {
                 // A value object declares no underlying properties, as it has no primary constructor parameters to declare them as
                 FullValueClassRepresentation(underlyingPropertyNamesToTypes = emptyList())
             } else {
-                classStub?.deserializeValueClassRepresentation(this, context.typeDeserializer)
+                classStub?.deserializeValueClassRepresentation(this, classOrObject, context.typeDeserializer)
             }
         }
 
@@ -324,23 +324,28 @@ internal fun deserializeClassToSymbol(
 
 private fun KotlinClassStubImpl.deserializeValueClassRepresentation(
     klass: FirRegularClass,
+    classOrObject: KtClassOrObject,
     typeDeserializer: StubBasedFirTypeDeserializer,
 ): ValueClassRepresentation<ConeRigidType>? = when (val representation = valueClassRepresentation) {
     null -> null
 
     is KotlinInlineClassRepresentation -> InlineClassRepresentation(
         underlyingPropertyName = representation.underlyingPropertyName,
-        underlyingType = typeDeserializer.underlyingType(representation.underlyingType, klass),
+        underlyingType = typeDeserializer.underlyingType(representation.underlyingType, klass, classOrObject),
     )
 
     is KotlinFullValueClassRepresentation -> FullValueClassRepresentation(
         underlyingPropertyNamesToTypes = representation.underlyingPropertyNamesToTypes
-            ?.map { [name, type] -> name to typeDeserializer.underlyingType(type, klass) }
+            ?.map { [name, type] -> name to typeDeserializer.underlyingType(type, klass, classOrObject) }
     )
 }
 
-private fun StubBasedFirTypeDeserializer.underlyingType(bean: KotlinRigidTypeBean, klass: FirRegularClass): ConeRigidType {
-    val type = type(bean) ?: errorWithAttachment("Cannot determine the underlying type of a value class") {
+private fun StubBasedFirTypeDeserializer.underlyingType(
+    bean: KotlinRigidTypeBean,
+    klass: FirRegularClass,
+    classOrObject: KtClassOrObject,
+): ConeRigidType {
+    val type = type(bean, classOrObject) ?: errorWithAttachment("Cannot determine the underlying type of a value class") {
         withEntry("underlyingType", bean.toString())
         withFirEntry("class", klass)
     }
@@ -390,7 +395,7 @@ private fun FirRegularClassBuilder.addCloneForEnumIfNeeded(
             coneType = ConeClassLikeTypeImpl(anyLookupId, typeArguments = emptyArray(), isMarkedNullable = false)
         }
 
-        status = FirResolvedDeclarationStatusImpl(
+        status = FirResolvedCallableDeclarationStatusImpl(
             Visibilities.Protected,
             Modality.FINAL,
             EffectiveVisibility.Protected(anyLookupId)

@@ -1,6 +1,7 @@
 import com.github.gradle.node.npm.task.NpmTask
 import org.gradle.kotlin.dsl.support.serviceOf
 import org.gradle.internal.os.OperatingSystem
+import org.jetbrains.kotlin.testFederation.Domain.CommonBackend
 import org.jetbrains.kotlin.testFederation.testFederation
 import java.util.*
 
@@ -101,6 +102,7 @@ val jsShellVersion = libs.versions.jsShell
 val jsShellSuffix = when (currentOsType) {
     OsType(OsName.LINUX, OsArch.X86_32) -> "linux-i686"
     OsType(OsName.LINUX, OsArch.X86_64) -> "linux-x86_64"
+    OsType(OsName.LINUX, OsArch.ARM64) -> "linux-aarch64"
     OsType(OsName.MAC, OsArch.X86_64),
     OsType(OsName.MAC, OsArch.ARM64) -> "mac"
     OsType(OsName.WINDOWS, OsArch.X86_32) -> "win32"
@@ -109,21 +111,6 @@ val jsShellSuffix = when (currentOsType) {
 }
 
 val jsShell = configurations.create("jsShell") {
-    isCanBeResolved = true
-    isCanBeConsumed = false
-}
-
-val wasmEdgeVersion = libs.versions.wasmedge
-val wasmEdgeSuffix = when (currentOsType) {
-    OsType(OsName.LINUX, OsArch.X86_64) -> "manylinux_2_28_x86_64@tar.gz"
-    OsType(OsName.MAC, OsArch.X86_64) -> "darwin_x86_64@tar.gz"
-    OsType(OsName.MAC, OsArch.ARM64) -> "darwin_arm64@tar.gz"
-    OsType(OsName.WINDOWS, OsArch.X86_32),
-    OsType(OsName.WINDOWS, OsArch.X86_64) -> "windows@zip"
-    else -> error("unsupported os type $currentOsType")
-}
-
-val wasmEdge = configurations.create("wasmEdge") {
     isCanBeResolved = true
     isCanBeConsumed = false
 }
@@ -167,9 +154,9 @@ dependencies {
     testFixturesApi(testFixtures(project(":compiler:tests-common")))
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
     testFixturesApi(testFixtures(project(":js:js.tests")))
-    testFixturesImplementation(testFixtures(project(":compiler:fir:analysis-tests")))
     testFixturesImplementation(intellijCore())
     testFixturesImplementation(project(":wasm:wasm.frontend"))
+    testFixturesImplementation(project(":core:compiler.common.wasm"))
     testFixturesApi(platform(libs.junit.bom))
     testFixturesApi(libs.junit.jupiter.api)
     testImplementation(project(":wasm:wasm.frontend"))
@@ -184,13 +171,8 @@ dependencies {
 
     implicitDependencies("org.mozilla:jsshell:${jsShellVersion.get()}:win64@zip")
     implicitDependencies("org.mozilla:jsshell:${jsShellVersion.get()}:linux-x86_64@zip")
+    implicitDependencies("org.mozilla:jsshell:${jsShellVersion.get()}:linux-aarch64@zip")
     implicitDependencies("org.mozilla:jsshell:${jsShellVersion.get()}:mac@zip")
-
-    wasmEdge("org.wasmedge:WasmEdge:${wasmEdgeVersion.get()}:$wasmEdgeSuffix")
-
-    implicitDependencies("org.wasmedge:WasmEdge:${wasmEdgeVersion.get()}:windows@zip")
-    implicitDependencies("org.wasmedge:WasmEdge:${wasmEdgeVersion.get()}:manylinux_2_28_x86_64@tar.gz")
-    implicitDependencies("org.wasmedge:WasmEdge:${wasmEdgeVersion.get()}:darwin_arm64@tar.gz")
 
     jsc("org.jsc:jsc:$jscOsDependentRevision:$jscOsDependentClassifier")
 
@@ -274,17 +256,6 @@ val unzipJsShell = tasks.register<Copy>("unzipJsShell") {
     into(jsShellUnpackedDirectory)
 }
 
-val unzipWasmEdge = tasks.register<UnzipWasmEdge>("unzipWasmEdge") {
-    from.setFrom(wasmEdge)
-
-    val currentOsTypeForConfigurationCache = currentOsType.name
-
-    into.fileProvider(toolsDirectory.map { it.dir("WasmEdge").asFile })
-
-    getIsWindows.set(currentOsTypeForConfigurationCache !in setOf(OsName.MAC, OsName.LINUX))
-    getIsMac.set(currentOsTypeForConfigurationCache == OsName.MAC)
-}
-
 val jscDirectory = toolsDirectory.map { it.dir("JavaScriptCore").asFile }
 val unzipJsc = tasks.register<UnzipJsc>("unzipJsc") {
     from.setFrom(jsc)
@@ -326,18 +297,6 @@ fun Test.setupSpiderMonkey() {
     jvmArgumentProviders += objects.newInstance<SystemPropertyClasspathProvider>().apply {
         classpath.from(jsShellExecutablePath)
         property.set("javascript.engine.path.SpiderMonkey")
-    }
-}
-
-fun Test.setupWasmEdge() {
-    val wasmEdgeExecutablePath = unzipWasmEdge
-        .flatMap { task ->
-            task.into.file("bin/wasmedge")
-        }
-
-    jvmArgumentProviders += objects.newInstance<SystemPropertyClasspathProvider>().apply {
-        classpath.from(wasmEdgeExecutablePath)
-        property.set("wasm.engine.path.WasmEdge")
     }
 }
 
@@ -396,13 +355,15 @@ projectTests {
                 setupBinaryen()
             }
             setupSpiderMonkey()
-            setupWasmEdge()
             setupJsc()
             // Note: arbitrary JUnit tag expressions can be used here.
             useJUnitPlatform {
                 tags?.let { includeTags(it) }
             }
             setupGradlePropertiesForwarding()
+
+            groupingEngineSettings(batchSize = 50, simultaneousBatches = 12)
+
             addAbsoluteDirectoryProperty(layout.buildDirectory, "kotlin.wasm.test.root.out.dir")
             addAbsoluteDirectoryProperty(node.nodeProjectDir, "kotlin.wasm.test.node.dir")
             body()
@@ -431,6 +392,7 @@ projectTests {
             smokeTests {
                 includeAutoSamples(percentage = 1)
             }
+            contractTestsFor(CommonBackend)
         }
     }
 
@@ -438,15 +400,27 @@ projectTests {
     // Tests without any of the group tags are run by the `wasmMiscTest` task.
     // The `wasmFirCompilerExtraTest` task is excluded from aggregate `wasmFirCompilerTest` task.
     wasmProjectTest("wasmFirCompilerExtraTest", tags = extraTag)
-    wasmProjectTest("wasmJsBoxTest", tags = jsBoxTag)
+    wasmProjectTest("wasmJsBoxTest", tags = jsBoxTag) {
+        testFederation {
+            smokeTests()
+        }
+    }
     wasmProjectTest("wasmJsBoxWithJscOnWindows", tags = jsBoxTag) {
         systemProperty("javascript.engine.JavaScriptCore.EnableOnWindows", "true")
+
+        testFederation {
+            smokeTests()
+        }
     }
     wasmProjectTest("wasmJsSplittingTest", tags = jsSplittingTag)
     wasmProjectTest("wasmJsMultiModuleTest", tags = jsMultiModuleTag)
     wasmProjectTest("wasmWasiBoxTest", tags = wasiBoxTag)
     wasmProjectTest("wasmIcTest", tags = "$icTag & !$extraTag")
-    wasmProjectTest("wasmMiscTest", tags = allTags.joinToString(" & ") { "!$it" })
+    wasmProjectTest("wasmMiscTest", tags = allTags.joinToString(" & ") { "!$it" }) {
+        testFederation {
+            contractTestsFor(CommonBackend)
+        }
+    }
 
     testData(project(":compiler").isolated, "testData/diagnostics")
     testData(project(":compiler").isolated, "testData/codegen")

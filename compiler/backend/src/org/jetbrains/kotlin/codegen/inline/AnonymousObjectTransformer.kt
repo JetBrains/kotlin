@@ -5,13 +5,13 @@
 
 package org.jetbrains.kotlin.codegen.inline
 
-import com.intellij.util.ArrayUtil
 import org.jetbrains.kotlin.codegen.*
 import org.jetbrains.kotlin.codegen.coroutines.DEBUG_METADATA_ANNOTATION_ASM_TYPE
 import org.jetbrains.kotlin.codegen.coroutines.isCoroutineSuperClass
 import org.jetbrains.kotlin.codegen.inline.coroutines.CoroutineTransformer
 import org.jetbrains.kotlin.codegen.inline.coroutines.FOR_INLINE_SUFFIX
-import org.jetbrains.kotlin.config.LanguageFeature
+import org.jetbrains.kotlin.codegen.state.GenerationState
+import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
 import org.jetbrains.kotlin.load.kotlin.FileBasedKotlinClass
 import org.jetbrains.kotlin.load.kotlin.header.KotlinClassHeader
@@ -23,16 +23,18 @@ import org.jetbrains.kotlin.protobuf.MessageLite
 import org.jetbrains.kotlin.resolve.jvm.AsmTypes
 import org.jetbrains.kotlin.util.toMetadataVersion
 import org.jetbrains.org.objectweb.asm.*
+import org.jetbrains.org.objectweb.asm.commons.InstructionAdapter
 import org.jetbrains.org.objectweb.asm.commons.Method
 import org.jetbrains.org.objectweb.asm.tree.*
 import java.util.*
 
 class AnonymousObjectTransformer(
+    state: GenerationState,
     transformationInfo: AnonymousObjectTransformationInfo,
     private val inliningContext: InliningContext,
     private val isSameModule: Boolean,
     private val continuationClassName: String?
-) : ObjectTransformer<AnonymousObjectTransformationInfo>(transformationInfo, inliningContext.state) {
+) : ObjectTransformer<AnonymousObjectTransformationInfo>(transformationInfo, state) {
 
     private val oldObjectType = Type.getObjectType(transformationInfo.oldClassName)
 
@@ -50,12 +52,14 @@ class AnonymousObjectTransformer(
         val fieldsToTransform = ArrayList<FieldNode>()
         val metadataReader = ReadKotlinClassHeaderAnnotationVisitor()
         lateinit var superClassName: String
+        var originalVersion = 0
         var debugFileName: String? = null
         var debugInfo: String? = null
         var debugMetadataAnnotation: AnnotationNode? = null
 
         createClassReader().accept(object : ClassVisitor(Opcodes.API_VERSION, classBuilder.visitor) {
             override fun visit(version: Int, access: Int, name: String, signature: String?, superName: String, interfaces: Array<String>) {
+                originalVersion = version
                 classBuilder.defineClass(
                     regeneratedClassVersion(version, state.config.classFileVersion), access, name, signature, superName, interfaces,
                 )
@@ -128,7 +132,7 @@ class AnonymousObjectTransformer(
 
             override fun visitEnd() {}
         }, LOADABLE_DESCRIPTORS_ATTRIBUTE_PROTOTYPES, ClassReader.SKIP_FRAMES)
-        val header = metadataReader.createHeader(inliningContext.state.config.languageVersionSettings.languageVersion.toMetadataVersion())
+        val header = metadataReader.createHeader(inliningContext.config.languageVersionSettings.languageVersion.toMetadataVersion())
         assert(isSameModule || (header != null && isPublicAbi(header)) || inliningContext.callSiteInfo.suppressNonPublicApiObjectInliningError) {
             "Trying to inline an anonymous object which is not part of the public ABI: ${oldObjectType.className}"
         }
@@ -149,8 +153,16 @@ class AnonymousObjectTransformer(
         val deferringMethods = ArrayList<DeferredMethodVisitor>()
 
         generateConstructorAndFields(classBuilder, constructorParamBuilder, parentRemapper)
+        val signatureTypes = fieldsToTransform.map { Type.getType(it.desc) } +
+                Type.getArgumentTypes(transformationInfo.newConstructorDescriptor) +
+                methodsToTransform.flatMap { Type.getArgumentTypes(it.desc).asList() + Type.getReturnType(it.desc) }
+        signatureTypes.filter { it.isRecompiledKotlinValueClass() }.mapTo(loadableDescriptors) { it.descriptor }
         if (loadableDescriptors.isNotEmpty()) {
             classBuilder.visitor.visitAttribute(LoadableDescriptorsAttribute(loadableDescriptors.toList()))
+        }
+
+        if (header?.kind == KotlinClassHeader.Kind.SYNTHETIC_CLASS) {
+            transformationInfo.computeHasRestoredSingletonInstance()
         }
 
         val coroutineTransformer = CoroutineTransformer(
@@ -159,6 +171,7 @@ class AnonymousObjectTransformer(
             methodsToTransform,
             superClassName
         )
+        val classInitializer = MethodNode(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null)
         var putDebugMetadata = false
         loop@ for (next in methodsToTransform) {
             val deferringVisitor =
@@ -166,6 +179,7 @@ class AnonymousObjectTransformer(
                     isAccessorOfSkippedCapturedParameter(next, capturedParams) -> continue@loop
                     coroutineTransformer.shouldSkip(next) -> continue@loop
                     coroutineTransformer.shouldGenerateStateMachine(next) -> coroutineTransformer.newMethod(next)
+                    next.name == "<clinit>" -> newMethod(classBuilder, next, classInitializer)
                     else -> {
                         // Debug metadata is not put, but we should keep, since we do not generate state-machine,
                         // if the lambda does not capture crossinline lambdas.
@@ -210,7 +224,6 @@ class AnonymousObjectTransformer(
         if (GENERATE_SMAP && !inliningContext.isInliningLambda) {
             classBuilder.visitSMAP(
                 sourceMapper,
-                !state.config.languageVersionSettings.supportsFeature(LanguageFeature.CorrectSourceMappingSyntax),
                 true,
                 state.config.shouldValidateBytecode
             )
@@ -219,7 +232,10 @@ class AnonymousObjectTransformer(
         }
 
         innerClassNodes.forEach { node ->
-            classBuilder.visitInnerClass(node.name, node.outerName, node.innerName, node.access)
+            classBuilder.visitInnerClass(
+                node.name, node.outerName, node.innerName,
+                regeneratedInnerClassAccess(node.access, originalVersion, state.config.classFileVersion),
+            )
         }
 
         if (header != null) {
@@ -236,10 +252,19 @@ class AnonymousObjectTransformer(
         writeOuterInfo(classBuilder)
 
         if (inliningContext.generateAssertField && fieldNames.none { it.key == ASSERTIONS_DISABLED_FIELD_NAME }) {
-            val clInitBuilder = classBuilder.newMethod(null, Opcodes.ACC_STATIC, "<clinit>", "()V", null, null)
-            generateAssertionsDisabledFieldInitialization(classBuilder, clInitBuilder, inliningContext.root.callSiteInfo.ownerClassName)
-            clInitBuilder.visitInsn(Opcodes.RETURN)
-            clInitBuilder.visitEnd()
+            generateAssertionsDisabledFieldInitialization(classBuilder, classInitializer, inliningContext.root.callSiteInfo.ownerClassName)
+        }
+
+        if (transformationInfo.hasRestoredSingletonInstance) {
+            generateSingletonField(classBuilder)
+            generateSingletonInstructions(classInitializer)
+        } else if (classInitializer.instructions.size() > 0 && methodsToTransform.none { it.name == "<clinit>" }) {
+            // only add RETURN to newly created <clinit>, not modified ones
+            classInitializer.visitInsn(Opcodes.RETURN)
+        }
+        if (classInitializer.instructions.size() > 0) {
+            classInitializer.visitMaxs(-1, -1)
+            classInitializer.accept(classBuilder.newMethod(null, Opcodes.ACC_STATIC, "<clinit>", "()V", null, null))
         }
 
         if (continuationClassName == transformationInfo.oldClassName) {
@@ -249,6 +274,38 @@ class AnonymousObjectTransformer(
         }
 
         return transformationResult
+    }
+
+    private fun generateSingletonField(classBuilder: ClassBuilder) {
+        val classType = Type.getObjectType(transformationInfo.newClassName)
+        classBuilder.newField(
+            null,
+            Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC or Opcodes.ACC_FINAL,
+            JvmAbi.INSTANCE_FIELD,
+            classType.descriptor,
+            null,
+            null
+        )
+    }
+
+    private fun generateSingletonInstructions(classInitializer: MethodNode) {
+        val internalClassName = transformationInfo.newClassName
+        val classType = Type.getObjectType(internalClassName)
+        // Keep the existing initialization (including assertion status) before INSTANCE initialization,
+        // and direct every normal exit to the common epilogue.
+        val epilogue = LabelNode()
+        for (instruction in classInitializer.instructions.toArray()) {
+            if (instruction.opcode == Opcodes.RETURN) {
+                classInitializer.instructions.set(instruction, JumpInsnNode(Opcodes.GOTO, epilogue))
+            }
+        }
+        classInitializer.instructions.add(epilogue)
+        val adapter = InstructionAdapter(classInitializer)
+        adapter.anew(classType)
+        adapter.dup()
+        adapter.invokespecial(internalClassName, "<init>", "()V", false)
+        adapter.putstatic(internalClassName, JvmAbi.INSTANCE_FIELD, classType.descriptor)
+        adapter.visitInsn(Opcodes.RETURN)
     }
 
     private fun isAccessorOfSkippedCapturedParameter(
@@ -283,7 +340,7 @@ class AnonymousObjectTransformer(
                 return@action
             }
             AsmUtil.writeAnnotationData(
-                av, JvmProtoBufUtil.writeData(newProto, newStringTable), ArrayUtil.toStringArray(newStringTable.strings),
+                av, JvmProtoBufUtil.writeData(newProto, newStringTable), newStringTable.strings.toTypedArray(),
             )
         }
     }
@@ -366,6 +423,7 @@ class AnonymousObjectTransformer(
                 null
             }
         val result = MethodInliner(
+            state,
             sourceNode,
             parameters,
             inliningContext.subInline(
@@ -402,7 +460,7 @@ class AnonymousObjectTransformer(
         //TODO for inline method make public class
         transformationInfo.newConstructorDescriptor = constructorDescriptor
         val constructorVisitor = classBuilder.newMethod(
-            null, constructor!!.access, "<init>", constructorDescriptor, null, ArrayUtil.EMPTY_STRING_ARRAY
+            null, constructor!!.access, "<init>", constructorDescriptor, null, emptyArray<String>()
         )
 
         val newBodyStartLabel = Label()
@@ -421,7 +479,7 @@ class AnonymousObjectTransformer(
                 val desc = info.type.descriptor
                 val access = AsmUtil.NO_FLAG_PACKAGE_PRIVATE or Opcodes.ACC_SYNTHETIC or Opcodes.ACC_FINAL
                 classBuilder.newField(null, access, info.newFieldName, desc, null, null)
-                if (info.desc.isLoadable) {
+                if (info.desc.isLoadable || info.type.isRecompiledKotlinValueClass()) {
                     loadableDescriptors.add(desc)
                 }
                 constructorVisitor.visitVarInsn(Opcodes.ALOAD, 0)
@@ -430,7 +488,7 @@ class AnonymousObjectTransformer(
             }
         }
 
-        val intermediateMethodNode = MethodNode(constructor!!.access, "<init>", constructorDescriptor, null, ArrayUtil.EMPTY_STRING_ARRAY)
+        val intermediateMethodNode = MethodNode(constructor!!.access, "<init>", constructorDescriptor, null, emptyArray<String>())
         inlineMethodAndUpdateGlobalResult(parentRemapper, intermediateMethodNode, constructor!!, constructorInlineBuilder, true)
         removeFinallyMarkers(intermediateMethodNode)
 
@@ -465,16 +523,16 @@ class AnonymousObjectTransformer(
         return builder.buildParameters()
     }
 
-    private fun newMethod(builder: ClassBuilder, original: MethodNode): DeferredMethodVisitor {
+    private fun newMethod(builder: ClassBuilder, original: MethodNode, target: MethodVisitor? = null): DeferredMethodVisitor {
         return DeferredMethodVisitor(
             MethodNode(
                 original.access, original.name, original.desc, original.signature,
-                ArrayUtil.toStringArray(original.exceptions)
+                original.exceptions.toTypedArray()
             )
         ) {
-            builder.newMethod(
+            target ?: builder.newMethod(
                 null, original.access, original.name, original.desc, original.signature,
-                ArrayUtil.toStringArray(original.exceptions)
+                original.exceptions.toTypedArray()
             )
         }
     }

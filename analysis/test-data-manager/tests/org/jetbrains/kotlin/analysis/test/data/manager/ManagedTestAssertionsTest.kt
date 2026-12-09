@@ -13,8 +13,8 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import org.opentest4j.AssertionFailedError
 import java.nio.file.Path
-import kotlin.io.path.Path
 import kotlin.io.path.exists
+import kotlin.io.path.name
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
@@ -25,13 +25,17 @@ class ManagedTestAssertionsTest {
     @BeforeEach
     fun setUp() {
         TestDataManagerMode.isUnderTeamCityOverride = false
+        TestDataManagerMode.isExplicitCheckOverride = false
+        TestDataManagerMode.isExplicitUpdateOverride = false
     }
 
     @AfterEach
     fun tearDown() {
         TestDataManagerMode.isUnderTeamCityOverride = null
-        ManagedTestAssertions.trackUpdatedPaths = false
-        ManagedTestAssertions.drainUpdatedTestDataPaths()
+        TestDataManagerMode.isExplicitCheckOverride = null
+        TestDataManagerMode.isExplicitUpdateOverride = null
+        ManagedTestAssertions.recordFileActions = false
+        ManagedTestAssertions.drainFileActions()
     }
 
     /**
@@ -58,17 +62,21 @@ class ManagedTestAssertionsTest {
         assertEquals(expected.trimIndent(), actual)
     }
 
-    private fun assertTrackedPaths(expected: String) {
-        val actual = ManagedTestAssertions.drainUpdatedTestDataPaths()
-            .map { Path(it).fileName.toString() }
+    /**
+     * Asserts the file actions recorded since the last drain.
+     * Format: "testDataFileName KIND fileName"
+     */
+    private fun assertFileActions(expected: String) {
+        val actual = ManagedTestAssertions.drainFileActions()
+            .map { "${it.testDataPath.name} ${it.kind} ${it.file.name}" }
             .sorted()
             .joinToString("\n")
 
         assertEquals(expected.trimIndent(), actual)
     }
 
-    private fun assertTrackedPathsAndFileState(expectedTrackedPaths: String, expectedFileState: String) {
-        assertTrackedPaths(expectedTrackedPaths)
+    private fun assertFileActionsAndFileState(expectedFileActions: String, expectedFileState: String) {
+        assertFileActions(expectedFileActions)
         assertFileState(expectedFileState)
     }
 
@@ -85,7 +93,7 @@ class ManagedTestAssertionsTest {
         actual: String?,
         mode: TestDataManagerMode = TestDataManagerMode.UPDATE,
         extension: String = ".txt",
-        sanitizer: (String) -> String = { it }
+        sanitizer: (String) -> String = { it },
     ) {
         ManagedTestAssertions.assertEqualsToTestDataFile(
             testDataPath = tempDir.resolve(testDataFileName),
@@ -368,6 +376,124 @@ class ManagedTestAssertionsTest {
         assertTrue(ex.message!!.contains("No expected file found for secondary test with variant chain [js]."))
         assertTrue(ex.message!!.contains("Searched: test.js.txt, test.txt"))
         assertFalse(ex.message!!.contains("created"))
+    }
+
+    @Test
+    fun `CHECK mode (checkTestData) - golden missing throws without creating`() {
+        TestDataManagerMode.isExplicitCheckOverride = true
+        setupFiles()
+
+        val ex = assertThrows<AssertionFailedError> {
+            runAssertion(variantChain = emptyList(), actual = "content", mode = TestDataManagerMode.CHECK)
+        }
+
+        assertFileState("")
+        assertTrue(ex.message!!.startsWith("Expected data file did not exist: "))
+        assertFalse(ex.message!!.contains("created"))
+    }
+
+    @Test
+    fun `CHECK mode (checkTestData) - redundant throws without deleting`() {
+        TestDataManagerMode.isExplicitCheckOverride = true
+        setupFiles(
+            "test.txt" to "same",
+            "test.js.txt" to "same"
+        )
+
+        val ex = assertThrows<AssertionFailedError> {
+            runAssertion(variantChain = listOf("js"), actual = "same", mode = TestDataManagerMode.CHECK)
+        }
+
+        assertFileState("test.txt: same\ntest.js.txt: same")
+        assertTrue(ex.message!!.contains("Delete the prefixed file"))
+    }
+
+    @Test
+    fun `CHECK mode (checkTestData) - secondary missing throws without creating`() {
+        TestDataManagerMode.isExplicitCheckOverride = true
+        setupFiles()
+
+        val ex = assertThrows<AssertionFailedError> {
+            runAssertion(variantChain = listOf("js"), actual = "content", mode = TestDataManagerMode.CHECK)
+        }
+
+        assertFileState("")
+        assertTrue(ex.message!!.contains("No expected file found for secondary test with variant chain [js]."))
+        assertFalse(ex.message!!.contains("created"))
+    }
+
+    @Test
+    fun `CHECK mode (checkTestData) - mismatch throws without updating`() {
+        TestDataManagerMode.isExplicitCheckOverride = true
+        setupFiles("test.txt" to "expected")
+
+        assertThrows<AssertionFailedError> {
+            runAssertion(variantChain = emptyList(), actual = "actual", mode = TestDataManagerMode.CHECK)
+        }
+
+        assertFileState("test.txt: expected")
+    }
+
+    @Test
+    fun `CHECK mode (updateTestData) - golden missing throws without creating`() {
+        TestDataManagerMode.isExplicitUpdateOverride = true
+        setupFiles()
+
+        val ex = assertThrows<AssertionFailedError> {
+            runAssertion(variantChain = emptyList(), actual = "content", mode = TestDataManagerMode.CHECK)
+        }
+
+        assertFileState("")
+        assertFalse(ex.message!!.contains("created"))
+    }
+
+    @Test
+    fun `CHECK mode (updateTestData) - redundant throws without deleting`() {
+        TestDataManagerMode.isExplicitUpdateOverride = true
+        setupFiles(
+            "test.txt" to "same",
+            "test.js.txt" to "same"
+        )
+
+        assertThrows<AssertionFailedError> {
+            runAssertion(variantChain = listOf("js"), actual = "same", mode = TestDataManagerMode.CHECK)
+        }
+
+        assertFileState("test.txt: same\ntest.js.txt: same")
+    }
+
+    @Test
+    fun `CHECK mode (updateTestData) - unexpected file throws without deleting`() {
+        TestDataManagerMode.isExplicitUpdateOverride = true
+        setupFiles("test.txt" to "unexpected")
+
+        assertThrows<AssertionFailedError> {
+            runAssertion(variantChain = emptyList(), actual = null, mode = TestDataManagerMode.CHECK)
+        }
+
+        assertFileState("test.txt: unexpected")
+    }
+
+    @Test
+    fun `CHECK mode (updateTestData) - mismatch throws without updating`() {
+        TestDataManagerMode.isExplicitUpdateOverride = true
+        setupFiles("test.txt" to "expected")
+
+        assertThrows<AssertionFailedError> {
+            runAssertion(variantChain = emptyList(), actual = "actual", mode = TestDataManagerMode.CHECK)
+        }
+
+        assertFileState("test.txt: expected")
+    }
+
+    @Test
+    fun `UPDATE mode (updateTestData) - golden missing creates file`() {
+        TestDataManagerMode.isExplicitUpdateOverride = true
+        setupFiles()
+
+        runAssertion(variantChain = emptyList(), actual = "content", mode = TestDataManagerMode.UPDATE)
+
+        assertFileState("test.txt: content")
     }
 
     // ========== Shared behavior tests ==========
@@ -954,79 +1080,95 @@ class ManagedTestAssertionsTest {
         assertFileState("")  // No exception
     }
 
-    // --- Path tracking with null actual ---
+    // --- CHECK mode (checkTestData) ---
 
     @Test
-    fun `UPDATE mode - null actual tracking records path on deletion`() {
+    fun `CHECK mode (checkTestData) - null actual throws without deleting when file exists`() {
+        TestDataManagerMode.isExplicitCheckOverride = true
+        setupFiles("test.txt" to "unexpected")
+
+        val ex = assertThrows<AssertionFailedError> {
+            runAssertion(variantChain = emptyList(), actual = null, mode = TestDataManagerMode.CHECK)
+        }
+
+        assertFileState("test.txt: unexpected")
+        assertTrue(ex.message!!.contains("File should not exist"))
+        assertFalse(ex.message!!.contains("deleted"))
+    }
+
+    // --- File actions with null actual ---
+
+    @Test
+    fun `UPDATE mode - null actual records deletion`() {
         setupFiles("test.txt" to "old")
-        ManagedTestAssertions.trackUpdatedPaths = true
+        ManagedTestAssertions.recordFileActions = true
 
         runAssertion(variantChain = emptyList(), actual = null, mode = TestDataManagerMode.UPDATE)
 
-        assertTrackedPathsAndFileState(
-            expectedTrackedPaths = "test.kt",
+        assertFileActionsAndFileState(
+            expectedFileActions = "test.kt DELETED test.txt",
             expectedFileState = "",
         )
     }
 
     @Test
-    fun `UPDATE mode - null actual tracking does not record when file already missing`() {
+    fun `UPDATE mode - null actual records nothing when file already missing`() {
         setupFiles()  // No expected files
-        ManagedTestAssertions.trackUpdatedPaths = true
+        ManagedTestAssertions.recordFileActions = true
 
         runAssertion(variantChain = emptyList(), actual = null, mode = TestDataManagerMode.UPDATE)
 
-        assertTrackedPathsAndFileState(
-            expectedTrackedPaths = "",
+        assertFileActionsAndFileState(
+            expectedFileActions = "",
             expectedFileState = "",
         )
     }
 
-    // ========== Path tracking tests ==========
+    // ========== File action tests ==========
 
     @Test
-    fun `UPDATE mode - tracking records path on file create`() {
+    fun `UPDATE mode - records file creation`() {
         setupFiles()  // No expected files
-        ManagedTestAssertions.trackUpdatedPaths = true
+        ManagedTestAssertions.recordFileActions = true
 
         runAssertion(variantChain = emptyList(), actual = "new content", mode = TestDataManagerMode.UPDATE)
 
-        assertTrackedPathsAndFileState(
-            expectedTrackedPaths = "test.kt",
+        assertFileActionsAndFileState(
+            expectedFileActions = "test.kt CREATED test.txt",
             expectedFileState = "test.txt: new content",
         )
     }
 
     @Test
-    fun `UPDATE mode - tracking records path on secondary file create`() {
+    fun `UPDATE mode - records secondary file creation`() {
         setupFiles()  // No expected files
-        ManagedTestAssertions.trackUpdatedPaths = true
+        ManagedTestAssertions.recordFileActions = true
 
         runAssertion(variantChain = listOf("js"), actual = "new content", mode = TestDataManagerMode.UPDATE)
 
-        assertTrackedPathsAndFileState(
-            expectedTrackedPaths = "test.kt",
+        assertFileActionsAndFileState(
+            expectedFileActions = "test.kt CREATED test.js.txt",
             expectedFileState = "test.js.txt: new content",
         )
     }
 
     @Test
-    fun `UPDATE mode - tracking records path on mismatch update`() {
+    fun `UPDATE mode - records mismatch update`() {
         setupFiles("test.txt" to "old")
-        ManagedTestAssertions.trackUpdatedPaths = true
+        ManagedTestAssertions.recordFileActions = true
 
         runAssertion(variantChain = emptyList(), actual = "new", mode = TestDataManagerMode.UPDATE)
 
-        assertTrackedPathsAndFileState(
-            expectedTrackedPaths = "test.kt",
+        assertFileActionsAndFileState(
+            expectedFileActions = "test.kt UPDATED test.txt",
             expectedFileState = "test.txt: new",
         )
     }
 
     @Test
-    fun `UPDATE mode - tracking records multiple test data paths`() {
+    fun `UPDATE mode - records actions of multiple test data paths`() {
         setupFiles("other.kt" to "// other")
-        ManagedTestAssertions.trackUpdatedPaths = true
+        ManagedTestAssertions.recordFileActions = true
 
         runAssertion(
             testDataFileName = "test.kt",
@@ -1049,10 +1191,11 @@ class ManagedTestAssertionsTest {
             mode = TestDataManagerMode.UPDATE,
         )
 
-        assertTrackedPaths(
+        assertFileActions(
             """
-                other.kt
-                test.kt
+                other.kt CREATED other.txt
+                test.kt CREATED test.txt
+                test.kt CREATED test.variant.txt
             """
         )
 
@@ -1067,76 +1210,201 @@ class ManagedTestAssertionsTest {
     }
 
     @Test
-    fun `UPDATE mode - tracking records path on redundant delete`() {
+    fun `UPDATE mode - records redundant deletion`() {
         setupFiles(
             "test.txt" to "same",
             "test.js.txt" to "same"
         )
-        ManagedTestAssertions.trackUpdatedPaths = true
+        ManagedTestAssertions.recordFileActions = true
 
         runAssertion(variantChain = listOf("js"), actual = "same", mode = TestDataManagerMode.UPDATE)
 
-        assertTrackedPathsAndFileState(
-            expectedTrackedPaths = "test.kt",
+        assertFileActionsAndFileState(
+            expectedFileActions = "test.kt DELETED test.js.txt",
             expectedFileState = "test.txt: same",
         )
     }
 
     @Test
-    fun `UPDATE mode - tracking records path when mismatch deletes redundant write-target`() {
+    fun `UPDATE mode - records update then redundant deletion as deletion`() {
         setupFiles(
             "test.txt" to "golden",
             "test.js.txt" to "old"
         )
-        ManagedTestAssertions.trackUpdatedPaths = true
+        ManagedTestAssertions.recordFileActions = true
 
         runAssertion(variantChain = listOf("js"), actual = "golden", mode = TestDataManagerMode.UPDATE)
 
-        assertTrackedPathsAndFileState(
-            expectedTrackedPaths = "test.kt",
+        assertFileActionsAndFileState(
+            expectedFileActions = "test.kt DELETED test.js.txt",
             expectedFileState = "test.txt: golden",
         )
     }
 
     @Test
-    fun `UPDATE mode - tracking does not record when disabled`() {
+    fun `updateTestDataFile - records the edit for the editing test`() {
+        setupFiles("test.js.txt" to "old")
+        ManagedTestAssertions.recordFileActions = true
+
+        ManagedTestAssertions.updateTestDataFile(tempDir.resolve("test.kt"), tempDir.resolve("test.js.txt"), "new")
+
+        assertFileActionsAndFileState(
+            expectedFileActions = "test.kt UPDATED test.js.txt",
+            expectedFileState = "test.js.txt: new",
+        )
+    }
+
+    @Test
+    fun `updateTestDataFile - records nothing when the content is the same`() {
+        setupFiles("test.js.txt" to "same")
+        ManagedTestAssertions.recordFileActions = true
+
+        ManagedTestAssertions.updateTestDataFile(tempDir.resolve("test.kt"), tempDir.resolve("test.js.txt"), "same")
+
+        assertFileActionsAndFileState(
+            expectedFileActions = "",
+            expectedFileState = "test.js.txt: same",
+        )
+    }
+
+    @Test
+    fun `updateTestDataFile - records the edit and a later deletion as a deletion for the editing test`() {
+        setupFiles(
+            "test.txt" to "golden",
+            "test.js.txt" to "old",
+        )
+        ManagedTestAssertions.recordFileActions = true
+
+        ManagedTestAssertions.updateTestDataFile(tempDir.resolve("test.kt"), tempDir.resolve("test.js.txt"), "new")
+        runAssertion(variantChain = listOf("js"), actual = null, mode = TestDataManagerMode.UPDATE)
+
+        assertFileActionsAndFileState(
+            expectedFileActions = "test.kt DELETED test.js.txt",
+            expectedFileState = "test.txt: golden",
+        )
+    }
+
+    @Test
+    fun `UPDATE mode - records nothing when disabled`() {
         setupFiles()  // No expected files
-        ManagedTestAssertions.trackUpdatedPaths = false
+        ManagedTestAssertions.recordFileActions = false
 
         runAssertion(variantChain = emptyList(), actual = "new content", mode = TestDataManagerMode.UPDATE)
 
-        assertTrackedPathsAndFileState(
-            expectedTrackedPaths = "",
+        assertFileActionsAndFileState(
+            expectedFileActions = "",
             expectedFileState = "test.txt: new content",
         )
     }
 
     @Test
-    fun `UPDATE mode - tracking does not record when content matches`() {
+    fun `UPDATE mode - records nothing when content matches`() {
         setupFiles("test.txt" to "content")
-        ManagedTestAssertions.trackUpdatedPaths = true
+        ManagedTestAssertions.recordFileActions = true
 
         runAssertion(variantChain = emptyList(), actual = "content", mode = TestDataManagerMode.UPDATE)
 
-        assertTrackedPathsAndFileState(
-            expectedTrackedPaths = "",
+        assertFileActionsAndFileState(
+            expectedFileActions = "",
             expectedFileState = "test.txt: content",
         )
     }
 
     @Test
-    fun `drainUpdatedTestDataPaths clears set after drain`() {
+    fun `drainFileActions clears actions after drain`() {
         setupFiles()  // No expected files
-        ManagedTestAssertions.trackUpdatedPaths = true
+        ManagedTestAssertions.recordFileActions = true
 
         runAssertion(variantChain = emptyList(), actual = "content", mode = TestDataManagerMode.UPDATE)
 
-        assertTrackedPaths("test.kt")
+        assertFileActions("test.kt CREATED test.txt")
 
         // Second drain is expected to have nothing
-        assertTrackedPathsAndFileState(
-            expectedTrackedPaths = "",
+        assertFileActionsAndFileState(
+            expectedFileActions = "",
             expectedFileState = "test.txt: content",
         )
+    }
+
+    private fun findExpectedFileName(variantChain: TestVariantChain): String =
+        ManagedTestAssertions.findExpectedFile(tempDir.resolve("test.kt"), variantChain, extension = ".txt").fileName.toString()
+
+    @Test
+    fun `findExpectedFile - most specific variant exists`() {
+        setupFiles("test.txt" to "golden", "test.knm.txt" to "knm", "test.js.txt" to "js")
+        assertEquals("test.js.txt", findExpectedFileName(listOf("knm", "js")))
+    }
+
+    @Test
+    fun `findExpectedFile - falls back to a less specific variant`() {
+        setupFiles("test.txt" to "golden", "test.knm.txt" to "knm")
+        assertEquals("test.knm.txt", findExpectedFileName(listOf("knm", "js")))
+    }
+
+    @Test
+    fun `findExpectedFile - falls back to the golden file`() {
+        setupFiles("test.txt" to "golden")
+        assertEquals("test.txt", findExpectedFileName(listOf("knm", "js")))
+    }
+
+    @Test
+    fun `findExpectedFile - no file exists`() {
+        setupFiles()
+        assertEquals("test.txt", findExpectedFileName(listOf("knm", "js")))
+    }
+
+    private fun getWriteTargetFileName(variantChain: TestVariantChain): String =
+        ManagedTestAssertions.getWriteTargetFile(tempDir.resolve("test.kt"), variantChain, extension = ".txt").fileName.toString()
+
+    @Test
+    fun `getWriteTargetFile - golden`() {
+        setupFiles("test.txt" to "golden")
+        assertEquals("test.txt", getWriteTargetFileName(emptyList()))
+    }
+
+    @Test
+    fun `getWriteTargetFile - last variant regardless of existing files`() {
+        setupFiles("test.txt" to "golden", "test.knm.txt" to "knm")
+        assertEquals("test.js.txt", getWriteTargetFileName(listOf("knm", "js")))
+    }
+
+    private fun findFallbackFileName(variantChain: TestVariantChain): String? =
+        ManagedTestAssertions.findFallbackFile(tempDir.resolve("test.kt"), variantChain, extension = ".txt")?.fileName?.toString()
+
+    @Test
+    fun `findFallbackFile - skips the write target`() {
+        setupFiles("test.txt" to "golden", "test.knm.txt" to "knm", "test.js.txt" to "js")
+        assertEquals("test.knm.txt", findFallbackFileName(listOf("knm", "js")))
+    }
+
+    @Test
+    fun `findFallbackFile - falls back to the golden file`() {
+        setupFiles("test.txt" to "golden", "test.js.txt" to "js")
+        assertEquals("test.txt", findFallbackFileName(listOf("knm", "js")))
+    }
+
+    @Test
+    fun `findFallbackFile - golden has no fallback`() {
+        setupFiles("test.txt" to "golden")
+        assertEquals(null, findFallbackFileName(emptyList()))
+    }
+
+    @Test
+    fun `compound test data extension - the variant goes before the extension`() {
+        tempDir.resolve("script.test.kts").writeText("golden\n")
+        val fileNames = listOf("script.test.kts", "script.ll.test.kts", "script.test.ll.kts")
+
+        runAssertion(testDataFileName = "script.test.kts", variantChain = listOf("ll"), actual = "ll", extension = ".test.kts")
+
+        assertFileState(
+            fileNames = fileNames,
+            expected = """
+                script.test.kts: golden
+                script.ll.test.kts: ll
+            """,
+        )
+
+        val expectedFile = ManagedTestAssertions.findExpectedFile(tempDir.resolve("script.test.kts"), listOf("ll"), extension = ".test.kts")
+        assertEquals("script.ll.test.kts", expectedFile.fileName.toString())
     }
 }

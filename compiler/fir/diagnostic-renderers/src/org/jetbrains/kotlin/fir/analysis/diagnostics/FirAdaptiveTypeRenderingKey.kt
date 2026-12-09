@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.fir.analysis.diagnostics
 
-import org.jetbrains.kotlin.diagnostics.DiagnosticBaseContext
+import org.jetbrains.kotlin.diagnostics.DiagnosticContext
 import org.jetbrains.kotlin.diagnostics.rendering.RenderingContext
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionHolder
@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.resolve.toSymbol
 import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterLookupTag
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeErrorLookupTag
 import org.jetbrains.kotlin.fir.types.ConeClassLikeLookupTag
 import org.jetbrains.kotlin.fir.types.ConeIntersectionType
@@ -42,7 +43,7 @@ import org.jetbrains.kotlin.types.model.TypeConstructorMarker
  * - prints inner classes with generic outer types in the correct way, i.e., with the type arguments on the outer types when necessary
  */
 object FirAdaptiveTypeRenderingKey : RenderingContext.Key<Map<ConeKotlinType, String>>("ADAPTIVE_RENDERED_TYPES") {
-    override fun compute(objectsToRender: Collection<Any?>, diagnosticContext: DiagnosticBaseContext): Map<ConeKotlinType, String> {
+    override fun compute(objectsToRender: Collection<Any?>, diagnosticContext: DiagnosticContext): Map<ConeKotlinType, String> {
         val coneTypes = buildList {
             objectsToRender.filterIsInstanceTo<ConeKotlinType, _>(this)
             objectsToRender.filterIsInstance<Iterable<*>>().flatMapTo(this) { it.filterIsInstance<ConeKotlinType>() }
@@ -127,11 +128,15 @@ object FirAdaptiveTypeRenderingKey : RenderingContext.Key<Map<ConeKotlinType, St
                     ?: (this@toFinalRepresentation as? ConeTypeParameterLookupTag)?.typeParameterSymbol
 
             if (typeParameterSymbol != null) {
-                append(" (of ")
-                appendSafe(FirDiagnosticRenderers.TYPE_PARAMETER_OWNER_SYMBOL.render(typeParameterSymbol.containingDeclarationSymbol))
-                append(")")
+                this.renderTypeParameterOrigin(typeParameterSymbol)
             }
         }
+    }
+
+    fun StringBuilder.renderTypeParameterOrigin(typeParameterSymbol: FirTypeParameterSymbol) {
+        append(" (of ")
+        appendSafe(FirDiagnosticRenderers.TYPE_PARAMETER_OWNER_SYMBOL.render(typeParameterSymbol.containingDeclarationSymbol))
+        append(")")
     }
 
     private fun StringBuilder.appendClassLikeTemplate(symbol: FirClassLikeSymbol<*>) {

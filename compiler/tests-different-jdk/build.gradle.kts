@@ -9,9 +9,10 @@ plugins {
 
 dependencies {
     testImplementation(testFixtures(project(":compiler:tests-common-new")))
+    testRuntimeOnly(testFixtures(project(":compiler:tests-common-new")))
     testImplementation(project(":compiler:tests-common-new", "testsJarConfig"))
-    testImplementation(testFixtures(project(":compiler:fir:fir2ir")))
-    testImplementation(project(":compiler:fir:fir2ir", "testsJarConfig"))
+    testImplementation(testFixtures(project(":compiler:jvm.tests")))
+    testImplementation(project(":compiler:jvm.tests", "testsJarConfig"))
 
     testImplementation(libs.junit.platform.suite)
     testImplementation(kotlinStdlib())
@@ -61,9 +62,9 @@ projectTests {
             filter.includeTestsMatching("org.jetbrains.kotlin.codegen.jdk.$testName")
 
             testFederation {
-                // No smoke tests are defined here, yet, and 'CustomJvmTargetOnJvmBaseTest' is defined to fail if no tests are executed
-                smokeTests { skip() }
-                contractTests { skip() }
+                notCompatibleWithTestFederation(
+                    "No smoke tests are defined here, yet, and 'CustomJvmTargetOnJvmBaseTest' is defined to fail if no tests are executed"
+                )
             }
 
             systemProperty("kotlin.test.default.jvm.target", "${if (target <= 8) "1." else ""}$target")

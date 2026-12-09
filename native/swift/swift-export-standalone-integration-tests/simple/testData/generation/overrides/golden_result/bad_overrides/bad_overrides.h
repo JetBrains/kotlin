@@ -27,6 +27,6 @@ void * weird_B_init_allocate();
 
 _Bool weird_B_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * __kt);
 
-_Bool weird_B_throws(void * self);
+_Bool weird_B_throws(void * self, void *_Nullable * _Nonnull _out_error);
 
 NS_ASSUME_NONNULL_END

@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.low.level.api.fir
 
 import com.intellij.psi.PsiElement
+import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.analysis.low.level.api.fir.services.FirRenderingOptions
 import org.jetbrains.kotlin.analysis.low.level.api.fir.services.firRenderingOptions
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.cache.LLFirSessionCache
@@ -16,6 +17,10 @@ import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModul
 import org.jetbrains.kotlin.analysis.test.framework.services.libraries.CompiledLibraryProvider
 import org.jetbrains.kotlin.analysis.test.framework.services.libraries.TestModuleDecompiler
 import org.jetbrains.kotlin.analysis.test.framework.services.libraries.TestModuleDecompilerDirectory
+import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode
+import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfigurator
+import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.platform.CommonPlatforms
 import org.jetbrains.kotlin.platform.js.JsPlatforms
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
@@ -25,10 +30,18 @@ import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.services.*
 
 abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest() {
-    override val configurator = AnalysisApiFirLibraryBinaryDecompiledTestConfigurator()
+    override val configurator: AnalysisApiTestConfigurator = AnalysisApiFirLibraryBinaryDecompiledTestConfigurator()
 
     override fun configureTest(builder: TestConfigurationBuilder) {
-        val renderingOptionsBuilder = FirRenderingOptions.Builder().apply { renderKtText = true }
+        val renderingOptionsBuilder = FirRenderingOptions.Builder().apply {
+            renderKtText = true
+
+            // The FIR source kind of a library declaration only depends on the test mode: the IDE mode builds FIR from stubs, which
+            // have a source, while the Standalone mode deserializes FIR from library files without one. `checkSourceKind` checks it
+            // in all tests, and it's only rendered for the tests that check where library declarations come from, so that the
+            // Standalone tests share the results of the IDE mode tests otherwise.
+            renderSourceKind = false
+        }
 
         builder.forTestsMatching("*/js/*") {
             this.defaultsProviderBuilder.targetPlatform = JsPlatforms.defaultJsPlatform
@@ -43,6 +56,7 @@ abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest()
         builder.forTestsMatching("*/containerSource/*") {
             renderingOptionsBuilder.renderKtFileName = true
             renderingOptionsBuilder.renderContainerSource = true
+            renderingOptionsBuilder.renderSourceKind = true
         }
         super.configureTest(builder)
         with(builder) {
@@ -61,7 +75,55 @@ abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest()
         val session = LLFirSessionCache.getInstance(mainModule.ktModule.project).getSession(ktModule, preferBinary = true)
         val fir = FirDeclarationForCompiledElementSearcher(session).findNonLocalDeclaration(declaration)
 
-        testServices.assertions.assertEqualsToTestOutputFile(renderActualFir(fir, declaration, testServices.firRenderingOptions))
+        checkSourceKind(fir, testServices)
+        val actual = buildString {
+            append(renderActualFir(fir, declaration, testServices.firRenderingOptions))
+            if (Directives.RENDER_TYPE_REFERENCES in testServices.moduleStructure.allDirectives) {
+                appendTypeReferences(declaration, FirDeclarationForCompiledElementSearcher(session))
+            }
+        }
+
+        testServices.assertions.assertEqualsToTestOutputFile(actual)
+    }
+
+    /**
+     * Renders the deserialized type ref of each type reference of [declaration], except the ones of annotations,
+     * or `null` if it has none.
+     *
+     * `getOrBuildFir` returns it for a type reference of a binary dependency. The library module of this test is analyzed by itself,
+     * so the [searcher] is called directly.
+     */
+    private fun StringBuilder.appendTypeReferences(declaration: KtDeclaration, searcher: FirDeclarationForCompiledElementSearcher) {
+        val typeReferences = buildList {
+            declaration.accept(object : KtTreeVisitorVoid() {
+                override fun visitAnnotationEntry(annotationEntry: KtAnnotationEntry) {}
+
+                override fun visitTypeReference(typeReference: KtTypeReference) {
+                    add(typeReference)
+                    super.visitTypeReference(typeReference)
+                }
+            })
+        }
+
+        appendLine()
+        appendLine("TYPE REFERENCES:")
+        for (typeReference in typeReferences) {
+            val fir = searcher.findTypeReference(typeReference)
+            appendLine("${typeReference.text} -> ${fir?.render() ?: "null"}")
+        }
+    }
+
+    /**
+     * Checks that the source kind of [fir] is the one expected in the test mode, as most tests don't render it.
+     */
+    private fun checkSourceKind(fir: FirDeclaration, testServices: TestServices) {
+        val expectedSourceKind = when (configurator.analysisApiMode) {
+            AnalysisApiMode.Ide -> KtRealSourceElementKind
+            AnalysisApiMode.Standalone -> null
+        }
+        testServices.assertions.assertEquals(expectedSourceKind, fir.source?.kind) {
+            "Unexpected FIR source kind of a library declaration in ${configurator.analysisApiMode} mode"
+        }
     }
 
     private fun getElementToSearch(ktFile: KtFile, moduleStructure: TestModuleStructure): KtDeclaration? {
@@ -98,5 +160,9 @@ abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest()
 
     private object Directives : SimpleDirectivesContainer() {
         val DECLARATION_TYPE by stringDirective("DECLARATION_TYPE")
+
+        // The cases with this directive should move to the Analysis API `typeReferenceInResolvedDeclaration` tests, and the directive
+        // should be dropped, once the Analysis API supports union types
+        val RENDER_TYPE_REFERENCES by directive("Render the deserialized type ref of each type reference of the declaration")
     }
 }

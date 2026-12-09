@@ -5,28 +5,28 @@
 
 package org.jetbrains.kotlin.fir.analysis.checkers.syntax
 
-import com.intellij.psi.PsiElement
-import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.fir.syntax.withSyntax
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.diagnostics.SourceElementPositioningStrategies
+import org.jetbrains.kotlin.diagnostics.PositioningStrategyKinds
 import org.jetbrains.kotlin.diagnostics.reportOn
+import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirWhenExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.requireFeatureSupport
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
-import org.jetbrains.kotlin.fir.analysis.getChild
+import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.expressions.FirWhenBranch
 import org.jetbrains.kotlin.fir.expressions.FirWhenExpression
-import org.jetbrains.kotlin.lexer.KtTokens
 
-object FirWhenGuardChecker : FirExpressionSyntaxChecker<FirWhenExpression, PsiElement>() {
+object FirWhenGuardChecker : FirWhenExpressionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    override fun checkPsiOrLightTree(
-        element: FirWhenExpression,
-        source: KtSourceElement,
-    ) {
-        for (branch in element.branches) {
-            checkBranch(element, branch)
+    override fun check(expression: FirWhenExpression) {
+        if (expression.source == null) return
+
+        for (branch in expression.branches) {
+            checkBranch(expression, branch)
         }
     }
 
@@ -40,13 +40,13 @@ object FirWhenGuardChecker : FirExpressionSyntaxChecker<FirWhenExpression, PsiEl
 
         source.requireFeatureSupport(
             LanguageFeature.WhenGuards,
-            positioningStrategy = SourceElementPositioningStrategies.WHEN_GUARD,
+            positioningStrategyKind = PositioningStrategyKinds.WHEN_GUARD,
         )
 
         if (element.subjectVariable == null) {
             reporter.reportOn(source, FirErrors.WHEN_GUARD_WITHOUT_SUBJECT)
         } else {
-            if (source.getChild(KtTokens.COMMA, depth = 1) != null) {
+            if (withSyntax { source.getChild(KotlinSyntaxTokenIds.COMMA, depth = 1) } != null) {
                 reporter.reportOn(source, FirErrors.COMMA_IN_WHEN_CONDITION_WITH_WHEN_GUARD)
             }
         }

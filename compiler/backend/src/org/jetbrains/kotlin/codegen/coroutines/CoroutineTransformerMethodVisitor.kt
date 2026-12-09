@@ -177,7 +177,7 @@ class CoroutineTransformerMethodVisitor(
         }
         dropSuspendLambdaParameterMarkers(methodNode)
 
-        if (!config.nullOutSpilledCoroutineLocalsUsingStdlibFunction && !config.enableDebugMode) {
+        if (!config.nullOutSpilledCoroutineLocalsUsingStdlibFunction) {
             updateLvtAccordingToLiveness(methodNode, isForNamedFunction, stateLabels)
         }
 
@@ -202,7 +202,7 @@ class CoroutineTransformerMethodVisitor(
             val lineNumber = findSuspensionPointLineNumber(suspensionPoint)?.line ?: 0
 
             val visibleLocals = localVariables.filter { variableNode ->
-                variableNode.name != SUSPEND_FUNCTION_COMPLETION_PARAMETER_NAME &&
+                !variableNode.isCompletion() &&
                         (instructions.indexOf(variableNode.start) < instructions.indexOf(suspensionPoint.suspensionCallBegin) &&
                                 instructions.indexOf(suspensionPoint.suspensionCallBegin) < instructions.indexOf(variableNode.end))
             }
@@ -945,15 +945,10 @@ class CoroutineTransformerMethodVisitor(
                 insertBefore(suspension.suspensionCallBegin, withInstructionAdapter {
                     load(continuationIndex, AsmTypes.OBJECT_TYPE)
 
-                    if (!config.enableDebugMode && spillableVariable.shouldSpillNull) {
-                        if (config.nullOutSpilledCoroutineLocalsUsingStdlibFunction) {
-                            putOnStack(spillableVariable)
-                            invokeNullOutSpilledVariable()
-                        } else {
-                            aconst(null)
-                        }
-                    } else {
-                        putOnStack(spillableVariable)
+                    putOnStack(spillableVariable)
+                    // Dead variables are spilled only with nullOutSpilledCoroutineLocalsUsingStdlibFunction.
+                    if (spillableVariable.shouldSpillNull) {
+                        invokeNullOutSpilledVariable()
                     }
 
                     putfield(
@@ -1118,8 +1113,7 @@ class CoroutineTransformerMethodVisitor(
                     checkWhetherVariableWillBeVisible(methodNode, slot, suspensionCallBeginIndex)
 
             val needToSpill = livenessFrame.isAlive(slot) ||
-                    (config.nullOutSpilledCoroutineLocalsUsingStdlibFunction || config.enableDebugMode) &&
-                    (visibleByDebugger || willBeVisibleByDebugger)
+                    config.nullOutSpilledCoroutineLocalsUsingStdlibFunction && (visibleByDebugger || willBeVisibleByDebugger)
             if (!needToSpill) continue
 
             if (value === StrictBasicValue.NULL_VALUE) {
@@ -1811,10 +1805,12 @@ private fun updateLvtAccordingToLiveness(method: MethodNode, isForNamedFunction:
             continue
         }
         // $completion is used for stepping
-        if (variable.name == SUSPEND_FUNCTION_COMPLETION_PARAMETER_NAME) {
+        if (variable.isCompletion()) {
             // There can be multiple $completion variables because of inlining, do not duplicate them
-            if (method.localVariables.any { it.name == SUSPEND_FUNCTION_COMPLETION_PARAMETER_NAME }) continue
+            if (method.localVariables.any { it.isCompletion() }) continue
 
+            // An inlined lambda's `$completion` carries a scope number with inline scopes, but here it becomes the method's own.
+            variable.name = SUSPEND_FUNCTION_COMPLETION_PARAMETER_NAME
             method.extendCompletionsRange(variable, getLastParameterIndex(method.desc, method.access))
             continue
         }
@@ -1825,6 +1821,10 @@ private fun updateLvtAccordingToLiveness(method: MethodNode, isForNamedFunction:
         }
     }
 }
+
+// With inline scopes, the `$completion` of an inlined lambda carries a scope number.
+private fun LocalVariableNode.isCompletion(): Boolean =
+    name.dropInlineScopeInfo() == SUSPEND_FUNCTION_COMPLETION_PARAMETER_NAME
 
 // $completion should behave like ordinary parameter - span the whole function,
 // unlike other parameters, it is safe to do so, since it always will have some value

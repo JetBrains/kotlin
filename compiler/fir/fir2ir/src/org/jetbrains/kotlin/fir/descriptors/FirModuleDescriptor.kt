@@ -51,18 +51,15 @@ class FirModuleDescriptor private constructor(
         }
 
     override fun getPackage(fqName: FqName): PackageViewDescriptor {
-        val symbolProvider = session.symbolProvider
-        if (symbolProvider.hasPackage(fqName)) {
-            return FirPackageViewDescriptor(fqName, this)
-        }
-        error("Module $moduleData doesn't contain package $fqName")
+        shouldNotBeCalled()
     }
 
     override fun getSubPackagesOf(fqName: FqName, nameFilter: (Name) -> Boolean): Collection<FqName> {
         shouldNotBeCalled()
     }
 
-    override var allDependencyModules: List<ModuleDescriptor> = emptyList()
+    override val allDependencyModules: List<ModuleDescriptor>
+        get() = shouldNotBeCalled()
 
     override val expectedByModules: List<ModuleDescriptor>
         get() = shouldNotBeCalled()

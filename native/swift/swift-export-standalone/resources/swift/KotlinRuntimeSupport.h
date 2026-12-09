@@ -44,6 +44,9 @@ float KotlinBridgeable_Float_unbox(void * ref);
 void * KotlinBridgeable_Double_box(double value);
 double KotlinBridgeable_Double_unbox(void * ref);
 
+void * KotlinBridgeable_Char_box(uint16_t value);
+uint16_t KotlinBridgeable_Char_unbox(void * ref);
+
 // _KotlinBridgeable bridge functions for String
 void * KotlinBridgeable_String_box(NSString * value);
 NSString * KotlinBridgeable_String_unbox(void * ref);
@@ -52,16 +55,28 @@ NSString * KotlinBridgeable_String_unbox(void * ref);
 void * KotlinBridgeable_Array_box(NSArray * value);
 NSArray * KotlinBridgeable_Array_unbox(void * ref);
 
-void * KotlinBridgeable_Set_box(void * value);
-void * KotlinBridgeable_Set_unbox(void * ref);
+void * KotlinBridgeable_Set_box(NSSet * value);
+NSSet * KotlinBridgeable_Set_unbox(void * ref);
 
-void * KotlinBridgeable_Dictionary_box(void * value);
-void * KotlinBridgeable_Dictionary_unbox(void * ref);
+void * KotlinBridgeable_Dictionary_box(NSDictionary * value);
+NSDictionary * KotlinBridgeable_Dictionary_unbox(void * ref);
 
 // _KotlinBridgeable type-tag dispatch for __createBridgeable
 int32_t KotlinBridgeable_getTypeTag(void * ref);
 void KotlinBridgeable_disposeRef(void * ref);
 
 void * Kotlin_SwiftExport_allocInstanceForSwiftSubclass(Class swiftSubclass);
+
+_Bool _kotlin_swift_Iterator_hasNext(void * self);
+
+void * _Nullable _kotlin_swift_Iterator_next(void * self);
+
+void * _kotlin_swift_Collection_iterator(void * self);
+
+int32_t _kotlin_swift_List_size_get(void * self);
+
+void * _Nullable _kotlin_swift_List_get(void * self, int32_t index);
+
+void * _Nullable _kotlin_swift_MutableList_set(void * self, int32_t index, void * _Nullable element);
 
 NS_ASSUME_NONNULL_END

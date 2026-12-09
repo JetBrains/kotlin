@@ -15,25 +15,26 @@ import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.FirRegularClassBuilder
-import org.jetbrains.kotlin.fir.declarations.builder.buildProperty
 import org.jetbrains.kotlin.fir.declarations.builder.buildNamedFunction
+import org.jetbrains.kotlin.fir.declarations.builder.buildProperty
 import org.jetbrains.kotlin.fir.declarations.builder.buildValueParameter
-import org.jetbrains.kotlin.fir.declarations.impl.FirDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirCallableDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusWithLazyEffectiveVisibility
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedClassLikeDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedClassLikeDeclarationStatusWithLazyEffectiveVisibility
 import org.jetbrains.kotlin.fir.declarations.utils.hasBackingFieldAttr
 import org.jetbrains.kotlin.fir.expressions.builder.buildEmptyExpressionBlock
-import org.jetbrains.kotlin.fir.symbols.impl.FirRegularPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.fir.types.ConeTypeProjection
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
-import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.fir.types.toLookupTag
 import org.jetbrains.kotlin.name.CallableId
-import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
 
 // Note: The fake source elements of the generated enum members should be distinct per the contract of `KtSourceElement`. Hence, the
@@ -41,8 +42,6 @@ import org.jetbrains.kotlin.name.StandardClassIds
 
 fun FirRegularClassBuilder.generateValuesFunction(
     moduleData: FirModuleData,
-    packageFqName: FqName,
-    classFqName: FqName,
     makeExpect: Boolean = false,
     origin: FirDeclarationOrigin = FirDeclarationOrigin.Source,
 ) {
@@ -52,8 +51,6 @@ fun FirRegularClassBuilder.generateValuesFunction(
         status,
         resolvePhase,
         moduleData,
-        packageFqName,
-        classFqName,
         makeExpect,
         origin,
     )
@@ -65,8 +62,6 @@ fun generateValuesFunction(
     classStatus: FirDeclarationStatus,
     classResolvePhase: FirResolvePhase,
     moduleData: FirModuleData,
-    packageFqName: FqName,
-    classFqName: FqName,
     makeExpect: Boolean = false,
     origin: FirDeclarationOrigin = FirDeclarationOrigin.Source,
 ): FirNamedFunction {
@@ -99,7 +94,7 @@ fun generateValuesFunction(
             isExpect = makeExpect
         }
         isLocal = classStatus.visibility == Visibilities.Local
-        symbol = FirNamedFunctionSymbol(CallableId(packageFqName, classFqName, ENUM_VALUES))
+        symbol = FirNamedFunctionSymbol(CallableId(classSymbol.classId, ENUM_VALUES))
         resolvePhase = classResolvePhase
         body = buildEmptyExpressionBlock().also {
             it.replaceConeTypeOrNull(returnTypeRef.coneType)
@@ -111,8 +106,6 @@ fun generateValuesFunction(
 
 fun FirRegularClassBuilder.generateValueOfFunction(
     moduleData: FirModuleData,
-    packageFqName: FqName,
-    classFqName: FqName,
     makeExpect: Boolean = false,
     origin: FirDeclarationOrigin = FirDeclarationOrigin.Source,
 ) {
@@ -122,8 +115,6 @@ fun FirRegularClassBuilder.generateValueOfFunction(
         status,
         resolvePhase,
         moduleData,
-        packageFqName,
-        classFqName,
         makeExpect,
         origin,
     )
@@ -135,8 +126,6 @@ fun generateValueOfFunction(
     classStatus: FirDeclarationStatus,
     classResolvePhase: FirResolvePhase,
     moduleData: FirModuleData,
-    packageFqName: FqName,
-    classFqName: FqName,
     makeExpect: Boolean = false,
     origin: FirDeclarationOrigin = FirDeclarationOrigin.Source,
 ): FirNamedFunction {
@@ -161,7 +150,7 @@ fun generateValueOfFunction(
             isExpect = makeExpect
         }
         isLocal = classStatus.visibility == Visibilities.Local
-        symbol = FirNamedFunctionSymbol(CallableId(packageFqName, classFqName, ENUM_VALUE_OF))
+        symbol = FirNamedFunctionSymbol(CallableId(classSymbol.classId, ENUM_VALUE_OF))
         valueParameters += buildValueParameter vp@{
             val valueParameterSource = classSource
                 ?.fakeElement(KtFakeSourceElementKind.EnumGeneratedDeclaration.ValueOfFunction.Parameter)
@@ -196,8 +185,6 @@ fun generateValueOfFunction(
 
 fun FirRegularClassBuilder.generateEntriesGetter(
     moduleData: FirModuleData,
-    packageFqName: FqName,
-    classFqName: FqName,
     makeExpect: Boolean = false,
     origin: FirDeclarationOrigin = FirDeclarationOrigin.Source,
 ) {
@@ -207,8 +194,6 @@ fun FirRegularClassBuilder.generateEntriesGetter(
         status,
         resolvePhase,
         moduleData,
-        packageFqName,
-        classFqName,
         makeExpect,
         origin,
     )
@@ -220,8 +205,6 @@ fun generateEntriesGetter(
     classStatus: FirDeclarationStatus,
     classResolvePhase: FirResolvePhase,
     moduleData: FirModuleData,
-    packageFqName: FqName,
-    classFqName: FqName,
     makeExpect: Boolean = false,
     origin: FirDeclarationOrigin = FirDeclarationOrigin.Source,
 ): FirProperty {
@@ -253,7 +236,7 @@ fun generateEntriesGetter(
         }
         isLocal = classStatus.visibility == Visibilities.Local
 
-        symbol = FirRegularPropertySymbol(CallableId(packageFqName, classFqName, ENUM_ENTRIES))
+        symbol = FirRegularPropertySymbol(CallableId(classSymbol.classId, ENUM_ENTRIES))
         resolvePhase = classResolvePhase
 
         val getterTypeRefSource =
@@ -283,18 +266,24 @@ fun generateEntriesGetter(
 }
 
 @OptIn(FirImplementationDetail::class)
-private fun createStatus(parentStatus: FirDeclarationStatus): FirDeclarationStatusImpl {
+private fun createStatus(parentStatus: FirDeclarationStatus): FirCallableDeclarationStatusImpl {
     return when (parentStatus) {
-        is FirResolvedDeclarationStatusImpl -> FirResolvedDeclarationStatusImpl(
+        is FirResolvedCallableDeclarationStatusImpl,
+        is FirResolvedClassLikeDeclarationStatusImpl -> FirResolvedCallableDeclarationStatusImpl(
             Visibilities.Public,
-            Modality.FINAL,
+            FINAL,
             parentStatus.effectiveVisibility
         )
-        is FirResolvedDeclarationStatusWithLazyEffectiveVisibility -> FirResolvedDeclarationStatusWithLazyEffectiveVisibility(
+        is FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility -> FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility(
             Visibilities.Public,
-            Modality.FINAL,
+            FINAL,
             parentStatus.lazyEffectiveVisibility,
         )
-        else -> FirDeclarationStatusImpl(Visibilities.Public, Modality.FINAL)
+        is FirResolvedClassLikeDeclarationStatusWithLazyEffectiveVisibility -> FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility(
+            Visibilities.Public,
+            FINAL,
+            parentStatus.lazyEffectiveVisibility,
+        )
+        else -> FirCallableDeclarationStatusImpl(Visibilities.Public, Modality.FINAL)
     }
 }

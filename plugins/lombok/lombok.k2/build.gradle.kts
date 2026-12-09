@@ -14,8 +14,13 @@ dependencies {
     compileOnly(project(":compiler:fir:plugin.api"))
     // Required for JVM specific FIR elements.
     compileOnly(project(":compiler:fir:fir-jvm"))
-    // Required to access 'FirErrors.MISSING_DEPENDENCY_CLASS'.
+    // TODO(KT-90146): Required to access various utility functions.
+    compileOnly(project(":compiler:fir:resolve"))
+    // TODO(KT-90146): Required to access various utility functions.
+    // Required to access FirError.
     compileOnly(project(":compiler:fir:checkers:checkers.common"))
+    // Required to access FirMetadataSource
+    compileOnly(project(":compiler:fir:fir2ir"))
 
     compileOnly(project(":compiler:ir.tree"))
     compileOnly(project(":compiler:ir.backend.common"))

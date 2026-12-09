@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.testFederation.Domain.CompilerPlugins
 import org.jetbrains.kotlin.testFederation.testFederation
 
 plugins {
@@ -15,18 +16,27 @@ dependencies {
 
     testFixturesApi(intellijCore())
     testFixturesApi(project(":compiler:fir:resolve"))
-    testFixturesApi(testFixtures(project(":compiler:tests-common")))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure")))
     testFixturesApi(testFixtures(project(":analysis:analysis-test-framework")))
     testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
+    testFixturesImplementation(project(":core:language.targets.common"))
+    testFixturesApi(testFixtures(project(":analysis:test-data-manager")))
     testFixturesImplementation(testFixtures(project(":js:js.tests")))
-    testFixturesImplementation(testFixtures(project(":compiler:tests-spec")))
 }
 
 sourceSets {
     "main" { none() }
     "test" { generatedTestDir() }
     "testFixtures" { projectDefault() }
+}
+
+if (!kotlinBuildProperties.isTeamcityBuild.get()) {
+    testDataManager {
+        // The compiler's diagnostic tests are the golden tests of the LL diagnostic tests
+        mustRunAfterProjects.add(":compiler:jvm.tests")
+        mustRunAfterProjects.add(":plugins:plugin-sandbox")
+        mustRunAfterProjects.add(":plugins:scripting:scripting-tests")
+    }
 }
 
 kotlin {
@@ -46,10 +56,7 @@ kotlin {
 
 projectTests {
     testTask(
-        javaLauncher = JdkMajorVersion.JDK_1_8,
         maxHeapSize = testMaxHeapSizeLarge,
-        // Use Parallel GC because this test runs on JDK 8.
-        garbageCollector = GarbageCollector.Parallel,
         defineJDKEnvVariables = listOf(
             JdkMajorVersion.JDK_11_0, // TestsWithJava11 and others
             JdkMajorVersion.JDK_17_0, // TestsWithJava17 and others
@@ -61,6 +68,7 @@ projectTests {
             smokeTests {
                 includeAutoSamples(percentage = 1)
             }
+            contractTestsFor(CompilerPlugins)
         }
     }
 
@@ -68,7 +76,6 @@ projectTests {
 
     testData(project(":compiler").isolated, "testData/diagnostics")
     testData(project(":compiler").isolated, "testData/codegen")
-    testData(project(":compiler:tests-spec").isolated, "testData/diagnostics")
     testData(project(":compiler:fir:raw-fir").isolated, "testData")
     testData(project(":js:js.translator").isolated, "testData/_commonFiles")
     testData(project(":plugins:scripting:scripting-tests").isolated, "testData/diagnostics")

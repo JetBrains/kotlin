@@ -7,18 +7,16 @@ package org.jetbrains.kotlin.analysis.api.fir.symbols
 
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.*
-import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
-import org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSessionBoundOwner
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.findPsi
 import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
-import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
-import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolLocation
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecificEntries
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.synthetic.FirSyntheticProperty
@@ -30,21 +28,18 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
-internal interface KaFirSymbol<out S : FirBasedSymbol<*>> : KaSymbol, KaLifetimeOwner {
+internal interface KaFirSymbol<out S : FirBasedSymbol<*>> : KaSymbol, KaFirSessionBoundOwner {
     /**
      * The underlying [FirBasedSymbol] which is used to provide other property implementations.
      */
     val firSymbol: S
 
-    val analysisSession: KaFirSession
-    val builder: KaSymbolByFirBuilder get() = analysisSession.firSymbolBuilder
 
-    override val token: KaLifetimeToken get() = analysisSession.token
-    override val origin: KaSymbolOrigin get() = withValidityAssertion { symbolOrigin() }
-    override val psi: PsiElement? get() = withValidityAssertion { findPsi() }
+    override val origin: KaSymbolOrigin get() = entryPointImplementation { symbolOrigin() }
+    override val psi: PsiElement? get() = entryPointImplementation { findPsi() }
 
     override val realPsi: PsiElement?
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi ?: when (origin) {
                 KaSymbolOrigin.SOURCE,
                 KaSymbolOrigin.LIBRARY,
@@ -57,7 +52,7 @@ internal interface KaFirSymbol<out S : FirBasedSymbol<*>> : KaSymbol, KaLifetime
         }
 
     override val anchorPsi: PsiElement?
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             realPsi ?: firSymbol.source?.psi
         }
 }
@@ -142,6 +137,7 @@ internal tailrec fun FirDeclaration.ktSymbolOrigin(): KaSymbolOrigin = when (ori
             this is FirSyntheticProperty || this is FirSyntheticPropertyAccessor -> KaSymbolOrigin.JAVA_SYNTHETIC_PROPERTY
             origin is FirDeclarationOrigin.Synthetic.ForwardDeclaration -> KaSymbolOrigin.NATIVE_FORWARD_DECLARATION
             origin is FirDeclarationOrigin.Synthetic.DestructuringDeclarationContainer -> KaSymbolOrigin.SOURCE
+            origin is FirDeclarationOrigin.Synthetic.DanglingTypeParameter -> KaSymbolOrigin.SOURCE_MEMBER_GENERATED
 
             else -> errorWithAttachment("Invalid FirDeclarationOrigin ${origin::class.simpleName}") {
                 withFirEntry("firToGetOrigin", this@ktSymbolOrigin)

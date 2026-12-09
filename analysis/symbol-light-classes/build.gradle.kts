@@ -12,12 +12,13 @@ plugins {
 
 dependencies {
     implementation(project(":compiler:psi:psi-api"))
-    implementation(project(":compiler:frontend.java"))
+    implementation(project(":compiler:psi:psi-utils"))
     implementation(project(":core:compiler.common"))
     implementation(project(":analysis:light-classes-base"))
     implementation(project(":compiler:backend.common.jvm"))
     implementation(project(":analysis:analysis-api-platform-interface"))
     implementation(project(":analysis:analysis-api"))
+    implementation(project(":analysis:analysis-internal-utils"))
     implementation(project(":analysis:decompiled:light-classes-for-decompiled"))
     implementation(intellijCore())
     implementation(kotlinxCollectionsImmutable())
@@ -44,7 +45,7 @@ sourceSets {
 
 projectTests {
     testTask(
-        defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_11_0, JdkMajorVersion.JDK_17_0)
+        defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_11_0, JdkMajorVersion.JDK_17_0, JdkMajorVersion.JDK_21_0)
     ) {
         testFederation {
             smokeTests {

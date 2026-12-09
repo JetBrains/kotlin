@@ -4,7 +4,6 @@
 
 package org.jetbrains.dokka
 
-import org.jetbrains.dokka.utilities.cast
 import java.io.File
 import java.io.Serializable
 
@@ -14,8 +13,6 @@ internal object DokkaDefaults {
     val outputDir: File = File("./dokka")
     const val failOnWarning: Boolean = false
     const val suppressObviousFunctions: Boolean = true
-    const val suppressInheritedMembers: Boolean = false
-
     const val sourceSetDisplayName: String = "JVM"
     const val sourceSetName: String = "main"
     val analysisPlatform: Platform = Platform.DEFAULT
@@ -111,31 +108,23 @@ internal interface DokkaConfiguration : Serializable {
     val pluginsConfiguration: List<PluginConfiguration>
     val suppressObviousFunctions: Boolean
     val includes: Set<File>
-    val suppressInheritedMembers: Boolean
-
     /**
-     * Whether coroutines dispatchers should be shutdown after
-     * generating documentation via [DokkaGenerator.generate].
-     * Additionally, whether the Analysis API and IJ platform global
-     * services should be shutdown.
+     * Whether global Analysis API and IntelliJ Platform services should be
+     * shut down after generating documentation.
      *
-     * If this is enabled, Coroutines *and* the Analysis API *and* IntelliJ
-     * platform classes should no longer be used after the documentation is generated once.
-     *
-     * For example, it effectively stops all background threads associated with
-     * coroutines in order to make classes unloadable by the JVM,
-     * and rejects all new tasks with [RejectedExecutionException]
+     * If this is enabled, the Analysis API and IntelliJ platform classes
+     * should no longer be used after the documentation is generated once.
      *
      * This is primarily useful for multi-module builds where global services
-     * can be shut down after each module's partial task to avoid
-     * possible memory leaks.
+     * can be shut down after each module's partial task to avoid possible
+     * memory leaks.
      *
      * However, this can lead to problems in specific lifecycles where
      * global services are shared and will be reused after documentation generation,
      * and closing it down will leave the build in an inoperable state.
      * One such example is unit tests, for which finalization should be disabled.
      */
-    val finalizeCoroutines: Boolean
+    val disposeGlobalAnalysisServices: Boolean
 
     enum class SerializationFormat : Serializable {
         JSON, XML

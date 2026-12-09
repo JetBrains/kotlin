@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -8,15 +8,17 @@ package org.jetbrains.kotlin.analysis.api.fir.contracts
 import org.jetbrains.kotlin.analysis.api.contracts.description.*
 import org.jetbrains.kotlin.analysis.api.contracts.description.KaContractConstantValue.KaContractConstantType
 import org.jetbrains.kotlin.analysis.api.contracts.description.booleans.*
-import org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSessionBoundOwner
+import org.jetbrains.kotlin.analysis.api.fir.contracts.description.*
+import org.jetbrains.kotlin.analysis.api.fir.contracts.description.KaFirContractReturnsContractEffectDeclarations.KaFirContractReturnsNotNullEffectDeclaration
+import org.jetbrains.kotlin.analysis.api.fir.contracts.description.KaFirContractReturnsContractEffectDeclarations.KaFirContractReturnsSpecificValueEffectDeclaration
+import org.jetbrains.kotlin.analysis.api.fir.contracts.description.KaFirContractReturnsContractEffectDeclarations.KaFirContractReturnsSuccessfullyEffectDeclaration
+import org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.*
 import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.fir.utils.withSymbolAttachment
-import org.jetbrains.kotlin.analysis.api.impl.base.contracts.description.*
-import org.jetbrains.kotlin.analysis.api.impl.base.contracts.description.KaBaseContractReturnsContractEffectDeclarations.KaBaseContractReturnsNotNullEffectDeclaration
-import org.jetbrains.kotlin.analysis.api.impl.base.contracts.description.KaBaseContractReturnsContractEffectDeclarations.KaBaseContractReturnsSpecificValueEffectDeclaration
-import org.jetbrains.kotlin.analysis.api.impl.base.contracts.description.KaBaseContractReturnsContractEffectDeclarations.KaBaseContractReturnsSuccessfullyEffectDeclaration
-import org.jetbrains.kotlin.analysis.api.impl.base.contracts.description.booleans.*
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
 import org.jetbrains.kotlin.contracts.description.*
 import org.jetbrains.kotlin.fir.contracts.description.*
 import org.jetbrains.kotlin.fir.diagnostics.ConeDiagnostic
@@ -25,21 +27,21 @@ import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 
+context(analysisSession: KaFirSession)
 internal fun KtEffectDeclaration<ConeKotlinType, ConeDiagnostic>.coneEffectDeclarationToAnalysisApi(
-    builder: KaSymbolByFirBuilder,
     firFunctionSymbol: KaFirNamedFunctionSymbol
 ): KaContractEffectDeclaration =
-    accept(ConeContractDescriptionElementToAnalysisApi(builder, firFunctionSymbol), Unit) as KaContractEffectDeclaration
+    accept(ConeContractDescriptionElementToAnalysisApi(analysisSession, firFunctionSymbol), Unit) as KaContractEffectDeclaration
 
 private class ConeContractDescriptionElementToAnalysisApi(
-    private val builder: KaSymbolByFirBuilder,
+    override val analysisSession: KaFirSession,
     private val firFunctionSymbol: KaFirNamedFunctionSymbol
-) : KtContractDescriptionVisitor<Any, Unit, ConeKotlinType, ConeDiagnostic>() {
+) : KtContractDescriptionVisitor<Any, Unit, ConeKotlinType, ConeDiagnostic>(), KaFirSessionBoundOwner {
 
     override fun visitConditionalEffectDeclaration(
         conditionalEffect: ConeConditionalEffectDeclaration,
         data: Unit
-    ): KaContractConditionalContractEffectDeclaration = KaBaseContractConditionalContractEffectDeclaration(
+    ): KaContractConditionalContractEffectDeclaration = KaFirContractConditionalContractEffectDeclaration(
         conditionalEffect.effect.accept(),
         conditionalEffect.condition.accept()
     )
@@ -50,11 +52,11 @@ private class ConeContractDescriptionElementToAnalysisApi(
     ): KaContractReturnsContractEffectDeclaration =
         when (val value = returnsEffect.value) {
             ConeContractConstantValues.NULL ->
-                KaBaseContractReturnsSpecificValueEffectDeclaration(KaBaseContractConstantValue(KaContractConstantType.NULL, builder.token))
-            ConeContractConstantValues.NOT_NULL -> KaBaseContractReturnsNotNullEffectDeclaration(builder.token)
-            ConeContractConstantValues.WILDCARD -> KaBaseContractReturnsSuccessfullyEffectDeclaration(builder.token)
-            is KtBooleanConstantReference -> KaBaseContractReturnsSpecificValueEffectDeclaration(
-                KaBaseContractConstantValue(
+                KaFirContractReturnsSpecificValueEffectDeclaration(KaFirContractConstantValue(KaContractConstantType.NULL, token))
+            ConeContractConstantValues.NOT_NULL -> KaFirContractReturnsNotNullEffectDeclaration(token)
+            ConeContractConstantValues.WILDCARD -> KaFirContractReturnsSuccessfullyEffectDeclaration(token)
+            is KtBooleanConstantReference -> KaFirContractReturnsSpecificValueEffectDeclaration(
+                KaFirContractConstantValue(
                     when (value) {
                         ConeContractConstantValues.TRUE -> KaContractConstantType.TRUE
                         ConeContractConstantValues.FALSE -> KaContractConstantType.FALSE
@@ -62,7 +64,7 @@ private class ConeContractDescriptionElementToAnalysisApi(
                             withEntry("value", value) { value.toString() }
                         }
                     },
-                    builder.token
+                    token
                 )
             )
             else -> errorWithAttachment("Can't convert ${returnsEffect::class} to the Analysis API")  {
@@ -71,7 +73,7 @@ private class ConeContractDescriptionElementToAnalysisApi(
         }
 
     override fun visitCallsEffectDeclaration(callsEffect: KtCallsEffectDeclaration<ConeKotlinType, ConeDiagnostic>, data: Unit): KaContractCallsInPlaceContractEffectDeclaration =
-        KaBaseContractCallsInPlaceContractEffectDeclaration(
+        KaFirContractCallsInPlaceContractEffectDeclaration(
             backingValueParameterReference = callsEffect.valueParameterReference.accept(),
             backingOccurrencesRange = callsEffect.kind,
         )
@@ -80,7 +82,7 @@ private class ConeContractDescriptionElementToAnalysisApi(
         returnsResultOfEffect: KtReturnsResultOfDeclaration<ConeKotlinType, ConeDiagnostic>,
         data: Unit,
     ): KaContractReturnsResultOfEffectDeclaration =
-        KaBaseContractReturnsResultOfEffectDeclaration(
+        KaFirContractReturnsResultOfEffectDeclaration(
             returnsResultOfEffect.valueParameterReference.accept(),
         )
 
@@ -88,14 +90,14 @@ private class ConeContractDescriptionElementToAnalysisApi(
         returnsParameterEffect: KtReturnsParameterDeclaration<ConeKotlinType, ConeDiagnostic>,
         data: Unit,
     ): KaContractReturnsParameterEffectDeclaration =
-        KaBaseContractReturnsParameterEffectDeclaration(
+        KaFirContractReturnsParameterEffectDeclaration(
             returnsParameterEffect.valueParameterReference.accept(),
         )
 
     override fun visitLogicalBinaryOperationContractExpression(
         binaryLogicExpression: ConeBinaryLogicExpression,
         data: Unit
-    ): KaContractBinaryLogicExpression = KaBaseContractBinaryLogicExpression(
+    ): KaContractBinaryLogicExpression = KaFirContractBinaryLogicExpression(
         binaryLogicExpression.left.accept(),
         binaryLogicExpression.right.accept(),
         when (binaryLogicExpression.kind) {
@@ -105,32 +107,32 @@ private class ConeContractDescriptionElementToAnalysisApi(
     )
 
     override fun visitLogicalNot(logicalNot: ConeLogicalNot, data: Unit): KaContractLogicalNotExpression =
-        KaBaseContractLogicalNotExpression(logicalNot.arg.accept())
+        KaFirContractLogicalNotExpression(logicalNot.arg.accept())
 
     override fun visitIsInstancePredicate(isInstancePredicate: ConeIsInstancePredicate, data: Unit): KaContractIsInstancePredicateExpression =
-        KaBaseContractIsInstancePredicateExpression(
+        KaFirContractIsInstancePredicateExpression(
             isInstancePredicate.arg.accept(),
-            builder.typeBuilder.buildKtType(isInstancePredicate.type),
+            analysisSession.firSymbolBuilder.typeBuilder.buildKtType(isInstancePredicate.type),
             isInstancePredicate.isNegated
         )
 
     override fun visitIsNullPredicate(isNullPredicate: ConeIsNullPredicate, data: Unit): KaContractIsNullPredicateExpression =
-        KaBaseContractIsNullPredicateExpression(isNullPredicate.arg.accept(), isNullPredicate.isNegated)
+        KaFirContractIsNullPredicateExpression(isNullPredicate.arg.accept(), isNullPredicate.isNegated)
 
     override fun visitBooleanConstantDescriptor(
         booleanConstantDescriptor: ConeBooleanConstantReference,
         data: Unit
     ): KaContractBooleanConstantExpression =
         when (booleanConstantDescriptor) {
-            ConeContractConstantValues.TRUE -> KaBaseContractBooleanConstantExpression(true, builder.token)
-            ConeContractConstantValues.FALSE -> KaBaseContractBooleanConstantExpression(false, builder.token)
+            ConeContractConstantValues.TRUE -> KaFirContractBooleanConstantExpression(true, token)
+            ConeContractConstantValues.FALSE -> KaFirContractBooleanConstantExpression(false, token)
             else -> error("Can't convert $booleanConstantDescriptor to Analysis API")
         }
 
     override fun visitHoldsInEffectDeclaration(
         holdsInEffect: KtHoldsInEffectDeclaration<ConeKotlinType, ConeDiagnostic>,
         data: Unit,
-    ): KaContractHoldsInEffectDeclaration = KaBaseContractHoldsInEffectDeclaration(
+    ): KaContractHoldsInEffectDeclaration = KaFirContractHoldsInEffectDeclaration(
         backingCondition = holdsInEffect.argumentsCondition.accept(),
         backingValueParameterReference = holdsInEffect.valueParameterReference.accept(),
     )
@@ -138,7 +140,7 @@ private class ConeContractDescriptionElementToAnalysisApi(
     override fun visitConditionalReturnsDeclaration(
         conditionalEffect: KtConditionalReturnsDeclaration<ConeKotlinType, ConeDiagnostic>,
         data: Unit
-    ): KaContractConditionalContractEffectDeclaration = KaBaseContractConditionalContractEffectDeclaration(
+    ): KaContractConditionalContractEffectDeclaration = KaFirContractConditionalContractEffectDeclaration(
         backingEffect = conditionalEffect.returnsEffect.accept(),
         backingCondition = conditionalEffect.argumentsCondition.accept(),
     )
@@ -153,23 +155,23 @@ private class ConeContractDescriptionElementToAnalysisApi(
         data: Unit
     ): KaContractBooleanValueParameterExpression {
         val parameterValue = visitValueParameterReference(booleanValueParameterReference)
-        return KaBaseContractBooleanValueParameterExpression(parameterValue)
+        return KaFirContractBooleanValueParameterExpression(parameterValue)
     }
 
     private fun visitValueParameterReference(valueParameterReference: ConeValueParameterReference): KaContractParameterValue {
         val parameterSymbol = when (val index = valueParameterReference.parameterIndex) {
             -1 -> firFunctionSymbol.receiverParameter
-                ?: with(firFunctionSymbol.analysisSession) {
+                ?: context(analysisSession) {
                     val containingClass = firFunctionSymbol.containingDeclaration
                     requireWithAttachment(containingClass is KaClassSymbol, { "Unexpected containing class" }) {
                         if (containingClass != null) {
-                            withSymbolAttachment("containingDeclaration", this@with, containingClass)
+                            withSymbolAttachment("containingDeclaration", containingClass)
                         }
 
-                        withSymbolAttachment("functionSymbol", this@with, firFunctionSymbol)
+                        withSymbolAttachment("functionSymbol", firFunctionSymbol)
                     }
 
-                    return KaBaseContractOwnerParameterValue(containingClass)
+                    return KaFirContractOwnerParameterValue(containingClass)
                 }
 
             in firFunctionSymbol.valueParameters.indices -> firFunctionSymbol.valueParameters[index]
@@ -181,7 +183,7 @@ private class ConeContractDescriptionElementToAnalysisApi(
                 }
         }
 
-        return KaBaseContractExplicitParameterValue(parameterSymbol)
+        return KaFirContractExplicitParameterValue(parameterSymbol)
     }
 
     // Util function to avoid hard coding names of the classes. Type inference will do a better job figuring out the best type to cast to.

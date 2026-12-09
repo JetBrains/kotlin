@@ -127,9 +127,6 @@ class FirDeclarationOverloadabilityHelperImpl(val session: FirSession) : FirDecl
         )
     }
 
-    /**
-     * See [org.jetbrains.kotlin.resolve.calls.results.createForPossiblyShadowedExtension]
-     */
     private fun createSignatureForPossiblyShadowedExtension(declaration: FirCallableSymbol<*>): FlatSignature<FirCallableSymbol<*>> {
         val valueParameters = (declaration as? FirFunctionSymbol<*>)?.valueParameterSymbols.orEmpty()
 

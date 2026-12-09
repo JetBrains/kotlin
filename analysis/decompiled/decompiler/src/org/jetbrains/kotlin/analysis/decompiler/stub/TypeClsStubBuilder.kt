@@ -38,6 +38,10 @@ import org.jetbrains.kotlin.utils.doNothing
 // TODO: see DescriptorRendererOptions.excludedTypeAnnotationClasses for decompiler
 private val ANNOTATIONS_NOT_LOADED_FOR_TYPES = setOf(StandardNames.FqNames.parameterName)
 private val CONTEXT_FUNCTION_TYPE_PARAMS_ARGUMENT_NAME = Name.identifier("count")
+private val CONTINUATION_FQ_NAMES = setOf(
+    StandardNames.CONTINUATION_INTERFACE_FQ_NAME,
+    FqName("kotlin.coroutines.experimental.Continuation"),
+)
 
 const val COMPILED_DEFAULT_PARAMETER_VALUE = "COMPILED_CODE"
 
@@ -50,21 +54,79 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
     ) {
         val typeReference = KotlinPlaceHolderStubImpl<KtTypeReference>(parent = parent, elementType = KtNodeTypes.TYPE_REFERENCE)
 
-        val allAnnotationsInType = loadTypeAnnotations(type)
-        val annotations = allAnnotationsInType.filterNot {
-            val isTopLevelClass = !it.classId.isNestedClass
-            isTopLevelClass && it.classId.asSingleFqName() in ANNOTATIONS_NOT_LOADED_FOR_TYPES
+        val richErrors = type.richErrors(c.typeTable)
+        if (richErrors.isNotEmpty()) {
+            createUnionTypeStub(typeReference, type, richErrors, additionalAnnotations(), loadTypeAnnotations)
+        } else {
+            createTypeElementStubs(typeReference, type, additionalAnnotations(), loadTypeAnnotations, withFlexibleUpperBound = true)
         }
+    }
 
-        val allAnnotations = additionalAnnotations() + annotations.map { AnnotationWithTarget(it, null) }
+    /**
+     * A union type shares [type] with its primary type, so the primary type is built from [type] as if it had no [richErrors].
+     * The annotations and the abbreviation of the union itself come from the union-specific fields of [type].
+     *
+     * A flexible [type] is a flexible type whose lower bound is the union, so its upper bound belongs to the union, not to the
+     * primary type.
+     */
+    private fun createUnionTypeStub(
+        typeReference: KotlinPlaceHolderStubImpl<KtTypeReference>,
+        type: Type,
+        richErrors: List<Type>,
+        additionalAnnotations: List<AnnotationWithTarget>,
+        loadTypeAnnotations: (Type) -> List<AnnotationWithArgs>,
+    ) {
+        val unionAnnotations = loadUnionTypeAnnotations(type).filterLoadedForTypes()
+        val annotations = additionalAnnotations + unionAnnotations.map { AnnotationWithTarget(it, null) }
+        createTypeAnnotationStubs(typeReference, annotations, typeModifiers = emptySet())
+
+        val unionType = KotlinUnionTypeStubImpl(
+            parent = typeReference,
+            upperBound = createKotlinTypeBeanWithoutAnnotations(type.flexibleUpperBound(c.typeTable)),
+            abbreviatedType = type.unionAbbreviatedType(c.typeTable)?.let(::createKotlinClassTypeBeanWithoutAnnotations),
+        )
+
+        val primaryTypeReference = KotlinPlaceHolderStubImpl<KtTypeReference>(parent = unionType, elementType = KtNodeTypes.TYPE_REFERENCE)
+        createTypeElementStubs(
+            primaryTypeReference,
+            type,
+            additionalAnnotations = emptyList(),
+            loadTypeAnnotations,
+            withFlexibleUpperBound = false,
+        )
+
+        for (richError in richErrors) {
+            createTypeReferenceStub(unionType, richError)
+        }
+    }
+
+    private fun loadUnionTypeAnnotations(type: Type): List<AnnotationWithArgs> =
+        type.unionTypeAnnotationList.map { c.components.annotationLoader.loadAnnotation(it, c.nameResolver) }
+
+    private fun List<AnnotationWithArgs>.filterLoadedForTypes(): List<AnnotationWithArgs> = filterNot {
+        val isTopLevelClass = !it.classId.isNestedClass
+        isTopLevelClass && it.classId.asSingleFqName() in ANNOTATIONS_NOT_LOADED_FOR_TYPES
+    }
+
+    private fun createTypeElementStubs(
+        typeReference: KotlinPlaceHolderStubImpl<KtTypeReference>,
+        type: Type,
+        additionalAnnotations: List<AnnotationWithTarget>,
+        loadTypeAnnotations: (Type) -> List<AnnotationWithArgs>,
+        withFlexibleUpperBound: Boolean,
+    ) {
+        val annotations = loadTypeAnnotations(type).filterLoadedForTypes()
+        val allAnnotations = additionalAnnotations + annotations.map { AnnotationWithTarget(it, null) }
 
         when {
             type.hasClassName() || type.hasTypeAliasName() ->
-                createClassReferenceTypeStub(typeReference, type, allAnnotations)
-            type.hasTypeParameter() ->
-                createTypeParameterStub(typeReference, type, c.typeParameters[type.typeParameter], allAnnotations)
-            type.hasTypeParameterName() ->
-                createTypeParameterStub(typeReference, type, c.nameResolver.getName(type.typeParameterName), allAnnotations)
+                createClassReferenceTypeStub(typeReference, type, allAnnotations, withFlexibleUpperBound)
+            type.hasTypeParameter() -> createTypeParameterStub(
+                typeReference, type, c.typeParameters[type.typeParameter], allAnnotations, withFlexibleUpperBound,
+            )
+            type.hasTypeParameterName() -> createTypeParameterStub(
+                typeReference, type, c.nameResolver.getName(type.typeParameterName), allAnnotations, withFlexibleUpperBound,
+            )
             else -> {
                 doNothing()
             }
@@ -76,10 +138,16 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
     else
         parent
 
-    private fun createTypeParameterStub(parent: KotlinStubBaseImpl<*>, type: Type, name: Name, annotations: List<AnnotationWithTarget>) {
+    private fun createTypeParameterStub(
+        parent: KotlinStubBaseImpl<*>,
+        type: Type,
+        name: Name,
+        annotations: List<AnnotationWithTarget>,
+        withFlexibleUpperBound: Boolean,
+    ) {
         createTypeAnnotationStubs(parent, type, annotations)
-        val upperBoundType = if (type.hasFlexibleTypeCapabilitiesId()) {
-            createKotlinTypeBean(type.flexibleUpperBound(c.typeTable)!!)
+        val upperBoundType = if (withFlexibleUpperBound && type.hasFlexibleTypeCapabilitiesId()) {
+            createKotlinTypeBeanWithoutAnnotations(type.flexibleUpperBound(c.typeTable)!!)
         } else null
 
         val typeParameterClassId = ClassId.topLevel(FqName.topLevel(name))
@@ -104,6 +172,7 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
         parent: KotlinStubBaseImpl<*>,
         type: Type,
         annotations: List<AnnotationWithTarget>,
+        withFlexibleUpperBound: Boolean,
     ) {
         if (type.hasFlexibleTypeCapabilitiesId()) {
             val id = c.nameResolver.getString(type.flexibleTypeCapabilitiesId)
@@ -118,7 +187,7 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
         }
 
         val classId = c.nameResolver.getClassId(if (type.hasClassName()) type.className else type.typeAliasName)
-        val abbreviatedType = type.abbreviatedType(c.typeTable)?.let { createKotlinClassTypeBean(it) }
+        val abbreviatedType = type.abbreviatedType(c.typeTable)?.let(::createKotlinClassTypeBeanWithoutAnnotations)
 
         val shouldBuildAsFunctionType = isBuiltinFunctionClass(classId) && type.argumentList.none { it.projection == Projection.STAR }
         if (shouldBuildAsFunctionType) {
@@ -153,66 +222,167 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
             return
         }
 
-        createTypeAnnotationStubs(parent, type, annotations)
+        // A function type can't have star-projected parameters, so a suspend one is written as its `SuspendFunctionN` type,
+        // like its bean
+        val isSuspendFunctionType = Flags.SUSPEND_TYPE.get(type.flags) && isBuiltinFunctionClass(classId)
+        val [typeClassId, typeArguments] = if (isSuspendFunctionType) {
+            val arguments = suspendFunctionTypeArguments(type)
+            StandardNames.getSuspendFunctionClassId(arguments.size - 1) to arguments
+        } else {
+            classId to type.argumentList
+        }
+
+        val typeModifiers = if (isSuspendFunctionType) emptySet() else getTypeModifiersAsWritten(type)
+        createTypeAnnotationStubs(parent, annotations, typeModifiers)
 
         val outerTypeChain = generateSequence(type) { it.outerType(c.typeTable) }.toList()
 
         createStubForTypeName(
-            classId,
+            typeClassId,
             nullableTypeParent(parent, type),
             abbreviatedType = abbreviatedType,
             upperBoundFun = { level ->
-                if (level == 0) createKotlinTypeBean(type.flexibleUpperBound(c.typeTable))
-                else createKotlinTypeBean(outerTypeChain.getOrNull(level)?.flexibleUpperBound(c.typeTable))
+                when {
+                    level != 0 -> createKotlinTypeBeanWithoutAnnotations(outerTypeChain.getOrNull(level)?.flexibleUpperBound(c.typeTable))
+                    withFlexibleUpperBound -> createKotlinTypeBeanWithoutAnnotations(type.flexibleUpperBound(c.typeTable))
+                    else -> null
+                }
             },
             bindTypeArguments = { userTypeStub, index ->
-                outerTypeChain.getOrNull(index)?.let { createTypeArgumentListStub(userTypeStub, it.argumentList) }
+                val arguments = if (index == 0) typeArguments else outerTypeChain.getOrNull(index)?.argumentList
+                arguments?.let { createTypeArgumentListStub(userTypeStub, it) }
             },
         )
     }
 
-    fun createKotlinTypeBean(type: Type?): KotlinTypeBean? {
-        if (type == null) return null
+    /**
+     * Creates a bean of [type] with its own type annotations.
+     */
+    fun createKotlinTypeBean(type: Type?): KotlinTypeBean? = type?.let { createKotlinTypeBean(it, loadTypeAnnotationBeans(it)) }
+
+    /**
+     * Creates a bean of [type] without annotations, for the upper bound of a flexible type and for an abbreviation, which get
+     * the annotations of the lower bound and of the expanded type, as in `FirTypeDeserializer`.
+     */
+    private fun createKotlinTypeBeanWithoutAnnotations(type: Type?): KotlinTypeBean? = type?.let { createKotlinTypeBean(it, emptyList()) }
+
+    private fun createKotlinClassTypeBeanWithoutAnnotations(type: Type): KotlinClassTypeBean = createKotlinClassTypeBean(type, emptyList())
+
+    private fun createKotlinTypeBean(type: Type, annotations: List<KotlinAnnotationBean>): KotlinTypeBean {
+        val lowerBound = createRigidTypeBean(type, annotations)
+        val upperBound = createKotlinTypeBeanWithoutAnnotations(type.flexibleUpperBound(c.typeTable)) ?: return lowerBound
+        return KotlinFlexibleTypeBean(lowerBound, upperBound)
+    }
+
+    private fun loadTypeAnnotationBeans(type: Type): List<KotlinAnnotationBean> =
+        c.components.annotationLoader.loadTypeAnnotations(type, c.nameResolver).toAnnotationBeans()
+
+    private fun List<AnnotationWithArgs>.toAnnotationBeans(): List<KotlinAnnotationBean> = map { KotlinAnnotationBean(it.classId, it.args) }
+
+    /**
+     * Like a union type stub, a union type bean shares [type] with its primary type, which gets [annotations].
+     */
+    private fun createRigidTypeBean(type: Type, annotations: List<KotlinAnnotationBean>): KotlinRigidTypeBean {
+        val primaryType = createRigidNonUnionTypeBean(type, annotations)
+        val richErrors = type.richErrors(c.typeTable)
+        if (richErrors.isEmpty()) return primaryType
+
+        return KotlinUnionTypeBean(
+            primaryType = primaryType,
+            errorTypes = richErrors.map { requireNotNull(createKotlinTypeBean(it)) },
+            abbreviatedType = type.unionAbbreviatedType(c.typeTable)?.let(::createKotlinClassTypeBeanWithoutAnnotations),
+            annotations = loadUnionTypeAnnotations(type).toAnnotationBeans(),
+        )
+    }
+
+    private fun createRigidNonUnionTypeBean(type: Type, annotations: List<KotlinAnnotationBean>): KotlinRigidTypeBean {
         val definitelyNotNull = Flags.DEFINITELY_NOT_NULL_TYPE.get(type.flags)
-        val lowerBound = when {
+        return when {
             type.hasTypeParameter() ->
                 KotlinTypeParameterTypeBean(
                     c.typeParameters[type.typeParameter].asString(),
                     type.nullable,
-                    definitelyNotNull
+                    definitelyNotNull,
+                    annotations,
                 )
             type.hasTypeParameterName() ->
                 KotlinTypeParameterTypeBean(
                     c.nameResolver.getString(type.typeParameterName),
                     type.nullable,
-                    definitelyNotNull
+                    definitelyNotNull,
+                    annotations,
                 )
-            else -> createKotlinClassTypeBean(type)
+            else -> createKotlinClassTypeBean(type, annotations)
         }
-        val upperBoundBean = createKotlinTypeBean(type.flexibleUpperBound(c.typeTable))
-        return if (upperBoundBean != null) {
-            KotlinFlexibleTypeBean(lowerBound, upperBoundBean)
-        } else lowerBound
     }
 
-    private fun createKotlinClassTypeBean(type: Type): KotlinClassTypeBean {
+    private fun createKotlinClassTypeBean(type: Type, annotations: List<KotlinAnnotationBean>): KotlinClassTypeBean {
         val classId = c.nameResolver.getClassId(if (type.hasClassName()) type.className else type.typeAliasName)
+        val abbreviatedType = type.abbreviatedType(c.typeTable)?.let(::createKotlinClassTypeBeanWithoutAnnotations)
 
-        val arguments = type.argumentList.map { argument ->
-            val kind = argument.projection.toProjectionKind()
-            KotlinTypeArgumentBean(
-                kind,
-                if (kind == KtProjectionKind.STAR) null else createKotlinTypeBean(argument.type(c.typeTable))
-            )
+        if (Flags.SUSPEND_TYPE.get(type.flags) && isBuiltinFunctionClass(classId)) {
+            return createSuspendFunctionTypeBean(type, abbreviatedType, annotations)
         }
 
-        val abbreviatedType = type.abbreviatedType(c.typeTable)?.let { createKotlinClassTypeBean(it) }
+        // The arguments of an inner type are followed by the ones of its outer types, as in `FirTypeDeserializer`
+        val arguments = generateSequence(type) { it.outerType(c.typeTable) }
+            .flatMap { it.argumentList }
+            .map(::createTypeArgumentBean)
+            .toList()
+        return KotlinClassTypeBean(classId, arguments, type.nullable, abbreviatedType, annotations)
+    }
 
-        return KotlinClassTypeBean(classId, arguments, type.nullable, abbreviatedType)
+    /**
+     * Metadata keeps a suspend function type as its `FunctionN` type, whose last parameter is a `Continuation` of the return type.
+     * Like the stub of a suspend function type, the bean is the `SuspendFunctionN` type without that parameter.
+     */
+    private fun createSuspendFunctionTypeBean(
+        type: Type,
+        abbreviatedType: KotlinClassTypeBean?,
+        annotations: List<KotlinAnnotationBean>,
+    ): KotlinClassTypeBean {
+        val arguments = suspendFunctionTypeArguments(type)
+        return KotlinClassTypeBean(
+            classId = StandardNames.getSuspendFunctionClassId(arguments.size - 1),
+            arguments = arguments.map(::createTypeArgumentBean),
+            nullable = type.nullable,
+            abbreviatedType = abbreviatedType,
+            annotations = annotations,
+        )
+    }
+
+    /**
+     * Returns the type arguments of the `SuspendFunctionN` type of the suspend function [type]: its parameters and its return type,
+     * without the `Continuation` parameter of its metadata `FunctionN` type.
+     */
+    private fun suspendFunctionTypeArguments(type: Type): List<Type.Argument> {
+        val arguments = type.argumentList
+        val continuationType = arguments.getOrNull(arguments.size - 2)?.type(c.typeTable)?.takeIf { it.isContinuationType() }
+        val parameters = arguments.dropLast(if (continuationType != null) 2 else 1)
+        val returnType = continuationType?.getArgument(0) ?: arguments.last()
+        return parameters + returnType
+    }
+
+    private fun Type.isContinuationType(): Boolean = hasClassName() && argumentCount == 1 &&
+            c.nameResolver.getClassId(className).asSingleFqName() in CONTINUATION_FQ_NAMES
+
+    private fun createTypeArgumentBean(argument: Type.Argument): KotlinTypeArgumentBean {
+        val kind = argument.projection.toProjectionKind()
+        return KotlinTypeArgumentBean(
+            kind,
+            if (kind == KtProjectionKind.STAR) null else createKotlinTypeBean(argument.type(c.typeTable))
+        )
     }
 
     private fun createTypeAnnotationStubs(parent: KotlinStubBaseImpl<*>, type: Type, annotations: List<AnnotationWithTarget>) {
-        val typeModifiers = getTypeModifiersAsWritten(type)
+        createTypeAnnotationStubs(parent, annotations, getTypeModifiersAsWritten(type))
+    }
+
+    private fun createTypeAnnotationStubs(
+        parent: KotlinStubBaseImpl<*>,
+        annotations: List<AnnotationWithTarget>,
+        typeModifiers: Set<KtModifierKeywordToken>,
+    ) {
         if (annotations.isEmpty() && typeModifiers.isEmpty()) return
         val typeModifiersMask = ModifierMaskUtils.computeMask { it in typeModifiers }
         val modifiersList = KotlinModifierListStubImpl(parent = parent, mask = typeModifiersMask)
@@ -340,7 +510,9 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
                 isMutable = false,
                 hasValOrVar = false,
                 hasDefaultValue = false,
-                functionTypeParameterName = getFunctionTypeParameterName(annotations),
+                // The name of a union type parameter is an annotation of the union, not of its primary type
+                functionTypeParameterName = getFunctionTypeParameterName(annotations)
+                    ?: getFunctionTypeParameterName(loadUnionTypeAnnotations(parameterType)),
                 equalityBoundType = null,
                 kdocText = null,
                 constantInitializer = null,
@@ -525,7 +697,8 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
             val upperBoundProtos = proto.upperBounds(c.typeTable)
             if (upperBoundProtos.isNotEmpty()) {
                 val upperBound = upperBoundProtos.first()
-                if (!upperBound.isDefaultUpperBound()) {
+                // A default bound is written only if it is explicit, which it is if more bounds follow it or it is annotated
+                if (!upperBound.isDefaultUpperBound() || upperBoundProtos.size > 1) {
                     createTypeReferenceStub(typeParameterStub, upperBound)
                 }
                 protosForTypeConstraintList.addAll(upperBoundProtos.drop(1).map { Pair(name, it) })
@@ -638,7 +811,9 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
     private fun Type.isDefaultUpperBound(): Boolean {
         return this.hasClassName() &&
                 c.nameResolver.getClassId(className).let { StandardNames.FqNames.any == it.asSingleFqName().toUnsafe() } &&
-                this.nullable
+                this.nullable &&
+                richErrors(c.typeTable).isEmpty() &&
+                c.components.annotationLoader.loadTypeAnnotations(this, c.nameResolver).isEmpty()
     }
 
     fun createContextReceiverStubs(parent: StubElement<*>, contextReceiverTypes: List<Type>) {

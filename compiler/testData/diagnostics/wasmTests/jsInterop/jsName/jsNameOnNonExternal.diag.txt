@@ -1,0 +1,85 @@
+/jsNameOnNonExternal.kt:11:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:13:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:16:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:17:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:19:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:22:14: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:23:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:25:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:27:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:30:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:31:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:33:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:34:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:36:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:37:13: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:41:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:42:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:45:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:46:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:50:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:52:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:57:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:57:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnNonExternal.kt:61:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:62:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:64:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:65:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:69:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:70:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:72:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:74:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:78:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:80:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:83:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:87:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:90:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:92:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:95:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:96:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:100:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:102:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:103:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnNonExternal.kt:107:9: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.

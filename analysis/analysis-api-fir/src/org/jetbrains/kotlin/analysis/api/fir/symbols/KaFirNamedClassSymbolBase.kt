@@ -1,31 +1,26 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
 import com.intellij.psi.PsiElement
-import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirClassLikeSymbolPointer
-import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirLocalClassFromCompilerPluginSymbolPointer
-import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.createNestedClassLikeSymbolPointer
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.*
 import org.jetbrains.kotlin.analysis.api.fir.utils.withSymbolAttachment
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaCannotCreateSymbolPointerForLocalLibraryDeclarationException
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaUnsupportedSymbolLocation
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.createCompatibleSmartPointer
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolLocation
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
-import org.jetbrains.kotlin.analysis.api.symbols.KaTypeAliasSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
+import org.jetbrains.kotlin.analysis.api.symbols.samConstructor
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.extensions.FirExtensionApiInternals
 import org.jetbrains.kotlin.fir.extensions.FirFunctionCallRefinementExtension
 import org.jetbrains.kotlin.fir.extensions.callRefinementExtensions
 import org.jetbrains.kotlin.fir.extensions.extensionService
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.utils.exceptions.checkWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
@@ -47,7 +42,7 @@ internal sealed class KaFirNamedClassSymbolBase<P : PsiElement> : KaNamedClassSy
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     // Shared Operations
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    override fun createPointer(): KaSymbolPointer<KaNamedClassSymbol> = withValidityAssertion {
+    override fun createPointer(): KaSymbolPointer<KaNamedClassSymbol> = entryPointImplementation {
         if (this is KaFirKtBasedSymbol<*, *>) {
             psiBasedSymbolPointerOfTypeIfSource<KaNamedClassSymbol>()?.let { return it }
         }
@@ -70,7 +65,7 @@ internal sealed class KaFirNamedClassSymbolBase<P : PsiElement> : KaNamedClassSy
     }
 
     override val isFun: Boolean
-        get() = withValidityAssertion { with(analysisSession) { samConstructor != null } }
+        get() = entryPointImplementation { samConstructor != null }
 }
 
 @OptIn(FirExtensionApiInternals::class)
@@ -82,7 +77,7 @@ private fun KaFirNamedClassSymbolBase<*>.createPointerForGeneratedLocalClass(): 
 
     return when (callRefinementExtensions.size) {
         0 -> errorWithAttachment("Generated local class should be owned by one ${FirFunctionCallRefinementExtension.NAME}, but none were found") {
-            withSymbolAttachment("symbol", analysisSession, this@createPointerForGeneratedLocalClass)
+            withSymbolAttachment("symbol", this@createPointerForGeneratedLocalClass)
         }
 
         1 -> {
@@ -91,9 +86,9 @@ private fun KaFirNamedClassSymbolBase<*>.createPointerForGeneratedLocalClass(): 
             val element = anchor.psi
             checkWithAttachment(
                 element is KtElement,
-                { "Element should be ${KtElement::class.simpleName} but was `${element?.let { it::class }}`" }
+                { "Element should be ${KtElement::class.simpleName} but was `${element::class}`" }
             ) {
-                withSymbolAttachment("symbol", analysisSession, this@createPointerForGeneratedLocalClass)
+                withSymbolAttachment("symbol", this@createPointerForGeneratedLocalClass)
                 withPsiEntry("element", element)
             }
             val firOrigin = firSymbol.fir.origin
@@ -101,7 +96,7 @@ private fun KaFirNamedClassSymbolBase<*>.createPointerForGeneratedLocalClass(): 
                 firOrigin is FirDeclarationOrigin.Plugin,
                 { "Expected `FirDeclarationOrigin.Plugin` but was $firOrigin" }
             ) {
-                withSymbolAttachment("symbol", analysisSession, this@createPointerForGeneratedLocalClass)
+                withSymbolAttachment("symbol", this@createPointerForGeneratedLocalClass)
             }
             val psiElementPointer = createCompatibleSmartPointer(element)
             KaFirLocalClassFromCompilerPluginSymbolPointer(psiElementPointer, name, firOrigin.key, this)
@@ -109,7 +104,7 @@ private fun KaFirNamedClassSymbolBase<*>.createPointerForGeneratedLocalClass(): 
 
         else -> {
             errorWithAttachment("Generated local class should be owned by one ${FirFunctionCallRefinementExtension.NAME}, but found ${callRefinementExtensions.map { it.extensionType }}") {
-                withSymbolAttachment("symbol", analysisSession, this@createPointerForGeneratedLocalClass)
+                withSymbolAttachment("symbol", this@createPointerForGeneratedLocalClass)
             }
         }
     }

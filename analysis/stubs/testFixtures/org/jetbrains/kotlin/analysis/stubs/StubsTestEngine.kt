@@ -14,13 +14,17 @@ import com.intellij.util.io.UnsyncByteArrayOutputStream
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtImplementationDetail
+import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinFileStubImpl
+import org.jetbrains.kotlin.psi.stubs.impl.KotlinFunctionStubImpl
+import org.jetbrains.kotlin.psi.stubs.impl.KotlinPropertyAccessorStubImpl
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.services.AssertionsService
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Powers stub-related tests with tools to validate stubs.
@@ -41,6 +45,12 @@ abstract class StubsTestEngine {
         checkPsiElementTypeConsistency(testServices.assertions, fileStub)
         validateSerializers(testServices.assertions, fileStub)
     }
+
+    /**
+     * Validates the stubs of all files of a test together, after [validate] has validated each of them.
+     */
+    context(testContext: AbstractAnalysisApiBasedTest)
+    open fun validateAll(testServices: TestServices, filesAndStubs: List<Pair<KtFile, KotlinFileStubImpl>>) {}
 
     /**
      * String representation of the given [KotlinFileStubImpl].
@@ -68,7 +78,8 @@ abstract class StubsTestEngine {
     /**
      * Validates that the stub tree can be serialized and deserialized correctly.
      *
-     * This means that a stub serializer wrote the same number of bytes to the output stream as it read during deserialization.
+     * This means that a stub serializer wrote the same number of bytes to the output stream as it read during deserialization,
+     * and that each deserialized stub is equivalent to its original.
      */
     private fun validateSerializers(assertions: AssertionsService, fileStub: KotlinFileStubImpl) {
         val deserializedStub = serializeAndDeserializeStub(
@@ -112,6 +123,13 @@ private fun <P : PsiElement, S : StubElement<P>> serializeAndDeserializeStub(
     assertEquals(-1, stubInputStream.read(), "The deserializer has to read the same amount of bytes as the serializer wrote")
     assertEquals(originalStub::class, deserializedStub::class, "The stub class must be the same")
     assertEquals(originalStub.elementType, deserializedStub.elementType, "The stub type must be the same")
+    // Contract descriptions have no structural equality (KT-91918), so a stub with a contract is compared only by its rendering
+    if (originalStub is KotlinStubElement<*> && !originalStub.hasContract()) {
+        assertTrue(
+            originalStub.isEquivalentTo(deserializedStub as KotlinStubElement<*>),
+            "The deserialized stub must be equivalent: $originalStub",
+        )
+    }
 
     for (originalChild in originalStub.childrenStubs) {
         serializeAndDeserializeStub(
@@ -124,6 +142,12 @@ private fun <P : PsiElement, S : StubElement<P>> serializeAndDeserializeStub(
 
     @Suppress("UNCHECKED_CAST")
     return deserializedStub as S
+}
+
+private fun StubElement<*>.hasContract(): Boolean = when (this) {
+    is KotlinFunctionStubImpl -> contract != null
+    is KotlinPropertyAccessorStubImpl -> contract != null
+    else -> false
 }
 
 private class StringEnumerator : AbstractStringEnumerator {

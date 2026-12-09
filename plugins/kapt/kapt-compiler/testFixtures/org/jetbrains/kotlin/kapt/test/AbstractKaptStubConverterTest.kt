@@ -29,14 +29,10 @@ import org.jetbrains.kotlin.test.services.configuration.JvmEnvironmentConfigurat
 abstract class AbstractKaptStubConverterTest(
     private val stubGenerationScheme: StubGenerationScheme,
     private val useCollectionLiteralsBasedAnnotationResolution: Boolean = false,
+    private val headerMode: Boolean = false,
 ) : AbstractKotlinCompilerTest() {
     init {
         doOpenInternalPackagesIfRequired()
-    }
-
-    private val dumpClassifier: String = when {
-        useCollectionLiteralsBasedAnnotationResolution -> "cl"
-        else -> stubGenerationScheme.stringValue.lowercase()
     }
 
     override fun configure(builder: TestConfigurationBuilder): Unit = with(builder) {
@@ -51,11 +47,18 @@ abstract class AbstractKaptStubConverterTest(
             FIR_PARSER with FirParser.LightTree
             +WITH_STDLIB
             STUB_GENERATION_SCHEME with stubGenerationScheme.stringValue
-            TestDumpDirectives.DUMP_CLASSIFIER with dumpClassifier
+            if (stubGenerationScheme == JTREE) {
+                TestDumpDirectives.DUMP_CLASSIFIER with "jtree"
+            }
+            if (headerMode) {
+                +KaptTestDirectives.HEADER_MODE
+            }
             if (useCollectionLiteralsBasedAnnotationResolution) {
                 LANGUAGE with "+${LanguageFeature.CollectionLiteralsBasedAnnotationResolution.name}"
             }
         }
+
+        useMetaTestConfigurators(::KaptMinJavaVersionSkipper)
 
         useConfigurators(
             ::CommonEnvironmentConfigurator,
@@ -79,6 +82,9 @@ abstract class AbstractKaptStubConverterTest(
 open class AbstractKaptStubConverterJTreeTest : AbstractKaptStubConverterTest(StubGenerationScheme.JTREE)
 
 open class AbstractKaptStubConverterDirectTest : AbstractKaptStubConverterTest(StubGenerationScheme.DIRECT)
+
+// Header mode must not change the stubs, so it shares the expected output of the direct scheme.
+open class AbstractKaptStubConverterDirectHeaderModeTest : AbstractKaptStubConverterTest(StubGenerationScheme.DIRECT, headerMode = true)
 
 open class AbstractKaptStubConverterDirectWithCollectionLiteralsTest : AbstractKaptStubConverterTest(
     StubGenerationScheme.DIRECT,

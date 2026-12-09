@@ -41,6 +41,7 @@ internal class TestFederationPlan private constructor(
             isDefaultBranch: Boolean,
             changedDomains: Set<Domain>,
             affectedDomains: Set<Domain>,
+            forcedSubsets: Set<TestSubset>
         ): TestFederationPlan {
             val rows = allDomainInfos.map { domainInfo ->
                 val isChanged = domainInfo.domain in changedDomains
@@ -48,20 +49,32 @@ internal class TestFederationPlan private constructor(
 
                 val changedDependencies = domainInfo.mustRunAllTestsOnChangesIn
                     .filter { it.domain in changedDomains }
+                    .map { it.domain }
+
+                val testSubsets = when {
+                    forcedSubsets.isNotEmpty() -> forcedSubsets.toList()
+                    isAffected -> listOf(AllTests)
+                    else -> listOf(SmokeTests) + changedDomains.sorted().map(::contractTestsSubsetOf)
+                }
+                val subsetReasons = testSubsets.associateWith { subset ->
+                    when (subset) {
+                        AllTests -> when {
+                            forcedSubsets.isNotEmpty() -> "Because subsets were forced"
+                            isDefaultBranch && changedDomains.containsAll(Domain.entries) -> "Because running on the default branch"
+                            isChanged -> "Because this domain is changed"
+                            changedDependencies.isNotEmpty() -> "Because this domain declares $MUST_RUN_ALL_TESTS_REASON_PREFIX: ${changedDependencies.joinToString(", ")}"
+                            else -> ""
+                        }
+                        SmokeTests -> "Because this domain is not changed"
+                        else -> "Because other domain ${Domain.entries.first { contractTestsSubsetOf(it) == subset }.name} is changed"
+                    }
+                }
 
                 PlanEntry(
                     domain = domainInfo.domain,
-                    testSubsets = when {
-                        isAffected -> listOf(AllTests)
-                        else -> listOf(SmokeTests) + changedDomains.sorted().map(::contractTestsSubsetOf)
-                    },
+                    testSubsets = testSubsets,
+                    reasonPerSubset = subsetReasons,
                     isChanged = isChanged,
-                    reason = when {
-                        isDefaultBranch && changedDomains.containsAll(Domain.entries) -> "running on the default branch"
-                        isChanged -> "this domain is changed"
-                        changedDependencies.isNotEmpty() -> "mustRunAllTestsOnChangesIn: ${changedDependencies.joinToString(", ")}"
-                        else -> ""
-                    },
                 )
             }
             return TestFederationPlan(rows)
@@ -95,20 +108,12 @@ internal class TestFederationPlan private constructor(
     internal class PlanEntry(
         val domain: Domain,
         val testSubsets: List<TestSubset>,
+        val reasonPerSubset: Map<TestSubset, String>,
         val isChanged: Boolean,
-        val reason: String,
     )
 }
 
 internal const val ALL_TESTS_EMOJI = "🛡️"
 internal const val SMOKE_TESTS_EMOJI = "🔥"
 internal const val CONTRACT_TESTS_EMOJI = "✍️"
-
-internal fun TestSubset.toEmoji(): String = when (this) {
-    AllTests -> ALL_TESTS_EMOJI
-    SmokeTests -> SMOKE_TESTS_EMOJI
-    else -> {
-        val domain = Domain.entries.first { contractTestsSubsetOf(it) == this }
-        "$CONTRACT_TESTS_EMOJI (${domain.name})"
-    }
-}
+internal const val MUST_RUN_ALL_TESTS_REASON_PREFIX = "mustRunAllTestsOnChangesIn"

@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.LLFirDecla
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.checkInitializerIsResolved
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.checkReturnTypeRefIsResolved
 import org.jetbrains.kotlin.fir.FirElementWithResolveState
-import org.jetbrains.kotlin.fir.canHaveDeferredReturnTypeCalculation
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.getExplicitBackingField
 import org.jetbrains.kotlin.fir.declarations.utils.isConst
@@ -21,11 +20,11 @@ import org.jetbrains.kotlin.fir.resolve.transformers.body.resolve.ImplicitBodyRe
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.types.FirImplicitTypeRef
-import org.jetbrains.kotlin.fir.util.setMultimapOf
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
+import org.jetbrains.kotlin.utils.setMultiMapOf
 
 internal object LLFirImplicitTypesLazyResolver : LLFirLazyResolver(FirResolvePhase.IMPLICIT_TYPES_BODY_RESOLVE) {
     override fun createTargetResolver(target: LLFirResolveTarget): LLFirTargetResolver = LLFirImplicitBodyTargetResolver(target)
@@ -68,7 +67,7 @@ internal class LLImplicitBodyResolveComputationSession : ImplicitBodyResolveComp
         }
     }
 
-    private val postponedSymbols = setMultimapOf<FirCallableSymbol<*>, FirBasedSymbol<*>>()
+    private val postponedSymbols = setMultiMapOf<FirCallableSymbol<*>, FirBasedSymbol<*>>()
 
     /**
      * Postpone the resolution request to [symbol] until [annotation arguments][FirResolvePhase.ANNOTATION_ARGUMENTS] phase
@@ -175,16 +174,6 @@ internal class LLFirImplicitBodyTargetResolver(
 
     override fun doLazyResolveUnderLock(target: FirElementWithResolveState) {
         when (target) {
-            is FirCallableDeclaration if target.canHaveDeferredReturnTypeCalculation -> {
-                val typeCalculator = transformer.returnTypeCalculator.callableCopyTypeCalculator
-                typeCalculator.computeReturnType(target)
-
-                val explicitBackingField = (target as? FirProperty)?.getExplicitBackingField()
-                if (explicitBackingField != null) {
-                    typeCalculator.computeReturnType(explicitBackingField)
-                }
-            }
-
             is FirFunction -> {
                 if (target.returnTypeRef is FirImplicitTypeRef) {
                     resolve(target, BodyStateKeepers.FUNCTION)
@@ -216,6 +205,21 @@ internal class LLFirImplicitBodyTargetResolver(
             }
 
             else -> throwUnexpectedFirElementError(target)
+        }
+
+        target.forEachDeclarationWhichCanHavePostponedSymbols(::publishPostponedSymbols)
+    }
+
+    /**
+     * Fake declarations may have a deferred return type which is computed from the original declaration.
+     */
+    override fun doLazyResolveFakeDeclarationUnderLock(target: FirCallableDeclaration) {
+        val typeCalculator = transformer.returnTypeCalculator.callableCopyTypeCalculator
+        typeCalculator.computeReturnType(target)
+
+        val explicitBackingField = (target as? FirProperty)?.getExplicitBackingField()
+        if (explicitBackingField != null) {
+            typeCalculator.computeReturnType(explicitBackingField)
         }
 
         target.forEachDeclarationWhichCanHavePostponedSymbols(::publishPostponedSymbols)

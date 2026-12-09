@@ -96,6 +96,7 @@ class KtClassBody : KtElementImplStub<KotlinPlaceHolderStub<KtClassBody>>, KtDec
     /**
      * The closing brace `}` of the body, or `null` if it is absent in incomplete code.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     val rBrace: PsiElement?
         get() = node.getChildren(rBraceTokenSet).singleOrNull()?.psi
 
@@ -108,6 +109,7 @@ class KtClassBody : KtElementImplStub<KotlinPlaceHolderStub<KtClassBody>>, KtDec
     /**
      * @return annotations that do not belong to any declaration due to incomplete code or syntax errors
      */
+    @Suppress("unused") // Used externally
     val danglingAnnotations: List<KtAnnotationEntry>
         get() = danglingModifierLists.flatMap { it.annotationEntries }
 

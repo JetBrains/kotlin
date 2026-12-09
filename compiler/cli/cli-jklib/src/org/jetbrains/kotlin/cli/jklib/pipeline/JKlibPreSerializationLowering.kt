@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.builtins.UnsignedType
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.common.runPreSerializationLoweringPhases
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
 import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
@@ -37,10 +38,12 @@ import org.jetbrains.kotlin.config.phaser.PhaserState
 import org.jetbrains.kotlin.ir.InternalSymbolFinderAPI
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
+import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
-import org.jetbrains.kotlin.ir.backend.jklib.JKlibIrMangler
+import org.jetbrains.kotlin.ir.backend.jvm.serialization.JvmIrMangler
 import org.jetbrains.kotlin.ir.classSymbol
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
+import org.jetbrains.kotlin.ir.declarations.IrDeclarationBase
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrPackageFragment
@@ -56,6 +59,11 @@ import org.jetbrains.kotlin.ir.overrides.isEffectivelyPrivate
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
+import org.jetbrains.kotlin.ir.symbols.IrSymbol
+import org.jetbrains.kotlin.ir.types.IrSimpleType
+import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.IrTypeProjection
+import org.jetbrains.kotlin.ir.util.IrTreeSymbolsVisitor
 import org.jetbrains.kotlin.ir.util.KotlinMangler
 import org.jetbrains.kotlin.ir.util.callableId
 import org.jetbrains.kotlin.ir.util.classId
@@ -64,12 +72,20 @@ import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.hasShape
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.util.resolveFakeOverrideOrSelf
+import org.jetbrains.kotlin.ir.validation.IrValidationError
+import org.jetbrains.kotlin.ir.validation.IrValidationSeverity
+import org.jetbrains.kotlin.ir.validation.IrValidatorConfig
+import org.jetbrains.kotlin.ir.validation.validateIr
+import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
+import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
 /**
  * The [PreSerializationSymbols] of the JKlib first phase.
@@ -86,10 +102,6 @@ private class JKlibPreSerializationSymbols(irBuiltIns: IrBuiltIns) : PreSerializ
     // TODO(KT-90406): Return the right symbol once `LateinitLowering` runs on the first phase.
     override val throwUninitializedPropertyAccessException: IrSimpleFunctionSymbol
         get() = notNeededOnTheFirstPhase("kotlin.internal.throwUninitializedPropertyAccessException")
-
-    // Not used by any lowering of the first phase.
-    override val throwUnsupportedOperationException: IrSimpleFunctionSymbol
-        get() = notNeededOnTheFirstPhase("kotlin.internal.throwUnsupportedOperationException")
 
     // The coroutine symbols are only used by `InlineFunctionResolverReplacingCoroutineIntrinsics`, which the JKlib first phase does not
     // run (see `JKlibPreSerializationInlineFunctionResolver`). The consumer of the KLIB replaces the coroutine intrinsics itself.
@@ -115,12 +127,13 @@ class JKlibPreSerializationLoweringContext(
     irBuiltIns: IrBuiltIns,
     configuration: CompilerConfiguration,
     diagnosticReporter: IrDiagnosticReporter,
+    val resolvedLibraries: List<KotlinLibrary>,
 ) : PreSerializationLoweringContext(irBuiltIns, configuration, diagnosticReporter) {
     override val symbols: PreSerializationSymbols = JKlibPreSerializationSymbols(irBuiltIns)
 
     // Must be the mangler that `JKlibFir2IrPipelinePhase` and `JKlibModuleSerializer` use. Otherwise, the signatures computed to look up
     // the inline function bodies in the dependency KLIBs would not match.
-    override val irMangler: KotlinMangler.IrMangler = JKlibIrMangler()
+    override val irMangler: KotlinMangler.IrMangler = JvmIrMangler
 
     override val sharedVariablesManager: SharedVariablesManager
         get() = error("The JKlib first phase does not lower shared variables")
@@ -194,11 +207,14 @@ private class JKlibPrivateInlineFunctionResolver : JKlibPreSerializationInlineFu
  * `inlinableFunctionsIr` component of the dependency KLIBs.
  */
 private class JKlibNonPrivateInlineFunctionResolver(
-    context: PreSerializationLoweringContext,
+    context: JKlibPreSerializationLoweringContext,
 ) : JKlibPreSerializationInlineFunctionResolver(InlineMode.ALL_INLINE_FUNCTIONS) {
+    private val symbolResolver = JKlibInlineFunctionSymbolResolver(context)
+
     private val deserializer = NonLinkingIrInlineFunctionDeserializer(
         irBuiltIns = context.irBuiltIns,
         signatureComputer = PublicIdSignatureComputer(context.irMangler),
+        symbolResolver = symbolResolver::resolve,
     )
 
     override fun getFunctionDeclaration(symbol: IrFunctionSymbol): IrFunction? {
@@ -216,8 +232,70 @@ private class JKlibNonPrivateInlineFunctionResolver(
 private class JKlibPrivateFunctionInlining(context: PreSerializationLoweringContext) :
     FunctionInlining(context, JKlibPrivateInlineFunctionResolver())
 
-private class JKlibNonPrivateFunctionInlining(context: PreSerializationLoweringContext) :
+private class JKlibNonPrivateFunctionInlining(context: JKlibPreSerializationLoweringContext) :
     FunctionInlining(context, JKlibNonPrivateInlineFunctionResolver(context))
+
+/**
+ * Reports the symbols that the first phase left unbound.
+ *
+ * The other KLIB-based backends can't run this check: they deliberately leave the references of the inlined bodies unbound and let
+ * the consumer of the KLIB link them. The JKlib pipeline resolves them eagerly instead (see `JKlibInlineFunctionSymbolResolver`),
+ * so it can require that nothing is left unbound.
+ *
+ * Unlike the other IR validations, this one isn't gated behind `-Xverify-ir`. It checks the single invariant that the eager
+ * resolution above is responsible for, and a violation of it means that the IR refers to a declaration that was never linked.
+ * Only [org.jetbrains.kotlin.ir.symbols.IrSymbol.isBound] is checked, so this costs one traversal rather than the whole IR validation.
+ */
+private class JKlibValidateNoUnboundSymbols(private val context: JKlibPreSerializationLoweringContext) : ModuleLoweringPass {
+    override fun lower(irModule: IrModuleFragment) {
+        // Looking for unbound symbols with a plain traversal is significantly cheaper than running the IR validator, which keeps track
+        // of all the visited elements to be able to report errors; so only run the validator to report the errors if there are any.
+        val unboundSymbolFinder = UnboundSymbolFinder()
+        irModule.acceptVoid(unboundSymbolFinder)
+        if (!unboundSymbolFinder.hasUnboundSymbols) return
+
+        validateIr(
+            irModule,
+            context.irBuiltIns,
+            IrValidatorConfig(checkUnboundSymbols = true),
+            context.diagnosticReporter,
+            getSeverity = { error -> runIf(error.cause == IrValidationError.Cause.UnboundSymbol) { IrValidationSeverity.ERROR } },
+            phaseName = "JKlibValidateNoUnboundSymbols",
+        )
+    }
+}
+
+/**
+ * Finds whether there are unbound symbols, visiting the symbols that the IR validator checks when looking for unbound symbols (see
+ * `CheckTreeConsistencyVisitor`).
+ *
+ * Since the validator only runs if this finds an unbound symbol, both need to visit the same symbols. So, like
+ * `CheckTreeConsistencyVisitor`, this does not visit the annotations of declarations and types.
+ */
+private class UnboundSymbolFinder : IrTreeSymbolsVisitor() {
+    var hasUnboundSymbols = false
+
+    override fun visitDeclaration(declaration: IrDeclarationBase) {
+        declaration.acceptChildrenVoid(this)
+    }
+
+    override fun visitTypeRecursively(container: IrElement, type: IrType) {
+        visitType(container, type)
+        if (type is IrSimpleType) {
+            for (argument in type.arguments) {
+                if (argument is IrTypeProjection) {
+                    visitTypeRecursively(container, argument.type)
+                }
+            }
+        }
+    }
+
+    override fun visitSymbol(container: IrElement, symbol: IrSymbol) {
+        if (!symbol.isBound) {
+            hasUnboundSymbols = true
+        }
+    }
+}
 
 /**
  * The JKlib flavor of `loweringsOfTheFirstPhase`, with the intra-module and cross-module inliners always enabled.
@@ -255,6 +333,7 @@ fun jklibLoweringsOfTheFirstPhase(
         this += ::createSyntheticAccessorGeneration
         this += ::JKlibNonPrivateFunctionInlining
         this += ::createInlineFunctionSerializationPreProcessing
+        this += ::JKlibValidateNoUnboundSymbols
     }
     return createModulePhases(*phases.toTypedArray())
 }
@@ -272,11 +351,12 @@ object JKlibPreSerializationLoweringPhase : PipelinePhase<JKlibFir2IrPipelineArt
         val irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
             configuration.diagnosticsCollector,
             configuration.languageVersionSettings,
+            configuration.parseTreeKind,
         )
         val result = PhaseEngine(
             configuration.phaseConfig ?: PhaseConfig(),
             PhaserState(),
-            JKlibPreSerializationLoweringContext(input.result.irBuiltIns, configuration, irDiagnosticReporter),
+            JKlibPreSerializationLoweringContext(input.result.irBuiltIns, configuration, irDiagnosticReporter, input.resolvedLibraries),
         ).runPreSerializationLoweringPhases(input.result, jklibLoweringsOfTheFirstPhase(configuration.languageVersionSettings))
         return input.copy(result = result)
     }

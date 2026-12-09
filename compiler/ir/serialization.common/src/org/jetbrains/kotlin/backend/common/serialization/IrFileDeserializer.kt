@@ -5,9 +5,8 @@
 
 package org.jetbrains.kotlin.backend.common.serialization
 
-import org.jetbrains.kotlin.backend.common.linkage.IrDeserializer
+import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.backend.common.serialization.proto.FileEntry
-import org.jetbrains.kotlin.descriptors.impl.EmptyPackageFragmentDescriptor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
@@ -15,14 +14,13 @@ import org.jetbrains.kotlin.ir.declarations.impl.IrFileImpl
 import org.jetbrains.kotlin.ir.symbols.impl.IrFileSymbolImpl
 import org.jetbrains.kotlin.ir.types.defaultTypeWithoutArguments
 import org.jetbrains.kotlin.ir.util.IdSignature
-import org.jetbrains.kotlin.ir.util.isClassSignature
+import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.library.components.KlibIrComponent
 import org.jetbrains.kotlin.library.encodings.WobblyTF8
-import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.protobuf.ExtensionRegistryLite
-import org.jetbrains.kotlin.utils.addToStdlib.runIf
+import org.jetbrains.kotlin.utils.pollFirst
+import org.jetbrains.kotlin.utils.putToMultiMap
 import org.jetbrains.kotlin.backend.common.serialization.proto.FileEntry as ProtoFileEntry
 import org.jetbrains.kotlin.backend.common.serialization.proto.IdSignature as ProtoIdSignature
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrAnnotation as ProtoAnnotation
@@ -32,49 +30,94 @@ import org.jetbrains.kotlin.backend.common.serialization.proto.IrFile as ProtoFi
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrStatement as ProtoStatement
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrType as ProtoType
 
-abstract class IrFileDeserializer {
-    abstract val file: IrFile
-    abstract val symbolDeserializer: IrSymbolDeserializer
-    abstract val declarationDeserializer: IrDeclarationDeserializer
-    abstract val reversedSignatureIndex: Map<IdSignature, Int>
-
-    abstract fun deserializeDeclaration(idSig: IdSignature): IrDeclaration?
-
-    /**
-     * Deserializes file-level annotations for the current [IrFile].
-     *
-     * The actual deserialization happens just once on the first invocation.
-     * The subsequent invocations have no effect.
-     *
-     * @return If the annotations have been actually deserialized on this invocation.
-     */
-    abstract fun deserializeFileImplicitDataIfFirstUse(): Boolean
-
-    abstract fun getAllMatchingSignatures(callableId: CallableId, signatureKind: IrDeserializer.TopLevelSymbolKind): List<IdSignature>
-}
-
-class IrFileDeserializerImpl(
-    override val file: IrFile,
+class IrFileDeserializer(
+    val file: IrFile,
     private val libraryFile: IrLibraryFile,
     fileProto: ProtoFile,
-    override val symbolDeserializer: IrSymbolDeserializer,
-    override val declarationDeserializer: IrDeclarationDeserializer,
-) : IrFileDeserializer() {
-    override val reversedSignatureIndex = fileProto.declarationIdList.associateBy { symbolDeserializer.deserializeIdSignature(it) }
+    val symbolDeserializer: IrSymbolDeserializer,
+    private val declarationDeserializer: IrDeclarationDeserializer,
+) {
+    /**
+     * All top-level declarations in this file that are available for deserialization:
+     * the signature and the kind of the declaration mapped to its ID in the KLIB (see [IrLibraryFile.declaration]).
+     */
+    val topLevelDeclarationIndex: Map<SignatureAndKind, Int> = buildMap {
+        val symbolIds: List<Long> = fileProto.topLevelDeclarationSymbolsList
+        if (symbolIds.isNotEmpty()) {
+            // Iterate through symbol data [signatureId + kind].
+            for (symbolId in symbolIds) {
+                val symbolData = BinarySymbolData.decode(symbolId)
+                val signature = symbolDeserializer.deserializeIdSignature(symbolData.signatureId)
+                this[signature and symbolData.kind] = symbolData.signatureId
+            }
+        } else {
+            // A fallback for old KLIBs: Iterate through signatures, load symbol kinds from Proto messages.
+            for (signatureId in fileProto.legacyTopLevelDeclarationSignaturesList) {
+                val signature = symbolDeserializer.deserializeIdSignature(signatureId)
 
-    private val callableIdToSignature = buildMap<CallableId, MutableList<IdSignature>> {
-        reversedSignatureIndex.keys.forEach { idSig ->
-            if (idSig !is IdSignature.CommonSignature) return@forEach
-            if (idSig.isClassSignature()) return@forEach
-            val callableId = CallableId(idSig.packageFqName(), Name.identifier(idSig.declarationFqName))
-            getOrPut(callableId) { mutableListOf() } += idSig
+                val kind: BinarySymbolData.SymbolKind = when (val declarationKind = libraryFile.declarationKind(signatureId)) {
+                    ProtoDeclaration.DeclaratorCase.IR_CLASS -> BinarySymbolData.SymbolKind.CLASS_SYMBOL
+                    ProtoDeclaration.DeclaratorCase.IR_FUNCTION -> BinarySymbolData.SymbolKind.FUNCTION_SYMBOL
+                    ProtoDeclaration.DeclaratorCase.IR_PROPERTY -> BinarySymbolData.SymbolKind.PROPERTY_SYMBOL
+                    ProtoDeclaration.DeclaratorCase.IR_TYPE_ALIAS -> {
+                        if (declarationDeserializer.settings.deserializeTypeAliases)
+                            BinarySymbolData.SymbolKind.TYPEALIAS_SYMBOL
+                        else
+                            continue
+                    }
+                    ProtoDeclaration.DeclaratorCase.IR_FIELD -> {
+                        // There are some legacy KLIBs with top-level fields.
+                        BinarySymbolData.SymbolKind.FIELD_SYMBOL
+                    }
+                    else -> error(
+                        "Unexpected top-level declaration kind $declarationKind" +
+                                " for signature ${signature::class.java.simpleName} ${signature.render()}" +
+                                " in file ${file.fileEntry.name} of module ${file.module.name}"
+                    )
+                }
+
+                this[signature and kind] = signatureId
+            }
         }
     }
+
+    /** The cache of [TopLevelCallableIdAndKind] representing a top-level callable and the corresponding signatures */
+    private val topLevelCallables: Map<TopLevelCallableIdAndKind, List<IdSignature>> by lazy {
+        buildMap<TopLevelCallableIdAndKind, MutableList<IdSignature>> {
+            for ([signature, kind] in topLevelDeclarationIndex.keys) {
+                // Only `IdSignature.CommonSignature` can denote a top-level declaration visible to other files/modules.
+                if (signature !is IdSignature.CommonSignature) continue
+
+                if (kind == BinarySymbolData.SymbolKind.FUNCTION_SYMBOL || kind == BinarySymbolData.SymbolKind.PROPERTY_SYMBOL) {
+                    putToMultiMap(TopLevelCallableIdAndKind(signature, kind), signature)
+                }
+            }
+        }
+    }
+
+    internal val explicitlyExportedDeclarations: List<SignatureAndKind> = buildList {
+        fileProto.explicitlyExportedToCompilerList.forEach { symbolId ->
+            val symbolData = BinarySymbolData.decode(symbolId)
+            val signature = symbolDeserializer.deserializeIdSignature(symbolData.signatureId)
+
+            val explicitlyExported: SignatureAndKind = signature and symbolData.kind
+            val topLevel = explicitlyExported.topLevelOrNull()
+                ?: error(
+                    "Cannot compute the top-level signature and kind for the explicitly exported declaration " +
+                            "$explicitlyExported in file ${file.fileEntry.name} of module ${file.module.name}"
+                )
+
+            this += topLevel
+        }
+    }
+
+    // TODO(KT-91417): Drop this legacy index after completely migrating to signature+symbolKind addressing scheme.
+    private val reversedSignatureIndex: Map<IdSignature, Int> = topLevelDeclarationIndex.mapKeys { it.key.signature }
 
     /** Once deserialized this property is set to `null`. */
     private var protoAnnotationsPendingDeserialization: List<ProtoAnnotation>? = fileProto.annotationList
 
-    override fun deserializeDeclaration(idSig: IdSignature): IrDeclaration? {
+    internal fun deserializeDeclaration(idSig: IdSignature): IrDeclaration? {
         val proto = loadTopLevelDeclarationProto(idSig)
         if (!declarationDeserializer.deserializeTypeAliases && proto.declaratorCase == ProtoDeclaration.DeclaratorCase.IR_TYPE_ALIAS)
             return null
@@ -88,7 +131,15 @@ class IrFileDeserializerImpl(
         return libraryFile.declaration(idSigIndex)
     }
 
-    override fun deserializeFileImplicitDataIfFirstUse(): Boolean {
+    /**
+     * Deserializes file-level annotations for the current [IrFile].
+     *
+     * The actual deserialization happens just once on the first invocation.
+     * The subsequent invocations have no effect.
+     *
+     * @return If the annotations have been actually deserialized on this invocation.
+     */
+    fun deserializeFileImplicitDataIfFirstUse(): Boolean {
         protoAnnotationsPendingDeserialization?.let {
             file.annotations += declarationDeserializer.deserializeAnnotations(it, file.startOffset)
             protoAnnotationsPendingDeserialization = null
@@ -99,62 +150,28 @@ class IrFileDeserializerImpl(
         return false
     }
 
-    override fun getAllMatchingSignatures(callableId: CallableId, signatureKind: IrDeserializer.TopLevelSymbolKind): List<IdSignature> {
-        val topLevelCallableSignature = callableIdToSignature[callableId] ?: return emptyList()
-        return buildList {
-            for (topLevelSignature in topLevelCallableSignature) {
-                val index = reversedSignatureIndex[topLevelSignature] ?: continue
-                val protoKind = libraryFile.declarationKind(index)
-                when (signatureKind) {
-                    IrDeserializer.TopLevelSymbolKind.FUNCTION_SYMBOL ->
-                        if (protoKind == ProtoDeclaration.DeclaratorCase.IR_FUNCTION) add(topLevelSignature)
-                    IrDeserializer.TopLevelSymbolKind.PROPERTY_SYMBOL ->
-                        if (protoKind == ProtoDeclaration.DeclaratorCase.IR_PROPERTY) add(topLevelSignature)
-                    else -> error("Unexpected signature kind: $signatureKind")
-                }
-            }
-        }
+    internal fun collectAllMatchingSignatures(
+        topLevelCallableId: TopLevelCallableIdAndKind,
+        output: MutableCollection<IdSignature>,
+    ) {
+        topLevelCallables[topLevelCallableId]?.let { output += it }
     }
 }
 
-abstract class FileDeserializationState {
-    abstract val fileIndex: Int
-    abstract val file: IrFile
-    abstract val fileReader: IrLibraryFileFromBytes
-    abstract val declarationDeserializer: IrDeclarationDeserializer
-    abstract val fileDeserializer: IrFileDeserializer
-
-    /**
-     * Schedule deserialization of a top-level declaration with the given signature.
-     */
-    abstract fun addIdSignature(topLevelDeclarationSignature: IdSignature)
-
-    /**
-     * Schedule deserialization of all top-level declarations in this file.
-     */
-    abstract fun enqueueAllDeclarations()
-
-    /**
-     * Deserialize all top-level declarations previously scheduled for deserialization in the current file.
-     */
-    abstract fun deserializeAllFileReachableTopLevel()
-}
-
-class FileDeserializationStateImpl(
+@OptIn(IrLinkerInternalApi::class)
+class FileDeserializationState(
     private val linker: KotlinIrLinker,
-    override val fileIndex: Int,
-    override val file: IrFile,
-    override val fileReader: IrLibraryFileFromBytes,
+    val fileIndex: Int,
+    val file: IrFile,
+    val fileReader: IrLibraryFileFromBytes,
     fileProto: ProtoFile,
-    settings: IrDeserializationSettings,
+    private val settings: IrDeserializationSettings,
     moduleDeserializer: IrModuleDeserializer
-): FileDeserializationState() {
-
+) {
     private val symbolDeserializer = IrSymbolDeserializer(
         symbolTable = linker.symbolTable,
         libraryFile = fileReader,
         fileSymbol = file.symbol,
-        enqueueLocalTopLevelDeclaration = ::addIdSignature,
         deserializedSymbolPostProcessor = linker.deserializedSymbolPostProcessor,
         irInterner = linker.irInterner,
         deserializePublicSymbolWithOwnerInUnknownFile = { idSignature, symbolKind ->
@@ -163,7 +180,7 @@ class FileDeserializationStateImpl(
             linker.deserializeOrReturnUnboundIrSymbolIfPartialLinkageEnabled(idSignature, symbolKind, moduleDeserializer)
         })
 
-    override val declarationDeserializer = IrDeclarationDeserializer(
+    val declarationDeserializer = IrDeclarationDeserializer(
         linker.unitClass.defaultTypeWithoutArguments,
         linker.nothingClass.defaultTypeWithoutArguments,
         linker.symbolTable,
@@ -178,27 +195,25 @@ class FileDeserializationStateImpl(
         needToDeserializeFakeOverrides = { clazz ->
             !linker.fakeOverrideBuilder.platformSpecificClassFilter.needToConstructFakeOverrides(clazz)
         },
-        specialProcessingForMismatchedSymbolKind = runIf(linker.partialLinkageSupport.isEnabled) {
-            { deserializedSymbol, fallbackSymbolKind ->
-                referenceDeserializedSymbol(
-                    symbolTable = linker.symbolTable,
-                    fileSymbol = null,
-                    symbolKind = fallbackSymbolKind ?: error("No fallback symbol kind specified for symbol $deserializedSymbol"),
-                    idSig = deserializedSymbol.signature?.takeIf { it.isPubliclyVisible }
-                        ?: error("No public signature for symbol $deserializedSymbol")
-                )
-            }
+        specialProcessingForMismatchedSymbolKind = { deserializedSymbol, fallbackSymbolKind ->
+            referenceDeserializedSymbol(
+                symbolTable = linker.symbolTable,
+                fileSymbol = null,
+                symbolKind = fallbackSymbolKind ?: error("No fallback symbol kind specified for symbol $deserializedSymbol"),
+                idSig = deserializedSymbol.signature?.takeIf { it.isPubliclyVisible }
+                    ?: error("No public signature for symbol $deserializedSymbol")
+            )
         },
         irInterner = linker.irInterner,
         fileEntryDeserializer = linker.fileEntryDeserializer,
     )
 
-    override val fileDeserializer = IrFileDeserializerImpl(file, fileReader, fileProto, symbolDeserializer, declarationDeserializer)
+    val fileDeserializer = IrFileDeserializer(file, fileReader, fileProto, symbolDeserializer, declarationDeserializer)
 
     /**
      * This is the queue of top-level declarations in the current file to be deserialized.
      *
-     * A declaration can be enqueued using one of the available ways: [addIdSignature], [enqueueAllDeclarations].
+     * A declaration can be enqueued using [addIdSignature].
      * The deserialization happens on invocation of [deserializeAllFileReachableTopLevel].
      *
      * Note 1: The signature is removed from the queue during deserialization of the corresponding declaration.
@@ -210,28 +225,34 @@ class FileDeserializationStateImpl(
      */
     private val reachableTopLevels = LinkedHashSet<IdSignature>()
 
-    init {
-        // Explicitly exported declarations (e.g. top-level initializers) must be deserialized before all other declarations.
-        // Thus we schedule their deserialization in deserializer's constructor.
-        fileProto.explicitlyExportedToCompilerList.forEach {
-            val symbolData = symbolDeserializer.parseSymbolData(it)
-            val sig = symbolDeserializer.deserializeIdSignature(symbolData.signatureId)
-            assert(!sig.isPackageSignature())
-            addIdSignature(sig.topLevelSignature())
-        }
-    }
-
-    override fun addIdSignature(topLevelDeclarationSignature: IdSignature) {
+    /**
+     * Schedule deserialization of a top-level declaration with the given signature.
+     */
+    internal fun addIdSignature(topLevelDeclarationSignature: IdSignature) {
         reachableTopLevels.add(topLevelDeclarationSignature)
     }
 
-    override fun enqueueAllDeclarations() {
-        reachableTopLevels.addAll(fileDeserializer.reversedSignatureIndex.keys)
+    internal inline fun enqueueDeclarationsToFinalizeInitialization(enqueueFile: (FileDeserializationState) -> Unit) {
+        // Important: Explicitly exported declarations (e.g. top-level initializers) must be deserialized before all other declarations.
+        fileDeserializer.explicitlyExportedDeclarations.mapTo(reachableTopLevels) { it.signature }
+        if (settings.eagerlyDeserializeExplicitlyExportedDeclarations) {
+            // Do it eagerly.
+            enqueueFile(this)
+        }
+
+        // Schedule deserialization of all top-level declarations in this file.
+        if (settings.deserializeAllTopLevelDeclarations) {
+            fileDeserializer.topLevelDeclarationIndex.keys.mapTo(reachableTopLevels) { it.signature }
+            enqueueFile(this)
+        }
     }
 
-    override fun deserializeAllFileReachableTopLevel() {
-        while (reachableTopLevels.isNotEmpty()) {
-            val topLevelDeclarationSignature = reachableTopLevels.first()
+    /**
+     * Deserialize all top-level declarations previously scheduled for deserialization in the current file.
+     */
+    internal fun deserializeAllFileReachableTopLevel() {
+        while (true) {
+            val topLevelDeclarationSignature = reachableTopLevels.pollFirst() ?: break
 
             val topLevelDeclarationSymbol = symbolDeserializer.deserializedSymbolsWithOwnersInCurrentFile[topLevelDeclarationSignature]
             if (topLevelDeclarationSymbol == null || !topLevelDeclarationSymbol.isBound) {
@@ -241,9 +262,6 @@ class FileDeserializationStateImpl(
                     linker.partialLinkageSupport.enqueueDeclaration(it)
                 }
             }
-
-            // Remove it from the queue:
-            reachableTopLevels.remove(topLevelDeclarationSignature)
         }
     }
 }
@@ -333,8 +351,7 @@ fun IrLibraryFile.deserializeFqName(fqn: List<Int>): String =
 fun IrLibraryFile.createFile(module: IrModuleFragment, fileProto: ProtoFile, fileEntryDeserializer: FileEntryDeserializer): IrFile {
     val fileEntry = fileEntryDeserializer.fileEntry(this, fileProto)
     val fqName = FqName(deserializeFqName(fileProto.fqNameList))
-    val packageFragmentDescriptor = EmptyPackageFragmentDescriptor(module.descriptor, fqName)
-    val symbol = IrFileSymbolImpl(packageFragmentDescriptor)
+    val symbol = IrFileSymbolImpl()
     return IrFileImpl(fileEntry, symbol, fqName, module)
 }
 
@@ -362,3 +379,12 @@ fun KlibIrComponent.fileEntry(protoFile: ProtoFile, fileIndex: Int): FileEntry =
         }
         protoFile.fileEntry
     }
+
+fun ProtoFile.getSignatureIdsOfTopLevelDeclarations(): List<Int> {
+    val symbolIds = topLevelDeclarationSymbolsList
+    return if (symbolIds.isNotEmpty()) {
+        symbolIds.map { symbolId -> BinarySymbolData.decode(symbolId).signatureId }
+    } else {
+        legacyTopLevelDeclarationSignaturesList
+    }
+}

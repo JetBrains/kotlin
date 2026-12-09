@@ -15,11 +15,20 @@ import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.*
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.statistics.NodeJsToolchainServiceMetrics
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.PackageManagerEnvironment
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.computeNodeBinDir
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.computeNpmScriptFile
+import org.jetbrains.kotlin.gradle.targets.js.npm.NodeJsEnvironment
+import org.jetbrains.kotlin.gradle.targets.js.npm.NpmEnvironment
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.nodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.tasks.nodejs.UsesNodeJsToolchainService
 import org.jetbrains.kotlin.gradle.tasks.withType
 import org.jetbrains.kotlin.gradle.utils.SingleActionPerProject
@@ -42,22 +51,29 @@ internal fun <P : NodeJsToolchainService.Parameters, T : NodeJsToolchainService<
 
     @Suppress("UNCHECKED_CAST")
     return when (nodeJsToolchainClass) {
-        DefaultNodeJsToolchainService::class.java -> DefaultNodeJsToolchainServiceImpl.registerIfAbsent(
-            gradle,
-            configureBuildServiceParameters as (DefaultNodeJsToolchainService.Parameters) -> Unit
-        )
-        PreInstalledNodeJsToolchainService::class.java -> PreInstalledNodeJsToolchainServiceImpl.registerIfAbsent(
-            gradle,
-            configureBuildServiceParameters as (PreInstalledNodeJsToolchainService.Parameters) -> Unit
-        )
-        DisabledNodeJsToolchainService::class.java -> DisabledNodeJsToolchainServiceImpl.registerIfAbsent(gradle)
-        else -> gradle.sharedServices.registerIfAbsent(nodeJsServiceName, nodeJsToolchainClass) { spec ->
-            configureBuildServiceParameters(spec.parameters)
-        }
+        DefaultNodeJsToolchainService::class.java ->
+            DefaultNodeJsToolchainServiceImpl.registerIfAbsent(
+                gradle,
+                configureBuildServiceParameters as (DefaultNodeJsToolchainService.Parameters) -> Unit
+            )
+
+        PreInstalledNodeJsToolchainService::class.java ->
+            PreInstalledNodeJsToolchainServiceImpl.registerIfAbsent(
+                gradle,
+                configureBuildServiceParameters as (PreInstalledNodeJsToolchainService.Parameters) -> Unit
+            )
+
+        DisabledNodeJsToolchainService::class.java ->
+            DisabledNodeJsToolchainServiceImpl.registerIfAbsent(gradle)
+
+        else ->
+            gradle.sharedServices.registerIfAbsent(nodeJsServiceName, nodeJsToolchainClass) { spec ->
+                configureBuildServiceParameters(spec.parameters)
+            }
     }
 }
 
-private fun registerIfAbsent(
+internal fun registerIfAbsent(
     project: Project,
 ): Provider<out NodeJsToolchainService<out NodeJsToolchainService.Parameters>> {
     project.gradle.sharedServices.registrations.findByName(nodeJsServiceName)?.let {
@@ -179,12 +195,81 @@ internal fun NodeJsToolchainService<*>.resolveNodeJsExecutable(
     request(nodeJsRequest.get()).get().executable.orNull ?: error("Node js executable should be provisioned")
 }
 
+/**
+ * The [NodeJsEnvironment] and the [PackageManagerEnvironment] to run the package manager of [nodeJsRoot] with.
+ *
+ * When the toolchain is disabled, they are the environments of the old (non-toolchain) setup of [nodeJs].
+ *
+ * Otherwise, the old setup does not download Node.js (KT-55620), so its environment points to node and npm from the PATH.
+ * Then Node.js provisioned by the toolchain service is used,
+ * and npm is run from npm-cli.js bundled with the provisioned Node.js, if there is one (KT-91711).
+ *
+ * The returned provider is derived from the build service, so it stays lazy with the configuration cache.
+ * Getting its value provisions Node.js, so it must only be done at execution time.
+ */
+@ObsoleteNpmDependencyModel
+internal fun Provider<out NodeJsToolchainService<*>>.resolvePackageManagerEnvironment(
+    nodeJsRoot: BaseNodeJsRootExtension,
+    nodeJs: BaseNodeJsEnvSpec,
+    nodeJsRequest: Provider<NodeJsRequest>,
+    reportDiagnostic: (ToolingDiagnostic) -> Unit,
+): Provider<Pair<NodeJsEnvironment, PackageManagerEnvironment>> {
+    // Don't capture the extensions in the lambda below: they are not compatible with the configuration cache
+    val rootPackageDirectory = nodeJsRoot.rootPackageDirectory
+    val packageManager = nodeJsRoot.packageManagerExtension.map { it.packageManager }
+    val legacyPackageManagerEnvironment = nodeJsRoot.packageManagerExtension.map { it.environment }
+    val legacyNodeExecutable = nodeJs.env.map { it.executable }
+
+    return map { service ->
+        val legacyPackageManagerEnv = legacyPackageManagerEnvironment.get()
+
+        if (service.isNodeJsToolchainDisabled()) {
+            return@map NodeJsEnvironment(rootPackageDirectory, legacyNodeExecutable.get(), packageManager.get()) to legacyPackageManagerEnv
+        }
+
+        val provisionedNodeJs = service.request(nodeJsRequest.get()).get()
+
+        val nodeExecutable = provisionedNodeJs.executable.orNull
+        if (nodeExecutable == null) {
+            reportDiagnostic(KotlinToolingDiagnostics.NodeJsExecutableNotProvisioned())
+            return@map null
+        }
+
+        val npmCli = provisionedNodeJs.findBundledNpmCliFile()
+
+        val packageManagerEnv = if (legacyPackageManagerEnv is NpmEnvironment && npmCli != null) {
+            NpmEnvironment(
+                executable = npmCli.absolutePath,
+                ignoreScripts = legacyPackageManagerEnv.ignoreScripts,
+                standalone = false,
+                overrides = legacyPackageManagerEnv.overrides,
+            )
+        } else {
+            legacyPackageManagerEnv
+        }
+
+        NodeJsEnvironment(rootPackageDirectory, nodeExecutable, packageManager.get()) to packageManagerEnv
+    }
+}
+
+/**
+ * The npm-cli.js bundled with this Node.js distribution,
+ * or null when Node.js is used from the PATH, or the distribution does not bundle npm.
+ */
+internal fun NodeJsExecutable.findBundledNpmCliFile(): File? {
+    val nodeFile = File(executable.get())
+    if (!nodeFile.isAbsolute) return null //node from path is used
+    val isWindows = platform.get().isWindows
+    val nodeBinDir = nodeFile.parentFile
+    val nodeDir = if (isWindows) nodeBinDir else nodeBinDir.parentFile
+    return computeNpmScriptFile(nodeDir.toPath(), "npm", isWindows).toFile().takeIf { it.isFile }
+}
+
 internal fun NodeJsToolchainService<*>.isNodeJsToolchainDisabled(): Boolean = this is DisabledNodeJsToolchainServiceImpl
 
-private val DEFAULT_NODE_JS_VERSION = "24.16.0"
 internal fun Project.requestDefaultNodeJs(): Provider<NodeJsRequest> = provider {
     objects.newInstance<NodeJsRequest>().also {
-        it.version.convention(NodeJsVersion(DEFAULT_NODE_JS_VERSION))
+        it.version.convention(kotlinPropertiesProvider.nodejsDefaultVersion)
         it.platform.convention(providers.detectBuildPlatform())
     }
 }

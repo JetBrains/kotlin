@@ -62,6 +62,7 @@ public class KtValueArgumentList extends KtElementImplStub<KotlinPlaceHolderStub
     }
 
     /** Returns the opening parenthesis, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public PsiElement getLeftParenthesis() {
         return findChildByType(KtTokens.LPAR);
@@ -78,7 +79,7 @@ public class KtValueArgumentList extends KtElementImplStub<KotlinPlaceHolderStub
                     expression = "this.appendValueArgument(argument)",
                     imports = "org.jetbrains.kotlin.idea.base.psi.appendValueArgument"
             ),
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     public KtValueArgument addArgument(@NotNull KtValueArgument argument) {
@@ -96,7 +97,7 @@ public class KtValueArgumentList extends KtElementImplStub<KotlinPlaceHolderStub
                     expression = "this.insertValueArgumentAfter(argument, anchor)",
                     imports = "org.jetbrains.kotlin.idea.base.psi.insertValueArgumentAfter"
             ),
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     public KtValueArgument addArgumentAfter(@NotNull KtValueArgument argument, @Nullable KtValueArgument anchor) {
@@ -114,7 +115,7 @@ public class KtValueArgumentList extends KtElementImplStub<KotlinPlaceHolderStub
                     expression = "this.insertValueArgumentBefore(argument, anchor)",
                     imports = "org.jetbrains.kotlin.idea.base.psi.insertValueArgumentBefore"
             ),
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     public KtValueArgument addArgumentBefore(@NotNull KtValueArgument argument, @Nullable KtValueArgument anchor) {
@@ -131,7 +132,7 @@ public class KtValueArgumentList extends KtElementImplStub<KotlinPlaceHolderStub
                     expression = "this.deleteValueArgument(argument)",
                     imports = "org.jetbrains.kotlin.idea.base.psi.deleteValueArgument"
             ),
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     public void removeArgument(@NotNull KtValueArgument argument) {
@@ -148,7 +149,7 @@ public class KtValueArgumentList extends KtElementImplStub<KotlinPlaceHolderStub
                     expression = "this.deleteValueArgument(index)",
                     imports = "org.jetbrains.kotlin.idea.base.psi.deleteValueArgument"
             ),
-            level = DeprecationLevel.ERROR
+            level = DeprecationLevel.HIDDEN
     )
     @Deprecated
     public void removeArgument(int index) {

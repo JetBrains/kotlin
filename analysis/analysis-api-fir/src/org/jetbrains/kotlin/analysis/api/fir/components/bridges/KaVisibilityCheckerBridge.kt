@@ -3,13 +3,15 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.fir.components.bridges
 
 import com.intellij.psi.PsiElement
-import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.components.KaUseSiteVisibilityChecker
 import org.jetbrains.kotlin.analysis.api.components.KaVisibilityChecker
-import org.jetbrains.kotlin.analysis.api.impl.base.components.KaBaseSessionComponent
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.components.KaFirSessionComponent
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
@@ -24,8 +26,8 @@ import org.jetbrains.kotlin.analysis.api.visibility.isVisibleInClass as isVisibl
  * reach the [org.jetbrains.kotlin.analysis.api.internals.KaInternalsVisibilityChecker] proxy.
  */
 internal class KaVisibilityCheckerBridge(
-    override val analysisSessionProvider: () -> KaSession,
-) : KaBaseSessionComponent<KaSession>(), KaVisibilityChecker {
+    override val analysisSessionProvider: () -> KaFirSession,
+) : KaFirSessionComponent(), KaVisibilityChecker {
     override fun createUseSiteVisibilityChecker(
         useSiteFile: KaFileSymbol,
         receiverExpression: KtExpression?,
@@ -38,7 +40,7 @@ internal class KaVisibilityCheckerBridge(
         }
 
     override fun KaCallableSymbol.isVisibleInClass(classSymbol: KaClassSymbol): Boolean =
-        context(analysisSession) { isVisibleInClassEndpoint(classSymbol) }
+        isVisibleInClassEndpoint(classSymbol, session = analysisSession)
 
     override fun isPublicApi(symbol: KaDeclarationSymbol): Boolean =
         context(analysisSession) { symbol.isPublicApiEndpoint }

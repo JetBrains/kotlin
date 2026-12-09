@@ -6,7 +6,9 @@
 import org.gradle.api.DefaultTask
 import org.gradle.api.Project
 import org.gradle.api.Task
+import org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestFramework
 import org.gradle.api.tasks.testing.AbstractTestTask
+import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.findByType
 import org.gradle.kotlin.dsl.support.serviceOf
 import org.gradle.kotlin.dsl.withType
@@ -14,9 +16,8 @@ import org.gradle.tooling.provider.model.ToolingModelBuilder
 import org.gradle.tooling.provider.model.ToolingModelBuilderRegistry
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
-import org.jetbrains.kotlin.testFederation.DelicateTestFederationApi
-import org.jetbrains.kotlin.testFederation.testFederationDomains
-import org.jetbrains.kotlin.testFederation.toArgumentString
+import org.jetbrains.kotlin.testFederation.*
+import org.jetbrains.kotlin.testFederation.TestSubset.AllTests
 import org.jetbrains.kotlin.tooling.core.closure
 import java.io.Serializable
 
@@ -32,6 +33,11 @@ interface TestLifecycleTasksModel : Serializable {
          * this test belongs to
          */
         val domains: String
+
+        /**
+         * Test subsets declared by this task
+         */
+        val testSubsets: String
     }
 
     interface TestLifecycleTask : Serializable {
@@ -45,11 +51,6 @@ interface TestLifecycleTasksModel : Serializable {
          * The test tasks are stored using their identityPath
          */
         val allDependencies: Set<String>
-
-        /**
-         * Direct dependencies of this lifecycle task
-         */
-        val dependencies: Set<String>
 
         /**
          * The earliest TeamCity quality gate expected to execute this lifecycle task.
@@ -89,13 +90,13 @@ internal data class TestLifecycleTaskModelImpl(
 internal data class TestLifecycleTaskImpl(
     override val path: String,
     override val allDependencies: Set<String>,
-    override val dependencies: Set<String>,
     override val qualityGate: String,
 ) : TestLifecycleTasksModel.TestLifecycleTask
 
 internal data class TestTaskImpl(
     override val path: String,
     override val domains: String,
+    override val testSubsets: String,
 ) : TestLifecycleTasksModel.TestTask
 
 internal fun Project.configureTestLifecycleTasksModelBuilder() {
@@ -114,7 +115,8 @@ class TestLifecycleTasksModelBuilder : ToolingModelBuilder {
             .map { testTask ->
                 TestTaskImpl(
                     testTask.identityPath.asString(),
-                    testTask.testFederationDomains.get().toArgumentString()
+                    testTask.testFederationDomains.get().toArgumentString(),
+                    testTask.declaredTestSubsets().toArgumentString(),
                 )
             }
 
@@ -135,9 +137,6 @@ class TestLifecycleTasksModelBuilder : ToolingModelBuilder {
 
         return TestLifecycleTaskImpl(
             path = task.identityPath.asString(),
-            dependencies = task.taskDependencies.getDependencies(task)
-                .mapNotNull { it.identityPathOrNull() }
-                .toSet(),
             allDependencies = task.closure<Task> { current ->
                 if (current.project.gradle == build) {
                     current.taskDependencies.getDependencies(current).toList()
@@ -147,6 +146,11 @@ class TestLifecycleTasksModelBuilder : ToolingModelBuilder {
         )
     }
 
+    private fun AbstractTestTask.declaredTestSubsets(): Set<TestSubset> =
+        when {
+            this !is Test || testFramework !is JUnitPlatformTestFramework -> setOf(AllTests)
+            else -> testFederationExtension.allDeclaredSubsets.get()
+        }
 
     private fun Task.isRelevant(): Boolean {
         if (this is AbstractTestTask) return isRelevantTest()

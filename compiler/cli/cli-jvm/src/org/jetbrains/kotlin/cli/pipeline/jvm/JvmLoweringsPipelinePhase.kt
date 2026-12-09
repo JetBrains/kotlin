@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.cli.common.buildFile
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.common.moduleChunk
 import org.jetbrains.kotlin.cli.jvm.compiler.createConfigurationForModule
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
 import org.jetbrains.kotlin.codegen.ClassBuilderFactories
@@ -19,12 +20,13 @@ import org.jetbrains.kotlin.codegen.ClassBuilderFactory
 import org.jetbrains.kotlin.codegen.JvmBackendClassResolver
 import org.jetbrains.kotlin.codegen.state.GenerationState
 import org.jetbrains.kotlin.config.*
-import org.jetbrains.kotlin.descriptors.ModuleDescriptor
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.fir.backend.jvm.FirJvmBackendClassResolver
 import org.jetbrains.kotlin.fir.backend.jvm.FirJvmBackendExtension
 import org.jetbrains.kotlin.fir.backend.utils.extractFirDeclarations
+import org.jetbrains.kotlin.ir.declarations.copyAttributes
 import org.jetbrains.kotlin.ir.declarations.impl.IrModuleFragmentImpl
+import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.modules.Module
 import org.jetbrains.kotlin.modules.TargetId
 import org.jetbrains.kotlin.progress.ProgressIndicatorAndCompilationCanceledStatus
@@ -39,7 +41,6 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
 ) {
     override fun executePhase(input: JvmFir2IrPipelineArtifact): JvmLoweredIrPipelineArtifact {
         (val fir2IrResult = result, val configuration, val environment, val allSourceFiles = sourceFiles, val mainClassFqName) = input
-        val moduleDescriptor = fir2IrResult.irModuleFragment.descriptor
         val diagnosticsCollector = configuration.diagnosticsCollector
         val project = environment.project
         val classResolver = FirJvmBackendClassResolver(fir2IrResult.components)
@@ -49,7 +50,7 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
         )
         val baseBackendInput = with(fir2IrResult) {
             JvmIrCodegenFactory.BackendInput(
-                irModuleFragment, irBuiltIns, symbolTable, components.irProviders,
+                irModuleFragment, irBuiltIns, symbolTable,
                 debuggerExtensions = null, jvmBackendExtension, pluginContext
             )
         }
@@ -71,9 +72,10 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
             val backendInput = when {
                 chunk.size == 1 -> baseBackendInput
 
-                configurationForModule.parserMode.treeBased -> {
+                !configurationForModule.parseTreeKind.isPsi -> {
                     val wholeModule = baseBackendInput.irModuleFragment
                     val moduleCopy = IrModuleFragmentImpl(wholeModule.descriptor)
+                    moduleCopy.copyAttributes(wholeModule)
                     wholeModule.files.filterTo(moduleCopy.files) { file ->
                         file.fileEntry.name in module.getSourceFiles()
                     }
@@ -87,8 +89,7 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
             }
 
             codegenInputs += runLowerings(
-                project, configurationForModule, moduleDescriptor, module,
-                codegenFactory, backendInput, diagnosticsCollector, classResolver,
+                project, configurationForModule, module, codegenFactory, backendInput, diagnosticsCollector, classResolver,
             )
         }
 
@@ -98,7 +99,6 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
     private fun runLowerings(
         project: Project,
         configuration: CompilerConfiguration,
-        moduleDescriptor: ModuleDescriptor,
         module: Module?,
         codegenFactory: JvmIrCodegenFactory,
         backendInput: JvmIrCodegenFactory.BackendInput,
@@ -106,12 +106,11 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
         backendClassResolver: JvmBackendClassResolver,
     ): JvmIrCodegenFactory.CodegenInput {
         val state = GenerationState(
-            project,
-            moduleDescriptor,
+            VirtualFileFinder.getInstance(project),
             configuration,
             builderFactory = configuration.get(customClassBuilderFactory, ClassBuilderFactories.BINARIES),
             targetId = module?.let(::TargetId),
-            moduleName = module?.getModuleName() ?: configuration.moduleName,
+            moduleName = module?.getModuleName() ?: configuration.moduleName ?: error("No module name specified"),
             diagnosticReporter = diagnosticsReporter,
             jvmBackendClassResolver = backendClassResolver,
         )
@@ -130,8 +129,8 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
     ): List<KtFile> {
         assert(buildFile != null) { "Compiling multiple modules, but build file is null" }
         val [moduleSourceDirs, moduleSourceFiles] =
-            JvmConfigurationUpdater.getBuildFilePaths(buildFile, getSourceFiles())
-                .mapNotNull(localFileSystem!!::findFileByPath)
+            JvmConfigurationUpdater.getBuildFiles(buildFile, getSourceFiles())
+                .mapNotNull { localFileSystem!!.findFileByPath(it.absolutePath) }
                 .partition(VirtualFile::isDirectory)
 
         return allSourceFiles.filter { file ->

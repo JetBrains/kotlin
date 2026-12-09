@@ -16,16 +16,9 @@ suspend fun main(args: Array<String>) {
     val repoRoot = File(args[1])
     val baseRevString = args.getOrNull(2) ?: "origin/master"
 
-    val jetbrainsCentralBinary = System.getProperty("kotlin.autoCodeReview.useJetBrainsCentralCLI")
-    val agentAuthMethod = if (jetbrainsCentralBinary != null) {
-        LocalClaudeAgent.AuthMethod.JetBrainsCentralRun(jetbrainsCentralBinary)
-    } else {
-        LocalClaudeAgent.AuthMethod.LocalConfiguration
-    }
-
     val gitTree = GitWorkingTree(repoRoot, GitCLI)
     val baseRev = GitRevision(baseRevString)
-    val agent = LocalClaudeAgent.create(gitTree.project, agentAuthMethod)
+    val agent = LocalClaudeAgent.create(gitTree.project, AgentConfiguration.fromSystemProperties())
 
     val diff = gitTree.getDiffFromMergeBase(baseRev)
     val reviewResult = runReview(gitTree.project, diff, agent)
@@ -85,15 +78,15 @@ private class LocalRenderingContext(output: File, project: LocalProject) : Rende
         return "[$fileName]($url):$line"
     }
 
-    override fun markdownLink(path: ProjectFilePath, title: String): String {
+    override fun markdownLink(path: ProjectFilePath, heading: String, linkText: String): String {
         val fileUrl = path.pathRelativeToOutput
-        val anchor = slugifyMarkdownTitle(title)
-        return "[$title]($fileUrl#$anchor)"
+        val anchor = slugifyMarkdownTitle(heading)
+        return "[$linkText]($fileUrl#$anchor)"
     }
 
     override fun describeDiff(origin: GitDiff.Origin): String {
         return when (origin) {
-            is GitDiff.Origin.Local -> "`git diff ${origin.from.sha1}` at `${origin.to.root}`"
+            is GitDiff.Origin.Local -> "`git diff ${origin.from.shortSha1}` at `${origin.to.root}`"
             is GitDiff.Origin.GitHub -> origin.compareMarkdownLink
         }
     }

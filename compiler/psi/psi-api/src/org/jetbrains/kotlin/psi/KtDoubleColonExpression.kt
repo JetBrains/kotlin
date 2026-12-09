@@ -71,7 +71,7 @@ interface KtDoubleColonExpression : KtExpression, KtResolvable {
             "this.setDoubleColonReceiverExpression(newReceiverExpression)",
             "org.jetbrains.kotlin.idea.base.psi.setDoubleColonReceiverExpression",
         ),
-        level = DeprecationLevel.ERROR,
+        level = DeprecationLevel.HIDDEN,
     )
     @OptIn(KtIdeApi::class)
     fun setReceiverExpression(newReceiverExpression: KtExpression) {
@@ -81,6 +81,11 @@ interface KtDoubleColonExpression : KtExpression, KtResolvable {
     /**
      * `true` if the left-hand side is empty, as in `::foo` where the receiver is inferred from the context.
      */
+    @Deprecated(
+        message = "Use 'lhs == null' instead.",
+        replaceWith = ReplaceWith("lhs == null"),
+        level = DeprecationLevel.WARNING,
+    )
     val isEmptyLHS: Boolean
         get() = lhs == null
 

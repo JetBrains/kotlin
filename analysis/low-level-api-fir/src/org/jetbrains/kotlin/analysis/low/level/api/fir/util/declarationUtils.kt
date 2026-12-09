@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.impl.base.util.withPsiEntry
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider
 import org.jetbrains.kotlin.analysis.api.projectStructure.copyOrigin
+import org.jetbrains.kotlin.analysis.api.projectStructure.isTransparentCopyOrigin
 import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLResolutionFacade
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.containingDeclaration
@@ -107,7 +108,10 @@ internal fun KtDeclaration.findSourceNonLocalFirDeclaration(firFile: FirFile, pr
 
 @KaImplementationDetail
 fun collectUseSiteContainers(element: PsiElement, resolutionFacade: LLResolutionFacade): List<FirDeclaration>? {
-    val containingDeclaration = element.getNonLocalContainingOrThisDeclaration { it.isAutonomousElement } ?: return null
+    val containingDeclaration = element.getNonLocalContainingOrThisDeclaration {
+        // Dangling modifier lists are skipped, so the containing declaration is used for them
+        it is KtDeclaration && it.isAutonomousElement
+    } ?: return null
     val containingFile = containingDeclaration.containingKtFile
     val firFile = resolutionFacade.getOrBuildFirFile(containingFile)
     return FirElementFinder.findPathToDeclarationWithTarget(firFile, containingDeclaration)
@@ -324,10 +328,34 @@ internal val PsiElement.parentsWithSelfCodeFragmentAware: Sequence<PsiElement>
 internal val PsiElement.parentsCodeFragmentAware: Sequence<PsiElement>
     get() = parentsWithSelfCodeFragmentAware.drop(1)
 
+/**
+ * The file which a dangling file stands in for: the original of a file copy, otherwise the file of the [KtFile.analysisContext],
+ * or `null` if there is neither.
+ *
+ * A [transparent][isTransparentCopyOrigin] original is replaced with its own context file.
+ */
+internal val PsiFile.danglingFileContextFile: PsiFile?
+    get() {
+        val copyOrigin = copyOrigin
+        if (copyOrigin is KtFile && copyOrigin.isTransparentCopyOrigin) {
+            return copyOrigin.danglingFileContextFile
+        }
+
+        return copyOrigin ?: (this as? KtFile)?.analysisContext?.containingFile
+    }
+
+/**
+ * The file at the base of the [danglingFileContextFile] chain, skipping context files which are themselves dangling files, or `null` if
+ * there is no [danglingFileContextFile].
+ *
+ * For example, the context file of a copy of a dangling file is that dangling file, while the base context file is the file which the
+ * dangling file stands in for.
+ */
+internal val PsiFile.baseDanglingFileContextFile: PsiFile?
+    get() = generateSequence(danglingFileContextFile) { it.danglingFileContextFile }.lastOrNull()
+
 internal fun <T : PsiElement> T.unwrapCopy(containingFile: PsiFile = this.containingFile): T? {
-    val originalFile = containingFile.copyOrigin
-        ?: (containingFile as? KtFile)?.analysisContext?.containingFile
-        ?: return null
+    val originalFile = containingFile.danglingFileContextFile ?: return null
 
     return try {
         PsiTreeUtil.findSameElementInCopy(this, originalFile)

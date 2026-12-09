@@ -5,13 +5,12 @@
 
 package org.jetbrains.kotlin.cli.jvm.index
 
-import com.intellij.ide.highlighter.JavaClassFileType
-import com.intellij.ide.highlighter.JavaFileType
-import com.intellij.openapi.vfs.VfsUtilCore
-import com.intellij.openapi.vfs.VirtualFile
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.resolve.jvm.JvmClassFileNameUtils
+import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerializerProtocol
 import java.util.*
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
@@ -22,8 +21,22 @@ import kotlin.concurrent.withLock
  * Speeds up finding files/classes in the classpath/Java source roots.
  *
  * The main idea of this class is for each package to store all roots that contain the package to avoid excessive file system traversal.
+ *
+ * ### Locking
+ *
+ * The caches are filled lazily and are not thread-safe. Since they could be used concurrently, e.g. from the Analysis API calls, the
+ * access is guarded by the [lock], including across file-system access.
+ *
+ * Caller code runs under the lock: the callback of [traverseFilesInPackage] and [ClassFileFilter.accepts] in `findClassFiles`.
+ * It must not call back into the index or do slow work. The lock is re-entrant, but operations could extend the caches while
+ * they are being iterated.
+ *
+ * Lock order: the read lock of [JvmDependenciesDynamicCompoundIndex] is taken before the lock of a child index.
  */
-abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : JvmDependenciesIndex {
+abstract class JvmDependenciesIndexBase(
+    protected val roots: List<JavaRoot>,
+    private val rootEntryFactory: JvmRootEntryFactory,
+) : JvmDependenciesIndex {
     protected val lock = ReentrantLock()
 
     private val maxIndex: Int
@@ -54,29 +67,54 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
 
     override val indexedRoots by lazy { roots.asSequence() }
 
-    private val packageCache: Array<out MutableMap<String, VirtualFile?>> by lazy {
-        Array(roots.size) { Object2ObjectOpenHashMap<String, VirtualFile?>() }
+    /**
+     * The top entry of each root, by root index. An element is created by the first traversal that reaches its root.
+     * Accessed only under [lock].
+     */
+    private val rootEntries = arrayOfNulls<JvmRootEntry>(roots.size)
+
+    private fun rootEntry(rootIndex: Int): JvmRootEntry {
+        check(lock.isHeldByCurrentThread)
+        return rootEntries[rootIndex] ?: rootEntryFactory.createRootEntry(roots[rootIndex]).also { rootEntries[rootIndex] = it }
     }
 
-    final override fun traverseDirectoriesInPackage(
-        packageFqName: FqName,
-        acceptedRootTypes: Set<JavaRoot.RootType>,
-        continueSearch: (VirtualFile, JavaRoot.RootType) -> Boolean
-    ) {
+    private val packageCache: Array<out MutableMap<String, JvmRootEntry?>> by lazy {
+        Array(roots.size) { Object2ObjectOpenHashMap<String, JvmRootEntry?>() }
+    }
+
+    final override fun hasPackage(packageFqName: FqName, acceptedRootTypes: Set<JavaRoot.RootType>): Boolean {
+        var found = false
         lock.withLock {
-            traverseIndex(packageFqName, acceptedRootTypes) { dir, root -> continueSearch(dir, root.type) }
+            traverseIndex(packageFqName, acceptedRootTypes) { _, _ ->
+                found = true
+                false // stop at the first hit
+            }
         }
+        return found
     }
 
-    final override fun traverseVirtualFilesInPackage(
+    final override fun findBuiltInsFile(packageFqName: FqName): BinaryClassFileHandle? {
+        val fileName = BuiltInSerializerProtocol.getBuiltInsFileName(packageFqName)
+        var result: BinaryClassFileHandle? = null
+        lock.withLock {
+            traverseIndex(packageFqName, JavaRoot.OnlyBinary) { directory, root ->
+                val file = directory.findChild(fileName)?.takeIf { it.isValid }
+                if (file != null) result = file.toHandle(root)
+                file == null
+            }
+        }
+        return result
+    }
+
+    protected fun traverseEntriesInPackage(
         packageFqName: FqName,
         acceptedRootTypes: Set<JavaRoot.RootType>,
-        continueSearch: (VirtualFile, JavaRoot.RootType) -> Boolean
+        continueSearch: (JvmRootEntry, JavaRoot) -> Boolean
     ) {
         lock.withLock {
             traverseIndex(packageFqName, acceptedRootTypes) { dir, root ->
                 for (child in dir.children) {
-                    val shouldContinueSearch = continueSearch(child, root.type)
+                    val shouldContinueSearch = continueSearch(child, root)
                     if (!shouldContinueSearch) return@traverseIndex false
                 }
                 true
@@ -84,21 +122,21 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
         }
     }
 
-    abstract override fun findClassVirtualFiles(
+    abstract override fun findClassFiles(
         classId: ClassId,
         acceptedExtensions: JavaFileExtensions,
-    ): Collection<VirtualFile>
+    ): Collection<BinaryClassFileHandle>
 
-    override fun traverseClassVirtualFilesInPackage(
+    override fun traverseFilesInPackage(
         packageFqName: FqName,
         acceptedExtensions: JavaFileExtensions,
-        continueSearch: (VirtualFile) -> Boolean,
+        continueSearch: (BinaryClassFileHandle) -> Boolean,
     ) {
-        traverseVirtualFilesInPackage(packageFqName, acceptedExtensions.rootTypes) { file, _ ->
-            val extension = file.extension ?: return@traverseVirtualFilesInPackage true
+        traverseEntriesInPackage(packageFqName, acceptedExtensions.rootTypes) { file, root ->
+            val extension = file.extension ?: return@traverseEntriesInPackage true
 
             if (extension in acceptedExtensions) {
-                continueSearch(file)
+                continueSearch(file.toHandle(root))
             } else {
                 true
             }
@@ -106,16 +144,16 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
     }
 
     /**
-     * @param handleEntry A function that is given an index entry made up of the directory in the root ([VirtualFile]) and the [JavaRoot].
+     * @param handleEntry A function that is given an index entry made up of the directory in the root ([JvmRootEntry]) and the [JavaRoot].
      *  It should handle this entry and return whether the traversal should be continued.
      */
     protected inline fun traverseIndex(
         packageFqName: FqName,
         acceptedRootTypes: Set<JavaRoot.RootType>,
-        handleEntry: (VirtualFile, JavaRoot) -> Boolean,
+        handleEntry: (JvmRootEntry, JavaRoot) -> Boolean,
     ) {
         // a list of package sub names, ["org", "jb", "kotlin"]
-        val packagesPath = packageFqName.pathSegments().map { it.identifierOrNullIfSpecial ?: return }
+        val packagesPath = packageFqName.pathSegments().map { JvmClassFileNameUtils.packageDirectoryName(it) ?: return }
         // a list of caches corresponding to packages, [default, "org", "org.jb", "org.jb.kotlin"]
         val caches = cachesPath(packagesPath)
 
@@ -150,7 +188,8 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
         packagesPath: List<String>,
         fillCachesAfter: Int,
         cachesPath: List<Cache>
-    ): VirtualFile? {
+    ): JvmRootEntry? {
+        check(lock.isHeldByCurrentThread)
         if (rootIndex >= maxIndex) {
             for (i in (fillCachesAfter + 1) until cachesPath.size) {
                 // We know all roots that contain this package by now.
@@ -167,11 +206,11 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
         }
     }
 
-    private fun doTravelPath(rootIndex: Int, packagesPath: List<String>, fillCachesAfter: Int, cachesPath: List<Cache>): VirtualFile? {
+    private fun doTravelPath(rootIndex: Int, packagesPath: List<String>, fillCachesAfter: Int, cachesPath: List<Cache>): JvmRootEntry? {
         val pathRoot = roots[rootIndex]
         val prefixPathSegments = pathRoot.prefixFqName?.pathSegments()
 
-        var currentFile = pathRoot.file
+        var currentFile = rootEntry(rootIndex)
 
         for (pathIndex in packagesPath.indices) {
             val subPackageName = packagesPath[pathIndex]
@@ -194,19 +233,15 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
         return currentFile
     }
 
-    private fun VirtualFile.findChildPackage(subPackageName: String, rootType: JavaRoot.RootType): VirtualFile? {
+    private fun JvmRootEntry.findChildPackage(subPackageName: String, rootType: JavaRoot.RootType): JvmRootEntry? {
         val childDirectory = findChild(subPackageName) ?: return null
 
-        val fileExtension = when (rootType) {
-            JavaRoot.RootType.BINARY -> JavaClassFileType.INSTANCE.defaultExtension
-            JavaRoot.RootType.BINARY_SIG -> "sig"
-            JavaRoot.RootType.SOURCE -> JavaFileType.INSTANCE.defaultExtension
-        }
+        val fileExtension = rootType.classFileExtension.extension
 
         // If in addition to a directory "foo" there's a class file "foo.class" AND there are no classes anywhere in the directory "foo",
         // then we ignore the directory and let the resolution choose the class "foo" instead.
-        if (findChild("$subPackageName.$fileExtension")?.isDirectory == false) {
-            if (VfsUtilCore.processFilesRecursively(childDirectory) { file -> file.extension != fileExtension }) {
+        if (findChild(JvmClassFileNameUtils.fileName(subPackageName, fileExtension))?.isDirectory == false) {
+            if (!childDirectory.containsExtensionRecursively(fileExtension)) {
                 return null
             }
         }

@@ -26,18 +26,21 @@ import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.DEPRECAT
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.DEPRECATED_PARCELER
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.DUPLICATING_TYPE_PARCELERS
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.FORBIDDEN_DEPRECATED_ANNOTATION
+import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.INAPPLICABLE_DATA_CLASS
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.INAPPLICABLE_IGNORED_ON_PARCEL
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.INAPPLICABLE_IGNORED_ON_PARCEL_CONSTRUCTOR_PROPERTY
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.NO_PARCELABLE_SUPERTYPE
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.OVERRIDING_WRITE_TO_PARCEL_IS_NOT_ALLOWED
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_CANT_BE_ANNOTATION_CLASS
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_CANT_BE_ANONYMOUS_OBJECT
+import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_CANT_BE_EXPECT_DECLARATION
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_CANT_BE_INNER_CLASS
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_CANT_BE_LOCAL_CLASS
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_CANT_BE_NON_SEALED_INTERFACE
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_CONSTRUCTOR_PARAMETER_SHOULD_BE_VAL_OR_VAR
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_DELEGATE_IS_NOT_ALLOWED
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_PRIMARY_CONSTRUCTOR_IS_EMPTY
+import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_RECURSIVE_DATA_CLASS_NOT_SUPPORTED
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_SHOULD_BE_INSTANTIABLE
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_SHOULD_HAVE_PRIMARY_CONSTRUCTOR
 import org.jetbrains.kotlin.parcelize.fir.diagnostics.KtErrorsParcelize.PARCELABLE_SHOULD_NOT_BE_ENUM_CLASS
@@ -92,6 +95,11 @@ object KtDefaultErrorMessagesParcelize : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            PARCELABLE_CANT_BE_EXPECT_DECLARATION,
+            "'Parcelable' cannot be an 'expect' declaration."
+        )
+
+        map.put(
             NO_PARCELABLE_SUPERTYPE,
             "No 'Parcelable' supertype."
         )
@@ -140,6 +148,13 @@ object KtDefaultErrorMessagesParcelize : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            PARCELABLE_RECURSIVE_DATA_CLASS_NOT_SUPPORTED,
+            "Recursive data class ''{0}'' is not supported by ''Parcelize''. " +
+                    "Make the data class ''Parcelable'' or add the ''@TypeParceler<{0}, ...>'' annotation to provide the serialization logic.",
+            RENDER_TYPE
+        )
+
+        map.put(
             PARCELER_SHOULD_BE_OBJECT,
             "Parceler must be an object."
         )
@@ -178,6 +193,11 @@ object KtDefaultErrorMessagesParcelize : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            INAPPLICABLE_DATA_CLASS,
+            "'@DataClass' is only applicable to data classes."
+        )
+
+        map.put(
             FORBIDDEN_DEPRECATED_ANNOTATION,
             "Parceler-related annotations from package 'kotlinx.android.parcel' are forbidden. Change package to 'kotlinx.parcelize'."
         )
@@ -195,6 +215,12 @@ object KtDefaultErrorMessagesParcelize : BaseDiagnosticRendererFactory() {
         map.put(
             VALUE_PARAMETER_USED_IN_CLASS_BODY,
             "Parcelized class non-property arguments can only be used as arguments to the super classes constructor."
+        )
+
+        map.put(
+            KtErrorsParcelize.INTERNAL_PARCELABLE_USAGE,
+            "'kotlinx.parcelize.internal.Parcelable' is internal to Parcelize and cannot be referenced. " +
+                    "Parcelize adds it to '@Parcelize' declarations when 'implicitlyAddParcelableSupertype' is enabled."
         )
 
         map.put(

@@ -5,7 +5,6 @@
 package org.jetbrains.kotlin.jps.targets
 
 import com.intellij.openapi.util.io.FileUtil
-import com.intellij.openapi.util.text.StringUtil
 import com.intellij.util.containers.FileCollectionFactory
 import com.intellij.util.io.URLUtil
 import org.jetbrains.jps.ModuleChunk
@@ -22,12 +21,14 @@ import org.jetbrains.kotlin.build.GeneratedJvmClass
 import org.jetbrains.kotlin.build.JvmBuildMetaInfo
 import org.jetbrains.kotlin.build.JvmSourceRoot
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
+import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.compilerRunner.JpsCompilerEnvironment
 import org.jetbrains.kotlin.compilerRunner.JpsKotlinCompilerRunner
 import org.jetbrains.kotlin.compilerRunner.btapi.JpsBtaCompilerRunner
 import org.jetbrains.kotlin.compilerRunner.btapi.JpsBtaJvmCompilationRequest
+import org.jetbrains.kotlin.compilerRunner.btapi.JpsBtaToolchainLoader.GENERATE_COMPILER_REF_INDEX_PROPERTY
 import org.jetbrains.kotlin.compilerRunner.btapi.JpsBtaToolchainLoader.useBuildToolsApi
 import org.jetbrains.kotlin.config.IncrementalCompilation
 import org.jetbrains.kotlin.config.Services
@@ -46,6 +47,7 @@ import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCache
 import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCompilationComponents
 import org.jetbrains.kotlin.modules.KotlinModuleXmlBuilder
 import org.jetbrains.kotlin.modules.TargetId
+import org.jetbrains.kotlin.utils.StringUtilsKt
 import org.jetbrains.kotlin.utils.keysToMap
 import org.jetbrains.org.objectweb.asm.ClassReader
 import java.io.File
@@ -222,6 +224,7 @@ class KotlinJvmModuleBuildTarget(kotlinContext: KotlinCompileContext, jpsModuleB
             javaSourceRoots = findJavaSourceRoots(dirtyFilesHolder.context),
             friendDirectories = friendOutputDirs,
             modularJdkRoot = findModularJdkRoot(),
+            compilerReferenceIndexDirectory = compilerReferenceIndexDirectory(),
         )
 
         JpsBtaCompilerRunner().runJvmCompilation(
@@ -235,6 +238,11 @@ class KotlinJvmModuleBuildTarget(kotlinContext: KotlinCompileContext, jpsModuleB
         )
 
         return true
+    }
+
+    private fun compilerReferenceIndexDirectory(): Path? {
+        if (!System.getProperty(GENERATE_COMPILER_REF_INDEX_PROPERTY, "false").toBoolean()) return null
+        return kotlinContext.dataPaths.getTargetDataRootDir(jpsModuleBuildTarget).resolve(CriToolchain.DATA_PATH)
     }
 
     override fun registerOutputItems(outputConsumer: ModuleLevelBuilder.OutputConsumer, outputItems: List<GeneratedFile>) {
@@ -326,7 +334,7 @@ class KotlinJvmModuleBuildTarget(kotlinContext: KotlinCompileContext, jpsModuleB
 
     private fun createTempFileForChunkModuleDesc(): File {
         val readableSuffix = buildString {
-            append(StringUtil.sanitizeJavaIdentifier(chunk.representativeTarget.module.name))
+            append(StringUtilsKt.sanitizeJavaIdentifier(chunk.representativeTarget.module.name))
             if (chunk.containsTests) {
                 append("-test")
             }
@@ -430,7 +438,7 @@ class KotlinJvmModuleBuildTarget(kotlinContext: KotlinCompileContext, jpsModuleB
     ) {
         super.updateCaches(dirtyFilesHolder, jpsIncrementalCache, files, changesCollector, environment)
 
-        updateIncrementalCache(files, jpsIncrementalCache as IncrementalJvmCache, changesCollector, null, null)
+        updateIncrementalCache(files, jpsIncrementalCache as IncrementalJvmCache, changesCollector, null)
     }
 
     override val globalLookupCacheId: String

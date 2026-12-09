@@ -5,13 +5,11 @@
 
 package org.jetbrains.kotlin.fir.backend
 
-import com.intellij.psi.tree.IElementType
 import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.contracts.description.LogicOperationKind
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.isObject
-import org.jetbrains.kotlin.diagnostics.findChildByType
 import org.jetbrains.kotlin.fir.FirAnnotationContainer
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.StandardTypes
@@ -30,7 +28,9 @@ import org.jetbrains.kotlin.fir.references.*
 import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.fir.resolve.*
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.scopes.getDeclaredConstructors
 import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitor
@@ -44,9 +44,11 @@ import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.*
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
+import org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
 import org.jetbrains.kotlin.ir.symbols.IrLocalDelegatedPropertySymbol
 import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
+import org.jetbrains.kotlin.ir.symbols.IrValueSymbol
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.symbols.impl.IrValueParameterSymbolImpl
 import org.jetbrains.kotlin.ir.types.*
@@ -56,12 +58,10 @@ import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.defaultConstructor
 import org.jetbrains.kotlin.ir.util.defaultValueForType
 import org.jetbrains.kotlin.ir.util.render
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.psi.KtBinaryExpression
-import org.jetbrains.kotlin.psi.KtForExpression
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.types.TypeApproximatorConfiguration
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.util.OperatorNameConventions
@@ -94,6 +94,13 @@ class Fir2IrVisitor(
         session.symbolProvider.getTopLevelFunctionSymbols(id.packageName, id.callableName)
             .singleOrNull()
             ?.toIrSymbolForCall(null, null) as? IrSimpleFunctionSymbol
+    }
+
+    private val cceConstructorSymbol: IrConstructorSymbol by lazy {
+        val classSymbol = session.symbolProvider.getClassLikeSymbolByClassId(StandardClassIds.ClassCastException)?.fullyExpandedClass()
+        val firConstructorSymbol = classSymbol?.declaredScope()?.getDeclaredConstructors()?.first { it.valueParameterSymbols.isEmpty() }
+            ?: @OptIn(UnsafeDuringIrConstructionAPI::class) return@lazy IrErrorClassImpl.constructors.first().symbol
+        declarationStorage.getIrConstructorSymbol(firConstructorSymbol)
     }
 
     internal inline fun <T> withAnnotationMode(enableAnnotationMode: Boolean = true, block: () -> T): T {
@@ -569,7 +576,7 @@ class Fir2IrVisitor(
         val initializer = variable.initializer
         val isNextVariable = initializer is FirFunctionCall &&
                 initializer.calleeReference.toResolvedNamedFunctionSymbol()?.callableId?.isIteratorNext() == true &&
-                variable.source?.isChildOfForLoop == true
+                variable.source?.let { withSyntax { it.isChildOfForLoop() } } == true
         val irVariable = declarationStorage.createAndCacheIrVariable(
             variable, conversionScope.parentFromStack(),
             if (isNextVariable) {
@@ -743,10 +750,18 @@ class Fir2IrVisitor(
         )
 
         return conversionScope.withSafeCallSubject(receiverVariable) {
-            val afterNotNullCheck =
+            val afterCheck =
                 (safeCallExpression.selector as? FirExpression)?.let(::convertToIrExpression)
                     ?: safeCallExpression.selector.accept(this, data) as IrExpression
-            c.createSafeCallConstruction(receiverVariable, variableSymbol, afterNotNullCheck)
+            when (safeCallExpression.kind) {
+                NullSafe -> c.createSafeCallConstruction(receiverVariable, variableSymbol, afterCheck)
+                ErrorSafe -> c.createErrorSafeCallConstruction(
+                    receiverVariable = receiverVariable,
+                    receiverVariableSymbol = variableSymbol,
+                    expressionOnNotError = afterCheck,
+                    resultType = safeCallExpression.resolvedType.toIrType(),
+                )
+            }
         }
     }
 
@@ -755,7 +770,7 @@ class Fir2IrVisitor(
         return checkedSafeCallSubject.convertWithOffsets { startOffset, endOffset ->
             IrGetValueImpl(startOffset, endOffset, lastSubjectVariable.type, lastSubjectVariable.symbol)
         }.let {
-            Fir2IrImplicitCastInserter.implicitCastOrExpression(it, it.type.makeNotNull())
+            Fir2IrImplicitCastInserter.implicitCastOrExpression(it, checkedSafeCallSubject.resolvedType.toIrType())
         }
     }
 
@@ -1425,15 +1440,9 @@ class Fir2IrVisitor(
 
     override fun visitWhenExpression(whenExpression: FirWhenExpression, data: Any?): IrElement {
         val subjectVariable = generateWhenSubjectVariable(whenExpression)
-        val origin = when (whenExpression.source?.elementType) {
-            KtNodeTypes.WHEN -> IrStatementOrigin.WHEN
-            KtNodeTypes.IF -> IrStatementOrigin.IF
-            KtNodeTypes.BINARY_EXPRESSION -> when (whenExpression.source?.operationToken) {
-                KtTokens.OROR -> IrStatementOrigin.OROR
-                KtTokens.ANDAND -> IrStatementOrigin.ANDAND
-                else -> null
-            }
-            KtNodeTypes.POSTFIX_EXPRESSION -> IrStatementOrigin.EXCLEXCL
+        val origin = when (whenExpression.source?.syntaxId) {
+            KotlinSyntaxNodeTypeIds.WHEN -> IrStatementOrigin.WHEN
+            KotlinSyntaxNodeTypeIds.IF -> IrStatementOrigin.IF
             else -> null
         }
         return conversionScope.withWhenSubject(subjectVariable) {
@@ -1537,7 +1546,7 @@ class Fir2IrVisitor(
     private fun FirWhenBranch.nestedElseIfOrNull(): FirWhenExpression? {
         if (condition is FirElseIfTrueCondition) {
             val elseWhenExpression = (result as? FirSingleExpressionBlock)?.statement as? FirWhenExpression
-            if (elseWhenExpression != null && elseWhenExpression.source?.elementType == KtNodeTypes.IF) {
+            if (elseWhenExpression != null && elseWhenExpression.source?.syntaxId == KotlinSyntaxNodeTypeIds.IF) {
                 return elseWhenExpression
             }
         }
@@ -1633,7 +1642,7 @@ class Fir2IrVisitor(
 
     override fun visitWhileLoop(whileLoop: FirWhileLoop, data: Any?): IrElement {
         return whileLoop.convertWithOffsets { startOffset, endOffset ->
-            val isForLoop = whileLoop.source?.elementType == KtNodeTypes.FOR
+            val isForLoop = whileLoop.source?.syntaxId == KotlinSyntaxNodeTypeIds.FOR
             val origin = if (isForLoop) IrStatementOrigin.FOR_LOOP_INNER_WHILE else IrStatementOrigin.WHILE_LOOP
             val firLoopBody = whileLoop.block
             IrWhileLoopImpl(startOffset, endOffset, builtins.unitType, origin).apply {
@@ -1806,19 +1815,166 @@ class Fir2IrVisitor(
 
     override fun visitTypeOperatorCall(typeOperatorCall: FirTypeOperatorCall, data: Any?): IrElement {
         return typeOperatorCall.convertWithOffsets { startOffset, endOffset ->
-            val irTypeOperand = typeOperatorCall.conversionTypeRef.toIrType()
-            val [irType, irTypeOperator] = when (typeOperatorCall.operation) {
-                FirOperation.IS -> builtins.booleanType to IrTypeOperator.INSTANCEOF
-                FirOperation.NOT_IS -> builtins.booleanType to IrTypeOperator.NOT_INSTANCEOF
-                FirOperation.AS -> irTypeOperand to IrTypeOperator.CAST
-                FirOperation.SAFE_AS -> irTypeOperand.makeNullable() to IrTypeOperator.SAFE_CAST
-                else -> TODO("Should not be here: ${typeOperatorCall.operation} in type operator call")
-            }
+            val irArgumentExpression = convertToIrExpression(typeOperatorCall.argument)
+            val coneType = typeOperatorCall.conversionTypeRef.coneType
+            typeOperatorCallExpression(startOffset, endOffset, coneType, typeOperatorCall.operation, irArgumentExpression)
+        }
+    }
 
-            IrTypeOperatorCallImpl(
-                startOffset, endOffset, irType, irTypeOperator, irTypeOperand,
-                convertToIrExpression(typeOperatorCall.argument)
-            )
+    private fun typeOperatorCallExpression(
+        startOffset: Int,
+        endOffset: Int,
+        coneType: ConeKotlinType,
+        operation: FirOperation,
+        irArgumentExpression: IrExpression,
+    ): IrExpression {
+        // is NonError and !is NonError is translated to !is RichError and is RichError
+        val isNonError = coneType.classId == StandardClassIds.NonError
+        val isUnion = coneType is ConeUnionType
+
+        return when (operation) {
+            IS, NOT_IS -> {
+                if (isUnion) {
+                    instanceOfUnionType(startOffset, endOffset, irArgumentExpression, coneType, operation)
+                } else {
+                    val irTypeOperator = if (operation == IS) {
+                        if (isNonError) IrTypeOperator.NOT_INSTANCEOF else IrTypeOperator.INSTANCEOF
+                    } else {
+                        if (isNonError) IrTypeOperator.INSTANCEOF else IrTypeOperator.NOT_INSTANCEOF
+                    }
+                    val irTypeOperand = if (isNonError) {
+                        // We need to invert nullability because `is NonError` <=> `!is RichError?`
+                        StandardTypes.richError(isMarkedNullable = !coneType.isMarkedNullable).toIrType()
+                    } else {
+                        coneType.toIrType()
+                    }
+                    IrTypeOperatorCallImpl(
+                        startOffset, endOffset, builtins.booleanType, irTypeOperator, irTypeOperand,
+                        irArgumentExpression
+                    )
+                }
+            }
+            AS, SAFE_AS -> {
+                val isSafeCast = operation == SAFE_AS
+                if (isNonError || isUnion) {
+                    generateCastToNonErrorOrUnion(startOffset, endOffset, coneType, irArgumentExpression, isSafeCast = isSafeCast)
+                } else {
+                    val irTypeOperator = if (isSafeCast) {
+                        IrTypeOperator.SAFE_CAST
+                    } else {
+                        IrTypeOperator.CAST
+                    }
+
+                    val irType = coneType.toIrType()
+                    IrTypeOperatorCallImpl(
+                        startOffset, endOffset, irType.applyIf(isSafeCast) { makeNullable() }, irTypeOperator, irType,
+                        irArgumentExpression
+                    )
+                }
+
+            }
+            else -> error("Should not be here: $operation in type operator call")
+        }
+    }
+
+    private fun instanceOfUnionType(
+        startOffset: Int,
+        endOffset: Int,
+        irArgumentExpression: IrExpression,
+        coneType: ConeUnionType,
+        operation: FirOperation,
+    ): IrBlockImpl {
+        return IrBlockImpl(startOffset, endOffset, builtins.booleanType).apply {
+            val [receiverVariable, variableSymbol] =
+                conversionScope.createTemporaryVariable(irArgumentExpression)
+            statements += receiverVariable
+            statements += instanceOfUnionType(startOffset, endOffset, variableSymbol, coneType, operation)
+        }
+    }
+
+    private fun instanceOfUnionType(
+        startOffset: Int,
+        endOffset: Int,
+        variableSymbol: IrValueSymbol,
+        coneType: ConeUnionType,
+        operation: FirOperation,
+    ): IrExpression {
+        val components = if (coneType.primaryType.isNothing) {
+            coneType.richErrorTypes
+        } else {
+            [coneType.primaryType] + coneType.richErrorTypes
+        }
+
+        return components.map {
+            // Delegate back to typeOperatorCallExpression to properly support NonError as union component.
+            typeOperatorCallExpression(startOffset, endOffset, it, operation, IrGetValueImpl(startOffset, endOffset, variableSymbol))
+        }.reduce { l, r ->
+            if (operation == IS) {
+                logicalOr(startOffset, endOffset, l, r)
+            } else {
+                logicalAnd(startOffset, endOffset, l, r)
+            }
+        }
+    }
+
+    private fun generateCastToNonErrorOrUnion(
+        startOffset: Int,
+        endOffset: Int,
+        coneType: ConeKotlinType,
+        irArgumentExpression: IrExpression,
+        isSafeCast: Boolean,
+    ): IrBlockImpl {
+        val resultType = if (isSafeCast || coneType.canBeNull(session)) builtins.anyNType else builtins.anyType
+
+        return IrBlockImpl(startOffset, endOffset, resultType).apply {
+            val [receiverVariable, variableSymbol] =
+                conversionScope.createTemporaryVariable(irArgumentExpression)
+
+            statements += receiverVariable
+            statements += IrWhenImpl(startOffset, endOffset, resultType).apply {
+                val condition = if (coneType is ConeUnionType) {
+                    instanceOfUnionType(
+                        startOffset,
+                        endOffset,
+                        variableSymbol,
+                        coneType,
+                        NOT_IS
+                    )
+                } else {
+                    IrTypeOperatorCallImpl(
+                        startOffset,
+                        endOffset,
+                        builtins.booleanType,
+                        INSTANCEOF,
+                        // We need to invert nullability because `is NonError` <=> `!is RichError?`
+                        StandardTypes.richError(isMarkedNullable = !coneType.isMarkedNullable).toIrType(),
+                        IrGetValueImpl(startOffset, endOffset, variableSymbol)
+                    )
+                }
+                val negativeResult = if (isSafeCast) {
+                    IrConstImpl.constNull(startOffset, endOffset, builtins.nothingNType)
+                } else {
+                    IrThrowImpl(
+                        startOffset, endOffset, builtins.nothingType,
+                        IrConstructorCallImpl(
+                            startOffset = UNDEFINED_OFFSET,
+                            endOffset = UNDEFINED_OFFSET,
+                            type = StandardClassIds.ClassCastException.constructClassLikeType().toIrType(),
+                            symbol = cceConstructorSymbol,
+                            typeArgumentsCount = 0,
+                            constructorTypeArgumentsCount = 0,
+                        )
+                    )
+                }
+                branches += IrBranchImpl(condition, negativeResult)
+                branches += IrElseBranchImpl(
+                    IrConstImpl.boolean(startOffset, endOffset, builtins.booleanType, true),
+                    IrTypeOperatorCallImpl(
+                        startOffset, endOffset, resultType, CAST, resultType,
+                        IrGetValueImpl(startOffset, endOffset, variableSymbol)
+                    )
+                )
+            }
         }
     }
 
@@ -1868,7 +2024,7 @@ class Fir2IrVisitor(
                         classifierStorage.getIrClassSymbol(symbol)
                     }
                     is FirTypeAliasSymbol -> {
-                        symbol.fir.fullyExpandedConeType(session).toIrClassSymbol()
+                        (symbol.fir.fullyExpandedConeType(session) as? ConeClassLikeType).toIrClassSymbol()
                     }
                     else ->
                         return getClassCall.convertWithOffsets { startOffset, endOffset ->
@@ -1964,19 +2120,33 @@ class Fir2IrVisitor(
                     arguments.add(rightOperand)
                 }
             } else when (booleanOperatorExpression.kind) {
-                LogicOperationKind.AND -> {
-                    IrWhenImpl(startOffset, endOffset, builtins.booleanType, IrStatementOrigin.ANDAND).apply {
-                        branches.add(IrBranchImpl(leftOperand, rightOperand))
-                        branches.add(elseBranch(constFalse(rightOperand.startOffset, rightOperand.endOffset)))
-                    }
-                }
-                LogicOperationKind.OR -> {
-                    IrWhenImpl(startOffset, endOffset, builtins.booleanType, IrStatementOrigin.OROR).apply {
-                        branches.add(IrBranchImpl(leftOperand, constTrue(leftOperand.startOffset, leftOperand.endOffset)))
-                        branches.add(elseBranch(rightOperand))
-                    }
-                }
+                LogicOperationKind.AND -> logicalAnd(startOffset, endOffset, leftOperand, rightOperand)
+                LogicOperationKind.OR -> logicalOr(startOffset, endOffset, leftOperand, rightOperand)
             }
+        }
+    }
+
+    private fun logicalAnd(
+        startOffset: Int,
+        endOffset: Int,
+        leftOperand: IrExpression,
+        rightOperand: IrExpression,
+    ): IrWhen {
+        return IrWhenImpl(startOffset, endOffset, builtins.booleanType, IrStatementOrigin.ANDAND).apply {
+            branches.add(IrBranchImpl(leftOperand, rightOperand))
+            branches.add(elseBranch(constFalse(rightOperand.startOffset, rightOperand.endOffset)))
+        }
+    }
+
+    private fun logicalOr(
+        startOffset: Int,
+        endOffset: Int,
+        leftOperand: IrExpression,
+        rightOperand: IrExpression,
+    ): IrWhen {
+        return IrWhenImpl(startOffset, endOffset, builtins.booleanType, IrStatementOrigin.OROR).apply {
+            branches.add(IrBranchImpl(leftOperand, constTrue(leftOperand.startOffset, leftOperand.endOffset)))
+            branches.add(elseBranch(rightOperand))
         }
     }
 
@@ -1986,16 +2156,3 @@ class Fir2IrVisitor(
         configuration.skipBodies && annotationMode &&
                 expression is FirGetClassCall && expression.argument.resolvedType is ConeErrorType
 }
-
-val KtSourceElement.isChildOfForLoop: Boolean
-    get() =
-        if (this is KtPsiSourceElement) psi.parent is KtForExpression
-        else treeStructure.getParent(lighterASTNode)?.tokenType == KtNodeTypes.FOR
-
-val KtSourceElement.operationToken: IElementType?
-    get() {
-        assert(elementType == KtNodeTypes.BINARY_EXPRESSION)
-        return if (this is KtPsiSourceElement) (psi as? KtBinaryExpression)?.operationToken
-        else treeStructure.findChildByType(lighterASTNode, KtNodeTypes.OPERATION_REFERENCE)?.tokenType
-            ?: error("No operation reference for binary expression: $lighterASTNode")
-    }
