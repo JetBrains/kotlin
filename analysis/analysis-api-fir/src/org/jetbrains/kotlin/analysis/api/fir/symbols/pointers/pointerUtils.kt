@@ -113,9 +113,9 @@ internal val FirCallableSymbol<*>.isDeclarationSiteFakeOverride: Boolean
     }
 
 /**
- * Whether this property comes from the synthetic properties scope, and the class that contains it declares neither of its accessors.
+ * Returns whether this property comes from a synthetic properties scope and [owner] declares neither of its accessors.
  *
- * Such a property is contained in that class, but it's the property of a superclass, e.g., `foo` in the scope of `Derived`:
+ * Such a property is the property of a superclass, e.g., `foo` in the scope of `Derived`:
  *
  * ```java
  * public class Base<T> {
@@ -128,16 +128,12 @@ internal val FirCallableSymbol<*>.isDeclarationSiteFakeOverride: Boolean
  *
  * A property from the member scope of a Java class is the property of that class, whichever accessors it has.
  */
-internal val FirSyntheticPropertySymbol.isFakeOverride: Boolean
-    get() {
-        if (this !is SyntheticSymbol) return false
-        val getter = getterSymbol?.delegateFunctionSymbol ?: return false
-        val setter = setterSymbol?.delegateFunctionSymbol
-
-        // The class of the getter contains the property
-        val containingClass = getter.containingClassLookupTag() ?: return false
-        return getter.isDeclarationSiteFakeOverride && setter?.isDeclaredIn(containingClass) != true
-    }
+internal fun FirSyntheticPropertySymbol.isFakeOverrideIn(owner: FirClassSymbol<*>): Boolean {
+    val ownerLookupTag = owner.toLookupTag()
+    return this is SyntheticSymbol &&
+            getterSymbol?.delegateFunctionSymbol?.isDeclaredIn(ownerLookupTag) != true &&
+            setterSymbol?.delegateFunctionSymbol?.isDeclaredIn(ownerLookupTag) != true
+}
 
 /**
  * Returns whether the class with [classLookupTag] declares this callable. A callable that the class inherits is a
