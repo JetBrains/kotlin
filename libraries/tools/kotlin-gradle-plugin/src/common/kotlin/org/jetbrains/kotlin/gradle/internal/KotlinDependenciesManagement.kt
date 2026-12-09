@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinProjectSetupAction
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_ALIGN_COMPILER_PLUGIN_CLASSPATH_VERSIONS
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinMetadataTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaCompilation
 import org.jetbrains.kotlin.gradle.plugin.mpp.legacyApiConfigurationName
@@ -121,8 +122,12 @@ internal fun Configuration.alignCompilerPluginClasspathVersionsIfEnabled(project
     val configurationName = name
     resolutionStrategy.eachDependency { details ->
         if (details.requested.group == KOTLIN_MODULE_GROUP) {
-            details.useVersion(version.get())
-            details.because("Kotlin artifacts in '$configurationName' are aligned to the Kotlin compiler version")
+            val alignedVersion = version.get()
+            details.useVersion(alignedVersion)
+            details.because(
+                "Kotlin artifacts in '$configurationName' are aligned to $alignedVersion. " +
+                        "Set $KOTLIN_ALIGN_COMPILER_PLUGIN_CLASSPATH_VERSIONS=false to disable."
+            )
         }
     }
 }
