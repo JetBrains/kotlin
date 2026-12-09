@@ -542,6 +542,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeCreatorDslTestGenerated ext
     }
 
     @Test
+    @TestMetadata("memberScopeAfterAnnotatedUpperBound.kt")
+    public void testMemberScopeAfterAnnotatedUpperBound() {
+      run("memberScopeAfterAnnotatedUpperBound.kt");
+    }
+
+    @Test
     @TestMetadata("nothingAndNullableAny.kt")
     public void testNothingAndNullableAny() {
       run("nothingAndNullableAny.kt");

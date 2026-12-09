@@ -34,6 +34,42 @@ public class SourceTypeArgumentAnnotationCollectionTestGenerated extends Abstrac
   }
 
   @Test
+  @TestMetadata("flexibleTypeArgumentBothBounds.kt")
+  public void testFlexibleTypeArgumentBothBounds() {
+    run("flexibleTypeArgumentBothBounds.kt");
+  }
+
+  @Test
+  @TestMetadata("flexibleTypeArgumentBothBoundsSameAnnotations.kt")
+  public void testFlexibleTypeArgumentBothBoundsSameAnnotations() {
+    run("flexibleTypeArgumentBothBoundsSameAnnotations.kt");
+  }
+
+  @Test
+  @TestMetadata("flexibleTypeArgumentFromJavaCollection.kt")
+  public void testFlexibleTypeArgumentFromJavaCollection() {
+    run("flexibleTypeArgumentFromJavaCollection.kt");
+  }
+
+  @Test
+  @TestMetadata("flexibleTypeArgumentLowerBound.kt")
+  public void testFlexibleTypeArgumentLowerBound() {
+    run("flexibleTypeArgumentLowerBound.kt");
+  }
+
+  @Test
+  @TestMetadata("flexibleTypeArgumentUpperBound.kt")
+  public void testFlexibleTypeArgumentUpperBound() {
+    run("flexibleTypeArgumentUpperBound.kt");
+  }
+
+  @Test
+  @TestMetadata("flexibleTypeArgumentUpperBoundNested.kt")
+  public void testFlexibleTypeArgumentUpperBoundNested() {
+    run("flexibleTypeArgumentUpperBoundNested.kt");
+  }
+
+  @Test
   @TestMetadata("flexibleUnionTypeArgument.kt")
   public void testFlexibleUnionTypeArgument() {
     run("flexibleUnionTypeArgument.kt");
