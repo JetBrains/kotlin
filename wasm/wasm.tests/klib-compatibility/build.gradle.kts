@@ -1,5 +1,3 @@
-import org.gradle.kotlin.dsl.support.serviceOf
-
 plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
@@ -76,11 +74,8 @@ fun Project.customCompilerTest(
         with(wasmtimeKotlinBuild) {
             setupWasmtime()
         }
-        val buildFeatures = project.serviceOf<BuildFeatures>()
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            with(wasmNodeJsKotlinBuild) {
-                setupNodeJs(nodejsVersion)
-            }
+        with(wasmNodeJsKotlinBuild) {
+            setupNodeJs(nodejsVersion)
         }
         body()
     }

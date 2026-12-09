@@ -1,4 +1,3 @@
-import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.build.foreign.registerForeignClassUsageTasks
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
@@ -21,13 +20,10 @@ kotlin {
 
     jvm()
 
-    val buildFeatures = serviceOf<BuildFeatures>()
     wasmJs {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            browser()
-            nodejs()
-            d8()
-        }
+        browser()
+        nodejs()
+        d8()
     }
 
     sourceSets {

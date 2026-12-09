@@ -44,7 +44,6 @@ plugins {
 }
 
 description = "Kotlin Standard Library"
-val buildFeatures = serviceOf<BuildFeatures>()
 
 fun KotlinCommonCompilerOptions.mainCompilationOptions() {
     // Use this to override language and API versions for stdlib compared to the version used to build the whole Kotlin
@@ -304,30 +303,28 @@ kotlin {
 
         val jsAllTestTask = tasks.named("jsTest")
 
-        if(!buildFeatures.isolatedProjects.active.get()) {
-            if (!kotlinBuildProperties.isTeamcityBuild.get()) {
-                browser {
-                    val latestJsRun = latestTargetRunRegistering()
-                    jsAllTestTask {
-                        dependsOn(latestJsRun.executionTask)
-                    }
-                    testTask {
-                        useMocha {
-                            timeout = "10s"
-                        }
-                    }
-                }
-            }
-            nodejs {
+        if (!kotlinBuildProperties.isTeamcityBuild.get()) {
+            browser {
                 val latestJsRun = latestTargetRunRegistering()
                 jsAllTestTask {
                     dependsOn(latestJsRun.executionTask)
                 }
-
                 testTask {
                     useMocha {
                         timeout = "10s"
                     }
+                }
+            }
+        }
+        nodejs {
+            val latestJsRun = latestTargetRunRegistering()
+            jsAllTestTask {
+                dependsOn(latestJsRun.executionTask)
+            }
+
+            testTask {
+                useMocha {
+                    timeout = "10s"
                 }
             }
         }
@@ -351,9 +348,7 @@ kotlin {
         // KT-85971
         this as KotlinJsTargetDsl
         if (this.wasmTargetType == KotlinWasmTargetType.JS) {
-            if(!buildFeatures.isolatedProjects.active.get()) {
-                nodejs()
-            }
+            nodejs()
         } else {
             this as KotlinWasmWasiTargetDsl
             @OptIn(ExperimentalWasmDsl::class)
@@ -914,14 +909,12 @@ tasks {
             exclude("generated/minmax/*")
             exclude("collections/MapTest.kt")
         }
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            named("compileTestDevelopmentExecutableKotlinWasm$wasmTarget", KotlinJsIrLink::class) {
-                compilerOptions.freeCompilerArgs.add("-Xwasm-enable-array-range-checks")
-                compilerOptions.freeCompilerArgs.add("-Xwasm-enable-asserts")
-            }
-            named("compileTestProductionExecutableKotlinWasm$wasmTarget", KotlinJsIrLink::class) {
-                enabled = false  // Causes out-of-memory in CI: KTI-2150
-            }
+        named("compileTestDevelopmentExecutableKotlinWasm$wasmTarget", KotlinJsIrLink::class) {
+            compilerOptions.freeCompilerArgs.add("-Xwasm-enable-array-range-checks")
+            compilerOptions.freeCompilerArgs.add("-Xwasm-enable-asserts")
+        }
+        named("compileTestProductionExecutableKotlinWasm$wasmTarget", KotlinJsIrLink::class) {
+            enabled = false  // Causes out-of-memory in CI: KTI-2150
         }
     }
 

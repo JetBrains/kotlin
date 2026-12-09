@@ -111,11 +111,8 @@ sourceSets {
 val testDataDir = project(":js:js.translator").projectDir.resolve("testData")
 
 fun Test.setUpJsBoxTests() {
-    val buildFeatures = project.serviceOf<BuildFeatures>()
-    if (!buildFeatures.isolatedProjects.active.get()) {
-        with(nodeJsKotlinBuild) {
-            setupNodeJs(nodejsVersion)
-        }
+    with(nodeJsKotlinBuild) {
+        setupNodeJs(nodejsVersion)
     }
 
     dependsOn(npmInstall)
