@@ -11,6 +11,7 @@ import com.intellij.psi.PsiClassOwner
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.psi.util.parentsOfType
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.impl.base.util.withPsiEntry
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider
@@ -18,6 +19,7 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.copyOrigin
 import org.jetbrains.kotlin.analysis.api.projectStructure.isTransparentCopyOrigin
 import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLResolutionFacade
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.resolveToFirSymbol
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.containingDeclaration
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLocalContainingOrThisDeclaration
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.isAutonomousElement
@@ -116,6 +118,16 @@ fun collectUseSiteContainers(element: PsiElement, resolutionFacade: LLResolution
     val firFile = resolutionFacade.getOrBuildFirFile(containingFile)
     return FirElementFinder.findPathToDeclarationWithTarget(firFile, containingDeclaration)
 }
+
+/**
+ * Returns the FIR declarations that contain this element, outermost first, followed by the FIR declaration of the element
+ * itself if it has one.
+ */
+internal fun PsiElement.resolveContainingDeclarations(resolutionFacade: LLResolutionFacade): List<FirDeclaration> =
+    parentsOfType<KtDeclaration>()
+        .map { it.resolveToFirSymbol(resolutionFacade).fir }
+        .toList()
+        .asReversed()
 
 internal fun KtElement.findSourceByTraversingWholeTree(
     firFileBuilder: LLFirFileBuilder,
