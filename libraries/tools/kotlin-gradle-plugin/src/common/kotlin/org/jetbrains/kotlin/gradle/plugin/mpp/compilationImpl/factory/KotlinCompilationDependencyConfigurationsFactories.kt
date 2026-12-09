@@ -9,6 +9,7 @@ import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.Usage
 import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
 import org.jetbrains.kotlin.gradle.internal.alignCompilerPluginClasspathVersionsIfEnabled
+import org.jetbrains.kotlin.gradle.internal.properties.nativeProperties
 import org.jetbrains.kotlin.gradle.plugin.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaTarget
@@ -235,8 +236,7 @@ private fun KotlinCompilationDependencyConfigurationsContainer(
             extendsFrom(target.project.commonKotlinPluginClasspath)
         }
         if (compiledByNativeCompiler) {
-            val pluginVersion = target.project.getKotlinPluginVersion()
-            alignCompilerPluginClasspathVersionsIfEnabled(target.project, target.project.provider { pluginVersion })
+            alignCompilerPluginClasspathVersionsIfEnabled(target.project, target.project.nativeProperties.kotlinNativeVersion)
         } else {
             alignCompilerPluginClasspathVersionsIfEnabled(target.project, target.project.kotlinExtension.compilerVersion)
         }

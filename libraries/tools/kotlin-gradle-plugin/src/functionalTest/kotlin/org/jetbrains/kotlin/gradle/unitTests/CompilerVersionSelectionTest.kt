@@ -83,7 +83,7 @@ class CompilerVersionSelectionTest {
 
     @Test
     fun testMultiplatformCompilerPluginClasspathsAreAlignedPerPlatform() {
-        val project = buildProjectWithMPP {
+        val project = buildProjectWithMPP(preApplyCode = { propertiesExtension.set("kotlin.native.version", "2.1.0") }) {
             kotlin {
                 jvm()
                 linuxX64()
@@ -95,12 +95,12 @@ class CompilerVersionSelectionTest {
         project.evaluate()
 
         project.assertKotlinArtifactsVersion("kotlinCompilerPluginClasspathJvmMain", "2.0.0")
-        project.assertKotlinArtifactsVersion("kotlinCompilerPluginClasspathLinuxX64Main", project.getKotlinPluginVersion())
+        project.assertKotlinArtifactsVersion("kotlinCompilerPluginClasspathLinuxX64Main", "2.1.0")
     }
 
     @Test
-    fun testSharedNativeCompilerPluginClasspathIsAlignedToPluginVersion() {
-        val project = buildProjectWithMPP {
+    fun testSharedNativeCompilerPluginClasspathIsAlignedToNativeVersion() {
+        val project = buildProjectWithMPP(preApplyCode = { propertiesExtension.set("kotlin.native.version", "2.1.0") }) {
             kotlin {
                 linuxX64()
                 linuxArm64()
@@ -114,7 +114,7 @@ class CompilerVersionSelectionTest {
         assertTrue(linuxMain is KotlinSharedNativeCompilation)
         project.assertKotlinArtifactsVersion(
             linuxMain.internal.configurations.pluginConfiguration.name,
-            project.getKotlinPluginVersion()
+            "2.1.0"
         )
     }
 

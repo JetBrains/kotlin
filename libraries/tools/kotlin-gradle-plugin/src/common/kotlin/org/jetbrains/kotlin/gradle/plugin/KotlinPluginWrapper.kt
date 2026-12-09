@@ -42,6 +42,7 @@ import org.jetbrains.kotlin.gradle.internal.diagnostics.AgpWithBuiltInKotlinAppl
 import org.jetbrains.kotlin.gradle.internal.diagnostics.GradleCompatibilityCheck.runGradleCompatibilityCheck
 import org.jetbrains.kotlin.gradle.internal.diagnostics.KotlinCompilerEmbeddableCheck.checkCompilerEmbeddableInClasspath
 import org.jetbrains.kotlin.gradle.internal.properties.PropertiesBuildService
+import org.jetbrains.kotlin.gradle.internal.properties.nativeProperties
 import org.jetbrains.kotlin.gradle.logging.kotlinDebug
 import org.jetbrains.kotlin.gradle.plugin.attributes.KlibPackaging
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporter
@@ -276,7 +277,7 @@ abstract class KotlinBasePluginWrapper : DefaultKotlinBasePlugin() {
             setInvisibleIfSupported()
             isTransitive = false
             addGradlePluginMetadataAttributes(project)
-            alignCompilerPluginClasspathVersionsIfEnabled(project, project.provider { pluginVersion })
+            alignCompilerPluginClasspathVersionsIfEnabled(project, project.nativeProperties.kotlinNativeVersion)
         }
         project.maybeCreateCommonizerClasspathConfiguration()
         project.addPgpSignatureHelpers()
