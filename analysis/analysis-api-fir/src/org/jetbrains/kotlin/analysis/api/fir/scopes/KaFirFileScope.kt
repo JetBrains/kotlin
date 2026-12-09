@@ -55,7 +55,11 @@ internal class KaFirFileScope(
         val result = mutableSetOf<Name>()
         owner.firSymbol.fir.declarations
             .mapNotNullTo(result) { firDeclaration ->
-                (firDeclaration as? FirRegularClass)?.name
+                when (firDeclaration) {
+                    is FirTypeAlias -> firDeclaration.name
+                    is FirRegularClass -> firDeclaration.name
+                    else -> null
+                }
             }
 
         result
