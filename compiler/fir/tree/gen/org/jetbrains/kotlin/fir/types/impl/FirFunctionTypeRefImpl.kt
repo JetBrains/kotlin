@@ -29,7 +29,7 @@ internal class FirFunctionTypeRefImpl(
     override val parameters: MutableList<FirFunctionTypeParameter>,
     override var returnTypeRef: FirTypeRef,
     override val isSuspend: Boolean,
-    override val contextParameterTypeRefs: MutableList<FirTypeRef>,
+    override val contextParameters: MutableList<FirFunctionTypeParameter>,
 ) : FirFunctionTypeRef() {
     override val customRenderer: Boolean
         get() = false
@@ -39,7 +39,7 @@ internal class FirFunctionTypeRefImpl(
         receiverTypeRef?.accept(visitor, data)
         parameters.forEach { it.accept(visitor, data) }
         returnTypeRef.accept(visitor, data)
-        contextParameterTypeRefs.forEach { it.accept(visitor, data) }
+        contextParameters.forEach { it.accept(visitor, data) }
     }
 
     override fun <D> transformChildren(transformer: FirTransformer<D>, data: D): FirFunctionTypeRefImpl {
@@ -47,7 +47,7 @@ internal class FirFunctionTypeRefImpl(
         receiverTypeRef = receiverTypeRef?.transform(transformer, data)
         parameters.transformInplace(transformer, data)
         returnTypeRef = returnTypeRef.transform(transformer, data)
-        contextParameterTypeRefs.transformInplace(transformer, data)
+        contextParameters.transformInplace(transformer, data)
         return this
     }
 

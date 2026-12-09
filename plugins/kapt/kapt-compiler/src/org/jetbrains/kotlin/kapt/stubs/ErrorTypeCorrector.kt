@@ -365,7 +365,7 @@ class ErrorTypeCorrector<Expression, Annotation : Expression>(
         typeMappingMode: TypeMappingMode,
     ): Expression {
         val components = buildList {
-            addAll(type.contextParameterTypeRefs)
+            addAll(type.contextParameters.map { it.returnTypeRef })
             type.receiverTypeRef?.let { add(it) }
             addAll(type.parameters.map { it.returnTypeRef })
             add(type.returnTypeRef)

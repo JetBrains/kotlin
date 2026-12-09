@@ -37,7 +37,9 @@ object FirCoroutineContextAsContextParameterDeclarationChecker : FirCallableDecl
 object FirCoroutineContextAsContextParameterTypeRefChecker : FirTypeRefChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(typeRef: FirTypeRef) {
-        if (typeRef is FirFunctionTypeRef && typeRef.contextParameterTypeRefs.any { it.coneType.classId == StandardClassIds.CoroutineContext }) {
+        if (typeRef is FirFunctionTypeRef &&
+            typeRef.contextParameters.any { it.returnTypeRef.coneType.classId == StandardClassIds.CoroutineContext }
+        ) {
             reporter.reportOn(typeRef.source, FirErrors.COROUTINE_CONTEXT_AS_CONTEXT_PARAMETER_IS_RESERVED)
         }
     }

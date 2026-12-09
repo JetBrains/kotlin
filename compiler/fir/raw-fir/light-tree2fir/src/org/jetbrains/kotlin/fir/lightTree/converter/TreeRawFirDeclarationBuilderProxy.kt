@@ -2709,7 +2709,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             isSuspend = allTypeModifiers.any { it.hasSuspend() }
             receiverTypeRef = receiver?.let(::convertReceiverType)
             this.returnTypeRef = returnTypeRef ?: buildErrorTypeRef { diagnostic = ConeSyntaxDiagnostic("Incomplete code") }
-            contextParameterList.convertContextParameterTypesTo(contextParameterTypeRefs)
+            contextParameters += convertFunctionTypeParameters(contextParameterList)
         }
     }
 
@@ -2848,20 +2848,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             returnTypeRef = returnTypeReference
             this.parameters += parameters
             isSuspend = allTypeModifiers.any { it.hasSuspend() }
-            contextList?.convertContextParameterTypesTo(contextParameterTypeRefs)
-        }
-    }
-
-    private fun Node.convertContextParameterTypesTo(destination: MutableList<FirTypeRef>) {
-        forEachChildren {
-            when (it.toTokenId()) {
-                KotlinSyntaxNodeTypeIds.CONTEXT_RECEIVER, KotlinSyntaxNodeTypeIds.VALUE_PARAMETER -> {
-                    val typeReference = it.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.TYPE_REFERENCE)
-
-                    destination += typeReference?.let(::convertType)
-                        ?: buildErrorTypeRef { diagnostic = ConeSimpleDiagnostic("Type missing") }
-                }
-            }
+            contextList?.let { contextParameters += convertFunctionTypeParameters(it) }
         }
     }
 
@@ -2870,7 +2857,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     ): List<FirFunctionTypeParameter> {
         return parameters.forEachChildrenReturnList { node, container ->
             when (node.toTokenId()) {
-                KotlinSyntaxNodeTypeIds.VALUE_PARAMETER -> {
+                KotlinSyntaxNodeTypeIds.CONTEXT_RECEIVER, KotlinSyntaxNodeTypeIds.VALUE_PARAMETER -> {
                     var name: Name? = null
                     var typeRef: FirTypeRef? = null
                     node.forEachChildren {

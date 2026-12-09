@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
 object FirDslMarkerPropagationChecker : FirFunctionTypeRefChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(typeRef: FirFunctionTypeRef) {
-        val implicitValueSize = typeRef.contextParameterTypeRefs.size + (if (typeRef.receiverTypeRef != null) 1 else 0)
+        val implicitValueSize = typeRef.contextParameters.size + (if (typeRef.receiverTypeRef != null) 1 else 0)
         if (implicitValueSize <= 1) return
         for (annotation in typeRef.annotations.filter { it.isDslMarker(context.session) }) {
             reporter.reportOn(annotation.source, FirErrors.DSL_MARKER_PROPAGATES_TO_MANY)

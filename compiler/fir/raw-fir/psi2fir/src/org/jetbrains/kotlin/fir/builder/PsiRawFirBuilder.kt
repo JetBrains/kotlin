@@ -2789,7 +2789,7 @@ open class PsiRawFirBuilder(
                     isSuspend = allModifierLists.any { it.hasSuspendModifier() }
                     receiverTypeRef = receiver?.typeReference?.toFirType()
                     this.returnTypeRef = returnTypeRef ?: buildErrorTypeRef { diagnostic = ConeSyntaxDiagnostic("Incomplete code") }
-                    contextParameterList.convertContextParameterTypesTo(contextParameterTypeRefs)
+                    contextParameterList.convertContextParametersTo(contextParameters)
                 }
             }
 
@@ -2833,7 +2833,7 @@ open class PsiRawFirBuilder(
                         // TODO: probably implicit type should not be here
                         returnTypeRef = unwrappedElement.returnTypeReference.toFirOrErrorType()
                         unwrappedElement.parameters.mapTo(parameters) { it.toFirFunctionTypeParameter() }
-                        unwrappedElement.contextParameterList?.convertContextParameterTypesTo(contextParameterTypeRefs)
+                        unwrappedElement.contextParameterList?.convertContextParametersTo(contextParameters)
                     }
                 }
                 is KtIntersectionType -> FirIntersectionTypeRefBuilder().apply {
@@ -2904,9 +2904,15 @@ open class PsiRawFirBuilder(
         }
 
         @OptIn(KtExperimentalApi::class)
-        private fun KtContextParameterList.convertContextParameterTypesTo(destination: MutableList<FirTypeRef>) {
-            contextReceivers().mapNotNullTo(destination) { it.typeReference()?.toFirType() }
-            contextParameters.mapNotNullTo(destination) { it.typeReference?.toFirType() }
+        private fun KtContextParameterList.convertContextParametersTo(destination: MutableList<FirFunctionTypeParameter>) {
+            contextReceivers().mapTo(destination) { contextReceiver ->
+                buildFunctionTypeParameter {
+                    source = contextReceiver.toFirSourceElement()
+                    returnTypeRef = contextReceiver.typeReference().toFirOrErrorType()
+                }
+            }
+
+            contextParameters.mapTo(destination) { it.toFirFunctionTypeParameter() }
         }
 
         private fun convertKtTypeElement(

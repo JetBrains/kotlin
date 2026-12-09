@@ -371,7 +371,7 @@ private class TagsCollectorVisitor(private val session: FirSession) : FirVisitor
 
         if (functionTypeRef.isSuspend) tags += FirTags.SUSPEND
         if (functionTypeRef.receiverTypeRef != null) tags += FirTags.FUNCTIONAL_TYPE_WITH_EXTENSION
-        if (functionTypeRef.contextParameterTypeRefs.isNotEmpty()) tags += FirTags.FUNCTIONAL_TYPE_WITH_CONTEXT
+        if (functionTypeRef.contextParameters.isNotEmpty()) tags += FirTags.FUNCTIONAL_TYPE_WITH_CONTEXT
     }
 
     override fun visitWhileLoop(whileLoop: FirWhileLoop) {
