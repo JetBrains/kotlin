@@ -1,0 +1,129 @@
+FILE fqName:<root> fileName:/fakeOverrides.kt
+  PROPERTY name:result visibility:public modality:FINAL [var]
+    FIELD PROPERTY_BACKING_FIELD name:result type:kotlin.String visibility:private [static]
+      EXPRESSION_BODY
+        CONST String type=kotlin.String value=""
+    FUN DEFAULT_PROPERTY_ACCESSOR name:<get-result> visibility:public modality:FINAL returnType:kotlin.String
+      correspondingProperty: PROPERTY name:result visibility:public modality:FINAL [var]
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun <get-result> (): kotlin.String declared in <root>'
+          GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:result type:kotlin.String visibility:private [static]' type=kotlin.String origin=null
+    FUN DEFAULT_PROPERTY_ACCESSOR name:<set-result> visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:Regular name:<set-?> index:0 type:kotlin.String
+      correspondingProperty: PROPERTY name:result visibility:public modality:FINAL [var]
+      BLOCK_BODY
+        SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:result type:kotlin.String visibility:private [static]' type=kotlin.Unit origin=null
+          value: GET_VAR '<set-?>: kotlin.String declared in <root>.<set-result>' type=kotlin.String origin=null
+  CLASS CLASS name:Err modality:FINAL visibility:public superTypes:[kotlin.RichError]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Err
+    CONSTRUCTOR visibility:public returnType:<root>.Err [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.RichError'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Err modality:FINAL visibility:public superTypes:[kotlin.RichError]' type=kotlin.Unit
+    FUN name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Err
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.RichError
+      BLOCK_BODY
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQEQ
+              ARG arg0: GET_VAR '<this>: <root>.Err declared in <root>.Err.equals' type=<root>.Err origin=null
+              ARG arg1: GET_VAR 'other: kotlin.Any? declared in <root>.Err.equals' type=kotlin.Any? origin=null
+            then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Err'
+              CONST Boolean type=kotlin.Boolean value=true
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: TYPE_OP type=kotlin.Boolean origin=NOT_INSTANCEOF typeOperand=<root>.Err
+              GET_VAR 'other: kotlin.Any? declared in <root>.Err.equals' type=kotlin.Any? origin=null
+            then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Err'
+              CONST Boolean type=kotlin.Boolean value=false
+        VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:<root>.Err [val]
+          TYPE_OP type=<root>.Err origin=IMPLICIT_CAST typeOperand=<root>.Err
+            GET_VAR 'other: kotlin.Any? declared in <root>.Err.equals' type=kotlin.Any? origin=null
+        RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Err'
+          CONST Boolean type=kotlin.Boolean value=true
+    FUN name:hashCode visibility:public modality:OPEN returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Err
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.RichError
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun hashCode (): kotlin.Int declared in <root>.Err'
+          CONST Int type=kotlin.Int value=0
+    FUN name:toString visibility:public modality:OPEN returnType:kotlin.String
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Err
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.RichError
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun toString (): kotlin.String declared in <root>.Err'
+          STRING_CONCATENATION type=kotlin.String
+            CONST String type=kotlin.String value="Err("
+            CONST String type=kotlin.String value=")"
+  CLASS INTERFACE name:Reader modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Reader<T of <root>.Reader>
+    TYPE_PARAMETER name:T index:0 variance: superTypes:[kotlin.Any?] reified:false
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:read visibility:public modality:ABSTRACT returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Reader<T of <root>.Reader>
+      VALUE_PARAMETER kind:Regular name:x index:1 type:kotlin.Any?[T of <root>.Reader | kotlin.RichError]
+  CLASS INTERFACE name:StringReader modality:ABSTRACT visibility:public [fun] superTypes:[<root>.Reader<kotlin.String>]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.StringReader
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Reader
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in <root>.Reader
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in <root>.Reader
+    FUN name:read visibility:public modality:ABSTRACT returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.StringReader
+      VALUE_PARAMETER kind:Regular name:x index:1 type:kotlin.Any[kotlin.String | kotlin.RichError]
+      overridden:
+        public abstract fun read (x: kotlin.Any?[T of <root>.Reader | kotlin.RichError]): kotlin.Unit declared in <root>.Reader
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      VAR name:reader type:<root>.StringReader [val]
+        TYPE_OP type=<root>.StringReader origin=SAM_CONVERSION typeOperand=<root>.StringReader
+          FUN_EXPR type=kotlin.Function1<kotlin.Any[kotlin.String | kotlin.RichError], kotlin.Unit> origin=LAMBDA
+            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+              VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.Any[kotlin.String | kotlin.RichError]
+              BLOCK_BODY
+                WHEN type=kotlin.Unit origin=IF
+                  BRANCH
+                    if: TYPE_OP type=kotlin.Boolean origin=INSTANCEOF typeOperand=kotlin.String
+                      GET_VAR 'it: kotlin.Any[kotlin.String | kotlin.RichError] declared in <root>.box.<anonymous>' type=kotlin.Any[kotlin.String | kotlin.RichError] origin=null
+                    then: CALL 'public final fun <set-result> (<set-?>: kotlin.String): kotlin.Unit declared in <root>' type=kotlin.Unit origin=PLUSEQ
+                      ARG <set-?>: CALL 'public final fun plus (other: kotlin.Any?): kotlin.String declared in kotlin.String' type=kotlin.String origin=PLUSEQ
+                        ARG <this>: CALL 'public final fun <get-result> (): kotlin.String declared in <root>' type=kotlin.String origin=PLUSEQ
+                        ARG other: TYPE_OP type=kotlin.String origin=IMPLICIT_CAST typeOperand=kotlin.String
+                          GET_VAR 'it: kotlin.Any[kotlin.String | kotlin.RichError] declared in <root>.box.<anonymous>' type=kotlin.Any[kotlin.String | kotlin.RichError] origin=null
+      CALL 'public abstract fun read (x: kotlin.Any[kotlin.String | kotlin.RichError]): kotlin.Unit declared in <root>.StringReader' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val reader: <root>.StringReader declared in <root>.box' type=<root>.StringReader origin=null
+        ARG x: CONST String type=kotlin.String value="O"
+      CALL 'public abstract fun read (x: kotlin.Any[kotlin.String | kotlin.RichError]): kotlin.Unit declared in <root>.StringReader' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val reader: <root>.StringReader declared in <root>.box' type=<root>.StringReader origin=null
+        ARG x: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Err' type=<root>.Err origin=null
+      CALL 'public abstract fun read (x: kotlin.Any[kotlin.String | kotlin.RichError]): kotlin.Unit declared in <root>.StringReader' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val reader: <root>.StringReader declared in <root>.box' type=<root>.StringReader origin=null
+        ARG x: CONST String type=kotlin.String value="K"
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+        CALL 'public final fun <get-result> (): kotlin.String declared in <root>' type=kotlin.String origin=GET_PROPERTY

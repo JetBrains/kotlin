@@ -1,0 +1,214 @@
+FILE fqName:<root> fileName:/fakeOverrideSubstitueFlattens.kt
+  PROPERTY name:log visibility:public modality:FINAL [var]
+    FIELD PROPERTY_BACKING_FIELD name:log type:kotlin.String visibility:private [static]
+      EXPRESSION_BODY
+        CONST String type=kotlin.String value=""
+    FUN DEFAULT_PROPERTY_ACCESSOR name:<get-log> visibility:public modality:FINAL returnType:kotlin.String
+      correspondingProperty: PROPERTY name:log visibility:public modality:FINAL [var]
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun <get-log> (): kotlin.String declared in <root>'
+          GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:log type:kotlin.String visibility:private [static]' type=kotlin.String origin=null
+    FUN DEFAULT_PROPERTY_ACCESSOR name:<set-log> visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:Regular name:<set-?> index:0 type:kotlin.String
+      correspondingProperty: PROPERTY name:log visibility:public modality:FINAL [var]
+      BLOCK_BODY
+        SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:log type:kotlin.String visibility:private [static]' type=kotlin.Unit origin=null
+          value: GET_VAR '<set-?>: kotlin.String declared in <root>.<set-log>' type=kotlin.String origin=null
+  CLASS CLASS name:A modality:OPEN visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.A<T of <root>.A, E of <root>.A>
+    TYPE_PARAMETER name:T index:0 variance: superTypes:[kotlin.Any?] reified:false
+    TYPE_PARAMETER name:E index:1 variance: superTypes:[kotlin.RichError] reified:false
+    CONSTRUCTOR visibility:public returnType:<root>.A<T of <root>.A, E of <root>.A> [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:A modality:OPEN visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:bar visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.A<T of <root>.A, E of <root>.A>
+      VALUE_PARAMETER kind:Regular name:x index:1 type:kotlin.Any[kotlin.Int | E of <root>.A]
+      BLOCK_BODY
+        CALL 'public final fun <set-log> (<set-?>: kotlin.String): kotlin.Unit declared in <root>' type=kotlin.Unit origin=PLUSEQ
+          ARG <set-?>: CALL 'public final fun plus (other: kotlin.Any?): kotlin.String declared in kotlin.String' type=kotlin.String origin=PLUSEQ
+            ARG <this>: CALL 'public final fun <get-log> (): kotlin.String declared in <root>' type=kotlin.String origin=PLUSEQ
+            ARG other: STRING_CONCATENATION type=kotlin.String
+              CONST String type=kotlin.String value="bar("
+              GET_VAR 'x: kotlin.Any[kotlin.Int | E of <root>.A] declared in <root>.A.bar' type=kotlin.Any[kotlin.Int | E of <root>.A] origin=null
+              CONST String type=kotlin.String value=");"
+    FUN name:foo visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.A<T of <root>.A, E of <root>.A>
+      VALUE_PARAMETER kind:Regular name:x index:1 type:kotlin.Any?[T of <root>.A | <root>.E1]
+      BLOCK_BODY
+        CALL 'public final fun <set-log> (<set-?>: kotlin.String): kotlin.Unit declared in <root>' type=kotlin.Unit origin=PLUSEQ
+          ARG <set-?>: CALL 'public final fun plus (other: kotlin.Any?): kotlin.String declared in kotlin.String' type=kotlin.String origin=PLUSEQ
+            ARG <this>: CALL 'public final fun <get-log> (): kotlin.String declared in <root>' type=kotlin.String origin=PLUSEQ
+            ARG other: STRING_CONCATENATION type=kotlin.String
+              CONST String type=kotlin.String value="foo("
+              GET_VAR 'x: kotlin.Any?[T of <root>.A | <root>.E1] declared in <root>.A.foo' type=kotlin.Any?[T of <root>.A | <root>.E1] origin=null
+              CONST String type=kotlin.String value=");"
+  CLASS CLASS name:B modality:FINAL visibility:public superTypes:[<root>.A<kotlin.Any[kotlin.Int | <root>.E2], kotlin.Any[kotlin.Nothing | <root>.E1 | <root>.E2]>]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.B
+    CONSTRUCTOR visibility:public returnType:<root>.B [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.A'
+          TYPE_ARG T: kotlin.Any[kotlin.Int | <root>.E2]
+          TYPE_ARG E: kotlin.Any[kotlin.Nothing | <root>.E1 | <root>.E2]
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:B modality:FINAL visibility:public superTypes:[<root>.A<kotlin.Any[kotlin.Int | <root>.E2], kotlin.Any[kotlin.Nothing | <root>.E1 | <root>.E2]>]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:bar visibility:public modality:FINAL returnType:kotlin.Unit [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.A<kotlin.Any[kotlin.Int | <root>.E2], kotlin.Any[kotlin.Nothing | <root>.E1 | <root>.E2]>
+      VALUE_PARAMETER kind:Regular name:x index:1 type:kotlin.Any[kotlin.Int | <root>.E1 | <root>.E2]
+      overridden:
+        public final fun bar (x: kotlin.Any[kotlin.Int | E of <root>.A]): kotlin.Unit declared in <root>.A
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.A
+    FUN FAKE_OVERRIDE name:foo visibility:public modality:FINAL returnType:kotlin.Unit [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.A<kotlin.Any[kotlin.Int | <root>.E2], kotlin.Any[kotlin.Nothing | <root>.E1 | <root>.E2]>
+      VALUE_PARAMETER kind:Regular name:x index:1 type:kotlin.Any[kotlin.Int | <root>.E2 | <root>.E1]
+      overridden:
+        public final fun foo (x: kotlin.Any?[T of <root>.A | <root>.E1]): kotlin.Unit declared in <root>.A
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in <root>.A
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in <root>.A
+  CLASS CLASS name:E1 modality:FINAL visibility:public superTypes:[kotlin.RichError]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.E1
+    CONSTRUCTOR visibility:public returnType:<root>.E1 [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.RichError'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:E1 modality:FINAL visibility:public superTypes:[kotlin.RichError]' type=kotlin.Unit
+    FUN name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.E1
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.RichError
+      BLOCK_BODY
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQEQ
+              ARG arg0: GET_VAR '<this>: <root>.E1 declared in <root>.E1.equals' type=<root>.E1 origin=null
+              ARG arg1: GET_VAR 'other: kotlin.Any? declared in <root>.E1.equals' type=kotlin.Any? origin=null
+            then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.E1'
+              CONST Boolean type=kotlin.Boolean value=true
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: TYPE_OP type=kotlin.Boolean origin=NOT_INSTANCEOF typeOperand=<root>.E1
+              GET_VAR 'other: kotlin.Any? declared in <root>.E1.equals' type=kotlin.Any? origin=null
+            then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.E1'
+              CONST Boolean type=kotlin.Boolean value=false
+        VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:<root>.E1 [val]
+          TYPE_OP type=<root>.E1 origin=IMPLICIT_CAST typeOperand=<root>.E1
+            GET_VAR 'other: kotlin.Any? declared in <root>.E1.equals' type=kotlin.Any? origin=null
+        RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.E1'
+          CONST Boolean type=kotlin.Boolean value=true
+    FUN name:hashCode visibility:public modality:OPEN returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.E1
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.RichError
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun hashCode (): kotlin.Int declared in <root>.E1'
+          CONST Int type=kotlin.Int value=0
+    FUN name:toString visibility:public modality:OPEN returnType:kotlin.String
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.E1
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.RichError
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun toString (): kotlin.String declared in <root>.E1'
+          STRING_CONCATENATION type=kotlin.String
+            CONST String type=kotlin.String value="E1("
+            CONST String type=kotlin.String value=")"
+  CLASS CLASS name:E2 modality:FINAL visibility:public superTypes:[kotlin.RichError]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.E2
+    CONSTRUCTOR visibility:public returnType:<root>.E2 [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.RichError'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:E2 modality:FINAL visibility:public superTypes:[kotlin.RichError]' type=kotlin.Unit
+    FUN name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.E2
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.RichError
+      BLOCK_BODY
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQEQ
+              ARG arg0: GET_VAR '<this>: <root>.E2 declared in <root>.E2.equals' type=<root>.E2 origin=null
+              ARG arg1: GET_VAR 'other: kotlin.Any? declared in <root>.E2.equals' type=kotlin.Any? origin=null
+            then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.E2'
+              CONST Boolean type=kotlin.Boolean value=true
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: TYPE_OP type=kotlin.Boolean origin=NOT_INSTANCEOF typeOperand=<root>.E2
+              GET_VAR 'other: kotlin.Any? declared in <root>.E2.equals' type=kotlin.Any? origin=null
+            then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.E2'
+              CONST Boolean type=kotlin.Boolean value=false
+        VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:<root>.E2 [val]
+          TYPE_OP type=<root>.E2 origin=IMPLICIT_CAST typeOperand=<root>.E2
+            GET_VAR 'other: kotlin.Any? declared in <root>.E2.equals' type=kotlin.Any? origin=null
+        RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.E2'
+          CONST Boolean type=kotlin.Boolean value=true
+    FUN name:hashCode visibility:public modality:OPEN returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.E2
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.RichError
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun hashCode (): kotlin.Int declared in <root>.E2'
+          CONST Int type=kotlin.Int value=0
+    FUN name:toString visibility:public modality:OPEN returnType:kotlin.String
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.E2
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.RichError
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun toString (): kotlin.String declared in <root>.E2'
+          STRING_CONCATENATION type=kotlin.String
+            CONST String type=kotlin.String value="E2("
+            CONST String type=kotlin.String value=")"
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      VAR name:b type:<root>.B [val]
+        CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.B' type=<root>.B origin=null
+      CALL 'public final fun foo (x: kotlin.Any[kotlin.Int | <root>.E2 | <root>.E1]): kotlin.Unit declared in <root>.B' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val b: <root>.B declared in <root>.box' type=<root>.B origin=null
+        ARG x: CONST Int type=kotlin.Int value=42
+      CALL 'public final fun foo (x: kotlin.Any[kotlin.Int | <root>.E2 | <root>.E1]): kotlin.Unit declared in <root>.B' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val b: <root>.B declared in <root>.box' type=<root>.B origin=null
+        ARG x: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.E1' type=<root>.E1 origin=null
+      CALL 'public final fun foo (x: kotlin.Any[kotlin.Int | <root>.E2 | <root>.E1]): kotlin.Unit declared in <root>.B' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val b: <root>.B declared in <root>.box' type=<root>.B origin=null
+        ARG x: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.E2' type=<root>.E2 origin=null
+      CALL 'public final fun bar (x: kotlin.Any[kotlin.Int | <root>.E1 | <root>.E2]): kotlin.Unit declared in <root>.B' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val b: <root>.B declared in <root>.box' type=<root>.B origin=null
+        ARG x: CONST Int type=kotlin.Int value=42
+      CALL 'public final fun bar (x: kotlin.Any[kotlin.Int | <root>.E1 | <root>.E2]): kotlin.Unit declared in <root>.B' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val b: <root>.B declared in <root>.box' type=<root>.B origin=null
+        ARG x: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.E1' type=<root>.E1 origin=null
+      CALL 'public final fun bar (x: kotlin.Any[kotlin.Int | <root>.E1 | <root>.E2]): kotlin.Unit declared in <root>.B' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val b: <root>.B declared in <root>.box' type=<root>.B origin=null
+        ARG x: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.E2' type=<root>.E2 origin=null
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+            ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+              ARG arg0: CALL 'public final fun <get-log> (): kotlin.String declared in <root>' type=kotlin.String origin=GET_PROPERTY
+              ARG arg1: CONST String type=kotlin.String value="foo(42);foo(E1());foo(E2());bar(42);bar(E1());bar(E2());"
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+            CONST String type=kotlin.String value="Fail"
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+        CONST String type=kotlin.String value="OK"
