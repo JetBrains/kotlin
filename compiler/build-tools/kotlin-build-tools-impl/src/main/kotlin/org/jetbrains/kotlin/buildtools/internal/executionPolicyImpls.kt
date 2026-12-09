@@ -151,7 +151,14 @@ internal fun DaemonBasedExecutionPolicy.createDaemonConnection(
                 jvmParams.addAll(additionalJvmArguments.filterExtractProps(mappers, "", restMapper))
             }
         }
-        is NativeImageDaemonExecutionPolicyImpl -> DaemonJVMOptions(reservedCodeCacheSize = "")
+        // Native image is not a JVM process, so it does not support JVM options. We can only configure max heap size.
+        is NativeImageDaemonExecutionPolicyImpl -> configureDaemonJVMOptions(
+            inheritMemoryLimits = true, inheritOtherJvmOptions = false, inheritAdditionalProperties = false
+        ).apply {
+            maxHeapSize?.let { maxMemory = it }
+            maxMetaspaceSize = ""
+            reservedCodeCacheSize = ""
+        }
     }
 
     return KotlinCompilerRunnerUtils.newDaemonConnection(
@@ -164,7 +171,7 @@ internal fun DaemonBasedExecutionPolicy.createDaemonConnection(
         daemonOptions = daemonOptions,
         daemonLogOptions = daemonLogOptions,
     )?.also { compileServiceSession ->
-        if (this is DaemonExecutionPolicyImpl && logger.isDebugEnabled) {
+        if (logger.isDebugEnabled) {
             compileServiceSession.compileService.getDaemonJVMOptions().takeIf { it.isGood }?.let { jvmOpts ->
                 logger.debug("Kotlin compile daemon JVM options: ${jvmOpts.get().mappers.flatMap { it.toArgs("-") }}")
             }
@@ -209,9 +216,11 @@ internal sealed interface NativeImageBasedExecutionPolicy {
         get() = NativeImageDistribution(distPath)
 }
 
+
 @Serializable
 internal data class NativeImageDaemonExecutionPolicyImpl(
     override val distPath: Path,
+    var maxHeapSize: String? = null,
     override var shutdownDelayMillis: Long? = null,
     @EncodeDefault
     override var daemonRunDirPath: Path = Path(DaemonOptions().runFilesPath),
@@ -224,12 +233,24 @@ internal data class NativeImageDaemonExecutionPolicyImpl(
 
     @Suppress("UNCHECKED_CAST")
     @UseFromImplModuleRestricted
-    override fun <V> get(key: ExecutionPolicy.NativeImageDaemon.Option<V>): V = getCommonDaemonOption(key.id) as V
+    override fun <V> get(key: ExecutionPolicy.NativeImageDaemon.Option<V>): V =
+        (if (key.id == "MAX_HEAP_SIZE") maxHeapSize else getCommonDaemonOption(key.id)) as V
 
     @UseFromImplModuleRestricted
     override fun <V> set(key: ExecutionPolicy.NativeImageDaemon.Option<V>, value: V) {
         checkOptionIsAvailableForVersion(key)
-        setCommonDaemonOption(key.id, value)
+        if (key.id == "MAX_HEAP_SIZE") {
+            val heapSize: String? = value.cast()
+            require(heapSize == null || heapSize.matches(heapSizeRegex)) {
+                "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Expected a number optionally followed by 'k', 'm' or 'g', for example, '512m' or '4g'."
+            }
+            require(isHeapSizeWithinLimit(heapSize)) {
+                "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Native images can't have max heap size greater than 32GB."
+            }
+            maxHeapSize = heapSize
+        } else {
+            setCommonDaemonOption(key.id, value)
+        }
     }
 
     override fun build(): ExecutionPolicy.NativeImageDaemon = deepCopy()
@@ -238,10 +259,33 @@ internal data class NativeImageDaemonExecutionPolicyImpl(
 
     override fun deepCopy(): NativeImageDaemonExecutionPolicyImpl = NativeImageDaemonExecutionPolicyImpl(
         distPath,
+        maxHeapSize,
         shutdownDelayMillis,
         daemonRunDirPath,
         logsPath,
         logsFileSizeLimit,
         logsFileCountLimit,
     )
+
+    companion object {
+        /**
+         * Native images can't have max heap size greater than 32GB.
+         */
+        private const val MAX_HEAP_SIZE_BYTES = 32L * 1024L * 1024L * 1024L
+
+        private val heapSizeRegex = Regex("""(\d+)([kmgKMG]?)""")
+
+        private fun isHeapSizeWithinLimit(heapSize: String?): Boolean {
+            if (heapSize == null) return true
+            val match = heapSizeRegex.matchEntire(heapSize) ?: return false
+            val amount = match.groupValues[1].toLongOrNull() ?: return false
+            val multiplier = when (match.groupValues[2]) {
+                "k", "K" -> 1024L
+                "m", "M" -> 1024L * 1024L
+                "g", "G" -> 1024L * 1024L * 1024L
+                else -> 1L
+            }
+            return amount <= MAX_HEAP_SIZE_BYTES / multiplier
+        }
+    }
 }
