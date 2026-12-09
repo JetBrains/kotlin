@@ -19,14 +19,13 @@ import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionConfiguration
-import org.jetbrains.kotlin.fir.builder.MultiplatformParsing2Fir
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirScript
 import org.jetbrains.kotlin.fir.lightTree.AbstractTree2Fir
-import org.jetbrains.kotlin.fir.lightTree.LightTree2Fir
 import org.jetbrains.kotlin.fir.packageFqName
 import org.jetbrains.kotlin.fir.pipeline.AllModulesFrontendOutput
+import org.jetbrains.kotlin.fir.pipeline.createNonPsiFirBuilder
 import org.jetbrains.kotlin.fir.pipeline.resolveAndCheckFir
 import org.jetbrains.kotlin.fir.pipeline.runPlatformCheckers
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
@@ -283,11 +282,8 @@ fun SourceCode.convertToFirViaLightTree(session: FirSession, diagnosticsReporter
 fun SourceCode.convertScriptToFir(session: FirSession, diagnosticsReporter: BaseDiagnosticsCollector): FirFile {
     val sourcesToPathsMapper = session.sourcesToPathsMapper
     require(sourcesToPathsMapper is NonPsiSourcesToPathsMapper<*>)
-    val builder: AbstractTree2Fir = if (sourcesToPathsMapper is KmpSourcesToPathsMapper) {
-        MultiplatformParsing2Fir(session, session.kotlinScopeProvider, diagnosticsReporter)
-    } else {
-        LightTree2Fir(session, session.kotlinScopeProvider, diagnosticsReporter)
-    }
+    val builder: AbstractTree2Fir =
+        createNonPsiFirBuilder(isKmpTree = sourcesToPathsMapper is KmpSourcesToPathsMapper, session, session.kotlinScopeProvider, diagnosticsReporter)
     val [sanitizedText, linesMapping] = text.byteInputStream(Charsets.UTF_8).use {
         it.reader().readSourceFileWithMapping()
     }

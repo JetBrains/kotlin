@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.fir.checkers.registerExtraCommonCheckers
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.pipeline.SingleModuleFrontendOutput
 import org.jetbrains.kotlin.fir.pipeline.buildFirFromKtFiles
-import org.jetbrains.kotlin.fir.pipeline.buildFirViaLightTree
+import org.jetbrains.kotlin.fir.pipeline.buildFirViaNonPsiTree
 import org.jetbrains.kotlin.fir.pipeline.resolveAndCheckFir
 import org.jetbrains.kotlin.fir.resolve.providers.impl.FirBuiltinSyntheticFunctionInterfaceProvider
 import org.jetbrains.kotlin.fir.resolve.providers.impl.syntheticFunctionInterfacesSymbolProvider
@@ -67,8 +67,8 @@ fun buildResolveAndCheckFir(
             reportFilesAndLines?.invoke(ktFiles.size, ktFiles.countLinesOfCode())
             session.buildFirFromKtFiles(ktFiles)
         }
-        false -> session.buildFirViaLightTree(
-            files, diagnosticsCollector, useMultiplatformParsing = configuration.parseTreeKind.isKmp, reportFilesAndLines,
+        false -> session.buildFirViaNonPsiTree(
+            files, diagnosticsCollector, isKmpTree = configuration.parseTreeKind.isKmp, reportFilesAndLines,
         )
     }
     return resolveAndCheckFir(session, rawFirFiles, diagnosticsCollector)

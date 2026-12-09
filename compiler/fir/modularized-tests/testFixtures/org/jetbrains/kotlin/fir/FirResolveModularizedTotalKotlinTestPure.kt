@@ -24,10 +24,9 @@ import org.jetbrains.kotlin.diagnostics.impl.PendingDiagnosticsReporterImpl
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.collectors.AbstractDiagnosticCollector
 import org.jetbrains.kotlin.fir.analysis.collectors.components.DiagnosticComponentsFactory
-import org.jetbrains.kotlin.fir.builder.MultiplatformParsing2Fir
 import org.jetbrains.kotlin.fir.builder.PsiRawFirBuilder
 import org.jetbrains.kotlin.fir.declarations.FirFile
-import org.jetbrains.kotlin.fir.lightTree.LightTree2Fir
+import org.jetbrains.kotlin.fir.pipeline.createNonPsiFirBuilder
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.providers.impl.FirProviderImpl
@@ -138,22 +137,18 @@ class FirResolveModularizedTotalKotlinTestPure(config: ModularizedTestConfig) : 
 
         val firProvider = session.firProvider as FirProviderImpl
 
-        val firFiles = when (configuration.parseTreeKind) {
-            PsiParseTreeKind -> {
-                val builder = PsiRawFirBuilder(session, firProvider.kotlinScopeProvider)
-                bench.buildFiles(builder, sourceFiles.map { it as KtPsiSourceFile })
-            }
-            LightTreeParseTreeKind -> {
-                val lightTree2Fir = LightTree2Fir(session, firProvider.kotlinScopeProvider, diagnosticsReporter = null)
-                bench.buildFiles(lightTree2Fir, sourceFiles)
-            }
-            KmpParseTreeKind -> {
-                val kmpTree2Fir = MultiplatformParsing2Fir(session, firProvider.kotlinScopeProvider, diagnosticsReporter = null)
-                bench.buildFiles(kmpTree2Fir, sourceFiles)
-            }
-            else -> shouldNotBeCalled("Unsupported parse tree kind")
+        val firFiles = if (configuration.parseTreeKind.isPsi) {
+            val builder = PsiRawFirBuilder(session, firProvider.kotlinScopeProvider)
+            bench.buildFiles(builder, sourceFiles.map { it as KtPsiSourceFile })
+        } else {
+            val firBuilder = createNonPsiFirBuilder(
+                isKmpTree = configuration.parseTreeKind.isKmp,
+                session,
+                firProvider.kotlinScopeProvider,
+                diagnosticsReporter = null
+            )
+            bench.buildFiles(firBuilder, sourceFiles)
         }
-
 
         bench.processFiles(firFiles, processors)
 
