@@ -1,0 +1,10 @@
+// IntelliJ API Decompiler stub source generated from a class file
+// Implementation of methods is not available
+
+public fun kotlin.Boolean.returnsBooleanReceiver(): kotlin.Boolean { contract { /* compiled contract */ }; /* compiled code */ }
+
+public fun returnsBooleanParameter(b: kotlin.Boolean): kotlin.Boolean { contract { /* compiled contract */ }; /* compiled code */ }
+
+public fun booleanIsNotNull(b: kotlin.Boolean): kotlin.Unit { contract { /* compiled contract */ }; /* compiled code */ }
+
+public fun booleanIsInstance(b: kotlin.Boolean): kotlin.Unit { contract { /* compiled contract */ }; /* compiled code */ }

@@ -2653,6 +2653,12 @@ public class PsiParsingTestGenerated extends AbstractPsiParsingTest {
       }
 
       @Test
+      @TestMetadata("booleanParameterArguments.kt")
+      public void testBooleanParameterArguments() {
+        run("booleanParameterArguments.kt");
+      }
+
+      @Test
       @TestMetadata("returnValueContracts.kt")
       public void testReturnValueContracts() {
         run("returnValueContracts.kt");

@@ -2653,6 +2653,12 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
       }
 
       @Test
+      @TestMetadata("booleanParameterArguments.kt")
+      public void testBooleanParameterArguments() {
+        run("booleanParameterArguments.kt");
+      }
+
+      @Test
       @TestMetadata("returnValueContracts.kt")
       public void testReturnValueContracts() {
         run("returnValueContracts.kt");
