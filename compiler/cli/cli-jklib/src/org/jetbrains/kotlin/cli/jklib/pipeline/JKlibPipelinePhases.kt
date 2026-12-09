@@ -42,10 +42,10 @@ import org.jetbrains.kotlin.fir.backend.jvm.FirJvmVisibilityConverter
 import org.jetbrains.kotlin.fir.backend.jvm.JvmFir2IrExtensions
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.pipeline.*
-import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
 import org.jetbrains.kotlin.ir.backend.jklib.JKlibModuleSerializer
 import org.jetbrains.kotlin.ir.backend.jvm.serialization.JvmIrMangler
+import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.library.KlibFormat
 import org.jetbrains.kotlin.library.KotlinAbiVersion
 import org.jetbrains.kotlin.library.KotlinLibraryVersioning
@@ -59,7 +59,6 @@ import org.jetbrains.kotlin.library.writer.includeMetadata
 import org.jetbrains.kotlin.metadata.deserialization.BinaryVersion
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
 import org.jetbrains.kotlin.metadata.jvm.deserialization.JvmProtoBufUtil
-import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.metadataVersion
 import org.jetbrains.kotlin.utils.KotlinPaths
@@ -264,8 +263,7 @@ object JKlibFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact,
         outputs.runPlatformCheckers(configuration.diagnosticsCollector)
 
         return JKlibFrontendPipelineArtifact(
-            AllModulesFrontendOutput(outputs), configuration, resolvedLibraries, projectEnvironment,
-            rootDisposable,
+            AllModulesFrontendOutput(outputs), configuration, resolvedLibraries
         )
     }
 }
@@ -293,8 +291,6 @@ object JKlibFir2IrPipelinePhase : PipelinePhase<JKlibFrontendPipelineArtifact, J
             configuration,
             input.frontendOutput,
             input.resolvedLibraries,
-            input.projectEnvironment,
-            input.rootDisposable,
         )
     }
 }
@@ -344,20 +340,22 @@ object JKlibKlibSerializationPhase : PipelinePhase<JKlibFir2IrPipelineArtifact, 
         val diagnosticsReporter = configuration.diagnosticsCollector
         val destination = Path(configuration.jklibOutputDestination ?: "result.klib").absolute()
 
+        val diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
+            diagnosticsReporter.deduplicating(),
+            configuration.languageVersionSettings,
+            configuration.parseTreeKind,
+        )
         val serializerOutput = serializeModuleIntoKlib(
             moduleName = fir2IrResult.irModuleFragment.name.asString(),
             irModuleFragment = fir2IrResult.irModuleFragment,
-            configuration = configuration,
-            diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
-                diagnosticsReporter.deduplicating(),
-                configuration.languageVersionSettings,
-                configuration.parseTreeKind,
+            moduleSerializer = JKlibModuleSerializer(
+                IrSerializationSettings(configuration),
+                diagnosticReporter,
+                fir2IrResult.irBuiltIns
             ),
+            configuration = configuration,
             cleanFiles = emptyList(),
             dependencies = emptyList(),
-            createModuleSerializer = { irDiagnosticReporter: IrDiagnosticReporter ->
-                JKlibModuleSerializer(IrSerializationSettings(configuration), irDiagnosticReporter, fir2IrResult.irBuiltIns)
-            },
             metadataSerializer = Fir2KlibMetadataSerializer(
                 configuration,
                 input.frontendOutput.outputs,
@@ -398,8 +396,6 @@ object JKlibKlibSerializationPhase : PipelinePhase<JKlibFir2IrPipelineArtifact, 
         return JKlibSerializationArtifact(
             destination.pathString,
             configuration,
-            input.projectEnvironment,
-            input.rootDisposable,
         )
     }
 }
@@ -410,32 +406,10 @@ object JKlibMetadataSerializationPhase : PipelinePhase<JKlibFrontendPipelineArti
 ) {
     override fun executePhase(input: JKlibFrontendPipelineArtifact): JKlibSerializationArtifact {
         val configuration = input.configuration
-        val diagnosticsReporter = configuration.diagnosticsCollector
         val destination = Path(configuration.jklibOutputDestination ?: "result.klib").absolute()
 
         val rawModuleName = configuration.moduleName ?: JvmProtoBufUtil.DEFAULT_MODULE_NAME
-        val moduleName = Name.special("<$rawModuleName>").asString()
-
-        val serializerOutput = serializeModuleIntoKlib(
-            moduleName = moduleName,
-            irModuleFragment = null,
-            configuration = configuration,
-            diagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
-                diagnosticsReporter.deduplicating(),
-                configuration.languageVersionSettings,
-                configuration.parseTreeKind,
-            ),
-            cleanFiles = emptyList(),
-            dependencies = emptyList(),
-            createModuleSerializer = { error("createModuleSerializer should not be called for metadata-only serialization") },
-            metadataSerializer = Fir2KlibMetadataSerializer(
-                configuration,
-                input.frontendOutput.outputs,
-                fir2IrActualizedResult = null,
-                exportKDoc = false,
-                produceHeaderKlib = true,
-            ),
-        )
+        val serializedMetadata = buildKlibMetadata(configuration, input.frontendOutput, produceHeaderKlib = true)
 
         val versions = KotlinLibraryVersioning(
             abiVersion = KotlinAbiVersion.CURRENT,
@@ -458,16 +432,12 @@ object JKlibMetadataSerializationPhase : PipelinePhase<JKlibFrontendPipelineArti
                 }
                 metadataFlags(configuration.languageVersionSettings)
             }
-            includeMetadata(serializerOutput.serializedMetadata)
-            // serializedIr is null for metadata-only serialization; includeIr(null) is a no-op.
-            includeIr(serializerOutput.serializedIr)
+            includeMetadata(serializedMetadata)
         }.writeTo(destination)
 
         return JKlibSerializationArtifact(
             destination.pathString,
             configuration,
-            input.projectEnvironment,
-            input.rootDisposable,
         )
     }
 }
