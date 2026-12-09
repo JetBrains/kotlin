@@ -1688,7 +1688,7 @@ object FirTree : AbstractFirTreeBuilder() {
         +listField("parameters", functionTypeParameter)
         +field("returnTypeRef", typeRef)
         +field("isSuspend", boolean)
-        +listField("contextParameterTypeRefs", typeRef)
+        +listField("contextParameters", functionTypeParameter)
     }
 
     val dynamicTypeRef: Element by element(TypeRefElement) {

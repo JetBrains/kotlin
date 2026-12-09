@@ -94,8 +94,8 @@ private fun FirUnresolvedTypeRef.copyNode(
         returnTypeRef = copyNested(original.returnTypeRef)
         parameters.clear()
         original.parameters.mapTo(parameters) { it.copyWith(copyNested) }
-        contextParameterTypeRefs.clear()
-        original.contextParameterTypeRefs.mapTo(contextParameterTypeRefs) { copyNested(it) }
+        contextParameters.clear()
+        original.contextParameters.mapTo(contextParameters) { it.copyWith(copyNested) }
     }
 
     is FirIntersectionTypeRef -> buildIntersectionTypeRefCopy(original) {

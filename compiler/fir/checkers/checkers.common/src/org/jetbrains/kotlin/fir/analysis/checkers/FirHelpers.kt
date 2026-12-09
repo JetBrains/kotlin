@@ -649,8 +649,9 @@ fun extractArgumentsTypeRefAndSource(typeRef: FirTypeRef?): List<FirTypeRefSourc
         is FirFunctionTypeRef -> {
             val parameters = delegatedTypeRef.parameters
 
-            for (contextParameter in delegatedTypeRef.contextParameterTypeRefs) {
-                result.add(FirTypeRefSource(contextParameter, contextParameter.source))
+            for (contextParameter in delegatedTypeRef.contextParameters) {
+                val contextParameterTypeRef = contextParameter.returnTypeRef
+                result.add(FirTypeRefSource(contextParameterTypeRef, contextParameterTypeRef.source))
             }
             delegatedTypeRef.receiverTypeRef?.let { result.add(FirTypeRefSource(it, it.source)) }
             for (valueParameter in parameters) {

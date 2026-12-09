@@ -926,9 +926,9 @@ class FirRenderer(
         }
 
         override fun visitFunctionTypeRef(functionTypeRef: FirFunctionTypeRef) {
-            if (functionTypeRef.contextParameterTypeRefs.isNotEmpty()) {
+            if (functionTypeRef.contextParameters.isNotEmpty()) {
                 print("context(")
-                renderSeparated(functionTypeRef.contextParameterTypeRefs, visitor)
+                renderFunctionTypeParameters(functionTypeRef.contextParameters)
                 print(")")
             }
 
