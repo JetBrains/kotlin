@@ -15,6 +15,20 @@ open class KtIsInstancePredicate<Type, Diagnostic>(val arg: KtValueParameterRefe
 
     fun negated(): KtIsInstancePredicate<Type, Diagnostic> =
         KtIsInstancePredicate(arg, type, isNegated.not())
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || other.javaClass != javaClass) return false
+        other as KtIsInstancePredicate<*, *>
+        return arg == other.arg && type == other.type && isNegated == other.isNegated
+    }
+
+    override fun hashCode(): Int {
+        var result = arg.hashCode()
+        result = 31 * result + type.hashCode()
+        result = 31 * result + isNegated.hashCode()
+        return result
+    }
 }
 
 class KtErroneousIsInstancePredicate<Type, Diagnostic>(
@@ -28,6 +42,11 @@ class KtErroneousIsInstancePredicate<Type, Diagnostic>(
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitErroneousIsInstancePredicate(this, data)
+
+    override fun equals(other: Any?): Boolean =
+        super.equals(other) && diagnostic == (other as KtErroneousIsInstancePredicate<*, *>).diagnostic
+
+    override fun hashCode(): Int = 31 * super.hashCode() + diagnostic.hashCode()
 }
 
 class KtIsNullPredicate<Type, Diagnostic>(val arg: KtValueParameterReference<Type, Diagnostic>, val isNegated: Boolean) :
@@ -40,4 +59,12 @@ class KtIsNullPredicate<Type, Diagnostic>(val arg: KtValueParameterReference<Typ
 
     fun negated(): KtIsNullPredicate<Type, Diagnostic> =
         KtIsNullPredicate(arg, isNegated.not())
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is KtIsNullPredicate<*, *>) return false
+        return arg == other.arg && isNegated == other.isNegated
+    }
+
+    override fun hashCode(): Int = 31 * arg.hashCode() + isNegated.hashCode()
 }

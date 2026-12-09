@@ -16,8 +16,6 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinFileStubImpl
-import org.jetbrains.kotlin.psi.stubs.impl.KotlinFunctionStubImpl
-import org.jetbrains.kotlin.psi.stubs.impl.KotlinPropertyAccessorStubImpl
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.services.AssertionsService
 import org.jetbrains.kotlin.test.services.TestServices
@@ -124,8 +122,7 @@ private fun <P : PsiElement, S : StubElement<P>> serializeAndDeserializeStub(
     assertEquals(-1, stubInputStream.read(), "The deserializer has to read the same amount of bytes as the serializer wrote")
     assertEquals(originalStub::class, deserializedStub::class, "The stub class must be the same")
     assertEquals(originalStub.elementType, deserializedStub.elementType, "The stub type must be the same")
-    // Contract descriptions have no structural equality (KT-91918), so a stub with a contract is compared only by its rendering
-    if (originalStub is KotlinStubElement<*> && !originalStub.hasContract()) {
+    if (originalStub is KotlinStubElement<*>) {
         assertTrue(
             originalStub.isEquivalentTo(deserializedStub as KotlinStubElement<*>),
             "The deserialized stub must be equivalent: $originalStub",
@@ -143,12 +140,6 @@ private fun <P : PsiElement, S : StubElement<P>> serializeAndDeserializeStub(
 
     @Suppress("UNCHECKED_CAST")
     return deserializedStub as S
-}
-
-private fun StubElement<*>.hasContract(): Boolean = when (this) {
-    is KotlinFunctionStubImpl -> contract != null
-    is KotlinPropertyAccessorStubImpl -> contract != null
-    else -> false
 }
 
 private class StringEnumerator : AbstractStringEnumerator {
