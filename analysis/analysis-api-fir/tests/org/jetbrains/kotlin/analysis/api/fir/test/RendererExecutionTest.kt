@@ -54,7 +54,9 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
     fun modifiers(mainFile: KtFile) {
         analyze(mainFile) {
             val renderer = KaRenderer.default.copy {
-                set(KaRenderingOption.Modifiers) { _, modifiers ->
+                set(KaRenderingOption.Modifiers) { symbol, modifiers ->
+                    // A constructor has no modality of its own, so `final` would make the implicit primary constructor explicit.
+                    if (symbol is KaConstructorSymbol) return@set modifiers
                     modifiers.filterNot { it == KtTokens.OPEN_KEYWORD } + KtTokens.FINAL_KEYWORD
                 }
             }
@@ -81,9 +83,9 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
                 }
             }
 
-            assertEquals("class Actual constructor()", renderer.renderToString(mainFile.declaration("Actual").symbol))
-            assertEquals("class Private constructor(x: Int)", renderer.renderToString(mainFile.declaration("Private").symbol))
-            assertEquals("class Annotated constructor()", renderer.renderToString(mainFile.declaration("Annotated").symbol))
+            assertEquals("class Actual", renderer.renderToString(mainFile.declaration("Actual").symbol))
+            assertEquals("class Private(x: Int)", renderer.renderToString(mainFile.declaration("Private").symbol))
+            assertEquals("class Annotated", renderer.renderToString(mainFile.declaration("Annotated").symbol))
             assertEquals("class Kept internal constructor()", renderer.renderToString(mainFile.declaration("Kept").symbol))
         }
     }

@@ -313,8 +313,8 @@ public class KaPiece<T> private constructor() {
          * The primary constructor of a class, as rendered in the class header, e.g. `(x: Int)` in `class Foo(x: Int)` (see
          * [KaRenderingOption.PrimaryConstructorInClassHeader]).
          *
-         * A primary constructor with annotations or an explicit visibility is rendered with a leading space and the `constructor`
-         * keyword, as in `class Foo private constructor(x: Int)`. Parentheses are omitted when redundant.
+         * A primary constructor is rendered with a leading space and the `constructor` keyword when any of its annotations or modifiers
+         * are rendered, as in `class Foo private constructor(x: Int)`. Parentheses are omitted when redundant.
          */
         public val PrimaryConstructor: KaPiece<KaConstructorSymbol> = create()
 
