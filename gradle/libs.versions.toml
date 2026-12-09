@@ -105,6 +105,9 @@ playwright = "1.61.0"
 fileLeakDetector = "1.21"
 jmh = "0.7.3"
 dependency-analysis = "3.19.2"
+pitest-gradle-plugin = "1.19.0"
+pitest = "1.22.1"
+pitest-junit5-plugin = "1.2.3"
 
 analysis-api-kotlin = "2.3.21"
 
@@ -258,6 +261,8 @@ fileLeakDetector = { module = "io.jenkins.tools:file-leak-detector", version.ref
 
 jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" }
 jacoco-cli = { module = "org.jacoco:org.jacoco.cli", version.ref = "jacoco" }
+pitest-commandline = { module = "org.pitest:pitest-command-line", version.ref = "pitest" }
+pitest-junit5 = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pitest-junit5-plugin" }
 
 [plugins]
 gradle-node = { id = "com.github.node-gradle.node", version.ref = "gradle-node-plugin" }
@@ -267,3 +272,4 @@ jetbrains-ideaExt = { id = "org.jetbrains.gradle.plugin.idea-ext", version.ref =
 gradle-crypto-checksum = { id = "org.gradle.crypto.checksum", version.ref = "gradle-crypto-checksum" }
 jmh = { id = "me.champeau.jmh", version.ref = "jmh" }
 dependencyAnalysis = { id = "com.autonomousapps.dependency-analysis", version.ref = "dependency-analysis" }
+pitest = { id = "info.solidsoft.pitest", version.ref = "pitest-gradle-plugin" }

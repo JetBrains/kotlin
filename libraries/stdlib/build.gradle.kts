@@ -1,3 +1,5 @@
+import info.solidsoft.gradle.pitest.PitestTask
+import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.jvm.tasks.Jar
 import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
@@ -41,6 +43,7 @@ plugins {
     id("binaryen-configuration")
     id("nodejs-configuration")
     id("wasmtime-configuration")
+    alias(libs.plugins.pitest)
 }
 
 description = "Kotlin Standard Library"
@@ -79,6 +82,28 @@ val commonTestOptIns = listOf(
     "kotlin.uuid.ExperimentalUuidApi",
     "kotlin.time.ExperimentalTime",
 )
+
+fun commaSeparatedGradleProperty(name: String, defaultValue: String): Provider<Set<String>> =
+    providers.gradleProperty(name)
+        .orElse(defaultValue)
+        .map { value ->
+            value.split(',')
+                .map(String::trim)
+                .filter(String::isNotEmpty)
+                .toSet()
+        }
+
+val pitestTargetClasses = commaSeparatedGradleProperty(
+    "kotlin.stdlib.pitest.targetClasses",
+    "kotlin.*",
+)
+val pitestTargetTests = commaSeparatedGradleProperty(
+    "kotlin.stdlib.pitest.targetTests",
+    "*Test,*Tests",
+)
+val pitestThreads = providers.gradleProperty("kotlin.stdlib.pitest.threads")
+    .map(String::toInt)
+    .orElse(1)
 
 kotlin {
     val renderDiagnosticNames = project.kotlinBuildProperties.renderDiagnosticNames.get()
@@ -692,6 +717,34 @@ kotlin {
     }
 }
 
+val pitestSourceSets = project.extensions.getByType(SourceSetContainer::class.java)
+val pitestMainSourceFiles = files(
+    kotlin.sourceSets.getByName("commonMain").kotlin.srcDirs,
+    pitestSourceSets.getByName("jvmMain").allSource.srcDirs,
+    pitestSourceSets.getByName("jvmMainJdk7").allSource.srcDirs,
+    pitestSourceSets.getByName("jvmMainJdk8").allSource.srcDirs,
+).asFileTree.matching {
+    include("**/*.kt")
+}
+
+private val pitestJvmName = Regex("""@file:(?:kotlin\.)?JvmName\("([^"]+)"\)""")
+private val pitestPackage = Regex("""(?m)^\s*package\s+([A-Za-z_][A-Za-z0-9_.]*)""")
+
+private fun jvmMultifileFacadeClass(source: java.io.File): String? {
+    val header = source.bufferedReader().useLines { lines ->
+        lines.take(100).joinToString("\n")
+    }
+    if ("JvmMultifileClass" !in header) return null
+
+    val facadeName = pitestJvmName.find(header)?.groupValues?.get(1) ?: return null
+    val packageName = pitestPackage.find(header)?.groupValues?.get(1)
+    return if (packageName == null) facadeName else "$packageName.$facadeName"
+}
+
+val pitestJvmMultifileFacadeClasses = pitestMainSourceFiles.files
+    .mapNotNull(::jvmMultifileFacadeClass)
+    .toSet()
+
 dependencies {
     val jvmMainApi = configurations.getByName("jvmMainApi")
     val metadataCompilationApi = configurations.getByName("metadataCompilationApi")
@@ -712,6 +765,9 @@ dependencies {
         jvmMainApi("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.0")
         jvmMainApi("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.0")
     }
+
+    "pitest"(libs.pitest.commandline)
+    "pitest"(libs.pitest.junit5)
 }
 
 tasks {
@@ -881,6 +937,40 @@ tasks {
 
 
     val jvmTest = named("jvmTest", Test::class)
+
+    val jvmPitestSourceSets = listOf("jvmMain", "jvmMainJdk7", "jvmMainJdk8").map { sourceSetName ->
+        pitestSourceSets.getByName(sourceSetName)
+    }
+    val commonMainSourceDirs = kotlin.sourceSets.getByName("commonMain").kotlin.srcDirs
+    val jvmPitestMutableCodePaths = listOf("main", "mainJdk7", "mainJdk8").map { compilationName ->
+        kotlin.jvm().compilations.getByName(compilationName).output.allOutputs
+    }
+
+    register("pitest", PitestTask::class) {
+        group = "verification"
+        description = "Runs PIT mutation testing for the JVM standard library"
+        targetClasses.set(pitestTargetClasses)
+        targetTests.set(pitestTargetTests)
+        javaLauncher.set(getToolchainLauncherFor(JdkMajorVersion.JDK_17_0))
+        excludedClasses.set(pitestJvmMultifileFacadeClasses)
+        threads.set(pitestThreads)
+        reportDir.set(layout.buildDirectory.dir("reports/pitest"))
+        outputFormats.set(setOf("HTML", "XML"))
+        timestampedReports.set(false)
+        failWhenNoMutations.set(false)
+        verbosity.set("NO_SPINNER")
+        childProcessJvmArgs.set(listOf("-ea"))
+        useAdditionalClasspathFile.set(true)
+        additionalClasspathFile.set(layout.buildDirectory.file("pitest-classpath.txt"))
+        enableDefaultIncrementalAnalysis.set(false)
+        defaultFileForHistoryData.set(layout.buildDirectory.file("pitest-history.txt"))
+        sourceDirs.setFrom(commonMainSourceDirs)
+        sourceDirs.from(jvmPitestSourceSets.map { it.allSource.srcDirs })
+        mutableCodePaths.setFrom(jvmPitestMutableCodePaths)
+        additionalClasspath.setFrom(pitestSourceSets.getByName("jvmTest").runtimeClasspath)
+        additionalClasspath.from(jvmPitestMutableCodePaths)
+        launchClasspath.setFrom(configurations.getByName("pitest"))
+    }
 
     listOf(JdkMajorVersion.JDK_11_0, JdkMajorVersion.JDK_17_0, JdkMajorVersion.JDK_25_0).forEach { jvmVersion ->
         val jvmVersionTest = register("jvm${jvmVersion.majorVersion}Test", Test::class) {
