@@ -206,7 +206,13 @@ private class ValueLocalReferenceTargetLookupVisitor(
         // class B(i: Int) : A(i)
         //                     ^ we need to be able to resolve this i to the parameter
 
-        constructorParameterState = ConstructorParameterState.AllowedNoProperties
+        // open class A(i: Int)
+        //
+        // fun f(i: String) {
+        //     class B(val i: Int) : A(i)
+        // }                           ^ refers to val i: Int of class B and not the parameter
+
+        constructorParameterState = ConstructorParameterState.AllowedWithProperties
     }
 
     override fun visitDelegatedSuperTypeEntry(specifier: KtDelegatedSuperTypeEntry, data: VisitorContext) {
