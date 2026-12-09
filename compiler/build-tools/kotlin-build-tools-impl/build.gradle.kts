@@ -98,6 +98,13 @@ tasks.named<ShadowJar>(EMBEDDABLE_COMPILER_TASK_NAME) {
         resource = "META-INF/services/org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar"
     }
     relocate("kotlinx.serialization", "org.jetbrains.kotlin.buildtools.internal.serialization")
+
+    // The embedded kotlin-metadata-jvm (used by ABI validation) must not share classes and `MetadataExtensions` services with other
+    // copies of the library in the same classloader. E.g. kotlin-native-compiler-embeddable ships an unrelocated kotlin-metadata
+    // together with kotlinx-metadata-klib, whose extensions would be otherwise picked up for reading JVM metadata
+    // and fail on the (ProGuard-shrunk) classes embedded here.
+    relocate("kotlin.metadata", "org.jetbrains.kotlin.buildtools.internal.kotlin.metadata")
+    mergeServiceFiles() // also relocates the names and the contents of the SPI files
 }
 
 projectTests {
