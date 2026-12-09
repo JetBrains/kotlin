@@ -8,24 +8,19 @@ package org.jetbrains.kotlin.gradle.targets.js.npm.tasks
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.file.FileCollection
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
-import org.jetbrains.kotlin.gradle.targets.js.ir.nodeJsRoot
+import org.jetbrains.kotlin.gradle.targets.js.ir.npmInstallArtifacts
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject.Companion.NODE_MODULES
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject.Companion.PACKAGE_JSON
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules.Companion.JS_SUFFIX
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
-import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.isCurrentHostOsWindows
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmProjectPackageLock
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
-import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
 import org.jetbrains.kotlin.gradle.utils.getFile
 import java.io.File
@@ -34,12 +29,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.attribute.BasicFileAttributes
-import kotlin.io.path.isDirectory
-import kotlin.io.path.isRegularFile
-import kotlin.io.path.isSymbolicLink
-import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.name
-
+import kotlin.io.path.*
 
 /**
  * A custom Gradle task for generating an import map and its corresponding loader script file
@@ -256,18 +246,4 @@ internal fun KotlinJsIrCompilation.locateOrRegisterImportMapGenerateTask(): Task
         it.importMapFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap.json"))
         it.importMapLoaderFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap-loader.js"))
         it.getIsWindows.set(project.providers.isCurrentHostOsWindows())
-    }
-
-/**
- * Task input to use in place of `node_modules`.
- * It changes when the installed dependencies change and carries the task dependency on the install.
- *
- * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmProjectPackageLock].
- */
-internal fun KotlinJsIrCompilation.npmInstallArtifacts(): FileCollection =
-    when (project.webIsolatedProjectsSupport) {
-        WebIsolatedProjectsSupport.Off -> project.files(nodeJsRoot().npmInstallTaskProvider.map { it.additionalFiles })
-        WebIsolatedProjectsSupport.Preview -> project.sharedNpmProjectPackageLock(
-            checkNotNull(target.webPlatformType) { "$this does not use npm" }
-        )
     }

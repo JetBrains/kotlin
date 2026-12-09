@@ -10,7 +10,6 @@ import org.gradle.api.artifacts.Configuration
 import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.Usage
 import org.gradle.api.file.Directory
-import org.gradle.api.file.FileCollection
 import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.plugin.categoryByName
@@ -89,14 +88,6 @@ internal fun Project.sharedNpmProjectDirectory(platform: KotlinWebPlatformType):
             ?: error("Expected one '${platform.platformName}' shared npm project for $projectPath, but found ${directories.size}: $directories")
     })
 }
-
-/**
- * `package-lock.json` file for the shared npm project. Used as a task input (instead of `node_modules/` dirs, which are too large to fingerprint).
- *
- * Automatically triggers the npm install task when resolved.
- */
-internal fun Project.sharedNpmProjectPackageLock(platform: KotlinWebPlatformType): FileCollection =
-    SharedNpmProjectArtifactsResolver(this, platform).packageLock
 
 /**
  * Offers [report] as the npm dependency report of [target] to projects that depend on this one.
