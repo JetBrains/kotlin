@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.test.backend.handlers.BytecodeInliningHandler
 import org.jetbrains.kotlin.test.backend.handlers.BytecodeTextHandler
 import org.jetbrains.kotlin.test.backend.handlers.SMAPDumpHandler
 import org.jetbrains.kotlin.test.backend.ir.AbstractJvmIrBackendFacade
+import org.jetbrains.kotlin.test.directives.model.DirectiveTrait
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 
 object JvmCodegenDirectives : SimpleDirectivesContainer() {
@@ -24,7 +25,7 @@ object JvmCodegenDirectives : SimpleDirectivesContainer() {
     val CHECK_BYTECODE_LISTING by directive(
         description = "Dump generated classes to .txt or _ir.txt file",
         applicability = Global
-    )
+    ).withTraits(DirectiveTrait.Dump)
 
     val CHECK_JVM_FLAGS by directive(
         description = "Check the JVM access flags of the declarations described by the TESTED_OBJECT_KIND/TESTED_OBJECTS/FLAGS directives",
@@ -79,7 +80,7 @@ object JvmCodegenDirectives : SimpleDirectivesContainer() {
 
     val DUMP_SMAP by directive(
         description = """Enables ${SMAPDumpHandler::class}"""
-    )
+    ).withTraits(DirectiveTrait.Dump)
 
     val NO_SMAP_DUMP by directive(
         description = "Don't dump smap for marked file",
