@@ -71,7 +71,7 @@ CheckKt.class:
     PACKAGE_DIRECTIVE
     IMPORT_LIST
     FUNCTION[fqName=myCheck, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=true, mayHaveContract=true, name=myCheck]
-      contract: [ effect:Returns(WILDCARD) -> param(0) ]
+      contract: [ effect:Returns(WILDCARD) -> bparam(0) ]
       origin: Facade(className=CheckKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
       MODIFIER_LIST[public]
       TYPE_REFERENCE

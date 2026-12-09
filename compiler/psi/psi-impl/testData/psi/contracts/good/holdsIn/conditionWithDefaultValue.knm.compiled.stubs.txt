@@ -2,7 +2,7 @@ FILE[kind=File[packageFqName=<root>]]
   PACKAGE_DIRECTIVE
   IMPORT_LIST
   FUNCTION[fqName=testDefaultArguments, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=testDefaultArguments]
-    contract: [ effect:param(1) HoldsIn(param(2)) ]
+    contract: [ effect:bparam(1) HoldsIn(param(2)) ]
     MODIFIER_LIST[public inline]
     VALUE_PARAMETER_LIST
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]

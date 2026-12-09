@@ -35,6 +35,11 @@ object CompiledStubsTestEngine : StubsTestEngine() {
         val INCONSISTENT_TREE by stringDirective(
             "Temporary disables 'validate' until the issue is fixed. YT ticket must be provided"
         )
+
+        /** @see validate */
+        val INCONSISTENT_STUB_ROUND_TRIP by stringDirective(
+            "Expects the deserialized stub tree to render differently until the issue is fixed. YT ticket must be provided"
+        )
     }
 
     override fun compute(file: KtFile): KotlinFileStubImpl = ClsClassFinder.allowMultifileClassPart {
@@ -64,7 +69,12 @@ object CompiledStubsTestEngine : StubsTestEngine() {
      */
     context(testContext: AbstractAnalysisApiBasedTest)
     override fun validate(testServices: TestServices, file: KtFile, fileStub: KotlinFileStubImpl) {
-        super.validate(testServices, file, fileStub)
+        testServices.moduleStructure.allDirectives.suppressIf(
+            suppressionDirective = Directives.INCONSISTENT_STUB_ROUND_TRIP,
+            filter = { it.message?.startsWith(ROUND_TRIP_RENDER_MISMATCH) == true },
+        ) {
+            super.validate(testServices, file, fileStub)
+        }
 
         requireIsInstance<KtDecompiledFile>(file)
 

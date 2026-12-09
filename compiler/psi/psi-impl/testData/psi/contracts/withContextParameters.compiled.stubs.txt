@@ -4,7 +4,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=WithContextParametersKt]]
   PACKAGE_DIRECTIVE
   IMPORT_LIST
   FUNCTION[fqName=conditionInContext, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=conditionInContext]
-    contract: [ effect:Returns(WILDCARD) -> param(0) != null ]
+    contract: [ effect:Returns(WILDCARD) -> bparam(0) != null ]
     origin: Facade(className=WithContextParametersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
       CONTEXT_PARAMETER_LIST

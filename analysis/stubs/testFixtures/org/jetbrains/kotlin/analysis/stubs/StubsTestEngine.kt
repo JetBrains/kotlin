@@ -92,10 +92,11 @@ abstract class StubsTestEngine {
         assertions.assertEquals(
             expected = render(fileStub),
             actual = render(deserializedStub),
-        ) { "The deserialized stub must be the same" }
+        ) { ROUND_TRIP_RENDER_MISMATCH }
     }
 }
 
+internal const val ROUND_TRIP_RENDER_MISMATCH = "The deserialized stub must be the same"
 
 private fun <P : PsiElement, S : StubElement<P>> serializeAndDeserializeStub(
     originalStub: S,

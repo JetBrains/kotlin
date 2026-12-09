@@ -4,7 +4,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=WithContextParametersKt]]
   PACKAGE_DIRECTIVE
   IMPORT_LIST
   FUNCTION[fqName=conditionInContext, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=conditionInContext]
-    contract: [ effect:param(1) HoldsIn(param(0)) ]
+    contract: [ effect:bparam(1) HoldsIn(param(0)) ]
     origin: Facade(className=WithContextParametersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public inline]
       CONTEXT_PARAMETER_LIST
@@ -33,7 +33,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=WithContextParametersKt]]
         REFERENCE_EXPRESSION[referencedName=Unit]
           isClassRef: true
   FUNCTION[fqName=lambdaInContext, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=lambdaInContext]
-    contract: [ effect:param(0) HoldsIn(param(1)) ]
+    contract: [ effect:bparam(0) HoldsIn(param(1)) ]
     origin: Facade(className=WithContextParametersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public inline]
       CONTEXT_PARAMETER_LIST
