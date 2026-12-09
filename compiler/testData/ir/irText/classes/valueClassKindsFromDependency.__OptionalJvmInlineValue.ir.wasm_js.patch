@@ -1,4 +1,4 @@
-CLASS IR_EXTERNAL_DECLARATION_STUB CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [value] superTypes:[kotlin.Any]
+CLASS IR_EXTERNAL_DECLARATION_STUB CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
   thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.OptionalJvmInlineValue
   CONSTRUCTOR IR_EXTERNAL_DECLARATION_STUB visibility:public returnType:<root>.OptionalJvmInlineValue [primary]
     VALUE_PARAMETER kind:Regular name:x index:0 type:kotlin.Int

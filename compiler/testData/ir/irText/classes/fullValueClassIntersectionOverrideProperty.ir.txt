@@ -77,7 +77,7 @@ FILE fqName:<root> fileName:/fullValueClassIntersectionOverrideProperty.kt
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.collections.List<kotlin.Int> visibility:private [final]' type=kotlin.collections.List<kotlin.Int> origin=null
               receiver: GET_VAR '<this>: <root>.Full declared in <root>.Full.toString' type=<root>.Full origin=null
             CONST String type=kotlin.String value=")"
-  CLASS CLASS name:Inline modality:FINAL visibility:public [value] superTypes:[<root>.Value<kotlin.collections.List<kotlin.Int>>]
+  CLASS CLASS name:Inline modality:FINAL visibility:public [inline,value] superTypes:[<root>.Value<kotlin.collections.List<kotlin.Int>>]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Inline
     PROPERTY name:value visibility:public modality:OPEN [val]
       overridden:
@@ -98,7 +98,7 @@ FILE fqName:<root> fileName:/fullValueClassIntersectionOverrideProperty.kt
       VALUE_PARAMETER kind:Regular name:value index:0 type:kotlin.collections.List<kotlin.Int>
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Inline modality:FINAL visibility:public [value] superTypes:[<root>.Value<kotlin.collections.List<kotlin.Int>>]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Inline modality:FINAL visibility:public [inline,value] superTypes:[<root>.Value<kotlin.collections.List<kotlin.Int>>]' type=kotlin.Unit
     FUN FAKE_OVERRIDE name:sizeOfFull visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Value<kotlin.collections.List<kotlin.Int>>
       overridden:

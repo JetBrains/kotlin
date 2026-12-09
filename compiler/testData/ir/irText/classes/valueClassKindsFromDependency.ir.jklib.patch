@@ -3,7 +3,7 @@
 @@ -133,6 +133,8 @@
                receiver: GET_VAR '<this>: <root>.InlineValue declared in <root>.InlineValue.toString' type=<root>.InlineValue origin=null
              CONST String type=kotlin.String value=")"
-   CLASS CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [value] superTypes:[kotlin.Any]
+   CLASS CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
 +    annotations:
 +      JvmInline
      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.OptionalJvmInlineValue

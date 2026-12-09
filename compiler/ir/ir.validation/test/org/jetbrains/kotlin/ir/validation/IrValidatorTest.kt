@@ -3394,7 +3394,7 @@ class IrValidatorTest {
             listOf(
                 message(
                     "IrClass with valueClassKind=INLINE has inconsistent valueClassRepresentation: null",
-                    "CLASS CLASS name:InlineWithoutRepresentation modality:FINAL visibility:public [value] superTypes:[kotlin.Any]",
+                    "CLASS CLASS name:InlineWithoutRepresentation modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]",
                 ),
                 message(
                     "IrClass with valueClassKind=INLINE has inconsistent valueClassRepresentation: FullValueClassRepresentation",
