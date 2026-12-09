@@ -4,10 +4,6 @@ class K {
     field = x
     get
 
-  private constructor() {
-    super/*Any*/()
-  }
-
   constructor(x: Int) /* primary */ {
     super/*Any*/()
     /* <init>() */
