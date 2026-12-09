@@ -310,10 +310,12 @@ private class EncodeOutputStream(
     override fun close() {
         if (!isClosed) {
             isClosed = true
-            if (byteBufferLength != 0) {
-                encodeByteBufferIntoOutput()
+            // Close the output even if encoding the trailing bytes throws
+            output.use {
+                if (byteBufferLength != 0) {
+                    encodeByteBufferIntoOutput()
+                }
             }
-            output.close()
         }
     }
 

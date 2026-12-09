@@ -437,6 +437,61 @@ class Base64IOStreamTest {
     }
 
     @Test
+    fun outputStreamClosesUnderlyingWhenWriteFails() {
+        var isUnderlyingClosed = false
+        val underlying = object : OutputStream() {
+            override fun write(b: Int) = throw IOException("write failed")
+            override fun write(b: ByteArray, off: Int, len: Int) = throw IOException("write failed")
+            override fun close() {
+                isUnderlyingClosed = true
+            }
+        }
+        val encodingStream = underlying.encodingWith(Base64)
+        encodingStream.write(1)
+
+        val exception = assertFailsWith<IOException> { encodingStream.close() }
+        assertEquals("write failed", exception.message)
+        assertTrue(isUnderlyingClosed)
+
+        // Closing again does nothing
+        encodingStream.close()
+    }
+
+    @Test
+    fun outputStreamCloseFailurePropagates() {
+        val written = ByteArrayOutputStream()
+        val underlying = object : OutputStream() {
+            override fun write(b: Int) = written.write(b)
+            override fun write(b: ByteArray, off: Int, len: Int) = written.write(b, off, len)
+            override fun close() = throw IOException("close failed")
+        }
+        val encodingStream = underlying.encodingWith(Base64)
+        encodingStream.write(1)
+
+        val exception = assertFailsWith<IOException> { encodingStream.close() }
+        assertEquals("close failed", exception.message)
+        assertEquals(Base64.encode(byteArrayOf(1)), written.toString(Charsets.ISO_8859_1.name()))
+
+        // Closing again does nothing
+        encodingStream.close()
+    }
+
+    @Test
+    fun outputStreamCloseFailureIsSuppressed() {
+        val underlying = object : OutputStream() {
+            override fun write(b: Int) = throw IOException("write failed")
+            override fun write(b: ByteArray, off: Int, len: Int) = throw IOException("write failed")
+            override fun close() = throw IOException("close failed")
+        }
+        val encodingStream = underlying.encodingWith(Base64)
+        encodingStream.write(1)
+
+        val exception = assertFailsWith<IOException> { encodingStream.close() }
+        assertEquals("write failed", exception.message)
+        assertEquals(listOf("close failed"), exception.suppressed.map { it.message })
+    }
+
+    @Test
     fun nonZeroPadBits() {
         for (base64 in listOf(Base64, Base64.Mime)) {
             val inputStream = "Zm9=".byteInputStream()
