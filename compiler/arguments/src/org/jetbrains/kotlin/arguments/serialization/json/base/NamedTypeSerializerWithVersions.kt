@@ -38,7 +38,9 @@ class NamedTypeSerializerWithVersions<T>(
             while (true) {
                 when (val index = decodeElementIndex(descriptor)) {
                     0 -> nameValue = decodeStringElement(descriptor, 0)
-                    1 -> decodeSerializableElement(descriptor, 1, KotlinReleaseVersionLifecycle.serializer())
+                    1 -> {
+                        val _ = decodeSerializableElement(descriptor, 1, KotlinReleaseVersionLifecycle.serializer())
+                    }
                     CompositeDecoder.DECODE_DONE -> break
                     else -> error("Unexpected index: $index")
                 }

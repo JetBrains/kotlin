@@ -13,7 +13,7 @@ gradle-toolchains-foojay-resolver = "1.0.0"
 guava = "33.3.1-jre"
 failureaccess = "1.0.2"
 javaDiffUtils = "4.12"
-kotlinx-serialization = "1.9.0"
+kotlinx-serialization = "1.13.0"
 kotlinx-serialization-min = "1.7.3"
 kotlinx-schema = "0.5.0"
 # Version of the coroutines should be aligned with the oldest supported IntelliJ IDEA. IntelliJ IDEA uses 1.6 since 2022.3

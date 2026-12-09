@@ -21,6 +21,6 @@ class KotlinCompilerArgumentJsonDeserializationTest {
         val context = Json {
             serializersModule = allKotlinTypeSerializersModule
         }
-        context.decodeFromString<KotlinCompilerArguments>(json)
+        val _ = context.decodeFromString<KotlinCompilerArguments>(json)
     }
 }
