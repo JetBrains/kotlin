@@ -33,6 +33,15 @@ abstract class AbstractContainingDeclarationProviderByPsiTest : AbstractAnalysis
                     visitDeclaration(lambdaExpression.functionLiteral)
                 }
 
+                override fun visitParameter(parameter: KtParameter) {
+                    // A function type parameter has no symbol, but its type may contain declarations
+                    if (parameter.isFunctionTypeParameter) {
+                        parameter.acceptChildren(this)
+                    } else {
+                        super.visitParameter(parameter)
+                    }
+                }
+
                 override fun visitDeclaration(dcl: KtDeclaration) {
                     val parentDeclaration = currentPath.lastOrNull()
                     val currentDeclarationSymbol = dcl.symbol
