@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.gradle.plugin.usesPlatformOf
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.utils.*
 
 internal val KotlinWebPlatformType.npmDependenciesReportConfigurationName: String
@@ -78,6 +79,7 @@ internal fun Project.createNpmDependenciesReportResolver(platform: KotlinWebPlat
  *
  * Fails when queried if no project provides the shared npm project.
  */
+@ObsoleteNpmDependencyModel
 internal fun Project.sharedNpmProjectDirectory(platform: KotlinWebPlatformType): Provider<Directory> {
     val projectPath = path
     val directoryLocations = SharedNpmProjectResolvableConfigurations(this, platform).directoryLocation

@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.SHARED_NPM_PACKAGES_DIRECTORY
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.withType
@@ -89,6 +90,7 @@ internal val KotlinJsIrTarget.webPlatformType: KotlinWebPlatformType?
  *
  * Fails when queried for WASI compilations.
  */
+@ObsoleteNpmDependencyModel
 internal fun KotlinJsIrCompilation.sharedNpmWorkspaceDirectory(): Provider<Directory> {
     val platform = target.webPlatformType
         ?: return project.provider { error("$this does not use npm, so it has no npm workspace") }
