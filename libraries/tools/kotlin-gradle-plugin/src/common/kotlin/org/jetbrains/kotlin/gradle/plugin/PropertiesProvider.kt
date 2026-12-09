@@ -655,7 +655,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
     /**
      * When enabled (default): common sources are compiled incrementally, and [enableJvmClasspathMetadata] keeps them
      * from seeing platform declarations. See KT-86703.
-     * When disabled: in k2, if a common source is dirty, the whole module is rebuilt.
+     * When disabled: if a common source is dirty, the whole module is rebuilt.
      */
     val enableJvmIncrementalCompilationOfCommonSources: Provider<Boolean>
         get() = booleanProvider(PropertyNames.KOTLIN_JVM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(true)
@@ -663,7 +663,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
     /**
      * When enabled (default): common sources are compiled incrementally, and the common fragment metadata stored in the
      * incremental compilation cache keeps them from seeing platform declarations. See KT-90585.
-     * When disabled: in k2, if a common source is dirty, the whole module is rebuilt.
+     * When disabled: if a common source is dirty, the whole module is rebuilt.
      */
     val enableJsIncrementalCompilationOfCommonSources: Provider<Boolean>
         get() = booleanProvider(PropertyNames.KOTLIN_JS_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(true)
