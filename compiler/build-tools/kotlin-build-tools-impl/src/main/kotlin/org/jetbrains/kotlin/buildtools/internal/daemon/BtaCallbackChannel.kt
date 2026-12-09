@@ -13,18 +13,17 @@ import org.jetbrains.kotlin.daemon.common.serialization.Message
 import org.jetbrains.kotlin.daemon.common.serialization.MessageVisitor
 import org.jetbrains.kotlin.daemon.common.serialization.SerializationFormat
 import org.jetbrains.kotlin.daemon.common.serialization.deserialize
-import org.jetbrains.kotlin.utils.addToStdlib.flatGroupBy
 import java.rmi.server.UnicastRemoteObject
-import kotlin.jvm.java
+import java.util.concurrent.ConcurrentHashMap
 
 internal class BtaCallbackChannel(
     val serializer: SerializationFormat,
-    messageVisitors: List<MessageVisitor>,
+    val messageVisitors: List<MessageVisitor>,
     port: Int = SOCKET_ANY_FREE_PORT,
 ) : DaemonCallbackChannel,
     UnicastRemoteObject(port, LoopbackNetworkInterface.clientLoopbackSocketFactory, LoopbackNetworkInterface.serverLoopbackSocketFactory) {
 
-    private val messageVisitors = messageVisitors.flatGroupBy { it.supportedMessageTypes }
+    private val messageVisitorsLookup = ConcurrentHashMap<Class<out Message>, Array<MessageVisitor>>()
 
     override fun report(message: SerializedDataContainer) {
         report(serializer.deserialize<Message>(message))
@@ -35,6 +34,13 @@ internal class BtaCallbackChannel(
     }
 
     private fun report(message: Message) {
-        messageVisitors[message::class.java]?.forEach { it.accept(message) }
+        messageVisitorsLookup[message::class.java]?.let { visitors ->
+            visitors.forEach { it.accept(message) }
+            return
+        }
+
+        messageVisitorsLookup.putIfAbsent(message::class.java, messageVisitors.filter {
+            it.accept(message)
+        }.toTypedArray())
     }
 }

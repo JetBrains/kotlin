@@ -239,8 +239,6 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
             else -> false
         }
 
-        override val supportedMessageTypes: Set<Class<out Message>>
-            get() = setOf(Message.PopulateKgpMetricsMessage::class.java)
     }
 
     protected class MessageReportingKgpMetricsReporter(private val messageReporter: (Message) -> Unit) {
