@@ -49,6 +49,7 @@ class AutoCloseablesTest : BaseCompilationTest() {
     val excludedPackages = listOf(
         "org.jetbrains.kotlin.buildtools.internal.compat",
         "org.jetbrains.kotlin.buildtools.internal.scripting",
+        "org.jetbrains.kotlin.buildtools.internal.kotlin.metadata", // relocated kotlin-metadata-jvm
     )
 
     @Test
