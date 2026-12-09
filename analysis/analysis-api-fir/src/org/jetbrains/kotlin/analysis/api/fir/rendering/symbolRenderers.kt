@@ -373,7 +373,7 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
 }
 
 context(session: KaSession)
-internal fun visibilityModifier(symbol: KaDeclarationSymbol): KtModifierKeywordToken? {
+private fun visibilityModifier(symbol: KaDeclarationSymbol): KtModifierKeywordToken? {
     val visibility = symbol.visibility
     if (visibility == implicitVisibility(symbol)) return null
 
@@ -418,7 +418,7 @@ private fun implicitVisibility(symbol: KaDeclarationSymbol): KaSymbolVisibility 
  * @see org.jetbrains.kotlin.fir.builder.AbstractRawFirBuilder.isImplicitlyActual
  */
 context(session: KaSession)
-internal fun hasActualModifier(constructor: KaConstructorSymbol): Boolean {
+private fun hasActualModifier(constructor: KaConstructorSymbol): Boolean {
     if (!constructor.isActual) return false
     if (!constructor.isPrimary) return true
 

@@ -263,11 +263,12 @@ private inline fun <T> List<T>.splitIntoRuns(key: (T) -> Boolean): List<List<T>>
 private object PrimaryConstructorRenderer : KaPieceRenderer<KaConstructorSymbol>(KaPiece.PrimaryConstructor) {
     context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
     override fun render(value: KaConstructorSymbol, next: () -> Unit): Boolean {
-        val hasConstructorKeyword = value.annotations.isNotEmpty() || visibilityModifier(value) != null || hasActualModifier(value)
+        val separatedOutput = SpaceSeparatedOutput(output)
+        context.render(value to null, KaPiece.Annotations, separatedOutput)
+        context.render(value, KaPiece.SymbolModifiers, separatedOutput)
+
+        val hasConstructorKeyword = separatedOutput.hasText
         if (hasConstructorKeyword) {
-            output.space()
-            render(value to null, KaPiece.Annotations)
-            render(value, KaPiece.SymbolModifiers)
             output.keyword(KtTokens.CONSTRUCTOR_KEYWORD, trailingSpace = false)
         }
 
@@ -282,6 +283,34 @@ private object PrimaryConstructorRenderer : KaPieceRenderer<KaConstructorSymbol>
     private fun requiresValueParameterList(constructor: KaConstructorSymbol): Boolean {
         val containingClass = constructor.containingDeclaration as? KaClassSymbol ?: return false
         return containingClass.isExpect || containingClass.declaredMemberScope.constructors.any { !it.isPrimary }
+    }
+
+    private class SpaceSeparatedOutput(delegate: KaRenderingOutput) : DelegatingRenderingOutput(delegate) {
+        var hasText: Boolean = false
+            private set
+
+        private fun beforeText() {
+            if (!hasText) {
+                hasText = true
+                delegate.space()
+            }
+        }
+
+        override fun append(text: String, attributes: Set<KaTextAttribute>): KaRenderingOutput {
+            if (text.isNotEmpty()) beforeText()
+            return super.append(text, attributes)
+        }
+
+        override fun space(): KaRenderingOutput {
+            // A space before the first text is redundant with the separating one.
+            return if (hasText) super.space() else this
+        }
+
+        override fun newLine(): KaRenderingOutput {
+            // A line break separates on its own.
+            hasText = true
+            return super.newLine()
+        }
     }
 }
 
