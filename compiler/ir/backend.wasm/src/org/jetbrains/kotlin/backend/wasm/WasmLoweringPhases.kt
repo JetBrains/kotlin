@@ -31,8 +31,8 @@ private fun createSharedVariablesLoweringPhase(context: LoweringContext): Shared
     return SharedVariablesLowering(context)
 }
 
-private fun createSpecializeSharedVariableBoxesPhase(context: WasmBackendContext): SharedVariablesPrimitiveBoxSpecializationLowering {
-    return SharedVariablesPrimitiveBoxSpecializationLowering(context, context.symbols)
+private fun createSpecializeSharedVariableBoxesPhase(context: WasmBackendContext): WasmSharedVariablesPrimitiveBoxSpecializationLowering {
+    return WasmSharedVariablesPrimitiveBoxSpecializationLowering(context, context.symbols)
 }
 
 private fun createSyntheticAccessorGenerationPhase(context: LoweringContext): SyntheticAccessorLowering {
