@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.builtins.functions.FunctionTypeKindExtractor
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.FirAnnotationContainer
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.FirFunctionTypeParameter
 import org.jetbrains.kotlin.fir.FirPackageDirective
 import org.jetbrains.kotlin.fir.contracts.FirContractDescription
 import org.jetbrains.kotlin.fir.contracts.FirEffectDeclaration
@@ -940,7 +941,17 @@ class FirRenderer(
             }
 
             printer.print("(")
-            for ([index, parameter] in functionTypeRef.parameters.withIndex()) {
+            renderFunctionTypeParameters(functionTypeRef.parameters)
+            printer.print(")")
+
+            print(" -> ")
+            functionTypeRef.returnTypeRef.accept(this)
+            print(" )")
+            visitUnresolvedTypeRef(functionTypeRef)
+        }
+
+        private fun renderFunctionTypeParameters(parameters: List<FirFunctionTypeParameter>) {
+            for ([index, parameter] in parameters.withIndex()) {
                 if (index > 0) {
                     printer.print(", ")
                 }
@@ -950,12 +961,6 @@ class FirRenderer(
                 }
                 parameter.returnTypeRef.accept(visitor)
             }
-            printer.print(")")
-
-            print(" -> ")
-            functionTypeRef.returnTypeRef.accept(this)
-            print(" )")
-            visitUnresolvedTypeRef(functionTypeRef)
         }
 
         override fun visitUnionTypeRef(unionTypeRef: FirUnionTypeRef) {

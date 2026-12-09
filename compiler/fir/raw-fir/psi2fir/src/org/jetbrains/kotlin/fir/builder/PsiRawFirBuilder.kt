@@ -2832,18 +2832,7 @@ open class PsiRawFirBuilder(
                         receiverTypeRef = unwrappedElement.receiverTypeReference?.toFirType()
                         // TODO: probably implicit type should not be here
                         returnTypeRef = unwrappedElement.returnTypeReference.toFirOrErrorType()
-                        for (valueParameter in unwrappedElement.parameters) {
-                            parameters += buildFunctionTypeParameter {
-                                val parameterSource = valueParameter.toFirSourceElement()
-                                this.source = parameterSource
-                                name = valueParameter.nameAsName
-                                returnTypeRef = when {
-                                    valueParameter.typeReference != null -> valueParameter.typeReference.toFirOrErrorType()
-                                    else -> createNoTypeForParameterTypeRef(parameterSource)
-                                }
-                            }
-                        }
-
+                        unwrappedElement.parameters.mapTo(parameters) { it.toFirFunctionTypeParameter() }
                         unwrappedElement.contextParameterList?.convertContextParameterTypesTo(contextParameterTypeRefs)
                     }
                 }
@@ -2902,6 +2891,16 @@ open class PsiRawFirBuilder(
             }
 
             return firTypeBuilder.build() as FirTypeRef
+        }
+
+        private fun KtParameter.toFirFunctionTypeParameter(): FirFunctionTypeParameter = buildFunctionTypeParameter {
+            val parameterSource = toFirSourceElement()
+            source = parameterSource
+            name = nameAsName
+            returnTypeRef = when {
+                typeReference != null -> typeReference.toFirOrErrorType()
+                else -> createNoTypeForParameterTypeRef(parameterSource)
+            }
         }
 
         @OptIn(KtExperimentalApi::class)
