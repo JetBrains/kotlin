@@ -28,9 +28,9 @@ After adding test data:
 ## Grouped tests
 
 Some test runners (those extending `AbstractTwoStageKotlinCompilerTest`, like the Native, Wasm and JS codegen box tests)
-are run by `CompilerTestGroupingTestEngine`: every test is compiled alone, and then the tests of a class are linked
-and executed in batches. A test whose settings or checks do not fit a batch is isolated by a `GroupingTestIsolator`
-and runs alone.
+are run by `CompilerTestGroupingTestEngine`: every test is compiled alone, to one KLIB per module of the test, and then
+the tests of a class are linked and executed in batches. A test whose settings or checks do not fit a batch is isolated
+by a `GroupingTestIsolator` and runs alone.
 
 - A test that fails in a batch is rerun alone, and reported by the result of the rerun. So a failure which only
   grouping causes does not fail the test: the only trace is a `Grouping engine: ...` line in the output.
