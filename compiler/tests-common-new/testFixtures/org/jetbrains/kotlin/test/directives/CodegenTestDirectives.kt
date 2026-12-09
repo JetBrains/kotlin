@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.backend.handlers.*
 import org.jetbrains.kotlin.test.directives.model.DirectiveApplicability.File
 import org.jetbrains.kotlin.test.directives.model.DirectiveApplicability.Global
+import org.jetbrains.kotlin.test.directives.model.DirectiveTrait
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.model.FrontendKinds
@@ -51,15 +52,18 @@ object CodegenTestDirectives : SimpleDirectivesContainer() {
     )
 
     val DUMP_IR by directive(
-        description = "Dumps generated backend IR (enables ${IrTextDumpHandler::class})"
+        description = "Dumps generated backend IR (enables ${IrTextDumpHandler::class})",
+        traits = setOf(DirectiveTrait.Dump),
     )
 
     val DUMP_IR_AFTER_INLINE by directive(
-        description = "Dumps generated backend IR after inlining (enables ${IrTextDumpHandler::class} after inlining)"
+        description = "Dumps generated backend IR after inlining (enables ${IrTextDumpHandler::class} after inlining)",
+        traits = setOf(DirectiveTrait.Dump),
     )
 
     val DUMP_IR_AFTER_SPLITTING by directive(
-        description = "Dumps generated backend IR after splitting (enables ${IrTextDumpHandler::class} after splitting)"
+        description = "Dumps generated backend IR after splitting (enables ${IrTextDumpHandler::class} after splitting)",
+        traits = setOf(DirectiveTrait.Dump),
     )
 
     val DUMP_IR_AFTER_INLINE_DIFFERENCE by enumDirective<TargetBackend>(
@@ -71,7 +75,8 @@ object CodegenTestDirectives : SimpleDirectivesContainer() {
     )
 
     val DUMP_IR_OF_PREPROCESSED_INLINE_FUNCTIONS by directive(
-        description = "Dumps generated backend IR of preprocessed inline functions (enables ${IrPreprocessedInlineFunctionDumpHandler::class})"
+        description = "Dumps generated backend IR of preprocessed inline functions (enables ${IrPreprocessedInlineFunctionDumpHandler::class})",
+        traits = setOf(DirectiveTrait.Dump),
     )
 
     val DUMP_IR_DIFFERENCE by enumDirective<TargetBackend>(
@@ -88,11 +93,13 @@ object CodegenTestDirectives : SimpleDirectivesContainer() {
     )
 
     val DUMP_KT_IR by directive(
-        description = "Dumps generated backend IR in pretty kotlin dump (enables ${IrPrettyKotlinDumpHandler::class})"
+        description = "Dumps generated backend IR in pretty kotlin dump (enables ${IrPrettyKotlinDumpHandler::class})",
+        traits = setOf(DirectiveTrait.Dump),
     )
 
     val DUMP_SOURCE_RANGES_IR by directive(
-        description = "Dumps generated backend IR together with elements source ranges (enables ${IrSourceRangesDumpHandler::class})"
+        description = "Dumps generated backend IR together with elements source ranges (enables ${IrSourceRangesDumpHandler::class})",
+        traits = setOf(DirectiveTrait.Dump),
     )
 
     val SKIP_KT_DUMP by directive(
@@ -111,6 +118,7 @@ object CodegenTestDirectives : SimpleDirectivesContainer() {
     // before all lowerings, after all lowerings and both before and after all lowerings, correspondingly.
     val DUMP_IR_FOR_GIVEN_PHASES by stringDirective(
         description = "Dumps backend IR after given lowerings (enables ${PhasedIrDumpHandler::class})",
+        traits = setOf(DirectiveTrait.Dump),
     )
 
     val IGNORE_FIR2IR_EXCEPTIONS_IF_FIR_CONTAINS_ERRORS by directive(
@@ -193,4 +201,3 @@ fun extractIgnoredDirectiveForTargetBackend(
             }
         }
     }
-
