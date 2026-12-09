@@ -115,14 +115,16 @@ class ReturnTypeBasedReceiverInjector(session: FirSession) : FirExpressionResolu
         val containingClass = session.firProvider.getContainingClass(callable) as? FirClassSymbol<*> ?: return null
         // This doesn't work in REPL snippets, exclude the mechanism there
         if (containingClass.origin == FirDeclarationOrigin.Synthetic.ReplContainerClass) return null
-        val isBodyResolve = sessionHolder is BodyResolveComponents
+        // Analysis API's ContextCollector (scope of evaluate expression code fragments, completion, etc.)
+        // calls the injector outside body resolve
+        val isContextCollection = sessionHolder !is BodyResolveComponents
         val receiverParameter = buildReceiverParameter {
             resolvePhase = FirResolvePhase.BODY_RESOLVE
             moduleData = session.moduleData
             origin = FirDeclarationOrigin.Plugin(DataFramePlugin)
             symbol = FirReceiverParameterSymbol()
             // for debugger, we return callable
-            containingDeclarationSymbol = if (isBodyResolve) containingClass else callable
+            containingDeclarationSymbol = if (isContextCollection) callable else containingClass
             typeRef = buildResolvedTypeRef {
                 coneType = dispatchReceiverType
             }
