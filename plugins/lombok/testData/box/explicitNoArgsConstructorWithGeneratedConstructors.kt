@@ -59,18 +59,18 @@ public class SuperBuilderWithExplicitNoArgs {
 
 import kotlin.test.assertEquals
 
-class SubAllArgs : <!INVISIBLE_REFERENCE!>AllArgsWithExplicitNoArgs<!>()
+class SubAllArgs : AllArgsWithExplicitNoArgs()
 
 fun box(): String {
     AllArgsWithExplicitNoArgs.javaUsage()
     RequiredArgsWithExplicitNoArgs.javaUsage()
     SuperBuilderWithExplicitNoArgs.javaUsage()
 
-    assertEquals("explicit", <!INVISIBLE_REFERENCE!>AllArgsWithExplicitNoArgs<!>().field)
+    assertEquals("explicit", AllArgsWithExplicitNoArgs().field)
     assertEquals("generated", AllArgsWithExplicitNoArgs("generated").field)
-    assertEquals("explicit", <!INVISIBLE_REFERENCE!>RequiredArgsWithExplicitNoArgs<!>().field)
+    assertEquals("explicit", RequiredArgsWithExplicitNoArgs().field)
     assertEquals("generated", RequiredArgsWithExplicitNoArgs("generated").field)
-    assertEquals("explicit", <!INVISIBLE_REFERENCE!>SuperBuilderWithExplicitNoArgs<!>().field)
+    assertEquals("explicit", SuperBuilderWithExplicitNoArgs().field)
     assertEquals("explicit", SubAllArgs().field)
     return "OK"
 }
