@@ -62,7 +62,7 @@ class ObjCExportIntegrationTest {
                 flavor = KotlinPlatform.NATIVE,
                 propertyOverrides = emptyMap(),
                 konanDataDir = null
-            ).loadLibclang()
+            ).prepare()
         }
     }
 
