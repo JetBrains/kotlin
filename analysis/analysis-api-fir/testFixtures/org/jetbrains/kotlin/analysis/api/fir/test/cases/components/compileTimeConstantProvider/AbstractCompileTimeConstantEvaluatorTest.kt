@@ -7,7 +7,7 @@ package org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compileTimeC
 
 import org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
 import org.jetbrains.kotlin.analysis.api.evaluation.evaluate
-import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.renderFrontendIndependentKClassNameOf
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.renderApiClassNameOf
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
 import org.jetbrains.kotlin.analysis.test.framework.services.expressionMarkerProvider
@@ -45,7 +45,7 @@ abstract class AbstractCompileTimeConstantEvaluatorTest : AbstractAnalysisApiBas
             appendLine("expression: ${expression.text}")
             appendLine("constant: ${constantValue?.render() ?: "NOT_EVALUATED"}")
 
-            appendLine("constantValueKind: ${constantValue?.let { renderFrontendIndependentKClassNameOf(it) } ?: "NOT_EVALUATED"}")
+            appendLine("constantValueKind: ${constantValue?.let { renderApiClassNameOf(it) } ?: "NOT_EVALUATED"}")
             appendLine("constantValueSource: ${constantValue?.sourcePsi ?: "NOT_EVALUATED"}")
             appendLine("constantValueSourceText: ${constantValue?.sourcePsi?.text ?: "NOT_EVALUATED"}")
         }

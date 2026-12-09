@@ -122,7 +122,7 @@ internal fun stringRepresentation(any: Any?): String = with(any) {
             }
         }
         else -> buildString {
-            val className = renderFrontendIndependentKClassNameOf(this@with)
+            val className = renderApiClassNameOf(this@with)
             append(className)
 
             val klass = this@with::class
@@ -206,7 +206,7 @@ val KtFile.allDeclarationsRecursively: Sequence<KtDeclaration>
 
 context(_: KaSession)
 private fun stringRepresentation(signature: KaCallableSignature<*>): String = buildString {
-    append(renderFrontendIndependentKClassNameOf(signature))
+    append(renderApiClassNameOf(signature))
 
     val memberProperties = listOfNotNull(
         KaVariableSignature<*>::name.takeIf { signature is KaVariableSignature<*> },
@@ -708,7 +708,7 @@ internal fun renderScopeWithParentDeclarations(scope: KaScope): String = prettyP
     }
 }
 
-internal fun renderFrontendIndependentKClassNameOf(instanceOfClassToRender: Any): String {
+internal fun renderApiClassNameOf(instanceOfClassToRender: Any): String {
     val classToRender = getApiKClassOf(instanceOfClassToRender)
     return classToRender.simpleName!!
 }
