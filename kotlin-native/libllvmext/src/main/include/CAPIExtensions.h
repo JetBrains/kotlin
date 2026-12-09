@@ -45,13 +45,16 @@ LLVMErrorRef LLVMKotlinRunPasses(LLVMModuleRef M, const char *Passes,
                                  const char *SaveIRDirectory);
 
 /// Instruction selector used by a target machine created with
-/// `LLVMKotlinCreateTargetMachine`. The selection is explicit and overrides
-/// the target's own per-optimization-level policy, with one exception:
-/// `GlobalISel` is treated as `SelectionDAG` for non-Apple targets and for
-/// configurations GlobalISel doesn't support (on AArch64: the ILP32 ABIs, such
-/// as `arm64_32`, and the large code model on MachO).
-/// With `GlobalISel`, functions it cannot select silently fall back to
-/// SelectionDAG.
+/// `LLVMKotlinCreateTargetMachine`:
+/// - `Default`: defers to the target's own per-optimization-level policy
+///   (e.g., GlobalISel at -O0 on 64-bit AArch64, SelectionDAG otherwise).
+/// - `SelectionDAG`: explicitly selects SelectionDAG, overriding the target's
+///   default policy.
+/// - `GlobalISel`: explicitly selects GlobalISel with silent fallback to
+///   SelectionDAG for functions it cannot select. Treated as `SelectionDAG`
+///   for non-AArch64 targets and for configurations GlobalISel doesn't support
+///   (on AArch64: the ILP32 ABIs, such as `arm64_32`, and the large code model
+///   on MachO).
 typedef enum {
   LLVMKotlinInstructionSelectorDefault = 0,
   LLVMKotlinInstructionSelectorSelectionDAG = 1,

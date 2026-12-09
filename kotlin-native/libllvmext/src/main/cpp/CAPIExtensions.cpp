@@ -209,25 +209,6 @@ LLVMTargetMachineRef LLVMKotlinCreateTargetMachine(
   llvm::TargetOptions TO{};
   TO.UseInitArray = true;
 
-  bool UseGlobalISel = Selector == LLVMKotlinInstructionSelectorGlobalISel &&
-                       isGlobalISelSupported(TT, CodeModel);
-
-  switch (Selector) {
-  case LLVMKotlinInstructionSelectorSelectionDAG:
-    TO.EnableFastISel = false;
-    TO.EnableGlobalISel = false;
-    break;
-  case LLVMKotlinInstructionSelectorGlobalISel:
-    // Fall back to SelectionDAG if GlobalISel fails.
-    TO.EnableGlobalISel = UseGlobalISel;
-    TO.EnableFastISel = false;
-    TO.GlobalISelAbort = llvm::GlobalISelAbortMode::Disable;
-    break;
-  default:
-    TO.EnableFastISel = true;
-    break;
-  }
-
   if (TT.isOSWindows() || TT.isOSLinux()) {
     TO.FunctionSections = true;
     TO.DataSections = true;
@@ -244,6 +225,28 @@ LLVMTargetMachineRef LLVMKotlinCreateTargetMachine(
         "Could not create a TargetMachine. This should not happen, unless the "
         "target does not support code generation.");
     return nullptr;
+  }
+
+  switch (Selector) {
+  case LLVMKotlinInstructionSelectorDefault:
+    // Defer the selection to the existing LLVM's pipeline.
+    break;
+  case LLVMKotlinInstructionSelectorSelectionDAG:
+    TM->setFastISel(false);
+    TM->setO0WantsFastISel(false);
+    TM->setGlobalISel(false);
+    break;
+  case LLVMKotlinInstructionSelectorGlobalISel: {
+    bool UseGlobalISel = isGlobalISelSupported(TT, CodeModel);
+    TM->setFastISel(false);
+    TM->setO0WantsFastISel(false);
+    TM->setGlobalISel(UseGlobalISel);
+    if (UseGlobalISel) {
+      // Fall back to SelectionDAG if GlobalISel fails.
+      TM->setGlobalISelAbort(llvm::GlobalISelAbortMode::Disable);
+    }
+    break;
+  }
   }
 
   return reinterpret_cast<LLVMTargetMachineRef>(TM);

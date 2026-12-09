@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.konan.test.blackbox
 import com.intellij.testFramework.TestDataPath
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.konan.target.Architecture
+import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.test.blackbox.support.ClassLevelProperty
 import org.jetbrains.kotlin.konan.test.blackbox.support.EnforcedProperty
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestFile
@@ -66,6 +67,27 @@ class LlvmIselDiagnosticsTest : AbstractNativeLinkerOutputTest() {
             "known to miscompile sign extension" !in compilationOutput,
             "'default' must not be reported as a warning-worthy selector, as it only defers to the konan.properties configuration.\nActual output:\n$compilationOutput"
         )
+    }
+
+    @Test
+    fun `global isel falls back to selection-dag with warning on unsupported targets`() {
+        val target = testRunSettings.get<KotlinNativeTargets>().testTarget
+        val isGlobalISelSupported = target.architecture == Architecture.ARM64 && target != KonanTarget.WATCHOS_ARM64
+        val compilationResult = compileExecutable(extraArgs = ["-Xllvm-isel=global"])
+        assertTrue(compilationResult is TestCompilationResult.Success, "Compilation is expected to succeed")
+        val compilationOutput = compilationResult.loggedData.toString()
+
+        if (isGlobalISelSupported) {
+            assertTrue(
+                "GlobalISel is not supported for target" !in compilationOutput,
+                "GlobalISel must not emit a fallback warning on supported target $target.\nActual output:\n$compilationOutput"
+            )
+        } else {
+            assertTrue(
+                "GlobalISel is not supported for target '${target.name}'. Falling back to SelectionDAG." in compilationOutput,
+                "GlobalISel must emit a fallback warning on unsupported target $target.\nActual output:\n$compilationOutput"
+            )
+        }
     }
 
     @Test
