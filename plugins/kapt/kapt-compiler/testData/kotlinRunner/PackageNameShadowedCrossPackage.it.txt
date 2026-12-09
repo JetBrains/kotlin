@@ -1,0 +1,66 @@
+package error;
+
+public final class NonExistentClass {
+}
+
+
+////////////////////
+
+package test.generation;
+
+@kotlin.annotation.Target(allowedTargets = {kotlin.annotation.AnnotationTarget.CLASS})
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+@java.lang.annotation.Target(value = {java.lang.annotation.ElementType.TYPE})
+@kotlin.Metadata()
+public abstract @interface Marker {
+}
+
+
+////////////////////
+
+package test.generation;
+
+import java.lang.Object;
+import java.lang.String;
+import java.util.List;
+import java.util.Map;
+
+@Marker
+@kotlin.Metadata()
+public final class WithNestedJava {
+public WithNestedJava() {
+super();
+}
+@kotlin.Metadata()
+public static final class java {
+public java() {
+super();
+}
+}
+
+@org.jetbrains.annotations.Nullable
+public final List<String> getList() {
+throw null;
+}
+@org.jetbrains.annotations.Nullable
+private final List<String> list = null;
+
+@org.jetbrains.annotations.Nullable
+public final Map<String, String> getMap() {
+throw null;
+}
+@org.jetbrains.annotations.Nullable
+private final Map<String, String> map = null;
+
+@org.jetbrains.annotations.Nullable
+public final test.generation.WithNestedJava.java getNestedSelfReference() {
+throw null;
+}
+@org.jetbrains.annotations.Nullable
+private final test.generation.WithNestedJava.java nestedSelfReference = null;
+
+@org.jetbrains.annotations.Nullable
+public final String returnsString() {
+throw null;
+}
+}

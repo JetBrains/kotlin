@@ -1,0 +1,70 @@
+package error;
+
+public final class NonExistentClass {
+}
+
+
+////////////////////
+
+package test.generation;
+
+@Marker
+@kotlin.Metadata()
+public final class test {
+public test() {
+super();
+}
+@org.jetbrains.annotations.Nullable
+public final Names getSamePackageType() {
+throw null;
+}
+@org.jetbrains.annotations.Nullable
+private final Names samePackageType = null;
+
+@org.jetbrains.annotations.Nullable
+public final test returnsOwnType() {
+throw null;
+}
+@kotlin.Metadata()
+public final class Inner {
+public Inner() {
+super();
+}
+@org.jetbrains.annotations.Nullable
+public final Names getInnerSamePackageType() {
+throw null;
+}
+@org.jetbrains.annotations.Nullable
+private final Names innerSamePackageType = null;
+
+@org.jetbrains.annotations.Nullable
+public final test returnsEnclosingType() {
+throw null;
+}
+}
+
+}
+
+
+////////////////////
+
+package test.generation;
+
+@kotlin.Metadata()
+public final class Names {
+public Names() {
+super();
+}
+}
+
+
+////////////////////
+
+package test.generation;
+
+@kotlin.annotation.Target(allowedTargets = {kotlin.annotation.AnnotationTarget.CLASS})
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+@java.lang.annotation.Target(value = {java.lang.annotation.ElementType.TYPE})
+@kotlin.Metadata()
+public abstract @interface Marker {
+}

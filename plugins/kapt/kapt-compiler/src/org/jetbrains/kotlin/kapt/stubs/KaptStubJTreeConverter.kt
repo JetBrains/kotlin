@@ -131,10 +131,7 @@ class KaptStubJTreeConverter(
         packageName: String,
         clazz: ClassNode,
     ): KaptStub? {
-        val classDeclaration = convertClass(clazz, lineMappings, packageName)?.second ?: return null
-
-        val firFile = findFirFile(declaration)
-        val imports = convertImports(firFile, classDeclaration.simpleName.toString())
+        val [_, classDeclaration, imports] = convertClassWithImports(clazz, lineMappings, packageName, declaration) ?: return null
 
         val classes = JavacList.of<JCTree>(classDeclaration)
 

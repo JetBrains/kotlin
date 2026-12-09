@@ -1,0 +1,105 @@
+package other;
+
+/**
+ * public final class other/Names : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Names {
+
+    public Names() {
+        super();
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/Names : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Names {
+
+    public Names() {
+        super();
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+import other.Names;
+
+/**
+ * public final class test/generation/WithExplicitImport : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // field: imported:Lother/Names;
+ *   // getter: getImported()Lother/Names;
+ *   public final val imported: other/Names?
+ *     public final get
+ *
+ *   // field: samePackage:Ltest/generation/Names;
+ *   // getter: getSamePackage()Ltest/generation/Names;
+ *   public final val samePackage: test/generation/Names?
+ *     public final get
+ *
+ *   // nested class: test
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class WithExplicitImport {
+
+    public WithExplicitImport() {
+        super();
+    }
+
+    /**
+     * public final class test/generation/WithExplicitImport.test : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   public constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static final class test {
+
+        public test() {
+            super();
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable()
+    public final other.Names getImported() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final other.Names imported = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final test.generation.Names getSamePackage() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final test.generation.Names samePackage = null;
+}

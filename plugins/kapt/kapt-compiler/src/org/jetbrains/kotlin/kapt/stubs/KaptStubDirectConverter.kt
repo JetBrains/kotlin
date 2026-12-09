@@ -139,10 +139,7 @@ class KaptStubDirectConverter(
         packageName: String,
         clazz: ClassNode,
     ): KaptStub? {
-        val [simpleName, classText] = convertClass(clazz, lineMappings, packageName) ?: return null
-
-        val firFile = findFirFile(declaration)
-        val imports: List<String> = convertImports(firFile, simpleName)
+        val [simpleName, classText, imports] = convertClassWithImports(clazz, lineMappings, packageName, declaration) ?: return null
 
         val text = buildString {
             if (packageName.isNotEmpty()) {
@@ -405,26 +402,18 @@ class KaptStubDirectConverter(
     override fun makeAnnotatedType(type: String, annotations: List<String>): String =
         "${annotations.asInlineTypeAnnotations()} $type"
 
-    override fun makeQualifiedName(javaName: String): String = treeMaker.getQualifiedName(javaName)
+    override fun makeQualifiedName(javaName: String): String = treeMaker.getQualifiedNameForTypeRendering(javaName)
 
     override fun makeClassType(internalClassName: String, annotationsOnClassName: List<String>): String {
-        val resolvedName = treeMaker.resolveQualifiedName(internalClassName)
-        if (annotationsOnClassName.isEmpty()) return resolvedName.qualifiedName
+        val renderedName = treeMaker.getQualifiedNameForTypeRendering(internalClassName)
+        if (annotationsOnClassName.isEmpty()) return renderedName
 
-        return buildString {
-            if (resolvedName.packageName.isNotEmpty()) {
-                append(resolvedName.packageName)
-                append('.')
-            }
-            for ((name) in resolvedName.classInfo.dropLast(1)) {
-                append(name)
-                append('.')
-            }
-            append(makeAnnotatedType(resolvedName.classInfo.last().name, annotationsOnClassName))
-        }
+        val qualifier = renderedName.substringBeforeLast('.', missingDelimiterValue = "")
+        val annotatedSimpleName = makeAnnotatedType(renderedName.substringAfterLast('.'), annotationsOnClassName)
+        return if (qualifier.isEmpty()) annotatedSimpleName else "$qualifier.$annotatedSimpleName"
     }
 
-    override fun makeQualifiedName(fqName: FqName): String = fqName.asString()
+    override fun makeQualifiedName(fqName: FqName): String = treeMaker.getQualifiedNameForTypeRendering(fqName.asString())
 
     override fun isNonExistentClass(type: String): Boolean = type == NON_EXISTENT_CLASS_NAME.asString()
 

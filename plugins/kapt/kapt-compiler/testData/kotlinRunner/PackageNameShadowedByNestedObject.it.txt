@@ -1,0 +1,52 @@
+package error;
+
+public final class NonExistentClass {
+}
+
+
+////////////////////
+
+package test.generation;
+
+@Marker
+@kotlin.Metadata()
+public final class Names {
+private Names() {
+super();
+}
+@kotlin.Metadata()
+public static final class test {
+private test() {
+super();
+}
+@kotlin.Metadata()
+public static final class TestClass {
+private TestClass() {
+super();
+}
+@org.jetbrains.annotations.NotNull
+public static final Names.test.TestClass INSTANCE = null;
+
+}
+
+@org.jetbrains.annotations.NotNull
+public static final Names.test INSTANCE = null;
+
+}
+
+@org.jetbrains.annotations.NotNull
+public static final Names INSTANCE = null;
+
+}
+
+
+////////////////////
+
+package test.generation;
+
+@kotlin.annotation.Target(allowedTargets = {kotlin.annotation.AnnotationTarget.CLASS})
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+@java.lang.annotation.Target(value = {java.lang.annotation.ElementType.TYPE})
+@kotlin.Metadata()
+public abstract @interface Marker {
+}
