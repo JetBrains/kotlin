@@ -44,10 +44,10 @@ internal val SetupNpmDependencyReportSideEffect = KotlinTargetSideEffect { targe
     project.registerWithSharedNpmProjectsRegistry(platform)
     project.applySharedNpmProjectWithoutEcosystemPlugin()
     val npmDependenciesReport = project.maybeCreateNpmDependenciesReport(platform)
-    project.maybeCreateSharedNpmLockFileResolver(platform)
-    project.maybeCreateSharedNpmInstallDirectoryResolver(platform)
+    val sharedNpmProjectResolvableConfigurations = SharedNpmProjectResolvableConfigurations(project, platform)
+
     if (project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Preview) {
-        project.useSharedNpmLockFile(target, platform)
+        configureRequiresNpmDependenciesTasks(sharedNpmProjectResolvableConfigurations, target)
     }
 
     target.compilations.all { compilation ->
@@ -101,14 +101,16 @@ private val KotlinJsIrCompilation.npmDependenciesReportTaskName: String
     get() = disambiguateName("npmDependenciesReport")
 
 /**
- * Tasks of [target] that use npm dependencies track the lock file instead of `node_modules`.
- * The lock file also carries their task dependency on the install.
+ * Tasks of [target] that use npm dependencies track [SharedNpmProjectResolvableConfigurations.packageLock] instead of `node_modules`.
+ * It also carries their task dependency on the install task.
  */
-private fun Project.useSharedNpmLockFile(target: KotlinJsIrTarget, platform: KotlinWebPlatformType) {
-    val lockFile = sharedNpmProjectPackageLock(platform)
-    tasks.withType<RequiresNpmDependenciesTask>().configureEach { task ->
+private fun configureRequiresNpmDependenciesTasks(
+    sharedNpmProjectResolvableConfigurations: SharedNpmProjectResolvableConfigurations,
+    target: KotlinJsIrTarget,
+) {
+    target.project.tasks.withType<RequiresNpmDependenciesTask>().configureEach { task ->
         if (task.compilation.target == target) {
-            task.npmDependenciesLockFiles.from(lockFile)
+            task.npmDependenciesLockFiles.from(sharedNpmProjectResolvableConfigurations.packageLock)
         }
     }
 }

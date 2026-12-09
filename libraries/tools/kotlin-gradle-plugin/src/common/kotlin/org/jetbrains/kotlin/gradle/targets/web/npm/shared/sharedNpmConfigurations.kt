@@ -7,15 +7,12 @@ package org.jetbrains.kotlin.gradle.targets.web.npm.shared
 
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
-import org.gradle.api.attributes.AttributeContainer
 import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.Usage
 import org.gradle.api.file.Directory
 import org.gradle.api.file.FileCollection
 import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
-import org.gradle.api.tasks.TaskProvider
-import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.categoryByName
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
 import org.jetbrains.kotlin.gradle.plugin.mpp.archive.usesPlatformKlibsOf
@@ -24,7 +21,6 @@ import org.jetbrains.kotlin.gradle.plugin.sources.KotlinDependencyScope.*
 import org.jetbrains.kotlin.gradle.plugin.sources.compilationDependencyConfigurationByScope
 import org.jetbrains.kotlin.gradle.plugin.usageByName
 import org.jetbrains.kotlin.gradle.plugin.usesPlatformOf
-import org.jetbrains.kotlin.gradle.targets.js.KotlinWasmTargetAttribute
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
@@ -48,56 +44,18 @@ internal val KotlinJsIrCompilation.npmRuntimeDependenciesResolverConfigurationNa
 internal val KotlinWebPlatformType.sharedNpmProjectConfigurationName: String
     get() = lowerCamelCaseName("kotlin", "sharedNpmProject", platformName)
 
-internal val KotlinWebPlatformType.sharedNpmLockFileElementsConfigurationName: String
-    get() = lowerCamelCaseName("kotlin", "sharedNpmLockFile", platformName, "elements")
+internal val KotlinWebPlatformType.sharedNpmProjectElementsConfigurationName: String
+    get() = lowerCamelCaseName("kotlin", "sharedNpmProject", platformName, "elements")
 
-internal val KotlinWebPlatformType.sharedNpmInstallDirectoryElementsConfigurationName: String
-    get() = lowerCamelCaseName("kotlin", "sharedNpmInstallDirectory", platformName, "elements")
+internal val KotlinWebPlatformType.sharedNpmProjectResolverConfigurationName: String
+    get() = lowerCamelCaseName("kotlin", "sharedNpmProject", platformName, "resolver")
 
-internal val KotlinWebPlatformType.sharedNpmLockFileResolverConfigurationName: String
-    get() = lowerCamelCaseName("kotlin", "sharedNpmLockFile", platformName, "resolver")
-
-internal val KotlinWebPlatformType.sharedNpmInstallDirectoryResolverConfigurationName: String
-    get() = lowerCamelCaseName("kotlin", "sharedNpmInstallDirectory", platformName, "resolver")
-
-private const val NPM_DEPENDENCIES_REPORT_USAGE = "kotlinNpmDependenciesReport"
-
-private const val SHARED_NPM_LOCK_FILE_USAGE = "kotlinSharedNpmLockFile"
-
-private const val SHARED_NPM_INSTALL_DIRECTORY_USAGE = "kotlinSharedNpmInstallDirectory"
-
-/** Sets the attributes that tell the JS and the WasmJS npm dependency reports apart. */
-private fun AttributeContainer.platformAttributes(platform: KotlinWebPlatformType) {
-    when (platform) {
-        KotlinWebPlatformType.JS -> attribute(KotlinPlatformType.attribute, KotlinPlatformType.js)
-        KotlinWebPlatformType.WasmJS -> {
-            attribute(KotlinPlatformType.attribute, KotlinPlatformType.wasm)
-            attribute(KotlinWasmTargetAttribute.wasmTargetAttribute, KotlinWasmTargetAttribute.js)
-        }
-    }
-}
-
-private fun Project.npmDependenciesReportAttributes(attributes: AttributeContainer, platform: KotlinWebPlatformType) {
-    attributes.attribute(Usage.USAGE_ATTRIBUTE, usageByName(NPM_DEPENDENCIES_REPORT_USAGE))
-    attributes.attribute(Category.CATEGORY_ATTRIBUTE, categoryByName(Category.LIBRARY))
-    attributes.platformAttributes(platform)
-}
-
-private fun Project.sharedNpmProjectAttributes(
-    attributes: AttributeContainer,
-    platform: KotlinWebPlatformType,
-    usage: String,
-) {
-    attributes.attribute(Usage.USAGE_ATTRIBUTE, usageByName(usage))
-    attributes.attribute(Category.CATEGORY_ATTRIBUTE, categoryByName(Category.LIBRARY))
-    attributes.platformAttributes(platform)
-}
 
 internal fun Project.maybeCreateNpmDependenciesReport(platform: KotlinWebPlatformType): Configuration =
     configurations.maybeCreateConsumable(platform.npmDependenciesReportConfigurationName) {
         setInvisibleIfSupported()
         description = "npm dependency reports of this project for the shared-npm-project."
-        npmDependenciesReportAttributes(attributes, platform)
+        npmDependenciesReportAttributes(objects, attributes, platform)
     }
 
 internal fun Project.createNpmDependenciesReportResolver(platform: KotlinWebPlatformType): Configuration {
@@ -111,106 +69,31 @@ internal fun Project.createNpmDependenciesReportResolver(platform: KotlinWebPlat
         description =
             "Resolves the '${platform.npmDependenciesReportConfigurationName}' npm dependency reports of the projects in '${platform.npmSharedDependenciesConfigurationName}'."
         extendsFrom(sharedDependencies.get())
-        npmDependenciesReportAttributes(attributes, platform)
-    }
-}
-
-/**
- * Creates consumable configurations for the installed shared npm project.
- */
-internal fun createSharedNpmProjectElements(
-    project: Project,
-    platform: KotlinWebPlatformType,
-    installDirectory: Provider<Directory>,
-    lockFile: Provider<RegularFile>,
-    npmInstallTask: TaskProvider<KotlinInstallNpmDependenciesTask>,
-) {
-    project.configurations.createConsumable(platform.sharedNpmLockFileElementsConfigurationName) {
-        setInvisibleIfSupported()
-        description = "The lock file of the installed '${platform.platformName}' shared npm project."
-        project.sharedNpmProjectAttributes(attributes, platform, SHARED_NPM_LOCK_FILE_USAGE)
-        outgoing.artifact(lockFile) {
-            it.builtBy(npmInstallTask)
-        }
-    }
-    project.configurations.createConsumable(platform.sharedNpmInstallDirectoryElementsConfigurationName) {
-        setInvisibleIfSupported()
-        description = "The install directory of the installed '${platform.platformName}' shared npm project."
-        project.sharedNpmProjectAttributes(attributes, platform, SHARED_NPM_INSTALL_DIRECTORY_USAGE)
-        // Location only, without `builtBy`: see `sharedNpmProjectDirectory`.
-        outgoing.artifact(installDirectory)
-    }
-}
-
-internal fun Project.maybeCreateSharedNpmLockFileResolver(platform: KotlinWebPlatformType): Configuration =
-    maybeCreateSharedNpmProjectResolver(
-        project = this,
-        name = platform.sharedNpmLockFileResolverConfigurationName,
-        usage = SHARED_NPM_LOCK_FILE_USAGE,
-        configurationDescription = "Resolves the lock file of the installed '${platform.platformName}' shared npm project from '${platform.sharedNpmProjectConfigurationName}'.",
-        platform = platform,
-    )
-
-internal fun Project.maybeCreateSharedNpmInstallDirectoryResolver(platform: KotlinWebPlatformType): Configuration =
-    maybeCreateSharedNpmProjectResolver(
-        project = this,
-        name = platform.sharedNpmInstallDirectoryResolverConfigurationName,
-        usage = SHARED_NPM_INSTALL_DIRECTORY_USAGE,
-        configurationDescription = "Resolves the install directory of the installed '${platform.platformName}' shared npm project from '${platform.sharedNpmProjectConfigurationName}'.",
-        platform = platform,
-    )
-
-/**
- * The resolvers of the lock file and of the install directory share one dependency scope,
- * which declares the project that provides the shared npm project.
- */
-private fun maybeCreateSharedNpmProjectResolver(
-    project: Project,
-    name: String,
-    usage: String,
-    configurationDescription: String,
-    platform: KotlinWebPlatformType,
-): Configuration {
-    project.configurations.findResolvable(name)
-        ?.let { return it }
-
-    val sharedNpmProject = project.configurations.maybeCreateDependencyScope(platform.sharedNpmProjectConfigurationName) {
-        setInvisibleIfSupported()
-        description = "The project that installs the '${platform.platformName}' shared npm project."
-        addCollectorProjectFromRegistry(project, this, platform)
-    }
-
-    return project.configurations.createResolvable(name) {
-        setInvisibleIfSupported()
-        description = configurationDescription
-        extendsFrom(sharedNpmProject)
-        project.sharedNpmProjectAttributes(attributes, platform, usage)
+        npmDependenciesReportAttributes(objects, attributes, platform)
     }
 }
 
 /**
  * Location only. It carries no task dependency, so tasks that read it must also take [sharedNpmProjectPackageLock] as an input.
  *
- * It cannot carry the task dependency: other tasks use locations inside it before the install runs,
- * for example as their output directory, and Gradle forbids querying a provider made from resolved artifacts
- * before the task that builds them has completed.
- *
  * Fails when queried if no project provides the shared npm project.
  */
 internal fun Project.sharedNpmProjectDirectory(platform: KotlinWebPlatformType): Provider<Directory> {
     val projectPath = path
-    val installDirectories = maybeCreateSharedNpmInstallDirectoryResolver(platform).incoming.files
-    return layout.dir(installDirectories.elements.map { dirs ->
-        dirs.singleOrNull()?.asFile
-            ?: error("Expected one '${platform.platformName}' shared npm project for $projectPath, but found ${dirs.size}: $dirs")
+    val directoryLocations = SharedNpmProjectResolvableConfigurations(this, platform).directoryLocation
+    return layout.dir(directoryLocations.elements.map { directories ->
+        directories.singleOrNull()?.asFile
+            ?: error("Expected one '${platform.platformName}' shared npm project for $projectPath, but found ${directories.size}: $directories")
     })
 }
 
 /**
- * Tasks track it instead of `node_modules`. It carries the task dependency on the install.
+ * `package-lock.json` file for the shared npm project. Used as a task input (instead of `node_modules/` dirs, which are too large to fingerprint).
+ *
+ * Automatically triggers the npm install task when resolved.
  */
 internal fun Project.sharedNpmProjectPackageLock(platform: KotlinWebPlatformType): FileCollection =
-    maybeCreateSharedNpmLockFileResolver(platform).incoming.files
+    SharedNpmProjectResolvableConfigurations(this, platform).packageLock
 
 /**
  * Offers [report] as the npm dependency report of [target] to projects that depend on this one.
