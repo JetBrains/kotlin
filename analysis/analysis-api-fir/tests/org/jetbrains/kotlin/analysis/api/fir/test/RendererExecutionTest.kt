@@ -460,14 +460,14 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
                 return renderer.renderWithLinks(annotation to null, KaPiece.Annotation)
             }
 
-            assertEquals("@Tag{Tag}(choice = Choice{Choice}.when)", renderAnnotationWithLinks("Escaped"))
-            assertEquals("@Tag{Tag}(choice = Choice{Choice}.PLAIN)", renderAnnotationWithLinks("Plain"))
-            assertEquals("@JavaTag{JavaTag}(choice = JavaChoice{JavaChoice}.in)", renderAnnotationWithLinks("Java"))
+            assertEquals("@Tag{Tag}(choice = Choice{Choice}.`when`{Choice.when})", renderAnnotationWithLinks("Escaped"))
+            assertEquals("@Tag{Tag}(choice = Choice{Choice}.PLAIN{Choice.PLAIN})", renderAnnotationWithLinks("Plain"))
+            assertEquals("@JavaTag{JavaTag}(choice = JavaChoice{JavaChoice}.`in`{JavaChoice.in})", renderAnnotationWithLinks("Java"))
 
             // The entry is resolved only to link it, so the plain text output is the same without the links.
             assertEquals(
                 """
-                @Tag(choice = Choice.when)
+                @Tag(choice = Choice.`when`)
                 class Escaped
                 """.trimIndent(),
                 KaRenderer.default.renderToString(mainFile.declaration("Escaped").symbol),
