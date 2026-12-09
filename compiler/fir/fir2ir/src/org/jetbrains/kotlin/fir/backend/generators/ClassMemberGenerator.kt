@@ -7,7 +7,7 @@ package org.jetbrains.kotlin.fir.backend.generators
 
 import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.config.isKotlinValhallaValueClass
+import org.jetbrains.kotlin.config.isValhallaSupportEnabled
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.backend.*
@@ -394,8 +394,7 @@ internal class ClassMemberGenerator(
     // enables full value classes. The mode is JVM-only, so this is `false` on other backends. Inline value classes are handled
     // separately in JvmInlineClassLowering.
     private fun IrClass.isValhallaFullValueClass(): Boolean =
-        valueClassKind == IrValueClassKind.FULL &&
-                valueClassRepresentation.isKotlinValhallaValueClass(configuration.languageVersionSettings)
+        valueClassKind == IrValueClassKind.FULL && configuration.languageVersionSettings.isValhallaSupportEnabled()
 
     private fun moveFieldFromParameterInitsBeforeSuperCall(irConstructor: IrConstructor, irClass: IrClass) {
         val body = irConstructor.body ?: return

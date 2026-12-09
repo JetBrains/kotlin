@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.codegen.inline.coroutines.FOR_INLINE_SUFFIX
 import org.jetbrains.kotlin.codegen.mangleNameIfNeeded
 import org.jetbrains.kotlin.config.JvmDefaultMode
 import org.jetbrains.kotlin.config.LanguageVersionSettings
-import org.jetbrains.kotlin.config.isKotlinValhallaValueClass
 import org.jetbrains.kotlin.config.isValhallaSupportEnabled
 import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.descriptors.annotations.KotlinRetention
@@ -66,12 +65,12 @@ import java.lang.annotation.RetentionPolicy
 // A full value class extending a value class compiled as an identity class is compiled as an identity class too, as a Valhalla value
 // class can't extend an identity class.
 fun IrClass.isKotlinValhallaValueClass(languageVersionSettings: LanguageVersionSettings): Boolean =
-    valueClassRepresentation.isKotlinValhallaValueClass(languageVersionSettings) &&
+    valueClassKind != IrValueClassKind.NON_VALUE && languageVersionSettings.isValhallaSupportEnabled() &&
             !extendsValueClassCompiledAsIdentityClass(languageVersionSettings)
 
 // A Kotlin value class that would be a Valhalla value class, but is compiled as an identity class because of its superclass.
 fun IrClass.isKotlinValueClassCompiledAsIdentityClassBySuperclass(languageVersionSettings: LanguageVersionSettings): Boolean =
-    valueClassRepresentation.isKotlinValhallaValueClass(languageVersionSettings) &&
+    valueClassKind != IrValueClassKind.NON_VALUE && languageVersionSettings.isValhallaSupportEnabled() &&
             extendsValueClassCompiledAsIdentityClass(languageVersionSettings)
 
 private var IrClass.cachedExtendsValueClassCompiledAsIdentityClass: Boolean? by irAttribute(copyByDefault = false)
@@ -82,7 +81,7 @@ private fun IrClass.extendsValueClassCompiledAsIdentityClass(languageVersionSett
             .also { cachedExtendsValueClassCompiledAsIdentityClass = it }
 
 private fun IrClass.isFullValueClassCompiledAsIdentityClass(languageVersionSettings: LanguageVersionSettings): Boolean {
-    if (valueClassRepresentation !is FullValueClassRepresentation) return false
+    if (valueClassKind != IrValueClassKind.FULL) return false
     val binaryClass = (source as? KotlinJvmBinarySourceElement)?.binaryClass as? FileBasedKotlinClass
     return isValueClassCompiledAsIdentityClass(binaryClass, languageVersionSettings.isValhallaSupportEnabled()) {
         extendsValueClassCompiledAsIdentityClass(languageVersionSettings)

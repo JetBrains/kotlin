@@ -19,9 +19,9 @@ package org.jetbrains.kotlin.codegen.inline
 import org.jetbrains.kotlin.codegen.ClassBuilder
 import org.jetbrains.kotlin.codegen.InsnSequence
 import org.jetbrains.kotlin.codegen.state.GenerationState
-import org.jetbrains.kotlin.config.isKotlinValhallaValueClass
 import org.jetbrains.kotlin.config.isValhallaSupportEnabled
 import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 import org.jetbrains.org.objectweb.asm.*
 import org.jetbrains.org.objectweb.asm.tree.AbstractInsnNode
 import org.jetbrains.org.objectweb.asm.tree.FieldInsnNode
@@ -57,7 +57,7 @@ abstract class ObjectTransformer<out T : TransformationInfo>(@JvmField val trans
         val languageVersionSettings = state.config.languageVersionSettings
         if (sort != Type.OBJECT || !languageVersionSettings.isValhallaSupportEnabled()) return false
         return state.jvmBackendClassResolver.resolveToClasses(this).any { irClass ->
-            irClass.modality == Modality.FINAL && irClass.valueClassRepresentation.isKotlinValhallaValueClass(languageVersionSettings)
+            irClass.modality == Modality.FINAL && irClass.valueClassKind != IrValueClassKind.NON_VALUE
         }
     }
 }
