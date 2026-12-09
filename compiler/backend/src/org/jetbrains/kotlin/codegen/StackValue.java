@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.codegen.state.KotlinTypeMapper;
 import org.jetbrains.kotlin.codegen.state.KotlinTypeMapperBase;
 import org.jetbrains.kotlin.codegen.state.KotlinTypeMapperKt;
 import org.jetbrains.kotlin.ir.declarations.IrClass;
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationsKt;
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind;
 import org.jetbrains.kotlin.ir.types.IrType;
 import org.jetbrains.kotlin.ir.types.IrTypesKt;
 import org.jetbrains.kotlin.ir.util.IrTypeErasureUtilsKt;
@@ -291,7 +291,7 @@ public abstract class StackValue {
 
     private static boolean isTypeOfInlineClass(@NotNull IrType type) {
         IrClass irClass = IrTypesKt.getClass(type);
-        return irClass != null && IrDeclarationsKt.isInlineClass(irClass);
+        return irClass != null && irClass.getValueClassKind() == IrValueClassKind.INLINE;
     }
 
     private static boolean isUnboxedInlineClass(

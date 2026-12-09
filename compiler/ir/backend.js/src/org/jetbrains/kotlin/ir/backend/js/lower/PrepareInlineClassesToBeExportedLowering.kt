@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.ir.backend.js.JsIrBackendContext
 import org.jetbrains.kotlin.ir.backend.js.ir.JsIrBuilder
 import org.jetbrains.kotlin.ir.backend.js.ir.excludeFromJsExport
 import org.jetbrains.kotlin.ir.backend.js.ir.isExported
-import org.jetbrains.kotlin.ir.declarations.isInlineClass
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
@@ -30,6 +29,7 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclarationOriginImpl
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrBlockBody
 import org.jetbrains.kotlin.ir.expressions.IrCall
@@ -92,7 +92,7 @@ class PrepareInlineClassesToBeExportedLowering(private val context: JsIrBackendC
     }
 
     override fun transformFlat(declaration: IrDeclaration): List<IrDeclaration>? {
-        if (declaration !is IrClass || !declaration.isInlineClass || !declaration.isExported(context)) {
+        if (declaration !is IrClass || declaration.valueClassKind != IrValueClassKind.INLINE || !declaration.isExported(context)) {
             return null
         }
 
@@ -233,5 +233,5 @@ class AutoboxingForExportedInlineClassesForExternalsLowering(private val jsConte
         }
 
     private fun isExportedInlineClass(type: IrType) =
-        type is IrSimpleType && type.erasedUpperBound.let { it.isInlineClass && it.isExported(jsContext) }
+        type is IrSimpleType && type.erasedUpperBound.let { it.valueClassKind == IrValueClassKind.INLINE && it.isExported(jsContext) }
 }
