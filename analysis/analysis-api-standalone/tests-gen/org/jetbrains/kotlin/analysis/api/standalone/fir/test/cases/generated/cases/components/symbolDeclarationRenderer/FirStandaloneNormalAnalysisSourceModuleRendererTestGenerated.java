@@ -64,9 +64,21 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     }
 
     @Test
+    @TestMetadata("annotationArgumentNames.kt")
+    public void testAnnotationArgumentNames() {
+      run("annotationArgumentNames.kt");
+    }
+
+    @Test
     @TestMetadata("annotationArguments.kt")
     public void testAnnotationArguments() {
       run("annotationArguments.kt");
+    }
+
+    @Test
+    @TestMetadata("annotationEnumEntryNames.kt")
+    public void testAnnotationEnumEntryNames() {
+      run("annotationEnumEntryNames.kt");
     }
 
     @Test
@@ -150,9 +162,21 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     }
 
     @Test
+    @TestMetadata("emptyPrimaryConstructor.kt")
+    public void testEmptyPrimaryConstructor() {
+      run("emptyPrimaryConstructor.kt");
+    }
+
+    @Test
     @TestMetadata("explicitInlineValueClass.kt")
     public void testExplicitInlineValueClass() {
       run("explicitInlineValueClass.kt");
+    }
+
+    @Test
+    @TestMetadata("finalOverride.kt")
+    public void testFinalOverride() {
+      run("finalOverride.kt");
     }
 
     @Test
@@ -165,6 +189,12 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     @TestMetadata("inlineClass.kt")
     public void testInlineClass() {
       run("inlineClass.kt");
+    }
+
+    @Test
+    @TestMetadata("interfaceModality.kt")
+    public void testInterfaceModality() {
+      run("interfaceModality.kt");
     }
 
     @Test
@@ -201,6 +231,12 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     @TestMetadata("superClass.kt")
     public void testSuperClass() {
       run("superClass.kt");
+    }
+
+    @Test
+    @TestMetadata("superTypeConstructorCalls.kt")
+    public void testSuperTypeConstructorCalls() {
+      run("superTypeConstructorCalls.kt");
     }
 
     @Test
@@ -283,6 +319,18 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     }
 
     @Test
+    @TestMetadata("actualConstructors.kt")
+    public void testActualConstructors() {
+      run("actualConstructors.kt");
+    }
+
+    @Test
+    @TestMetadata("actualConstructorsAsMembers.kt")
+    public void testActualConstructorsAsMembers() {
+      run("actualConstructorsAsMembers.kt");
+    }
+
+    @Test
     @TestMetadata("actualInheritance.kt")
     public void testActualInheritance() {
       run("actualInheritance.kt");
@@ -297,6 +345,18 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     @TestMetadata("expectActual.kt")
     public void testExpectActual() {
       run("expectActual.kt");
+    }
+
+    @Test
+    @TestMetadata("expectConstructors.kt")
+    public void testExpectConstructors() {
+      run("expectConstructors.kt");
+    }
+
+    @Test
+    @TestMetadata("expectSupertypes.kt")
+    public void testExpectSupertypes() {
+      run("expectSupertypes.kt");
     }
   }
 
@@ -426,9 +486,21 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     }
 
     @Test
+    @TestMetadata("classTypeQualificationFullyQualifiedDefinitelyNotNullTypes.kt")
+    public void testClassTypeQualificationFullyQualifiedDefinitelyNotNullTypes() {
+      run("classTypeQualificationFullyQualifiedDefinitelyNotNullTypes.kt");
+    }
+
+    @Test
     @TestMetadata("classTypeQualificationSimple.kt")
     public void testClassTypeQualificationSimple() {
       run("classTypeQualificationSimple.kt");
+    }
+
+    @Test
+    @TestMetadata("classTypeQualificationSimpleDefinitelyNotNullTypes.kt")
+    public void testClassTypeQualificationSimpleDefinitelyNotNullTypes() {
+      run("classTypeQualificationSimpleDefinitelyNotNullTypes.kt");
     }
 
     @Test
@@ -471,6 +543,12 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     @TestMetadata("primaryConstructorAsMember.kt")
     public void testPrimaryConstructorAsMember() {
       run("primaryConstructorAsMember.kt");
+    }
+
+    @Test
+    @TestMetadata("primaryConstructorAsMemberWithSupertypes.kt")
+    public void testPrimaryConstructorAsMemberWithSupertypes() {
+      run("primaryConstructorAsMemberWithSupertypes.kt");
     }
 
     @Test
@@ -685,6 +763,12 @@ public class FirStandaloneNormalAnalysisSourceModuleRendererTestGenerated extend
     @TestMetadata("contextFunctionTypes.kt")
     public void testContextFunctionTypes() {
       run("contextFunctionTypes.kt");
+    }
+
+    @Test
+    @TestMetadata("definitelyNotNullTypes.kt")
+    public void testDefinitelyNotNullTypes() {
+      run("definitelyNotNullTypes.kt");
     }
 
     @Test

@@ -151,4 +151,68 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolRenderingByReferenceTestG
       run("javaMethodWithTypeParametersBound.kt");
     }
   }
+
+  @Nested
+  @TestMetadata("analysis/analysis-api/testData/components/renderer/symbolByReference/modality")
+  @TestDataPath("$PROJECT_ROOT")
+  public class Modality {
+    private void run(String fileName) {
+      runTest("analysis/analysis-api/testData/components/renderer/symbolByReference/modality/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInModality() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/renderer/symbolByReference/modality"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("libraryFinalOverride.kt")
+    public void testLibraryFinalOverride() {
+      run("libraryFinalOverride.kt");
+    }
+
+    @Test
+    @TestMetadata("librarySealedInterface.kt")
+    public void testLibrarySealedInterface() {
+      run("librarySealedInterface.kt");
+    }
+  }
+
+  @Nested
+  @TestMetadata("analysis/analysis-api/testData/components/renderer/symbolByReference/supertypes")
+  @TestDataPath("$PROJECT_ROOT")
+  public class Supertypes {
+    private void run(String fileName) {
+      runTest("analysis/analysis-api/testData/components/renderer/symbolByReference/supertypes/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInSupertypes() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/renderer/symbolByReference/supertypes"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("javaClass.kt")
+    public void testJavaClass() {
+      run("javaClass.kt");
+    }
+
+    @Test
+    @TestMetadata("libraryClassWithPrimaryConstructor.kt")
+    public void testLibraryClassWithPrimaryConstructor() {
+      run("libraryClassWithPrimaryConstructor.kt");
+    }
+
+    @Test
+    @TestMetadata("libraryClassWithSecondaryConstructors.kt")
+    public void testLibraryClassWithSecondaryConstructors() {
+      run("libraryClassWithSecondaryConstructors.kt");
+    }
+
+    @Test
+    @TestMetadata("libraryObject.kt")
+    public void testLibraryObject() {
+      run("libraryObject.kt");
+    }
+  }
 }
