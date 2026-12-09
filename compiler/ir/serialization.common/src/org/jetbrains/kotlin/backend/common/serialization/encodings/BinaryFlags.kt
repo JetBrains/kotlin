@@ -61,8 +61,7 @@ value class ClassFlags(val flags: Long) {
                     isFun,
                     hasEnumEntries,
                     isError,
-                    // TODO: when KT-91360 is implemented, we can set it correctly as `valueClassKind == FULL`
-                    /*isFullValue =*/ false,
+                    /*isFullValue =*/ valueClassKind == IrValueClassKind.FULL,
                 )
 
                 flags.toLong()
