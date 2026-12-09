@@ -169,6 +169,7 @@ object KotlinCompilerClient {
                         val started = if (compilerId.isNativeImage) {
                             startNativeDaemon(
                                 compilerId,
+                                result.requiredJvmOptions,
                                 daemonLogOptions,
                                 daemonOptions,
                                 reportingTargets,
@@ -588,6 +589,7 @@ object KotlinCompilerClient {
 
     private fun startNativeDaemon(
         compilerId: CompilerId,
+        daemonJVMOptions: DaemonJVMOptions,
         daemonLogOptions: DaemonLogOptions,
         daemonOptions: DaemonOptions,
         reportingTargets: DaemonReportingTargets,
@@ -595,8 +597,9 @@ object KotlinCompilerClient {
         initialClientInfo: InitialClientInformation,
     ): Boolean {
         val nativeImageExecutable = File(compilerId.compilerClasspath.single())
-        val args = listOf(
+        val args = listOfNotNull(
             nativeImageExecutable.absolutePath,
+            daemonJVMOptions.maxMemory.takeIf { it.isNotBlank() }?.let { "-Xmx$it" },
             "-Djava.home=${CompilerSystemProperties.JAVA_HOME.safeValue}",
             "-Dkotlin.home=${nativeImageExecutable.absoluteFile.parentFile.parentFile.path}",
         ) +

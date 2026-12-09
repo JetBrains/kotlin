@@ -17,16 +17,19 @@ class NativeImageDaemonExecutionPolicyImplTest {
     @DisplayName("Modifying a deep copy of the native image daemon policy does not affect the original policy")
     fun testDeepCopyIndependence() {
         val policy = NativeImageDaemonExecutionPolicyImpl(Path("dist")).apply {
+            maxHeapSize = "1g"
             shutdownDelayMillis = 42
             daemonRunDirPath = Path("run")
             logsPath = Path("logs")
         }
         val copy = policy.deepCopy()
 
+        copy.maxHeapSize = "2g"
         copy.shutdownDelayMillis = null
         copy.daemonRunDirPath = Path("another-run")
         copy.logsPath = Path("another-logs")
 
+        assertEquals("1g", policy.maxHeapSize)
         assertEquals(42L, policy.shutdownDelayMillis)
         assertEquals(Path("run"), policy.daemonRunDirPath)
         assertEquals(Path("logs"), policy.logsPath)

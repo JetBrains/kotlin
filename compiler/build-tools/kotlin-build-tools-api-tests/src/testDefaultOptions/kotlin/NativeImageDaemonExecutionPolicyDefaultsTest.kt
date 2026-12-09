@@ -23,6 +23,7 @@ class NativeImageDaemonExecutionPolicyDefaultsTest {
         val kotlinToolchains = KotlinToolchains.loadImplementation(btaClassloader)
         val daemonPolicy = kotlinToolchains.nativeImageDaemonExecutionPolicy(Path("native-image-dist"))
         assertEquals(Path("native-image-dist"), daemonPolicy.distPath)
+        assertEquals(null, daemonPolicy[ExecutionPolicy.NativeImageDaemon.MAX_HEAP_SIZE])
         assertEquals(null, daemonPolicy[ExecutionPolicy.NativeImageDaemon.SHUTDOWN_DELAY_MILLIS])
         assertEquals(Path(COMPILE_DAEMON_DEFAULT_RUN_DIR_PATH), daemonPolicy[ExecutionPolicy.NativeImageDaemon.DAEMON_RUN_DIR_PATH])
         assertEquals(Path(DEFAULT_LOG_FILE_DIRECTORY), daemonPolicy[ExecutionPolicy.NativeImageDaemon.LOGS_PATH])
