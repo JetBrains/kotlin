@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle.targets.js.ir
 
 import org.gradle.api.Task
 import org.gradle.api.file.Directory
+import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.npm.KotlinNpmDependency
 import org.jetbrains.kotlin.gradle.npm.npmDependenciesCollector
@@ -21,12 +22,13 @@ import org.jetbrains.kotlin.gradle.targets.wasm.internal.isWasm
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmProjectDirectory
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmWorkspaceDirectory
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.checkWebIsolatedProjectsSupportOff
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmProjectDirectory
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmProjectPackageLock
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmWorkspaceDirectory
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.platform.wasm.WasmTarget
 import javax.inject.Inject
@@ -173,3 +175,17 @@ internal fun KotlinJsIrCompilation.npmDependencies(): Provider<Set<KotlinNpmDepe
             .map { it.toSet() }
     }
 }
+
+/**
+ * Task input to use in place of `node_modules`.
+ * It changes when the installed dependencies change and carries the task dependency on the install.
+ *
+ * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmProjectPackageLock].
+ */
+internal fun KotlinJsIrCompilation.npmInstallArtifacts(): FileCollection =
+    when (project.webIsolatedProjectsSupport) {
+        WebIsolatedProjectsSupport.Off -> project.files(nodeJsRoot().npmInstallTaskProvider.map { it.additionalFiles })
+        WebIsolatedProjectsSupport.Preview -> project.sharedNpmProjectPackageLock(
+            checkNotNull(target.webPlatformType) { "$this does not use npm" }
+        )
+    }
