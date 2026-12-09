@@ -83,6 +83,7 @@ val jsLowerings: List<NamedCompilerPhase<JsIrBackendContext, IrModuleFragment, I
     ::createUpgradeCallableReferences,
     ::JsCodeOutliningLowering,
     ::LateinitLowering,
+    ::JsLateinitValSentinelLowering,
     ::SharedVariablesLowering,
     ::LocalClassesInInlineLambdasLowering,
     ::ArrayConstructorLowering,
