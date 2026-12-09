@@ -15,18 +15,23 @@ KaJavaFieldSymbol:
   location: CLASS
   modality: FINAL
   name: value
-  origin: INTERSECTION_OVERRIDE
+  origin: SUBSTITUTION_OVERRIDE
   psi: PsiFieldImpl
   realPsi: null
   receiverParameter: null
   returnType: KaFlexibleType:
     annotations: []
-    type: kotlin/Int!
+    type: U!
   typeParameters: []
   visibility: PUBLIC
-  getDispatchReceiver(): KaIntersectionType:
+  getDispatchReceiver(): KaUsualClassType:
     annotations: []
-    type: it(Mid<kotlin/Int> & Mid<T>)
+    typeArguments: [
+      KaTypeParameterType:
+        annotations: []
+        type: U
+    ]
+    type: Mid<U>
   getContainingFileSymbol: null
   getContainingJvmClassName: Mid
   getContainingModule: KaSourceModule "Sources of main"
