@@ -8,8 +8,6 @@ package org.jetbrains.kotlin.analysis.api.fir.rendering
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.rendering.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
-import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
-import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolModality
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.analysis.api.utils.getApiKClassOf
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
@@ -298,7 +296,12 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
         addIfNotNull(visibilityModifier(symbol))
         if (symbol.isExpect && symbol.location != KaSymbolLocation.CLASS) add(KtTokens.EXPECT_KEYWORD)
         if (symbol.isActual) add(KtTokens.ACTUAL_KEYWORD)
-        if (symbol.isExternal) add(KtTokens.EXTERNAL_KEYWORD)
+        if (symbol.isExternal) {
+            val owner = symbol.containingDeclaration
+            if (owner !is KaClassSymbol || !owner.isExternal) {
+                add(KtTokens.EXTERNAL_KEYWORD)
+            }
+        }
     }
 
     context(session: KaSession)
