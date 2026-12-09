@@ -47,6 +47,8 @@ of the `code-rules.md`). `@path` lines at the top of a file include the rules fr
 
 Before changing or creating a file, read the `code-rules.md` files in its directory and in every parent directory
 up to the repository root, including the files they include, and follow the rules that apply to the file.
+The `@path` lines are not expanded for you: open every included file, and the files it includes in turn,
+before the first edit.
 
 ## Areas
 
