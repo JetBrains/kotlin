@@ -10,6 +10,7 @@ import org.gradle.api.artifacts.result.ResolvedArtifactResult
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.attributes.Attribute
 import org.gradle.api.provider.Provider
+import org.gradle.internal.exceptions.MultiCauseException
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.internal
 import org.jetbrains.kotlin.gradle.utils.projectPathOrNull
@@ -162,4 +163,29 @@ private fun resolveProjectDependencyComponents(
                 component.variants.single().displayName
             )
         }
+}
+
+fun <T : Throwable> findMatchingExceptions(
+    topLevelException: Throwable,
+    targetClass: Class<T>,
+): Set<T> {
+    val exceptionsStack = mutableListOf(topLevelException)
+    val walkedExceptions = mutableSetOf<Throwable>()
+    val matchingExceptions = mutableSetOf<T>()
+    while (exceptionsStack.isNotEmpty()) {
+        val current = exceptionsStack.removeLast()
+        if (current in walkedExceptions) continue
+        walkedExceptions.add(current)
+        if (targetClass.isInstance(current)) {
+            @Suppress("UNCHECKED_CAST")
+            matchingExceptions.add(current as T)
+        }
+        exceptionsStack.addAll(
+            when (current) {
+                is MultiCauseException -> current.causes.mapNotNull { it }
+                else -> listOfNotNull(current.cause)
+            }
+        )
+    }
+    return matchingExceptions
 }
