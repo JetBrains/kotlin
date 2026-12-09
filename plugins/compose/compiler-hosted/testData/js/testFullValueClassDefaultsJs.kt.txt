@@ -165,7 +165,7 @@ value class FullUnstable {
 
 }
 
-value class InlineBox<T : Any?> {
+inline value class InlineBox<T : Any?> {
   val value: T
     field = value
     get
@@ -200,7 +200,7 @@ value class InlineBox<T : Any?> {
 
 }
 
-value class InlineName {
+inline value class InlineName {
   val s: String
     field = s
     get
@@ -232,7 +232,7 @@ value class InlineName {
 
 }
 
-value class InlinePrivate {
+inline value class InlinePrivate {
   val i: Int
     field = i
     get
@@ -277,7 +277,7 @@ value class InlinePrivate {
 
 }
 
-value class InlineUnstable {
+inline value class InlineUnstable {
   val list: MutableList<Int>
     field = list
     get

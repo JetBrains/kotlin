@@ -328,6 +328,7 @@ private class KotlinLikeDumper(val p: Printer, val options: KotlinLikeDumpOption
                     modality = modality,
                     isExternal = isExternal,
                     isInner = isInner,
+                    isInline = valueClassKind == IrValueClassKind.INLINE,
                     isValue = valueClassKind != IrValueClassKind.NON_VALUE,
                     isData = isData,
                     isCompanion = isCompanion,
