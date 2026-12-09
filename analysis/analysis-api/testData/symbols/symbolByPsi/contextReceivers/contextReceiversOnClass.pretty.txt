@@ -1,4 +1,4 @@
-context(`<no name provided>`@kotlin.Int, `<no name provided>`@kotlin.String)
+context(kotlin.Int, kotlin.String)
 class A {
   constructor(int: kotlin.Int)
 }

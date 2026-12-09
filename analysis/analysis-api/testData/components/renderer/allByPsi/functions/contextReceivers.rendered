@@ -2,8 +2,8 @@ class A
 
 class B
 
-context(`<no name provided>`@A, `<no name provided>`@B)
+context(A, B)
 fun withContextReceivers()
 
-context(`<no name provided>`@A, b@B)
+context(A, b@B)
 fun withMixedContextList()

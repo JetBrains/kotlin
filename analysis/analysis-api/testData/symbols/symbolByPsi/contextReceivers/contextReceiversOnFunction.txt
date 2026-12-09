@@ -68,13 +68,13 @@ KaNamedFunctionSymbol:
   ]
   contextReceivers: [
     KaContextReceiver:
-      label: <no name provided>
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []
         type: kotlin/Int
     KaContextReceiver:
-      label: <no name provided>
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []

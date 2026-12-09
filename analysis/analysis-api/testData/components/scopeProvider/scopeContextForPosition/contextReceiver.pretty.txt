@@ -36,7 +36,7 @@ scopes:
     classifiers: 1
       class Context
     callables: 1
-      context(`<no name provided>`@Context)
+      context(Context)
       fun test()
     constructors: 0
 

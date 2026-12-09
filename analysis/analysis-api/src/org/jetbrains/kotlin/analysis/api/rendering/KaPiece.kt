@@ -205,13 +205,13 @@ public class KaPiece<T> private constructor() {
          */
         public val ContextParameterList: KaPiece<KaCallableSymbol> = create()
 
-        /** A single context parameter. */
+        /** A single context parameter. A context parameter without a name, as in `context(String)`, is rendered as its type. */
         public val ContextParameter: KaPiece<KaContextParameterSymbol> = create()
 
         /** The annotations of a context parameter. */
         public val ContextParameterAnnotations: KaPiece<KaContextParameterSymbol> = create()
 
-        /** The type of context parameter, including the leading colon, e.g. `: String`. */
+        /** The type of context parameter, including the leading colon, e.g. `: String`, unless the context parameter has no name. */
         public val ContextParameterType: KaPiece<KaContextParameterSymbol> = create()
 
         /** The parenthesized value parameter list of a function, e.g. `(a: Int, b: String)`. */
