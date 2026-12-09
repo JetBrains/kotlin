@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.analysis.api.base.KaConstantValue
 import org.jetbrains.kotlin.analysis.api.rendering.*
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.name.render
 import org.jetbrains.kotlin.utils.renderKotlinCharLiteral
 import org.jetbrains.kotlin.utils.renderKotlinStringLiteral
 
@@ -63,7 +64,7 @@ private object AnnotationValuesRenderer : KaPieceRenderer<KaAnnotation>(KaPiece.
             output.punctuation("(")
             arguments.forEachIndexed { index, argument ->
                 if (index > 0) output.punctuation(",").space()
-                output.append(argument.name.asString(), KaTextAttribute.Identifier)
+                output.append(argument.name.render(), KaTextAttribute.Identifier)
                 output.space().punctuation("=").space()
                 render(argument.expression, KaPiece.AnnotationValue)
             }
