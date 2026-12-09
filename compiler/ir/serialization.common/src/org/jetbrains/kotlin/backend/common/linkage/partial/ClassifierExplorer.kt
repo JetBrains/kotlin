@@ -204,7 +204,7 @@ internal class ClassifierExplorer(
                     ClassKind.INTERFACE,
                     ClassKind.ENUM_CLASS,
                     ClassKind.ANNOTATION_CLASS -> true
-                    else -> isInlineClass ||
+                    else -> valueClassKind == IrValueClassKind.INLINE ||
                             valueClassKind == IrValueClassKind.FULL && superClass.valueClassKind != IrValueClassKind.FULL ||
                             when (superClass.kind) {
                                 ClassKind.ENUM_CLASS -> kind != ClassKind.ENUM_ENTRY

@@ -41,6 +41,11 @@ fun IrElement.copyAttributes(other: IrElement, includeAll: Boolean = false) {
  *
  * An `expect` inline class without a primary constructor has no [inlineClassRepresentation].
  */
+@DeprecatedCompilerApi(
+    CompilerVersionOfApiDeprecation._2_5_20,
+    message = "Use `valueClassKind` instead",
+    replaceWith = "valueClassKind == IrValueClassKind.INLINE",
+)
 val IrClass.isInlineClass: Boolean
     get() = valueClassKind == IrValueClassKind.INLINE
 
