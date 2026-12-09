@@ -1,0 +1,117 @@
+package error;
+
+public final class NonExistentClass {
+}
+
+
+////////////////////
+
+package test.generation;
+
+@Marker
+@kotlin.Metadata()
+public final class InheritingFromClass extends BaseWithTest {
+public InheritingFromClass() {
+super();
+}
+@org.jetbrains.annotations.Nullable
+public final Names getSamePackageType() {
+throw null;
+}
+@org.jetbrains.annotations.Nullable
+private final Names samePackageType = null;
+
+@org.jetbrains.annotations.Nullable
+public final BaseWithTest.test getInheritedNestedType() {
+throw null;
+}
+@org.jetbrains.annotations.Nullable
+private final BaseWithTest.test inheritedNestedType = null;
+
+}
+
+
+////////////////////
+
+package test.generation;
+
+@Marker
+@kotlin.Metadata()
+public final class InheritingFromInterface implements InterfaceWithTest {
+public InheritingFromInterface() {
+super();
+}
+@org.jetbrains.annotations.Nullable
+public final Names getSamePackageType() {
+throw null;
+}
+@org.jetbrains.annotations.Nullable
+private final Names samePackageType = null;
+
+@org.jetbrains.annotations.Nullable
+public final InterfaceWithTest.test getInheritedNestedType() {
+throw null;
+}
+@org.jetbrains.annotations.Nullable
+private final InterfaceWithTest.test inheritedNestedType = null;
+
+}
+
+
+////////////////////
+
+package test.generation;
+
+@kotlin.Metadata()
+public final class Names {
+public Names() {
+super();
+}
+}
+
+
+////////////////////
+
+package test.generation;
+
+@kotlin.Metadata()
+public class BaseWithTest {
+public BaseWithTest() {
+super();
+}
+@kotlin.Metadata()
+public static final class test {
+public test() {
+super();
+}
+}
+
+}
+
+
+////////////////////
+
+package test.generation;
+
+@kotlin.Metadata()
+public abstract interface InterfaceWithTest {
+@kotlin.Metadata()
+public static final class test {
+public test() {
+super();
+}
+}
+
+}
+
+
+////////////////////
+
+package test.generation;
+
+@kotlin.annotation.Target(allowedTargets = {kotlin.annotation.AnnotationTarget.CLASS})
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+@java.lang.annotation.Target(value = {java.lang.annotation.ElementType.TYPE})
+@kotlin.Metadata()
+public abstract @interface Marker {
+}

@@ -1,0 +1,103 @@
+package test.generation;
+
+/**
+ * public final class test/generation/Names : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Names {
+
+    public Names() {
+        super();
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/WithHiddenTypes : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // field: otherPackage:Ltest/lib/Names;
+ *   // getter: getOtherPackage()Ltest/lib/Names;
+ *   public final val otherPackage: test/lib/Names?
+ *     public final get
+ *
+ *   // field: samePackage:Ltest/generation/Names;
+ *   // getter: getSamePackage()Ltest/generation/Names;
+ *   public final val samePackage: test/generation/Names?
+ *     public final get
+ *
+ *   // nested class: test
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class WithHiddenTypes {
+
+    public WithHiddenTypes() {
+        super();
+    }
+
+    /**
+     * public final class test/generation/WithHiddenTypes.test : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   public constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static final class test {
+
+        public test() {
+            super();
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable()
+    public final Names getSamePackage() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final Names samePackage = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final test.lib.Names getOtherPackage() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final test.lib.Names otherPackage = null;
+}
+
+////////////////////
+
+package test.lib;
+
+/**
+ * public final class test/lib/Names : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Names {
+
+    public Names() {
+        super();
+    }
+}

@@ -1,0 +1,154 @@
+package test.generation;
+
+/**
+ * public open class test/generation/BaseClass : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public class BaseClass {
+
+    public BaseClass() {
+        super();
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/ClassWithoutClassTypeParameters : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // signature: method(Ltest/generation/Names;)Ltest/generation/Names;
+ *   public final fun <T#0 (* test *)> method(parameter: test/generation/Names?): test/generation/Names?
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class ClassWithoutClassTypeParameters {
+
+    public ClassWithoutClassTypeParameters() {
+        super();
+    }
+
+    @org.jetbrains.annotations.Nullable()
+    public final <test extends java.lang.Object>Names method(@org.jetbrains.annotations.Nullable()
+    Names parameter) {
+        throw null;
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/GenericClass<T#0 (* test *)> : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // field: samePackageType:Ltest/generation/Names;
+ *   // getter: getSamePackageType()Ltest/generation/Names;
+ *   public final val samePackageType: test/generation/Names?
+ *     public final get
+ *
+ *   // nested class: Inner
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class GenericClass<test extends java.lang.Object> {
+
+    public GenericClass() {
+        super();
+    }
+
+    @org.jetbrains.annotations.Nullable()
+    public final Names getSamePackageType() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final Names samePackageType = null;
+
+    /**
+     * public final inner class test/generation/GenericClass.Inner : kotlin/Any {
+     *
+     *   // signature: <init>(Ltest/generation/GenericClass;)V
+     *   public constructor()
+     *
+     *   // field: innerSamePackageType:Ltest/generation/Names;
+     *   // getter: getInnerSamePackageType()Ltest/generation/Names;
+     *   public final val innerSamePackageType: test/generation/Names?
+     *     public final get
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public final class Inner {
+
+        public Inner() {
+            super();
+        }
+
+        @org.jetbrains.annotations.Nullable()
+        public final Names getInnerSamePackageType() {
+            throw null;
+        }
+        @org.jetbrains.annotations.Nullable()
+        private final Names innerSamePackageType = null;
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/GenericSubclass<T#0 (* test *)> : test/generation/BaseClass {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class GenericSubclass<test extends java.lang.Object> extends BaseClass {
+
+    public GenericSubclass() {
+        super();
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/Names : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Names {
+
+    public Names() {
+        super();
+    }
+}

@@ -1,0 +1,258 @@
+package test.generation;
+
+/**
+ * public open class test/generation/BaseWithPrivateTest : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // nested class: test
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public class BaseWithPrivateTest {
+
+    public BaseWithPrivateTest() {
+        super();
+    }
+
+    /**
+     * private final class test/generation/BaseWithPrivateTest.test : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   public constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    static final class test {
+
+        public test() {
+            super();
+        }
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public open class test/generation/BaseWithTest : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // nested class: test
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public class BaseWithTest {
+
+    public BaseWithTest() {
+        super();
+    }
+
+    /**
+     * public final class test/generation/BaseWithTest.test : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   public constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static final class test {
+
+        public test() {
+            super();
+        }
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/InheritingFromClass : test/generation/BaseWithTest {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // field: inheritedNestedType:Ltest/generation/BaseWithTest$test;
+ *   // getter: getInheritedNestedType()Ltest/generation/BaseWithTest$test;
+ *   public final val inheritedNestedType: test/generation/BaseWithTest.test?
+ *     public final get
+ *
+ *   // field: samePackageType:Ltest/generation/Names;
+ *   // getter: getSamePackageType()Ltest/generation/Names;
+ *   public final val samePackageType: test/generation/Names?
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class InheritingFromClass extends BaseWithTest {
+
+    public InheritingFromClass() {
+        super();
+    }
+
+    @org.jetbrains.annotations.Nullable()
+    public final Names getSamePackageType() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final Names samePackageType = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final BaseWithTest.test getInheritedNestedType() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final BaseWithTest.test inheritedNestedType = null;
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/InheritingFromInterface : test/generation/InterfaceWithTest {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // field: inheritedNestedType:Ltest/generation/InterfaceWithTest$test;
+ *   // getter: getInheritedNestedType()Ltest/generation/InterfaceWithTest$test;
+ *   public final val inheritedNestedType: test/generation/InterfaceWithTest.test?
+ *     public final get
+ *
+ *   // field: samePackageType:Ltest/generation/Names;
+ *   // getter: getSamePackageType()Ltest/generation/Names;
+ *   public final val samePackageType: test/generation/Names?
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class InheritingFromInterface implements InterfaceWithTest {
+
+    public InheritingFromInterface() {
+        super();
+    }
+
+    @org.jetbrains.annotations.Nullable()
+    public final Names getSamePackageType() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final Names samePackageType = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final InterfaceWithTest.test getInheritedNestedType() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final InterfaceWithTest.test inheritedNestedType = null;
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/InheritingPrivateNestedClass : test/generation/BaseWithPrivateTest {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // field: samePackageType:Ltest/generation/Names;
+ *   // getter: getSamePackageType()Ltest/generation/Names;
+ *   public final val samePackageType: test/generation/Names?
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class InheritingPrivateNestedClass extends test.generation.BaseWithPrivateTest {
+
+    public InheritingPrivateNestedClass() {
+        super();
+    }
+
+    @org.jetbrains.annotations.Nullable()
+    public final test.generation.Names getSamePackageType() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final test.generation.Names samePackageType = null;
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public abstract interface test/generation/InterfaceWithTest : kotlin/Any {
+ *
+ *   // nested class: test
+ *
+ *   // module name: main
+ *
+ *   // has method bodies in interface
+ *
+ *   // is compiled in compatibility mode
+ * }
+ */
+@kotlin.Metadata()
+public abstract interface InterfaceWithTest {
+
+    /**
+     * public final class test/generation/InterfaceWithTest.test : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   public constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static final class test {
+
+        public test() {
+            super();
+        }
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/Names : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Names {
+
+    public Names() {
+        super();
+    }
+}

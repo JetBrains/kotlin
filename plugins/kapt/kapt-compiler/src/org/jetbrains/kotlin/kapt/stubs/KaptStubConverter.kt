@@ -106,6 +106,8 @@ import org.jetbrains.org.objectweb.asm.Opcodes
 import org.jetbrains.org.objectweb.asm.Type
 import org.jetbrains.org.objectweb.asm.TypePath
 import org.jetbrains.org.objectweb.asm.TypeReference
+import org.jetbrains.org.objectweb.asm.signature.SignatureReader
+import org.jetbrains.org.objectweb.asm.signature.SignatureVisitor
 import org.jetbrains.org.objectweb.asm.tree.*
 import java.io.File
 import java.lang.Deprecated
@@ -380,17 +382,22 @@ abstract class ParameterizedKaptStubConverter<
         return fromMetadata ?: (irClass.fileParent.metadata as? FirMetadataSource.File)?.fir
     }
 
-    protected fun convertImports(firFile: FirFile?, classSimpleName: String): List<Element> {
-        if (!correctErrorTypes) return emptyList()
+    protected class ConvertedImports<E>(
+        val elements: List<E>,
+        val singleTypeImportBySimpleName: Map<String, String>,
+    )
+
+    protected fun convertImports(firFile: FirFile?, classSimpleName: String): ConvertedImports<Element> {
+        if (!correctErrorTypes) return ConvertedImports(emptyList(), emptyMap())
 
         val imports = mutableListOf<Element>()
-        val importedShortNames = mutableSetOf<String>()
+        val singleTypeImportBySimpleName = mutableMapOf<String, String>()
 
         val addImport = fun(fqName: FqName, isAllUnder: Boolean) {
             if (isAllUnder) {
                 imports += makeStarImport(fqName)
             } else {
-                if (importedShortNames.add(fqName.shortName().asString())) {
+                if (singleTypeImportBySimpleName.putIfAbsent(fqName.shortName().asString(), fqName.asString()) == null) {
                     imports += makeSingleImport(fqName)
                 }
             }
@@ -400,7 +407,7 @@ abstract class ParameterizedKaptStubConverter<
             convertImportsFir(firFile, classSimpleName, addImport)
         }
 
-        return imports
+        return ConvertedImports(imports, singleTypeImportBySimpleName)
     }
 
     private fun convertImportsFir(
@@ -446,7 +453,91 @@ abstract class ParameterizedKaptStubConverter<
         val data: MemberData,
     )
 
-    protected fun convertClass(clazz: ClassNode, lineMappings: KaptLineMappingCollector, packageFqName: String): Pair<String, ClassDecl>? {
+    protected data class ConvertedClassWithImports<C, E>(
+        val simpleName: String,
+        val classDecl: C,
+        val imports: List<E>,
+    )
+
+    protected fun convertClassWithImports(
+        clazz: ClassNode,
+        lineMappings: KaptLineMappingCollector,
+        packageFqName: String,
+        declaration: IrDeclaration,
+    ): ConvertedClassWithImports<ClassDecl, Element>? {
+        val simpleName = treeMaker.getSimpleName(clazz)
+
+        // The imports are converted before the class, as the rendering of the types of the class depends on them
+        // (see KaptTreeMaker.getQualifiedNameForTypeRendering)
+        val convertedImports = convertImports(findFirFile(declaration), simpleName)
+        val fileContext = KaptTreeMaker.FileRenderingContext(
+            packageFqName,
+            simpleName,
+            convertedImports.singleTypeImportBySimpleName,
+        )
+        val [convertedSimpleName, classDecl] = treeMaker.withFileRenderingContext(fileContext) {
+            convertClass(clazz, lineMappings, packageFqName)
+        } ?: return null
+        val synthesizedImports = fileContext.synthesizedImports.map { makeSingleImport(FqName(it)) }
+
+        return ConvertedClassWithImports(convertedSimpleName, classDecl, convertedImports.elements + synthesizedImports)
+    }
+
+    private fun nestedSimpleNames(clazz: ClassNode, includePrivate: Boolean): Set<String> = clazz.innerClasses
+        .filter { it.outerName == clazz.name && it.innerName != null && (includePrivate || it.access and Opcodes.ACC_PRIVATE == 0) }
+        .mapTo(HashSet()) { it.innerName }
+
+    private fun inheritedMemberTypeNames(clazz: ClassNode): Set<String> {
+        val names = HashSet<String>()
+        // Guards against cyclic hierarchies
+        val visited = HashSet<String>()
+        val queue = ArrayDeque<String>()
+        clazz.superName?.let(queue::addLast)
+        queue.addAll(clazz.interfaces)
+
+        while (queue.isNotEmpty()) {
+            val superClass = compiledClassByName[queue.removeFirst()]?.takeIf { visited.add(it.name) } ?: continue
+            names += nestedSimpleNames(superClass, includePrivate = false)
+            superClass.superName?.let(queue::addLast)
+            queue.addAll(superClass.interfaces)
+        }
+
+        return names
+    }
+
+    private fun parseTypeParameterNames(signature: String?): Set<String> {
+        if (signature == null || !signature.startsWith('<')) return emptySet()
+
+        val names = HashSet<String>()
+        SignatureReader(signature).accept(object : SignatureVisitor(Opcodes.API_VERSION) {
+            override fun visitFormalTypeParameter(name: String) {
+                names += name
+            }
+        })
+        return names
+    }
+
+    protected fun convertClass(
+        clazz: ClassNode,
+        lineMappings: KaptLineMappingCollector,
+        packageFqName: String,
+    ): Pair<String, ClassDecl>? {
+        val ownSimpleName = clazz.innerClasses.firstOrNull { it.name == clazz.name }?.innerName
+            ?: clazz.name.substringAfterLast('/').substringAfterLast('$')
+        val shadowingTypeNames = nestedSimpleNames(clazz, includePrivate = true) +
+                parseTypeParameterNames(clazz.signature) +
+                inheritedMemberTypeNames(clazz)
+
+        return treeMaker.withTypeScope(ownSimpleName, shadowingTypeNames) {
+            convertClassInScope(clazz, lineMappings, packageFqName)
+        }
+    }
+
+    private fun convertClassInScope(
+        clazz: ClassNode,
+        lineMappings: KaptLineMappingCollector,
+        packageFqName: String,
+    ): Pair<String, ClassDecl>? {
         if (isSynthetic(clazz.access)) return null
         if (!checkIfValidTypeName(clazz, Type.getObjectType(clazz.name))) return null
 
@@ -1125,6 +1216,20 @@ abstract class ParameterizedKaptStubConverter<
     }
 
     private fun convertMethod(
+        method: MethodNode,
+        containingClass: ClassNode,
+        lineMappings: KaptLineMappingCollector,
+        packageFqName: String,
+        irClass: IrClass,
+        recordInfo: RecordInfo?,
+    ): MethodDecl? {
+        // The scope of a method binds the simple names of its type parameters
+        return treeMaker.withTypeScope(ownSimpleName = null, parseTypeParameterNames(method.signature)) {
+            convertMethodInScope(method, containingClass, lineMappings, packageFqName, irClass, recordInfo)
+        }
+    }
+
+    private fun convertMethodInScope(
         method: MethodNode,
         containingClass: ClassNode,
         lineMappings: KaptLineMappingCollector,
