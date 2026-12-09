@@ -12,6 +12,7 @@ import org.gradle.api.artifacts.component.ModuleComponentSelector
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.artifacts.result.UnresolvedDependencyResult
 import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
+import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.internal.KOTLIN_BUILD_TOOLS_API_IMPL
 import org.jetbrains.kotlin.gradle.internal.KOTLIN_COMPILER_EMBEDDABLE
 import org.jetbrains.kotlin.gradle.internal.KOTLIN_MODULE_GROUP
@@ -21,6 +22,8 @@ import org.jetbrains.kotlin.gradle.plugin.NATIVE_COMPILER_PLUGIN_CLASSPATH_CONFI
 import org.jetbrains.kotlin.gradle.plugin.PLUGIN_CLASSPATH_CONFIGURATION_NAME
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinSharedNativeCompilation
+import org.jetbrains.kotlin.gradle.plugin.mpp.internal
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithJvm
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
@@ -93,6 +96,26 @@ class CompilerVersionSelectionTest {
 
         project.assertKotlinArtifactsVersion("kotlinCompilerPluginClasspathJvmMain", "2.0.0")
         project.assertKotlinArtifactsVersion("kotlinCompilerPluginClasspathLinuxX64Main", project.getKotlinPluginVersion())
+    }
+
+    @Test
+    fun testSharedNativeCompilerPluginClasspathIsAlignedToPluginVersion() {
+        val project = buildProjectWithMPP {
+            kotlin {
+                linuxX64()
+                linuxArm64()
+                compilerVersion.set("2.0.0")
+            }
+            addKotlinArtifacts(PLUGIN_CLASSPATH_CONFIGURATION_NAME, "1.0.0")
+        }
+        project.evaluate()
+
+        val linuxMain = project.multiplatformExtension.metadata().compilations.getByName("linuxMain")
+        assertTrue(linuxMain is KotlinSharedNativeCompilation)
+        project.assertKotlinArtifactsVersion(
+            linuxMain.internal.configurations.pluginConfiguration.name,
+            project.getKotlinPluginVersion()
+        )
     }
 
     @ParameterizedTest

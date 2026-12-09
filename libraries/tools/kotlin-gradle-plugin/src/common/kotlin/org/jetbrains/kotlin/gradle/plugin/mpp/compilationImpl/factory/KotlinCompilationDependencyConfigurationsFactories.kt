@@ -39,6 +39,17 @@ internal sealed class DefaultKotlinCompilationDependencyConfigurationsFactory :
             return KotlinCompilationDependencyConfigurationsContainer(target, compilationName, withRuntime = false)
         }
     }
+
+    object SharedNative : DefaultKotlinCompilationDependencyConfigurationsFactory() {
+        override fun create(target: KotlinTarget, compilationName: String): KotlinCompilationConfigurationsContainer {
+            return KotlinCompilationDependencyConfigurationsContainer(
+                target,
+                compilationName,
+                withRuntime = false,
+                compiledByNativeCompiler = true,
+            )
+        }
+    }
 }
 
 internal object NativeKotlinCompilationDependencyConfigurationsFactory :
@@ -117,6 +128,7 @@ private fun KotlinCompilationDependencyConfigurationsContainer(
         target.disambiguationClassifier,
         compilationName
     ),
+    compiledByNativeCompiler: Boolean = target.platformType == KotlinPlatformType.native,
 ): KotlinCompilationConfigurationsContainer {
     val compilationCoordinates =
         target.disambiguationClassifier?.let { "${it}/$compilationName" } ?: compilationName
@@ -219,10 +231,13 @@ private fun KotlinCompilationDependencyConfigurationsContainer(
 
         if (target.platformType == KotlinPlatformType.native) {
             extendsFrom(target.project.configurations.getByName(NATIVE_COMPILER_PLUGIN_CLASSPATH_CONFIGURATION_NAME))
+        } else {
+            extendsFrom(target.project.commonKotlinPluginClasspath)
+        }
+        if (compiledByNativeCompiler) {
             val pluginVersion = target.project.getKotlinPluginVersion()
             alignCompilerPluginClasspathVersionsIfEnabled(target.project, target.project.provider { pluginVersion })
         } else {
-            extendsFrom(target.project.commonKotlinPluginClasspath)
             alignCompilerPluginClasspathVersionsIfEnabled(target.project, target.project.kotlinExtension.compilerVersion)
         }
         description = "Kotlin compiler plugins for $compilation"

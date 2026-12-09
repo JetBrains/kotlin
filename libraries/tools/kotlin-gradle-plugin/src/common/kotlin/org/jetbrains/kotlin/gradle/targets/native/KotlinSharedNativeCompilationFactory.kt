@@ -27,7 +27,7 @@ open class KotlinSharedNativeCompilationFactory internal constructor(
 
     private val compilationImplFactory: KotlinCompilationImplFactory =
         KotlinCompilationImplFactory(
-            compilationDependencyConfigurationsFactory = DefaultKotlinCompilationDependencyConfigurationsFactory.WithoutRuntime,
+            compilationDependencyConfigurationsFactory = DefaultKotlinCompilationDependencyConfigurationsFactory.SharedNative,
             compilerOptionsFactory = KotlinNativeCompilerOptionsFactory,
             compilationAssociator = KotlinNativeCompilationAssociator,
 
