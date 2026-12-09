@@ -45,14 +45,188 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolRestoreFromDifferentMo
   }
 
   @Test
+  @TestMetadata("addedHidingJavaFieldOfGenericSuperclass.kt")
+  public void testAddedHidingJavaFieldOfGenericSuperclass() {
+    run("addedHidingJavaFieldOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("addedOverridingJavaAccessorsOfGenericSuperclass.kt")
+  public void testAddedOverridingJavaAccessorsOfGenericSuperclass() {
+    run("addedOverridingJavaAccessorsOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("addedOverridingJavaGetterOfGenericSuperclass.kt")
+  public void testAddedOverridingJavaGetterOfGenericSuperclass() {
+    run("addedOverridingJavaGetterOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("addedOverridingJavaSetterOfGenericSuperclass.kt")
+  public void testAddedOverridingJavaSetterOfGenericSuperclass() {
+    run("addedOverridingJavaSetterOfGenericSuperclass.kt");
+  }
+
+  @Test
   public void testAllFilesPresentInSymbolRestoreFromDifferentModule() {
     KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/symbols/symbolRestoreFromDifferentModule"), Pattern.compile("^(.+)\\.(kt)$"), null, true, "withTestCompilerPluginEnabled");
+  }
+
+  @Test
+  @TestMetadata("deletedHidingJavaField.kt")
+  public void testDeletedHidingJavaField() {
+    run("deletedHidingJavaField.kt");
+  }
+
+  @Test
+  @TestMetadata("deletedHidingJavaFieldOfGenericSuperclass.kt")
+  public void testDeletedHidingJavaFieldOfGenericSuperclass() {
+    run("deletedHidingJavaFieldOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("deletedHidingStaticJavaField.kt")
+  public void testDeletedHidingStaticJavaField() {
+    run("deletedHidingStaticJavaField.kt");
+  }
+
+  @Test
+  @TestMetadata("deletedOverridingJavaGetter.kt")
+  public void testDeletedOverridingJavaGetter() {
+    run("deletedOverridingJavaGetter.kt");
+  }
+
+  @Test
+  @TestMetadata("deletedOverridingJavaGetterOfGenericSuperclass.kt")
+  public void testDeletedOverridingJavaGetterOfGenericSuperclass() {
+    run("deletedOverridingJavaGetterOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("deletedOverridingJavaSetter.kt")
+  public void testDeletedOverridingJavaSetter() {
+    run("deletedOverridingJavaSetter.kt");
+  }
+
+  @Test
+  @TestMetadata("deletedOverridingJavaSetterOfGenericSuperclass.kt")
+  public void testDeletedOverridingJavaSetterOfGenericSuperclass() {
+    run("deletedOverridingJavaSetterOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("hidingJavaField.kt")
+  public void testHidingJavaField() {
+    run("hidingJavaField.kt");
+  }
+
+  @Test
+  @TestMetadata("hidingJavaFieldOfGenericSuperclass.kt")
+  public void testHidingJavaFieldOfGenericSuperclass() {
+    run("hidingJavaFieldOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaOverriddenSyntheticPropertyWithAddedOverridingGetterOfGenericSuperclass.kt")
+  public void testJavaOverriddenSyntheticPropertyWithAddedOverridingGetterOfGenericSuperclass() {
+    run("javaOverriddenSyntheticPropertyWithAddedOverridingGetterOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaOverriddenSyntheticPropertyWithDeletedOverridingGetter.kt")
+  public void testJavaOverriddenSyntheticPropertyWithDeletedOverridingGetter() {
+    run("javaOverriddenSyntheticPropertyWithDeletedOverridingGetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaOverriddenSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt")
+  public void testJavaOverriddenSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass() {
+    run("javaOverriddenSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaOverriddenSyntheticPropertyWithOverridingGetter.kt")
+  public void testJavaOverriddenSyntheticPropertyWithOverridingGetter() {
+    run("javaOverriddenSyntheticPropertyWithOverridingGetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithAddedOverridingGetterAndInheritedSetter.kt")
+  public void testJavaSyntheticPropertyWithAddedOverridingGetterAndInheritedSetter() {
+    run("javaSyntheticPropertyWithAddedOverridingGetterAndInheritedSetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithAddedOverridingGetterOfTwoInterfaces.kt")
+  public void testJavaSyntheticPropertyWithAddedOverridingGetterOfTwoInterfaces() {
+    run("javaSyntheticPropertyWithAddedOverridingGetterOfTwoInterfaces.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithAddedOverridingSetterAndInheritedGetter.kt")
+  public void testJavaSyntheticPropertyWithAddedOverridingSetterAndInheritedGetter() {
+    run("javaSyntheticPropertyWithAddedOverridingSetterAndInheritedGetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithDeletedOverridingGetter.kt")
+  public void testJavaSyntheticPropertyWithDeletedOverridingGetter() {
+    run("javaSyntheticPropertyWithDeletedOverridingGetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt")
+  public void testJavaSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass() {
+    run("javaSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithDeletedOverridingSetter.kt")
+  public void testJavaSyntheticPropertyWithDeletedOverridingSetter() {
+    run("javaSyntheticPropertyWithDeletedOverridingSetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithDeletedOverridingSetterOfGenericSuperclass.kt")
+  public void testJavaSyntheticPropertyWithDeletedOverridingSetterOfGenericSuperclass() {
+    run("javaSyntheticPropertyWithDeletedOverridingSetterOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithOverridingGetter.kt")
+  public void testJavaSyntheticPropertyWithOverridingGetter() {
+    run("javaSyntheticPropertyWithOverridingGetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithOverridingSetter.kt")
+  public void testJavaSyntheticPropertyWithOverridingSetter() {
+    run("javaSyntheticPropertyWithOverridingSetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticReadOnlyPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt")
+  public void testJavaSyntheticReadOnlyPropertyWithDeletedOverridingGetterOfGenericSuperclass() {
+    run("javaSyntheticReadOnlyPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt");
   }
 
   @Test
   @TestMetadata("noDependency.kt")
   public void testNoDependency() {
     run("noDependency.kt");
+  }
+
+  @Test
+  @TestMetadata("overridingJavaGetter.kt")
+  public void testOverridingJavaGetter() {
+    run("overridingJavaGetter.kt");
+  }
+
+  @Test
+  @TestMetadata("overridingJavaSetter.kt")
+  public void testOverridingJavaSetter() {
+    run("overridingJavaSetter.kt");
   }
 
   @Test
