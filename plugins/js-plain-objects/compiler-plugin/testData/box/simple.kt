@@ -1,3 +1,5 @@
+// DUMP_IR
+
 package foo
 
 import kotlinx.js.JsPlainObject
