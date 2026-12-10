@@ -9,13 +9,14 @@
     ExperimentalWasmDsl::class,
     DelicateKotlinGradlePluginApi::class,
     ExperimentalNodeJsToolchainDsl::class,
+    InternalKotlinGradlePluginApi::class,
 )
 
 package org.jetbrains.kotlin.gradle.ecosystem.targets
 
 import org.gradle.api.initialization.Settings
 import org.jetbrains.kotlin.gradle.*
-import org.jetbrains.kotlin.gradle.ecosystem.npm.*
+import org.jetbrains.kotlin.gradle.dsl.npm.*
 import org.jetbrains.kotlin.gradle.ecosystem.util.applyKotlinEcosystemPlugin
 import org.jetbrains.kotlin.gradle.ecosystem.util.kotlin
 import org.jetbrains.kotlin.gradle.ecosystem.util.mockGradleSettings

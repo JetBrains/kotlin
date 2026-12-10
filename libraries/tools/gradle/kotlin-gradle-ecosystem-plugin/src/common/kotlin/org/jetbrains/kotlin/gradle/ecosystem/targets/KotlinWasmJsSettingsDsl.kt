@@ -8,8 +8,8 @@ package org.jetbrains.kotlin.gradle.ecosystem.targets
 import org.gradle.api.Action
 import org.gradle.api.model.ObjectFactory
 import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.WasmJsNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.ecosystem.KotlinEcosystemExtension
-import org.jetbrains.kotlin.gradle.ecosystem.npm.WasmJsNpmDependencyManagementDsl
 import javax.inject.Inject
 
 /**
