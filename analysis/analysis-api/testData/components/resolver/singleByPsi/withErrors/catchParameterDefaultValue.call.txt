@@ -1,0 +1,2 @@
+KtCallExpression(104,118): 'newException()'
+  null
