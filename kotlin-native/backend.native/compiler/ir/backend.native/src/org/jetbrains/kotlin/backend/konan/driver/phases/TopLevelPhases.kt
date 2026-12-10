@@ -224,7 +224,7 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
                     }
                 }
                 // TODO: Make this work if we first compile all the fragments and only after that run the link phases.
-                backendEngine.useContext(LinkingContext(config, fragment.performanceManager), copyState = true) { linkingEngine ->
+                backendEngine.useContext(LinkingContext(config, generationState.performanceManager), copyState = true) { linkingEngine ->
                     linkingEngine.linkModule(
                             moduleCompilationOutput,
                             outputFiles.mainFileName,
