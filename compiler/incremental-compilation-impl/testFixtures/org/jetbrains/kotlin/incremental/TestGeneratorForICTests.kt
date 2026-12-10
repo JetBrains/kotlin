@@ -35,8 +35,6 @@ fun main(args: Array<String>) {
                     // TODO: 'fileWithConstantRemoved' should be fixed in https://youtrack.jetbrains.com/issue/KT-58824
                     excludedPattern = listOf(
                         "^(sealed.*|fileWithConstantRemoved|propertyRedeclaration|funRedeclaration|funVsConstructorOverloadConflict|bridgeWithThrows)",
-                        "(^changeTypealiasTypeWithHierarchy$)", // KT-89851: the klib IC cache does not track typealiases
-                        "(^changeTopLevelTypeAlias$)", // KT-89851: the klib IC cache does not track typealiases
                         ExcludePattern.JPS_ONLY,
                     ).joinToString("|")
                 )

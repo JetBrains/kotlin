@@ -30,18 +30,10 @@ class TypealiasChangesTest : BaseCompilationTest() {
 
             mod.compile {
                 when (this@scenario) {
-                    is JvmScenarioDsl -> assertCompiledSources("Service.kt", "alias.kt", "ServiceUsage.kt", "AliasUsage.kt")
-                    is JsScenarioDsl, is WasmScenarioDsl -> {
-                        // TODO(KT-89851): the klib IC cache does not track typealiases, so `Service.kt` does not get into
-                        //  the dirty set, and `ServiceUsage.kt` is checked against the stale expansion.
-                        expectFailWithError(
-                            ".*ServiceUsage\\.kt:\\d+:\\d+ Expression '10' of type 'Int' does not conform to value parameter 'value' of type 'String'.*".toRegex()
-                        )
-                        assertCompiledSources("alias.kt", "ServiceUsage.kt", "AliasUsage.kt")
-                    }
+                    is JvmScenarioDsl, is JsScenarioDsl, is WasmScenarioDsl -> assertCompiledSources("Service.kt", "alias.kt", "ServiceUsage.kt", "AliasUsage.kt")
                     else -> error("Unsupported scenario type: ${this@scenario}")
                 }
-             }
+            }
         }
     }
 
@@ -57,15 +49,7 @@ class TypealiasChangesTest : BaseCompilationTest() {
 
             mod.compile {
                 when (this@scenario) {
-                    is JvmScenarioDsl -> assertCompiledSources("Service.kt", "serviceAlias.kt", "alias.kt", "ServiceUsage.kt")
-                    is JsScenarioDsl, is WasmScenarioDsl -> {
-                        // TODO(KT-89851): the klib IC cache does not track typealiases, so `Service.kt` does not get into
-                        //  the dirty set, and `ServiceUsage.kt` is checked against the stale expansion.
-                        expectFailWithError(
-                            ".*ServiceUsage\\.kt:\\d+:\\d+ Expression '10' of type 'Int' does not conform to value parameter 'value' of type 'String'.*".toRegex()
-                        )
-                        assertCompiledSources("alias.kt", "ServiceUsage.kt")
-                    }
+                    is JvmScenarioDsl, is JsScenarioDsl, is WasmScenarioDsl -> assertCompiledSources("Service.kt", "serviceAlias.kt", "alias.kt", "ServiceUsage.kt")
                     else -> error("Unsupported scenario type: ${this@scenario}")
                 }
             }
@@ -90,9 +74,7 @@ class TypealiasChangesTest : BaseCompilationTest() {
                     // TODO(KT-91450): the error recovery round retries only the sources that look up the typealias, so it adds
                     //  `sink.kt`, but not `Service.kt`, whose property type is inferred from `makeSink()`. Once fixed, it
                     //  has to succeed with `assertCompiledSources("alias.kt", "sink.kt", "Service.kt", "ServiceUsage.kt")`.
-                    is JvmScenarioDsl -> assertCompiledSources("alias.kt", "sink.kt", "ServiceUsage.kt")
-                    // TODO(KT-89851): the klib IC cache does not track typealiases, so there is no error recovery round.
-                    is JsScenarioDsl, is WasmScenarioDsl -> assertCompiledSources("alias.kt", "ServiceUsage.kt")
+                    is JvmScenarioDsl, is JsScenarioDsl, is WasmScenarioDsl -> assertCompiledSources("alias.kt", "sink.kt", "ServiceUsage.kt")
                     else -> error("Unsupported scenario type: ${this@scenario}")
                 }
             }
@@ -104,22 +86,19 @@ class TypealiasChangesTest : BaseCompilationTest() {
     @TestMetadata("ic-scenarios/typealias-to-value-class")
     fun testReplacingTypealiasWithValueClass(scenario: ScenarioCreator) {
         scenario {
-            val mod = module("ic-scenarios/typealias-to-value-class")
+            // `@JvmInline` is required on JVM, but cannot be used in non-JVM sources
+            val mod = when (this) {
+                is JvmScenarioDsl -> module("ic-scenarios/typealias-to-value-class")
+                is JsScenarioDsl, is WasmScenarioDsl -> module("ic-scenarios/typealias-to-value-class-klib")
+                else -> error("Unsupported scenario type: ${this@scenario}")
+            }
 
             mod.replaceFileWithVersion("Foo.kt", "change-to-value-class")
             mod.replaceFileWithVersion("Oof.kt", "change-to-value-class")
 
             mod.compile {
                 when (this@scenario) {
-                    is JvmScenarioDsl -> assertCompiledSources("Foo.kt", "Bar.kt", "Oof.kt")
-                    is JsScenarioDsl, is WasmScenarioDsl -> {
-                        // TODO(KT-89851): the klib IC cache does not track typealiases, so `Bar.kt` does not get into
-                        //  the dirty set, and `Oof.kt` is checked against the stale `bar(HashMap<String, String>)`.
-                        expectFailWithError(
-                            ".*Oof\\.kt:\\d+:\\d+ Expression 'Foo\\(hashMapOf\\(\"oof\" to \"bar\"\\)\\)' of type 'Foo' does not conform to value parameter 'foo' of type 'HashMap<String, String>'.*".toRegex()
-                        )
-                        assertCompiledSources("Foo.kt", "Oof.kt")
-                    }
+                    is JvmScenarioDsl, is JsScenarioDsl, is WasmScenarioDsl -> assertCompiledSources("Foo.kt", "Bar.kt", "Oof.kt")
                     else -> error("Unsupported scenario type: ${this@scenario}")
                 }
             }
@@ -159,13 +138,7 @@ class TypealiasChangesTest : BaseCompilationTest() {
 
             mod.compile {
                 when (this@scenario) {
-                    is JvmScenarioDsl -> assertCompiledSources("Base.kt", "Derived.kt", "types.kt")
-                    is JsScenarioDsl, is WasmScenarioDsl -> {
-                        // TODO(KT-89851): the klib IC cache does not track typealiases, so `Base.kt` does not get into
-                        //  the dirty set, and the new `Derived.foo(): String` is checked against the stale `Base.foo(): Int`.
-                        expectFailWithError(".*Derived\\.kt:\\d+:\\d+ Return type of .* is not a subtype.*".toRegex())
-                        assertCompiledSources("Derived.kt", "types.kt")
-                    }
+                    is JvmScenarioDsl, is JsScenarioDsl, is WasmScenarioDsl -> assertCompiledSources("Base.kt", "Derived.kt", "types.kt")
                     else -> error("Unsupported scenario type: ${this@scenario}")
                 }
             }
@@ -184,13 +157,7 @@ class TypealiasChangesTest : BaseCompilationTest() {
 
             mod.compile {
                 when (this@scenario) {
-                    is JvmScenarioDsl -> assertCompiledSources("Base.kt", "Derived.kt", "types.kt")
-                    is JsScenarioDsl, is WasmScenarioDsl -> {
-                        // TODO(KT-89851): the klib IC cache does not track typealiases, so `Base.kt` does not get into
-                        //  the dirty set, and the new `Derived.foo(): String` is checked against the stale `Base.foo(): Int`.
-                        expectFailWithError(".*Derived\\.kt:\\d+:\\d+ Return type of .* is not a subtype.*".toRegex())
-                        assertCompiledSources("Derived.kt", "types.kt")
-                    }
+                    is JvmScenarioDsl, is JsScenarioDsl, is WasmScenarioDsl -> assertCompiledSources("Base.kt", "Derived.kt", "types.kt")
                     else -> error("Unsupported scenario type: ${this@scenario}")
                 }
             }
