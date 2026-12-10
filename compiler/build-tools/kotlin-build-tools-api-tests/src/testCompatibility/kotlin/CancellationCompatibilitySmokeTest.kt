@@ -13,8 +13,7 @@ import org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments.Compan
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmPlatformToolchain.Companion.jvm
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation
 import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
-import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogContainsSubstringExactlyTimes
-import org.jetbrains.kotlin.buildtools.tests.compilation.model.LogLevel
+import org.jetbrains.kotlin.buildtools.tests.compilation.model.BtaV2StrategyAgnosticCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.TestKotlinLogger
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.jvmProject
 import org.jetbrains.kotlin.buildtools.tests.compilation.util.btaClassloader
@@ -184,6 +183,26 @@ class CancellationCompatibilitySmokeTest : BaseCompilationTest() {
                 })
             }
             assertEquals("Cancellation is supported from compiler version 2.3.20.", exception.message)
+        }
+    }
+
+    @DisplayName("Build operation cannot be reused after starting")
+    @BtaV2StrategyAgnosticCompilationTest
+    fun operationCannotBeReusedAfterStarting(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        val kotlinToolchains = strategyConfig.first
+        val hasCancellationSupport = hasCancellationSupport(kotlinToolchains.getCompilerVersion())
+        assumeTrue(hasCancellationSupport)
+        jvmProject(strategyConfig) {
+            val module1 = module("basic-multimodule-project/module-1")
+            var operationToReuse: JvmCompilationOperation? = null
+            module1.compile(compilationAction = { operation ->
+                operationToReuse = operation
+            })
+            val exception = assertThrows<IllegalStateException> {
+                module1.buildSession.executeOperation(operationToReuse!!)
+            }
+            assertTrue(exception.message?.startsWith("Build operation ") == true)
+            assertTrue(exception.message?.endsWith(" already started execution.") == true)
         }
     }
 
