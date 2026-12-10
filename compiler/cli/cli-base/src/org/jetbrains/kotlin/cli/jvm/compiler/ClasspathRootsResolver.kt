@@ -53,6 +53,7 @@ import org.jetbrains.kotlin.diagnostics.KtSourcelessDiagnosticFactory
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
+import org.jetbrains.kotlin.load.java.decodeJavaSourceText
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.ClassIdToJavaClass
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.isValidJavaFqName
@@ -274,7 +275,7 @@ class ClasspathRootsResolver(
         }
         // Read as UTF-8, javac's default and what java-direct uses for all Java sources.
         val text = try {
-            String(moduleInfoEntry.toHandle(javaRoot).readBytes(), Charsets.UTF_8)
+            decodeJavaSourceText(moduleInfoEntry.toHandle(javaRoot).readBytes())
         } catch (_: IOException) {
             return null
         }

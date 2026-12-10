@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.java.direct.model.JavaTypeParameterOverAst
 import org.jetbrains.kotlin.java.direct.resolution.JavaResolutionContext
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
+import org.jetbrains.kotlin.load.java.decodeJavaSourceText
 import org.jetbrains.kotlin.load.java.structure.JavaTypeParameter
 import org.jetbrains.kotlin.name.Name
 import java.nio.file.Files
@@ -69,4 +70,4 @@ fun findTopLevelClassNode(tree: LightSyntaxTree, root: LightNode, name: Name): L
 }
 
 internal fun readJavaSourceFileText(file: Path): String? =
-    if (file.isRegularFile()) String(Files.readAllBytes(file), Charsets.UTF_8) else null
+    if (file.isRegularFile()) decodeJavaSourceText(Files.readAllBytes(file)) else null

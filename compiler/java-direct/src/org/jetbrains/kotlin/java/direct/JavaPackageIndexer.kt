@@ -349,7 +349,7 @@ internal class JavaPackageIndexer(
      */
     private fun tryBuildFileEntry(file: Path, expectedPackage: FqName?, isSingleFileRoot: Boolean): FileEntry? {
         val info = extractFileInfoLightweight(file) ?: return null
-        val packageFqName = if (info.packageName != null) FqName(info.packageName) else FqName.ROOT
+        val packageFqName = info.packageName?.let(::FqName) ?: FqName.ROOT
 
         if (expectedPackage != null && packageFqName != expectedPackage) return null
 
