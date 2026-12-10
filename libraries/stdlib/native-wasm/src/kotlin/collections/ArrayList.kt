@@ -91,13 +91,13 @@ public actual constructor(initialCapacity: Int) : MutableList<E>, RandomAccess, 
      *
      * The iteration order of elements in the created list is the same as in the specified collection.
      */
-    public actual constructor(elements: Collection<E>) : this(arrayListInitialCapacityFor(elements)) {
+    public actual constructor(elements: Collection<E>) : this(ArrayListCollectionConstructorSupport.initialCapacity(elements)) {
         // On Native, this constructor has to work when fed a concurrent collection,
         // but using the same implementation on Wasm hurts performance. The solution is
         // to branch on a result of the expect function and let respective compiler backends
         // do their job optimizing the branch away: the Native arrayListBackingArrayOrNull
         // always returns something, while the Wasm one unconditionally returns null.
-        val backingArray = arrayListBackingArrayOrNull(elements)
+        val backingArray = ArrayListCollectionConstructorSupport.newBackingArrayOrNull(elements)
 
         if (backingArray != null) {
             backing = backingArray
@@ -759,17 +759,21 @@ private fun <T> Array<T>.subarrayContentEquals(offset: Int, length: Int, other: 
     return true
 }
 
-/**
- * Platform-dependent helper for the [ArrayList] constructor accepting a [Collection].
- *
- * Returns the capacity to pass to the [ArrayList] constructor before copying [collection]
- */
-internal expect inline fun arrayListInitialCapacityFor(collection: Collection<*>): Int
+internal expect object ArrayListCollectionConstructorSupport {
+    /**
+     * Platform-dependent helper for the [ArrayList] constructor accepting a [Collection].
+     * DO NOT USE IT ELSEWHERE.
+     *
+     * Returns the capacity to pass to the [ArrayList] constructor before copying [collection]
+     */
+    inline fun initialCapacity(collection: Collection<*>): Int
 
-/**
- * Platform-dependent helper for the [ArrayList] constructor accepting a [Collection].
- *
- * Returns a backing array that can be adopted directly by a new [ArrayList], or `null` if the constructor should fall back to
- * [ArrayList.addAll].
- */
-internal expect inline fun <E> arrayListBackingArrayOrNull(collection: Collection<E>): Array<E>?
+    /**
+     * Platform-dependent helper for the [ArrayList] constructor accepting a [Collection].
+     * DO NOT USE IT ELSEWHERE.
+     *
+     * Returns a backing array that can be adopted directly by a new [ArrayList], or `null` if the constructor should fall back to
+     * [ArrayList.addAll].
+     */
+    inline fun <E> newBackingArrayOrNull(collection: Collection<E>): Array<E>?
+}

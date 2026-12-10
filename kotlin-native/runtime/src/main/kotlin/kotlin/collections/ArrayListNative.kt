@@ -7,17 +7,19 @@ package kotlin.collections
 
 import kotlin.internal.InlineOnly
 
-@InlineOnly
-internal actual inline fun arrayListInitialCapacityFor(collection: Collection<*>): Int = 0
+internal actual object ArrayListCollectionConstructorSupport {
+    @InlineOnly
+    actual inline fun initialCapacity(collection: Collection<*>): Int = 0
 
-@InlineOnly
-internal actual inline fun <E> arrayListBackingArrayOrNull(collection: Collection<E>): Array<E>? {
-    @Suppress("UNCHECKED_CAST")
-    val array = if (collection is AbstractCollection) {
-        @Suppress("INVISIBLE_REFERENCE")
-        collection.toArray()
-    } else {
-        collectionToArray(collection)
-    } as Array<E>
-    return array
+    @InlineOnly
+    actual inline fun <E> newBackingArrayOrNull(collection: Collection<E>): Array<E>? {
+        @Suppress("UNCHECKED_CAST")
+        val array = if (collection is AbstractCollection) {
+            @Suppress("INVISIBLE_REFERENCE")
+            collection.toArray()
+        } else {
+            collectionToArray(collection)
+        } as Array<E>
+        return array
+    }
 }
