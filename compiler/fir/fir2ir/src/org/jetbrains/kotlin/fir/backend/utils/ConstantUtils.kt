@@ -100,12 +100,10 @@ fun FirExpression.asCompileTimeIrInitializerForAnnotationParameter(
 
         var _callGenerator: CallAndReferenceGenerator? = null
     }
-    val conversionScope = Fir2IrConversionScope(components.configuration)
-    val visitor = Fir2IrVisitor(componentsWithReplacedCallGenerator, conversionScope)
+    val visitor = Fir2IrVisitor(componentsWithReplacedCallGenerator)
     componentsWithReplacedCallGenerator._callGenerator = CallAndReferenceGenerator(
         componentsWithReplacedCallGenerator,
         visitor,
-        conversionScope
     )
     val expression = visitor.withAnnotationMode {
         visitor.convertToIrExpression(

@@ -31,7 +31,6 @@ import org.jetbrains.kotlin.name.Name
 internal class OperatorExpressionGenerator(
     private val c: Fir2IrComponents,
     private val visitor: Fir2IrVisitor,
-    private val conversionScope: Fir2IrConversionScope
 ) : Fir2IrComponents by c {
 
     fun convertComparisonExpression(comparisonExpression: FirComparisonExpression): IrExpression {

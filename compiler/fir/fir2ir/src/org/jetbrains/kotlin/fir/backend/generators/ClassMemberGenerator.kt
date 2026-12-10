@@ -54,7 +54,6 @@ import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 internal class ClassMemberGenerator(
     private val c: Fir2IrComponents,
     private val visitor: Fir2IrVisitor,
-    private val conversionScope: Fir2IrConversionScope,
     private val cleaner: FirDeclarationsContentCleaner,
 ) : Fir2IrComponents by c {
     private fun <T : IrDeclaration> applyParentFromStackTo(declaration: T): T = conversionScope.applyParentFromStackTo(declaration)

@@ -76,7 +76,10 @@ fun List<IrDeclaration>.extractFirDeclarations(): Set<FirDeclaration> {
  *    much more complicated and messy
  */
 context(c: Fir2IrComponents)
-internal fun FirVariable.irTypeForPotentiallyComponentCall(predefinedType: IrType? = null): IrType {
+internal fun FirVariable.irTypeForPotentiallyComponentCall(
+    predefinedType: IrType? = null,
+    typeOrigin: ConversionTypeOrigin = c.conversionScope.defaultConversionTypeOrigin(),
+): IrType {
     val initializer = initializer
     val typeRef = when {
         isVal && initializer is FirComponentCall -> initializer.resolvedType
@@ -85,7 +88,7 @@ internal fun FirVariable.irTypeForPotentiallyComponentCall(predefinedType: IrTyp
             this.returnTypeRef.coneType
         }
     }
-    return typeRef.toIrType()
+    return typeRef.toIrType(typeOrigin)
 }
 
 internal val FirValueParameter.varargElementType: ConeKotlinType?
