@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.backend.common.serialization.inlineFunctionParameter
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.IrElement
+import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrBody
@@ -84,6 +85,8 @@ class KonanIrLinker(
             it.parentAsClass.isObjCClass()
         },
     )
+
+    val inlineFunctionsFromCachedKlibs = mutableListOf<IrSimpleFunction>()
 
     override fun createModuleDeserializer(
         moduleFragment: IrModuleFragment,
@@ -168,6 +171,8 @@ class KonanIrLinker(
 
             // Scan the loaded body for any additional calls of inline functions.
             function.acceptVoid(CalledLoadableInlineFunctionsCollector(inlineFunctionsLoadQueue))
+
+            inlineFunctionsFromCachedKlibs += function
         }
     }
 
