@@ -96,7 +96,7 @@ sealed class BuilderDeclarationType {
          */
         class Build(val entitySymbol: FirBasedSymbol<*>, val useGuavaForSingular: Boolean) : Function()
 
-        /** Will be used for `@SuperBuilder` */
+        /** Used for `@SuperBuilder` */
         object Self : Function()
         object Builder : Function()
         object ToBuilder : Function()
