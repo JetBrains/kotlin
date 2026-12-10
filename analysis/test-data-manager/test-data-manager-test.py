@@ -434,6 +434,35 @@ class WrapperTest(unittest.TestCase):
             Summary: <path>
         '''), self.run_text(stub, "check")[1])
 
+    def test_problems_of_a_test_data_file_are_listed_together(self) -> None:
+        def problem(name: str, file: str, test: str, variant_chain: List[str]) -> dict:
+            return {"kind": "MISMATCH", "file": f"testData/{file}", "comparedFile": f"testData/{name}.kt", "test": test,
+                    "testDataPath": f"testData/{name}.kt", "variantChain": variant_chain}
+
+        stub = {
+            ":mod-a": {"report": {"status": "FAILED", "problems": [
+                problem("foo", "foo.ll.kt", "LLTestGenerated.testFoo", ["ll"]),
+                problem("bar", "bar.ll.kt", "LLTestGenerated.testBar", ["ll"]),
+                problem("foo", "foo.reversed.kt", "LLReversedTestGenerated.testFoo", ["ll", "reversed"]),
+            ]}},
+            ":mod-b": {"report": {"status": "FAILED", "problems": [
+                problem("foo", "foo.kt", "GoldenTestGenerated.testFoo", []),
+                problem("bar", "bar.kt", "GoldenTestGenerated.testBar", []),
+                problem("foo", "foo.disabled.kt", "DisabledTestGenerated.testFoo", ["disabled"]),
+            ]}},
+        }
+        self.assertEqual(
+            [
+                "MISMATCH testData/foo.ll.kt (LLTestGenerated.testFoo)",
+                "MISMATCH testData/bar.ll.kt (LLTestGenerated.testBar)",
+                "MISMATCH testData/foo.reversed.kt (LLReversedTestGenerated.testFoo)",
+                "MISMATCH testData/foo.kt (GoldenTestGenerated.testFoo)",
+                "MISMATCH testData/bar.kt (GoldenTestGenerated.testBar)",
+                "MISMATCH testData/foo.disabled.kt (DisabledTestGenerated.testFoo)",
+            ],
+            [line for line in self.run_text(stub, "check")[1].splitlines() if line.startswith("MISMATCH")],
+        )
+
     def test_text_lists_are_capped(self) -> None:
         problems = [{"kind": "MISMATCH", "file": f"mod-a/testData/{index:02}.txt", "test": "FooTestGenerated.test"}
                     for index in range(55)]
