@@ -32,7 +32,7 @@ package func raiseKotlinError(_ outError: UnsafeMutableRawPointer?) throws {
     guard let outError = outError else { return }
     if let boxedError = SwiftError_unwrapBoxOrNull(outError) {
         let swiftError = Unmanaged<AnyObject>.fromOpaque(boxedError).takeUnretainedValue() as! any Error
-        KotlinBridgeable_disposeRef(outError)
+        UnsafeExternalRef.fromOpaque(outError).releaseAndDispose()
         throw swiftError
     }
     let wrapper = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: outError)
@@ -65,6 +65,43 @@ public class _KotlinExistential<Wrapped>: _KotlinExistentialPenBox {
 }
 
 extension KotlinBase : _KotlinBridgeable {
+}
+
+// MARK: - UnsafeExternalRef
+
+/// A reference to a Kotlin object through a `kotlin.native.internal.ref.ExternalRCRef`, counted manually.
+package struct UnsafeExternalRef: @unchecked Sendable {
+    private let value: UnsafeMutableRawPointer
+
+    private init(_ value: UnsafeMutableRawPointer) {
+        self.value = value
+    }
+
+    package static func fromOpaque(_ value: UnsafeMutableRawPointer) -> UnsafeExternalRef {
+        UnsafeExternalRef(value)
+    }
+
+    package func toOpaque() -> UnsafeMutableRawPointer {
+        value
+    }
+
+    @discardableResult
+    package func retain() -> UnsafeExternalRef {
+        UnsafeExternalRef_retain(value)
+        return self
+    }
+
+    package func release() {
+        UnsafeExternalRef_release(value)
+    }
+
+    package func dispose() {
+        UnsafeExternalRef_dispose(value)
+    }
+
+    package func releaseAndDispose() {
+        UnsafeExternalRef_releaseAndDispose(value)
+    }
 }
 
 // MARK: - _KotlinBridgeable conformances for primitive types
@@ -220,26 +257,28 @@ extension KotlinBase {
     }
 
     package static func __createBridgeable(externalRCRef ref: UnsafeMutableRawPointer, conformsTo: ((AnyClass?) -> Bool)? = nil) -> any _KotlinBridgeable {
-        let tag = KotlinBridgeable_getTypeTag(ref)
-        switch tag {
-        case 1:  let v = KotlinBridgeable_String_unbox(ref);                             KotlinBridgeable_disposeRef(ref); return v
-        case 2:  let v = KotlinBridgeable_Int8_unbox(ref);                               KotlinBridgeable_disposeRef(ref); return v
-        case 3:  let v = KotlinBridgeable_Int16_unbox(ref);                              KotlinBridgeable_disposeRef(ref); return v
-        case 4:  let v = KotlinBridgeable_Int32_unbox(ref);                              KotlinBridgeable_disposeRef(ref); return v
-        case 5:  let v = KotlinBridgeable_Int64_unbox(ref);                              KotlinBridgeable_disposeRef(ref); return v
-        case 6:  let v = KotlinBridgeable_UInt8_unbox(ref);                              KotlinBridgeable_disposeRef(ref); return v
-        case 7:  let v = KotlinBridgeable_UInt16_unbox(ref);                             KotlinBridgeable_disposeRef(ref); return v
-        case 8:  let v = KotlinBridgeable_UInt32_unbox(ref);                             KotlinBridgeable_disposeRef(ref); return v
-        case 9:  let v = KotlinBridgeable_UInt64_unbox(ref);                             KotlinBridgeable_disposeRef(ref); return v
-        case 10: let v = KotlinBridgeable_Bool_unbox(ref);                               KotlinBridgeable_disposeRef(ref); return v
-        case 11: let v = KotlinBridgeable_Float_unbox(ref);                              KotlinBridgeable_disposeRef(ref); return v
-        case 12: let v = KotlinBridgeable_Double_unbox(ref);                             KotlinBridgeable_disposeRef(ref); return v
-        case 13: let v: [Any] = KotlinBridgeable_Array_unbox(ref) as! [Any];             KotlinBridgeable_disposeRef(ref); return v
-        case 14: let v = KotlinBridgeable_Set_unbox(ref) as! Set<AnyHashable>;           KotlinBridgeable_disposeRef(ref); return v
-        case 15: let v = KotlinBridgeable_Dictionary_unbox(ref) as! [AnyHashable: Any];  KotlinBridgeable_disposeRef(ref); return v
-        case 16: let v = KotlinBridgeable_Char_unbox(ref);                               KotlinBridgeable_disposeRef(ref); return v
+        let value: any _KotlinBridgeable
+        switch KotlinBridgeable_getTypeTag(ref) {
+        case 1:  value = KotlinBridgeable_String_unbox(ref)
+        case 2:  value = KotlinBridgeable_Int8_unbox(ref)
+        case 3:  value = KotlinBridgeable_Int16_unbox(ref)
+        case 4:  value = KotlinBridgeable_Int32_unbox(ref)
+        case 5:  value = KotlinBridgeable_Int64_unbox(ref)
+        case 6:  value = KotlinBridgeable_UInt8_unbox(ref)
+        case 7:  value = KotlinBridgeable_UInt16_unbox(ref)
+        case 8:  value = KotlinBridgeable_UInt32_unbox(ref)
+        case 9:  value = KotlinBridgeable_UInt64_unbox(ref)
+        case 10: value = KotlinBridgeable_Bool_unbox(ref)
+        case 11: value = KotlinBridgeable_Float_unbox(ref)
+        case 12: value = KotlinBridgeable_Double_unbox(ref)
+        case 13: value = KotlinBridgeable_Array_unbox(ref) as! [Any]
+        case 14: value = KotlinBridgeable_Set_unbox(ref) as! Set<AnyHashable>
+        case 15: value = KotlinBridgeable_Dictionary_unbox(ref) as! [AnyHashable: Any]
+        case 16: value = KotlinBridgeable_Char_unbox(ref)
         default: return __createProtocolWrapper(externalRCRef: ref, conformsTo: conformsTo)
         }
+        UnsafeExternalRef.fromOpaque(ref).releaseAndDispose()
+        return value
     }
 
     package static func __createProtocolWrapper<T>(externalRCRef ref: UnsafeMutableRawPointer, conformsTo type: T.Type) -> KotlinBase {

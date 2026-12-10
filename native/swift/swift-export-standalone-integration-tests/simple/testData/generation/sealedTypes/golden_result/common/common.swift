@@ -203,6 +203,9 @@ extension ExportedKotlinPackages.org.kotlin.foo {
         case ONE
         case TWO
         case THREE
+        private static let __externalRCRef_ONE: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(org_kotlin_foo_EnumClassA_ONE())
+        private static let __externalRCRef_THREE: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(org_kotlin_foo_EnumClassA_THREE())
+        private static let __externalRCRef_TWO: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(org_kotlin_foo_EnumClassA_TWO())
         public var description: Swift.String {
             get {
                 switch self {
@@ -243,6 +246,7 @@ extension ExportedKotlinPackages.org.kotlin.foo {
             __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
             options: KotlinRuntime.KotlinBaseConstructionOptions
         ) {
+            defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
             switch org_kotlin_foo_EnumClassA_ordinal(__externalRCRefUnsafe) {
             case 0: self = .ONE
             case 1: self = .TWO
@@ -252,9 +256,9 @@ extension ExportedKotlinPackages.org.kotlin.foo {
         }
         public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
             return switch self {
-            case .ONE: org_kotlin_foo_EnumClassA_ONE()
-            case .TWO: org_kotlin_foo_EnumClassA_TWO()
-            case .THREE: org_kotlin_foo_EnumClassA_THREE()
+            case .ONE: Self.__externalRCRef_ONE.toOpaque()
+            case .TWO: Self.__externalRCRef_TWO.toOpaque()
+            case .THREE: Self.__externalRCRef_THREE.toOpaque()
             default: fatalError()
             }
         }
@@ -263,6 +267,9 @@ extension ExportedKotlinPackages.org.kotlin.foo {
         case FOUR
         case FIVE
         case SIX
+        private static let __externalRCRef_FIVE: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(org_kotlin_foo_EnumClassB_FIVE())
+        private static let __externalRCRef_FOUR: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(org_kotlin_foo_EnumClassB_FOUR())
+        private static let __externalRCRef_SIX: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(org_kotlin_foo_EnumClassB_SIX())
         public var description: Swift.String {
             get {
                 switch self {
@@ -303,6 +310,7 @@ extension ExportedKotlinPackages.org.kotlin.foo {
             __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
             options: KotlinRuntime.KotlinBaseConstructionOptions
         ) {
+            defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
             switch org_kotlin_foo_EnumClassB_ordinal(__externalRCRefUnsafe) {
             case 0: self = .FOUR
             case 1: self = .FIVE
@@ -312,9 +320,9 @@ extension ExportedKotlinPackages.org.kotlin.foo {
         }
         public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
             return switch self {
-            case .FOUR: org_kotlin_foo_EnumClassB_FOUR()
-            case .FIVE: org_kotlin_foo_EnumClassB_FIVE()
-            case .SIX: org_kotlin_foo_EnumClassB_SIX()
+            case .FOUR: Self.__externalRCRef_FOUR.toOpaque()
+            case .FIVE: Self.__externalRCRef_FIVE.toOpaque()
+            case .SIX: Self.__externalRCRef_SIX.toOpaque()
             default: fatalError()
             }
         }

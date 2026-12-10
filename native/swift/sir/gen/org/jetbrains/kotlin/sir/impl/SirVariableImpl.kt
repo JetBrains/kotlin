@@ -24,6 +24,7 @@ internal class SirVariableImpl(
     override val isConstant: Boolean,
     override val name: String,
     override val type: SirType,
+    override val initializer: SirExpression?,
     override val getter: SirGetter?,
     override val setter: SirSetter?,
 ) : SirVariable() {

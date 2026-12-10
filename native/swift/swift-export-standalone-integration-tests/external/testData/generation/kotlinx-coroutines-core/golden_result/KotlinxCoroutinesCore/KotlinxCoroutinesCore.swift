@@ -350,6 +350,10 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
                 return kotlinx_coroutines_CoroutineStart_isLazy_get(self.__externalRCRef())
             }
         }
+        private static let __externalRCRef_DEFAULT: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlinx_coroutines_CoroutineStart_DEFAULT())
+        private static let __externalRCRef_LAZY: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlinx_coroutines_CoroutineStart_LAZY())
+        private static let __externalRCRef_ATOMIC: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlinx_coroutines_CoroutineStart_ATOMIC())
+        private static let __externalRCRef_UNDISPATCHED: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlinx_coroutines_CoroutineStart_UNDISPATCHED())
         public var description: Swift.String {
             get {
                 switch self {
@@ -384,6 +388,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
             __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
             options: KotlinRuntime.KotlinBaseConstructionOptions
         ) {
+            defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
             switch kotlinx_coroutines_CoroutineStart_ordinal(__externalRCRefUnsafe) {
             case 0: self = .DEFAULT
             case 1: self = .LAZY
@@ -394,10 +399,10 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
         }
         public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
             return switch self {
-            case .DEFAULT: kotlinx_coroutines_CoroutineStart_DEFAULT()
-            case .LAZY: kotlinx_coroutines_CoroutineStart_LAZY()
-            case .ATOMIC: kotlinx_coroutines_CoroutineStart_ATOMIC()
-            case .UNDISPATCHED: kotlinx_coroutines_CoroutineStart_UNDISPATCHED()
+            case .DEFAULT: Self.__externalRCRef_DEFAULT.toOpaque()
+            case .LAZY: Self.__externalRCRef_LAZY.toOpaque()
+            case .ATOMIC: Self.__externalRCRef_ATOMIC.toOpaque()
+            case .UNDISPATCHED: Self.__externalRCRef_UNDISPATCHED.toOpaque()
             default: fatalError()
             }
         }
@@ -1611,6 +1616,9 @@ extension ExportedKotlinPackages.kotlinx.coroutines.channels {
         case SUSPEND
         case DROP_OLDEST
         case DROP_LATEST
+        private static let __externalRCRef_SUSPEND: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlinx_coroutines_channels_BufferOverflow_SUSPEND())
+        private static let __externalRCRef_DROP_OLDEST: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlinx_coroutines_channels_BufferOverflow_DROP_OLDEST())
+        private static let __externalRCRef_DROP_LATEST: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlinx_coroutines_channels_BufferOverflow_DROP_LATEST())
         public var description: Swift.String {
             get {
                 switch self {
@@ -1635,6 +1643,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.channels {
             __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
             options: KotlinRuntime.KotlinBaseConstructionOptions
         ) {
+            defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
             switch kotlinx_coroutines_channels_BufferOverflow_ordinal(__externalRCRefUnsafe) {
             case 0: self = .SUSPEND
             case 1: self = .DROP_OLDEST
@@ -1644,9 +1653,9 @@ extension ExportedKotlinPackages.kotlinx.coroutines.channels {
         }
         public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
             return switch self {
-            case .SUSPEND: kotlinx_coroutines_channels_BufferOverflow_SUSPEND()
-            case .DROP_OLDEST: kotlinx_coroutines_channels_BufferOverflow_DROP_OLDEST()
-            case .DROP_LATEST: kotlinx_coroutines_channels_BufferOverflow_DROP_LATEST()
+            case .SUSPEND: Self.__externalRCRef_SUSPEND.toOpaque()
+            case .DROP_OLDEST: Self.__externalRCRef_DROP_OLDEST.toOpaque()
+            case .DROP_LATEST: Self.__externalRCRef_DROP_LATEST.toOpaque()
             default: fatalError()
             }
         }
@@ -2092,6 +2101,9 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow {
         case START
         case STOP
         case STOP_AND_RESET_REPLAY_CACHE
+        private static let __externalRCRef_START: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlinx_coroutines_flow_SharingCommand_START())
+        private static let __externalRCRef_STOP: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlinx_coroutines_flow_SharingCommand_STOP())
+        private static let __externalRCRef_STOP_AND_RESET_REPLAY_CACHE: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlinx_coroutines_flow_SharingCommand_STOP_AND_RESET_REPLAY_CACHE())
         public var description: Swift.String {
             get {
                 switch self {
@@ -2116,6 +2128,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow {
             __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
             options: KotlinRuntime.KotlinBaseConstructionOptions
         ) {
+            defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
             switch kotlinx_coroutines_flow_SharingCommand_ordinal(__externalRCRefUnsafe) {
             case 0: self = .START
             case 1: self = .STOP
@@ -2125,9 +2138,9 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow {
         }
         public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
             return switch self {
-            case .START: kotlinx_coroutines_flow_SharingCommand_START()
-            case .STOP: kotlinx_coroutines_flow_SharingCommand_STOP()
-            case .STOP_AND_RESET_REPLAY_CACHE: kotlinx_coroutines_flow_SharingCommand_STOP_AND_RESET_REPLAY_CACHE()
+            case .START: Self.__externalRCRef_START.toOpaque()
+            case .STOP: Self.__externalRCRef_STOP.toOpaque()
+            case .STOP_AND_RESET_REPLAY_CACHE: Self.__externalRCRef_STOP_AND_RESET_REPLAY_CACHE.toOpaque()
             default: fatalError()
             }
         }

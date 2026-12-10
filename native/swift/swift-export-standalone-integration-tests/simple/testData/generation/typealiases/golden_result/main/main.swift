@@ -20,6 +20,9 @@ public enum ENUM: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Sw
             super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
         }
     }
+    private static let __externalRCRef_A: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(ENUM_A())
+    private static let __externalRCRef_B: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(ENUM_B())
+    private static let __externalRCRef_C: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(ENUM_C())
     public var description: Swift.String {
         get {
             switch self {
@@ -60,6 +63,7 @@ public enum ENUM: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Sw
         __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
+        defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
         switch __root___ENUM_ordinal(__externalRCRefUnsafe) {
         case 0: self = .A
         case 1: self = .B
@@ -69,9 +73,9 @@ public enum ENUM: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Sw
     }
     public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
         return switch self {
-        case .A: ENUM_A()
-        case .B: ENUM_B()
-        case .C: ENUM_C()
+        case .A: Self.__externalRCRef_A.toOpaque()
+        case .B: Self.__externalRCRef_B.toOpaque()
+        case .C: Self.__externalRCRef_C.toOpaque()
         default: fatalError()
         }
     }

@@ -1065,6 +1065,13 @@ extension ExportedKotlinPackages.kotlin.time {
         case MINUTES
         case HOURS
         case DAYS
+        private static let __externalRCRef_NANOSECONDS: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlin_time_DurationUnit_NANOSECONDS())
+        private static let __externalRCRef_MICROSECONDS: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlin_time_DurationUnit_MICROSECONDS())
+        private static let __externalRCRef_MILLISECONDS: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlin_time_DurationUnit_MILLISECONDS())
+        private static let __externalRCRef_SECONDS: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlin_time_DurationUnit_SECONDS())
+        private static let __externalRCRef_MINUTES: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlin_time_DurationUnit_MINUTES())
+        private static let __externalRCRef_HOURS: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlin_time_DurationUnit_HOURS())
+        private static let __externalRCRef_DAYS: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(kotlin_time_DurationUnit_DAYS())
         public var description: Swift.String {
             get {
                 switch self {
@@ -1097,6 +1104,7 @@ extension ExportedKotlinPackages.kotlin.time {
             __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
             options: KotlinRuntime.KotlinBaseConstructionOptions
         ) {
+            defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
             switch kotlin_time_DurationUnit_ordinal(__externalRCRefUnsafe) {
             case 0: self = .NANOSECONDS
             case 1: self = .MICROSECONDS
@@ -1110,13 +1118,13 @@ extension ExportedKotlinPackages.kotlin.time {
         }
         public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
             return switch self {
-            case .NANOSECONDS: kotlin_time_DurationUnit_NANOSECONDS()
-            case .MICROSECONDS: kotlin_time_DurationUnit_MICROSECONDS()
-            case .MILLISECONDS: kotlin_time_DurationUnit_MILLISECONDS()
-            case .SECONDS: kotlin_time_DurationUnit_SECONDS()
-            case .MINUTES: kotlin_time_DurationUnit_MINUTES()
-            case .HOURS: kotlin_time_DurationUnit_HOURS()
-            case .DAYS: kotlin_time_DurationUnit_DAYS()
+            case .NANOSECONDS: Self.__externalRCRef_NANOSECONDS.toOpaque()
+            case .MICROSECONDS: Self.__externalRCRef_MICROSECONDS.toOpaque()
+            case .MILLISECONDS: Self.__externalRCRef_MILLISECONDS.toOpaque()
+            case .SECONDS: Self.__externalRCRef_SECONDS.toOpaque()
+            case .MINUTES: Self.__externalRCRef_MINUTES.toOpaque()
+            case .HOURS: Self.__externalRCRef_HOURS.toOpaque()
+            case .DAYS: Self.__externalRCRef_DAYS.toOpaque()
             default: fatalError()
             }
         }

@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.sir.SirDeclaration
 import org.jetbrains.kotlin.sir.SirDeclarationParent
 import org.jetbrains.kotlin.sir.SirEnum
 import org.jetbrains.kotlin.sir.SirEnumCase
+import org.jetbrains.kotlin.sir.SirExpression
 import org.jetbrains.kotlin.sir.SirFunction
 import org.jetbrains.kotlin.sir.SirFunctionBridge
 import org.jetbrains.kotlin.sir.SirFunctionBody
@@ -43,6 +44,7 @@ import org.jetbrains.kotlin.sir.providers.utils.allRequiredOptIns
 import org.jetbrains.kotlin.sir.providers.withSessions
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.sir.util.SirSwiftModule
+import org.jetbrains.kotlin.sir.util.swiftFqName
 import org.jetbrains.sir.lightclasses.SirFromKtSymbol
 import org.jetbrains.sir.lightclasses.extensions.lazyWithSessions
 import org.jetbrains.sir.lightclasses.extensions.withSessions
@@ -115,6 +117,7 @@ private class SirEnumFromKtSymbol(
 
     private fun syntheticDeclarations(): List<SirDeclaration> = listOf(
         kotlinBaseInitDeclaration(),
+        *externalRcRefCaches().toTypedArray(),
         kotlinBridgeableExternalRcRef(),
         description(),
         failableInitFromString(),
@@ -157,9 +160,11 @@ private class SirEnumFromKtSymbol(
         val caseSelector = cases.joinToString(separator = separator) {
             "case ${index++}: self = .${it.name}"
         } + defaultBranch(separator)
+
         body = SirFunctionBody(
             listOf(
                 """
+                    defer { ${KotlinRuntimeSupportModule.unsafeExternalRef.swiftFqName}.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
                     switch $ordinalBridgeName(__externalRCRefUnsafe) {
                     $caseSelector
                     }
@@ -168,12 +173,23 @@ private class SirEnumFromKtSymbol(
         )
     }.also { it.parent = this }
 
+    private fun externalRcRefCaches(): List<SirVariable> = cases.map { case ->
+        buildVariable {
+            visibility = SirVisibility.PRIVATE
+            isInstance = false
+            isConstant = true
+            name = case.externalRcRefCacheName
+            type = SirNominalType(KotlinRuntimeSupportModule.unsafeExternalRef)
+            initializer = SirExpression(".fromOpaque(${case.nativeCaseRepresentation()})")
+        }.also { it.parent = this }
+    }
+
     private fun kotlinBridgeableExternalRcRef(): SirFunction = buildFunctionCopy(KotlinRuntimeSupportModule.kotlinBridgeableExternalRcRef) {
         origin = SirOrigin.KotlinBridgeableExternalRcRefOverride(`for` = KotlinSource(ktSymbol))
         returnType = SirNominalType(SirSwiftModule.unsafeMutableRawPointer)
         val separator = "\n                    "
         val caseSelector = cases.joinToString(separator = separator) {
-            "case .${it.name}: ${it.nativeCaseRepresentation()}"
+            "case .${it.name}: Self.${it.externalRcRefCacheName}.toOpaque()"
         } + defaultBranch(separator)
         body = SirFunctionBody(
             listOf(
@@ -311,6 +327,9 @@ private class SirEnumCaseFromKtSymbol(
 
     fun nativeCaseRepresentation(): String =
         "${ktSymbol.callableId!!.asSingleFqName().baseBridgeName}()"
+
+    val externalRcRefCacheName: String
+        get() = "__externalRCRef_$name"
 
     private val bridgeProxy: BridgeFunctionProxy? by lazyWithSessions {
         val fqName = bridgeFqName ?: return@lazyWithSessions null

@@ -234,6 +234,10 @@ internal class SirAsSwiftSourcesPrinter private constructor(
             ": ",
             type.swiftRender(SirTypeVariance.INVARIANT),
         )
+        initializer?.let {
+            check(getter == null) { "variable with an initializer can't have a getter" }
+            print(" = ", it.swiftRender)
+        }
         if (isConstant) {
             check(getter == null && setter == null) { "constant variable can't have a getter and/or setter" }
             println()

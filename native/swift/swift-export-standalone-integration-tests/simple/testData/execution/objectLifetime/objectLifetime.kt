@@ -4,7 +4,7 @@
 // IGNORE_NATIVE: gcType=NOOP
 // MODULE: ObjectLifetime
 // FILE: lifetime.kt
-@file:OptIn(kotlin.experimental.ExperimentalNativeApi::class, kotlin.native.runtime.NativeRuntimeApi::class)
+@file:OptIn(kotlin.experimental.ExperimentalNativeApi::class, kotlin.native.runtime.NativeRuntimeApi::class, kotlin.ExperimentalStdlibApi::class)
 
 import kotlin.native.internal.isPermanent
 import kotlin.native.ref.WeakReference
@@ -60,6 +60,28 @@ fun dropHeld() {
 fun unitAsAny(): Any = Unit
 
 fun isPermanentObject(value: Any): Boolean = value.isPermanent()
+
+enum class Color {
+    RED, GREEN;
+
+    fun next(): Color = entries[(ordinal + 1) % entries.size]
+}
+
+private var colorSink: Color = Color.RED
+
+fun getColor(): Color = Color.GREEN
+
+fun takeColor(color: Color) {
+    colorSink = color
+}
+
+fun echoColor(color: Color): Color = color
+
+// Enum entries are never collected, so their references are counted instead of tracking the objects.
+fun stableReferenceCount(): Long {
+    GC.collect()
+    return GC.lastGCInfo!!.rootSet.stableReferences
+}
 
 fun isTrackedAlive(): Boolean {
     // The rirst one is for the initial cleanup and for running the finalizers,

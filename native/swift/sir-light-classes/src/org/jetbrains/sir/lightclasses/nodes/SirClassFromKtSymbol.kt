@@ -305,6 +305,7 @@ internal class SirObjectAccessorVariableFromKtSymbol(
 
     override val isInstance: Boolean get() = false
     override val isConstant: Boolean get() = false
+    override val initializer: SirExpression? get() = null
 
     override val visibility: SirVisibility get() = SirVisibility.PUBLIC
 

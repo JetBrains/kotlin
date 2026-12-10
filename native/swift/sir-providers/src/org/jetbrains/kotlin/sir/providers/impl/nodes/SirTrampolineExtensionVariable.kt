@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.sir.providers.impl.nodes
 import org.jetbrains.kotlin.sir.SirAttribute
 import org.jetbrains.kotlin.sir.SirBridge
 import org.jetbrains.kotlin.sir.SirDeclarationParent
+import org.jetbrains.kotlin.sir.SirExpression
 import org.jetbrains.kotlin.sir.SirFunction
 import org.jetbrains.kotlin.sir.SirGetter
 import org.jetbrains.kotlin.sir.SirModality
@@ -32,6 +33,7 @@ public class SirTrampolineExtensionVariable(
     override val documentation: String? get() = getterSource.documentation
     override val type: SirType get() = getterSource.returnType
     override val isConstant: Boolean get() = false
+    override val initializer: SirExpression? get() = null
     override val isOverride: Boolean get() = false
     override val isInstance: Boolean get() = true
     override val modality: SirModality get() = SirModality.UNSPECIFIED

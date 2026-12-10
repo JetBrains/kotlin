@@ -27,6 +27,7 @@ class SirVariableBuilder {
     var isConstant: Boolean = false
     lateinit var name: String
     lateinit var type: SirType
+    var initializer: SirExpression? = null
     var getter: SirGetter? = null
     var setter: SirSetter? = null
 
@@ -43,6 +44,7 @@ class SirVariableBuilder {
             isConstant,
             name,
             type,
+            initializer,
             getter,
             setter,
         )
@@ -75,6 +77,7 @@ inline fun buildVariableCopy(original: SirVariable, init: SirVariableBuilder.() 
     copyBuilder.isConstant = original.isConstant
     copyBuilder.name = original.name
     copyBuilder.type = original.type
+    copyBuilder.initializer = original.initializer
     copyBuilder.getter = original.getter
     copyBuilder.setter = original.setter
     return copyBuilder.apply(init).build()
