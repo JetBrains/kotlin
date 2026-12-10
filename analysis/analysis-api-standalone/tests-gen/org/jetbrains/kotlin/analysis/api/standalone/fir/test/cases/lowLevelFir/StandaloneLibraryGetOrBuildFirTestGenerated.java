@@ -462,6 +462,18 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
     }
 
     @Test
+    @TestMetadata("annotationClassProperty.kt")
+    public void testAnnotationClassProperty() {
+      run("annotationClassProperty.kt");
+    }
+
+    @Test
+    @TestMetadata("annotationClassPropertyNameClash.kt")
+    public void testAnnotationClassPropertyNameClash() {
+      run("annotationClassPropertyNameClash.kt");
+    }
+
+    @Test
     @TestMetadata("companionMethod.kt")
     public void testCompanionMethod() {
       run("companionMethod.kt");

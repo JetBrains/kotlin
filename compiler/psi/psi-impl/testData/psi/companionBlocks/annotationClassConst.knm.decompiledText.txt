@@ -1,0 +1,17 @@
+// IntelliJ API Decompiler stub source generated from a class file
+// Implementation of methods is not available
+
+public final annotation class WithDeprecatedConst public constructor() : kotlin.Annotation {
+    companion {
+        @kotlin.Deprecated(message = "", level = kotlin.DeprecationLevel.ERROR)
+        public const val CONST: kotlin.String = ""
+    }
+}
+
+public final annotation class NameClash public constructor(
+    public final val prop: kotlin.Int,
+) : kotlin.Annotation {
+    companion {
+        public const val prop: kotlin.Int = 42
+    }
+}

@@ -1,0 +1,58 @@
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+/**
+ * public final annotation class Foo : kotlin/Annotation {
+ *
+ *   // signature: <init>(Ljava/lang/String;I)V
+ *   public constructor(value: kotlin/String = "default", number: kotlin/Int = 43)
+ *
+ *   // field: DEFAULT:Ljava/lang/String;
+ *   public final const static val DEFAULT: kotlin/String (* = ... *)
+ *     public final get
+ *
+ *   // field: NUMBER:I
+ *   public final const static val NUMBER: kotlin/Int (* = ... *)
+ *     public final get
+ *
+ *   // getter: number()I
+ *   public final val number: kotlin/Int
+ *     public final get
+ *
+ *   // getter: value()Ljava/lang/String;
+ *   public final val value: kotlin/String
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface Foo {
+
+    public abstract java.lang.String value() default "default";
+
+    public abstract int number() default 43;
+    @org.jetbrains.annotations.NotNull()
+    public static final java.lang.String DEFAULT = "default";
+    public static final int NUMBER = 42;
+}
+
+////////////////////
+
+
+@Foo(value = "default!", number = 42)
+/**
+ * @Foo(value = "default!", number = 42)
+ * public final class Usage : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Usage {
+
+    public Usage() {
+        super();
+    }
+}

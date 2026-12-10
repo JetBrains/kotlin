@@ -107,7 +107,8 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
                 getPropertySignature(proto, container.nameResolver, container.typeTable, synthetic = true) ?: return emptyList()
             return findClassAndLoadMemberAnnotations(
                 container, syntheticFunctionSignature, property = true, isConst = isConst,
-                isMovedFromInterfaceCompanion = isMovedFromInterfaceCompanion
+                isMovedFromInterfaceCompanion = isMovedFromInterfaceCompanion,
+                isStaticProperty = Flags.IS_STATIC_PROPERTY.get(proto.flags),
             )
         }
 
@@ -138,7 +139,8 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
         property: Boolean = false,
         field: Boolean = false,
         isConst: Boolean? = null,
-        isMovedFromInterfaceCompanion: Boolean = false
+        isMovedFromInterfaceCompanion: Boolean = false,
+        isStaticProperty: Boolean = false,
     ): List<A> {
         val specialCase = getSpecialCaseContainerClass(
             container,
@@ -146,7 +148,8 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
             field,
             isConst,
             isMovedFromInterfaceCompanion,
-            kotlinClassFinder, metadataVersion
+            kotlinClassFinder, metadataVersion,
+            isStaticProperty,
         )
         return specialCase
             ?.let { getAnnotationsContainer(it).memberAnnotations[signature] }
@@ -294,6 +297,9 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
     }
 
     companion object {
+        private fun ProtoContainer.Class.isInDefaultImpls(isStaticPropertyAnnotations: Boolean): Boolean =
+            kind == ProtoBuf.Class.Kind.INTERFACE || kind == ProtoBuf.Class.Kind.ANNOTATION_CLASS && isStaticPropertyAnnotations
+
         fun getSpecialCaseContainerClass(
             container: ProtoContainer,
             property: Boolean,
@@ -301,11 +307,12 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
             isConst: Boolean?,
             isMovedFromInterfaceCompanion: Boolean,
             kotlinClassFinder: KotlinClassFinder,
-            metadataVersion: MetadataVersion
+            metadataVersion: MetadataVersion,
+            isStaticProperty: Boolean = false,
         ): KotlinJvmBinaryClass? {
             if (property) {
                 checkNotNull(isConst) { "isConst should not be null for property (container=$container)" }
-                if (container is ProtoContainer.Class && container.kind == ProtoBuf.Class.Kind.INTERFACE) {
+                if (container is ProtoContainer.Class && container.isInDefaultImpls(isStaticProperty && !field)) {
                     return kotlinClassFinder.findKotlinClass(
                         container.classId.createNestedClassId(Name.identifier(JvmAbi.DEFAULT_IMPLS_CLASS_NAME)),
                         metadataVersion

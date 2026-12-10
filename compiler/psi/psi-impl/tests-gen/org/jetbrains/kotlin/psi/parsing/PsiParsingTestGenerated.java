@@ -2360,6 +2360,12 @@ public class PsiParsingTestGenerated extends AbstractPsiParsingTest {
     }
 
     @Test
+    @TestMetadata("annotationClassConst.kt")
+    public void testAnnotationClassConst() {
+      run("annotationClassConst.kt");
+    }
+
+    @Test
     @TestMetadata("errors.kt")
     public void testErrors() {
       run("errors.kt");
