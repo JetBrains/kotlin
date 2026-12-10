@@ -70,7 +70,7 @@ object FirOptInUsageBaseChecker {
         val fromSupertype: Boolean = false,
     ) {
         enum class Severity { WARNING, ERROR }
-        companion object {
+        companion {
             val DEFAULT_SEVERITY: Severity = Severity.ERROR
         }
 

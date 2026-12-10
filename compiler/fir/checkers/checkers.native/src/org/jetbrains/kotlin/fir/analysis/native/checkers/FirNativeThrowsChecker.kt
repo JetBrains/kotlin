@@ -54,7 +54,7 @@ sealed class FirNativeThrowsChecker(mppKind: MppCheckerKind) : FirBasicDeclarati
         }
     }
 
-    companion object {
+    companion {
         private val throwsClassId = ClassId.topLevel(KOTLIN_THROWS_ANNOTATION_FQ_NAME)
 
         private val cancellationExceptionFqName = FqName("kotlin.coroutines.cancellation.CancellationException")

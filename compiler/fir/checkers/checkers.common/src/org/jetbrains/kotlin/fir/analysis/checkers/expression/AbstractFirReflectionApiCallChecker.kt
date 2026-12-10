@@ -69,14 +69,13 @@ abstract class AbstractFirReflectionApiCallChecker : FirBasicExpressionChecker(M
         return containingFile != null && containingFile.packageFqName.startsWith(StandardNames.KOTLIN_REFLECT_FQ_NAME)
     }
 
-    companion object {
+    companion {
         private val K_CLASS = ClassId.topLevel(StandardNames.FqNames.kClass.toSafe())
 
         private val K_CLASS_SIMPLE_NAME = Name.identifier("simpleName")
         private val K_CLASS_IS_INSTANCE = Name.identifier("isInstance")
         private val K_CLASS_QUALIFIED_NAME = Name.identifier("qualifiedName")
 
-        @JvmStatic
         protected val K_CLASS_IS_INTERFACE_NAME: Name = Name.identifier("isInterface")
 
         private val K_PROPERTY_CLASSES: Set<ClassId> =
