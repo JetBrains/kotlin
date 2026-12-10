@@ -312,7 +312,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         // by the FIR-side builder type have no counterpart here — the outer instance supplies them instead.
         // For a plain nested builder this simply keeps all of them.
         val typeArguments = declaration.constructedTypeArguments().take(builderClass.typeParameters.size)
-        return irCallConstructor(builderClass.builderConstructor().symbol, typeArguments).apply {
+        return irCallConstructor(builderClass.builderConstructor().symbol, typeArguments.filterNotNull()).apply {
             type = declaration.returnType
             if (builderClass.isInner) {
                 arguments[0] = irGet(declaration.dispatchReceiverParameter!!)
@@ -935,12 +935,12 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
      *    mentions a parameter out of scope there and fails IR validation.
      */
     private fun IrBlockBodyBuilder.irConstruct(declaration: IrSimpleFunction, constructor: IrConstructor): IrConstructorCall =
-        irCallConstructor(constructor.symbol, declaration.constructedTypeArguments()).apply {
+        irCallConstructor(constructor.symbol, declaration.constructedTypeArguments().filterNotNull()).apply {
             type = declaration.returnType
         }
 
-    private fun IrSimpleFunction.constructedTypeArguments(): List<IrType> =
-        (returnType as? IrSimpleType)?.arguments?.map { it.typeOrFail } ?: emptyList()
+    private fun IrSimpleFunction.constructedTypeArguments(): List<IrType?> =
+        (returnType as? IrSimpleType)?.arguments?.map { it.typeOrNull } ?: emptyList()
 
     /**
      * Builds the call whose result [buildBuildMethod] returns: the entity constructor, or the
