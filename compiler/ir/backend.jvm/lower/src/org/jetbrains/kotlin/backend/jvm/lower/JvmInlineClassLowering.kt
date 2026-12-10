@@ -288,10 +288,17 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         }
     }
 
-    private fun coerceInlineClasses(argument: IrExpression, from: IrType, to: IrType, skipCast: Boolean = false): IrExpression {
-        return IrCallImpl.fromSymbolOwner(UNDEFINED_OFFSET, UNDEFINED_OFFSET, to, context.symbols.unsafeCoerceIntrinsic).apply {
+    private fun unsafeCoerceFromUnboxed(argument: IrExpression, from: IrType, to: IrType): IrExpression =
+        IrCallImpl.fromSymbolOwner(UNDEFINED_OFFSET, UNDEFINED_OFFSET, to, context.symbols.unsafeCoerceFromUnboxedIntrinsic).apply {
+            typeArguments[0] = from
+            typeArguments[1] = to
+            arguments[0] = argument
+        }
+
+    private fun unsafeCoerceToUnboxed(argument: IrExpression, from: IrType, to: IrType): IrExpression {
+        return IrCallImpl.fromSymbolOwner(UNDEFINED_OFFSET, UNDEFINED_OFFSET, to, context.symbols.unsafeCoerceToUnboxedIntrinsic).apply {
             val underlyingType = from.erasedUpperBound.inlineClassRepresentation?.underlyingType
-            if (underlyingType?.isTypeParameter() == true && !skipCast) {
+            if (underlyingType?.isTypeParameter() == true) {
                 typeArguments[0] = from
                 typeArguments[1] = underlyingType
                 arguments[0] = IrTypeOperatorCallImpl(
@@ -345,7 +352,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         val unsignedArrayClass = unsignedArrayType.classOrFail
         val conversion = this@JvmInlineClassLowering.context.symbols.unsignedArrayFromBoxedArray(unsignedArrayClass)
         val toUnsignedArray = irCall(conversion).apply { arguments[0] = boxedArray }
-        return coerceInlineClasses(toUnsignedArray, getInlineClassUnderlyingType(unsignedArrayClass.owner), unsignedArrayType)
+        return unsafeCoerceFromUnboxed(toUnsignedArray, getInlineClassUnderlyingType(unsignedArrayClass.owner), unsignedArrayType)
     }
 
     // There are two kinds of exposed constructors - one is for inline classes
@@ -425,7 +432,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
     }
 
     private fun IrExpression.coerceToUnboxed() =
-        coerceInlineClasses(this, this.type, this.type.unboxInlineClass())
+        unsafeCoerceToUnboxed(this, this.type, this.type.unboxInlineClass())
 
     // Precondition: left has an inline class type, but may not be unboxed
     private fun IrBuilderWithScope.specializeEqualsCall(left: IrExpression, right: IrExpression): IrExpression? {
@@ -501,7 +508,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
                 val from = expression.symbol.owner.dispatchReceiverParameter!!.type
                 val to = context.inlineClassReplacements.getUnboxFunction(from.erasedUpperBound).returnType
                 // We need direct unboxed parameter type here
-                coerceInlineClasses(arg, from, to)
+                unsafeCoerceToUnboxed(arg, from, to)
             }
             // Specialize calls to equals when the left argument is a value of inline class type.
             expression.isEqEqCallOnInlineClass || expression.isEqualsMethodCallOnInlineClass -> {
@@ -544,7 +551,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
             val receiver = expression.receiver!!.transform(this, null)
             // If we get the field of nullable variable, we can be sure, that type is not null,
             // since we first generate null check.
-            return coerceInlineClasses(receiver, receiver.type.makeNotNull(), field.type)
+            return unsafeCoerceToUnboxed(receiver, receiver.type.makeNotNull(), field.type)
         }
         return super.visitGetField(expression)
     }
@@ -623,7 +630,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         function.parameters.forEach { it.transformChildrenVoid() }
         function.body = context.createIrBuilder(function.symbol).irBlockBody {
             val argument = function.parameters[0]
-            val thisValue = irTemporary(coerceInlineClasses(irGet(argument), argument.type, function.returnType, skipCast = true))
+            val thisValue = irTemporary(unsafeCoerceFromUnboxed(irGet(argument), argument.type, function.returnType))
             valueMap[valueClass.thisReceiver!!.symbol] = thisValue
             for (initBlock in initBlocks) {
                 for (stmt in initBlock.body.statements) {
@@ -704,7 +711,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
     ): IrVariable {
         val underlyingType = primaryConstructor.parameters[0].type
         return irTemporary(
-            coerceInlineClasses(
+            unsafeCoerceToUnboxed(
                 irCall(constructorImpl).apply(configureCall),
                 constructorImpl.returnType,
                 underlyingType,
@@ -822,8 +829,8 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
                     fun irBox(expr: IrExpression) = irCall(boxFunction).apply { arguments[0] = expr }
 
                     irCall(untypedEquals).apply {
-                        arguments[0] = irBox(coerceInlineClasses(irGet(left), left.type, underlyingType))
-                        arguments[1] = irBox(coerceInlineClasses(irGet(right), right.type, underlyingType))
+                        arguments[0] = irBox(unsafeCoerceToUnboxed(irGet(left), left.type, underlyingType))
+                        arguments[1] = irBox(unsafeCoerceToUnboxed(irGet(right), right.type, underlyingType))
                     }
                 } else {
                     val underlyingClass = underlyingType.getClass()
@@ -832,11 +839,11 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
                         val underlyingClassEq =
                             context.inlineClassReplacements.getSpecializedEqualsMethod(underlyingClass, context.irBuiltIns)
                         irCall(underlyingClassEq).apply {
-                            arguments[0] = coerceInlineClasses(irGet(left), left.type, underlyingType)
-                            arguments[1] = coerceInlineClasses(irGet(right), right.type, underlyingType)
+                            arguments[0] = unsafeCoerceToUnboxed(irGet(left), left.type, underlyingType)
+                            arguments[1] = unsafeCoerceToUnboxed(irGet(right), right.type, underlyingType)
                         }
                     } else {
-                        irEquals(coerceInlineClasses(irGet(left), left.type, type), coerceInlineClasses(irGet(right), right.type, type))
+                        irEquals(unsafeCoerceToUnboxed(irGet(left), left.type, type), unsafeCoerceToUnboxed(irGet(right), right.type, type))
                     }
                 }
             )

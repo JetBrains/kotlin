@@ -63,7 +63,7 @@ class JvmAnnotationImplementationTransformer(private val jvmContext: JvmBackendC
     // result of property getter call
     override fun IrExpression.transformArrayEqualsArgument(type: IrType, irBuilder: IrBlockBodyBuilder): IrExpression =
         if (!type.isUnsignedArray()) this
-        else irBuilder.irCall(jvmContext.symbols.unsafeCoerceIntrinsic).apply {
+        else irBuilder.irCall(jvmContext.symbols.unsafeCoerceToUnboxedIntrinsic).apply {
             typeArguments[0] = type
             typeArguments[1] = type.unboxInlineClass()
             arguments[0] = this@transformArrayEqualsArgument

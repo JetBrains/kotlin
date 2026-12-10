@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionAccessExpression
 import org.jetbrains.kotlin.ir.expressions.IrGetValue
+import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.util.getArrayElementType
@@ -54,7 +55,7 @@ class IrArrayBuilder(val builder: JvmIrBuilder, val arrayType: IrType) {
             elements.size == 1 -> copyArray(elements.single().expression)
             else -> buildComplexArray()
         }
-        return coerce(array, arrayType)
+        return coerceFromUnboxed(array, arrayType)
     }
 
     // Construct a new array of the specified size
@@ -87,7 +88,7 @@ class IrArrayBuilder(val builder: JvmIrBuilder, val arrayType: IrType) {
                 +irCall(set).apply {
                     arguments[0] = irGet(result)
                     arguments[1] = irInt(index)
-                    arguments[2] = coerce(element.expression, elementType)
+                    arguments[2] = coerceToUnboxed(element.expression, elementType)
                 }
             }
 
@@ -106,7 +107,7 @@ class IrArrayBuilder(val builder: JvmIrBuilder, val arrayType: IrType) {
             val arrayCopyOf = builder.irSymbols.getArraysCopyOfFunction(unwrappedArrayType as IrSimpleType)
             // TODO consider using System.arraycopy if the requested array type is non-generic.
             +irCall(arrayCopyOf).apply {
-                arguments[0] = coerce(irGet(spreadVar), unwrappedArrayType)
+                arguments[0] = coerceToUnboxed(irGet(spreadVar), unwrappedArrayType)
                 arguments[1] = irCall(size).apply { dispatchReceiver = irGet(spreadVar) }
             }
         }
@@ -131,7 +132,7 @@ class IrArrayBuilder(val builder: JvmIrBuilder, val arrayType: IrType) {
             for (element in elements) {
                 +irCall(if (element.isSpread) addSpread else addElement).apply {
                     arguments[0] = irGet(spreadBuilderVar)
-                    arguments[1] = coerce(element.expression, if (element.isSpread) unwrappedArrayType else elementType)
+                    arguments[1] = coerceToUnboxed(element.expression, if (element.isSpread) unwrappedArrayType else elementType)
                 }
             }
 
@@ -155,10 +156,17 @@ class IrArrayBuilder(val builder: JvmIrBuilder, val arrayType: IrType) {
         }
     }
 
-    // Coerce expression to irType if we are working with an inline class array type
-    private fun coerce(expression: IrExpression, irType: IrType): IrExpression =
+    // Coerce the built unboxed array to the inline class array type, if we are working with one
+    private fun coerceFromUnboxed(expression: IrExpression, irType: IrType): IrExpression =
+        coerce(expression, irType, builder.irSymbols.unsafeCoerceFromUnboxedIntrinsic)
+
+    // Coerce an element or a spread array of an inline class array type to its unboxed representation, if we are working with one
+    private fun coerceToUnboxed(expression: IrExpression, irType: IrType): IrExpression =
+        coerce(expression, irType, builder.irSymbols.unsafeCoerceToUnboxedIntrinsic)
+
+    private fun coerce(expression: IrExpression, irType: IrType, intrinsic: IrSimpleFunctionSymbol): IrExpression =
         if (isUnboxedInlineClassArray)
-            builder.irCall(builder.irSymbols.unsafeCoerceIntrinsic, irType).apply {
+            builder.irCall(intrinsic, irType).apply {
                 typeArguments[0] = expression.type
                 typeArguments[1] = irType
                 arguments[0] = expression

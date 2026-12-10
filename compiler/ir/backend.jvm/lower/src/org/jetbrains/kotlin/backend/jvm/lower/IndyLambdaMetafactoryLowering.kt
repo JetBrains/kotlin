@@ -287,7 +287,7 @@ class IndyLambdaMetafactoryLowering(val backendContext: JvmBackendContext) : Fil
                 if (expectedType.isInlineClassType()) {
                     // Inline class type arguments are stored as their underlying representation.
                     val unboxedType = expectedType.unboxInlineClass()
-                    irCall(backendContext.symbols.unsafeCoerceIntrinsic).also { coercion ->
+                    irCall(backendContext.symbols.unsafeCoerceFromUnboxedIntrinsic).also { coercion ->
                         coercion.typeArguments[0] = unboxedType
                         coercion.typeArguments[1] = expectedType
                         coercion.arguments[0] = capturedArg

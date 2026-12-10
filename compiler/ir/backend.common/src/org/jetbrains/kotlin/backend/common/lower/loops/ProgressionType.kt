@@ -100,8 +100,8 @@ internal class CharProgressionType(irBuiltIns: IrBuiltIns, symbols: BackendSymbo
 //   3. When calling `getProgressionLastElement` for stepped progressions. There are overloads which take unsigned numbers, which should
 //      be used to ensure the calculation is correct.
 //
-// We use the `<unsafe-coerce>` intrinsic if available (currently JVM-only) to perform the conversions, and fallback to calling
-// `to(U)Int/(U)Long()` functions otherwise.
+// We use the `<unsafe-coerce-from-unboxed>` and `<unsafe-coerce-to-unboxed>` intrinsics if available (currently JVM-only) to perform
+// the conversions, and fallback to calling `to(U)Int/(U)Long()` functions otherwise.
 
 internal abstract class UnsignedProgressionType(
     symbols: BackendSymbols,
@@ -114,17 +114,18 @@ internal abstract class UnsignedProgressionType(
     private val unsignedConversionFunction: IrSimpleFunctionSymbol
 ) : ProgressionType(elementClass, stepClass, minValueAsLong, maxValueAsLong, getProgressionLastElementFunction) {
 
-    private val unsafeCoerceIntrinsic = symbols.unsafeCoerceIntrinsic
+    private val unsafeCoerceFromUnboxedIntrinsic = symbols.unsafeCoerceFromUnboxedIntrinsic
+    private val unsafeCoerceToUnboxedIntrinsic = symbols.unsafeCoerceToUnboxedIntrinsic
 
     fun IrExpression.asUnsigned(): IrExpression {
         val fromType = type
         if (type == unsignedType) return this
 
-        return if (unsafeCoerceIntrinsic != null) {
+        return if (unsafeCoerceFromUnboxedIntrinsic != null) {
             IrCallImpl(
                 startOffset, endOffset,
                 unsignedType,
-                unsafeCoerceIntrinsic,
+                unsafeCoerceFromUnboxedIntrinsic,
                 typeArgumentsCount = 2
             ).apply {
                 typeArguments[0] = fromType
@@ -147,10 +148,10 @@ internal abstract class UnsignedProgressionType(
         val toType = elementClass.defaultType
         if (type == toType) return this
 
-        return if (unsafeCoerceIntrinsic != null) {
+        return if (unsafeCoerceToUnboxedIntrinsic != null) {
             IrCallImpl(
                 startOffset, endOffset, toType,
-                unsafeCoerceIntrinsic,
+                unsafeCoerceToUnboxedIntrinsic,
                 typeArgumentsCount = 2
             ).apply {
                 typeArguments[0] = unsignedType
