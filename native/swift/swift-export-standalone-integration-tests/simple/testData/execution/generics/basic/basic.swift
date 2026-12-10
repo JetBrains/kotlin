@@ -46,3 +46,11 @@ func arrayThroughId() throws {
     let result = id(param: [Int32(1), Int32(2), Int32(3)]) as? [Int32]
     try #require(result == [1, 2, 3])
 }
+
+@Test
+func classAsGenericInterface() throws {
+    let comparable = barAsComparable(value: 1)
+    try #require(comparable._compareTo(other: comparable) == 0)
+    try #require(comparable._compareTo(other: Bar(value: 2)) == -1)
+    try #require(comparable is Bar)
+}

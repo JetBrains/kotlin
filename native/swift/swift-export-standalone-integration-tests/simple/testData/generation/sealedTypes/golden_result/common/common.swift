@@ -66,6 +66,7 @@ public typealias NonSealedOptInClass = ExportedKotlinPackages.org.kotlin.foo.Non
 @_spi(org$kotlin$foo$OptInA) @_spi(org$kotlin$foo$OptInB)
 public typealias NonSealedOptInClass_SealedType = ExportedKotlinPackages.org.kotlin.foo.NonSealedOptInClass_SealedType
 public typealias QueryResult = ExportedKotlinPackages.org.kotlin.foo.QueryResult
+public typealias QueryResult_SealedType = ExportedKotlinPackages.org.kotlin.foo.QueryResult_SealedType
 public typealias RenamedSealedClass = ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass
 public typealias RenamedSealedClass_SealedType = ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass_SealedType
 public typealias SealedClassA = ExportedKotlinPackages.org.kotlin.foo.SealedClassA
@@ -190,7 +191,7 @@ open class _ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Chi
         }
     }
 }
-public final class _ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue: KotlinRuntime.KotlinBase {
+public final class _ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo.QueryResult, ExportedKotlinPackages.org.kotlin.foo.__QueryResult {
     public var value: (any KotlinRuntimeSupport._KotlinBridgeable)? {
         get {
             return { switch org_kotlin_foo_QueryResult_AsyncValue_value_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
@@ -209,8 +210,11 @@ public final class _ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue
     ) {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
+    public func sealedType() -> ExportedKotlinPackages.org.kotlin.foo.QueryResult_SealedType {
+        .asyncValue(.init(self))
+    }
 }
-public final class _ExportedKotlinPackages_org_kotlin_foo_QueryResult_Value: KotlinRuntime.KotlinBase {
+public final class _ExportedKotlinPackages_org_kotlin_foo_QueryResult_Value: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo.QueryResult, ExportedKotlinPackages.org.kotlin.foo.__QueryResult {
     public var value: (any KotlinRuntimeSupport._KotlinBridgeable)? {
         get {
             return { switch org_kotlin_foo_QueryResult_Value_value_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
@@ -228,6 +232,25 @@ public final class _ExportedKotlinPackages_org_kotlin_foo_QueryResult_Value: Kot
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+    }
+    public func sealedType() -> ExportedKotlinPackages.org.kotlin.foo.QueryResult_SealedType {
+        .value(.init(self))
+    }
+}
+public struct _ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue_SealedType: KotlinRuntimeSupport.SealedType {
+    public let value: common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue
+    init(
+        _ value: common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue
+    ) {
+        self.value = value
+    }
+}
+public struct _ExportedKotlinPackages_org_kotlin_foo_QueryResult_Value_SealedType: KotlinRuntimeSupport.SealedType {
+    public let value: common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_Value
+    init(
+        _ value: common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_Value
+    ) {
+        self.value = value
     }
 }
 @_documentation(visibility: internal)
@@ -254,10 +277,19 @@ extension ExportedKotlinPackages.org.kotlin.foo.InterfaceWithNestedSealedB {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.org.kotlin.foo.QueryResult where Self : ExportedKotlinPackages.org.kotlin.foo.__QueryResult {
+    public func sealedType() -> ExportedKotlinPackages.org.kotlin.foo.QueryResult_SealedType {
+        switch self {
+        case let value as common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue: .asyncValue(.init(value))
+        case let value as common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_Value: .value(.init(value))
+        default: fatalError("missing sealedType for \(self)")
+        }
+    }
 }
 extension ExportedKotlinPackages.org.kotlin.foo.QueryResult {
     public typealias AsyncValue = common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue
+    public typealias AsyncValue_SealedType = common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue_SealedType
     public typealias Value = common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_Value
+    public typealias Value_SealedType = common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_Value_SealedType
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.org.kotlin.foo.SealedInterfaceA where Self : ExportedKotlinPackages.org.kotlin.foo.__SealedInterfaceA {
@@ -467,6 +499,18 @@ extension ExportedKotlinPackages.org.kotlin.foo {
             }
         }
     }
+    public enum QueryResult_SealedType: KotlinRuntimeSupport.SealedType {
+        case asyncValue(common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue_SealedType)
+        case value(common._ExportedKotlinPackages_org_kotlin_foo_QueryResult_Value_SealedType)
+        public var value: ExportedKotlinPackages.org.kotlin.foo.QueryResult {
+            get {
+                switch self {
+                case let .asyncValue(type): type.value
+                case let .value(type): type.value
+                }
+            }
+        }
+    }
     public enum RenamedSealedClass_SealedType: KotlinRuntimeSupport.SealedType {
         case inheritor(ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass.Inheritor_SealedType)
         public var value: ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass {
@@ -643,6 +687,7 @@ extension ExportedKotlinPackages.org.kotlin.foo {
     public protocol InterfaceWithNestedSealedB: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo._InterfaceWithNestedSealedB {
     }
     public protocol QueryResult: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo._QueryResult {
+        func sealedType() -> ExportedKotlinPackages.org.kotlin.foo.QueryResult_SealedType
     }
     public protocol SealedInterfaceA: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo._SealedInterfaceA {
         func sealedType() -> ExportedKotlinPackages.org.kotlin.foo.SealedInterfaceA_SealedType
