@@ -20,6 +20,16 @@ data class BuildMetrics<B : BuildTimeMetric, P : BuildPerformanceMetric>(
         gcMetrics.addAll(other.gcMetrics)
     }
 
+    /**
+     * Same as [addAll], but build time measurements are summed up per metric and lose their start time.
+     */
+    fun aggregate(other: BuildMetrics<B, P>) {
+        buildTimes.addAll(other.buildTimes)
+        buildPerformanceMetrics.addAll(other.buildPerformanceMetrics)
+        buildAttributes.addAll(other.buildAttributes)
+        gcMetrics.addAll(other.gcMetrics)
+    }
+
     companion object {
         const val serialVersionUID = 0L
     }

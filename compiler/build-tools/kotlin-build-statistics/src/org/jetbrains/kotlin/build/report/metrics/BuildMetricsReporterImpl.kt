@@ -9,6 +9,7 @@ import java.io.Serializable
 
 open class BuildMetricsReporterImpl<B : BuildTimeMetric, P : BuildPerformanceMetric> : BuildMetricsReporter<B, P>, Serializable {
     private val myBuildTimeStartNs = HashMap<B, Long>()
+    private val myBuildTimeStartMs = HashMap<B, Long>()
     private val myGcPerformance = HashMap<String, GcMetric>()
     private val myBuildTimes = BuildTimes<B>()
     private val myBuildMetrics = BuildPerformanceMetrics<P>()
@@ -19,13 +20,14 @@ open class BuildMetricsReporterImpl<B : BuildTimeMetric, P : BuildPerformanceMet
         if (time in myBuildTimeStartNs) {
             error("$time was restarted before it finished")
         }
+        myBuildTimeStartMs[time] = System.currentTimeMillis()
         myBuildTimeStartNs[time] = System.nanoTime()
     }
 
     override fun endMeasure(time: B) {
         val startNs = myBuildTimeStartNs.remove(time) ?: error("$time finished before it started")
         val durationNs = System.nanoTime() - startNs
-        myBuildTimes.addTimeNs(time, durationNs)
+        myBuildTimes.addTimeNs(time, durationNs, startTimeMs = myBuildTimeStartMs.remove(time))
     }
 
     override fun startGcMetric(name: String, value: GcMetric) {

@@ -55,14 +55,20 @@ class SmokeJvmClasspathSnapshottingMetricsTest : BaseCompilationTest() {
     companion object {
         private val baseExpectedMetricNames = setOf(
             "Classpath entry snapshot transform -> Load classes (paths only)",
+            "Start time of \"Classpath entry snapshot transform -> Load classes (paths only)\"",
             "Classpath entry snapshot transform -> Snapshot classes -> Load contents of classes",
+            "Start time of \"Classpath entry snapshot transform -> Snapshot classes -> Load contents of classes\"",
             "Classpath entry snapshot transform -> Snapshot classes -> Snapshot Java classes",
+            "Start time of \"Classpath entry snapshot transform -> Snapshot classes -> Snapshot Java classes\"",
             "Classpath entry snapshot transform -> Snapshot classes -> Snapshot Kotlin classes",
+            "Start time of \"Classpath entry snapshot transform -> Snapshot classes -> Snapshot Kotlin classes\"",
             "Classpath entry snapshot transform -> Snapshot classes",
+            "Start time of \"Classpath entry snapshot transform -> Snapshot classes\"",
         )
 
         private val parseInlineLocalClassMetricNames = setOf(
             "Classpath entry snapshot transform -> Snapshot classes -> Snapshot inlined classes",
+            "Start time of \"Classpath entry snapshot transform -> Snapshot classes -> Snapshot inlined classes\"",
         )
     }
 }

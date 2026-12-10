@@ -18,6 +18,7 @@ internal class BuildMetricsReporterAdapter(private val collector: BuildMetricsCo
         if (time in myBuildTimeStartNs) {
             error("$time was restarted before it finished")
         }
+        collectStartTime(time, System.currentTimeMillis())
         myBuildTimeStartNs[time] = System.nanoTime()
     }
 
@@ -29,6 +30,10 @@ internal class BuildMetricsReporterAdapter(private val collector: BuildMetricsCo
 
     override fun addTimeMetricNs(time: BuildTimeMetric, durationNs: Long) {
         collector.collectMetric(time.hierarchicalReadableName(), BuildMetricsCollector.ValueType.NANOSECONDS, durationNs)
+    }
+
+    private fun collectStartTime(time: BuildTimeMetric, startTimeMs: Long) {
+        collector.collectMetric("Start time of \"${time.hierarchicalReadableName()}\"", BuildMetricsCollector.ValueType.TIME, startTimeMs)
     }
 
     override fun addMetric(metric: BuildPerformanceMetric, value: Long) {
@@ -73,8 +78,11 @@ internal class BuildMetricsReporterAdapter(private val collector: BuildMetricsCo
         metrics.buildAttributes.asMap().forEach { [attribute, value] ->
             repeat(value) { addAttribute(attribute) }
         }
-        metrics.buildTimes.buildTimesMapMs().forEach { [time, value] ->
-            addTimeMetricNs(time, value * 1_000_000)
+        metrics.buildTimes.measurements().forEach { [time, measurements] ->
+            measurements.forEach { measurement ->
+                measurement.startTimeMs?.let { collectStartTime(time, it) }
+                addTimeMetricNs(time, measurement.durationNs)
+            }
         }
         metrics.buildPerformanceMetrics.asMap().forEach { [metric, value] ->
             addMetric(metric, value)
