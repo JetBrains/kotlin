@@ -10,11 +10,16 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.extensions.FirExpressionResolutionExtension
 import org.jetbrains.kotlin.fir.extensions.captureValueInAnalyze
 import org.jetbrains.kotlin.fir.moduleData
+import org.jetbrains.kotlin.fir.resolve.BodyResolveComponents
 import org.jetbrains.kotlin.fir.resolve.calls.ImplicitExtensionReceiverValue
+import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.collectAllProperties
 import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -23,6 +28,7 @@ import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.forEachType
 import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.utils.addToStdlib.plusIfNotNull
 import org.jetbrains.kotlinx.dataframe.plugin.DataFramePlugin
 import org.jetbrains.kotlinx.dataframe.plugin.utils.Names
 
@@ -49,7 +55,7 @@ class ReturnTypeBasedReceiverInjector(session: FirSession) : FirExpressionResolu
                 typeArguments += it.typeArguments
             }
         }
-        return typeArguments
+        val scopeReceivers = typeArguments
             .mapNotNull {
                 val symbol = (it as? ConeKotlinType)?.toRegularClassSymbol(session)
                 symbol?.takeIf { it.callShapeData != null }
@@ -62,7 +68,7 @@ class ReturnTypeBasedReceiverInjector(session: FirSession) : FirExpressionResolu
                     .filter { it.getAnnotationByClassId(Names.SCOPE_PROPERTY_ANNOTATION, session) != null }
                     .map { it.resolvedReturnType }
             }
-            .map {
+            .map { scopeType ->
                 val receiverParameter = buildReceiverParameter {
                     resolvePhase = FirResolvePhase.BODY_RESOLVE
                     moduleData = session.moduleData
@@ -70,16 +76,61 @@ class ReturnTypeBasedReceiverInjector(session: FirSession) : FirExpressionResolu
                     this.symbol = FirReceiverParameterSymbol()
                     containingDeclarationSymbol = containingCallableSymbol
                     typeRef = buildResolvedTypeRef {
-                        coneType = it
+                        coneType = scopeType
                     }
                 }
                 receiverParameter.captureValueInAnalyze = false
                 ImplicitExtensionReceiverValue(
-                    receiverParameter.symbol,
-                    it,
-                    sessionHolder.session,
-                    sessionHolder.scopeSession
+                    boundSymbol = receiverParameter.symbol,
+                    type = scopeType,
+                    useSiteSession = sessionHolder.session,
+                    scopeSession = sessionHolder.scopeSession
                 )
             }
+        if (scopeReceivers.isEmpty()) return scopeReceivers
+
+        // add the outer receiver back on top if it exists, so `this` doesn't change
+        val outerReceiver = (containingCallableSymbol as? FirCallableSymbol<*>)?.let { callable ->
+            val outerReceiverSymbol = callable.receiverParameterSymbol
+                ?: containingClassDispatchReceiverSymbolOrNull(callable, sessionHolder)
+                ?: return@let null
+            ImplicitExtensionReceiverValue(
+                boundSymbol = outerReceiverSymbol,
+                type = outerReceiverSymbol.resolvedType,
+                useSiteSession = sessionHolder.session,
+                scopeSession = sessionHolder.scopeSession
+            )
+        }
+
+        return scopeReceivers.plusIfNotNull(outerReceiver)
+    }
+
+
+    private fun containingClassDispatchReceiverSymbolOrNull(
+        callable: FirCallableSymbol<*>,
+        sessionHolder: SessionAndScopeSessionHolder,
+    ): FirReceiverParameterSymbol? {
+        if (callable is FirConstructorSymbol) return null
+        val dispatchReceiverType = callable.dispatchReceiverType ?: return null
+        val containingClass = session.firProvider.getContainingClass(callable) as? FirClassSymbol<*> ?: return null
+        // This doesn't work in REPL snippets, exclude the mechanism there
+        if (containingClass.origin == FirDeclarationOrigin.Synthetic.ReplContainerClass) return null
+        // Analysis API's ContextCollector (scope of evaluate expression code fragments, completion, etc.)
+        // calls the injector outside body resolve
+        val isContextCollection = sessionHolder !is BodyResolveComponents
+        val receiverParameter = buildReceiverParameter {
+            resolvePhase = FirResolvePhase.BODY_RESOLVE
+            moduleData = session.moduleData
+            origin = FirDeclarationOrigin.Plugin(DataFramePlugin)
+            symbol = FirReceiverParameterSymbol()
+            // for evaluate expression, we return callable
+            containingDeclarationSymbol = if (isContextCollection) callable else containingClass
+            typeRef = buildResolvedTypeRef {
+                coneType = dispatchReceiverType
+            }
+        }
+        // captureValueInAnalyze stays default (true) for the debugger. Known limitation: a `this` in an inline lambda
+        // argument up the execution stack resolves to the body-resolve parameter, which can't be captured
+        return receiverParameter.symbol
     }
 }
