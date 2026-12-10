@@ -27,16 +27,17 @@ internal class ClassfileMessager(private val logger: KaptLogger) : Messager {
         printMessage(kind, msg, e, a, null)
 
     override fun printMessage(kind: Diagnostic.Kind, msg: CharSequence, e: Element?, a: AnnotationMirror?, v: AnnotationValue?) {
-        val writer = when (kind) {
+        val [writer, label] = when (kind) {
             Diagnostic.Kind.ERROR -> {
                 errorRaised = true
-                logger.errorWriter
+                logger.errorWriter to "error"
             }
-            Diagnostic.Kind.WARNING, Diagnostic.Kind.MANDATORY_WARNING -> logger.warnWriter
-            else -> logger.infoWriter
+            Diagnostic.Kind.WARNING, Diagnostic.Kind.MANDATORY_WARNING -> logger.warnWriter to "warning"
+            Diagnostic.Kind.NOTE -> logger.infoWriter to "Note"
+            else -> logger.infoWriter to null
         }
         // Class files carry no source positions, so the element's name stands in for one.
-        writer.println(if (e == null) msg else "${e.describe()}: $msg")
+        writer.println(listOfNotNull(e?.describe(), label, msg).joinToString(": "))
         writer.flush()
     }
 

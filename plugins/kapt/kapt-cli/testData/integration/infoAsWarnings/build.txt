@@ -1,6 +1,3 @@
-# skip-classfile-apt
-Messages have no error, warning or Note label yet.
-
 # mkdir
 default
 warnings
