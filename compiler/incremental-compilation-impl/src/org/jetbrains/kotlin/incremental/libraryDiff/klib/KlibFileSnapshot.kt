@@ -12,7 +12,6 @@ import org.jetbrains.kotlin.library.metadata.parsePackageFragment
 import org.jetbrains.kotlin.metadata.deserialization.NameResolverImpl
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.serialization.deserialization.getClassId
 
 class KlibEntrySnapshot(
     val klibFileSnapshots: List<KlibFileSnapshot>,
@@ -45,13 +44,7 @@ class KlibFileInfo(
             val fragment = parsePackageFragment(packageFragmentProto)
             val nameResolver = NameResolverImpl(fragment.strings, fragment.qualifiedNames)
 
-            val classes = fragment.class_List.associateBy { nameResolver.getClassId(it.fqName) }
-            for ([classId, classProto] in classes) {
-                if (classId.isAccessibleIn(classes)) {
-                    add(ClassProtoData(classProto, nameResolver))
-                }
-            }
-
+            addAll(fragment.getAccessibleClasses(nameResolver).values.map { ClassProtoData(it, nameResolver) })
             add(PackagePartProtoData(fragment.`package`, nameResolver, packageName))
         }
     }

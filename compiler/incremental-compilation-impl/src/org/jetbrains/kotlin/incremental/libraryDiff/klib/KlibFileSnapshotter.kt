@@ -53,11 +53,7 @@ internal object KlibFileSnapshotter {
     }
 
     private fun getClassInfos(fragment: ProtoBuf.PackageFragment, nameResolver: NameResolver): List<KlibClassInfo> {
-        val accessibleClasses = fragment.class_List
-            .associateBy { nameResolver.getClassId(it.fqName) }
-            .let { classes -> classes.filterKeys { it.isAccessibleIn(classes) } }
-
-        return accessibleClasses.map { [classId, classProto] ->
+        return fragment.getAccessibleClasses(nameResolver).map { [classId, classProto] ->
             KlibClassInfo(
                 classId = classId,
                 supertypes = classProto.supertypes(TypeTable(classProto.typeTable))
@@ -68,12 +64,15 @@ internal object KlibFileSnapshotter {
     }
 }
 
+internal fun ProtoBuf.PackageFragment.getAccessibleClasses(nameResolver: NameResolver): Map<ClassId, ProtoBuf.Class> =
+    class_List.associateBy { nameResolver.getClassId(it.fqName) }.let { classes -> classes.filterKeys { it.isAccessibleIn(classes) } }
+
 /**
  * A class is accessible if it is not private and its outer class, if any, is accessible (like [InaccessibleClassSnapshot] on the JVM).
  * Inaccessible classes can't be referenced from other modules. Nested classes are always in the same fragment as their outer class,
  * so [classes] holds all classes of the fragment.
  */
-internal fun ClassId.isAccessibleIn(classes: Map<ClassId, ProtoBuf.Class>): Boolean {
+private fun ClassId.isAccessibleIn(classes: Map<ClassId, ProtoBuf.Class>): Boolean {
     val visibility = Flags.VISIBILITY.get(classes.getValue(this).flags)
     if (visibility == ProtoBuf.Visibility.PRIVATE || visibility == ProtoBuf.Visibility.PRIVATE_TO_THIS) {
         return false

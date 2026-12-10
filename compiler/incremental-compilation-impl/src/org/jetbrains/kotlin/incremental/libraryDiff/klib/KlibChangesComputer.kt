@@ -48,7 +48,7 @@ internal object KlibChangesComputer {
         reporter.debug { "Loaded shrunk previous klib snapshot for diffing, found ${shrunkPreviousSnapshots.size} snapshots" }
 
         return reporter.measure(COMPUTE_CHANGED_AND_IMPACTED_SET) {
-            computeChangedAndImpactedSet(shrunkCurrentSnapshots, shrunkPreviousSnapshots, reporter)
+            computeChangedAndImpactedSet(shrunkPreviousSnapshots, shrunkCurrentSnapshots, reporter)
         }
     }
 
@@ -59,22 +59,22 @@ internal object KlibChangesComputer {
      * snapshot of the other build. The package name is part of the hashed content, so snapshots of different packages never match.
      */
     fun computeChangedAndImpactedSet(
-        currentSnapshots: List<KlibFileSnapshot>,
         previousSnapshots: List<KlibFileSnapshot>,
+        currentSnapshots: List<KlibFileSnapshot>,
         reporter: ClasspathSnapshotBuildReporter,
     ): ProgramSymbolSet {
-        val currentSnapshotsByHash = currentSnapshots.groupBy { it.contentHash }
         val previousSnapshotsByHash = previousSnapshots.groupBy { it.contentHash }
+        val currentSnapshotsByHash = currentSnapshots.groupBy { it.contentHash }
 
-        val changedCurrentSnapshots = currentSnapshotsByHash.flatMap { [hash, snapshots] ->
-            snapshots.drop(previousSnapshotsByHash[hash]?.size ?: 0)
-        }
         val changedPreviousSnapshots = previousSnapshotsByHash.flatMap { [hash, snapshots] ->
             snapshots.drop(currentSnapshotsByHash[hash]?.size ?: 0)
         }
+        val changedCurrentSnapshots = currentSnapshotsByHash.flatMap { [hash, snapshots] ->
+            snapshots.drop(previousSnapshotsByHash[hash]?.size ?: 0)
+        }
 
         val changedSet = reporter.measure(COMPUTE_CLASS_CHANGES) {
-            computeKlibFileChanges(changedCurrentSnapshots, changedPreviousSnapshots)
+            computeKlibFileChanges(changedPreviousSnapshots, changedCurrentSnapshots)
         }
         reporter.reportVerboseWithLimit { "Changed set = ${changedSet.toDebugString()}" }
 
@@ -103,15 +103,15 @@ internal object KlibChangesComputer {
      * are impacted by the changes.
      */
     private fun computeKlibFileChanges(
-        currentSnapshots: List<KlibFileSnapshot>,
         previousSnapshots: List<KlibFileSnapshot>,
+        currentSnapshots: List<KlibFileSnapshot>,
     ): ProgramSymbolSet {
-        val packagesWithGranularityChanges = findPackagesWithGranularityChanges(currentSnapshots, previousSnapshots)
+        val packagesWithGranularityChanges = findPackagesWithGranularityChanges(previousSnapshots, currentSnapshots)
 
-        val [coarseGrainedCurrent, fineGrainedCurrent] = currentSnapshots.partition {
+        val [coarseGrainedPrevious, fineGrainedPrevious] = previousSnapshots.partition {
             it.classMemberLevelSnapshot == null || it.packageName in packagesWithGranularityChanges
         }
-        val [coarseGrainedPrevious, fineGrainedPrevious] = previousSnapshots.partition {
+        val [coarseGrainedCurrent, fineGrainedCurrent] = currentSnapshots.partition {
             it.classMemberLevelSnapshot == null || it.packageName in packagesWithGranularityChanges
         }
 
@@ -121,16 +121,16 @@ internal object KlibChangesComputer {
 
     /** Fine-grained changes are computed per package, so if a package's granularity changes, all its snapshots are coarse-grained. */
     private fun findPackagesWithGranularityChanges(
-        currentSnapshots: List<KlibFileSnapshot>,
         previousSnapshots: List<KlibFileSnapshot>,
+        currentSnapshots: List<KlibFileSnapshot>,
     ): Set<FqName> {
-        val current = currentSnapshots.groupBy { it.packageName }
         val previous = previousSnapshots.groupBy { it.packageName }
+        val current = currentSnapshots.groupBy { it.packageName }
 
         return buildSet {
-            for (packageName in current.keys intersect previous.keys) {
-                if (current.getValue(packageName).any { it.classMemberLevelSnapshot == null } !=
-                    previous.getValue(packageName).any { it.classMemberLevelSnapshot == null }
+            for (packageName in previous.keys intersect current.keys) {
+                if (previous.getValue(packageName).any { it.classMemberLevelSnapshot == null } !=
+                    current.getValue(packageName).any { it.classMemberLevelSnapshot == null }
                 ) {
                     add(packageName)
                 }

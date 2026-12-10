@@ -267,7 +267,7 @@ class KlibChangesComputerTest : KlibSnapshotTestCommon() {
     }
 
     private fun computeChanges(current: List<KlibFileSnapshot>, previous: List<KlibFileSnapshot>): Changes =
-        KlibChangesComputer.computeChangedAndImpactedSet(current, previous, ClasspathSnapshotBuildReporter(DoNothingBuildReporter))
+        KlibChangesComputer.computeChangedAndImpactedSet(previous, current, ClasspathSnapshotBuildReporter(DoNothingBuildReporter))
             .toChanges()
 }
 
