@@ -110,8 +110,7 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
                 declaredReturnTypeRef
             }
 
-            createJavaOrKotlinMemberFunction(
-                owner = builderSymbol,
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 name = name,
                 valueParameters = emptyList(),
                 returnTypeRef = returnTypeRef,

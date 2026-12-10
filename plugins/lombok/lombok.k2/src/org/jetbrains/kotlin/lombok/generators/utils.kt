@@ -88,8 +88,7 @@ fun FirClassSymbol<*>.isSuitableJavaClass(): Boolean {
 }
 
 context(extension: FirExtension)
-fun createJavaOrKotlinMemberFunction(
-    owner: FirClassSymbol<*>,
+fun FirClassSymbol<*>.createJavaOrKotlinMemberFunction(
     name: Name,
     valueParameters: List<ConeLombokValueParameter>,
     returnTypeRef: FirTypeRef,
@@ -103,8 +102,8 @@ fun createJavaOrKotlinMemberFunction(
     isOperator: Boolean = false,
     source: KtSourceElement? = null,
 ): FirNamedFunctionSymbol {
-    return if (owner.hasJavaOrigin) {
-        owner.createJavaMethod(
+    return if (hasJavaOrigin) {
+        createJavaMethod(
             name = name,
             valueParameters = valueParameters,
             returnTypeRef = returnTypeRef,
@@ -119,21 +118,21 @@ fun createJavaOrKotlinMemberFunction(
         ).symbol
     } else {
         extension.createMemberFunction(
-            owner = owner,
+            owner = this,
             key = key,
             name = name,
             returnType = returnTypeRef.coneType
         ) {
-            this@createMemberFunction.modality = modality
-            this@createMemberFunction.visibility = visibility
+            this.modality = modality
+            this.visibility = visibility
 
             for (parameter in valueParameters) {
                 valueParameter(parameter.name, parameter.typeRef.coneType)
             }
 
             status {
-                this@status.isOverride = isOverride
-                this@status.isOperator = isOperator
+                this.isOverride = isOverride
+                this.isOperator = isOperator
             }
 
             // `DeclarationBuildingContext.source` falls back to a fake element over the owner's source only while it

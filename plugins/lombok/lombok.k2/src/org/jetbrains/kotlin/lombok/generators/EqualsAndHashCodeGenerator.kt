@@ -177,37 +177,34 @@ class EqualsAndHashCodeGenerator(session: FirSession) : FirDeclarationGeneration
             )
         }
 
-        val equalsSymbol = createJavaOrKotlinMemberFunction(
-            owner = classSymbol,
+        val equalsSymbol = classSymbol.createJavaOrKotlinMemberFunction(
             name = EQUALS_NAME,
             valueParameters = listOf(ConeLombokValueParameter(OTHER, session.builtinTypes.nullableAnyType)),
             returnTypeRef = session.builtinTypes.booleanType,
             visibility = Visibilities.Public,
             modality = Modality.OPEN,
+            key = key,
             isOverride = true,
             isOperator = true,
-            key = key,
         )
-        val hashCodeSymbol = createJavaOrKotlinMemberFunction(
-            owner = classSymbol,
+        val hashCodeSymbol = classSymbol.createJavaOrKotlinMemberFunction(
             name = HASHCODE_NAME,
             valueParameters = emptyList(),
             returnTypeRef = session.builtinTypes.intType,
             visibility = Visibilities.Public,
             modality = Modality.OPEN,
-            isOverride = true,
             key = key,
+            isOverride = true,
         )
         val canEqualSymbol = runIf(generatesCanEqual) {
-            createJavaOrKotlinMemberFunction(
-                owner = classSymbol,
+            classSymbol.createJavaOrKotlinMemberFunction(
                 name = LombokNames.CAN_EQUAL,
                 valueParameters = listOf(ConeLombokValueParameter(OTHER, session.builtinTypes.nullableAnyType)),
                 returnTypeRef = session.builtinTypes.booleanType,
                 visibility = if (classSymbol.hasJavaOrigin) JavaVisibilities.ProtectedAndPackage else Visibilities.Protected,
                 modality = Modality.OPEN,
-                isOverride = superclassCanEqual != null,
                 key = key,
+                isOverride = superclassCanEqual != null,
             )
         }
 
