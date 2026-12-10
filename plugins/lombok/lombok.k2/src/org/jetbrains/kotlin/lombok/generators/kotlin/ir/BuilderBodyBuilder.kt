@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrGetEnumValueImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
+import org.jetbrains.kotlin.ir.expressions.implicitCastTo
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrValueSymbol
@@ -108,7 +109,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
                     )
                 }
             }
-            Self -> error("Not yet implemented")
+            Self -> buildSelf(declaration)
         }
     }
 
@@ -1027,4 +1028,10 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
             val property = fir.correspondingPropertyForBuilderSetter as? FirPropertySymbol ?: return false
             return property.whyNotIncludedInBuilder(parameterNames = emptySet(), resolveInProcess = false) != null
         }
+
+    private fun IrBlockBodyBuilder.buildSelf(declaration: IrSimpleFunction) {
+        val builderClass = declaration.parent as IrClass
+        val thisParameter = declaration.dispatchReceiverParameter!!
+        +irReturn(irGet(thisParameter).implicitCastTo(builderClass.typeParameters[1].defaultType))
+    }
 }
