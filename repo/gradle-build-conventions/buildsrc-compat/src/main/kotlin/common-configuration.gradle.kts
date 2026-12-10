@@ -207,12 +207,21 @@ fun Project.configureKotlinCompilationOptions() {
                 val skipNewLanguageFeatures = skipArgumentForOlderKotlinCompilerVersion()
 
                 val commonCompilerArgs = provider {
+                    // We have modules capped at smaller LV where companion blocks can still poison
+                    val companionBlocksPoisonBinaries = languageVersion.orNull?.let { it < KotlinVersion.KOTLIN_2_5 } == true
+                    val dogfoodedFeatures = when {
+                        skipNewLanguageFeatures -> emptyList()
+                        else -> dogfoodedExperimentalFeatures.filterNot {
+                            it == "-Xcompanion-blocks" && companionBlocksPoisonBinaries
+                        }
+                    }
+
                     listOfNotNull(
                         "-opt-in=kotlin.RequiresOptIn",
                         "-progressive".takeIf { project.kotlinBuildProperties.booleanProperty("test.progressive.mode", false).get() },
                         "-Xdont-warn-on-error-suppression",
 
-                        *if (skipNewLanguageFeatures) emptyArray() else dogfoodedExperimentalFeatures.toTypedArray(),
+                        *dogfoodedFeatures.toTypedArray(),
                         redundantCliArgWarningSuppression.takeUnless { skipNewLanguageFeatures },
                     )
                 }

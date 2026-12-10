@@ -50,7 +50,7 @@ kotlin {
     }
 
     tasks.named<KotlinCompile>("compileTestKotlin").configure {
-        compilerOptions.freeCompilerArgs.addAll("-Xcompanion-blocks", "-Xcompanion-blocks-and-extensions")
+        compilerOptions.freeCompilerArgs.addAll("-Xcompanion-blocks-and-extensions")
     }
 }
 

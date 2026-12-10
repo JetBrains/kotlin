@@ -132,7 +132,6 @@ fun JavaExec.configureJklibCompilation(
         "-Xmultifile-parts-inherit",
         *dogfoodedExperimentalFeatures.toTypedArray(),
         "-Xreturn-value-checker=full",
-        "-Xcompanion-blocks",
         "-Xcommon-sources=$commonSourceRoot",
         jvmSourceRoot,
         commonSourceRoot,
