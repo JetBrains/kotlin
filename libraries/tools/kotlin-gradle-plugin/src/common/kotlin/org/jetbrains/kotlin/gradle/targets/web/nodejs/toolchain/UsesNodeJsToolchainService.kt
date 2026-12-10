@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.gradle.tasks.nodejs
+package org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain
 
 import org.gradle.api.Task
 import org.gradle.api.provider.Property
@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsToolchainService
  * The Kotlin Gradle Plugin will set [nodeJsToolchainService] to the [UsesNodeJsToolchainService] tasks.
  */
 @ExperimentalNodeJsToolchainDsl
-interface UsesNodeJsToolchainService : Task {
+internal interface UsesNodeJsToolchainService : Task {
     /**
      * The [NodeJsToolchainService] is used for Node.js provisioning.
      */
