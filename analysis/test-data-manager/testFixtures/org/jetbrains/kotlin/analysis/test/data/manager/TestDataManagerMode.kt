@@ -21,7 +21,10 @@ enum class TestDataManagerMode {
         val currentMode: TestDataManagerMode
             get() = currentModeOrNull ?: CHECK
 
-        internal val currentModeOrNull: TestDataManagerMode?
+        /**
+         * The mode requested by `checkTestData` or `updateTestData`, or `null` in a plain test run (`test` task, IDE gutter).
+         */
+        val currentModeOrNull: TestDataManagerMode?
             get() = when (System.getProperty(TEST_DATA_MANAGER_OPTIONS_MODE)?.lowercase()) {
                 "check" -> CHECK
                 "update" -> UPDATE
