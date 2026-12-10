@@ -1,7 +1,5 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import com.github.jengelman.gradle.plugins.shadow.transformers.DontIncludeResourceTransformer
-import org.gradle.kotlin.dsl.support.serviceOf
-import org.jetbrains.kotlin.nativeDistribution.registerNativeBootstrapDistribution
 
 plugins {
     id("common-configuration")
@@ -10,7 +8,6 @@ plugins {
     id("test-inputs-check")
     kotlin("plugin.serialization")
     id("project-tests-convention")
-    id("native-bootstrap-distribution-provisioner")
 }
 
 dependencies {
@@ -23,6 +20,7 @@ dependencies {
     compileOnly(project(":compiler:cli-jvm"))
     compileOnly(project(":compiler:cli-js"))
     compileOnly(project(":compiler:cli-metadata"))
+    compileOnly(project(":compiler:cli:cli-native-klib"))
     compileOnly(project(":kotlin-build-common"))
     compileOnly(project(":daemon-common"))
     compileOnly(project(":kotlin-daemon-client"))
@@ -33,6 +31,8 @@ dependencies {
     compileOnly(project(":kotlin-scripting-compiler"))
     compileOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
     implementation(project(":kotlin-tooling-core"))
+    compileOnly(project(":core:language.targets.jvm"))
+    compileOnly(project(":core:language.targets.common"))
 
     runtimeOnly(project(":kotlin-compiler-runner"))
 
@@ -51,25 +51,6 @@ dependencies {
     embedded(project(":libraries:tools:abi-validation:abi-tools")) { isTransitive = false }
     embedded(project(":kotlin-metadata-jvm")) { isTransitive = false }
     embedded(libs.diff.utils) { isTransitive = false }
-
-    if (kotlinBuildProperties.isKotlinNativeEnabled.get()) {
-        compileOnly(project(":native:cli-native"))
-        runtimeOnly(project(":kotlin-native:prepare:kotlin-native-compiler-embeddable"))
-    } else {
-        runtimeOnly(project(":kotlin-compiler-embeddable"))
-        // when K/N is not available, depend on the required for compilation CLI part from bootstrap K/N distribution
-        val bootstrapNativeCompiler = files(registerNativeBootstrapDistribution().map { it.compilerClasspath })
-        val archiveOperations = serviceOf<ArchiveOperations>()
-        val bootstrapK2NativeStub = tasks.register<Jar>("bootstrapKotlinNativeCompilerStub") {
-            description = "Extracts the Kotlin/Native CLI entry point classes from the bootstrap Kotlin/Native compiler for compilation"
-            archiveClassifier.set("bootstrap-k2native-stub")
-            destinationDirectory.set(layout.buildDirectory.dir("bootstrapKotlinNative"))
-            from(bootstrapNativeCompiler.elements.map { jars -> jars.map { archiveOperations.zipTree(it) } }) {
-                include("org/jetbrains/kotlin/cli/bc/**")
-            }
-        }
-        compileOnly(files(bootstrapK2NativeStub))
-    }
 
     testCompileOnly(project(":compiler:cli"))
     testCompileOnly(intellijPlatformUtil())

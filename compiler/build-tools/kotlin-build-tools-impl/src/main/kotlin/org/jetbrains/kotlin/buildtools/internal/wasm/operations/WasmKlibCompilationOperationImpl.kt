@@ -31,10 +31,11 @@ import org.jetbrains.kotlin.buildtools.internal.trackers.getMetricsReporter
 import org.jetbrains.kotlin.buildtools.internal.wasm.WasmHistoryBasedIncrementalCompilationConfigurationImpl
 import org.jetbrains.kotlin.buildtools.internal.wasm.WasmHistoryBasedIncrementalCompilationConfigurationImpl.Companion.HISTORY_FILE_DIR
 import org.jetbrains.kotlin.buildtools.internal.wasm.WasmHistoryBasedIncrementalCompilationConfigurationImpl.Companion.ROOT_PROJECT_BUILD_DIR
-import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.arguments.KotlinWasmCompilerArguments
+import org.jetbrains.kotlin.cli.common.createPerformanceManagerFor
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
-import org.jetbrains.kotlin.cli.js.KotlinWasmCompiler
+import org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline
+import org.jetbrains.kotlin.cli.pipeline.web.WasmCliPipeline
 import org.jetbrains.kotlin.daemon.common.CompileService
 import org.jetbrains.kotlin.daemon.common.CompilerMode
 import org.jetbrains.kotlin.daemon.common.IncrementalCompilationOptions
@@ -42,6 +43,7 @@ import org.jetbrains.kotlin.daemon.common.MultiModuleICSettings
 import org.jetbrains.kotlin.incremental.*
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistoryJs
 import org.jetbrains.kotlin.incremental.storage.FileLocations
+import org.jetbrains.kotlin.platform.wasm.WasmPlatforms
 import java.nio.file.Path
 
 internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<WasmArgumentsImpl, KotlinWasmCompilerArguments>,
@@ -198,8 +200,8 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
         }
     }
 
-    override fun createCompiler(): CLICompiler<KotlinWasmCompilerArguments> {
-        return KotlinWasmCompiler()
+    override fun createCompiler(): AbstractCliPipeline<KotlinWasmCompilerArguments> {
+        return WasmCliPipeline(createPerformanceManagerFor(WasmPlatforms.unspecifiedWasmPlatform))
     }
 
     override fun KotlinWasmCompilerArguments.addSources() {

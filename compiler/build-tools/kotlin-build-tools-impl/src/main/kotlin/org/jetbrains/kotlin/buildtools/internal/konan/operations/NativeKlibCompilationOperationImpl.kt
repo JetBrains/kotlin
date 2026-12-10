@@ -13,12 +13,14 @@ import org.jetbrains.kotlin.buildtools.api.konan.operations.NativeKlibCompilatio
 import org.jetbrains.kotlin.buildtools.internal.*
 import org.jetbrains.kotlin.buildtools.internal.arguments.NativeArgumentsImpl
 import org.jetbrains.kotlin.buildtools.internal.arguments.absolutePathStringOrThrow
-import org.jetbrains.kotlin.cli.bc.K2Native
-import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
+import org.jetbrains.kotlin.cli.common.createPerformanceManagerFor
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
+import org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline
 import org.jetbrains.kotlin.daemon.common.CompileService
 import org.jetbrains.kotlin.daemon.common.IncrementalCompilationOptions
+import org.jetbrains.kotlin.native.pipeline.NativeKlibCliPipeline
+import org.jetbrains.kotlin.platform.konan.NativePlatforms
 import java.nio.file.Path
 
 internal class NativeKlibCompilationOperationImpl :
@@ -80,7 +82,6 @@ internal class NativeKlibCompilationOperationImpl :
             (logger ?: DefaultKotlinLogger).error(DAEMON_NOT_SUPPORTED_MESSAGE)
             return CompilationResult.COMPILATION_ERROR
         }
-        checkKotlinNativeCompilerIsAvailable()
         return super.executeCancellableImpl(projectId, executionPolicy, logger, executionContext)
     }
 
@@ -105,7 +106,12 @@ internal class NativeKlibCompilationOperationImpl :
 
     override fun shouldCompileIncrementally(): Boolean = false
 
-    override fun createCompiler(): CLICompiler<K2NativeCompilerArguments> = K2Native()
+    override fun createCompiler(): AbstractCliPipeline<K2NativeCompilerArguments> {
+        return NativeKlibCliPipeline(
+            createPerformanceManagerFor(NativePlatforms.unspecifiedNativePlatform),
+            isNativeOneStage = false
+        )
+    }
 
     override fun K2NativeCompilerArguments.addSources() {
         freeArgs += sources.map { it.absolutePathStringOrThrow() }
@@ -123,24 +129,5 @@ internal class NativeKlibCompilationOperationImpl :
     companion object {
         private const val DAEMON_NOT_SUPPORTED_MESSAGE =
             "Kotlin/Native compilation via the Kotlin daemon is not supported yet. Use the in-process execution policy."
-
-        private const val K2NATIVE_CLASS_NAME = "org.jetbrains.kotlin.cli.bc.K2Native"
-
-        /**
-         * The Kotlin/Native compiler is not a dependency of the Build Tools API implementation (in particular, it is absent when the
-         * implementation is built with Kotlin/Native disabled), so its presence is checked explicitly to report a clear reason
-         * instead of a [NoClassDefFoundError] from the middle of the compilation.
-         */
-        private fun checkKotlinNativeCompilerIsAvailable() {
-            try {
-                Class.forName(K2NATIVE_CLASS_NAME, false, NativeKlibCompilationOperationImpl::class.java.classLoader)
-            } catch (e: ClassNotFoundException) {
-                throw IllegalStateException(
-                    "The Kotlin/Native compiler is not available: class $K2NATIVE_CLASS_NAME is not on the classpath of the Kotlin Build Tools API implementation. " +
-                            "Rebuild BTA with Kotlin/Native enabled.",
-                    e
-                )
-            }
-        }
     }
 }

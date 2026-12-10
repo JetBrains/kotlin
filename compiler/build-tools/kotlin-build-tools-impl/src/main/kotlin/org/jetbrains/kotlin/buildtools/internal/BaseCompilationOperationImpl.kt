@@ -29,11 +29,11 @@ import org.jetbrains.kotlin.buildtools.internal.serializability.cast
 import org.jetbrains.kotlin.buildtools.internal.serializability.throwPropertyNotFound
 import org.jetbrains.kotlin.buildtools.internal.trackers.LookupTrackerAdapter
 import org.jetbrains.kotlin.buildtools.internal.trackers.getMetricsReporter
-import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
+import org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline
 import org.jetbrains.kotlin.compilerRunner.toArgumentStrings
 import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.Services
@@ -372,7 +372,7 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
         executionContext: ExecutionContext,
     ): CompilationResult
 
-    abstract fun createCompiler(): CLICompiler<CompilerArgs>
+    abstract fun createCompiler(): AbstractCliPipeline<CompilerArgs>
 
     abstract fun CompilerArgs.addSources()
 
@@ -395,7 +395,7 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
         logCompilerArguments(logger, arguments, compilerArgumentsLogLevel)
         val metricsReporter = getMetricsReporter()
         metricsReporter.startMeasureGc()
-        val compilationResult = compiler.exec(messageCollector, services, arguments).asCompilationResult
+        val compilationResult = compiler.execute(arguments, services, messageCollector).asCompilationResult
         metricsReporter.reportPerformanceData(compiler.defaultPerformanceManager.unitStats)
         metricsReporter.addMetric(COMPILE_ITERATION, 1) // in non-IC case there's always 1 iteration
         metricsReporter.endMeasureGc()
