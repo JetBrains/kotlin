@@ -18,14 +18,9 @@ import java.net.URLClassLoader
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
-import java.util.jar.JarOutputStream
 import java.util.jar.Manifest
 import java.util.stream.Collectors
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
-import javax.tools.ToolProvider
 import kotlin.io.path.createDirectories
-import kotlin.io.path.outputStream
 import kotlin.io.path.writeText
 
 /**
@@ -357,30 +352,4 @@ class NioRootEntriesCompilationTest : JvmDependenciesIndexContractTestBase() {
 
     private fun Path.sha256(): String =
         MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(this)).joinToString("") { "%02x".format(it) }
-
-    private fun assumeJdk11OrNewer() {
-        val specificationVersion = System.getProperty("java.specification.version") // "1.8" on JDK 8, "11"+ on JDK 9+
-        val featureVersion = specificationVersion.removePrefix("1.").substringBefore('.').toInt()
-        assumeTrue(featureVersion >= 11, "the test JVM must be JDK 11 or newer: $specificationVersion")
-    }
-
-    private fun javac(vararg args: String) {
-        val exitCode = ToolProvider.getSystemJavaCompiler().run(null, null, null, *args)
-        assertEquals(0, exitCode, "javac failed: ${args.joinToString(" ")}")
-    }
-
-    private fun zipDir(dir: Path, target: Path, manifest: Manifest? = null): Path {
-        target.parent.createDirectories()
-        val stream = if (manifest != null) JarOutputStream(target.outputStream(), manifest) else ZipOutputStream(target.outputStream())
-        stream.use { out ->
-            Files.walk(dir).use { paths ->
-                paths.filter { Files.isRegularFile(it) }.sorted().forEach { file ->
-                    out.putNextEntry(ZipEntry(dir.relativize(file).toString().replace(File.separatorChar, '/')))
-                    Files.newInputStream(file).use { it.copyTo(out) }
-                    out.closeEntry()
-                }
-            }
-        }
-        return target
-    }
 }
