@@ -7,8 +7,8 @@ I.class:
       public abstract val x: kotlin.Int
 
       companion {
-          @MarkInstance
-          public const val X: kotlin.Int /* compiled code */
+          @MarkCompanion
+          public const val X: kotlin.Int = 42
       }
   }
 

@@ -1,7 +1,7 @@
 KaKotlinPropertySymbol:
   anchorPsi: KtProperty
   annotations: [
-    kotlin/Deprecated(level = kotlin.DeprecationLevel.ERROR, message = "")
+    kotlin/Deprecated(level = kotlin.DeprecationLevel.WARNING, message = "")
       psi: null
   ]
   backingFieldSymbol: KaBackingFieldSymbol:
@@ -71,13 +71,13 @@ KaKotlinPropertySymbol:
     getContainingFileSymbol: null
     getContainingJvmClassName: lib.I
     getContainingModule: KaLibraryModule "Library lib"
-    deprecation: KaDeprecation(level=ERROR, isPropagatedToOverrides=true)
+    deprecation: KaDeprecation(level=WARNING, isPropagatedToOverrides=true)
     javaMethodName: null
     importableFqName: null
   hasBackingField: true
   hasGetter: true
   hasSetter: false
-  initializer: null
+  initializer: KaConstantInitializerValue(42)
   isActual: false
   isCompanion: true
   isConst: true
@@ -107,6 +107,6 @@ KaKotlinPropertySymbol:
   getContainingFileSymbol: null
   getContainingJvmClassName: lib.I
   getContainingModule: KaLibraryModule "Library lib"
-  deprecation: KaDeprecation(level=ERROR, isPropagatedToOverrides=true)
+  deprecation: KaDeprecation(level=WARNING, isPropagatedToOverrides=true)
   isInline: false
   importableFqName: lib.I.X
