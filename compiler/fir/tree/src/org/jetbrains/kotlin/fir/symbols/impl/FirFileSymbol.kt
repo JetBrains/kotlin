@@ -18,7 +18,10 @@ class FirFileSymbol(symbolId: FirSymbolId<FirFileSymbol>) : FirBasedSymbol<FirFi
      */
     constructor() : this(FirUniqueSymbolId())
 
-    override fun toString(): String = "${this::class.simpleName} ${fir.name}"
+    override fun toString(): String = when {
+        isBound -> "${this::class.simpleName} ${fir.name}"
+        else -> "${this::class.simpleName} <unbound>"
+    }
 
     val sourceFile: KtSourceFile? get() = fir.sourceFile
 }
