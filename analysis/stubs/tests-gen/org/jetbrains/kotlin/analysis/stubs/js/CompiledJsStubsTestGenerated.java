@@ -2372,6 +2372,12 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
     }
 
     @Test
+    @TestMetadata("interfaceAnnotationsMethodNameClash.kt")
+    public void testInterfaceAnnotationsMethodNameClash() {
+      run("interfaceAnnotationsMethodNameClash.kt");
+    }
+
+    @Test
     @TestMetadata("mixOfRegularAndStaticCompanionMethods.kt")
     public void testMixOfRegularAndStaticCompanionMethods() {
       run("mixOfRegularAndStaticCompanionMethods.kt");
