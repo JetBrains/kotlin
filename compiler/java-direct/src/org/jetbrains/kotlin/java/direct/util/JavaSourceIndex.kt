@@ -14,7 +14,7 @@ import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.element.SyntaxTokenTypes
 import com.intellij.platform.syntax.syntaxElementTypeSetOf
 import com.intellij.pom.java.LanguageLevel
-import java.io.File
+import java.nio.file.Path
 
 private val TOP_LEVEL_TYPE_KEYWORDS = syntaxElementTypeSetOf(
     JavaSyntaxTokenType.CLASS_KEYWORD, JavaSyntaxTokenType.INTERFACE_KEYWORD, JavaSyntaxTokenType.ENUM_KEYWORD
@@ -30,7 +30,7 @@ internal data class LightweightFileInfo(
  * For PSI error-tolerant parity, tolerates a missing package `;` and unmatched closing braces/parentheses.
  * Modelled after `SingleJavaFileRootsIndex` TODO: merge implementations (KT-88100)
  */
-internal fun extractFileInfoLightweight(file: File): LightweightFileInfo? {
+internal fun extractFileInfoLightweight(file: Path): LightweightFileInfo? {
     val fileContent = readJavaSourceFileText(file) ?: return null
     val lexer = JavaSyntaxDefinition.createLexer(LanguageLevel.JDK_X).apply { start(fileContent) }
 

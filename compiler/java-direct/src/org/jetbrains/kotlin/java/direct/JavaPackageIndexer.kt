@@ -9,17 +9,22 @@ import org.jetbrains.kotlin.java.direct.util.extractFileInfoLightweight
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
-import java.io.File
+import java.io.IOException
+import java.nio.file.DirectoryIteratorException
+import java.nio.file.DirectoryStream
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.io.path.isDirectory
 
 /**
  * A directory or single-file source root with an optional `packagePrefix`.
  *
  * `packagePrefix` mirrors `org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot.packagePrefix`
  */
-data class JavaSourceRootEntry(val root: File, val packagePrefix: FqName) {
+data class JavaSourceRootEntry(val root: Path, val packagePrefix: FqName) {
     companion object {
-        fun fromRootsWithoutPrefix(roots: List<File>): List<JavaSourceRootEntry> =
+        fun fromRootsWithoutPrefix(roots: List<Path>): List<JavaSourceRootEntry> =
             roots.map { JavaSourceRootEntry(it, FqName.ROOT) }
     }
 }
@@ -48,10 +53,10 @@ internal class JavaPackageIndexer(
     private val packageInfoIndexer: JavaPackageInfoIndexer,
 ) {
     internal data class FileEntry(
-        val file: File,
+        val file: Path,
         val packageFqName: FqName,
         val topLevelClassNames: Set<String>,
-        val fileBaseName: String = file.name.removeSuffix(".java"),
+        val fileBaseName: String = file.fileName.toString().removeSuffix(".java"),
         // A `.java` file passed as a source root: exempt from the KT-4455 basename gate, like PSI's
         // `SingleJavaFileRootsIndex`.
         val isSingleFileRoot: Boolean = false,
@@ -70,17 +75,18 @@ internal class JavaPackageIndexer(
     // Inner maps are immutable after creation — built atomically inside computeIfAbsent.
     private val index: ConcurrentHashMap<FqName, Map<String, List<FileEntry>>> = ConcurrentHashMap()
 
-    private val packageDirectoryCache: ConcurrentHashMap<FqName, List<File>> = ConcurrentHashMap()
+    private val packageDirectoryCache: ConcurrentHashMap<FqName, List<Path>> = ConcurrentHashMap()
 
     init {
-        val [fileRoots, dirRoots] = sourceRoots.partition { !it.root.isDirectory }
+        val [fileRoots, dirRoots] = sourceRoots.partition { !it.root.isDirectory() }
         directoryRoots = dirRoots
 
         val fileRootIndexBuilder = HashMap<FqName, MutableMap<String, MutableList<FileEntry>>>()
         for (fileRootEntry in fileRoots) {
             val fileRoot = fileRootEntry.root
-            if (!fileRoot.name.endsWith(".java")) continue
-            if (fileRoot.name == "package-info.java") {
+            val fileName = fileRoot.fileName?.toString() ?: continue
+            if (!fileName.endsWith(".java")) continue
+            if (fileName == "package-info.java") {
                 packageInfoIndexer.indexPackageInfo(fileRoot, expectedPackage = null)
                 continue
             }
@@ -102,7 +108,7 @@ internal class JavaPackageIndexer(
      * contributes nothing for any package that is not equal to or under that prefix.
      * Results are cached — each package is resolved at most once.
      */
-    private fun findPackageDirectories(packageFqName: FqName): List<File> {
+    private fun findPackageDirectories(packageFqName: FqName): List<Path> {
         if (packageFqName.isRoot) {
             // Only roots without a packagePrefix expose the unqualified root package — a prefixed
             // root's disk top-level lives in `<prefix>`, not in `<root-package>`.
@@ -156,12 +162,12 @@ internal class JavaPackageIndexer(
         val classesByName = HashMap<String, MutableList<FileEntry>>()
 
         for (dir in dirs) {
-            val children = dir.listFiles() ?: continue
-            for (file in children) {
-                if (file.isDirectory) continue
-                if (!file.name.endsWith(".java")) continue
+            for (file in listChildren(dir)) {
+                val fileName = file.fileName.toString()
+                if (!fileName.endsWith(".java")) continue
+                if (file.isDirectory()) continue
 
-                if (file.name == "package-info.java") {
+                if (fileName == "package-info.java") {
                     packageInfoIndexer.indexPackageInfo(file, packageFqName)
                     continue
                 }
@@ -283,34 +289,55 @@ internal class JavaPackageIndexer(
         return result
     }
 
-    private fun findPackageDirectoryUnder(root: File, relativeSegments: List<String>): File? =
+    private fun findPackageDirectoryUnder(root: Path, relativeSegments: List<String>): Path? =
         descendDirectoriesCaseSensitive(root, relativeSegments)
 
     /**
-     * Case-sensitive directory walk: uses [File.list] name equality, not `File(dir, name).isDirectory`,
+     * Case-sensitive directory walk: compares listed child names, not `dir.resolve(name).isDirectory()`,
      * which would incorrectly match on case-insensitive filesystems (e.g. `Logger` vs `logger`).
      */
-    private fun descendDirectoriesCaseSensitive(root: File, segments: List<String>): File? {
+    private fun descendDirectoriesCaseSensitive(root: Path, segments: List<String>): Path? {
         var dir = root
         for (segment in segments) {
-            val childNames = dir.list() ?: return null
-            if (segment !in childNames) return null
-            val child = File(dir, segment)
-            if (!child.isDirectory) return null
-            dir = child
+            dir = findChildDirectory(dir, segment) ?: return null
         }
         return dir
     }
 
-    private fun addSubdirsAsSubPackages(dir: File?, fqName: FqName, result: MutableSet<FqName>) {
+    /**
+     * Finds the first child of [dir] named [name] without materializing the other directory
+     * entries. A failed listing is a miss; see [withDirectoryStream].
+     */
+    private fun findChildDirectory(dir: Path, name: String): Path? =
+        withDirectoryStream(dir) { stream ->
+            stream.firstOrNull { child -> child.fileName.toString() == name && child.isDirectory() }
+        }
+
+    private fun addSubdirsAsSubPackages(dir: Path?, fqName: FqName, result: MutableSet<FqName>) {
         if (dir == null) return
-        val children = dir.listFiles() ?: return
-        for (child in children) {
-            if (child.isDirectory) {
-                result.add(fqName.child(Name.identifier(child.name)))
+        for (child in listChildren(dir)) {
+            if (child.isDirectory()) {
+                result.add(fqName.child(Name.identifier(child.fileName.toString())))
             }
         }
     }
+
+    private fun listChildren(dir: Path): List<Path> =
+        withDirectoryStream(dir) { it.toList() } ?: emptyList()
+
+    /**
+     * A listing that fails — on open ([IOException]) or partway through iteration (the unchecked
+     * [DirectoryIteratorException]) — counts as a miss (an empty listing) instead of aborting
+     * indexing.
+     */
+    private fun <T> withDirectoryStream(dir: Path, body: (DirectoryStream<Path>) -> T): T? =
+        try {
+            Files.newDirectoryStream(dir).use(body)
+        } catch (_: IOException) {
+            null
+        } catch (_: DirectoryIteratorException) {
+            null
+        }
 
     private fun packageStartsWithOrEquals(child: FqName, maybeAncestor: FqName): Boolean =
         maybeAncestor.isRoot || child == maybeAncestor || child.startsWith(maybeAncestor)
@@ -320,7 +347,7 @@ internal class JavaPackageIndexer(
      * [JavaClassCache]. When [expectedPackage] is non-null, files whose declared package does not
      * match are skipped (matching javac's directory-mirrors-package rule).
      */
-    private fun tryBuildFileEntry(file: File, expectedPackage: FqName?, isSingleFileRoot: Boolean): FileEntry? {
+    private fun tryBuildFileEntry(file: Path, expectedPackage: FqName?, isSingleFileRoot: Boolean): FileEntry? {
         val info = extractFileInfoLightweight(file) ?: return null
         val packageFqName = if (info.packageName != null) FqName(info.packageName) else FqName.ROOT
 
@@ -330,7 +357,7 @@ internal class JavaPackageIndexer(
         // PSI behavior per KT-4455: a file like "E.java" that only declares class "F" (no class
         // "E") is not indexed — the classes it contains are not accessible to the compiler unless
         // they appear as return/parameter types within the same .java file.
-        val fileBaseName = file.name.removeSuffix(".java")
+        val fileBaseName = file.fileName.toString().removeSuffix(".java")
         if (!isSingleFileRoot && !info.topLevelClassNames.contains(fileBaseName)) return null
 
         return FileEntry(file, packageFqName, info.topLevelClassNames, fileBaseName, isSingleFileRoot)

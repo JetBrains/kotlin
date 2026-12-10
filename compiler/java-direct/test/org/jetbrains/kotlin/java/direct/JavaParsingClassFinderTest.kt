@@ -23,7 +23,28 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNotNull
 import org.junit.jupiter.api.io.TempDir
+import java.io.IOException
+import java.net.URI
+import java.nio.channels.SeekableByteChannel
+import java.nio.file.AccessMode
+import java.nio.file.CopyOption
+import java.nio.file.DirectoryIteratorException
+import java.nio.file.DirectoryStream
+import java.nio.file.FileStore
+import java.nio.file.FileSystem
+import java.nio.file.FileSystems
+import java.nio.file.LinkOption
+import java.nio.file.OpenOption
 import java.nio.file.Path
+import java.nio.file.PathMatcher
+import java.nio.file.WatchService
+import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.FileAttribute
+import java.nio.file.attribute.FileAttributeView
+import java.nio.file.attribute.UserPrincipalLookupService
+import java.nio.file.spi.FileSystemProvider
+import kotlin.io.path.createDirectories
+import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
 
 class JavaParsingClassFinderTest : JavaParsingTestBase() {
@@ -81,7 +102,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         )
 
         // Create JavaClassFinder with this source root
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         // Test package with classes - should return class names
         val comExampleClasses = finder.knownClassNamesInPackage(FqName("com.example"))
@@ -118,7 +139,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(helloFile.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(helloFile))
 
         // Try to find example.Hello
         val classId = ClassId(
@@ -147,7 +168,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
         val outerClassId = ClassId(FqName("test"), Name.identifier("Outer"))
         val outerClass = finder.findClass(JavaClassFinder.Request(outerClassId))
         assertNotNull(outerClass, "Expected to find test.Outer class")
@@ -212,7 +233,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         )
 
         // Create class finder with tempDir as source root
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         // Verify NotNull.java is indexed
         val annotationPackageClasses = finder.knownClassNamesInPackage(FqName("org.jetbrains.annotations"))
@@ -275,7 +296,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         val simpleDescId = ClassId(FqName("test"), Name.identifier("SimpleFunctionDescriptor"))
         val copyBuilderId = resolveInheritedNestedClass(finder, simpleDescId, "CopyBuilder")
@@ -312,7 +333,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         // Verify inherited inner class resolution works cross-package (star import in impl)
         val funcDescImplId = ClassId(FqName("base.impl"), Name.identifier("FunctionDescriptorImpl"))
@@ -340,7 +361,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         val childId = ClassId(FqName("test"), Name.identifier("Child"))
         for (innerName in listOf("InnerA", "InnerB")) {
@@ -364,7 +385,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         // First lookup: Outer
         val outerId = ClassId(FqName("pkg"), Name.identifier("Outer"))
@@ -421,7 +442,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         val subId = ClassId(FqName("pkg"), Name.identifier("Sub"))
         val sub = finder.findClass(JavaClassFinder.Request(subId)) as JavaClassOverAst
@@ -486,7 +507,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         val singleId = ClassId(FqName("pkg"), Name.identifier("Single"))
         val resolved = resolveInheritedNestedClass(finder, singleId, "Inner")
@@ -527,7 +548,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
         val derivedId = ClassId(FqName("a"), Name.identifier("Derived"))
 
         val resolved = resolveInheritedNestedClass(finder, derivedId, "N")
@@ -554,7 +575,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
         val targetId = ClassId(FqName("pkg"), Name.identifier("Target"))
         val direct = finder.findClass(JavaClassFinder.Request(targetId))
         assertNotNull(direct, "Expected to find pkg.Target")
@@ -583,7 +604,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         // knownClassNamesInPackage should expose only "Main", not "Helper"
         val knownNames = finder.knownClassNamesInPackage(FqName("pkg"))
@@ -615,7 +636,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         )
 
         // Pass the .java file itself as the source root (not a directory)
-        val finder = JavaClassFinderOverAstImpl(listOf(severalClassesFile.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(severalClassesFile))
 
         // Both non-basename classes should be advertised
         val knownNames = finder.knownClassNamesInPackage(FqName("lib.ext"))
@@ -653,7 +674,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         )
 
         // Directory root — KT-4455 basename gate applies
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         val knownNames = finder.knownClassNamesInPackage(FqName("lib.ext"))
         // Neither PackageLocal1 nor PackageLocal2 should be advertised because the file
@@ -684,7 +705,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         val fooAId = ClassId(FqName("foo"), Name.identifier("A"))
         assertFalse(finder.isClassInIndex(fooAId), "foo.A must NOT be in index for a directory root")
@@ -712,7 +733,7 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(aFile.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(aFile))
 
         val fooAId = ClassId(FqName("foo"), Name.identifier("A"))
         assertTrue(finder.isClassInIndex(fooAId), "Expected foo.A to be in index")
@@ -729,4 +750,178 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
         assertNotNull(nested, "Expected to find foo.A.Nested")
         assertEquals("Nested", nested.name.asString())
     }
+
+    @Test
+    fun testSourceRootsOnZipFileSystem(@TempDir tempDir: Path) {
+        val zipUri = URI.create("jar:" + tempDir.resolve("sources.zip").toUri())
+        FileSystems.newFileSystem(zipUri, mapOf("create" to "true")).use { fs ->
+            val fooFile = fs.getPath("/src/com/example/Foo.java")
+            fooFile.parent.createDirectories()
+            fooFile.writeBytes(
+                "package com.example;\n// Latin-1 byte: ".toByteArray() + 0xE9.toByte() + "\npublic class Foo {}\n".toByteArray()
+            )
+            val barFile = fs.getPath("/single/Bar.java")
+            barFile.parent.createDirectories()
+            barFile.writeText("package lib;\nclass Bar {}\n")
+
+            val finder = JavaClassFinderOverAstImpl(listOf(fs.getPath("/src"), barFile))
+
+            assertEquals(listOf(FqName("com.example")), finder.subPackagesOf(FqName("com")).toList())
+            assertEquals(setOf("Foo"), finder.knownClassNamesInPackage(FqName("com.example")))
+            val foo = finder.findClass(JavaClassFinder.Request(ClassId(FqName("com.example"), Name.identifier("Foo"))))
+            assertNotNull(foo, "Expected to find com.example.Foo in a zip source root")
+            assertEquals("Foo", foo.name.asString())
+
+            val bar = finder.findClass(JavaClassFinder.Request(ClassId(FqName("lib"), Name.identifier("Bar"))))
+            assertNotNull(bar, "Expected to find lib.Bar from a single-file root in a zip")
+        }
+    }
+
+    @Test
+    fun testSourceRootWithFailingDirectoryIteration(@TempDir tempDir: Path) {
+        // The first source root lives on a file system whose directory streams fail during
+        // iteration — which surfaces as an unchecked DirectoryIteratorException, not an
+        // IOException. Indexing must treat the failed listing as a miss instead of aborting:
+        // the broken root's class is not found, and the other roots are still searched.
+        val brokenRoot = tempDir.resolve("broken")
+        val boomedFile = brokenRoot.resolve("com/example/Boomed.java")
+        boomedFile.parent.createDirectories()
+        boomedFile.writeText("package com.example;\npublic class Boomed {}\n")
+        val goodRoot = tempDir.resolve("good")
+        val fineFile = goodRoot.resolve("com/example/Fine.java")
+        fineFile.parent.createDirectories()
+        fineFile.writeText("package com.example;\npublic class Fine {}\n")
+
+        val finder = JavaClassFinderOverAstImpl(listOf(FailingDirectoryIterationFileSystem.wrap(brokenRoot), goodRoot))
+
+        val boomedId = ClassId(FqName("com.example"), Name.identifier("Boomed"))
+        assertNull(finder.findClass(JavaClassFinder.Request(boomedId)), "com.example.Boomed must be a miss, not an error")
+        val fineId = ClassId(FqName("com.example"), Name.identifier("Fine"))
+        val fine = finder.findClass(JavaClassFinder.Request(fineId))
+        assertNotNull(fine, "Other roots must still be searched when one root's listing fails")
+        assertEquals("Fine", fine.name.asString())
+
+        // The broken root contributes no sub-packages and no classes; the good root still does.
+        assertEquals(listOf(FqName("com.example")), finder.subPackagesOf(FqName("com")).toList())
+        assertEquals(setOf("Fine"), finder.knownClassNamesInPackage(FqName("com.example")))
+    }
+}
+
+// A file system whose directory streams fail during iteration, which a real provider surfaces
+// as the unchecked DirectoryIteratorException rather than an IOException. Everything else
+// delegates to the default file system. Exists for testing purposes only.
+private object FailingDirectoryIterationFileSystem : FileSystem() {
+    private val delegate: FileSystem = FileSystems.getDefault()
+
+    override fun provider(): FileSystemProvider = FailingDirectoryIterationProvider
+
+    override fun close() = Unit
+
+    override fun isOpen(): Boolean = delegate.isOpen
+
+    override fun isReadOnly(): Boolean = delegate.isReadOnly
+
+    override fun getSeparator(): String = delegate.separator
+
+    override fun getRootDirectories(): MutableIterable<Path> = delegate.rootDirectories
+
+    override fun getFileStores(): MutableIterable<FileStore> = delegate.fileStores
+
+    override fun supportedFileAttributeViews(): MutableSet<String> = delegate.supportedFileAttributeViews()
+
+    override fun getPath(first: String, vararg more: String): Path = wrap(delegate.getPath(first, *more))
+
+    override fun getPathMatcher(syntaxAndPattern: String): PathMatcher = delegate.getPathMatcher(syntaxAndPattern)
+
+    override fun getUserPrincipalLookupService(): UserPrincipalLookupService = delegate.userPrincipalLookupService
+
+    override fun newWatchService(): WatchService = delegate.newWatchService()
+
+    fun wrap(delegatePath: Path): Path =
+        if (delegatePath is FailingDirectoryIterationPath) delegatePath else FailingDirectoryIterationPath(delegatePath)
+}
+
+private object FailingDirectoryIterationProvider : FileSystemProvider() {
+    private val delegate: FileSystemProvider = FileSystems.getDefault().provider()
+
+    private fun Path.toDelegatePath(): Path = (this as? FailingDirectoryIterationPath)?.delegate ?: this
+
+    override fun getScheme(): String = delegate.scheme
+
+    override fun newFileSystem(uri: URI, env: MutableMap<String, *>): FileSystem = throw UnsupportedOperationException()
+
+    override fun getFileSystem(uri: URI): FileSystem = throw UnsupportedOperationException()
+
+    override fun getPath(uri: URI): Path = throw UnsupportedOperationException()
+
+    override fun newByteChannel(
+        path: Path,
+        options: MutableSet<out OpenOption>,
+        vararg attrs: FileAttribute<*>,
+    ): SeekableByteChannel = delegate.newByteChannel(path.toDelegatePath(), options, *attrs)
+
+    override fun newDirectoryStream(dir: Path, filter: DirectoryStream.Filter<in Path>): DirectoryStream<Path> {
+        val stream = delegate.newDirectoryStream(dir.toDelegatePath(), filter)
+        return object : DirectoryStream<Path> {
+            override fun iterator(): MutableIterator<Path> = object : MutableIterator<Path> {
+                // The stream opens fine; iteration fails like an I/O error during listing on a
+                // real file system does, wrapped into the unchecked DirectoryIteratorException.
+                override fun hasNext(): Boolean =
+                    throw DirectoryIteratorException(IOException("simulated I/O error while listing"))
+
+                override fun next(): Path =
+                    throw DirectoryIteratorException(IOException("simulated I/O error while listing"))
+
+                override fun remove() = throw UnsupportedOperationException()
+            }
+
+            override fun close() = stream.close()
+        }
+    }
+
+    override fun createDirectory(dir: Path, vararg attrs: FileAttribute<*>) {
+        delegate.createDirectory(dir.toDelegatePath(), *attrs)
+    }
+
+    override fun delete(path: Path) {
+        delegate.delete(path.toDelegatePath())
+    }
+
+    override fun copy(source: Path, target: Path, vararg options: CopyOption) {
+        delegate.copy(source.toDelegatePath(), target.toDelegatePath(), *options)
+    }
+
+    override fun move(source: Path, target: Path, vararg options: CopyOption) {
+        delegate.move(source.toDelegatePath(), target.toDelegatePath(), *options)
+    }
+
+    override fun isSameFile(path: Path, path2: Path): Boolean =
+        delegate.isSameFile(path.toDelegatePath(), path2.toDelegatePath())
+
+    override fun isHidden(path: Path): Boolean = delegate.isHidden(path.toDelegatePath())
+
+    override fun getFileStore(path: Path): FileStore = delegate.getFileStore(path.toDelegatePath())
+
+    override fun checkAccess(path: Path, vararg modes: AccessMode) {
+        delegate.checkAccess(path.toDelegatePath(), *modes)
+    }
+
+    override fun <V : FileAttributeView> getFileAttributeView(path: Path, type: Class<V>, vararg options: LinkOption): V? =
+        delegate.getFileAttributeView(path.toDelegatePath(), type, *options)
+
+    override fun <A : BasicFileAttributes> readAttributes(path: Path, type: Class<A>, vararg options: LinkOption): A =
+        delegate.readAttributes(path.toDelegatePath(), type, *options)
+
+    override fun readAttributes(path: Path, attributes: String, vararg options: LinkOption): MutableMap<String, Any> =
+        delegate.readAttributes(path.toDelegatePath(), attributes, *options)
+
+    override fun setAttribute(path: Path, attribute: String, value: Any, vararg options: LinkOption) {
+        delegate.setAttribute(path.toDelegatePath(), attribute, value, *options)
+    }
+}
+
+private class FailingDirectoryIterationPath(
+    val delegate: Path,
+) : Path by delegate {
+    override fun getFileSystem(): FileSystem = FailingDirectoryIterationFileSystem
 }
