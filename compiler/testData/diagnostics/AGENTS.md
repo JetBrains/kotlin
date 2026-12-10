@@ -208,10 +208,13 @@ diagnostic tests), `RUN_PIPELINE_TILL` declares the last phase the test is expec
 
 - `update` adds a missing directive and promotes one the test can pass: a plain run fails with "Phase FRONTEND could be promoted to
   CODEGEN". `DISABLE_NEXT_PHASE_SUGGESTION` turns the promotion off.
-- `update` doesn't demote: if an intended error makes the test fail at an earlier phase, set the directive to that phase by hand.
+- `update` doesn't demote the phase of an existing file: if an intended error makes the test fail at an earlier phase, set the directive
+  to that phase by hand.
 - The golden test's edits of `RUN_PIPELINE_TILL` go into the `.kt` file and its variants, except those whose runners check their own
   phase: `.disabled.kt`, `.contextSensitive.kt` and `.noAliasExpansion.kt`. Such a runner may stop at another phase, so `update` writes
-  its `RUN_PIPELINE_TILL` into its own variant. `GENERATED_FIR_TAGS` go into all variants except `.disabled.kt`.
+  its `RUN_PIPELINE_TILL` into its own variant. A variant `update` creates in the run would copy the phase of the `.kt` file, so it gets
+  the phase where its runner stops on compilation errors, even an earlier one; the test passes on its rerun within the run (`RECOVERED`).
+  `GENERATED_FIR_TAGS` go into all variants except `.disabled.kt`.
 
 ### Dumps
 

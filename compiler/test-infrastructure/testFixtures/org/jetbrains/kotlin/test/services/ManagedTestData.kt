@@ -62,8 +62,15 @@ class ManagedTestData(private val testServices: TestServices, val variantChain: 
      */
     internal fun initBaseTestDataFile(baseTestDataFile: File): File {
         this.baseTestDataFile = baseTestDataFile
-        return ManagedTestAssertions.findExpectedFile(baseTestDataFile.toPath(), variantChain, extension).toFile()
+        val expectedFile = ManagedTestAssertions.findExpectedFile(baseTestDataFile.toPath(), variantChain, extension).toFile()
+        readsWriteTargetFile = expectedFile.toPath().normalizedAbsolute().toFile() == writeTargetFile
+        return expectedFile
     }
+
+    /**
+     * Whether the test reads [writeTargetFile], i.e., whether it existed when the test started, see [updateNewWriteTargetFile].
+     */
+    private var readsWriteTargetFile: Boolean = false
 
     /**
      * The extension of the test data, which its variants go before, e.g., `.test.kts` for `foo.ll.test.kts`.
@@ -215,6 +222,16 @@ class ManagedTestData(private val testServices: TestServices, val variantChain: 
             extension = extension,
             mode = if (updatesTestData) TestDataManagerMode.UPDATE else TestDataManagerMode.CHECK,
         )
+    }
+
+    /**
+     * Applies [edit] to the variant [writeTargetFile] in `updateTestData` if the test doesn't read it, as it didn't exist when the test
+     * started. `updateTestData` creates such a variant in this run as a copy of the test data the test falls back to, e.g., with its
+     * `RUN_PIPELINE_TILL`, which nobody chose for the variant, unlike in an existing one.
+     */
+    fun updateNewWriteTargetFile(edit: (String) -> String) {
+        if (!updatesTestData || variantChain.isEmpty() || readsWriteTargetFile) return
+        assertWriteTargetFileUnchangedBy(edit)
     }
 
     /**
