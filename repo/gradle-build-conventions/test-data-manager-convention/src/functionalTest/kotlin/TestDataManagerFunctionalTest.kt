@@ -45,12 +45,8 @@ class TestDataManagerFunctionalTest {
         assertEquals(
             """
                 mode: CHECK
-                status: FAILED
-                tests: discovered 5, passed 2, failed 3, skipped 0
-                test errors:
-                  LLDiagnosticsCompilerLikeTestGenerated.testKt72704: java.lang.ExceptionInInitializerError
-                  LLPartialDiagnosticsCompilerLikeTestGenerated.testKt72704: java.lang.NoClassDefFoundError: Could not initialize class org.jetbrains.kotlin.test.services.configuration.JvmForeignAnnotationsConfigurator
-                  LLReversedDiagnosticsCompilerLikeTestGenerated.testKt72704: java.lang.NoClassDefFoundError: Could not initialize class org.jetbrains.kotlin.test.services.configuration.JvmForeignAnnotationsConfigurator
+                status: PASSED
+                tests: discovered 5, passed 5, failed 0, skipped 0
             """.trimIndent(),
             runTestDataManagerTask(
                 taskPath = ":analysis:low-level-api-fir:checkTestData",
@@ -60,7 +56,6 @@ class TestDataManagerFunctionalTest {
                     "analysis/low-level-api-fir/testData/getOrBuildFir/types/annotatedValueParameterType.kt",
                     "analysis/low-level-api-fir/testData/compilerLikeAnalysis/kt72704.kt",
                 ).joinToString(","),
-                expectFailure = true,
             ),
         )
     }
