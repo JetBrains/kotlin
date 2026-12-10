@@ -20,7 +20,7 @@ public actual fun <T> MutableList<T>.replaceAll(transformation: (T) -> T) {
     }
 }
 
-internal fun <T> Collection<T>.toMutableList(first: T, rest: Iterator<T>): MutableList<T> {
+internal fun <T> iteratorToMutableList(first: T, rest: Iterator<T>, sizeHint: Int): MutableList<T> {
     @Suppress("UNCHECKED_CAST")
-    return ArrayList.fromArray(iteratorToArray(first, rest, size) as Array<T>)
+    return ArrayList.fromArray(iteratorToArray(first, rest, sizeHint) as Array<T>)
 }
