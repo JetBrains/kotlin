@@ -89,6 +89,7 @@ internal class NativeKlibCompilationOperationImpl :
 
     override fun createAndPrepareCompilerArguments(): K2NativeCompilerArguments =
         compilerArguments.toCompilerArguments().also { compilerArguments ->
+            compilerArguments.disableDefaultScriptingPlugin = true // TODO (KT-84069)
             compilerArguments.produce = "library"
             compilerArguments.outputName = destination.absolutePathStringOrThrow()
         }
