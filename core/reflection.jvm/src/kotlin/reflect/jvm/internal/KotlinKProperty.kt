@@ -252,11 +252,12 @@ internal abstract class KotlinKProperty<out V>(
         ReflectionObjectRenderer.renderProperty(this)
 }
 
+@OptIn(ExperimentalCompanionBlocks::class)
 private fun KotlinKProperty<*>.findSyntheticMethodForAnnotations(): Method? {
     val (name, descriptor) = kmProperty.syntheticMethodForAnnotations ?: return null
     val container = originalContainer
     val specialAnnotationContainer = container
-        .takeIf { (it as? MemberContainer<*>)?.classKind == ClassKind.INTERFACE }
+        .takeIf { (it as? MemberContainer<*>)?.classKind == ClassKind.INTERFACE && !kmProperty.isCompanionBlockMember }
         ?.jClass?.classes?.firstOrNull { it.simpleName == JvmAbi.DEFAULT_IMPLS_CLASS_NAME }
         ?.kotlin as KDeclarationContainerImpl?
     return specialAnnotationContainer?.findMethodBySignature(name, descriptor)
