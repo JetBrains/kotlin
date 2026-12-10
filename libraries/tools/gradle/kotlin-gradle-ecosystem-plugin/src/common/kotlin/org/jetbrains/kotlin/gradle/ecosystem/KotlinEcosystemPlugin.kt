@@ -7,7 +7,6 @@
     DelicateKotlinGradlePluginApi::class,
     ExperimentalKotlinGradlePluginApi::class,
     ExperimentalNpmDependencyManagementDsl::class,
-    ExperimentalNodeJsToolchainDsl::class,
 )
 
 package org.jetbrains.kotlin.gradle.ecosystem
@@ -16,16 +15,14 @@ import org.gradle.api.Plugin
 import org.gradle.api.initialization.Settings
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.npm.*
-import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
 import org.jetbrains.kotlin.gradle.ecosystem.internal.KotlinEcosystemExtensionImpl
 import org.jetbrains.kotlin.gradle.ecosystem.internal.isRootProject
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.isKotlinSharedNpmProjectEnabled
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.registerKotlinSharedNpmProjectsRegistry
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.setNpmDependencyManagementConventions
 
 abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
 
@@ -37,33 +34,11 @@ abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
             settings,
         ) as KotlinEcosystemExtensionImpl
 
-        setNpmDependencyManagementConventions(settings, kotlin.js.npmDependencyManagement)
-        setNpmDependencyManagementConventions(settings, kotlin.wasmJs.npmDependencyManagement)
+        for (npmDependencyManagement in listOf(kotlin.js.npmDependencyManagement, kotlin.wasmJs.npmDependencyManagement)) {
+            setNpmDependencyManagementConventions(npmDependencyManagement, settings.layout.settingsDirectory, settings.providers)
+        }
 
         setupKotlinSharedNpmProject(settings)
-    }
-
-    private fun setNpmDependencyManagementConventions(
-        settings: Settings,
-        npmDeps: NpmDependencyManagementDsl,
-    ) {
-        npmDeps.ignoreScripts.convention(true)
-        npmDeps.sharedNpmDependenciesMode.convention(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT)
-        npmDeps.lockFile.directory.convention(
-            when (npmDeps) {
-                is JsNpmDependencyManagementDsl -> settings.layout.settingsDirectory.dir("kotlin-js-store")
-                is WasmJsNpmDependencyManagementDsl -> settings.layout.settingsDirectory.dir("kotlin-js-store/wasm")
-                else -> error("Unexpected ${npmDeps::class} instance")
-            }
-        )
-        npmDeps.lockFile.mismatchReport.convention(NpmLockFileMismatchReport.FAIL)
-        npmDeps.lockFile.reportNewLockFile.convention(false)
-        npmDeps.lockFile.autoReplace.convention(false)
-        npmDeps.nodeJsVersionForDependencyResolution.convention(
-            settings.providers.gradleProperty("kotlin.defaultNodeJsVersion")
-                .orElse("24.22.1")
-                .map(::NodeJsVersion)
-        )
     }
 
     private fun setupKotlinSharedNpmProject(settings: Settings) {
