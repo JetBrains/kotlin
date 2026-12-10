@@ -55,7 +55,6 @@ private fun wasiPrintImpl(
                 // TODO(REVIEW) could optimize this to not use the high-level wit-bindgen generated write, but instead directly use the __wasm_import_write function and do canonical ABI related stuff by hand. Would save one set of list copies.
                 listToWrite.add(data[i.toInt()].toUByte())
             } else {
-                // TODO(REVIEW) probably delete the assert?
                 assert(newLine)
                 // NOTE: this also takes care of the case in which data was null to begin with
                 listToWrite.add('\n'.code.toUByte())
