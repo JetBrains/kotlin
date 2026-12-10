@@ -73,12 +73,21 @@ fun upperAndLowerSmartCastStable(x: Any) {
 fun upperSmartCastStableLowerUnstable(x: Any) {
     var x = x
     if (x !is (String | E1)) return
-    
+
     val closure = { x = E1("") }
     if (x is E1) return
 
     x<!UNSAFE_CALL!>.<!>length
 }
 
+fun narrow(x: E1? | O1): O1? {
+    if (x is E1) return null
+    return x
+}
+
+fun keep(x: E1? | O1): String? {
+    if (x is O1) return null
+    return x?.e1Prop
+}
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, ifExpression, isExpression, smartcast */
