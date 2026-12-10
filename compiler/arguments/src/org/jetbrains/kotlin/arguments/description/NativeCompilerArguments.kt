@@ -1140,7 +1140,6 @@ The default value is 1.""".asReleaseDependent()
         restrictedToCompilerPhase = KotlinCompilerPhase.BACKEND_COMPILATION
     }
 
-    @OptIn(ExperimentalArgumentApi::class)
     compilerArgument {
         name = "Xllvm-isel"
         description = """LLVM instruction selector used when generating machine code:
@@ -1156,6 +1155,7 @@ The default value is 1.""".asReleaseDependent()
         )
     }
 
+    @OptIn(ExperimentalArgumentApi::class)
     compilerArgument {
         name = "Xmanifest-native-targets"
         description =
