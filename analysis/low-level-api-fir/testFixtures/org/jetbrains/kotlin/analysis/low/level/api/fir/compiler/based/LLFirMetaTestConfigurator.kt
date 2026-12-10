@@ -11,7 +11,8 @@ import org.jetbrains.kotlin.test.utils.llFirTestDataFile
 import java.io.File
 
 /**
- * Uses `.ll.kt` test data if available.
+ * Uses `.ll.kt` test data if available. Not used by the managed LL tests, which read the expected file of their variant chain instead
+ * (see `ManagedTestDataConfigurator`).
  */
 class LLFirMetaTestConfigurator(testServices: TestServices) : MetaTestConfigurator(testServices) {
     override fun transformTestDataPath(testDataFileName: String): String {
