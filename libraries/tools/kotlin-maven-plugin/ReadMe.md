@@ -19,7 +19,7 @@ See also [root ReadMe.md, section "Building"](../../../ReadMe.md#building).
 
 Then you can build maven artifacts with Maven:
 
-    ./mvnw install
+    cd libraries && ./mvnw install
 
 If your maven build is failing with Out-Of-Memory errors, set JVM options for maven in `MAVEN_OPTS` environment variable like this:
 
@@ -29,14 +29,15 @@ If your maven build is failing with Out-Of-Memory errors, set JVM options for ma
 
 You should be able to work with both Gradle and Maven modules in the same IDEA project. Follow these steps to properly set up the Maven integration:
 
-1. Run `./gradlew install publish` to get things bootstrapped.
-2. Open IDEA settings, Go to Build, Execution, Deployment | Build Tools | Maven.
-3. Select "Use settings from .mvn/maven.config".
-4. Check the "Override" checkbox next to "User settings file" and provide the path to `maven-settings.xml` from libraries/ directory.
-5. Switch to Maven | Runner tab and Select Delegate IDE build/run actions to Maven.
-6. Check "Skip Tests" for quick builds.
-7. And make sure JDK 17 is selected as a JDK for Maven.
-8. Switch to "Running Tests" tab and make sure options to pass (argLine, systemPropertyVariables, etc..) from maven-surefire-plugin are set.
+1. Run `./gradlew install publish` from the repository root to get things bootstrapped.
+2. Right click on the `libraries/pom.xml` file and select "Add as Maven Project".
+3. Open IDEA settings, Go to Build, Execution, Deployment | Build Tools | Maven.
+4. Select "Use settings from .mvn/maven.config".
+5. Check the "Override" checkbox next to "User settings file" and provide the path to `maven-settings.xml` from libraries/ directory.
+6. Switch to Maven | Runner tab and Select Delegate IDE build/run actions to Maven.
+7. Check "Skip Tests" for quick builds.
+8. And make sure JDK 17 is selected as a JDK for Maven.
+9. Switch to "Running Tests" tab and make sure options to pass (argLine, systemPropertyVariables, etc..) from maven-surefire-plugin are set.
 
 * Q: Do I need to provide configure any JDKs in Environment variables?
 * A: No, you don't have to. There is the CompositeJDKProvider that will try automatically to find JDKs in the system. 
@@ -74,5 +75,8 @@ export JDK_17_0=path-to-jdk-17
 # export other JDK_XX_0 variables if needed
 
 # now run tests like so
-./mvnw -pl tools/kotlin-maven-plugin-test integration-test
+./mvnw -pl tools/kotlin-maven-plugin-test test
 ```
+
+Note that `integration-test` and `verify` goals are also available, but are optimized for CI runs and are not well suited for local 
+development.
