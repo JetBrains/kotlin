@@ -107,24 +107,22 @@ internal fun KotlinNativeCompilation.resolvableApiConfiguration(): Configuration
 }
 
 private fun Project.createLinkTask(binary: NativeBinary) {
-    // workaround for too late compilation compilerOptions creation
-    // which leads to not able run project.afterEvaluate because of wrong context
-    // this afterEvaluate comes from NativeCompilerOptions
-    @Suppress("DEPRECATION") val compilationCompilerOptions = binary.compilation.compilerOptions
-
     val linkTask = registerTask<KotlinNativeLink>(
         binary.linkTaskName, listOf(binary)
     ) { task ->
         val target = binary.target
-        val compilation = binary.compilation
+        // binary.compilation can change after this task is realized, so read it lazily (KT-74564)
+        val compilation = providers.provider { binary.compilation }
+        val compileTask = compilation.flatMap { it.compileTaskProvider }
 
         task.group = BasePlugin.BUILD_GROUP
         task.description = "Links ${binary.outputKind.description} '${binary.name}' for a target '${target.name}'."
-        task.dependsOn(compilation.compileTaskProvider)
+        task.dependsOn(compileTask)
 
         val enabledOnCurrentHost = binary.konanTarget.enabledOnCurrentHostForBinariesCompilation
         task.enabled = enabledOnCurrentHost
-        task.toolOptions.freeCompilerArgs.value(compilationCompilerOptions.options.freeCompilerArgs)
+        @Suppress("DEPRECATION")
+        task.toolOptions.freeCompilerArgs.value(compilation.flatMap { it.compilerOptions.options.freeCompilerArgs })
         task.toolOptions.freeCompilerArgs.addAll(providers.provider { PropertiesProvider(project).nativeLinkArgs })
         task.runViaBuildToolsApi.value(false).disallowChanges() // K/N is not yet supported
         task.generateCompilerRefIndex.value(false).disallowChanges() // CRI requires BTA, which is not supported for K/N
@@ -134,21 +132,20 @@ private fun Project.createLinkTask(binary: NativeBinary) {
         // Gradle build cache transforms symlinks into regular files https://guides.gradle.org/using-build-cache/#symbolic_links
         task.outputs.cacheIf { task.outputKind != CompilerOutputKind.FRAMEWORK }
 
-        task.source(compilation.compileTaskProvider.flatMap { it.outputFile })
+        task.source(compileTask.flatMap { it.outputFile })
         task.includes.clear() // we need to include non '.kt' or '.kts' files
         task.disallowSourceChanges()
 
-        task.apiFiles.from({ compilation.resolvableApiConfiguration().incoming.files })
+        task.apiFiles.from({ binary.compilation.resolvableApiConfiguration().incoming.files })
 
         task.kotlinCompilerArgumentsLogLevel
             .value(project.kotlinPropertiesProvider.kotlinCompilerArgumentsLogLevel)
             .finalizeValueOnRead()
 
-        val externalDependenciesBuilder = ExternalDependenciesBuilder(project, compilation)
         task.externalDependenciesBuildCompilerArgs
             .value(
                 project.providers.provider {
-                    externalDependenciesBuilder.buildCompilerArgs()
+                    ExternalDependenciesBuilder(project, binary.compilation).buildCompilerArgs()
                 }
             )
             .disallowChanges()

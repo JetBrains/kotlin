@@ -10,7 +10,10 @@ import org.gradle.api.tasks.TaskInstantiationException
 import org.jetbrains.kotlin.gradle.dependencyResolutionTests.mavenCentralCacheRedirector
 import org.jetbrains.kotlin.gradle.dependencyResolutionTests.kotlinBuildDeps
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS
+import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
+import org.jetbrains.kotlin.gradle.util.assertDependsOn
+import org.jetbrains.kotlin.gradle.util.assertNotDependsOn
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.isParallelismLimitServiceRegistered
@@ -84,6 +87,72 @@ class KotlinNativeLinkTest {
                 iosSimulatorArm64().binaries.framework { }
             }
         }.evaluate()
+    }
+
+    @Test
+    fun `KT-74564 - eager KotlinNativeLink task instantiation - links the compilation assigned to the binary`() {
+        val project = buildProjectWithMPP {
+            // Instantiate the link task before the binary gets its compilation
+            tasks.withType(KotlinNativeLink::class.java).all { }
+            kotlin {
+                linuxX64 {
+                    val foo = compilations.create("foo")
+                    binaries.executable { compilation = foo }
+                }
+            }
+        }.evaluate()
+
+        val linkTask = project.tasks.getByName("linkDebugExecutableLinuxX64") as KotlinNativeLink
+        val compileMain = project.tasks.getByName("compileKotlinLinuxX64") as KotlinNativeCompile
+        val compileFoo = project.tasks.getByName("compileFooKotlinLinuxX64") as KotlinNativeCompile
+        linkTask.assertDependsOn(compileFoo)
+        linkTask.assertNotDependsOn(compileMain)
+
+        // `sources` skips files that don't exist, so put one into each klib
+        val klibFiles = listOf(compileMain, compileFoo).map { compile ->
+            compile.outputFile.get().resolve("manifest").also {
+                it.parentFile.mkdirs()
+                it.createNewFile()
+            }
+        }
+        assertEquals(setOf(klibFiles.last()), linkTask.sources.files)
+    }
+
+    @Test
+    fun `KT-74564 - eager KotlinNativeLink task instantiation - apiFiles come from the compilation assigned to the binary`() {
+        val project = buildProjectWithMPP {
+            // The api configuration of the main compilation resolves the stdlib
+            repositories.kotlinBuildDeps()
+            repositories.mavenCentralCacheRedirector()
+            tasks.withType(KotlinNativeLink::class.java).all { }
+            kotlin {
+                linuxX64 {
+                    val foo = compilations.create("foo")
+                    foo.defaultSourceSet.dependencies { api(files("api.klib")) }
+                    binaries.executable { compilation = foo }
+                }
+            }
+        }.evaluate()
+
+        val linkTask = project.tasks.getByName("linkDebugExecutableLinuxX64") as KotlinNativeLink
+        assertEquals(setOf(project.file("api.klib")), linkTask.apiFiles.files)
+    }
+
+    @Test
+    fun `KT-74564 - link task takes freeCompilerArgs from the compilation assigned to the binary`() {
+        val project = buildProjectWithMPP {
+            kotlin {
+                linuxX64 {
+                    val foo = compilations.create("foo")
+                    @Suppress("DEPRECATION")
+                    foo.compilerOptions.options.freeCompilerArgs.add("-Xfoo")
+                    binaries.executable { compilation = foo }
+                }
+            }
+        }.evaluate()
+
+        val linkTask = project.tasks.getByName("linkDebugExecutableLinuxX64") as KotlinNativeLink
+        assertEquals(listOf("-Xfoo"), linkTask.toolOptions.freeCompilerArgs.get())
     }
 
     @Test

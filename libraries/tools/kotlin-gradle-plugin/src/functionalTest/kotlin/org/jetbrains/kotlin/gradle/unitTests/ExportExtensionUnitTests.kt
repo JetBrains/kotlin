@@ -2675,6 +2675,26 @@ class ExportExtensionSwiftPackageIntegrationTests {
     }
 
     @Test
+    fun `KT-74564 - link task depends on the swift package compilation when binaries read freeCompilerArgs`() {
+        val project = exportDslProject(
+            multiplatform = {
+                iosArm64 {
+                    // += reads freeCompilerArgs, which instantiates the link task
+                    binaries.configureEach { it.freeCompilerArgs += "-Xfoo" }
+                }
+            }
+        ) {
+            exportExtension.swift {
+                moduleName.set("Shared")
+                swiftPackageIntegration { }
+            }
+        }
+
+        val linkTask = project.tasks.getByName("linkSwiftPackageBinaryDebugStaticIosArm64")
+        linkTask.assertDependsOn(project.tasks.getByName("compileSwiftPackageMainKotlinIosArm64"))
+    }
+
+    @Test
     fun `test the generate task combines the swift export output of every apple target`() {
         val project = exportDslProject(multiplatform = { iosArm64(); iosSimulatorArm64(); macosArm64() }) {
             exportExtension.swift {
