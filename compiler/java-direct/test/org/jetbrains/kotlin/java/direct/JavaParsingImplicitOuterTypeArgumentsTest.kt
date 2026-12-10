@@ -243,7 +243,7 @@ private fun finderOver(tempDir: Path, classIds: Set<ClassId>, vararg files: Pair
     }
     val symbols = classIds.associateWith { libraryClassSymbol(it) }
     val session = JavaParsingTestBase().createSessionWithSymbols(symbols)
-    return JavaClassFinderOverAstImpl(session, listOf(tempDir.toFile()))
+    return JavaClassFinderOverAstImpl(session, listOf(tempDir))
 }
 
 private fun JavaClassFinderOverAstImpl.findTopLevelClass(fqName: String): JavaClass {
