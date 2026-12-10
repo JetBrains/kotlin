@@ -578,16 +578,11 @@ internal class SirFlowFromKtSymbol(
         else -> throw IllegalArgumentException("Unsupported flow kind: ${ktSymbol.classId}")
     }
 
-    internal inner class SirExistentialProtocolImplementation : SirExistentialProtocolImplementationFromKtSymbol(this@SirFlowFromKtSymbol) {
-        override val protocols: List<SirProtocol>
-            get() = super.protocols + supportProtocol
-    }
-
     override val protocols: List<SirProtocol> by lazy {
         super.protocols + supportProtocol
     }
 
     override val existentialExtension: SirExtension by lazy {
-        SirExistentialProtocolImplementation()
+        SirExistentialProtocolImplementationFromKtSymbol(this)
     }
 }
