@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.objcexport
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.*
+import org.jetbrains.kotlin.analysis.api.symbols.markers.KaAnnotatedSymbol
+import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
  * Returns `deprecated`, `unavailable` or null
@@ -23,13 +25,14 @@ import org.jetbrains.kotlin.analysis.api.symbols.*
 @OptIn(KaExperimentalApi::class)
 context(session: KaSession)
 internal fun getObjCDeprecationStatus(symbol: KaSymbol): String? {
-    return symbol.deprecation?.toDeprecationAttribute() ?: if (symbol.isConstructor) {
-        symbol.containingDeclaration?.deprecation?.toDeprecationAttribute()
+    return symbol.deprecation?.toDeprecationAttribute(symbol) ?: if (symbol.isConstructor) {
+        symbol.containingDeclaration?.let { it.deprecation?.toDeprecationAttribute(it) }
     } else null
 }
 
 @KaExperimentalApi
-private fun KaDeprecation.toDeprecationAttribute(): String? {
+context(session: KaSession)
+private fun KaDeprecation.toDeprecationAttribute(symbol: KaSymbol): String? {
     val attribute = when (level) {
         KaDeprecationLevel.WARNING -> "deprecated"
         KaDeprecationLevel.ERROR, KaDeprecationLevel.HIDDEN -> "unavailable"
@@ -37,8 +40,19 @@ private fun KaDeprecation.toDeprecationAttribute(): String? {
     }
 
     // TODO: consider avoiding code generation for unavailable.
+    val message = symbol.findDeprecatedMessage()
+        ?: (symbol as? KaPropertyAccessorSymbol)?.containingDeclaration?.findDeprecatedMessage()
+        ?: ""
 
-    return renderDeprecationAttribute(attribute, message = "")
+    return renderDeprecationAttribute(attribute, message)
+}
+
+private fun KaSymbol.findDeprecatedMessage(): String? {
+    val annotatedSymbol = this as? KaAnnotatedSymbol ?: return null
+    val annotation = annotatedSymbol.annotations[StandardClassIds.Annotations.Deprecated].firstOrNull() ?: return null
+    return annotation
+        .findArgument(StandardClassIds.Annotations.ParameterNames.deprecatedMessage.identifier)
+        ?.resolveStringConstantValue()
 }
 
 private fun renderDeprecationAttribute(attribute: String, message: String) = "$attribute(${quoteAsCStringLiteral(message)})"

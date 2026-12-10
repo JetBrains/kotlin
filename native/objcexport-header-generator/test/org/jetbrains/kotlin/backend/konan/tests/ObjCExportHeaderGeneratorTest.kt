@@ -471,11 +471,7 @@ class ObjCExportHeaderGeneratorTest(private val generator: HeaderGenerator) {
         doTest(headersTestDataDir.resolve("objectWithReservedName"))
     }
 
-    /**
-     * Depends on unimplemented AA deprecation message: KT-67823
-     */
     @Test
-    @TodoAnalysisApi
     fun `test - deprecatedHidden`() {
         doTest(headersTestDataDir.resolve("deprecatedHidden"))
     }
@@ -501,11 +497,7 @@ class ObjCExportHeaderGeneratorTest(private val generator: HeaderGenerator) {
         doTest(headersTestDataDir.resolve("privateTopLevelClassProperty"))
     }
 
-    /**
-     * Depends on unimplemented AA deprecation message: KT-67823
-     */
     @Test
-    @TodoAnalysisApi
     fun `test - deprecatedWarningAndError`() {
         doTest(headersTestDataDir.resolve("deprecatedWarningAndError"))
     }
