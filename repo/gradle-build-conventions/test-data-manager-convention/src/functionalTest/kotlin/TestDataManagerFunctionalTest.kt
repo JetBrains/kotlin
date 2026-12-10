@@ -39,6 +39,31 @@ class TestDataManagerFunctionalTest {
             runPsiImplTask("updateTestData"),
         )
     }
+
+    @Test
+    fun `checkTestData runs the compiler-based tests of a later group`() {
+        assertEquals(
+            """
+                mode: CHECK
+                status: FAILED
+                tests: discovered 5, passed 2, failed 3, skipped 0
+                test errors:
+                  LLDiagnosticsCompilerLikeTestGenerated.testKt72704: java.lang.ExceptionInInitializerError
+                  LLPartialDiagnosticsCompilerLikeTestGenerated.testKt72704: java.lang.NoClassDefFoundError: Could not initialize class org.jetbrains.kotlin.test.services.configuration.JvmForeignAnnotationsConfigurator
+                  LLReversedDiagnosticsCompilerLikeTestGenerated.testKt72704: java.lang.NoClassDefFoundError: Could not initialize class org.jetbrains.kotlin.test.services.configuration.JvmForeignAnnotationsConfigurator
+            """.trimIndent(),
+            runTestDataManagerTask(
+                taskPath = ":analysis:low-level-api-fir:checkTestData",
+                projectDirectory = "analysis/low-level-api-fir",
+                testDataPath = listOf(
+                    // Its tests have no variants, so they run in the first group, and the compiler-based tests run after it
+                    "analysis/low-level-api-fir/testData/getOrBuildFir/types/annotatedValueParameterType.kt",
+                    "analysis/low-level-api-fir/testData/compilerLikeAnalysis/kt72704.kt",
+                ).joinToString(","),
+                expectFailure = true,
+            ),
+        )
+    }
 }
 
 private fun runPsiImplTask(taskName: String): String = runTestDataManagerTask(
@@ -52,11 +77,18 @@ private fun runPsiImplTask(taskName: String): String = runTestDataManagerTask(
 
 /**
  * Runs the test data manager task [taskPath] on [testDataPath] and returns the report of its module in a readable form.
+ *
+ * @param expectFailure whether the task is expected to fail, as it does when the check finds problems
  */
-private fun runTestDataManagerTask(taskPath: String, projectDirectory: String, testDataPath: String): String {
+private fun runTestDataManagerTask(
+    taskPath: String,
+    projectDirectory: String,
+    testDataPath: String,
+    expectFailure: Boolean = false,
+): String {
     val runId = UUID.randomUUID().toString()
     val gradleUserHome = System.getenv("GRADLE_USER_HOME") ?: error("Missing 'GRADLE_USER_HOME' environment variable")
-    val result = GradleRunner.create()
+    val runner = GradleRunner.create()
         .withProjectDir(File("").absoluteFile)
         .withTestKitDir(File(gradleUserHome))
         // The manager runs all managed tests, also when the environment requests a subset of the tests
@@ -68,7 +100,8 @@ private fun runTestDataManagerTask(taskPath: String, projectDirectory: String, t
             "-Dorg.gradle.daemon.idletimeout=${10.seconds.inWholeMilliseconds}",
         )
         .forwardOutput()
-        .build()
+
+    val result = if (expectFailure) runner.buildAndFail() else runner.build()
 
     val reportFile = File("$projectDirectory/build/test-data-manager/$runId.json")
     assertTrue(reportFile.exists(), "No report of the run in $reportFile\nOutput:\n${result.output}")
@@ -81,6 +114,11 @@ private fun formatReport(report: Map<*, *>): String = buildString {
     val tests = report["tests"] as Map<*, *>
     appendLine("tests: discovered ${tests["discovered"]}, passed ${tests["passed"]}, failed ${tests["failed"]}, skipped ${tests["skipped"]}")
     appendList("run errors", report["runErrors"] as List<*>) { it.toString().lineSequence().first() }
+    appendList("test errors", (report["testErrors"] as List<*>).sortedBy { (it as Map<*, *>)["test"].toString() }) { error ->
+        error as Map<*, *>
+        val message = (error["message"] as String?)?.lineSequence()?.first()
+        listOfNotNull(error["test"], error["exception"], message).joinToString(": ")
+    }
     appendList("file actions", report["fileActions"] as List<*>) { it.toString() }
 }.trimEnd()
 
