@@ -12,8 +12,8 @@ import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.PackageManagerEnvironment
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.UsesNodeJsToolchainService
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
-import org.jetbrains.kotlin.gradle.tasks.nodejs.UsesNodeJsToolchainService
 
 @ObsoleteNpmDependencyModel
 @OptIn(ExperimentalNodeJsToolchainDsl::class)

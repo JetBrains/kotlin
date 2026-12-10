@@ -1881,10 +1881,6 @@ public abstract interface class org/jetbrains/kotlin/gradle/tasks/abi/KotlinLega
 	public abstract fun getDumpDir ()Lorg/gradle/api/provider/Provider;
 }
 
-public abstract interface class org/jetbrains/kotlin/gradle/tasks/nodejs/UsesNodeJsToolchainService : org/gradle/api/Task {
-	public abstract fun getNodeJsToolchainService ()Lorg/gradle/api/provider/Property;
-}
-
 public abstract interface class org/jetbrains/kotlin/project/model/LanguageSettings {
 	public abstract fun getApiVersion ()Ljava/lang/String;
 	public abstract fun getEnabledLanguageFeatures ()Ljava/util/Set;
