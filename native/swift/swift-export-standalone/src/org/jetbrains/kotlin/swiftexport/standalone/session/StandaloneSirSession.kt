@@ -35,6 +35,7 @@ internal class StandaloneSirSession(
     val targetPackageFqName: FqName? = null,
     val referencedTypeHandler: SirKaClassReferenceHandler? = null,
     override val collectionsV2: Boolean = false,
+    private val bridgeModuleNames: Map<String, String> = emptyMap(),
 ) : SirSession {
 
     override val declarationNamer = SirDeclarationNamerImpl()
@@ -78,5 +79,5 @@ internal class StandaloneSirSession(
     override val childrenProvider = SirDeclarationChildrenProviderImpl(sirSession)
 
     override val bridgeProvider: SirBridgeProvider
-        get() = SirBridgeProviderImpl(this, SirTypeNamer())
+        get() = SirBridgeProviderImpl(this, SirTypeNamer(), bridgeModuleNames)
 }

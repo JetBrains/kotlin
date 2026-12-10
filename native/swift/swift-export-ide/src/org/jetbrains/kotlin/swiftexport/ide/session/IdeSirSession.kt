@@ -63,5 +63,5 @@ public class IdeSirSession(
     override val trampolineDeclarationsProvider: SirTrampolineDeclarationsProvider =
         SirTrampolineDeclarationsProviderImpl(sirSession, targetPackageFqName)
 
-    override val bridgeProvider: SirBridgeProvider = SirBridgeProviderImpl(this, SirTypeNamer())
+    override val bridgeProvider: SirBridgeProvider = SirBridgeProviderImpl(this, SirTypeNamer(), emptyMap())
 }

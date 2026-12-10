@@ -1460,6 +1460,9 @@ extension main.NonDeprecatedInterface where Self : main.__NonDeprecatedInterface
     public func bar() -> Swift.Void {
         return { NonDeprecatedInterface_bar(self.__externalRCRef()); return () }()
     }
+    public func foo() -> Swift.Void {
+        return { DeprecatedInterface_foo(self.__externalRCRef()); return () }()
+    }
 }
 extension main.NonDeprecatedInterface {
     public func bar() -> Swift.Void {
@@ -1486,6 +1489,9 @@ extension main.SomeInterface {
 extension main.SubDeprecatedInterface where Self : main.__SubDeprecatedInterface {
     public func baz() -> Swift.Void {
         return { SubDeprecatedInterface_baz(self.__externalRCRef()); return () }()
+    }
+    public func foo() -> Swift.Void {
+        return { DeprecatedInterface_foo(self.__externalRCRef()); return () }()
     }
 }
 @available(*, unavailable, message: "Unavailable type(s): main.SubDeprecatedInterface")

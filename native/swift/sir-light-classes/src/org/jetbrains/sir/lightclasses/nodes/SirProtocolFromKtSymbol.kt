@@ -7,6 +7,7 @@ package org.jetbrains.sir.lightclasses.nodes
 
 import com.intellij.util.containers.addIfNotNull
 import org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope
+import org.jetbrains.kotlin.analysis.api.scopes.memberScope
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.expandedSymbol
@@ -293,6 +294,21 @@ internal class SirBridgedProtocolImplementationFromKtSymbol(
             ktSymbol.combinedDeclaredMemberScope.extractDeclarations().forEach {
                 if (it is SirSubscript) return@forEach
                 addIfNotNull(SirRelocatedDeclaration(it))
+            }
+            // We also need to add the declarations from super types, otherwise we get conflicts
+            // with the default implementations for the declarations from KotlinRuntimeSupport.List.
+            val declaredDeclarations = ktSymbol.combinedDeclaredMemberScope.declarations.toList()
+            val module = ktSymbol.containingModule.sirModule()
+            ktSymbol.memberScope.declarations.mapNotNull { declaration ->
+                if (declaration !is KaCallableSymbol || declaration in declaredDeclarations) return@mapNotNull null
+                declaration.fakeOverrideOriginal.takeUnless {
+                    // Some operators require Self types, so we can't use the original declaration
+                    it is KaNamedFunctionSymbol && it.isOperator
+                }
+            }.extractDeclarations().forEach {
+                if (it is SirSubscript) return@forEach
+                module.updateImportFor(it, withBridges = true)
+                addIfNotNull(SirRelocatedDeclaration(it, withoutBridges = true))
             }
             targetProtocol.sealedTypeFunctions.forEach {
                 if (it !is SirSealedTypeFunction.Sealed) return@forEach

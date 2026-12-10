@@ -49,16 +49,6 @@ import kotlin.native.internal.ImportedBridge
 import kotlinx.cinterop.*
 import kotlin.native.internal.ExportedBridge
 
-@ImportedBridge("intersection_overrides_AbstractFooBar_baz_get__reverse_swift")
-internal external fun intersection_overrides_AbstractFooBar_baz_get__reverse_swift(self: kotlin.native.internal.NativePtr): Int
-
-@BindReverseBridgeToMethod(intersection_overrides.AbstractFooBar::class, "<get-baz>")
-public fun intersection_overrides_AbstractFooBar_baz_get__reverse(self: intersection_overrides.AbstractFooBar): Int {
-    val __self = kotlin.native.internal.ref.createRetainedExternalRCRef(self)
-    val _result = intersection_overrides_AbstractFooBar_baz_get__reverse_swift(__self)
-    return _result
-}
-
 @ImportedBridge("intersection_overrides_AbstractFooBar_fooBar_get__reverse_swift")
 internal external fun intersection_overrides_AbstractFooBar_fooBar_get__reverse_swift(self: kotlin.native.internal.NativePtr): Int
 
@@ -709,13 +699,6 @@ public fun intersection_overrides_AbstractBazFoo_init_initialize__TypesOfArgumen
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, intersection_overrides.AbstractBazFoo())
     return true
-}
-
-@ExportedBridge("intersection_overrides_AbstractFooBar_baz_get")
-public fun intersection_overrides_AbstractFooBar_baz_get(self: kotlin.native.internal.NativePtr): Int {
-    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as intersection_overrides.AbstractFooBar
-    val _result = __self.baz
-    return _result
 }
 
 @ExportedBridge("intersection_overrides_AbstractFooBar_fooBar_get")

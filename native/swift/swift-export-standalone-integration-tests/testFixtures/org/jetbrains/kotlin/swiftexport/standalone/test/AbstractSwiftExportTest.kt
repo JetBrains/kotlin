@@ -259,7 +259,7 @@ abstract class AbstractSwiftExportTest : ExternalSourceTransformersProvider {
                 swiftModuleDir = swiftModuleDir,
                 swiftModuleName = name,
                 sources = listOf(swiftApi.toFile()),
-                kotlinBridgeModuleMap = null,
+                kotlinBridgeModuleMaps = emptySet(),
                 deps = emptyList(),
             )
         }
@@ -270,32 +270,39 @@ abstract class AbstractSwiftExportTest : ExternalSourceTransformersProvider {
         testPathFull: File,
         allModules: Set<SwiftExportModule>,
     ): Set<TestCompilationArtifact.Swift.Module> {
-        val deps = resolvedDependencies(allModules).flatMapToSet { it.compile(testPathFull, allModules) }
+        val dependencies = resolvedDependencies(allModules)
+        val compiledDeps = dependencies.flatMapToSet { it.compile(testPathFull, allModules) }
         val compiledSwiftModule = compiledSwiftCache.computeIfAbsent(this) {
             it as SwiftExportModule.BridgesToKotlin
             val swiftModuleDir = buildDir(testPathFull).resolve("SwiftModules").also { it.mkdirs() }
             val umbrellaHeader = files.cHeaderBridges.toFile()
-            val bridgeModuleFile = createModuleMap(
-                moduleName = it.bridgeName,
-                directory = files.cHeaderBridges.toFile().parentFile,
-                umbrellaHeader = umbrellaHeader,
-            )
+            val bridgeModuleMaps = buildSet {
+                createModuleMap(
+                    moduleName = it.bridgeName,
+                    directory = files.cHeaderBridges.toFile().parentFile,
+                    umbrellaHeader = umbrellaHeader,
+                ).also(::add)
+                for (module in dependencies) {
+                    if (module !is SwiftExportModule.BridgesToKotlin) continue
+                    add(module.files.cHeaderBridges.toFile().parentFile.resolve("module.modulemap"))
+                }
+            }
             return@computeIfAbsent compileSwiftModule(
                 swiftModuleDir = swiftModuleDir,
                 swiftModuleName = name,
                 sources = listOf(files.swiftApi.toFile()),
-                kotlinBridgeModuleMap = bridgeModuleFile,
-                deps = deps,
+                kotlinBridgeModuleMaps = bridgeModuleMaps,
+                deps = compiledDeps,
             )
         }
-        return deps + compiledSwiftModule
+        return compiledDeps + compiledSwiftModule
     }
 
     private fun compileSwiftModule(
         swiftModuleDir: File,
         swiftModuleName: String,
         sources: List<File>,
-        kotlinBridgeModuleMap: File?,
+        kotlinBridgeModuleMaps: Set<File>,
         deps: Collection<TestCompilationArtifact.Swift.Module>,
     ): TestCompilationArtifact.Swift.Module {
         return SwiftCompilation(
@@ -306,7 +313,7 @@ abstract class AbstractSwiftExportTest : ExternalSourceTransformersProvider {
                 moduleName = swiftModuleName,
             ),
             swiftExtraOpts = listOf(
-                *(modulemapFileToSwiftCompilerOptionsIfNeeded(kotlinBridgeModuleMap)).toTypedArray(),
+                *kotlinBridgeModuleMaps.flatMap { modulemapFileToSwiftCompilerOptionsIfNeeded(it) }.toTypedArray(),
                 "-Xcc", "-fmodule-map-file=${Distribution(KotlinNativePaths.homePath.absolutePath).kotlinRuntimeForSwiftModuleMap}",
                 *deps.flatMap { dependency ->
                     listOf(
@@ -399,7 +406,9 @@ private fun modulemapFileToSwiftCompilerOptionsIfNeeded(modulemap: File?) = modu
 } ?: emptyList()
 
 private fun SwiftExportModule.resolvedDependencies(allModules: Set<SwiftExportModule>): List<SwiftExportModule> = dependencies.map { dep ->
-    allModules.firstOrNull { it.name == dep.name } ?: error("Module ${this.name} requested non-existing dependency ${dep.name}")
+    allModules.firstOrNull {
+        it.name == dep.name || (it is SwiftExportModule.BridgesToKotlin && it.bridgeName == dep.name)
+    } ?: error("Module ${this.name} requested non-existing dependency ${dep.name}")
 }
 
 private fun getUnsupportedDeclarationsReporterKind(configMap: Map<String, String>?): UnsupportedDeclarationReporterKind {

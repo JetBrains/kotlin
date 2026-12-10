@@ -35,6 +35,7 @@ internal fun buildSirSession(
     config: SwiftExportConfig,
     moduleConfig: SwiftModuleConfig,
     referenceHandler: SirKaClassReferenceHandler? = null,
+    bridgeModuleNames: Map<String, String> = emptyMap(),
 ): SirSession = StandaloneSirSession(
     useSiteModule = kaModules.useSiteModule,
     moduleToTranslate = kaModules.mainModules.single { it.libraryName == mainModuleName },
@@ -51,6 +52,7 @@ internal fun buildSirSession(
     enableCoroutinesSupport = config.enableCoroutinesSupport,
     hiddenModules = kaModules.hiddenModules,
     collectionsV2 = config.collectionsV2,
+    bridgeModuleNames = bridgeModuleNames,
 )
 
 /**

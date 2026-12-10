@@ -470,6 +470,14 @@ extension main.B where Self : main.__B {
 extension main.B {
 }
 @_documentation(visibility: internal)
+extension main.B where Self : main.Demo {
+    public var foo: (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            return { switch B_foo_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+        }
+    }
+}
+@_documentation(visibility: internal)
 extension main.Consumer where Self : main.__Consumer {
     public func consume(
         item: (any KotlinRuntimeSupport._KotlinBridgeable)?
@@ -481,6 +489,14 @@ extension main.Consumer {
 }
 @_documentation(visibility: internal)
 extension main.ConsumerProducer where Self : main.__ConsumerProducer {
+    public func consume(
+        item: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Void {
+        return { Consumer_consume__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), item.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    public func produce() -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return { switch Producer_produce(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+    }
 }
 extension main.ConsumerProducer {
 }

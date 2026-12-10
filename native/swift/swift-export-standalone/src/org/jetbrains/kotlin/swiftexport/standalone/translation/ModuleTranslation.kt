@@ -39,7 +39,12 @@ import org.jetbrains.sir.printer.SirPrinter
 /**
  * Translates the whole public API surface of the given [module] to [SirModule] and generates compiler bridges between them.
  */
-internal fun translateModulePublicApi(module: InputModule, kaModules: KaModules, config: SwiftExportConfig): TranslationResult {
+internal fun translateModulePublicApi(
+    module: InputModule,
+    kaModules: KaModules,
+    config: SwiftExportConfig,
+    bridgeModuleNames: Map<String, String>,
+): TranslationResult {
     // We access KaSymbols through all the module translation process. Since it is not correct to access them directly
     // outside of the session they were created, we create KaSession here.
     return analyze(kaModules.useSiteModule) {
@@ -52,7 +57,7 @@ internal fun translateModulePublicApi(module: InputModule, kaModules: KaModules,
                     .addIfNotNull(symbol.translationRootFqName)
             }
         }
-        buildSirSession(module.name, kaModules, config, module.config, externalTypeReferenceHandler).withSessions {
+        buildSirSession(module.name, kaModules, config, module.config, externalTypeReferenceHandler, bridgeModuleNames).withSessions {
             val sirModule = translateModule(
                 module = kaModules.mainModules.single { it.libraryName == module.name }
             )
@@ -86,6 +91,7 @@ internal fun translateCrossReferencingModulesTransitively(
     typeDeclarationReferences: Map<KaLibraryModule, List<FqName>>,
     kaModules: KaModules,
     config: SwiftExportConfig,
+    bridgeModuleNames: Map<String, String>,
 ): List<TranslationResult> {
     val translationStates = typeDeclarationReferences
         .map { [module, references] ->
@@ -110,7 +116,7 @@ internal fun translateCrossReferencingModulesTransitively(
         }
     }
     translationStates.forEach {
-        it.sirSession = buildSirSession(it.kaModule.libraryName, kaModules, config, it.moduleConfig, typeReferenceHandler)
+        it.sirSession = buildSirSession(it.kaModule.libraryName, kaModules, config, it.moduleConfig, typeReferenceHandler, bridgeModuleNames)
     }
     // Translate modules until the process converges.
     while (translationStates.any { it.unprocessedReferences.isNotEmpty() }) {

@@ -70,6 +70,7 @@ public class SirDeclarationFromKtSymbolProvider(
                         SirTranslationResult.RegularClass(
                             declaration = declaration,
                             sealedType = declaration.sealedType,
+                            intersectionOverrideExtensions = declaration.intersectionOverrideExtensions,
                             typedListDeclarations = declaration.typedListDeclarations?.let {
                                 if (it !is SirTypedListDeclarations.Generic) return@let null
                                 Triple(it.typedListProtocol, it.typedListExtension, it.typedListStruct)
