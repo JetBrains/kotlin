@@ -101,28 +101,28 @@ private fun computeTargetAnnotationArguments(
 ): List<KaNamedAnnotationValue> {
     val rawValues = annotation.findFromArgumentMapping(expectedEnumClass = expectedEnumClassId, nameMapper)
 
-    if (rawValues.isNotEmpty()) {
-        val token = analysisSession.token
-
-        val value = KaFirNamedAnnotationValue(
-            annotationParameterName,
-            KaArrayAnnotationValueImpl(
-                values = rawValues.map {
-                    KaEnumEntryAnnotationValueImpl(
-                        callableId = CallableId(classId = expectedEnumClassId, callableName = Name.identifier(it)),
-                        sourcePsi = null,
-                        token
-                    )
-                },
-                sourcePsi = null,
-                token
-            ),
-        )
-
-        return listOf(value)
+    // The mapping has no enum entries for red code such as `x = []` too, so check the written arguments
+    if (rawValues.isEmpty() && !annotation.passesOnlyEmptyArrayLiterals(annotationParameterName)) {
+        return emptyList()
     }
 
-    return emptyList()
+    val token = analysisSession.token
+    val value = KaFirNamedAnnotationValue(
+        annotationParameterName,
+        KaArrayAnnotationValueImpl(
+            values = rawValues.map {
+                KaEnumEntryAnnotationValueImpl(
+                    callableId = CallableId(classId = expectedEnumClassId, callableName = Name.identifier(it)),
+                    sourcePsi = null,
+                    token
+                )
+            },
+            sourcePsi = null,
+            token
+        ),
+    )
+
+    return listOf(value)
 }
 
 context(analysisSession: KaFirSession)
@@ -154,6 +154,21 @@ private fun <T> FirAnnotation.findFromArgumentMapping(expectedEnumClass: ClassId
         arg.unwrapAndFlattenArgument(flattenArrays = true).forEach(::addIfMatching)
     }
 }
+
+/**
+ * Returns whether the annotation call has arguments, each passing an empty array literal to [parameterName], as in
+ * `@Target(allowedTargets = [])` or `@Target(*[])`.
+ */
+private fun FirAnnotation.passesOnlyEmptyArrayLiterals(parameterName: Name): Boolean =
+    this is FirAnnotationCall && arguments.isNotEmpty() && arguments.all { argument ->
+        val value = when (argument) {
+            is FirNamedArgumentExpression -> argument.expression.takeIf { argument.name == parameterName }
+            is FirSpreadArgumentExpression -> argument.expression
+            else -> null
+        }
+
+        value is FirCollectionLiteral && value.arguments.isEmpty()
+    }
 
 context(analysisSession: KaFirSession)
 internal fun annotations(
