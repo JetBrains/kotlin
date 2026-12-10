@@ -25,7 +25,7 @@ private val initAttribute = swiftNameAttribute("init()")
 internal fun ObjCExportContext.addInitIfNeeded(symbol: KaClassSymbol, members: List<ObjCExportStub>): ObjCMethod? {
 
     val hasInit = members.any { it is ObjCMethod && it.attributes.contains(initAttribute) }
-    val isObject = symbol.classKind == KaClassKind.OBJECT
+    val isObject = symbol.classKind == KaClassKind.OBJECT || symbol.classKind == KaClassKind.COMPANION_OBJECT
 
     return if (!hasInit || isObject) {
         ObjCMethod(
