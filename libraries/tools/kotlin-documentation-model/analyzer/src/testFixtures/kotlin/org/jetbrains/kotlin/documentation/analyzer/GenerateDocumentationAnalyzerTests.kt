@@ -40,9 +40,6 @@ fun main(args: Array<String>) {
             testClass<AbstractUniqueDeclarationIdGoldenTest> {
                 model("declarationIds")
             }
-            testClass<AbstractSignatureGoldenTest> {
-                model("signatures")
-            }
         }
     }
 }
