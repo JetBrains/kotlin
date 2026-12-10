@@ -182,7 +182,7 @@ fun <T : Throwable> findMatchingExceptions(
         }
         exceptionsStack.addAll(
             when (current) {
-                is MultiCauseException -> current.causes.mapNotNull { it }
+                is MultiCauseException -> current.causes.filterNotNull()
                 else -> listOfNotNull(current.cause)
             }
         )

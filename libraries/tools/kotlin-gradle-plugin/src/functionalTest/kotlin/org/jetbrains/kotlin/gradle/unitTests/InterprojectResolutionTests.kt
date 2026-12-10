@@ -425,7 +425,8 @@ class InterprojectResolutionTests {
             val resolutionException = runCatching {
                 it()
             }.exceptionOrNull() ?: error("Expect a failure")
-            findMatchingExceptions(resolutionException, VariantSelectionByAttributesException::class.java).single()
+            val matchingExceptions = findMatchingExceptions(resolutionException, VariantSelectionByAttributesException::class.java)
+            assertEquals(1, matchingExceptions.size, "Expected a single exception, but was $matchingExceptions")
         }
     }
 
