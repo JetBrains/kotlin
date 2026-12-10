@@ -453,12 +453,12 @@ class WrapperTest(unittest.TestCase):
         }
         self.assertEqual(
             [
-                "MISMATCH testData/foo.ll.kt (LLTestGenerated.testFoo)",
-                "MISMATCH testData/bar.ll.kt (LLTestGenerated.testBar)",
-                "MISMATCH testData/foo.reversed.kt (LLReversedTestGenerated.testFoo)",
-                "MISMATCH testData/foo.kt (GoldenTestGenerated.testFoo)",
                 "MISMATCH testData/bar.kt (GoldenTestGenerated.testBar)",
+                "MISMATCH testData/bar.ll.kt (LLTestGenerated.testBar)",
+                "MISMATCH testData/foo.kt (GoldenTestGenerated.testFoo)",
+                "MISMATCH testData/foo.ll.kt (LLTestGenerated.testFoo)",
                 "MISMATCH testData/foo.disabled.kt (DisabledTestGenerated.testFoo)",
+                "MISMATCH testData/foo.reversed.kt (LLReversedTestGenerated.testFoo)",
             ],
             [line for line in self.run_text(stub, "check")[1].splitlines() if line.startswith("MISMATCH")],
         )

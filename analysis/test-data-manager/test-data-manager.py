@@ -543,11 +543,18 @@ def task_name(mode: str) -> str:
 
 
 def merge(modules: List[str], reports: Dict[str, dict]) -> Dict[str, list]:
-    """The entries of each list of the module reports, with their project."""
-    return {
+    """
+    The entries of each list of the module reports, with their project. The problems of a test data file are listed together,
+    whichever modules report them, the golden test first: the problems of its variants may name variant files that don't
+    exist, compared with the golden one.
+    """
+    merged = {
         key: [dict(entry, project=module) for module in modules if module in reports for entry in reports[module][key]]
         for key in LISTS
     }
+    merged["problems"].sort(key=lambda problem: (problem.get("testDataPath") or problem["file"],
+                                                 len(problem.get("variantChain") or [])))
+    return merged
 
 
 def no_match_error(build_files: Sequence[str]) -> str:
