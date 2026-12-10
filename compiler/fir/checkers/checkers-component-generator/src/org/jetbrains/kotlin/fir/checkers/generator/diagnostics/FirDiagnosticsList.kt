@@ -1586,6 +1586,9 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         val CLASSIFIER_REDECLARATION by error<KtNamedDeclaration>(PositioningStrategyKind.ACTUAL_DECLARATION_NAME) {
             parameter<Collection<Symbol>>("conflictingDeclarations")
         }
+        val COMPILER_PLUGIN_REDECLARATION by error<KtNamedDeclaration>(PositioningStrategyKind.ACTUAL_DECLARATION_NAME) {
+            parameter<Collection<Symbol>>("conflictingDeclarations")
+        }
         val PACKAGE_CONFLICTS_WITH_CLASSIFIER by error<KtPackageDirective>(PositioningStrategyKind.PACKAGE_DIRECTIVE_NAME_EXPRESSION) {
             parameter<ClassId>("conflictingClassId")
         }
