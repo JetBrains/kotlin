@@ -235,4 +235,17 @@ class SingleJavaFileRootsIndexTest {
         val index = SingleJavaFileRootsIndex(listOf(javaRoot("A.java", "package com.example; public class Café {}")), rootRegistry)
         assertNotNull(index.findJavaSourceClassFile(ClassId(FqName("com.example"), Name.identifier("Café"))))
     }
+
+    @Test
+    fun `malformed sources are read like java-direct reads them`() {
+        val noSemicolon = javaRoot("A.java", "package com.example\npublic class A {}")
+        val extraBrace = javaRoot("B.java", "package com.other;\nclass B {}}\nclass C {}")
+        val index = SingleJavaFileRootsIndex(listOf(noSemicolon, extraBrace), rootRegistry)
+
+        assertEquals(listOf(ClassId(FqName("com.example"), Name.identifier("A"))), index.findJavaSourceClasses(FqName("com.example")))
+        assertEquals(
+            listOf(ClassId(FqName("com.other"), Name.identifier("B")), ClassId(FqName("com.other"), Name.identifier("C"))),
+            index.findJavaSourceClasses(FqName("com.other")),
+        )
+    }
 }
