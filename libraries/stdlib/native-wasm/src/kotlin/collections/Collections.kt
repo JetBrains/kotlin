@@ -5,7 +5,6 @@
 
 package kotlin.collections
 
-import kotlin.comparisons.*
 import kotlin.internal.InlineOnly
 import kotlin.random.*
 
@@ -137,8 +136,8 @@ internal expect fun <T> MutableList<T>.replaceAll(transformation: (T) -> T)
 public actual fun <T> listOf(element: T): List<T> = arrayListOf(element)
 
 /**
- * Returns a new [ArrayList] from the given Array.
+ * Returns a new [ArrayList] from the given vararg [Array].
  */
-@kotlin.internal.InlineOnly
-internal actual inline fun <T> Array<out T>.asArrayList(): ArrayList<T> =
-    ArrayList.fromStableCollection(asCollection(isVarargs = true))
+@InlineOnly
+internal actual inline fun <T> varargArrayAsArrayList(array: Array<out T>): ArrayList<T> =
+    ArrayList.fromStableCollection(array.asCollection(isVarargs = true))
