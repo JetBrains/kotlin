@@ -144,7 +144,7 @@ internal class BuiltinOperatorLowering(val context: NativeLoweringContext) : Fil
                 val equals = if (canonicalizeNaNsInEquality &&
                     (lhsBinaryType.type == PrimitiveBinaryType.FLOAT || lhsBinaryType.type == PrimitiveBinaryType.DOUBLE)
                 ) {
-                    symbols.areEqualByValueWithNaNs.getValue(lhsBinaryType.type)
+                    symbols.areEqualByCanonicalBits.getValue(lhsBinaryType.type)
                 } else {
                     symbols.areEqualByValue.getValue(lhsBinaryType.type)
                 }.owner
