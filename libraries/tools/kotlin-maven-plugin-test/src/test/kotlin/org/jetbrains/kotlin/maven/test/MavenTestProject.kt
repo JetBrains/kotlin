@@ -14,7 +14,15 @@ import kotlin.io.path.*
 private const val EXTRA_MAVEN_OPTS =
     "-Xmx1g -XX:+UseParallelGC -XX:TieredStopAtLevel=1"
 
-private val NESTED_MAVEN_CLI_ARGUMENTS = arrayOf("-B", "-ntp", "-nsu")
+private val NESTED_MAVEN_CLI_ARGUMENTS = arrayOf(
+    "-B", // Run in non-interactive mode (disables color/progress bars).
+    "-ntp", // (--no-transfer-progress) - Hide the download and upload progress indicators.
+    if (isTeamCityRun) {
+        "-nsu" // (--no-snapshot-updates) - Skip checking remote repositories for newer SNAPSHOT artifacts.
+    } else {
+        "-U" // (--update-snapshots) - Force a check for missing releases and updated SNAPSHOT dependencies/plugins.
+    },
+)
 
 class MavenTestProject(
     val name: String,
