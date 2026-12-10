@@ -132,26 +132,30 @@ abstract class IrModuleWithoutFilesDeserializationQueue(parent: IrLinkerDeserial
  */
 abstract class IrFileDeserializationQueue(private val parent: IrModuleWithFilesDeserializationQueue) {
     private val queue = LinkedHashSet<SignatureAndKind>()
+    private var delayedDeclarations: (() -> List<SignatureAndKind>)? = null
     private var fileIsProcessed = false
 
     /**
-     * Schedules the given top-level declarations for deserialization, in the iteration order of [signatureAndKinds].
-     *
-     * @param doNotEnqueueFile If `true`, the declarations are added to this queue, but this queue is not added to
-     *   the queue of the module. So they are not deserialized until the file is scheduled for another reason,
-     *   for example, by [enqueue] for some other declaration. As the queue keeps the order, they are deserialized
-     *   before the declarations that are added later.
+     * Registers [computeDelayedDeclarations] to be scheduled right before the first declaration added by [enqueue].
+     * If [enqueue] is never called, they are not scheduled at all.
      */
-    fun enqueueInBulk(signatureAndKinds: Collection<SignatureAndKind>, doNotEnqueueFile: Boolean = false) {
-        queue += signatureAndKinds
-        if (!doNotEnqueueFile) {
-            parent.enqueue(this)
-        }
+    fun enqueueDelayed(computeDelayedDeclarations: () -> List<SignatureAndKind>) {
+        require(this.delayedDeclarations == null) { "Delayed declarations are already added" }
+        this.delayedDeclarations = computeDelayedDeclarations
     }
 
     /** Schedules the top-level declaration with the given [signatureAndKind] for deserialization. */
     fun enqueue(signatureAndKind: SignatureAndKind) {
+        // Flush all delayed (aka "explicitly exported" in certain deserialization strategies) signature+kind
+        // before enqueuing the first item in this file queue.
+        flushDelayedDeclarations()
+
         queue += signatureAndKind
+        enqueueFile()
+    }
+
+    /** Schedules the file itself, so that [processFileOnce] is called even if the file has no declarations to deserialize. */
+    fun enqueueFile() {
         parent.enqueue(this)
     }
 
@@ -171,6 +175,15 @@ abstract class IrFileDeserializationQueue(private val parent: IrModuleWithFilesD
             val signatureAndKind: SignatureAndKind = queue.firstOrNull() ?: break
             deserializeDeclaration(signatureAndKind)
             queue.remove(signatureAndKind)
+        }
+    }
+
+    private fun flushDelayedDeclarations() {
+        val computeDelayedDeclarations: () -> List<SignatureAndKind> = delayedDeclarations ?: return
+        this.delayedDeclarations = null
+
+        for (symbol in computeDelayedDeclarations()) {
+            enqueue(symbol)
         }
     }
 

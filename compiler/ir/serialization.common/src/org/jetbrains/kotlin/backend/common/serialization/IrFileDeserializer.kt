@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.ir.declarations.impl.IrFileImpl
 import org.jetbrains.kotlin.ir.symbols.impl.IrFileSymbolImpl
 import org.jetbrains.kotlin.ir.types.defaultTypeWithoutArguments
 import org.jetbrains.kotlin.ir.util.IdSignature
+import org.jetbrains.kotlin.ir.util.canBeReferencedFromOtherFiles
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.library.components.KlibIrComponent
 import org.jetbrains.kotlin.library.encodings.WobblyTF8
@@ -220,43 +221,82 @@ class FileDeserializationState(
         }
 
         override fun deserializeDeclaration(signatureAndKind: SignatureAndKind) {
-            val symbol = symbolDeserializer.deserializedSymbolsWithOwnersInCurrentFile[signatureAndKind]
-
-            // TODO(KT-91417): This is a temporary workaround. The deserialization queue needs to be reworked.
-            val shouldDeserialize = when {
-                symbol == null -> {
-                    // It might happen that the same top-level signature is scheduled for the deserialization in another deserializer.
-                    // If that's the case, skip it in the current one.
-                    linker.allModuleDeserializers.none { md ->
-                        md != this@FileDeserializationState.moduleDeserializer && (md as? BasicIrModuleDeserializer)
-                            ?.getFileDeserializationState(signatureAndKind.signature)
-                            ?.symbolDeserializer
-                            ?.deserializedSymbolsWithOwnersInCurrentFile?.get(signatureAndKind) != null
-                    }
-                }
-                else -> !symbol.isBound
+            if (symbolDeserializer.deserializedSymbolsWithOwnersInCurrentFile[signatureAndKind]?.isBound == true) {
+                // Already bound.
+                return
             }
 
-            if (shouldDeserialize) {
-                // Perform actual deserialization:
-                fileDeserializer.deserializeDeclaration(signatureAndKind)?.let {
-                    // Enqueue the deserialized declaration to the PL engine for further processing.
-                    linker.partialLinkageSupport.enqueueDeclaration(it)
-                }
+            // Perform actual deserialization:
+            fileDeserializer.deserializeDeclaration(signatureAndKind)?.let {
+                // Enqueue the deserialized declaration to the PL engine for further processing.
+                linker.partialLinkageSupport.enqueueDeclaration(it)
             }
         }
     }
 
     internal fun enqueueDeclarationsToFinalizeInitialization() {
         // Important: Explicitly exported declarations (e.g. top-level initializers) must be deserialized before all other declarations.
-        deserializationQueue.enqueueInBulk(
-            fileDeserializer.explicitlyExportedDeclarations,
-            doNotEnqueueFile = !settings.eagerlyDeserializeExplicitlyExportedDeclarations,
-        )
+        if (settings.eagerlyDeserializeExplicitlyExportedDeclarations) {
+            dispatchViaLinkerOrFileLocally(
+                signatureAndKinds = fileDeserializer.explicitlyExportedDeclarations,
+                linker = linker,
+                handleFileLocalSignatureAndKind = deserializationQueue::enqueue,
+                handleFile = deserializationQueue::enqueueFile,
+            )
+        } else {
+            deserializationQueue.enqueueDelayed {
+                buildList {
+                    dispatchViaLinkerOrFileLocally(
+                        signatureAndKinds = fileDeserializer.explicitlyExportedDeclarations,
+                        linker = linker,
+                        handleFileLocalSignatureAndKind = this@buildList::add,
+                        handleFile = {},
+                    )
+                }
+            }
+        }
 
         // Schedule deserialization of all top-level declarations in this file.
         if (settings.deserializeAllTopLevelDeclarations) {
-            deserializationQueue.enqueueInBulk(fileDeserializer.topLevelDeclarationIndex.keys)
+            dispatchViaLinkerOrFileLocally(
+                signatureAndKinds = fileDeserializer.topLevelDeclarationIndex.keys,
+                linker = linker,
+                handleFileLocalSignatureAndKind = deserializationQueue::enqueue,
+                handleFile = deserializationQueue::enqueueFile,
+            )
+        }
+    }
+
+    companion object {
+        /**
+         * Schedules the top-level declarations with the given [signatureAndKinds] for deserialization.
+         *
+         * A declaration that [can be referenced from other files][canBeReferencedFromOtherFiles] is scheduled through
+         * [KotlinIrLinker.findAndEnqueueSymbolOrUnbound], the same way as if it were referenced from another file.
+         * The linker takes it from the first module that contains the signature, which is not necessarily
+         * the module of the current file. So the declaration is not deserialized twice when several modules contain it.
+         *
+         * A file-local declaration can only be found in the current file, so it is passed to [handleFileLocalSignatureAndKind].
+         */
+        private fun dispatchViaLinkerOrFileLocally(
+            signatureAndKinds: Collection<SignatureAndKind>,
+            linker: KotlinIrLinker,
+            handleFileLocalSignatureAndKind: (SignatureAndKind) -> Unit,
+            handleFile: () -> Unit = {},
+        ) {
+            for (signatureAndKind in signatureAndKinds) {
+                if (signatureAndKind.signature.canBeReferencedFromOtherFiles) {
+                    linker.findAndEnqueueSymbolOrUnbound(signatureAndKind)
+                } else {
+                    handleFileLocalSignatureAndKind(signatureAndKind)
+                }
+            }
+
+            /**
+             * If the file is empty (no declarations), it may still contain file-level annotations that need
+             * to be deserialized and processed later in [IrFileDeserializationQueue.processFileOnce]. So, enqueue the file itself.
+             */
+            handleFile()
         }
     }
 }
