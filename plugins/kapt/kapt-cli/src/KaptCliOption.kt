@@ -278,11 +278,19 @@ enum class KaptCliOption(
         cliToolOption = CliToolOption("-Kapt-use-k2", FLAG)
     ),
 
-    @Deprecated("Do not use in CLI, use 'apOption' instead")
-    APT_OPTIONS_OPTION("apoptions", "options map", "Encoded annotation processor options", false),
+    APT_OPTIONS_OPTION(
+        "apoptions",
+        "options map",
+        "Encoded annotation processor options (for build tool integrations)",
+        false
+    ),
 
-    @Deprecated("Do not use in CLI, use 'javacOption' instead")
-    JAVAC_CLI_OPTIONS_OPTION("javacArguments", "javac CLI options map", "Encoded javac CLI options", false);
+    JAVAC_CLI_OPTIONS_OPTION(
+        "javacArguments",
+        "javac CLI options map",
+        "Encoded javac CLI options (for build tool integrations)",
+        false
+    );
 
     override val required: Boolean = false
 
