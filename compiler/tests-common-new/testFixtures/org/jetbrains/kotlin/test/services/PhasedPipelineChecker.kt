@@ -32,8 +32,8 @@ class PhasedPipelineChecker(
 
     override fun isExpectedFailure(failure: WrappedException): Boolean {
         latestPhaseDirectiveOr { return false }
-        if (getTargetedPhase() == null) return false
-        return failure in sortFailures(listOf(failure)).suppressibleFailures
+        val targetedPhase = getTargetedPhase() ?: return false
+        return failure in sortFailures(listOf(failure), targetedPhase).suppressibleFailures
     }
 
     /**
@@ -51,7 +51,8 @@ class PhasedPipelineChecker(
             return failedAssertions + reportMissingDirective(failedAssertions)
         }
 
-        val (suppressibleFailures, nonSuppressibleFailures, hasFailuresInNonLeafModule, hasNonSuppressibleFailuresFromFacade) = sortFailures(failedAssertions)
+        val (suppressibleFailures, nonSuppressibleFailures, hasFailuresInNonLeafModule, hasNonSuppressibleFailuresFromFacade) =
+            sortFailures(failedAssertions, targetedPhase)
 
         return nonSuppressibleFailures + when {
             suppressibleFailures.isEmpty() && !hasNonSuppressibleFailuresFromFacade && !hasFailuresInNonLeafModule -> checkPhaseConsistency()
@@ -195,10 +196,9 @@ class PhasedPipelineChecker(
         val hasNonSuppressibleFailuresFromFacade: Boolean,
     )
 
-    private fun sortFailures(failedAssertions: List<WrappedException>): SortedFailures {
+    private fun sortFailures(failedAssertions: List<WrappedException>, targetedPhase: TestPhase): SortedFailures {
         val suppressibleFailures = mutableListOf<WrappedException>()
         val nonSuppressibleFailures = mutableListOf<WrappedException>()
-        val targetedPhase = getTargetedPhase()!!
         var hasFailuresInNonLeafModule = false
         var hasNonSuppressibleFailuresFromFacade = false
 
