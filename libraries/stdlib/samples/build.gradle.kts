@@ -21,7 +21,6 @@ tasks.test.configure {
 
 tasks.compileTestKotlin {
     compilerOptions {
-        freeCompilerArgs.add("-Xcompanion-blocks")
         optIn.addAll(
                 "kotlin.ExperimentalStdlibApi",
                 "kotlin.ExperimentalUnsignedTypes",

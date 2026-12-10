@@ -20,6 +20,7 @@ val dogfoodedExperimentalFeatures = listOf(
     "-Xcollection-literals",
     "-Xcontext-sensitive-resolution",
     "-Xexplicit-context-arguments",
+    "-Xcompanion-blocks",
 )
 
 /**
