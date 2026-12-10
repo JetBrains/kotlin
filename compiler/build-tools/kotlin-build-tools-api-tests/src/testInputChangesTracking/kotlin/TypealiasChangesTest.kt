@@ -159,13 +159,7 @@ class TypealiasChangesTest : BaseCompilationTest() {
 
             mod.compile {
                 when (this@scenario) {
-                    is JvmScenarioDsl -> assertCompiledSources("Base.kt", "Derived.kt", "types.kt")
-                    is JsScenarioDsl, is WasmScenarioDsl -> {
-                        // TODO(KT-89851): the klib IC cache does not track typealiases, so `Base.kt` does not get into
-                        //  the dirty set, and the new `Derived.foo(): String` is checked against the stale `Base.foo(): Int`.
-                        expectFailWithError(".*Derived\\.kt:\\d+:\\d+ Return type of .* is not a subtype.*".toRegex())
-                        assertCompiledSources("Derived.kt", "types.kt")
-                    }
+                    is JvmScenarioDsl, is JsScenarioDsl, is WasmScenarioDsl -> assertCompiledSources("Base.kt", "Derived.kt", "types.kt")
                     else -> error("Unsupported scenario type: ${this@scenario}")
                 }
             }
@@ -184,13 +178,7 @@ class TypealiasChangesTest : BaseCompilationTest() {
 
             mod.compile {
                 when (this@scenario) {
-                    is JvmScenarioDsl -> assertCompiledSources("Base.kt", "Derived.kt", "types.kt")
-                    is JsScenarioDsl, is WasmScenarioDsl -> {
-                        // TODO(KT-89851): the klib IC cache does not track typealiases, so `Base.kt` does not get into
-                        //  the dirty set, and the new `Derived.foo(): String` is checked against the stale `Base.foo(): Int`.
-                        expectFailWithError(".*Derived\\.kt:\\d+:\\d+ Return type of .* is not a subtype.*".toRegex())
-                        assertCompiledSources("Derived.kt", "types.kt")
-                    }
+                    is JvmScenarioDsl, is JsScenarioDsl, is WasmScenarioDsl -> assertCompiledSources("Base.kt", "Derived.kt", "types.kt")
                     else -> error("Unsupported scenario type: ${this@scenario}")
                 }
             }
