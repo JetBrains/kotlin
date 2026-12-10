@@ -1,0 +1,7 @@
+KtDeclaration: KtClass Foo
+annotations: [
+  Outer(java = /JavaArray, kotlin = /KtVararg)
+    psi: KtAnnotationEntry
+  OuterVararg(value = [/KtVararg, /KtVararg(value = ["foo"], )])
+    psi: KtAnnotationEntry
+]

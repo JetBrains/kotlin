@@ -95,6 +95,12 @@ public class SymbolLightClassesByFqNameForSourceTestGenerated extends AbstractSy
   }
 
   @Test
+  @TestMetadata("AnnotationWithOmittedVarargArgument.kt")
+  public void testAnnotationWithOmittedVarargArgument() {
+    run("AnnotationWithOmittedVarargArgument.kt");
+  }
+
+  @Test
   @TestMetadata("BackingFields.kt")
   public void testBackingFields() {
     run("BackingFields.kt");
@@ -866,6 +872,12 @@ public class SymbolLightClassesByFqNameForSourceTestGenerated extends AbstractSy
   public class CompilationErrors {
     private void run(String fileName) {
       runTest("analysis/symbol-light-classes/testData/lightClassByFqName/compilationErrors/" + fileName);
+    }
+
+    @Test
+    @TestMetadata("ActualAnnotationWithOmittedVarargArgument.kt")
+    public void testActualAnnotationWithOmittedVarargArgument() {
+      run("ActualAnnotationWithOmittedVarargArgument.kt");
     }
 
     @Test

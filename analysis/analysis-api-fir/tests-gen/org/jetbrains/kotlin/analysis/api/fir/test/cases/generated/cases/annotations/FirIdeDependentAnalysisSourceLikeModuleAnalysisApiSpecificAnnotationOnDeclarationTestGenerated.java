@@ -56,6 +56,18 @@ public class FirIdeDependentAnalysisSourceLikeModuleAnalysisApiSpecificAnnotatio
   }
 
   @Test
+  @TestMetadata("javaTargetAnnotationWithEmptyArrayArgument.kt")
+  public void testJavaTargetAnnotationWithEmptyArrayArgument() {
+    run("javaTargetAnnotationWithEmptyArrayArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("javaTargetAnnotationWithEmptyArraySpreadArgument.kt")
+  public void testJavaTargetAnnotationWithEmptyArraySpreadArgument() {
+    run("javaTargetAnnotationWithEmptyArraySpreadArgument.kt");
+  }
+
+  @Test
   @TestMetadata("javaTargetAnnotationWithOneArgument.kt")
   public void testJavaTargetAnnotationWithOneArgument() {
     run("javaTargetAnnotationWithOneArgument.kt");
@@ -74,6 +86,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleAnalysisApiSpecificAnnotatio
   }
 
   @Test
+  @TestMetadata("javaTargetAnnotationWithUnknownNamedEmptyArrayArgument.kt")
+  public void testJavaTargetAnnotationWithUnknownNamedEmptyArrayArgument() {
+    run("javaTargetAnnotationWithUnknownNamedEmptyArrayArgument.kt");
+  }
+
+  @Test
   @TestMetadata("javaTargetAnnotationWithoutArguments.kt")
   public void testJavaTargetAnnotationWithoutArguments() {
     run("javaTargetAnnotationWithoutArguments.kt");
@@ -83,6 +101,18 @@ public class FirIdeDependentAnalysisSourceLikeModuleAnalysisApiSpecificAnnotatio
   @TestMetadata("targetAnnotationWithEmptyArguments.kt")
   public void testTargetAnnotationWithEmptyArguments() {
     run("targetAnnotationWithEmptyArguments.kt");
+  }
+
+  @Test
+  @TestMetadata("targetAnnotationWithEmptyArrayArgument.kt")
+  public void testTargetAnnotationWithEmptyArrayArgument() {
+    run("targetAnnotationWithEmptyArrayArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("targetAnnotationWithEmptyArraySpreadArgument.kt")
+  public void testTargetAnnotationWithEmptyArraySpreadArgument() {
+    run("targetAnnotationWithEmptyArraySpreadArgument.kt");
   }
 
   @Test
@@ -101,6 +131,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleAnalysisApiSpecificAnnotatio
   @TestMetadata("targetAnnotationWithSeveralArguments.kt")
   public void testTargetAnnotationWithSeveralArguments() {
     run("targetAnnotationWithSeveralArguments.kt");
+  }
+
+  @Test
+  @TestMetadata("targetAnnotationWithUnknownNamedEmptyArrayArgument.kt")
+  public void testTargetAnnotationWithUnknownNamedEmptyArrayArgument() {
+    run("targetAnnotationWithUnknownNamedEmptyArrayArgument.kt");
   }
 
   @Test

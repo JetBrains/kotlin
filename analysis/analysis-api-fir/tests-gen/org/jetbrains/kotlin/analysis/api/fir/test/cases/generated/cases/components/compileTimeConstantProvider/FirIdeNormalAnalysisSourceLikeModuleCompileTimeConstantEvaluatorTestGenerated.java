@@ -561,6 +561,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleCompileTimeConstantEvaluatorTes
   }
 
   @Test
+  @TestMetadata("nestedAnnotationWithOmittedVarargArgument.kt")
+  public void testNestedAnnotationWithOmittedVarargArgument() {
+    run("nestedAnnotationWithOmittedVarargArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("nestedAnnotationWithOmittedVarargArgumentInDefaultValue.kt")
+  public void testNestedAnnotationWithOmittedVarargArgumentInDefaultValue() {
+    run("nestedAnnotationWithOmittedVarargArgumentInDefaultValue.kt");
+  }
+
+  @Test
   @TestMetadata("nonConstLiteralPropertyAccess.kt")
   public void testNonConstLiteralPropertyAccess() {
     run("nonConstLiteralPropertyAccess.kt");

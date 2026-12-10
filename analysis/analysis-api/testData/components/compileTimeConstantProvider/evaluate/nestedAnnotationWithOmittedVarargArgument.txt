@@ -1,0 +1,11 @@
+expression: Inner()
+
+constant: NOT_EVALUATED
+constantValueKind: NOT_EVALUATED
+constantValueSource: NOT_EVALUATED
+constantValueSourceText: NOT_EVALUATED
+
+annotationValue: /Inner
+annotationValueKind: NestedAnnotationValue
+annotationValueSource: CALL_EXPRESSION
+annotationValueSourceText: Inner()
