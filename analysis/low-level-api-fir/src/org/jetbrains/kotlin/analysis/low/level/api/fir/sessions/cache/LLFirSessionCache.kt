@@ -27,6 +27,8 @@ import org.jetbrains.kotlin.fir.FirSourceModuleData
 import org.jetbrains.kotlin.fir.PrivateSessionConstructor
 import org.jetbrains.kotlin.fir.SessionConfiguration
 import org.jetbrains.kotlin.fir.session.registerModuleData
+import org.jetbrains.kotlin.fir.symbols.id.FirSymbolIdFactory
+import org.jetbrains.kotlin.fir.symbols.id.FirUniqueSymbolIdFactory
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
@@ -193,6 +195,7 @@ internal fun LLFirSessionConfigurator.Companion.configure(session: LLFirSession)
 fun createEmptySession(languageVersionSettings: LanguageVersionSettings): FirSession {
     return object : FirSession(Kind.Source) {}.apply {
         register(FirLanguageSettingsComponent::class, FirLanguageSettingsComponent(languageVersionSettings, isMetadataCompilation = false))
+        register(FirSymbolIdFactory::class, FirUniqueSymbolIdFactory)
 
         val moduleData = FirSourceModuleData(
             Name.identifier("<stub module>"),
