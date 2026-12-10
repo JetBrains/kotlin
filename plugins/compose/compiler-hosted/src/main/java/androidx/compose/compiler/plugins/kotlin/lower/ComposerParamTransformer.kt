@@ -471,7 +471,7 @@ class ComposerParamTransformer(
 
         if (context.platform.isJvm()) {
             val underlyingType = unboxInlineClass()
-            return coerceInlineClasses(
+            return unsafeCoerceFromUnboxed(
                 IrConstImpl.defaultValueForType(startOffset, endOffset, underlyingType),
                 underlyingType,
                 this

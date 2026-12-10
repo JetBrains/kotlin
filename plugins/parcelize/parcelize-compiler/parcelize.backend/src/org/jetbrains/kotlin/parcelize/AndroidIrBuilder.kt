@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.impl.IrCallImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
+import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.types.IrType
 
@@ -79,8 +80,14 @@ class AndroidIrBuilder internal constructor(
         return irGetField(null, androidSymbols.textUtilsCharSequenceCreator.owner)
     }
 
-    fun unsafeCoerce(value: IrExpression, fromType: IrType, toType: IrType): IrExpression {
-        return IrCallImpl.fromSymbolOwner(UNDEFINED_OFFSET, UNDEFINED_OFFSET, toType, androidSymbols.unsafeCoerceIntrinsic).apply {
+    fun unsafeCoerceToUnboxed(value: IrExpression, fromType: IrType, toType: IrType): IrExpression =
+        unsafeCoerce(value, fromType, toType, androidSymbols.unsafeCoerceToUnboxedIntrinsic)
+
+    fun unsafeCoerceFromUnboxed(value: IrExpression, fromType: IrType, toType: IrType): IrExpression =
+        unsafeCoerce(value, fromType, toType, androidSymbols.unsafeCoerceFromUnboxedIntrinsic)
+
+    private fun unsafeCoerce(value: IrExpression, fromType: IrType, toType: IrType, intrinsic: IrSimpleFunctionSymbol): IrExpression {
+        return IrCallImpl.fromSymbolOwner(UNDEFINED_OFFSET, UNDEFINED_OFFSET, toType, intrinsic).apply {
             typeArguments[0] = fromType
             typeArguments[1] = toType
             arguments[0] = value

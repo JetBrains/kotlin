@@ -616,6 +616,12 @@ public class FirIdeNormalAnalysisLibrarySourceModuleCompilerFacilityTestGenerate
     }
 
     @Test
+    @TestMetadata("privateMemberAccessWithArguments.kt")
+    public void testPrivateMemberAccessWithArguments() {
+      run("privateMemberAccessWithArguments.kt");
+    }
+
+    @Test
     @TestMetadata("privateTopLevelNameClash.kt")
     public void testPrivateTopLevelNameClash() {
       run("privateTopLevelNameClash.kt");

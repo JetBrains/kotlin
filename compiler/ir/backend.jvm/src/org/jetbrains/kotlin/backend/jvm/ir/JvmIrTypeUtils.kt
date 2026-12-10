@@ -31,7 +31,7 @@ import org.jetbrains.kotlin.ir.util.isNullable
  *
  * This handles unboxing of non-nullable inline class types to their underlying types and produces
  * a null/0 default value for the resulting type. When such unboxing takes place it ensures that
- * the value is not reboxed and reunboxed by the codegen by using the unsafeCoerceIntrinsic.
+ * the value is not reboxed and reunboxed by the codegen by using the unsafeCoerceFromUnboxedIntrinsic.
  */
 fun IrType.defaultValue(startOffset: Int, endOffset: Int, context: JvmBackendContext): IrExpression {
     val classifier = this.classifierOrNull
@@ -44,7 +44,7 @@ fun IrType.defaultValue(startOffset: Int, endOffset: Int, context: JvmBackendCon
 
     val underlyingType = unboxInlineClass()
     val defaultValueForUnderlyingType = IrConstImpl.defaultValueForType(startOffset, endOffset, underlyingType)
-    return IrCallImpl.fromSymbolOwner(startOffset, endOffset, this, context.symbols.unsafeCoerceIntrinsic).also {
+    return IrCallImpl.fromSymbolOwner(startOffset, endOffset, this, context.symbols.unsafeCoerceFromUnboxedIntrinsic).also {
         it.typeArguments[0] = underlyingType
         it.typeArguments[1] = this
         it.arguments[0] = defaultValueForUnderlyingType

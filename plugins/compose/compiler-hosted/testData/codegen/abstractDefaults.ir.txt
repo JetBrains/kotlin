@@ -58,7 +58,7 @@ MODULE_FRAGMENT
             ARG onTextLayout: COMPOSITE type=kotlin.Nothing? origin=DEFAULT_VALUE
               CONST Null type=kotlin.Nothing? value=null
             ARG overflow: COMPOSITE type=androidx.compose.ui.text.style.TextOverflow origin=DEFAULT_VALUE
-              CALL 'public final fun <unsafe-coerce> <T, R> (v: T of kotlin.jvm.internal.<unsafe-coerce>): R of kotlin.jvm.internal.<unsafe-coerce> declared in kotlin.jvm.internal' type=androidx.compose.ui.text.style.TextOverflow origin=null
+              CALL 'public final fun <unsafe-coerce-from-unboxed> <T, R> (v: T of kotlin.jvm.internal.<unsafe-coerce-from-unboxed>): R of kotlin.jvm.internal.<unsafe-coerce-from-unboxed> declared in kotlin.jvm.internal' type=androidx.compose.ui.text.style.TextOverflow origin=null
                 TYPE_ARG T: kotlin.Int
                 TYPE_ARG R: androidx.compose.ui.text.style.TextOverflow
                 ARG v: CONST Int type=kotlin.Int value=0

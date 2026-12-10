@@ -109,31 +109,28 @@ internal class JvmBuiltInsLowering(val context: JvmBackendContext) : FileLowerin
             replacement
         ).also { newCall ->
             newCall.arguments.assignFrom(replacement.owner.parameters zip arguments) { [parameter, argument] ->
-                argument!!.coerceIfPossible(parameter.type) ?: return this@replaceWithCallTo
+                argument!!.coerceIfPossible(parameter.type, context.symbols.unsafeCoerceToUnboxedIntrinsic) ?: return this@replaceWithCallTo
             }
         }
 
         // Coerce intrinsic call result from JVM 'int' or 'long' to corresponding unsigned type if required.
         return if (intrinsicCallType.isInt() || intrinsicCallType.isLong()) {
-            intrinsicCall.coerceIfPossible(expectedType)
+            intrinsicCall.coerceIfPossible(expectedType, context.symbols.unsafeCoerceFromUnboxedIntrinsic)
                 ?: throw AssertionError("Can't coerce '${intrinsicCallType.render()}' to '${expectedType.render()}'")
         } else {
             intrinsicCall
         }
     }
 
-    private fun IrExpression.coerceIfPossible(toType: IrType): IrExpression? {
+    private fun IrExpression.coerceIfPossible(toType: IrType, intrinsic: IrSimpleFunctionSymbol): IrExpression? {
         // TODO maybe UnsafeCoerce could handle types with different, but coercible underlying representations.
         // See KT-43286 and related tests for details.
-        val fromJvmType = context.defaultTypeMapper.mapType(type)
-        val toJvmType = context.defaultTypeMapper.mapType(toType)
-        return if (fromJvmType != toJvmType)
-            null
-        else
-            IrCallImpl.fromSymbolOwner(startOffset, endOffset, toType, context.symbols.unsafeCoerceIntrinsic).also { call ->
-                call.typeArguments[0] = type
-                call.typeArguments[1] = toType
-                call.arguments[0] = this
-            }
+        if (type == toType) return this
+        if (context.defaultTypeMapper.mapType(type) != context.defaultTypeMapper.mapType(toType)) return null
+        return IrCallImpl.fromSymbolOwner(startOffset, endOffset, toType, intrinsic).also { call ->
+            call.typeArguments[0] = type
+            call.typeArguments[1] = toType
+            call.arguments[0] = this
+        }
     }
 }

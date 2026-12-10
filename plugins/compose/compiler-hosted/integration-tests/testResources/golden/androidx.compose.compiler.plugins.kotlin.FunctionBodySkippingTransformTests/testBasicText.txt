@@ -45,7 +45,7 @@ fun BasicText(style: TextStyle?, onTextLayout: Function1<TextLayoutResult, Unit>
   if (%default and 0b0100 != 0) {
     %dirty = %dirty or 0b000110000000
   } else if (%changed and 0b000110000000 == 0) {
-    %dirty = %dirty or %composer.changed(<unsafe-coerce>(overflow)) as Int + 1 shl 7
+    %dirty = %dirty or %composer.changed(<unsafe-coerce-to-unboxed>(overflow)) as Int + 1 shl 7
   }
   if (%composer.shouldExecute(%dirty and 0b10010011 != 0b10010010, %dirty and 0b0001)) {
     if (%default and 0b0001 != 0) {

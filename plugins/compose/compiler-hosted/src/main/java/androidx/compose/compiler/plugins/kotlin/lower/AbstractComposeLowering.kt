@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.backend.common.serialization.mangle.MangleMode
 import org.jetbrains.kotlin.backend.common.serialization.mangle.ir.IrMangleComputer
+import org.jetbrains.kotlin.backend.jvm.JvmSymbols
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClassType
 import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -181,7 +182,7 @@ abstract class AbstractComposeLowering(
         val klass = classSymbol.owner
         if (type.isInlineClassType()) {
             if (context.platform.isJvm()) {
-                return coerceInlineClasses(
+                return unsafeCoerceToUnboxed(
                     this,
                     type,
                     type.unboxInlineClass()
@@ -1233,12 +1234,18 @@ abstract class AbstractComposeLowering(
         } else name
     }
 
-    fun coerceInlineClasses(argument: IrExpression, from: IrType, to: IrType) =
+    fun unsafeCoerceToUnboxed(argument: IrExpression, from: IrType, to: IrType) =
+        unsafeCoerce(argument, from, to, unsafeCoerceToUnboxedIntrinsic!!)
+
+    fun unsafeCoerceFromUnboxed(argument: IrExpression, from: IrType, to: IrType) =
+        unsafeCoerce(argument, from, to, unsafeCoerceFromUnboxedIntrinsic!!)
+
+    private fun unsafeCoerce(argument: IrExpression, from: IrType, to: IrType, intrinsic: IrSimpleFunctionSymbol) =
         IrCallImpl.fromSymbolOwner(
             UNDEFINED_OFFSET,
             UNDEFINED_OFFSET,
             to,
-            unsafeCoerceIntrinsic!!
+            intrinsic
         ).apply {
             typeArguments[0] = from
             typeArguments[1] = to
@@ -1246,14 +1253,22 @@ abstract class AbstractComposeLowering(
         }
 
     fun IrExpression.coerceToUnboxed() =
-        coerceInlineClasses(this, this.type, this.type.unboxInlineClass())
+        unsafeCoerceToUnboxed(this, this.type, this.type.unboxInlineClass())
 
-    // Construct a reference to the JVM specific <unsafe-coerce> intrinsic.
-    // This code should be kept in sync with the declaration in JvmSymbols.kt.
-    private val unsafeCoerceIntrinsic: IrSimpleFunctionSymbol? by lazy {
+    // Construct references to the JVM specific <unsafe-coerce-to-unboxed> and <unsafe-coerce-from-unboxed> intrinsics.
+    // This code should be kept in sync with the declarations in JvmSymbols.kt.
+    private val unsafeCoerceToUnboxedIntrinsic: IrSimpleFunctionSymbol? by lazy {
+        createUnsafeCoerceIntrinsic(JvmSymbols.UNSAFE_COERCE_TO_UNBOXED_NAME)
+    }
+
+    private val unsafeCoerceFromUnboxedIntrinsic: IrSimpleFunctionSymbol? by lazy {
+        createUnsafeCoerceIntrinsic(JvmSymbols.UNSAFE_COERCE_FROM_UNBOXED_NAME)
+    }
+
+    private fun createUnsafeCoerceIntrinsic(intrinsicName: Name): IrSimpleFunctionSymbol? =
         if (context.platform.isJvm()) {
             context.irFactory.buildFun {
-                name = Name.special("<unsafe-coerce>")
+                name = intrinsicName
                 origin = IrDeclarationOrigin.IR_BUILTINS_STUB
             }.apply {
                 parent = createEmptyExternalPackageFragment(
@@ -1268,7 +1283,6 @@ abstract class AbstractComposeLowering(
         } else {
             null
         }
-    }
 
     fun IrSimpleFunction.sourceKey(): Int {
         val info = this.durableFunctionKey
