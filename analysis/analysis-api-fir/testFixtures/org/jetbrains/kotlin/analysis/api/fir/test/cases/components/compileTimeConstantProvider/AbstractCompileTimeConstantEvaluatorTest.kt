@@ -18,16 +18,14 @@ import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtValueArgument
-import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
+import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
 
 abstract class AbstractCompileTimeConstantEvaluatorTest : AbstractAnalysisApiBasedTest() {
-    override fun configureTest(builder: TestConfigurationBuilder) {
-        super.configureTest(builder)
-        builder.useDirectives(Directives)
-    }
+    override val additionalDirectives: List<DirectivesContainer>
+        get() = super.additionalDirectives + listOf(Directives)
 
     override fun doTestByMainFile(mainFile: KtFile, mainModule: KtTestModule, testServices: TestServices) {
         val markerProvider = testServices.expressionMarkerProvider
@@ -86,8 +84,9 @@ abstract class AbstractCompileTimeConstantEvaluatorTest : AbstractAnalysisApiBas
     }
 
     object Directives : SimpleDirectivesContainer() {
-        val ANNOTATION_VALUE_EXCEPTION by directive(
-            "`evaluateAsAnnotationValue` throws an exception, which the test renders instead of the annotation value"
+        val ANNOTATION_VALUE_EXCEPTION by stringDirective(
+            "`evaluateAsAnnotationValue` throws an exception, which the test renders instead of the annotation value. " +
+                    "YT ticket must be provided"
         )
     }
 }
