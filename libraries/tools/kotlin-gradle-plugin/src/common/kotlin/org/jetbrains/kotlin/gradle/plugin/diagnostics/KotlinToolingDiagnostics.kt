@@ -32,7 +32,6 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.checkers.NpmDependencyInGr
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.checkers.UnresolvedKmpDependency.ResolvedVariant
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.checkers.UnresolvedKmpDependency.UnresolvedComponent
 import org.jetbrains.kotlin.gradle.plugin.internal.KOTLIN_ECOSYSTEM_PLUGIN_ID
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.Uklib
 import org.jetbrains.kotlin.gradle.targets.jvm.JAVA_TEST_FIXTURES_PLUGIN_ID
 import org.jetbrains.kotlin.gradle.targets.wasm.WasmCompilationMode
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.normalized
@@ -72,55 +71,6 @@ internal object KotlinToolingDiagnostics {
                 .documentationLink(URI("https://kotlinlang.org/docs/multiplatform-compatibility-guide.html#deprecate-hmpp-properties")) { url ->
                     "Read the details here: $url"
                 }
-        }
-    }
-
-    object UklibFragmentFromUnexpectedTarget : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
-        operator fun invoke(target: String) = build {
-            title("Uklib Publication With Unsupported Target")
-                .description("Publication of ${Uklib.UKLIB_NAME} with target '$target' is currently not supported")
-                .solution("Please see https://kotl.in/uklib-publication-with-unsupported-target")
-        }
-    }
-
-    data class UklibPublicationWithoutCrossCompilation(val severity: KotlinToolingDiagnosticsSeverity) :
-        ToolingDiagnosticFactory(severity, DiagnosticGroup.Kgp.Misconfiguration) {
-        fun get() = build {
-            title("Uklib Publication Without Klib Cross-Compilation")
-                .description("Publication of ${Uklib.UKLIB_NAME} without cross compilation will not work on non-macOS hosts")
-                .solution("Please enable cross-compilation by specifying ${KOTLIN_NATIVE_ENABLE_KLIBS_CROSSCOMPILATION}=true in gradle.properties")
-        }
-    }
-
-    object UklibSourceSetStructureUnderRefinementViolation : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
-        operator fun invoke(sourceSet: KotlinSourceSet, missingRefinements: List<KotlinSourceSet>) = build {
-            title("Uklib Incompatible Source Set Structure")
-                .description(
-                    """
-                    Source set '${sourceSet.name}' must refine (declare dependsOn) all more general source sets. Edges to the following source sets are missing: ${
-                        missingRefinements.joinToString(
-                            ", "
-                        ) { "'${it.name}'" }
-                    }.
-                    
-                    For example:
-                    
-                    kotlin {
-                        jvm()
-                        linuxArm64()
-                        linuxX64()
-        
-                        // customLinuxMain is used in compilation of "linuxArm64" and "linuxX64"
-                        val customLinuxMain by sourceSets.creating
-                        sourceSets.linuxArm64Main.get().dependsOn(customLinuxMain)
-                        sourceSets.linuxX64Main.get().dependsOn(customLinuxMain)
-        
-                        // commonMain is used in compilation of all targets. This means the following dependsOn must exist for a Uklib to be publishable 
-                        customLinuxMain.dependsOn(sourceSets.commonMain.get())
-                    }
-                    """.trimIndent()
-                )
-                .solution("Make sure '${sourceSet.name}' forms a compliant structure using https://kotl.in/hierarchy-template or by declaring dependsOn edges. Let us know in https://kotl.in/uklib-source-set-structure if this is not possible in your project")
         }
     }
 
