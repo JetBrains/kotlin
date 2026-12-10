@@ -197,6 +197,76 @@ class KlibChangesComputerTest : KlibSnapshotTestCommon() {
     }
 
     @Test
+    fun testDuplicateClasses_ClasspathOrderChanged() {
+        val a1 = duplicateClassKlib("previous")
+        val a2 = duplicateClassKlib("current")
+
+        changedFunctionOfDuplicateClass.assertEquals(computeChanges(current = a2 + a1, previous = a1 + a2))
+    }
+
+    @Test
+    fun testDuplicateClasses_FirstCopyRemovedEqualCopyAddedLater() {
+        val a1 = duplicateClassKlib("previous")
+        val a2 = duplicateClassKlib("current")
+        val b1 = duplicateClassKlib("otherKlibPrevious")
+
+        Changes(
+            lookupSymbols = setOf(
+                LookupSymbol(name = "changedFunction", scope = "com.example.DuplicateClass"),
+                LookupSymbol(name = "otherKlibFunction", scope = "com.example"),
+            ),
+            fqNames = setOf("com.example.DuplicateClass", "com.example"),
+        ).assertEquals(computeChanges(current = a2 + b1, previous = a1 + a2))
+    }
+
+    @Test
+    fun testDuplicateClasses_ClasspathOrderChanged_ClassLevelSnapshot() {
+        val a1 = duplicateClassKlib("previous", CLASS_LEVEL)
+        val a2 = duplicateClassKlib("current", CLASS_LEVEL)
+
+        duplicateClassChanged.assertEquals(computeChanges(current = a2 + a1, previous = a1 + a2))
+    }
+
+    @Test
+    fun testDuplicateClasses_OnlyLaterCopyChanged() {
+        val b1 = duplicateClassKlib("otherKlibPrevious")
+        val a1 = duplicateClassKlib("previous")
+        val a2 = duplicateClassKlib("current")
+
+        Changes(lookupSymbols = emptySet(), fqNames = emptySet())
+            .assertEquals(computeChanges(current = b1 + a2, previous = b1 + a1))
+    }
+
+    @Test
+    fun testDuplicateClasses_DifferentCopyPrepended() {
+        val a1 = duplicateClassKlib("previous")
+        val a2 = duplicateClassKlib("current")
+
+        changedFunctionOfDuplicateClass.assertEquals(computeChanges(current = a2 + a1, previous = a1))
+    }
+
+    @Test
+    fun testDuplicateClasses_FirstCopyRemoved() {
+        val a1 = duplicateClassKlib("previous")
+        val a2 = duplicateClassKlib("current")
+
+        changedFunctionOfDuplicateClass.assertEquals(computeChanges(current = a2, previous = a1 + a2))
+    }
+
+    private fun duplicateClassKlib(version: String, granularity: ClassSnapshotGranularity = CLASS_MEMBER_LEVEL) =
+        snapshot("testDuplicateClasses", version, granularity)
+
+    private val changedFunctionOfDuplicateClass = Changes(
+        lookupSymbols = setOf(LookupSymbol(name = "changedFunction", scope = "com.example.DuplicateClass")),
+        fqNames = setOf("com.example.DuplicateClass"),
+    )
+
+    private val duplicateClassChanged = Changes(
+        lookupSymbols = setOf(LookupSymbol(name = "DuplicateClass", scope = "com.example")),
+        fqNames = setOf("com.example.DuplicateClass"),
+    )
+
+    @Test
     fun testImpactComputation_SupertypesInheritors() {
         Changes(
             lookupSymbols = setOf(

@@ -17,8 +17,6 @@ import org.jetbrains.kotlin.incremental.classpathDiff.ClasspathSnapshotBuildRepo
 import org.jetbrains.kotlin.incremental.classpathDiff.ProgramSymbolSet
 import org.jetbrains.kotlin.incremental.snapshots.LazySnapshotLoadingMetrics
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.serialization.deserialization.getClassId
 
 // TODO(KT-92167): Use `ProgramSymbolSet`, `ClassMembers` and `BreadthFirstSearch` from libraryDiff instead of classpathDiff
 /** Computes changes between two klib snapshots. */
@@ -55,26 +53,17 @@ internal object KlibChangesComputer {
     /**
      * Computes changes between the current and previous lists of snapshots, plus unchanged elements that are impacted by the changes.
      *
-     * A snapshot is unchanged if the other build has a snapshot with the same content hash. Each snapshot can be matched to only one
-     * snapshot of the other build. The package name is part of the hashed content, so snapshots of different packages never match.
+     * Classes are compared by their first copy in each list. Package members are compared only in changed snapshots: a snapshot is
+     * unchanged if the other build has a snapshot with the same content hash. Each snapshot can be matched to only one snapshot of the
+     * other build. The package name is part of the hashed content, so snapshots of different packages never match.
      */
     fun computeChangedAndImpactedSet(
         previousSnapshots: List<KlibFileSnapshot>,
         currentSnapshots: List<KlibFileSnapshot>,
         reporter: ClasspathSnapshotBuildReporter,
     ): ProgramSymbolSet {
-        val previousSnapshotsByHash = previousSnapshots.groupBy { it.contentHash }
-        val currentSnapshotsByHash = currentSnapshots.groupBy { it.contentHash }
-
-        val changedPreviousSnapshots = previousSnapshotsByHash.flatMap { [hash, snapshots] ->
-            snapshots.drop(currentSnapshotsByHash[hash]?.size ?: 0)
-        }
-        val changedCurrentSnapshots = currentSnapshotsByHash.flatMap { [hash, snapshots] ->
-            snapshots.drop(previousSnapshotsByHash[hash]?.size ?: 0)
-        }
-
         val changedSet = reporter.measure(COMPUTE_CLASS_CHANGES) {
-            computeKlibFileChanges(changedPreviousSnapshots, changedCurrentSnapshots)
+            computeClassChanges(previousSnapshots, currentSnapshots) + computePackageChanges(previousSnapshots, currentSnapshots)
         }
         reporter.reportVerboseWithLimit { "Changed set = ${changedSet.toDebugString()}" }
 
@@ -87,7 +76,7 @@ internal object KlibChangesComputer {
             // (see `ClasspathChangesComputer.computeChangedAndImpactedSet`).
             computeImpactedSymbols(
                 changes = changedSet,
-                allSnapshots = (previousSnapshots.asSequence() + changedCurrentSnapshots.asSequence()).asIterable(),
+                allSnapshots = (previousSnapshots.asSequence() + currentSnapshots.unmatchedIn(previousSnapshots).asSequence()).asIterable(),
             )
         }
         reporter.reportVerboseWithLimit {
@@ -98,136 +87,123 @@ internal object KlibChangesComputer {
         return changedAndImpactedSet
     }
 
-    /**
-     * Computes changes between the current and previous lists of changed snapshots. The result does not need to include elements that
-     * are impacted by the changes.
-     */
-    private fun computeKlibFileChanges(
+    private fun computeClassChanges(
         previousSnapshots: List<KlibFileSnapshot>,
         currentSnapshots: List<KlibFileSnapshot>,
     ): ProgramSymbolSet {
-        val packagesWithGranularityChanges = findPackagesWithGranularityChanges(previousSnapshots, currentSnapshots)
+        val previousClassSnapshots = previousSnapshots.associateFirstSnapshotByClassId()
+        val currentClassSnapshots = currentSnapshots.associateFirstSnapshotByClassId()
 
-        val [coarseGrainedPrevious, fineGrainedPrevious] = previousSnapshots.partition {
-            it.classMemberLevelSnapshot == null || it.packageName in packagesWithGranularityChanges
-        }
-        val [coarseGrainedCurrent, fineGrainedCurrent] = currentSnapshots.partition {
-            it.classMemberLevelSnapshot == null || it.packageName in packagesWithGranularityChanges
-        }
-
-        return computeCoarseGrainedPackageFragmentChanges(coarseGrainedPrevious, coarseGrainedCurrent) +
-                computeFineGrainedPackageFragmentChanges(fineGrainedPrevious, fineGrainedCurrent)
-    }
-
-    /** Fine-grained changes are computed per package, so if a package's granularity changes, all its snapshots are coarse-grained. */
-    private fun findPackagesWithGranularityChanges(
-        previousSnapshots: List<KlibFileSnapshot>,
-        currentSnapshots: List<KlibFileSnapshot>,
-    ): Set<FqName> {
-        val previous = previousSnapshots.groupBy { it.packageName }
-        val current = currentSnapshots.groupBy { it.packageName }
-
-        return buildSet {
-            for (packageName in previous.keys intersect current.keys) {
-                if (previous.getValue(packageName).any { it.classMemberLevelSnapshot == null } !=
-                    current.getValue(packageName).any { it.classMemberLevelSnapshot == null }
-                ) {
-                    add(packageName)
-                }
-            }
-        }
-    }
-
-    private fun computeCoarseGrainedPackageFragmentChanges(
-        previousSnapshots: List<KlibFileSnapshot>,
-        currentSnapshots: List<KlibFileSnapshot>,
-    ): ProgramSymbolSet {
-        // Note: We have removed unchanged snapshots earlier in computeChangedAndImpactedSet method, so here we only have changed ones.
         return ProgramSymbolSet.Collector().run {
-            (currentSnapshots + previousSnapshots).forEach {
-                addClasses(it.classInfos.map { classInfo -> classInfo.classId })
-                addPackageMembers(it.packageName, it.packageMemberNames)
+            for (classId in previousClassSnapshots.keys + currentClassSnapshots.keys) {
+                val previousSnapshot = previousClassSnapshots[classId]
+                val currentSnapshot = currentClassSnapshots[classId]
+
+                when {
+                    previousSnapshot == null || currentSnapshot == null -> {
+                        // class was added or removed
+                        addClass(classId)
+                    }
+                    previousSnapshot.contentHash == currentSnapshot.contentHash -> {
+                        // no changes, do nothing
+                    }
+                    previousSnapshot.classMemberLevelSnapshot == null || currentSnapshot.classMemberLevelSnapshot == null -> {
+                        // coarse-grained changes
+                        addClass(classId)
+                    }
+                    else -> {
+                        // fine-grained changes
+                        (val isClassAffected, val changedMembersNames) = DifferenceCalculatorForClass(
+                            previousSnapshot.classMemberLevelSnapshot.getClassProtoData(classId),
+                            currentSnapshot.classMemberLevelSnapshot.getClassProtoData(classId)
+                        ).difference()
+
+                        if (isClassAffected) {
+                            addClass(classId)
+                        }
+
+                        addClassMembers(classId, changedMembersNames)
+                    }
+                }
             }
             getResult()
         }
     }
 
-    private fun computeFineGrainedPackageFragmentChanges(
-        previousSnapshots: List<KlibFileSnapshot>,
-        currentSnapshots: List<KlibFileSnapshot>,
-    ): ProgramSymbolSet {
-        fun List<KlibFileSnapshot>.groupProtoDataByPackage(): Map<FqName, List<ProtoData>> =
-            groupBy({ it.packageName }, { requireNotNull(it.classMemberLevelSnapshot).proto }).mapValues { it.value.flatten() }
-
-        val previousProtoDataMap = previousSnapshots.groupProtoDataByPackage()
-        val currentProtoDataMap = currentSnapshots.groupProtoDataByPackage()
-
-        return ProgramSymbolSet.Collector().run {
-            for (packageName in previousProtoDataMap.keys + currentProtoDataMap.keys) {
-                val previousProtoData = previousProtoDataMap[packageName].orEmpty()
-                val currentProtoData = currentProtoDataMap[packageName].orEmpty()
-
-                collectClassProtoChanges(
-                    previousProtoData.filterIsInstance<ClassProtoData>(),
-                    currentProtoData.filterIsInstance<ClassProtoData>(),
-                )
-
-                collectPackagePartProtoChanges(
-                    packageName,
-                    previousProtoData.filterIsInstance<PackagePartProtoData>(),
-                    currentProtoData.filterIsInstance<PackagePartProtoData>(),
-                )
-            }
-
-            getResult()
-        }
-    }
-
-    private fun ProgramSymbolSet.Collector.collectClassProtoChanges(
-        previousClassProtoData: List<ClassProtoData>,
-        currentClassProtoData: List<ClassProtoData>,
-    ) {
-        val previousClassProtoDataMap = previousClassProtoData.associateFirstByClassId()
-        val currentClassProtoDataMap = currentClassProtoData.associateFirstByClassId()
-
-        for (classId in previousClassProtoDataMap.keys + currentClassProtoDataMap.keys) {
-            val previousClassProto = previousClassProtoDataMap[classId]
-            val currentClassProto = currentClassProtoDataMap[classId]
-
-            if (previousClassProto == null || currentClassProto == null) {
-                addClass(classId)
-                continue
-            }
-
-            DifferenceCalculatorForClass(previousClassProto, currentClassProto).difference().let {
-                if (it.isClassAffected) {
-                    addClass(classId)
-                }
-
-                addClassMembers(classId, it.changedMembersNames)
-            }
-        }
-    }
-
     /**
-     * If several klibs declare the same class, the compiler uses the copy from the first klib, so only changes to that copy matter.
+     * If several klibs declare the same class, the compiler uses the copy from the first klib, so only that copy matters.
      * This relies on the snapshots being in classpath order.
      */
     // TODO(KT-92304): Verify how duplicates are handled in klibs
-    private fun List<ClassProtoData>.associateFirstByClassId(): Map<ClassId, ClassProtoData> =
+    private fun List<KlibFileSnapshot>.associateFirstSnapshotByClassId(): Map<ClassId, KlibFileSnapshot> =
         buildMap {
-            for (classProtoData in this@associateFirstByClassId) {
-                putIfAbsent(classProtoData.nameResolver.getClassId(classProtoData.proto.fqName), classProtoData)
+            for (snapshot in this@associateFirstSnapshotByClassId) {
+                for (classInfo in snapshot.classInfos) {
+                    putIfAbsent(classInfo.classId, snapshot)
+                }
             }
         }
 
-    private fun ProgramSymbolSet.Collector.collectPackagePartProtoChanges(
-        packageName: FqName,
-        previousPackagePartProtoData: List<PackagePartProtoData>,
-        currentPackagePartProtoData: List<PackagePartProtoData>,
-    ) {
-        val difference = DifferenceCalculatorForPackageFacades(previousPackagePartProtoData, currentPackagePartProtoData).difference()
-        addPackageMembers(packageName, difference.changedMembersNames)
+    // TODO(KT-92614): If several klibs declare the same top-level member, the compiler uses the first copy, which can change when the klib
+    //  order changes, even if no snapshot changes. Like on the JVM, this is not detected.
+    private fun computePackageChanges(
+        previousSnapshots: List<KlibFileSnapshot>,
+        currentSnapshots: List<KlibFileSnapshot>,
+    ): ProgramSymbolSet {
+        val changedPreviousSnapshotsByPackage = previousSnapshots.unmatchedIn(currentSnapshots).groupBy { it.packageName }
+        val changedCurrentSnapshotsByPackage = currentSnapshots.unmatchedIn(previousSnapshots).groupBy { it.packageName }
+
+        return ProgramSymbolSet.Collector().run {
+            for (packageName in changedPreviousSnapshotsByPackage.keys + changedCurrentSnapshotsByPackage.keys) {
+                val changedPreviousSnapshots = changedPreviousSnapshotsByPackage[packageName]
+                val changedCurrentSnapshots = changedCurrentSnapshotsByPackage[packageName]
+
+                when {
+                    changedPreviousSnapshots == null && changedCurrentSnapshots != null -> {
+                        // only added snapshots
+                        changedCurrentSnapshots.forEach { addPackageMembers(packageName, it.packageMemberNames) }
+                    }
+                    changedPreviousSnapshots != null && changedCurrentSnapshots == null -> {
+                        // only removed snapshots
+                        changedPreviousSnapshots.forEach { addPackageMembers(packageName, it.packageMemberNames) }
+                    }
+                    (changedPreviousSnapshots!! + changedCurrentSnapshots!!).any { it.classMemberLevelSnapshot == null } -> {
+                        // coarse-grained changes
+                        (changedPreviousSnapshots + changedCurrentSnapshots).forEach {
+                            addPackageMembers(packageName, it.packageMemberNames)
+                        }
+                    }
+                    else -> {
+                        // fine-grained changes
+                        DifferenceCalculatorForPackageFacades(
+                            changedPreviousSnapshots.map { it.classMemberLevelSnapshot!!.getPackagePartProtoData() },
+                            changedCurrentSnapshots.map { it.classMemberLevelSnapshot!!.getPackagePartProtoData() },
+                        ).difference().let {
+                            addPackageMembers(packageName, it.changedMembersNames)
+                        }
+                    }
+                }
+            }
+            getResult()
+        }
+    }
+
+    /**
+     * Returns the snapshots that have no snapshot with the same content hash in [otherSnapshots], in their original order.
+     *
+     * Each snapshot of [otherSnapshots] can match only one snapshot. E.g. if this list has three snapshots with some hash and
+     * [otherSnapshots] has one, the first one is matched and the other two are returned.
+     */
+    private fun List<KlibFileSnapshot>.unmatchedIn(otherSnapshots: List<KlibFileSnapshot>): List<KlibFileSnapshot> {
+        val remainingMatchesByHash = otherSnapshots.groupingBy { it.contentHash }.eachCountTo(HashMap())
+
+        fun tryMatch(hash: Long): Boolean {
+            val remainingMatches = remainingMatchesByHash[hash] ?: return false
+            if (remainingMatches == 1) remainingMatchesByHash.remove(hash) else remainingMatchesByHash[hash] = remainingMatches - 1
+            return true
+        }
+
+        return filterNot { tryMatch(it.contentHash) }
     }
 
     /**
