@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.fir.types.typeContext
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.types.AbstractTypeChecker
+import java.util.IdentityHashMap
 
 /**
  *  Helper that checks if an access to a local variable access is stable.
@@ -64,12 +65,17 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
 
     /**
      * Builds a deep independent copy of this [FirLocalVariableAssignmentAnalyzer].
-     * The copy is not affected by changes in this storage.
+     * The copy is not affected by changes in this storage, and this storage is not affected by changes in the copy.
      *
      * @param [firMapper] A mapper to be applied on all [FirElement]s and [FirBasedSymbol]s referenced in the snapshot.
      */
     @CfgInternals
     internal fun createSnapshot(firMapper: SnapshotFirMapper): FirLocalVariableAssignmentAnalyzer {
+        // The same assignment is referenced from several places, and all of them have to get the same copy
+        val assignmentCopies = IdentityHashMap<Assignment, Assignment>()
+        fun copy(assignment: Assignment): Assignment =
+            assignmentCopies.getOrPut(assignment) { Assignment(assignment.operatorAssignment, assignment.type) }
+
         /** Clones the [value] together with applying the [firMapper] on all [FirElement]s inside. */
         fun <T> clone(value: T): T {
             /** This includes values of all typed mentioned in instance properties of [FirLocalVariableAssignmentAnalyzer]. */
@@ -77,15 +83,16 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
             return when (value) {
                 is FirBasedSymbol<*> -> firMapper.mapSymbol(value)
                 is FirElement -> firMapper.mapElement(value)
-                is Fork -> value.createSnapshot(firMapper) as T
-                is VariableAssignments -> value.createSnapshot(firMapper) as T
+                is Fork -> value.createSnapshot(firMapper, ::copy) as T
+                is VariableAssignments -> value.createSnapshot(firMapper, ::copy) as T
                 is Pair<*, *> -> Pair(clone(value.first), clone(value.second)) as T
                 is List<*> -> value.map { clone(it) } as T
                 is Map<*, *> -> buildMap {
                     value.forEach { [k, v] -> put(clone(k), clone(v)) }
                 } as T
                 is Stack<*> -> value.createSnapshot { clone(it) } as T
-                is Assignment, is Boolean, null -> value
+                is Assignment -> copy(value) as T
+                is Boolean, null -> value
                 else -> error("Unexpected key type: ${value::class.simpleName}")
             }
         }
@@ -416,8 +423,11 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
         val assignedInside: VariableAssignments,
     ) {
         @CfgInternals
-        fun createSnapshot(firMapper: SnapshotFirMapper): Fork {
-            return Fork(assignedLater.createSnapshot(firMapper), assignedInside.createSnapshot(firMapper))
+        fun createSnapshot(firMapper: SnapshotFirMapper, copyAssignment: (Assignment) -> Assignment): Fork {
+            return Fork(
+                assignedLater.createSnapshot(firMapper, copyAssignment),
+                assignedInside.createSnapshot(firMapper, copyAssignment),
+            )
         }
     }
 
@@ -442,10 +452,10 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
         }
 
         @CfgInternals
-        fun createSnapshot(firMapper: SnapshotFirMapper): VariableAssignments {
+        fun createSnapshot(firMapper: SnapshotFirMapper, copyAssignment: (Assignment) -> Assignment): VariableAssignments {
             val copy = VariableAssignments()
             for ([key, value] in assignments) {
-                copy.assignments.put(firMapper.mapElement(key), value)
+                copy.assignments[firMapper.mapElement(key)] = value.mapTo(mutableSetOf(), copyAssignment)
             }
             return copy
         }
