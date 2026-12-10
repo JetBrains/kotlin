@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.tasks
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileCollection
+import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.file.FileTree
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
@@ -33,6 +34,7 @@ import javax.inject.Inject
 internal abstract class BuildSPMSwiftExportPackage @Inject constructor(
     providerFactory: ProviderFactory,
     private val objectFactory: ObjectFactory,
+    private val fileSystem: FileSystemOperations,
 ) : DefaultTask() {
     init {
         onlyIf(SwiftExportConstants.MACOS_HOST_REQUIRED) { HostManager.hostIsMac }
@@ -144,6 +146,12 @@ internal abstract class BuildSPMSwiftExportPackage @Inject constructor(
 
     @TaskAction
     fun run() {
+        // xcodebuild leaves the outputs of earlier runs here, including those of an old module name. Their object
+        // files would be packed into the library, and on a case-insensitive file system a module renamed only in case
+        // would be written into the old `.swiftmodule`. libtool doesn't create its output directory, so recreate them.
+        val intermediates = listOf(interfacesPath, objectFilesPath, libraryFilesPath)
+        fileSystem.delete { it.delete(intermediates) }
+        intermediates.forEach { it.getFile().mkdirs() }
         buildSyntheticPackage()
         packObjectFilesIntoLibrary()
     }

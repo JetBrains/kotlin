@@ -23,7 +23,6 @@ import org.jetbrains.kotlin.gradle.util.*
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInSwiftExport
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import org.junit.jupiter.api.io.TempDir
@@ -257,8 +256,6 @@ class SwiftExportIT : KGPBaseTest() {
         }
     }
 
-    // Fails: libShared.a, Shared.swiftmodule and SharedBridge_Shared stay in the products directory after the rename
-    @Disabled("KT-76099")
     @OptIn(ExperimentalSwiftExportDsl::class)
     @DisplayName("KT-76099: renaming the exported module removes the old module from the products directory")
     @GradleTest
@@ -285,30 +282,38 @@ class SwiftExportIT : KGPBaseTest() {
             }
 
             val builtProductsDir = projectPath.resolve("build/builtProductsDir").toFile()
-            fun builtProducts(): Set<String> = builtProductsDir.list().orEmpty().toSortedSet()
-
-            build(
+            fun buildWithModuleName(moduleName: String) = build(
                 ":embedSwiftExportForXcode",
-                "-PswiftModuleName=Shared",
+                "-PswiftModuleName=$moduleName",
                 environmentVariables = swiftExportEmbedAndSignEnvVariables(testBuildDir),
             )
-            // The library, the Swift module and the bridge headers of the module
-            val oldModuleProducts = builtProducts().filter { "Shared" in it }.toSet()
-            assertTrue("libShared.a" in oldModuleProducts && "Shared.swiftmodule" in oldModuleProducts, "The module wasn't copied: $oldModuleProducts")
+            // The library, the module and the bridge headers, under any of the module's names
+            fun moduleProducts() = builtProductsDir.list().orEmpty().filter { it.contains("shared", ignoreCase = true) }
+                .toSet()
 
-            build(
-                ":embedSwiftExportForXcode",
-                "-PswiftModuleName=SharedRenamed",
-                environmentVariables = swiftExportEmbedAndSignEnvVariables(testBuildDir),
-            ) {
-                assertTasksExecuted(":copyDebugSPMIntermediates")
-            }
+            buildWithModuleName("Shared")
+            buildWithModuleName("SharedRenamed")
+            // Otherwise `import Shared` still compiles, and the app links the old library
+            assertEquals(
+                setOf("libSharedRenamed.a", "SharedRenamed.swiftmodule", "SharedBridge_SharedRenamed"),
+                moduleProducts(),
+            )
 
-            val products = builtProducts()
-            assertTrue("libSharedRenamed.a" in products && "SharedRenamed.swiftmodule" in products, "The renamed module wasn't copied: $products")
-            // Nothing the first build copied for the old module name may stay: Swift would still `import Shared`,
-            // and the app would link the old library.
-            assertEquals(emptySet(), oldModuleProducts intersect products, "The old module stayed in $builtProductsDir")
+            // APFS ignores the case, so files copied over the old ones would keep their old names
+            buildWithModuleName("SHAREDRENAMED")
+            assertEquals(
+                setOf("libSHAREDRENAMED.a", "SHAREDRENAMED.swiftmodule", "SharedBridge_SHAREDRENAMED"),
+                moduleProducts(),
+            )
+
+            // No object files of the earlier module names in the library
+            val archivedObjects = runProcess(listOf("ar", "-t", "libSHAREDRENAMED.a"), builtProductsDir)
+                .output.lines().toSet()
+            val oldModuleObjects = setOf(
+                "Shared.o", "SharedBridge_Shared.o", "SharedRenamed.o", "SharedBridge_SharedRenamed.o",
+            )
+            assertEquals(emptySet(), oldModuleObjects intersect archivedObjects)
+            assertTrue("SHAREDRENAMED.o" in archivedObjects, "The module isn't in the library: $archivedObjects")
         }
     }
 

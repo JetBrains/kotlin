@@ -14,7 +14,11 @@ import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.SerializationTools
 import org.jetbrains.kotlin.gradle.utils.getFile
+import org.jetbrains.kotlin.gradle.utils.isParentOf
+import org.jetbrains.kotlin.gradle.utils.resolveInside
 import java.io.File
+import java.nio.file.DirectoryNotEmptyException
+import java.nio.file.Files
 import javax.inject.Inject
 
 @DisableCachingByDefault(because = "This task only copies files")
@@ -33,7 +37,8 @@ internal abstract class CopySwiftExportIntermediatesForConsumer @Inject construc
     abstract val libraryName: Property<String>
 
     /**
-     * Xcode's products directory. Not an input: Xcode writes there too, and the task's outputs are [copiedFiles].
+     * Xcode's products directory. Not an input: Xcode writes there too, and the task's outputs are [copiedFiles] and
+     * [copiedFilesList].
      */
     @get:Internal
     val builtProductsDirectory: DirectoryProperty = objectFactory.directoryProperty().convention(
@@ -69,13 +74,55 @@ internal abstract class CopySwiftExportIntermediatesForConsumer @Inject construc
     internal val copiedFiles: List<File>
         get() = copies().map { it.second }
 
+    /**
+     * Lists the files the last run copied, relative to [builtProductsDirectory], so that the next run deletes the ones
+     * it no longer copies, like the library and the `.swiftmodule` of a renamed module.
+     *
+     * Kept in the products directory rather than in `build`: `gradle clean` doesn't delete the copied files, so it must
+     * not lose the list either. The name contains the task path, as tasks of several projects may copy here.
+     */
+    @get:OutputFile
+    internal val copiedFilesList: Provider<RegularFile> =
+        builtProductsDirectory.file(".kotlin-swift-export${path.replace(':', '-')}")
+
     fun addInterface(swiftInterface: Provider<File>) {
         interfaces.from(swiftInterface)
     }
 
     @TaskAction
     fun copy() {
-        copies().forEach { (source, destination) -> source.copyTo(destination, overwrite = true) }
+        val productsDirectory = builtProductsDirectory.getFile()
+        val copies = copies()
+        val copiedPaths = copies.map { (_, destination) ->
+            destination.relativeTo(productsDirectory).invariantSeparatorsPath
+        }
+        val copiedFilesList = copiedFilesList.getFile()
+
+        // Delete first, or on APFS `SHARED.swiftmodule` would be copied into the old `Shared.swiftmodule`
+        removeFilesNoLongerCopied(productsDirectory, copiedFilesList, copiedPaths.toSet())
+        copies.forEach { (source, destination) -> source.copyTo(destination, overwrite = true) }
+        copiedFilesList.writeText(copiedPaths.joinToString(separator = "\n"))
+    }
+
+    private fun removeFilesNoLongerCopied(productsDirectory: File, copiedFilesList: File, copiedPaths: Set<String>) {
+        if (!copiedFilesList.isFile) return
+        val noLongerCopied = copiedFilesList.readLines().filter { it.isNotEmpty() && it !in copiedPaths }
+        for (relativePath in noLongerCopied) {
+            // Anything can write to Xcode's directory, so don't trust the paths in the list
+            val file = productsDirectory.resolveInside(relativePath)
+            // A failed deletion fails the task before the list is rewritten, so the next run tries again
+            try {
+                Files.deleteIfExists(file.toPath())
+                // Also delete the directories this empties, like the old `.swiftmodule`
+                var directory = file.parentFile
+                while (productsDirectory.isParentOf(directory, strict = true)) {
+                    Files.deleteIfExists(directory.toPath())
+                    directory = directory.parentFile
+                }
+            } catch (e: DirectoryNotEmptyException) {
+                logger.info("Keeping '${e.file}' after deleting '$relativePath': something else still has files there")
+            }
+        }
     }
 
     /** Source to destination, for every file the task copies. */
