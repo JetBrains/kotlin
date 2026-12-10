@@ -203,6 +203,7 @@ public sealed interface SirTranslationResult {
     public data class RegularClass(
         public override val declaration: SirClass,
         public val sealedType: SirScopeDefiningDeclaration?,
+        private val intersectionOverrideExtensions: List<SirDeclaration>,
         public val typedListDeclarations: Triple<SirProtocol?, SirExtension?, SirStruct?>?,
     ) : TypeDeclaration {
         override val allDeclarations: List<SirDeclaration> = listOfNotNull(
@@ -211,7 +212,7 @@ public sealed interface SirTranslationResult {
             typedListDeclarations?.first,
             typedListDeclarations?.second,
             typedListDeclarations?.third,
-        )
+        ) + intersectionOverrideExtensions
     }
 
     public data class TypeAlias(public override val declaration: SirTypealias) : TypeDeclaration {

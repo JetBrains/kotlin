@@ -486,6 +486,36 @@ extension main.Indexed {
     }
 }
 @_documentation(visibility: internal)
+extension main.Indexed where Self : main.DerivedIndexedImpl {
+    public func _get(
+        index: Swift.Int32
+    ) -> Swift.String {
+        return Indexed_get__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), index)
+    }
+    public subscript(
+        index: Swift.Int32
+    ) -> Swift.String {
+        get {
+            _get(index: index)
+        }
+    }
+}
+@_documentation(visibility: internal)
+extension main.Indexed where Self : main.DerivedReadWriteIndexedImpl {
+    public func _get(
+        index: Swift.Int32
+    ) -> Swift.String {
+        return Indexed_get__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), index)
+    }
+    public subscript(
+        index: Swift.Int32
+    ) -> Swift.String {
+        get {
+            _get(index: index)
+        }
+    }
+}
+@_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistential: main.Indexed, main.__Indexed where Wrapped : main._Indexed {
 }
 @_documentation(visibility: internal)
