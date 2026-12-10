@@ -763,6 +763,11 @@ class ObjCExportHeaderGeneratorTest(private val generator: HeaderGenerator) {
         doTest(headersTestDataDir.resolve("entryNamesClashAcrossEnums"))
     }
 
+    @Test
+    fun `test - companion object with superclass ctor`() {
+        doTest(headersTestDataDir.resolve("companionWithSuperClass"))
+    }
+
     private fun doTest(root: File, configuration: Configuration = Configuration()) {
         if (!root.isDirectory) fail("Expected ${root.absolutePath} to be directory")
         val generatedHeaders = generator.generateHeaders(root, configuration).toString()
