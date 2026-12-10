@@ -39,9 +39,12 @@ fun VfsBasedProjectEnvironment.javaInterop(
 private fun CompilerConfiguration.javaSourceRootEntries(): List<JavaSourceRootEntry> =
     getList(CLIConfigurationKeys.CONTENT_ROOTS)
         .filterIsInstance<JavaSourceRoot>()
+        // An empty root would resolve to the working directory as a Path, while `File("").isDirectory` is false before JDK 25
+        // (see JDK-8024695); skip it, as before
+        .filter { it.file.path.isNotEmpty() }
         .map { root ->
             val prefix = root.packagePrefix?.takeIf { it.isNotEmpty() }?.let(::FqName) ?: FqName.ROOT
-            JavaSourceRootEntry(root.file, prefix)
+            JavaSourceRootEntry(root.file.toPath(), prefix)
         }
 
 private fun VfsBasedProjectEnvironment.binaryClassFileIndex(): BinaryClassFileIndex {
