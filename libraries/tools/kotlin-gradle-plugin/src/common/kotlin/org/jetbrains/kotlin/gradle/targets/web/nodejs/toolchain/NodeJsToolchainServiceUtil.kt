@@ -267,9 +267,15 @@ internal fun NodeJsExecutable.findBundledNpmCliFile(): File? {
 
 internal fun NodeJsToolchainService<*>.isNodeJsToolchainDisabled(): Boolean = this is DisabledNodeJsToolchainServiceImpl
 
-internal fun Project.requestDefaultNodeJs(): Provider<NodeJsRequest> = provider {
+internal fun Project.requestDefaultNodeJs(): Provider<NodeJsRequest> =
+    requestNodeJs(kotlinPropertiesProvider.nodejsDefaultVersion)
+
+/**
+ * Requests Node.js [version] for the platform of the build.
+ */
+internal fun Project.requestNodeJs(version: Provider<NodeJsVersion>): Provider<NodeJsRequest> = provider {
     objects.newInstance<NodeJsRequest>().also {
-        it.version.convention(kotlinPropertiesProvider.nodejsDefaultVersion)
+        it.version.convention(version)
         it.platform.convention(providers.detectBuildPlatform())
     }
 }
