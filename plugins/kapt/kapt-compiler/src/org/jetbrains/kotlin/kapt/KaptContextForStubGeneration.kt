@@ -16,6 +16,7 @@
 
 package org.jetbrains.kotlin.kapt
 
+import com.intellij.openapi.project.Project
 import com.sun.tools.javac.tree.TreeMaker
 import com.sun.tools.javac.util.Context
 import org.jetbrains.kotlin.KtSourceElement
@@ -47,6 +48,7 @@ class KaptContextForStubGeneration(
     val classFileFactory: ClassFileFactory,
     firFiles: List<FirFile>,
     val irBuiltIns: IrBuiltIns,
+    val project: Project,
 ) : KaptContext(options, withJdk, logger) {
     private val treeMaker = TreeMaker.instance(context)
 

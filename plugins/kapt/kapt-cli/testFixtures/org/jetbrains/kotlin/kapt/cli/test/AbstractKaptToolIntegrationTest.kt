@@ -25,6 +25,8 @@ abstract class AbstractKaptToolIntegrationTest {
     // The JDK of the processes, if not the default one: JDK 8 for `javac` and `java`, and `JAVA_HOME` of the test for `kotlinc` and `kapt`
     private var jdkHome: File? = null
 
+    protected open val classfileApt: Boolean get() = false
+
     @BeforeEach
     @OptIn(ExperimentalStdlibApi::class)
     fun setUp(testInfo: TestInfo) {
@@ -55,13 +57,18 @@ abstract class AbstractKaptToolIntegrationTest {
             jdkHome = KtTestUtil.getJdkValhallaHome()
         }
 
+        if (classfileApt) {
+            val skipReason = sections.firstOrNull { it.name == SKIP_CLASSFILE_APT_SECTION }?.content
+            Assumptions.assumeTrue(skipReason == null, skipReason)
+        }
+
         for (section in sections) {
             try {
                 when (section.name) {
                     "mkdir" -> section.args.forEach { File(tmpdir, it).mkdirs() }
                     "copy" -> copyFile(originalTestFile.parentFile, section.args)
                     "kotlinc" -> runKotlinDistBinary("kotlinc", section.args)
-                    "kapt" -> runKotlinDistBinary("kapt", section.args)
+                    "kapt" -> runKotlinDistBinary("kapt", if (classfileApt) section.args + "-Kapt-classfile-apt=true" else section.args)
                     "javac" -> runJavac(section.args)
                     "java" -> runJava(section.args)
                     "output" -> {
@@ -71,7 +78,7 @@ abstract class AbstractKaptToolIntegrationTest {
                             "Output\"$output\" is different from the expected string \"$expected\""
                         }
                     }
-                    "after", VALHALLA_SECTION -> {}
+                    "after", VALHALLA_SECTION, SKIP_CLASSFILE_APT_SECTION -> {}
                     "check-file-is-absent" -> checkFileIsAbsent(section.args)
                     else -> error("Unknown section name ${section.name}")
                 }
@@ -155,10 +162,19 @@ abstract class AbstractKaptToolIntegrationTest {
     }
 }
 
+abstract class AbstractKaptToolClassfileAptIntegrationTest : AbstractKaptToolIntegrationTest() {
+    override val classfileApt: Boolean get() = true
+}
+
 /**
  * Runs all the processes of a test on the Valhalla JDK (`JDK_VALHALLA`), and skips the test if it's not provided.
  */
 private const val VALHALLA_SECTION = "valhalla"
+
+/**
+ * Skips the test in [AbstractKaptToolClassfileAptIntegrationTest]. The section's content is the reason.
+ */
+private const val SKIP_CLASSFILE_APT_SECTION = "skip-classfile-apt"
 
 private val Section.args get() = readArgumentsFromArgFile(preprocessPathSeparators(content))
 

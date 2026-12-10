@@ -5,13 +5,16 @@
 
 package org.jetbrains.kotlin.kapt
 
+import com.intellij.core.CoreJavaFileManager
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.components.service
 import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.common.fir.FirDiagnosticsCompilerResultsReporter
 import org.jetbrains.kotlin.cli.common.messages.OutputMessageUtil
 import org.jetbrains.kotlin.cli.common.modules.ModuleChunk
 import org.jetbrains.kotlin.cli.common.output.writeAll
+import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCliJavaFileManagerImpl
 import org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
@@ -26,10 +29,13 @@ import org.jetbrains.kotlin.kapt.base.util.KaptBaseError
 import org.jetbrains.kotlin.kapt.base.util.KaptLogger
 import org.jetbrains.kotlin.kapt.base.util.info
 import org.jetbrains.kotlin.kapt.base.util.runMemoryLeakDetection
+import org.jetbrains.kotlin.kapt.classfile.ClassfileModel
+import org.jetbrains.kotlin.kapt.classfile.runClassfileAnnotationProcessing
 import org.jetbrains.kotlin.kapt.stubs.KaptStubConverter
 import org.jetbrains.kotlin.kapt.stubs.KaptStubConverter.KaptStub
 import org.jetbrains.kotlin.kapt.util.CompilerConfigurationBackedKaptLogger
 import org.jetbrains.kotlin.kapt3.diagnostic.KaptError
+import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import java.io.File
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -72,6 +78,9 @@ open class FirKaptAnalysisHandlerExtension(
             logger.info(options.logString())
         }
 
+        // With the flag, processors run over the compiled classes: no Java stubs are written and javac doesn't run.
+        val classfileApt = options[KaptFlag.CLASSFILE_APT] && options.mode == AptMode.STUBS_AND_APT
+
         if (options.mode.generateStubs) {
             val updatedConfiguration = configuration.copy().apply {
                 skipBodies = true
@@ -85,13 +94,16 @@ open class FirKaptAnalysisHandlerExtension(
             }
             val disposable = Disposer.newDisposable("K2KaptSession.project")
             try {
-                contextForStubGeneration(disposable, updatedConfiguration)?.use(::generateKotlinSourceStubs)
+                contextForStubGeneration(disposable, updatedConfiguration)?.use {
+                    if (classfileApt) return processClassfiles(it)
+                    generateKotlinSourceStubs(it)
+                }
             } finally {
                 disposeRootInWriteAction(disposable)
             }
         }
 
-        if (!options.mode.runAnnotationProcessing) return true
+        if (!options.mode.runAnnotationProcessing || classfileApt) return true
 
         createProcessorLoader().use { processorLoader ->
             val processors = processorLoader.loadProcessors()
@@ -190,6 +202,40 @@ open class FirKaptAnalysisHandlerExtension(
 
         val [saveIncrementalDataTime] = measureTimeMillis { saveIncrementalData(kaptContext) }
         logger.info { "Incremental data saving took $saveIncrementalDataTime ms" }
+    }
+
+    private fun processClassfiles(kaptContext: KaptContextForStubGeneration): Boolean {
+        saveIncrementalData(kaptContext)
+
+        createProcessorLoader().use { processorLoader ->
+            val processors = processorLoader.loadProcessors()
+            if (processors.processors.isEmpty()) return true
+
+            val [processingTime] = measureTimeMillis {
+                try {
+                    // Library and JDK classes come from the compiler.
+                    val project = kaptContext.project
+                    val model = ClassfileModel(
+                        kaptContext.compiledClassByName,
+                        VirtualFileFinder.getInstance(project),
+                        project.service<CoreJavaFileManager>() as KotlinCliJavaFileManagerImpl,
+                    )
+                    runClassfileAnnotationProcessing(
+                        processors.processors, model, options, logger,
+                    )
+                } catch (error: KaptBaseError) {
+                    error.cause?.let(logger::exception)
+                    return false
+                } catch (thr: Throwable) {
+                    logger.exception(thr)
+                    return false
+                }
+            }
+            logger.info { "Class file annotation processing took $processingTime ms" }
+
+            runMemoryLeakDetection(options, processors, logger)
+        }
+        return true
     }
 
     protected open fun saveStubs(
