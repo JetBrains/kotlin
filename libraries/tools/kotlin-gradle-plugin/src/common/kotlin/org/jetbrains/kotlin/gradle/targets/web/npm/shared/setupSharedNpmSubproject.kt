@@ -12,6 +12,7 @@ import org.gradle.api.artifacts.Configuration
 import org.gradle.api.file.Directory
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
+import org.gradle.api.tasks.bundling.Jar
 import org.jetbrains.kotlin.gradle.npm.KotlinNpmDependency
 import org.jetbrains.kotlin.gradle.npm.KotlinNpmDependency.DependencyType
 import org.jetbrains.kotlin.gradle.npm.npmDependenciesCollector
@@ -23,6 +24,7 @@ import org.jetbrains.kotlin.gradle.targets.js.NpmPackageVersion
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmDependencyDeprecated
+import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.toKotlinNpmDependency
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
@@ -30,6 +32,7 @@ import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.SHARED_NPM_PACKAGES_DIRECTORY
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
+import org.jetbrains.kotlin.gradle.tasks.configureByName
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.withType
 
@@ -67,6 +70,21 @@ internal val SetupNpmDependencyReportSideEffect = KotlinTargetSideEffect { targe
         npmDependenciesReport.outgoing.artifact(reportFile)
         if (compilation.isMain()) {
             project.createNpmRuntimeDependenciesElements(target, reportFile)
+            // TODO: Stop doing that, see KT-89806
+            val convertTask =
+                project.registerTask<ConvertReportJsonToPackageJsonTask>(compilation.convertReportJsonToPackageJsonTaskName) { task ->
+                    task.description = "Converts the npm dependency report of $compilation to the package.json of its klib."
+                    task.reportFile.convention(reportFile)
+                    task.packageVersion.convention(project.provider { project.version.toString() })
+                    task.packageJsonFile.convention(
+                        project.layout.buildDirectory.file("tmp/${task.name}/${NpmProject.PACKAGE_JSON}")
+                    )
+                }
+            if (project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Preview) {
+                project.tasks.configureByName<Jar>(target.artifactsTaskName) { klibTask ->
+                    klibTask.from(convertTask.flatMap { it.packageJsonFile })
+                }
+            }
         }
     }
 }
@@ -112,6 +130,9 @@ private fun Project.useSharedNpmLockFile(target: KotlinJsIrTarget, platform: Kot
         }
     }
 }
+
+internal val KotlinJsIrCompilation.convertReportJsonToPackageJsonTaskName: String
+    get() = disambiguateName("convertReportJsonToPackageJson")
 
 private fun CompilationNpmDependencies.configure(
     project: Project,

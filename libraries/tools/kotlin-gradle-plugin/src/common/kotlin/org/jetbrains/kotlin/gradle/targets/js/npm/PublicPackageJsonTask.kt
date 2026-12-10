@@ -96,28 +96,30 @@ abstract class PublicPackageJsonTask :
         ).let { packageJson ->
             packageJson.main = "${npmProjectName.get()}.${extension.get()}"
 
-            packageJson.apply {
-                listOf(
-                    dependencies,
-                    devDependencies,
-                    peerDependencies,
-                    optionalDependencies
-                ).forEach { it.processDependencies() }
-            }
+            packageJson.removeFileDependencies()
 
             packageJson.saveTo(this@PublicPackageJsonTask.packageJsonFile)
         }
     }
 
-    private fun MutableMap<String, String>.processDependencies() {
-        filter { (_, version) ->
-            version.startsWith(NPM_DEP_FILE_VERSION_PREFIX)
-        }.forEach { (key, _) ->
-            remove(key)
-        }
-    }
-
     companion object {
         const val NAME = "publicPackageJson"
+
+        internal fun PackageJson.removeFileDependencies() {
+            listOf(
+                dependencies,
+                devDependencies,
+                peerDependencies,
+                optionalDependencies
+            ).forEach { it.processDependencies() }
+        }
+
+        private fun MutableMap<String, String>.processDependencies() {
+            filter { (_, version) ->
+                version.startsWith(NPM_DEP_FILE_VERSION_PREFIX)
+            }.forEach { (key, _) ->
+                remove(key)
+            }
+        }
     }
 }
