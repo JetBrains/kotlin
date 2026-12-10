@@ -27,6 +27,7 @@
 #include "CompilerConstants.hpp"
 #include "CustomAllocator.hpp"
 #include "CustomLogging.hpp"
+#include "HeapReservation.hpp"
 #include "mm/ExtraObjectData.hpp"
 #include "FinalizerHooks.hpp"
 #include "gc/GC.hpp"
@@ -106,6 +107,16 @@ kotlin::alloc::AllocationSize kotlin::alloc::ExtraDataSweepTraits::elementSize(u
     return ExtraObjectCell::size();
 }
 
+// Anonymous mmap on macOS uses the file descriptor argument for a memory tag.
+int kotlin::alloc::mmapFileDescriptor() noexcept {
+#if KONAN_APPLE
+    auto tag = compiler::mmapTag();
+    return tag ? VM_MAKE_TAG(tag) : -1;
+#else
+    return -1;
+#endif
+}
+
 void* kotlin::alloc::SafeAlloc(uint64_t size) noexcept {
     if (size > std::numeric_limits<size_t>::max()) {
         konan::consoleErrorf("Out of memory trying to allocate %" PRIu64 " bytes. Aborting.\n", size);
@@ -113,7 +124,10 @@ void* kotlin::alloc::SafeAlloc(uint64_t size) noexcept {
     }
     void* memory;
     bool error;
-    if (kotlin::compiler::disableMmap()) {
+    if (kotlin::compiler::compressedRefs()) {
+        memory = HeapReservation::instance().allocate(size);
+        error = false;
+    } else if (kotlin::compiler::disableMmap()) {
         memory = calloc(size, 1);
         error = memory == nullptr;
     } else {
@@ -123,8 +137,7 @@ void* kotlin::alloc::SafeAlloc(uint64_t size) noexcept {
         memory = mmap(nullptr, size, PROT_WRITE | PROT_READ, MAP_ANONYMOUS | MAP_PRIVATE | MAP_NORESERVE | MAP_POPULATE, -1, 0);
         error = memory == MAP_FAILED;
 #elif KONAN_APPLE
-        auto tag = compiler::mmapTag();
-        memory = mmap(nullptr, size, PROT_WRITE | PROT_READ, MAP_ANONYMOUS | MAP_PRIVATE, tag ? VM_MAKE_TAG(tag) : -1, 0);
+        memory = mmap(nullptr, size, PROT_WRITE | PROT_READ, MAP_ANONYMOUS | MAP_PRIVATE, mmapFileDescriptor(), 0);
         error = memory == MAP_FAILED;
 #else
         memory = mmap(nullptr, size, PROT_WRITE | PROT_READ, MAP_ANONYMOUS | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
@@ -142,7 +155,9 @@ void* kotlin::alloc::SafeAlloc(uint64_t size) noexcept {
 
 void kotlin::alloc::Free(void* ptr, size_t size) noexcept {
     CustomAllocDebug("Free(%p, %zu)", ptr, size);
-    if (kotlin::compiler::disableMmap()) {
+    if (kotlin::compiler::compressedRefs()) {
+        HeapReservation::instance().free(ptr, size);
+    } else if (kotlin::compiler::disableMmap()) {
         free(ptr);
     } else {
 #if KONAN_WINDOWS

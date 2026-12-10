@@ -88,7 +88,7 @@ internal fun ContextUtils.createClassBody(name: String, declaration: IrClass): O
     val fields = context.getLayoutBuilder(declaration).getFields(llvm)
     val classType = LLVMStructCreateNamed(LLVMGetModuleContext(llvm.module), name)!!
     val packed = context.config.packFields ||
-        fields.any { LLVMABIAlignmentOfType(runtime.targetData, it.type.toLLVMType(llvm)) != it.alignment }
+        fields.any { LLVMABIAlignmentOfType(runtime.targetData, it.type.toFieldLLVMType(llvm)) != it.alignment }
     val alignment = maxOf(runtime.objectAlignment, fields.maxOfOrNull { it.alignment } ?: 0)
     val indices = mutableMapOf<IrFieldSymbol, Int>()
 
@@ -109,7 +109,7 @@ internal fun ContextUtils.createClassBody(name: String, declaration: IrClass): O
                 require(currentOffset % field.alignment == 0L)
             }
             indices[field.irFieldSymbol] = this.size
-            addAndCount(field.type.toLLVMType(llvm))
+            addAndCount(field.type.toFieldLLVMType(llvm))
         }
     }
     LLVMStructSetBody(classType, fieldTypes.toCValues(), fieldTypes.size, if (packed) 1 else 0)

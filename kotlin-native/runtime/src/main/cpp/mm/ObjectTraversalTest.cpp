@@ -39,7 +39,7 @@ struct Payload {
 using ProcessFunMock = testing::StrictMock<testing::MockFunction<void(mm::RefFieldAccessor)>>;
 
 MATCHER_P(SameAccessor, accessor, "") {
-    return arg.direct().location() == accessor.direct().location();
+    return arg.direct().slotAddress() == accessor.direct().slotAddress();
 }
 
 } // namespace
