@@ -1,0 +1,491 @@
+RAW_FIR:
+FILE: [ResolvedTo(RAW_FIR)] needsCompanionObjectExplicitNested.kt
+    public final? [ResolvedTo(RAW_FIR)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final? [ResolvedTo(RAW_FIR)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+IMPORTS:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final? [ResolvedTo(RAW_FIR)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final? [ResolvedTo(RAW_FIR)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+COMPILER_REQUIRED_ANNOTATIONS:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final? [ResolvedTo(RAW_FIR)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final? [ResolvedTo(RAW_FIR)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final? companion [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] object Companion : R|kotlin/Any| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+COMPANION_GENERATION:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final? [ResolvedTo(RAW_FIR)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final? [ResolvedTo(RAW_FIR)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final? companion [ResolvedTo(COMPANION_GENERATION)] object Companion : R|kotlin/Any| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+SUPER_TYPES:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final? [ResolvedTo(SUPER_TYPES)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final? [ResolvedTo(SUPER_TYPES)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[CompilerRequiredAnnotations](<getClass>(Base#)) public final? [ResolvedTo(SUPER_TYPES)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final? companion [ResolvedTo(SUPER_TYPES)] object Companion : R|kotlin/Any|, R|pack/Outer.Base| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+TYPES:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final? [ResolvedTo(TYPES)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final? [ResolvedTo(TYPES)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final? [ResolvedTo(TYPES)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final? companion [ResolvedTo(TYPES)] object Companion : R|kotlin/Any|, R|pack/Outer.Base| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+STATUS:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final [ResolvedTo(STATUS)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final [ResolvedTo(STATUS)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final companion [ResolvedTo(STATUS)] object Companion : R|kotlin/Any|, R|pack/Outer.Base| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+EXPECT_ACTUAL_MATCHING:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final [ResolvedTo(STATUS)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final [ResolvedTo(STATUS)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final companion [ResolvedTo(EXPECT_ACTUAL_MATCHING)] object Companion : R|kotlin/Any|, R|pack/Outer.Base| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+CONTRACTS:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final [ResolvedTo(STATUS)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final [ResolvedTo(STATUS)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final companion [ResolvedTo(CONTRACTS)] object Companion : R|kotlin/Any|, R|pack/Outer.Base| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+IMPLICIT_TYPES_BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final [ResolvedTo(STATUS)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final [ResolvedTo(STATUS)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final companion [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] object Companion : R|kotlin/Any|, R|pack/Outer.Base| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+CONSTANT_EVALUATION:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final [ResolvedTo(STATUS)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final [ResolvedTo(STATUS)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final companion [ResolvedTo(CONSTANT_EVALUATION)] object Companion : R|kotlin/Any|, R|pack/Outer.Base| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+ANNOTATION_ARGUMENTS:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final [ResolvedTo(STATUS)] class Outer : R|kotlin/Any| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+            public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+        }
+
+        public final [ResolvedTo(STATUS)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+                public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final companion [ResolvedTo(ANNOTATION_ARGUMENTS)] object Companion : R|kotlin/Any|, R|pack/Outer.Base| {
+                    private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        LAZY_super<R|kotlin/Any|>
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicitNested.kt
+    public final [ResolvedTo(STATUS)] class Outer : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public abstract [ResolvedTo(STATUS)] interface Base : R|kotlin/Any| {
+            public open [ResolvedTo(STATUS)] fun value(): R|kotlin/String| { LAZY_BLOCK }
+
+        }
+
+        public final [ResolvedTo(STATUS)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(STATUS)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+                public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    LAZY_super<R|kotlin/Any|>
+                }
+
+                public final companion [ResolvedTo(BODY_RESOLVE)] object Companion : R|kotlin/Any|, R|pack/Outer.Base| {
+                    private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        super<R|kotlin/Any|>()
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+FILE RAW TO BODY:
+FILE: [ResolvedTo(BODY_RESOLVE)] needsCompanionObjectExplicitNested.kt
+    public final [ResolvedTo(BODY_RESOLVE)] class Outer : R|kotlin/Any| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Outer] constructor(): R|pack/Outer| {
+            super<R|kotlin/Any|>()
+        }
+
+        public abstract [ResolvedTo(BODY_RESOLVE)] interface Base : R|kotlin/Any| {
+            public open [ResolvedTo(BODY_RESOLVE)] fun value(): R|kotlin/String| {
+                ^value String(OK)
+            }
+
+        }
+
+        public final [ResolvedTo(BODY_RESOLVE)] object Mid : R|kotlin/Any| {
+            private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Mid] constructor(): R|pack/Outer.Mid| {
+                super<R|kotlin/Any|>()
+            }
+
+            @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](supertypes = vararg(<getClass>(Q|pack/Outer.Base|)) [evaluated = vararg(<getClass>(Q|pack/Outer.Base|))]) public final [ResolvedTo(BODY_RESOLVE)] class Owner : R|kotlin/Any| {
+                public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Owner] constructor(): R|pack/Outer.Mid.Owner| {
+                    super<R|kotlin/Any|>()
+                }
+
+                public final companion [ResolvedTo(BODY_RESOLVE)] object Companion : R|kotlin/Any|, R|pack/Outer.Base| {
+                    private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Companion] constructor(): R|pack/Outer.Mid.Owner.Companion| {
+                        super<R|kotlin/Any|>()
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
