@@ -30,18 +30,20 @@ import org.jetbrains.kotlin.name.StandardClassIds
 /**
  * Used only for separate compilation mode (HMPP) only!
  *
- * This function goes over all resolved references to all classes and top-level callables in the non-leaf
+ * This function goes over all resolved references to all classes and top-level callables in all
  * sources and references them from the leaf (platform) symbol provider, so the
  * [FirCommonDeclarationsMappingCollectingSymbolProvider] could record the mapping between the platform and
  * common dependency in case this declaration was not searched from the platform session before.
+ *
+ * Additionally, it references transitive closure of referenced dependency class to fill mapping for
+ * classes, which are referenced only by used dependency.
  */
 fun referenceAllCommonDependencies(outputs: List<SingleModuleFrontendOutput>) {
     val platformSession = outputs.last().session
     if (!platformSession.languageVersionSettings.hmppProvidersEnabled) return
     val visitor = Visitor(platformSession)
 
-    val dependantFragments = outputs.dropLast(1)
-    for ((val _ = session, val _ = scopeSession, val files = fir) in dependantFragments) {
+    for ((val _ = session, val _ = scopeSession, val files = fir) in outputs) {
         for (file in files) {
             file.accept(visitor)
         }
@@ -108,7 +110,8 @@ private class Visitor(val session: FirSession) : FirDefaultVisitorVoid() {
 
     private fun lookupClass(classId: ClassId) {
         val classSymbol = session.symbolProvider.getClassLikeSymbolByClassId(classId) ?: return
-        if (classSymbol.origin != FirDeclarationOrigin.Source && visitedClasses.add(classSymbol)) {
+        val visited = visitedClasses.add(classSymbol)
+        if (classSymbol.origin != FirDeclarationOrigin.Source && visited) {
             @OptIn(SymbolInternals::class)
             classSymbol.fir.accept(this)
         }
