@@ -762,7 +762,7 @@ fun IrValueParameter.copyTo(
         return irFunction.classIfConstructor.typeParameters.getOrNull(typeParameter.index) ?: typeParameter
     }
 
-    val symbol = IrValueParameterSymbolImpl()
+    val symbol = valueParametersMapping[symbol] ?: IrValueParameterSymbolImpl()
     val defaultValueCopy = defaultValue?.let { originalDefault ->
         val symbolRemapper = object : DeepCopySymbolRemapper() {
             override fun getReferencedTypeParameter(symbol: IrTypeParameterSymbol): IrClassifierSymbol {
@@ -816,8 +816,9 @@ fun IrFunction.copyParametersFrom(
     from: IrFunction,
     typeParameterMap: Map<IrTypeParameter, IrTypeParameter> = from.typeParameters.zip(typeParameters).toMap(),
 ) {
+    val symbols = from.parameters.associate { it.symbol to IrValueParameterSymbolImpl() }
     parameters = parameters memoryOptimizedPlus from.parameters.map {
-        it.copyTo(this, typeParametersMapping = typeParameterMap)
+        it.copyTo(this, typeParametersMapping = typeParameterMap, valueParametersMapping = symbols)
     }
 }
 
