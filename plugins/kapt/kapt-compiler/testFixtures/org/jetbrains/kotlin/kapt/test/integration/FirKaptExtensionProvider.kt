@@ -129,7 +129,7 @@ class FirKaptExtensionForTests(
         super.saveStubs(kaptContext, stubs)
     }
 
-    private class TestProcessorLoader(
+    class TestProcessorLoader(
         private val processor: Processor,
         private val logger: CompilerConfigurationBackedKaptLogger,
     ) : ProcessorLoader {

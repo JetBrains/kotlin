@@ -34,6 +34,11 @@ fun main(args: Array<String>) {
             ) {
                 model("converter")
             }
+            testClass<AbstractKaptClassfileDumpTest>(
+                suiteTestClassName = "KaptClassfileDumpTestGenerated",
+            ) {
+                model("converter")
+            }
         }
     }
 }

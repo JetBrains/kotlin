@@ -21,6 +21,7 @@ object KaptTestDirectives : SimpleDirectivesContainer() {
     val INCREMENTAL_APT by directive("Enables INCREMENTAL_APT flag")
     val STRIP_METADATA by directive("Enables STRIP_METADATA flag")
     val HEADER_MODE by directive("Enables HEADER_MODE flag")
+    val CLASSFILE_APT by directive("Enables CLASSFILE_APT flag")
 
     val NON_EXISTENT_CLASS by directive("Generate stub for class error.NonExistentClass")
     val EXPECTED_ERROR by stringDirective("The following error is expected in this test", multiLine = true)
@@ -46,6 +47,6 @@ object KaptTestDirectives : SimpleDirectivesContainer() {
     val flagDirectives = listOf(
         SHOW_PROCESSOR_STATS, VERBOSE, INFO_AS_WARNINGS, USE_LIGHT_ANALYSIS, CORRECT_ERROR_TYPES,
         DUMP_DEFAULT_PARAMETER_VALUES, MAP_DIAGNOSTIC_LOCATIONS, STRICT, INCLUDE_COMPILE_CLASSPATH,
-        INCREMENTAL_APT, STRIP_METADATA, HEADER_MODE,
+        INCREMENTAL_APT, STRIP_METADATA, HEADER_MODE, CLASSFILE_APT,
     )
 }
