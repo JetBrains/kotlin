@@ -51,11 +51,11 @@ class Fir2IrComponentsStorage(
         it.moduleVisibilityProvider = Fir2IrModuleVisibilityProvider
     }
 
-    private val conversionScope = Fir2IrConversionScope(configuration)
+    override val conversionScope: Fir2IrConversionScope = Fir2IrConversionScope(configuration)
 
-    override val converter: Fir2IrConverter = Fir2IrConverter(this, conversionScope)
+    override val converter: Fir2IrConverter = Fir2IrConverter(this)
 
-    override val classifierStorage: Fir2IrClassifierStorage = Fir2IrClassifierStorage(this, commonMemberStorage, conversionScope)
+    override val classifierStorage: Fir2IrClassifierStorage = Fir2IrClassifierStorage(this, commonMemberStorage)
     override val declarationStorage: Fir2IrDeclarationStorage = Fir2IrDeclarationStorage(this, module, commonMemberStorage)
 
     override val callablesGenerator: Fir2IrCallableDeclarationsGenerator = Fir2IrCallableDeclarationsGenerator(this)
@@ -67,12 +67,12 @@ class Fir2IrComponentsStorage(
     // builtins should go after storages and generators, because they use them during initialization
     override val builtins: Fir2IrBuiltinSymbolsContainer = Fir2IrBuiltinSymbolsContainer(this, syntheticIrBuiltinsSymbolsContainer)
 
-    override val typeConverter: Fir2IrTypeConverter = Fir2IrTypeConverter(this, conversionScope)
+    override val typeConverter: Fir2IrTypeConverter = Fir2IrTypeConverter(this)
 
-    val fir2IrVisitor: Fir2IrVisitor = Fir2IrVisitor(this, conversionScope)
+    val fir2IrVisitor: Fir2IrVisitor = Fir2IrVisitor(this)
 
     override val annotationGenerator: AnnotationGenerator = AnnotationGenerator(this)
-    override val callGenerator: CallAndReferenceGenerator = CallAndReferenceGenerator(this, fir2IrVisitor, conversionScope)
+    override val callGenerator: CallAndReferenceGenerator = CallAndReferenceGenerator(this, fir2IrVisitor)
 
     override val lazyFakeOverrideGenerator: Fir2IrLazyFakeOverrideGenerator = Fir2IrLazyFakeOverrideGenerator(this)
     override val symbolsMappingForLazyClasses: Fir2IrSymbolsMappingForLazyClasses =
@@ -80,8 +80,8 @@ class Fir2IrComponentsStorage(
 
     override val annotationsFromPluginRegistrar: Fir2IrIrGeneratedDeclarationsRegistrar = Fir2IrIrGeneratedDeclarationsRegistrar(this)
 
-    override val adapterGenerator: AdapterGenerator = AdapterGenerator(this, fir2IrVisitor, conversionScope)
-    override val implicitCastInserter: Fir2IrImplicitCastInserter = Fir2IrImplicitCastInserter(this, conversionScope)
+    override val adapterGenerator: AdapterGenerator = AdapterGenerator(this, fir2IrVisitor)
+    override val implicitCastInserter: Fir2IrImplicitCastInserter = Fir2IrImplicitCastInserter(this)
 
     @OptIn(UnsafeDuringIrConstructionAPI::class)
     override val specialAnnotationsProvider: IrSpecialAnnotationsProvider? by lazy {
