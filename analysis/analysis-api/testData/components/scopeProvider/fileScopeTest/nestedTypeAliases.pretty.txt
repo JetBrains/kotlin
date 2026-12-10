@@ -1,0 +1,3 @@
+class Outer
+
+typealias TopLevelAlias = Outer.NestedAlias /* = Outer */

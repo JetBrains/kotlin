@@ -56,6 +56,12 @@ public class FirStandaloneNormalAnalysisSourceModuleFileScopeTestGenerated exten
   }
 
   @Test
+  @TestMetadata("nestedTypeAliases.kt")
+  public void testNestedTypeAliases() {
+    run("nestedTypeAliases.kt");
+  }
+
+  @Test
   @TestMetadata("simpleFileScope.kt")
   public void testSimpleFileScope() {
     run("simpleFileScope.kt");
@@ -65,5 +71,11 @@ public class FirStandaloneNormalAnalysisSourceModuleFileScopeTestGenerated exten
   @TestMetadata("topLevelDestructuringDeclarations.kt")
   public void testTopLevelDestructuringDeclarations() {
     run("topLevelDestructuringDeclarations.kt");
+  }
+
+  @Test
+  @TestMetadata("typeAliases.kt")
+  public void testTypeAliases() {
+    run("typeAliases.kt");
   }
 }
