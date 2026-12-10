@@ -165,7 +165,7 @@ class JvmCachedDeclarations(
             parameters = target.nonDispatchParameters.map { it.copyTo(this) }
             if (!isStatic) {
                 parameters = listOfNotNull(
-                    thisReceiver?.copyTo(this, type = defaultType, kind = IrParameterKind.DispatchReceiver)
+                    thisReceiver?.copyTo(this, kind = IrParameterKind.DispatchReceiver)
                 ) + parameters
             }
 

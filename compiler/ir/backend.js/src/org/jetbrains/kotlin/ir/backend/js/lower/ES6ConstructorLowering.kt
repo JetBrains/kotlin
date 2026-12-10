@@ -240,11 +240,9 @@ class ES6ConstructorLowering(val context: JsIrBackendContext) : DeclarationTrans
         }.also { factory ->
             factory.parent = irClass
             factory.copyTypeParametersFrom(irClass)
-            val substitutionMap = makeTypeParameterSubstitutionMap(irClass, factory)
-            val thisReceiver = irClass.thisReceiver!!
-            factory.parameters = listOf(thisReceiver.copyTo(factory, type = thisReceiver.type.substitute(substitutionMap)))
-            factory.copyParametersFrom(constructor, substitutionMap)
-            factory.returnType = irClass.defaultType.substitute(substitutionMap)
+            factory.parameters = listOf(irClass.thisReceiver!!.copyTo(factory))
+            factory.copyParametersFrom(constructor)
+            factory.returnType = irClass.defaultType.remapTypeParameters(irClass, factory)
             factory.annotations = annotations
 
             if (irClass.isExported(context) && constructor.isPrimary) {

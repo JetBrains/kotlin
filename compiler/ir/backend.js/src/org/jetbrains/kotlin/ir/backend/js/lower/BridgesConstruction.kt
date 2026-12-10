@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
-import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.util.*
@@ -157,8 +156,7 @@ abstract class BridgesConstruction(private val context: JsCommonBackendContext) 
         }.apply {
             parent = function.parent
             copyTypeParametersFrom(bridge)
-            val substitutionMap = makeTypeParameterSubstitutionMap(bridge, this)
-            copyValueParametersFrom(bridge, substitutionMap)
+            copyValueParametersFrom(bridge)
             annotations = annotations memoryOptimizedPlus bridge.annotations
             // the js function signature building process (jsFunctionSignature()) uses dfs throught overriddenSymbols for getting js name,
             // therefore it is very important to put bridge symbol at the beginning, it allows to get correct js function name
@@ -210,7 +208,7 @@ abstract class BridgesConstruction(private val context: JsCommonBackendContext) 
      * only copies the parameters before the vararg.
      * The rest parameters are expected to be obtained later using the `arguments` object in JS.
      */
-    private fun IrSimpleFunction.copyValueParametersFrom(bridge: IrSimpleFunction, substitutionMap: Map<IrTypeParameterSymbol, IrType>) {
+    private fun IrSimpleFunction.copyValueParametersFrom(bridge: IrSimpleFunction) {
         var valueParametersToCopy = bridge.parameters
         if (bridge.isEffectivelyExternal()) {
             valueParametersToCopy = valueParametersToCopy.takeWhile { it.varargElementType == null }
@@ -220,7 +218,6 @@ abstract class BridgesConstruction(private val context: JsCommonBackendContext) 
                 startOffset = UNDEFINED_OFFSET, // The offsets must be UNDEFINED because the bridge could come from another file
                 endOffset = UNDEFINED_OFFSET,
                 irFunction = this,
-                type = p.type.substitute(substitutionMap)
             )
         }
     }

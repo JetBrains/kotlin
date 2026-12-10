@@ -728,48 +728,55 @@ val IrClass.isFinalClass: Boolean
 
 val IrTypeParametersContainer.classIfConstructor get() = if (this is IrConstructor) parentAsClass else this
 
+/**
+ * Type parameters of the copied parameter's container (the function; the class, for a constructor or `thisReceiver`)
+ * are mapped to the type parameters of [irFunction] (of its class, for a constructor) by index, unless [typeParametersMapping]
+ * says otherwise. If [irFunction] has no type parameter with that index, the type parameter is kept.
+ * Other type parameters are kept.
+ *
+ * Pass [typeParametersMapping] when this mapping is not correct, that is, when the type parameters of [irFunction] are not
+ * a copy of the source ones in the same order. For example, when `thisReceiver` is copied to a function
+ * that has its own type parameters, but not the copies of the class ones.
+ */
 fun IrValueParameter.copyTo(
     irFunction: IrFunction,
     origin: IrDeclarationOrigin = this.origin,
     startOffset: Int = this.startOffset,
     endOffset: Int = this.endOffset,
     name: Name = this.name,
-    typeParametersMapping: Map<IrTypeParameter, IrTypeParameter> = emptyMap(),
-    type: IrType = this.type.remapTypeParameters(
-        (parent as IrTypeParametersContainer).classIfConstructor,
-        irFunction.classIfConstructor,
-        typeParametersMapping
-    ),
-    varargElementType: IrType? = this.varargElementType?.remapTypeParameters(
-        (parent as IrTypeParametersContainer).classIfConstructor,
-        irFunction.classIfConstructor,
-        typeParametersMapping
-    ),
+    type: IrType = this.type,
+    varargElementType: IrType? = this.varargElementType,
     defaultValue: IrExpressionBody? = this.defaultValue,
     isCrossinline: Boolean = this.isCrossinline,
     isNoinline: Boolean = this.isNoinline,
     isAssignable: Boolean = this.isAssignable,
     kind: IrParameterKind = this.kind,
+    typeParametersMapping: Map<IrTypeParameter, IrTypeParameter> = emptyMap(),
     valueParametersMapping: Map<IrValueParameterSymbol, IrValueParameterSymbol> = mapOf(),
 ): IrValueParameter {
+    val sourceContainer = (parent as IrTypeParametersContainer).classIfConstructor
+    fun remapTypeParameter(typeParameter: IrTypeParameter): IrTypeParameter {
+        typeParametersMapping[typeParameter]?.let { return it }
+        if (typeParameter.parent != sourceContainer) return typeParameter
+        // The target container is computed only here, so a constructor without a parent is fine in all other cases.
+        return irFunction.classIfConstructor.typeParameters.getOrNull(typeParameter.index) ?: typeParameter
+    }
+
     val symbol = IrValueParameterSymbolImpl()
     val defaultValueCopy = defaultValue?.let { originalDefault ->
-        factory.createExpressionBody(
-            startOffset = originalDefault.startOffset,
-            endOffset = originalDefault.endOffset,
-            expression = originalDefault.expression.run {
-                val symbolRemapper = object : DeepCopySymbolRemapper() {
-                    val remapTypeSymbolMap = typeParametersMapping.map { [key, value] -> key.symbol to value.symbol }.toMap()
-                    override fun getReferencedTypeParameter(symbol: IrTypeParameterSymbol): IrClassifierSymbol =
-                        remapTypeSymbolMap[symbol] ?: super.getReferencedTypeParameter(symbol)
+        val symbolRemapper = object : DeepCopySymbolRemapper() {
+            override fun getReferencedTypeParameter(symbol: IrTypeParameterSymbol): IrClassifierSymbol {
+                val remapped = remapTypeParameter(symbol.owner)
+                return if (remapped != symbol.owner) remapped.symbol else super.getReferencedTypeParameter(symbol)
+            }
 
-                    override fun getReferencedValueParameter(symbol: IrValueParameterSymbol): IrValueSymbol =
-                        valueParametersMapping[symbol] ?: super.getReferencedValueParameter(symbol)
-                }
-                acceptVoid(symbolRemapper)
-                transform(DeepCopyIrTreeWithSymbols(symbolRemapper), null).patchDeclarationParents(irFunction)
-            },
-        )
+            override fun getReferencedValueParameter(symbol: IrValueParameterSymbol): IrValueSymbol =
+                valueParametersMapping[symbol] ?: super.getReferencedValueParameter(symbol)
+        }
+        originalDefault.acceptVoid(symbolRemapper)
+        originalDefault
+            .transform(DeepCopyIrTreeWithSymbols(symbolRemapper), null)
+            .patchDeclarationParents(irFunction)
     }
     return factory.createValueParameter(
         startOffset = startOffset,
@@ -777,10 +784,10 @@ fun IrValueParameter.copyTo(
         origin = origin,
         kind = kind,
         name = name,
-        type = type,
+        type = type.remapTypeParameters(::remapTypeParameter),
         isAssignable = isAssignable,
         symbol = symbol,
-        varargElementType = varargElementType,
+        varargElementType = varargElementType?.remapTypeParameters(::remapTypeParameter),
         isCrossinline = isCrossinline,
         isNoinline = isNoinline,
         isHidden = false,
@@ -802,21 +809,15 @@ fun IrTypeParameter.copyToWithoutSuperTypes(
     this.index = index
 }
 
-fun IrFunction.copyParametersFrom(from: IrFunction) {
-    copyParametersFrom(from, makeTypeParameterSubstitutionMap(from, this))
-}
-
-fun IrFunction.copyParametersFrom(from: IrFunction, substitutionMap: Map<IrTypeParameterSymbol, IrType>) {
-    copyParameters(from.parameters, substitutionMap)
-}
-
-fun IrFunction.copyParameters(source: List<IrValueParameter>, substitutionMap: Map<IrTypeParameterSymbol, IrType>) {
-    parameters = parameters memoryOptimizedPlus source.map {
-        it.copyTo(
-            this,
-            type = it.type.substitute(substitutionMap),
-            varargElementType = it.varargElementType?.substitute(substitutionMap),
-        )
+/**
+ * See [copyTo] for when [typeParameterMap] is necessary.
+ */
+fun IrFunction.copyParametersFrom(
+    from: IrFunction,
+    typeParameterMap: Map<IrTypeParameter, IrTypeParameter> = from.typeParameters.zip(typeParameters).toMap(),
+) {
+    parameters = parameters memoryOptimizedPlus from.parameters.map {
+        it.copyTo(this, typeParametersMapping = typeParameterMap)
     }
 }
 
@@ -824,13 +825,11 @@ fun IrFunction.copyParameters(source: List<IrValueParameter>, substitutionMap: M
  * Appends the type and value parameters of [source] to [this], also replacing the return type of this with [returnType], performing
  * all the necessary substitutions wrt the new type parameters.
  */
-fun IrFunction.copyFunctionSignatureFrom(source: IrFunction, returnType: IrType = source.returnType): Map<IrTypeParameterSymbol, IrType> {
+fun IrFunction.copyFunctionSignatureFrom(source: IrFunction, returnType: IrType = source.returnType) {
     assert(typeParameters.isEmpty())
     copyTypeParametersFrom(source)
-    val substitutionMap = makeTypeParameterSubstitutionMap(source, this)
-    copyParametersFrom(source, substitutionMap)
-    this.returnType = returnType.substitute(substitutionMap)
-    return substitutionMap
+    copyParametersFrom(source)
+    this.returnType = returnType.remapTypeParameters(source, this)
 }
 
 fun IrTypeParametersContainer.copyTypeParameters(
@@ -879,16 +878,6 @@ fun IrMutableAnnotationContainer.copyAnnotationsFrom(source: IrAnnotationContain
     annotations = annotations memoryOptimizedPlus source.copyAnnotations()
 }
 
-fun makeTypeParameterSubstitutionMap(
-    original: IrTypeParametersContainer,
-    transformed: IrTypeParametersContainer
-): Map<IrTypeParameterSymbol, IrType> =
-    original.typeParameters
-        .map { it.symbol }
-        .zip(transformed.typeParameters.map { it.defaultType })
-        .toMap()
-
-
 // Copy value parameters, dispatch receiver, and extension receiver from source to value parameters of this function.
 // Type of dispatch receiver defaults to source's dispatch receiver. It is overridable in case the new function and the old one are used in
 // different contexts and expect different type of dispatch receivers. The overriding type should be assign compatible to the old type.
@@ -920,15 +909,10 @@ fun IrFunction.copyValueParametersToStatic(
             dispatchReceiverType
         } else param.type
 
-        val remappedType = type.remapTypeParameters(
-            (param.parent as IrTypeParametersContainer).classIfConstructor,
-            target.classIfConstructor,
-            typeParameterMapping
-        )
         param.copyTo(
             target,
             origin = origin,
-            type = remappedType,
+            type = type,
             name = name,
             kind = IrParameterKind.Regular,
             typeParametersMapping = typeParameterMapping,
@@ -962,41 +946,35 @@ fun IrType.remapTypeParameters(
     target: IrTypeParametersContainer,
     srcToDstParameterMap: Map<IrTypeParameter, IrTypeParameter>? = null
 ): IrType =
+    remapTypeParameters { classifier ->
+        srcToDstParameterMap?.get(classifier) ?: if (classifier.parent == source)
+            target.typeParameters[classifier.index]
+        else
+            classifier
+    }
+
+private fun IrType.remapTypeParameters(remap: (IrTypeParameter) -> IrTypeParameter): IrType =
     when (this) {
-        is IrSimpleType -> this.remapTypeParameters(source, target, srcToDstParameterMap)
+        is IrSimpleType -> this.remapTypeParameters(remap)
         else -> this
     }
 
-private fun IrSimpleType.remapTypeParameters(
-    source: IrTypeParametersContainer,
-    target: IrTypeParametersContainer,
-    srcToDstParameterMap: Map<IrTypeParameter, IrTypeParameter>? = null
-): IrSimpleType {
+private fun IrSimpleType.remapTypeParameters(remap: (IrTypeParameter) -> IrTypeParameter): IrSimpleType {
     if (errorUnionElements.isNotEmpty()) {
         return irRichErrorType(
             anyClassifier = classifier,
-            errorUnionElements = errorUnionElements.map { it.remapTypeParameters(source, target, srcToDstParameterMap) },
+            errorUnionElements = errorUnionElements.map { it.remapTypeParameters(remap) },
             annotations = annotations,
         )
     }
     return when (val classifier = classifier.owner) {
-        is IrTypeParameter -> {
-            val newClassifier =
-                srcToDstParameterMap?.get(classifier) ?: if (classifier.parent == source)
-                    target.typeParameters[classifier.index]
-                else
-                    classifier
-            IrSimpleTypeImpl(newClassifier.symbol, nullability, arguments, annotations)
-        }
+        is IrTypeParameter -> IrSimpleTypeImpl(remap(classifier).symbol, nullability, arguments, annotations)
         is IrClass -> IrSimpleTypeImpl(
             classifier.symbol,
             nullability,
             arguments.memoryOptimizedMap {
                 when (it) {
-                    is IrTypeProjection -> makeTypeProjection(
-                        it.type.remapTypeParameters(source, target, srcToDstParameterMap),
-                        it.variance
-                    )
+                    is IrTypeProjection -> makeTypeProjection(it.type.remapTypeParameters(remap), it.variance)
                     is IrStarProjection -> it
                 }
             },

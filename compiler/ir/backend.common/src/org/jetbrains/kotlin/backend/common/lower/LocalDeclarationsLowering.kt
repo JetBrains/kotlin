@@ -879,6 +879,8 @@ open class LocalDeclarationsLowering(
                     newDeclaration,
                     type = localFunctionContext.remapType(param.type),
                     varargElementType = param.varargElementType?.let { localFunctionContext.remapType(it) },
+                    // The original default values are moved and remapped later.
+                    defaultValue = null,
                 ).also {
                     newParameterToOld.putAbsentOrSame(it, param)
                 }
