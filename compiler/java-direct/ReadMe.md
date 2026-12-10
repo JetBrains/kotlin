@@ -8,8 +8,9 @@ with a lightweight "direct" implementation.
 
 The module is functional and used by the compiler for Java sources by default; `-Xjava-direct=false` switches back to the
 PSI-based facade.
-The old PSI-based java class finder is still used for binary classes (via `CombinedJavaClassFinder`) due to some
-quirks of the FIR providers architecture. On the next iteration it should be replaced with FIR-based symbol providers.
+Java sources and binary classes are both read through the java-direct `FirJavaInterop`: binary classes come from
+`BinaryClassFileIndex`, restricted to the session's `JvmClasspath`. The PSI-based Java view serves `-Xjava-direct=false`,
+the `USE_PSI_JAVA_FACADE` test directive and the Analysis API.
 
 ## Purpose
 
