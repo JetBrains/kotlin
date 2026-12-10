@@ -1637,6 +1637,30 @@ public class CliTestGenerated extends AbstractCliTest {
     }
 
     @Test
+    @TestMetadata("analysisApiFrontendDirect.args")
+    public void testAnalysisApiFrontendDirect() {
+      run("analysisApiFrontendDirect.args");
+    }
+
+    @Test
+    @TestMetadata("analysisApiFrontendErrors.args")
+    public void testAnalysisApiFrontendErrors() {
+      run("analysisApiFrontendErrors.args");
+    }
+
+    @Test
+    @TestMetadata("analysisApiFrontendPhases.args")
+    public void testAnalysisApiFrontendPhases() {
+      run("analysisApiFrontendPhases.args");
+    }
+
+    @Test
+    @TestMetadata("analysisApiFrontendValidation.args")
+    public void testAnalysisApiFrontendValidation() {
+      run("analysisApiFrontendValidation.args");
+    }
+
+    @Test
     @TestMetadata("annotatedParameterWithoutName.args")
     public void testAnnotatedParameterWithoutName() {
       run("annotatedParameterWithoutName.args");

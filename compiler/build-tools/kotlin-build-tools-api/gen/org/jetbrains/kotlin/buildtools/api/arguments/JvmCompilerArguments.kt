@@ -165,6 +165,18 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
         JvmCompilerArgument("X_ALLOW_UNSTABLE_DEPENDENCIES", KotlinReleaseVersion(1, 4, 30))
 
     /**
+     * Experimental. Run the frontend through the Analysis API: the declarations are resolved by the lazy resolution
+     * in the threads of '-Xparallel-frontend-threads'.
+     * With 'phases', all the files are resolved to a phase before the next phase starts. With 'direct', each file is resolved to the last phase at once.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_ANALYSIS_API_FRONTEND: JvmCompilerArgument<String?> =
+        JvmCompilerArgument("X_ANALYSIS_API_FRONTEND", KotlinReleaseVersion(2, 5, 20))
+
+    /**
      * Write annotations on declarations into the metadata (in addition to the JVM bytecode), and read annotations from the metadata if they are present.
      *
      * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.

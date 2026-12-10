@@ -1,0 +1,19 @@
+compiler/testData/cli/jvm/parallelFrontendErrors1.kt:3:20: error: return type mismatch in function 'first': expected 'Int', actual 'String'.
+fun first(): Int = second() + "1"
+                   ^^^^^^^^^^^^^^
+compiler/testData/cli/jvm/parallelFrontendErrors1.kt:5:27: error: unresolved reference 'missingInFirst'.
+fun unresolvedInFirst() = missingInFirst
+                          ^^^^^^^^^^^^^^
+compiler/testData/cli/jvm/parallelFrontendErrors2.kt:3:24: error: return type mismatch in function 'second': expected 'String', actual 'Int'.
+fun second(): String = first()
+                       ^^^^^^^
+compiler/testData/cli/jvm/parallelFrontendErrors2.kt:5:28: error: unresolved reference 'missingInSecond'.
+fun unresolvedInSecond() = missingInSecond
+                           ^^^^^^^^^^^^^^^
+compiler/testData/cli/jvm/parallelFrontendErrors3.kt:5:34: error: unresolved reference 'missingInThird'.
+    return unresolvedInFirst() + missingInThird
+                                 ^^^^^^^^^^^^^^
+compiler/testData/cli/jvm/parallelFrontendErrors3.kt:8:17: error: syntax error: Expecting ')'.
+fun syntaxError( = 1
+                ^
+COMPILATION_ERROR

@@ -8143,6 +8143,51 @@
                                 "deprecatedMessage": null
                             },
                             {
+                                "name": "Xanalysis-api-frontend",
+                                "shortName": null,
+                                "deprecatedName": null,
+                                "description": {
+                                    "current": "Experimental. Run the frontend through the Analysis API: the declarations are resolved by the lazy resolution\nin the threads of '-Xparallel-frontend-threads'.\nWith 'phases', all the files are resolved to a phase before the next phase starts. With 'direct', each file is resolved to the last phase at once.",
+                                    "valueInVersions": []
+                                },
+                                "delimiter": null,
+                                "affectsCompilationOutcome": false,
+                                "restrictedToCompilerPhase": null,
+                                "valueType": {
+                                    "type": "org.jetbrains.kotlin.arguments.dsl.types.StringType",
+                                    "isNullable": {
+                                        "current": true,
+                                        "valueInVersions": []
+                                    },
+                                    "defaultValue": {
+                                        "current": null,
+                                        "valueInVersions": []
+                                    }
+                                },
+                                "valueDescription": {
+                                    "current": "{phases|direct}",
+                                    "valueInVersions": []
+                                },
+                                "releaseVersionsMetadata": {
+                                    "introducedVersion": "2.5.20",
+                                    "stabilizedVersion": null,
+                                    "deprecatedVersion": null,
+                                    "removedVersion": null
+                                },
+                                "argumentType": {
+                                    "type": "org.jetbrains.kotlin.arguments.dsl.types.StringType",
+                                    "isNullable": {
+                                        "current": true,
+                                        "valueInVersions": []
+                                    },
+                                    "defaultValue": {
+                                        "current": null,
+                                        "valueInVersions": []
+                                    }
+                                },
+                                "deprecatedMessage": null
+                            },
+                            {
                                 "name": "Xannotations-in-metadata",
                                 "shortName": null,
                                 "deprecatedName": null,

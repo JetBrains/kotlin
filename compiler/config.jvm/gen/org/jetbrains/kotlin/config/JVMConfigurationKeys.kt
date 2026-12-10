@@ -180,6 +180,10 @@ object JVMConfigurationKeys {
     @JvmField
     val USE_NIO_JVM_DEPENDENCIES_INDEX = CompilerConfigurationKey.create<Boolean>("USE_NIO_JVM_DEPENDENCIES_INDEX")
 
+    // Run the frontend through the Analysis API in the given mode: 'phases' or 'direct'
+    @JvmField
+    val ANALYSIS_API_FRONTEND_MODE = CompilerConfigurationKey.create<String>("ANALYSIS_API_FRONTEND_MODE")
+
 }
 
 var CompilerConfiguration.outputDirectory: File?
@@ -373,4 +377,8 @@ var CompilerConfiguration.useJavaDirect: Boolean
 var CompilerConfiguration.useNioJvmDependenciesIndex: Boolean
     get() = getBoolean(JVMConfigurationKeys.USE_NIO_JVM_DEPENDENCIES_INDEX)
     set(value) { put(JVMConfigurationKeys.USE_NIO_JVM_DEPENDENCIES_INDEX, value) }
+
+var CompilerConfiguration.analysisApiFrontendMode: String?
+    get() = get(JVMConfigurationKeys.ANALYSIS_API_FRONTEND_MODE)
+    set(value) { put(JVMConfigurationKeys.ANALYSIS_API_FRONTEND_MODE, requireNotNull(value) { "nullable values are not allowed" }) }
 

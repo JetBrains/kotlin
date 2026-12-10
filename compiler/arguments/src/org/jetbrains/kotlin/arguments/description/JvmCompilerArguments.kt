@@ -1030,4 +1030,18 @@ The default value is 'inline'.""",
             introducedVersion = KotlinReleaseVersion.v2_5_0,
         )
     }
+
+    compilerArgument {
+        name = "Xanalysis-api-frontend"
+        description = """Experimental. Run the frontend through the Analysis API: the declarations are resolved by the lazy resolution
+in the threads of '-Xparallel-frontend-threads'.
+With 'phases', all the files are resolved to a phase before the next phase starts. With 'direct', each file is resolved to the last phase at once.""".asReleaseDependent()
+        valueType = StringType.defaultNull
+        valueDescription = "{phases|direct}".asReleaseDependent()
+        affectsCompilationOutcome = false
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20,
+        )
+    }
 }

@@ -62,4 +62,5 @@ object JvmConfigurationKeysContainer : KeysContainer("org.jetbrains.kotlin.confi
     val USE_METADATA_ON_INCREMENTAL_CLASSPATH by key<Boolean>("Use fragment metadata found on the compilation classpath to perform incremental compilation")
     val USE_JAVA_DIRECT by key<Boolean>("Use java-direct as frontend Java facade", defaultValue = "true")
     val USE_NIO_JVM_DEPENDENCIES_INDEX by key<Boolean>("Use NIO-based classpath root entries for class lookups with java-direct")
+    val ANALYSIS_API_FRONTEND_MODE by key<String>("Run the frontend through the Analysis API in the given mode: 'phases' or 'direct'")
 }

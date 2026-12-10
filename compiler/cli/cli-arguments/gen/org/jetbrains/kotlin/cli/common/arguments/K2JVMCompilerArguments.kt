@@ -81,6 +81,19 @@ to force diagnostics to be reported.""",
         }
 
     @Argument(
+        value = "-Xanalysis-api-frontend",
+        valueDescription = "{phases|direct}",
+        description = """Experimental. Run the frontend through the Analysis API: the declarations are resolved by the lazy resolution
+in the threads of '-Xparallel-frontend-threads'.
+With 'phases', all the files are resolved to a phase before the next phase starts. With 'direct', each file is resolved to the last phase at once.""",
+    )
+    var analysisApiFrontend: String? = null
+        set(value) {
+            checkFrozen()
+            field = if (value.isNullOrEmpty()) null else value
+        }
+
+    @Argument(
         value = "-Xannotations-in-metadata",
         description = "Write annotations on declarations into the metadata (in addition to the JVM bytecode), and read annotations from the metadata if they are present.",
     )

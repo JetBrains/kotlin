@@ -12,6 +12,10 @@ where advanced options include:
                              Additional modules to be read by <module>, or the unnamed module if <other-module> is ALL-UNNAMED. Can be specified more than once.
   -Xallow-no-source-files    Allow the set of source files to be empty.
   -Xallow-unstable-dependencies Do not report errors on classes in dependencies that were compiled by an unstable version of the Kotlin compiler.
+  -Xanalysis-api-frontend={phases|direct}
+                             Experimental. Run the frontend through the Analysis API: the declarations are resolved by the lazy resolution
+                             in the threads of '-Xparallel-frontend-threads'.
+                             With 'phases', all the files are resolved to a phase before the next phase starts. With 'direct', each file is resolved to the last phase at once.
   -Xannotations-in-metadata  Write annotations on declarations into the metadata (in addition to the JVM bytecode), and read annotations from the metadata if they are present.
   -Xassertions={always-enable|always-disable|jvm|legacy}
                              'kotlin.assert' call behavior:

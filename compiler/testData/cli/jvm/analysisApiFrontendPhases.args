@@ -1,0 +1,7 @@
+$TESTDATA_DIR$/parallelFrontend1.kt
+$TESTDATA_DIR$/parallelFrontend2.kt
+$TESTDATA_DIR$/parallelFrontend3.kt
+-d
+$TEMP_DIR$
+-Xanalysis-api-frontend=phases
+-Xparallel-frontend-threads=4

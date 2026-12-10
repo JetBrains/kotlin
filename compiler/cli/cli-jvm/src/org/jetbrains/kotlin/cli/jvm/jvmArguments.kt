@@ -161,6 +161,13 @@ fun CompilerConfiguration.setupJvmSpecificArguments(arguments: K2JVMCompilerArgu
     put(JVMConfigurationKeys.USE_METADATA_ON_INCREMENTAL_CLASSPATH, arguments.useMetadataOnIncrementalClasspath)
     put(JVMConfigurationKeys.USE_JAVA_DIRECT, arguments.javaDirect)
     put(JVMConfigurationKeys.USE_NIO_JVM_DEPENDENCIES_INDEX, arguments.useNioJvmDependenciesIndex)
+    arguments.analysisApiFrontend?.let { mode ->
+        if (mode == "phases" || mode == "direct") {
+            put(JVMConfigurationKeys.ANALYSIS_API_FRONTEND_MODE, mode)
+        } else {
+            report(COMPILER_ARGUMENTS_ERROR, "Unknown value for parameter -Xanalysis-api-frontend: '$mode'. Value should be one of {phases, direct}")
+        }
+    }
 }
 
 private fun CompilerConfiguration.addJavaModuleAccessOptions(

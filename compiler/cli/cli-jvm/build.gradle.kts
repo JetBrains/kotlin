@@ -29,6 +29,14 @@ dependencies {
     implementation(project(":compiler:fir:fir-serialization"))
     implementation(project(":compiler:java-direct"))
 
+    // The experimental frontend, which runs through the Analysis API. It is a prototype: a production compiler must not depend on it.
+    implementation(project(":analysis:analysis-api"))
+    implementation(project(":analysis:analysis-api-platform-interface"))
+    implementation(project(":analysis:low-level-api-fir"))
+    implementation(project(":analysis:analysis-api-fir"))
+    implementation(project(":analysis:analysis-api-standalone"))
+    implementation(project(":analysis:analysis-api-standalone:analysis-api-standalone-fir"))
+
     compileOnly(toolsJarApi())
     compileOnly(intellijCore())
     compileOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }

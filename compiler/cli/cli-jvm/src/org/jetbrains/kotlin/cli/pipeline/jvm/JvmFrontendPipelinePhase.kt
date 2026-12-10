@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.cli.CliDiagnostics.COMPILER_ARGUMENTS_ERROR
 import org.jetbrains.kotlin.cli.CliDiagnostics.COMPILER_PLUGIN_INITIALIZATION_ERROR
 import org.jetbrains.kotlin.cli.CliDiagnostics.ROOTS_RESOLUTION_WARNING
 import org.jetbrains.kotlin.cli.common.*
+import org.jetbrains.kotlin.cli.reportInfo
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.config.KotlinSourceRoot
 import org.jetbrains.kotlin.cli.common.modules.ModuleChunk
@@ -98,6 +99,21 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
         val sources = collectSources(configuration, environment)
         val allSources = sources.allFiles
 
+        // The experimental frontend of the Analysis API: its environment is created as a part of the initialization.
+        val analysisApiFrontendMode = configuration[JVMConfigurationKeys.ANALYSIS_API_FRONTEND_MODE]
+        val analysisApiFrontend = when {
+            analysisApiFrontendMode == null || allSources.isEmpty() -> null
+            else -> when (val unsupportedFeature = JvmAnalysisApiFrontend.findUnsupportedFeature(configuration, sources, chunk.modules)) {
+                null -> JvmAnalysisApiFrontend.create(
+                    configuration, analysisApiFrontendMode, rootDisposable, sources, chunk.modules.singleOrNull()
+                )
+                else -> {
+                    configuration.reportInfo("The Analysis API frontend is not used: it doesn't support $unsupportedFeature")
+                    null
+                }
+            }
+        }
+
         perfManager?.notifyPhaseFinished(PhaseType.Initialization)
 
         if (
@@ -114,6 +130,11 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
         perfManager?.notifyPhaseStarted(PhaseType.Analysis)
         if (checkIfScriptsInCommonSources(configuration, allSources, sources.commonSources)) {
             return null
+        }
+
+        if (analysisApiFrontend != null) {
+            val output = analysisApiFrontend.resolveAndCheck(configuration.diagnosticsCollector)
+            return JvmFrontendPipelineArtifact(AllModulesFrontendOutput(listOf(output)), configuration, environment, allSources)
         }
 
         val [librariesClasspath, incrementalCompilationContext] =
