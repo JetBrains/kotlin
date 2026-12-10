@@ -85,6 +85,14 @@ class KaptLineMappingCollector(private val kaptContext: KaptContextForStubGenera
     fun getPosition(clazz: ClassNode, method: MethodNode): KotlinPosition? = lineInfo[clazz.name + "#" + method.name + method.desc]
     fun getPosition(clazz: ClassNode, field: FieldNode): KotlinPosition? = lineInfo[clazz.name + "#" + field.name]
 
+    /** `file:line` of the Kotlin declaration [asmNode] is compiled from, if it has a position. */
+    fun getSourceLocation(asmNode: Any): String? {
+        val ir = kaptContext.origins[asmNode]?.declaration ?: return null
+        val offset = computeOffset(ir).takeIf { it != Int.MAX_VALUE } ?: return null
+        val file = ir.fileParent.fileEntry
+        return "${file.name}:${file.getLineNumber(offset) + 1}"
+    }
+
     private fun register(asmNode: Any, fqName: String) {
         val ir = kaptContext.origins[asmNode]?.declaration ?: return
         val offset = computeOffset(ir)

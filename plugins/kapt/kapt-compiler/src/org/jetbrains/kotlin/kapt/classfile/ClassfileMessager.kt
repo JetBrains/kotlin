@@ -13,7 +13,7 @@ import javax.lang.model.element.Element
 import javax.lang.model.element.QualifiedNameable
 import javax.tools.Diagnostic
 
-internal class ClassfileMessager(private val logger: KaptLogger) : Messager {
+internal class ClassfileMessager(private val logger: KaptLogger, private val sourceLocation: (Any) -> String?) : Messager {
     var errorRaised: Boolean = false
         private set
 
@@ -36,9 +36,24 @@ internal class ClassfileMessager(private val logger: KaptLogger) : Messager {
             Diagnostic.Kind.NOTE -> logger.infoWriter to "Note"
             else -> logger.infoWriter to null
         }
-        // Class files carry no source positions, so the element's name stands in for one.
-        writer.println(listOfNotNull(e?.describe(), label, msg).joinToString(": "))
+        // The Kotlin source position if known, else the element's name.
+        val location = e?.let { it.location() ?: it.describe() }
+        writer.println(listOfNotNull(location, label, msg).joinToString(": "))
         writer.flush()
+    }
+
+    /** The position of the nearest enclosing class, method or field. */
+    private fun Element.location(): String? {
+        var element: Element? = this
+        while (element != null) {
+            when (element) {
+                is KaptTypeElement -> return sourceLocation(element.node)
+                is KaptExecutableElement -> return sourceLocation(element.node)
+                is KaptFieldElement -> return sourceLocation(element.node)
+            }
+            element = element.enclosingElement
+        }
+        return null
     }
 
     private fun Element.describe(): String =

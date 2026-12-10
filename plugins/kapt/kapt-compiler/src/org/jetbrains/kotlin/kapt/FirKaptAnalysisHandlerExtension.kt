@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.kapt.base.util.info
 import org.jetbrains.kotlin.kapt.base.util.runMemoryLeakDetection
 import org.jetbrains.kotlin.kapt.classfile.ClassfileModel
 import org.jetbrains.kotlin.kapt.classfile.runClassfileAnnotationProcessing
+import org.jetbrains.kotlin.kapt.stubs.KaptLineMappingCollector
 import org.jetbrains.kotlin.kapt.stubs.KaptStubConverter
 import org.jetbrains.kotlin.kapt.stubs.KaptStubConverter.KaptStub
 import org.jetbrains.kotlin.kapt.util.CompilerConfigurationBackedKaptLogger
@@ -220,9 +221,10 @@ open class FirKaptAnalysisHandlerExtension(
                         VirtualFileFinder.getInstance(project),
                         project.service<CoreJavaFileManager>() as KotlinCliJavaFileManagerImpl,
                     )
+                    val lineMappings = KaptLineMappingCollector(kaptContext).takeIf { options[KaptFlag.MAP_DIAGNOSTIC_LOCATIONS] }
                     runClassfileAnnotationProcessing(
                         processors.processors, model, options, logger,
-                    )
+                    ) { node -> lineMappings?.getSourceLocation(node) }
                 } catch (error: KaptBaseError) {
                     error.cause?.let(logger::exception)
                     return false
