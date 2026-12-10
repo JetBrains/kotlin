@@ -25,12 +25,12 @@ import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 
-internal class NativePrivateFunctionInlining(generationState: NativeGenerationState) : FunctionInlining(
+internal class NativePrivateFunctionInlining(generationState: NativeLoweringContext) : FunctionInlining(
         context = generationState,
         NativeInlineFunctionResolver(generationState, inlineMode = InlineMode.PRIVATE_INLINE_FUNCTIONS),
 )
 
-internal class NativeAllFunctionInlining(generationState: NativeGenerationState) : FunctionInlining(
+internal class NativeAllFunctionInlining(generationState: NativeLoweringContext) : FunctionInlining(
         context = generationState,
         NativeInlineFunctionResolver(generationState, inlineMode = InlineMode.ALL_INLINE_FUNCTIONS),
 )
