@@ -31,7 +31,8 @@ enum class GradlePluginVariant(
      * Tests rely on these entries being sorted
      */
     GRADLE_MIN("main", "8.14", "8.14", "https://docs.gradle.org/8.14/javadoc/", "2.0", "1.7.3"),
-    GRADLE_96("gradle96", "9.6", "9.6.0","https://docs.gradle.org/current/javadoc/", "2.2"),
+    GRADLE_96("gradle96", "9.6", "9.6.0", "https://docs.gradle.org/9.6/javadoc/", "2.2"),
+    GRADLE_99("gradle99", "9.9", "9.9.0", "https://docs.gradle.org/current/javadoc/", "2.2"),
     ;
 
     val compatibleKotlinxJsonSerializationVersion: String
