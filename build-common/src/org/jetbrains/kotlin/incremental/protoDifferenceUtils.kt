@@ -338,15 +338,8 @@ class DifferenceCalculatorForPackageFacade(
     }
 
     companion object {
-        private val membersResolvers: List<(ProtoBuf.Package) -> List<MessageLite>> = listOf(
-            // This list must match the logic in `DifferenceCalculatorForPackageFacade.difference`
-            ProtoBuf.Package::getFunctionList,
-            ProtoBuf.Package::getPropertyList,
-            ProtoBuf.Package::getTypeAliasList
-        )
-
         fun PackagePartProtoData.getNonPrivateMembers(): List<String> {
-            return membersResolvers.flatMap { membersResolver ->
+            return packageMembersResolvers.flatMap { membersResolver ->
                 membersResolver(proto).filterNot { it.isPrivate }.names(nameResolver)
             }
         }
@@ -370,6 +363,63 @@ class DifferenceCalculatorForPackageFacade(
                 aliasClassId to nameResolver.getClassId(expandedType.className)
             }
         }
+    }
+}
+
+/**
+ * Compares the non-private members of several package parts, each with its own name resolver and type table.
+ *
+ * Like [DifferenceCalculatorForPackageFacade], members of one kind are matched by name. So a member that moves to another part is
+ * not reported, and a name declared in several parts is reported if any of its declarations changed.
+ */
+class DifferenceCalculatorForPackageFacadeList(
+    private val oldData: List<PackagePartProtoData>,
+    private val newData: List<PackagePartProtoData>,
+) : DifferenceCalculator() {
+
+    private val compareObjectCache = HashMap<Pair<ProtoData, ProtoData>, ProtoCompareGenerated>()
+
+    private val memberDiffer = MemberDiffer { old, new ->
+        getCompareObject(old.origin, new.origin).checkEquals(old.proto, new.proto)
+    }
+
+    override fun difference(): Difference {
+        val changedMemberNames = mutableSetOf<String>()
+
+        for (membersResolver in packageMembersResolvers) {
+            val oldMembers = oldData.nonPrivateMembers(membersResolver)
+            val newMembers = newData.nonPrivateMembers(membersResolver)
+
+            if (oldMembers.isEmpty()) {
+                newMembers.mapTo(changedMemberNames) { it.name }
+                continue
+            }
+
+            if (newMembers.isEmpty()) {
+                oldMembers.mapTo(changedMemberNames) { it.name }
+                continue
+            }
+
+            changedMemberNames.addAll(memberDiffer.findChangedNames(oldMembers, newMembers))
+        }
+
+        return Difference(changedMembersNames = changedMemberNames)
+    }
+
+    private fun getCompareObject(old: ProtoData, new: ProtoData): ProtoCompareGenerated =
+        compareObjectCache.getOrPut(old to new) {
+            ProtoCompareGenerated(
+                oldNameResolver = old.nameResolver,
+                newNameResolver = new.nameResolver,
+                oldTypeTable = old.typeTableOrNull,
+                newTypeTable = new.typeTableOrNull
+            )
+        }
+
+    companion object {
+        private fun List<PackagePartProtoData>.nonPrivateMembers(
+            membersResolver: (ProtoBuf.Package) -> List<MessageLite>,
+        ): List<Member> = flatMap { part -> membersResolver(part.proto).nonPrivateMembers(part) }
     }
 }
 
@@ -450,6 +500,12 @@ private val ProtoData.nameResolver: NameResolver
         is PackagePartProtoData -> nameResolver
     }
 
+private val ProtoData.typeTableOrNull: ProtoBuf.TypeTable?
+    get() = when (this) {
+        is ClassProtoData -> proto.typeTableOrNull
+        is PackagePartProtoData -> proto.typeTableOrNull
+    }
+
 internal fun ClassProtoData.getCompanionObjectName(): String? {
     return if (proto.hasCompanionObjectName()) {
         nameResolver.getString(proto.companionObjectName)
@@ -461,3 +517,10 @@ internal fun ClassProtoData.getConstants(): List<String> {
         .filter { Flags.IS_CONST.get(it.flags) }
         .map { nameResolver.getString(it.name) }
 }
+
+private val packageMembersResolvers: List<(ProtoBuf.Package) -> List<MessageLite>> = listOf(
+    // This list must match the logic in `DifferenceCalculatorForPackageFacade.difference`
+    ProtoBuf.Package::getFunctionList,
+    ProtoBuf.Package::getPropertyList,
+    ProtoBuf.Package::getTypeAliasList
+)

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.incremental.libraryDiff.klib
 
+import org.jetbrains.kotlin.incremental.libraryDiff.klib.util.KlibSnapshotTestCommon
 import org.jetbrains.kotlin.incremental.storage.LookupSymbolKey
 import org.junit.jupiter.api.Test
 import java.io.File
