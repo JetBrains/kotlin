@@ -67,16 +67,13 @@ class TestDataManagerFunctionalTest {
         assertEquals(
             """
                 mode: CHECK
-                status: ERROR
-                tests: discovered 0, passed 0, failed 0, skipped 0
-                run errors:
-                  java.lang.IllegalStateException: Undeclared test subsets for task ':plugins:plugin-sandbox:checkTestData'
+                status: PASSED
+                tests: discovered 1, passed 1, failed 0, skipped 0
             """.trimIndent(),
             runTestDataManagerTask(
                 taskPath = ":plugins:plugin-sandbox:checkTestData",
                 projectDirectory = "plugins/plugin-sandbox",
                 testDataPath = "plugins/plugin-sandbox/testData/diagnostics/checkers/mixingInlineableAndNormalFunctions.kt",
-                expectFailure = true,
             ),
         )
     }
@@ -107,7 +104,8 @@ private fun runTestDataManagerTask(
     val runner = GradleRunner.create()
         .withProjectDir(File("").absoluteFile)
         .withTestKitDir(File(gradleUserHome))
-        // The manager runs all managed tests, also when the environment requests a subset of the tests or tags they don't have
+        // The manager runs the managed tests that `test` runs, also when the environment requests a subset of the tests or
+        // tags they don't have
         .withEnvironment(
             System.getenv() - "TEST_FEDERATION_TASK_DECLARED_SUBSETS" + mapOf(
                 "TEST_FEDERATION_SUBSETS" to "SmokeTests",
