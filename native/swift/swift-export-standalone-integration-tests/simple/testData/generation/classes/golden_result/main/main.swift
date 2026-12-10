@@ -650,6 +650,30 @@ extension ExportedKotlinPackages.intersection_overrides.Bar where Self : Exporte
 extension ExportedKotlinPackages.intersection_overrides.Bar {
 }
 @_documentation(visibility: internal)
+extension ExportedKotlinPackages.intersection_overrides.Bar where Self : ExportedKotlinPackages.intersection_overrides.Baz {
+    public var baz: Swift.Int32 {
+        get {
+            return intersection_overrides_Bar_baz_get(self.__externalRCRef())
+        }
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.intersection_overrides.Bar where Self : ExportedKotlinPackages.intersection_overrides.AbstractFooBar {
+    public var baz: Swift.Int32 {
+        get {
+            return intersection_overrides_Bar_baz_get(self.__externalRCRef())
+        }
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.intersection_overrides.Bar where Self : ExportedKotlinPackages.intersection_overrides.AbstractBazFoo {
+    public var baz: Swift.Int32 {
+        get {
+            return intersection_overrides_Bar_baz_get(self.__externalRCRef())
+        }
+    }
+}
+@_documentation(visibility: internal)
 extension ExportedKotlinPackages.intersection_overrides.Foo where Self : ExportedKotlinPackages.intersection_overrides.__Foo {
     public var baz: Swift.Int32 {
         get {
@@ -962,15 +986,6 @@ extension ExportedKotlinPackages.intersection_overrides {
         }
     }
     open class AbstractFooBar: KotlinRuntime.KotlinBase, ExportedKotlinPackages.intersection_overrides.Foo, ExportedKotlinPackages.intersection_overrides.__Foo, ExportedKotlinPackages.intersection_overrides.Bar, ExportedKotlinPackages.intersection_overrides.__Bar {
-        open var baz: Swift.Int32 {
-            get {
-                if Self.self == ExportedKotlinPackages.intersection_overrides.AbstractFooBar.self {
-                    return intersection_overrides_AbstractFooBar_baz_get(self.__externalRCRef())
-                } else {
-                    fatalError("Cannot invoke the inherited implementation of abstract property 'ExportedKotlinPackages.intersection_overrides.AbstractFooBar.baz': a Swift subclass must override it and must not call super.")
-                }
-            }
-        }
         open var fooBar: Swift.Int32 {
             get {
                 if Self.self == ExportedKotlinPackages.intersection_overrides.AbstractFooBar.self {
@@ -1121,13 +1136,6 @@ extension ExportedKotlinPackages.why_we_need_module_names {
         return main.CLASS_WITH_SAME_NAME.__createClassWrapper(externalRCRef: why_we_need_module_names_foo())
     }
 }
-@_cdecl("intersection_overrides_AbstractFooBar_baz_get__reverse_swift")
-package func intersection_overrides_AbstractFooBar_baz_get__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -> Swift.Int32 {
-    let _self = ExportedKotlinPackages.intersection_overrides.AbstractFooBar.__createClassWrapper(externalRCRef: `self`)
-    let _result: Swift.Int32 = _self.baz
-    return _result
-}
-
 @_cdecl("intersection_overrides_AbstractFooBar_fooBar_get__reverse_swift")
 package func intersection_overrides_AbstractFooBar_fooBar_get__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -> Swift.Int32 {
     let _self = ExportedKotlinPackages.intersection_overrides.AbstractFooBar.__createClassWrapper(externalRCRef: `self`)

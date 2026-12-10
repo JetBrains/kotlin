@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds
 import org.jetbrains.kotlin.analysis.api.types.expandedSymbol
+import org.jetbrains.kotlin.analysis.api.types.symbol
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.sir.*
@@ -20,6 +21,7 @@ import org.jetbrains.kotlin.sir.providers.*
 import org.jetbrains.kotlin.sir.providers.source.KotlinSource
 import org.jetbrains.kotlin.sir.providers.utils.KotlinRuntimeModule
 import org.jetbrains.kotlin.sir.providers.utils.allRequiredOptIns
+import org.jetbrains.kotlin.sir.providers.utils.containingModule
 import org.jetbrains.kotlin.sir.providers.utils.throwsAnnotation
 import org.jetbrains.kotlin.sir.providers.utils.updateImportFor
 import org.jetbrains.kotlin.sir.util.SirSwiftModule
@@ -115,7 +117,6 @@ internal abstract class SirAbstractClassFromKtSymbol(
     override val declarations: List<SirDeclaration> by lazyWithSessions {
         buildList {
             addAll(childDeclarations)
-            addAll(intersectionOverrideDeclarations)
             addAll(inheritedInterfaceMethodDeclarations)
             addAll(syntheticDeclarations())
             addAll(sealedTypeFunctions)
@@ -139,13 +140,19 @@ internal abstract class SirAbstractClassFromKtSymbol(
             .toList()
     }
 
-    private val intersectionOverrideDeclarations: List<SirDeclaration> by lazyWithSessions {
-        if (ktSymbol.modality != KaSymbolModality.ABSTRACT) return@lazyWithSessions emptyList()
+    internal val intersectionOverrideExtensions: List<SirExtension> by lazyWithSessions {
+        if (ktSymbol.superTypes.none { (it.symbol as? KaClassSymbol)?.classKind == KaClassKind.INTERFACE })
+            return@lazyWithSessions emptyList()
         ktSymbol.combinedMemberScope.declarations
             .filterIsInstance<KaCallableSymbol>()
-            .filter { it.origin == KaSymbolOrigin.INTERSECTION_OVERRIDE }
-            .filter { it.intersectionOverriddenSymbols.all { it.modality == KaSymbolModality.ABSTRACT } }
-            .extractDeclarations()
+            .mapNotNull { symbol ->
+                val overriddenSymbol = symbol.allOverriddenSymbols.filter {
+                    // TODO: We can't call the bridges from other modules
+                    if (it.containingModule != ktSymbol.containingModule) return@filter false
+                    (it.containingDeclaration as? KaClassSymbol)?.classKind == KaClassKind.INTERFACE
+                }.drop(1).firstOrNull() ?: return@mapNotNull null
+                IntersectionOverrideExtension(overriddenSymbol, sirSession, this)
+            }
             .toList()
     }
 
@@ -338,3 +345,39 @@ internal class SirObjectAccessorVariableFromKtSymbol(
 
 private val KaClassType.isRegularClass: Boolean
     get() = (symbol as? KaClassSymbol)?.let { it.classKind == KaClassKind.CLASS } ?: false
+
+private class IntersectionOverrideExtension(
+    override val ktSymbol: KaCallableSymbol,
+    override val sirSession: SirSession,
+    private val sirClass: SirAbstractClassFromKtSymbol,
+) : SirExtension(), SirFromKtSymbol<KaCallableSymbol> {
+
+    private val classType = SirNominalType(sirClass)
+
+    override val origin: SirOrigin = KotlinSource(ktSymbol)
+    override val visibility: SirVisibility get() = SirVisibility.PUBLIC
+    override val documentation: String? get() = null
+    override var parent: SirDeclarationParent
+        get() = sirClass.containingModule()
+        set(_) = Unit
+    override val attributes: List<SirAttribute> by lazy {
+        buildList {
+            addAll(this@IntersectionOverrideExtension.translatedOptInAttributes)
+            addAll(sirClass.translatedOptInAttributes)
+            replaceOrAddPropagatedUnavailability { extendedType.unavailableTypes }
+            replaceOrAddPropagatedUnavailability { classType.unavailableTypes }
+            add(SirAttribute.Documentation(SirVisibility.INTERNAL))
+        }
+    }
+    override val declarations: MutableList<SirDeclaration> by lazyWithSessions {
+        ktSymbol.toSir().allDeclarations.mapNotNull {
+            SirRelocatedDeclaration(it, withoutBridges = true)
+        }.toMutableList().onEach { it.parent = this }
+    }
+    override val constraints: List<SirTypeConstraint>
+        get() = listOf(SirTypeConstraint.Conformance(classType))
+    override val protocols: List<SirProtocol> get() = emptyList()
+    override val extendedType: SirType by lazyWithSessions {
+        SirNominalType(ktSymbol.getSirParent() as SirScopeDefiningDeclaration)
+    }
+}

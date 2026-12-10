@@ -470,6 +470,14 @@ extension main.B where Self : main.__B {
 extension main.B {
 }
 @_documentation(visibility: internal)
+extension main.B where Self : main.Demo {
+    public var foo: (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            return { switch B_foo_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+        }
+    }
+}
+@_documentation(visibility: internal)
 extension main.Consumer where Self : main.__Consumer {
     public func consume(
         item: (any KotlinRuntimeSupport._KotlinBridgeable)?

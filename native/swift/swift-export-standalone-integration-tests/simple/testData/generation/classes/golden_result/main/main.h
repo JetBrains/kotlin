@@ -3,8 +3,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-int32_t intersection_overrides_AbstractFooBar_baz_get__reverse_swift(void * self);
-
 int32_t intersection_overrides_AbstractFooBar_fooBar_get__reverse_swift(void * self);
 
 NSString * intersection_overrides_Bar_bar_get__reverse_swift(void * self);
@@ -186,8 +184,6 @@ void * __root___OBJECT_NO_PACKAGE_get();
 void * __root___OBJECT_WITH_GENERIC_INHERITANCE_get();
 
 _Bool intersection_overrides_AbstractBazFoo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * __kt);
-
-int32_t intersection_overrides_AbstractFooBar_baz_get(void * self);
 
 int32_t intersection_overrides_AbstractFooBar_fooBar_get(void * self);
 
