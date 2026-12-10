@@ -25,6 +25,9 @@ internal val PARALLEL_FRONTEND_THREADS: String? = System.getProperty("fir.bench.
 /** The value of `-Xparallel-frontend-stages` for the compiled modules. */
 internal val PARALLEL_FRONTEND_STAGES: String? = System.getProperty("fir.bench.parallel.frontend.stages")
 
+/** The value of `-Xanalysis-api-frontend` for the compiled modules. */
+internal val ANALYSIS_API_FRONTEND: String? = System.getProperty("fir.bench.analysis.api.frontend")
+
 class FullPipelineModularizedTestPure(config: ModularizedTestConfig) : AbstractFullPipelineModularizedTest(config) {
 
     override fun configureArguments(args: K2JVMCompilerArguments, moduleData: ModuleData) {
@@ -47,6 +50,7 @@ class FullPipelineModularizedTestPure(config: ModularizedTestConfig) : AbstractF
 
         PARALLEL_FRONTEND_THREADS?.let { args.parallelFrontendThreads = it }
         PARALLEL_FRONTEND_STAGES?.let { args.parallelFrontendStages = it }
+        ANALYSIS_API_FRONTEND?.let { args.analysisApiFrontend = it }
     }
 
     override fun testTotalKotlin() {
