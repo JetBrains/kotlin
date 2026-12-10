@@ -16,5 +16,5 @@ fun testCheckNotNull(x: String?): String {
     return checkNotNull(x)
 }
 
-// 3 INVOKEVIRTUAL java/lang/Object\.toString
-// 3 ASTORE
+// 0 INVOKEVIRTUAL java/lang/Object\.toString
+// 0 ASTORE
