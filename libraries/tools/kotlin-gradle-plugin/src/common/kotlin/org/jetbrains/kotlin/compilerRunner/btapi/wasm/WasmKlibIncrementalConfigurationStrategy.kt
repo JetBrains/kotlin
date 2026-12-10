@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.compilerRunner.btapi.wasm
 
 import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
-import org.jetbrains.kotlin.buildtools.api.wasm.IncrementalModule
+import org.jetbrains.kotlin.buildtools.api.klib.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmKlibCompilationOperation
 import org.jetbrains.kotlin.compilerRunner.IncrementalCompilationEnvironment

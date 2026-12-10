@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.compilerRunner.btapi.js
 
-import org.jetbrains.kotlin.buildtools.api.js.IncrementalModule
+import org.jetbrains.kotlin.buildtools.api.klib.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.js.JsHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperation
 import org.jetbrains.kotlin.compilerRunner.IncrementalCompilationEnvironment
