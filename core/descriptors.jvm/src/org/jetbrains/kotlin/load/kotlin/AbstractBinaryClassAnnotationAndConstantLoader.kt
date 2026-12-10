@@ -76,7 +76,8 @@ abstract class AbstractBinaryClassAnnotationAndConstantLoader<A : Any, C : Any>(
             field = true,
             isConst = Flags.IS_CONST.get(proto.flags),
             isMovedFromInterfaceCompanion = JvmProtoBufUtil.isMovedFromInterfaceCompanion(proto),
-            kotlinClassFinder = kotlinClassFinder, metadataVersion = metadataVersion
+            kotlinClassFinder = kotlinClassFinder, metadataVersion = metadataVersion,
+            isStaticProperty = Flags.IS_STATIC_PROPERTY.get(proto.flags),
         )
         val kotlinClass = findClassWithAnnotationsAndInitializers(container, specialCase) ?: return null
 

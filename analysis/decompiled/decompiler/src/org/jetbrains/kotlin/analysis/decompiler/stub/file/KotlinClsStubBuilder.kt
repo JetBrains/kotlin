@@ -190,7 +190,8 @@ private class JvmClsAnnotationLoader(
             container, property = true, field = true,
             isConst = Flags.IS_CONST.get(proto.flags),
             isMovedFromInterfaceCompanion = JvmProtoBufUtil.isMovedFromInterfaceCompanion(proto),
-            kotlinClassFinder, metadataVersion
+            kotlinClassFinder, metadataVersion,
+            isStaticProperty = Flags.IS_STATIC_PROPERTY.get(proto.flags),
         )
         val kotlinClass = findClassWithAnnotationsAndInitializers(container, specialCase) ?: return null
         val cached = storage(kotlinClass)

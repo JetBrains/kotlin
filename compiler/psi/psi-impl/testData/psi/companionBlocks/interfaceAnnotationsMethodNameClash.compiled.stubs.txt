@@ -24,14 +24,15 @@ I.class:
         COMPANION_BLOCK
           MODIFIER_LIST[companion]
           CLASS_BODY
-            PROPERTY[fqName=I.X, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=X]
+            PROPERTY[fqName=I.X, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=X]
+              constantInitializer: 42
               MODIFIER_LIST[public const]
-                ANNOTATION_ENTRY[hasValueArguments=false, shortName=MarkInstance]
+                ANNOTATION_ENTRY[hasValueArguments=false, shortName=MarkCompanion]
                   valueArguments: [ ]
                   CONSTRUCTOR_CALLEE
                     TYPE_REFERENCE
                       USER_TYPE
-                        REFERENCE_EXPRESSION[referencedName=MarkInstance]
+                        REFERENCE_EXPRESSION[referencedName=MarkCompanion]
                           isClassRef: true
               TYPE_REFERENCE
                 USER_TYPE
@@ -39,6 +40,7 @@ I.class:
                     REFERENCE_EXPRESSION[referencedName=kotlin]
                   REFERENCE_EXPRESSION[referencedName=Int]
                     isClassRef: true
+              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=42]
 
 
 MarkCompanion.class:
