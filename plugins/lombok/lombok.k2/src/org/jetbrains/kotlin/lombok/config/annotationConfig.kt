@@ -439,10 +439,17 @@ object ConeLombokAnnotations {
     class Value(val staticConstructor: String?, annotation: FirAnnotation) : ConeLombokAnnotation(annotation) {
         fun asGetter(): Getter = Getter(accessLevel = AccessLevel.PUBLIC, annotation = annotation)
 
-        fun asAllArgsConstructor(classSymbol: FirClassSymbol<*>): AllArgsConstructor? =
-            runIf(!containsExplicitConstructor(classSymbol)) {
-                AllArgsConstructor(accessLevel = AccessLevel.PUBLIC, staticName = staticConstructor, annotation = annotation)
+        fun asAllArgsConstructor(classSymbol: FirClassSymbol<*>): AllArgsConstructor? {
+            if (classSymbol.hasJavaOrigin) {
+                // Only for Java case with existing explicit constructor and without given static name,
+                // @Value does nothing with constructors
+                if (containsExplicitConstructor(classSymbol) && staticConstructor == null) return null
+            } else {
+                // We don't support @Value in Kotlin
+                return null
             }
+            return AllArgsConstructor(accessLevel = AccessLevel.PUBLIC, staticName = staticConstructor, annotation = annotation)
+        }
 
         companion object : ConeAnnotationCompanion<Value>(LombokNames.VALUE_ID) {
             override fun extract(annotation: FirAnnotation, session: FirSession): Value = Value(
