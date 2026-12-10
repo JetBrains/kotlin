@@ -6,9 +6,13 @@
 package org.jetbrains.kotlin.codegen
 
 import org.jetbrains.kotlin.codegen.inline.ReificationArgument
+import org.jetbrains.kotlin.codegen.inline.ReifiedTypeInliner
 import org.jetbrains.kotlin.codegen.inline.ReifiedTypeParametersUsages
+import org.jetbrains.kotlin.codegen.intrinsics.IntrinsicMethods
 import org.jetbrains.kotlin.codegen.intrinsics.TypeIntrinsics
+import org.jetbrains.kotlin.codegen.state.JvmBackendConfig
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.arguments
@@ -43,10 +47,10 @@ fun generateIsCheck(v: InstructionAdapter, type: IrType, asmType: Type) {
     }
 }
 
-fun generateAsCast(v: InstructionAdapter, type: IrType, asmType: Type, isSafe: Boolean, unifiedNullChecks: Boolean) {
+fun ReifiedTypeInliner.IntrinsicsSupport.generateAsCast(v: InstructionAdapter, type: IrType, asmType: Type, isSafe: Boolean) {
     if (!isSafe) {
         if (!type.isNullable()) {
-            generateNullCheckForNonSafeAs(v, type, unifiedNullChecks)
+            generateNullCheckForNonSafeAs(v, type, asmType)
         }
     } else {
         with(v) {
@@ -63,16 +67,31 @@ fun generateAsCast(v: InstructionAdapter, type: IrType, asmType: Type, isSafe: B
     TypeIntrinsics.checkcast(v, type, asmType, isSafe)
 }
 
-private fun generateNullCheckForNonSafeAs(v: InstructionAdapter, type: IrType, unifiedNullChecks: Boolean) {
+private fun ReifiedTypeInliner.IntrinsicsSupport.generateNullCheckForNonSafeAs(v: InstructionAdapter, type: IrType, asmType: Type) {
     with(v) {
         dup()
-        val nonnull = Label()
-        ifnonnull(nonnull)
-        val exceptionClass = if (unifiedNullChecks) "java/lang/NullPointerException" else "kotlin/TypeCastException"
-        AsmUtil.genThrow(v, exceptionClass, "null cannot be cast to non-null type ${type.render()}")
-        mark(nonnull)
+        if (config.shouldUseOptimizedNullCastMessages(type, isInInlineScope)) {
+            aconst(asmType)
+            invokestatic(IntrinsicMethods.INTRINSICS_CLASS_NAME, "checkNotNullInCast", "(Ljava/lang/Object;Ljava/lang/Class;)V", false)
+        } else {
+            val message = "null cannot be cast to non-null type " + type.render()
+            if (config.unifiedNullChecks) {
+                aconst(message)
+                invokestatic(IntrinsicMethods.INTRINSICS_CLASS_NAME, "checkNotNull", "(Ljava/lang/Object;Ljava/lang/String;)V", false)
+            } else {
+                val nonnull = Label()
+                ifnonnull(nonnull)
+                AsmUtil.genThrow(v, "kotlin/TypeCastException", message)
+                mark(nonnull)
+            }
+        }
     }
 }
+
+fun JvmBackendConfig.shouldUseOptimizedNullCastMessages(type: IrType, inInlineScope: Boolean): Boolean =
+    isOptimizedNullCastMessagesEnabled(inInlineScope) &&
+            // Keep more detailed messages for types with generic arguments and type-parameter-based types.
+            type is IrSimpleType && type.classifierOrNull is IrClassSymbol && type.arguments.isEmpty()
 
 class JvmKotlinType(val type: Type, val irType: IrType? = null)
 
