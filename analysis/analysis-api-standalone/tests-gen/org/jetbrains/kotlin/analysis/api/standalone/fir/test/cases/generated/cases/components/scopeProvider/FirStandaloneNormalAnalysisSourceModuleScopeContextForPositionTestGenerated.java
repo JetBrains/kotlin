@@ -720,5 +720,17 @@ public class FirStandaloneNormalAnalysisSourceModuleScopeContextForPositionTestG
     public void testCallShapeBasedInjector_variable() {
       run("callShapeBasedInjector_variable.kt");
     }
+
+    @Test
+    @TestMetadata("generatedTopLevelFunctionFromOtherFile.kt")
+    public void testGeneratedTopLevelFunctionFromOtherFile() {
+      run("generatedTopLevelFunctionFromOtherFile.kt");
+    }
+
+    @Test
+    @TestMetadata("generatedTopLevelFunctionFromSameFile.kt")
+    public void testGeneratedTopLevelFunctionFromSameFile() {
+      run("generatedTopLevelFunctionFromSameFile.kt");
+    }
   }
 }
