@@ -1,0 +1,25 @@
+// DISABLE_NATIVE: targetFamily=MINGW
+
+// A nested class referenced by a cached file is missing at the moment the cache is built, and then is back.
+// base <- user <- main. probe.kt uses base.Outer.Nested, and nothing else of target.kt: Outer itself is not
+// referenced from its IR.
+//
+// STEP 1 removes Nested from Outer, while user is not recompiled (its source would not compile against
+// the new base). The cache of probe.kt is rebuilt with nothing of what its IR references from target.kt
+// resolved: the class, its constructor and its method are all missing, though their top-level class Outer
+// is still declared there. This step links with partial linkage warnings allowed.
+//
+// STEP 2 brings Nested back. The cache of probe.kt must be rebuilt: its IR still references Outer.Nested,
+// whose top-level class is declared in target.kt. Otherwise the obsolete issue would be replayed as
+// an error, while the clean link of the same klibs succeeds.
+
+MODULES: base, user, main
+
+STEP 0:
+    libs: base, user, main
+
+STEP 1:
+    libs: base, main
+
+STEP 2:
+    libs: base, main
