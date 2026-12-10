@@ -13,6 +13,7 @@ fun box(): String {
     if (A(+0f).hashCode() == A(-0f).hashCode()) return "Fail: hash(+0) == hash(-0)"
 
     if (A(NAN) != A(NAN)) return "Fail: NaN != NaN"
+    if (A(NAN) != A(-NAN)) return "Fail: NaN != -NaN"
     if (A(NAN).hashCode() != A(NAN).hashCode()) return "Fail: hash(NaN) != hash(NaN)"
 
     val s = HashSet<A>()
