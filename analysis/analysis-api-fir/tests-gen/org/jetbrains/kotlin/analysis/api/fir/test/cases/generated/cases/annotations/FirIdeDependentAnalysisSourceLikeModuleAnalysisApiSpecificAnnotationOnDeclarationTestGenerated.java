@@ -62,6 +62,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleAnalysisApiSpecificAnnotatio
   }
 
   @Test
+  @TestMetadata("javaTargetAnnotationWithEmptyArrayOfArgument.kt")
+  public void testJavaTargetAnnotationWithEmptyArrayOfArgument() {
+    run("javaTargetAnnotationWithEmptyArrayOfArgument.kt");
+  }
+
+  @Test
   @TestMetadata("javaTargetAnnotationWithEmptyArraySpreadArgument.kt")
   public void testJavaTargetAnnotationWithEmptyArraySpreadArgument() {
     run("javaTargetAnnotationWithEmptyArraySpreadArgument.kt");
@@ -83,6 +89,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleAnalysisApiSpecificAnnotatio
   @TestMetadata("javaTargetAnnotationWithSeveralArguments.kt")
   public void testJavaTargetAnnotationWithSeveralArguments() {
     run("javaTargetAnnotationWithSeveralArguments.kt");
+  }
+
+  @Test
+  @TestMetadata("javaTargetAnnotationWithUnknownNamedArgument.kt")
+  public void testJavaTargetAnnotationWithUnknownNamedArgument() {
+    run("javaTargetAnnotationWithUnknownNamedArgument.kt");
   }
 
   @Test
@@ -110,6 +122,18 @@ public class FirIdeDependentAnalysisSourceLikeModuleAnalysisApiSpecificAnnotatio
   }
 
   @Test
+  @TestMetadata("targetAnnotationWithEmptyArrayOfArgument.kt")
+  public void testTargetAnnotationWithEmptyArrayOfArgument() {
+    run("targetAnnotationWithEmptyArrayOfArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("targetAnnotationWithEmptyArrayOfSpreadArgument.kt")
+  public void testTargetAnnotationWithEmptyArrayOfSpreadArgument() {
+    run("targetAnnotationWithEmptyArrayOfSpreadArgument.kt");
+  }
+
+  @Test
   @TestMetadata("targetAnnotationWithEmptyArraySpreadArgument.kt")
   public void testTargetAnnotationWithEmptyArraySpreadArgument() {
     run("targetAnnotationWithEmptyArraySpreadArgument.kt");
@@ -128,15 +152,39 @@ public class FirIdeDependentAnalysisSourceLikeModuleAnalysisApiSpecificAnnotatio
   }
 
   @Test
+  @TestMetadata("targetAnnotationWithPositionalArgumentAfterUnknownNamedArgument.kt")
+  public void testTargetAnnotationWithPositionalArgumentAfterUnknownNamedArgument() {
+    run("targetAnnotationWithPositionalArgumentAfterUnknownNamedArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("targetAnnotationWithRepeatedArgument.kt")
+  public void testTargetAnnotationWithRepeatedArgument() {
+    run("targetAnnotationWithRepeatedArgument.kt");
+  }
+
+  @Test
   @TestMetadata("targetAnnotationWithSeveralArguments.kt")
   public void testTargetAnnotationWithSeveralArguments() {
     run("targetAnnotationWithSeveralArguments.kt");
   }
 
   @Test
+  @TestMetadata("targetAnnotationWithUnknownNamedArgument.kt")
+  public void testTargetAnnotationWithUnknownNamedArgument() {
+    run("targetAnnotationWithUnknownNamedArgument.kt");
+  }
+
+  @Test
   @TestMetadata("targetAnnotationWithUnknownNamedEmptyArrayArgument.kt")
   public void testTargetAnnotationWithUnknownNamedEmptyArrayArgument() {
     run("targetAnnotationWithUnknownNamedEmptyArrayArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("targetAnnotationWithUnresolvedArgument.kt")
+  public void testTargetAnnotationWithUnresolvedArgument() {
+    run("targetAnnotationWithUnresolvedArgument.kt");
   }
 
   @Test

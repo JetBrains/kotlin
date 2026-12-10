@@ -1,0 +1,1 @@
+@R|KtVararg|[Types]() @R|KtVarargWithDefault|[Types]() @R|JavaArray|[Types]() @R|JavaArrayWithDefault|[Types]() public final? [ResolvedTo(TYPES)] class Foo : R|kotlin/Any|

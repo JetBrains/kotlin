@@ -1,3 +1,4 @@
+// QUERY: annotations
 // ISSUE: KT-92231
 // FILE: JavaArray.java
 public @interface JavaArray {

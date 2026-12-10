@@ -8,6 +8,7 @@ expect annotation class WithExpectDefault(vararg val value: String = ["foo"])
 expect annotation class WithoutExpectDefault(vararg val value: String)
 
 // MODULE: jvm()()(common)
+// QUERY: annotations
 // TARGET_PLATFORM: JVM
 // FILE: Jvm.kt
 actual annotation class WithExpectDefault(actual vararg val value: String)

@@ -65,6 +65,18 @@ public class SymbolLightClassesByFqNameForSourceTestGenerated extends AbstractSy
   }
 
   @Test
+  @TestMetadata("AnnotationClassWithEmptyTarget.kt")
+  public void testAnnotationClassWithEmptyTarget() {
+    run("AnnotationClassWithEmptyTarget.kt");
+  }
+
+  @Test
+  @TestMetadata("AnnotationClassWithOmittedTarget.kt")
+  public void testAnnotationClassWithOmittedTarget() {
+    run("AnnotationClassWithOmittedTarget.kt");
+  }
+
+  @Test
   @TestMetadata("AnnotationJavaRepeatable.kt")
   public void testAnnotationJavaRepeatable() {
     run("AnnotationJavaRepeatable.kt");

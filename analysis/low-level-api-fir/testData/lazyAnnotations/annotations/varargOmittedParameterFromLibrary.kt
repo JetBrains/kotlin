@@ -16,6 +16,7 @@ annotation class KtVararg(vararg val value: String)
 annotation class KtVarargWithDefault(vararg val value: String = ["foo"])
 
 // MODULE: main(lib)
+// QUERY: annotations
 // FILE: main.kt
 @KtVararg
 @KtVarargWithDefault
