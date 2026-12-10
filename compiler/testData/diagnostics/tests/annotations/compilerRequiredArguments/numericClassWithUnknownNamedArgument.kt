@@ -21,7 +21,7 @@ expect class NSInteger
 
 fun acceptNSInteger(num: NSInteger) {}
 
-fun requestConversionDuringImplicitTypes() = acceptNSInteger(30)
+fun requestConversionDuringImplicitTypes() = acceptNSInteger(<!ARGUMENT_TYPE_MISMATCH!>30<!>)
 
 fun main() {
     acceptNSInteger(<!ARGUMENT_TYPE_MISMATCH!>10<!>)
