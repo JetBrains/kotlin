@@ -21,7 +21,6 @@ import org.gradle.api.tasks.*
 import org.gradle.api.tasks.Optional
 import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
-import org.jetbrains.kotlin.commonizer.KonanDistribution
 import org.jetbrains.kotlin.compilerRunner.*
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.*
@@ -40,7 +39,7 @@ import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
 import org.jetbrains.kotlin.gradle.targets.native.DisableNativeCacheSettings
 import org.jetbrains.kotlin.gradle.targets.native.UsesKonanPropertiesBuildService
 import org.jetbrains.kotlin.gradle.targets.native.appliesTo
-import org.jetbrains.kotlin.gradle.targets.native.internal.getOriginalPlatformLibrariesForTargetWithKonanDistribution
+import org.jetbrains.kotlin.gradle.targets.native.internal.getOriginalPlatformLibrariesForTargetWithNativeDownloadTask
 import org.jetbrains.kotlin.gradle.targets.native.tasks.CompilerPluginData
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeLinkOutputs
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.KotlinNativeFromToolchainProvider
@@ -113,11 +112,16 @@ constructor(
     private val objects = project.objects
     private val simpleKotlinNativeVersion = project.nativeProperties.kotlinNativeVersion
 
+    /**
+     * Platform libraries which are added to [compilation] dependencies, but are included by the Kotlin/Native compiler by default.
+     *
+     * Backed by the Kotlin/Native download task in the same way as the included platform libraries,
+     * so it is resolved only after the distribution is installed.
+     * Listing the distribution directory directly would be evaluated during configuration cache serialization
+     * and store an empty set on a cold installation (KT-89880).
+     */
     @get:Internal
-    internal val excludeDependencies
-        get() = objects.getOriginalPlatformLibrariesForTargetWithKonanDistribution(actualNativeHomeDirectory.map {
-            KonanDistribution(it)
-        }, konanTarget)
+    internal val excludeDependencies: FileCollection = project.getOriginalPlatformLibrariesForTargetWithNativeDownloadTask(konanTarget)
 
     @get:Classpath
     @get:NormalizeLineEndings

@@ -198,8 +198,10 @@ class KotlinNativeCompileArgumentsTest {
             "Native metadata compilation should not exclude platform libraries because they are coming from commonizer. " +
                     "And is not included by default by Kotlin/Native compiler like default platform libraries."
         )
-        linkLinuxX64.excludeDependencies.assertIsPlatformDependencies("linux_x64")
-        linkLinuxArm64.excludeDependencies.assertIsPlatformDependencies("linux_arm64")
+        // Link tasks exclude the same platform libraries that are added to compileDependencyFiles from the Kotlin/Native download task.
+        // In functional test mode, it is the "nativeDependencies" stub.
+        assertEquals(setOf("nativeDependencies"), linkLinuxX64.excludeDependencies.map { it.name }.toSet())
+        assertEquals(setOf("nativeDependencies"), linkLinuxArm64.excludeDependencies.map { it.name }.toSet())
 
         fun Array<String>?.assertFilePathsDontContain(pathSubString: String) {
             if (this == null) return
