@@ -34,7 +34,8 @@ dependencies {
     compileOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
     implementation(project(":kotlin-tooling-core"))
 
-    runtimeOnly(project(":kotlin-compiler-runner"))
+    runtimeOnly(project(":kotlin-compiler-runner")) { isTransitive = false }
+    runtimeOnly(project(":kotlin-daemon-client-embeddable"))
 
     compileOnly(project(":js:typescript-export-standalone"))
     runtimeOnly(project(":js:typescript-export-standalone-embeddable"))
@@ -55,6 +56,7 @@ dependencies {
     if (kotlinBuildProperties.isKotlinNativeEnabled.get()) {
         compileOnly(project(":native:cli-native"))
         runtimeOnly(project(":kotlin-native:prepare:kotlin-native-compiler-embeddable"))
+        runtimeOnly(project(":kotlin-daemon-embeddable"))
     } else {
         runtimeOnly(project(":kotlin-compiler-embeddable"))
         // when K/N is not available, depend on the required for compilation CLI part from bootstrap K/N distribution

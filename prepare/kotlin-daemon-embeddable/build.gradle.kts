@@ -12,7 +12,9 @@ dependencies {
 
 publish()
 
-runtimeJar(rewriteDefaultJarDepsToShadedCompiler())
+runtimeJar(rewriteDefaultJarDepsToShadedCompiler {
+    relocate("kotlinx.serialization", "org.jetbrains.kotlin.buildtools.internal.serialization")
+})
 
 sourcesJar()
 javadocJar()
