@@ -9,3 +9,5 @@ org.jetbrains.kotlin.native.interop.gen.ModularCinteropUnitTests.multimodular im
 org.jetbrains.kotlin.native.interop.gen.ForwardDeclarationsTests.KT-71435 objcnames classes Protocol,KT-89568,STABLE
 org.jetbrains.kotlin.native.interop.gen.ObjCMethodSignaturesTest.ObjC Direct,KT-89568,STABLE
 org.jetbrains.kotlin.native.interop.gen.ExternalSourceSymbolTests.KT49455 category marked generated_declaration - is indexed - without visitChildren pass,KT-89568,STABLE
+org.jetbrains.kotlin.gradle.native.SwiftExportIT.testExportingTransitiveDependencies[Gradle 8.14.5: Test exporting transitive dependencies],KT-88831,STABLE
+org.jetbrains.kotlin.gradle.native.SwiftExportIT.testExportingTransitiveDependencies[Gradle 9.9.3: Test exporting transitive dependencies],KT-88831,STABLE
