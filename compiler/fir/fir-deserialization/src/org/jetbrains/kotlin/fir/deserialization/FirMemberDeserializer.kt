@@ -410,7 +410,10 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
         val versionRequirements = VersionRequirement.create(proto, c)
 
         // classSymbol?.classKind?.isAnnotationClass throws 'Fir is not initialized for FirRegularClassSymbol kotlin/String'
-        val isFromAnnotation = classProto != null && Flags.CLASS_KIND.get(classProto.flags) == ProtoBuf.Class.Kind.ANNOTATION_CLASS
+        val isAnnotationPropertyParameter =
+            classProto != null
+                    && Flags.CLASS_KIND.get(classProto.flags) == ProtoBuf.Class.Kind.ANNOTATION_CLASS
+                    && !Flags.IS_STATIC_PROPERTY.get(flags)
         return buildProperty {
             moduleData = c.moduleData
             origin = deserializationOrigin
@@ -451,7 +454,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
 
             resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
             typeParameters += local.typeDeserializer.ownTypeParameters.map { it.fir }
-            if (!isFromAnnotation || c.session.deserializationExtension?.isLoadingOfAnnotationsOnAnnotationPropertiesEnabled != false) {
+            if (!isAnnotationPropertyParameter || c.session.deserializationExtension?.isLoadingOfAnnotationsOnAnnotationPropertiesEnabled != false) {
                 annotations += c.annotationDeserializer.loadPropertyAnnotations(
                     c.containerSource, proto, classProto, local.nameResolver, local.typeTable
                 )
@@ -508,7 +511,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                     )
                 }
 
-                isFromAnnotation -> {
+                isAnnotationPropertyParameter -> {
                     c.annotationDeserializer.loadAnnotationPropertyDefaultValue(
                         c.containerSource,
                         proto,
@@ -562,8 +565,8 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 isDelegatedPropertyAttr = true
             }
 
-            if (isFromAnnotation) {
-                isDeserializedPropertyFromAnnotation = true
+            if (isAnnotationPropertyParameter) {
+                isDeserializedMemberPropertyFromAnnotation = true
             }
 
             if (isStatic && classSymbol != null) {

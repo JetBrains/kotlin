@@ -25,8 +25,10 @@ import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.descriptors.toIrBasedDescriptor
 import org.jetbrains.kotlin.ir.overrides.IrOverrideChecker
 import org.jetbrains.kotlin.ir.overrides.MemberWithOriginal
+import org.jetbrains.kotlin.ir.util.isAnnotationClass
 import org.jetbrains.kotlin.ir.util.isFakeOverride
 import org.jetbrains.kotlin.ir.util.isFromJava
+import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.resolveFakeOverride
 import org.jetbrains.kotlin.metadata.jvm.deserialization.JvmMemberSignature
 import org.jetbrains.kotlin.renderer.DescriptorRenderer
@@ -94,7 +96,8 @@ class JvmMethodSignatureClashDetector(
 
         val conflictingJvmDeclarationsData = JvmIrConflictingDeclarationsData(signature, declarations)
 
-        if (classCodegen.irClass.origin == JvmLoweredDeclarationOrigin.DEFAULT_IMPLS) {
+        val irClass = classCodegen.irClass
+        if (irClass.origin == JvmLoweredDeclarationOrigin.DEFAULT_IMPLS && !irClass.parentAsClass.isAnnotationClass) {
             // In IFoo$DefaultImpls we should report errors only if there are private methods among conflicting ones
             // (otherwise such errors would be reported twice: once for IFoo and once for IFoo$DefaultImpls).
             if (fakeOverridesCount == 0 && specialOverridesCount == 0 && declarations.any { DescriptorVisibilities.isPrivate(it.visibility) }) {

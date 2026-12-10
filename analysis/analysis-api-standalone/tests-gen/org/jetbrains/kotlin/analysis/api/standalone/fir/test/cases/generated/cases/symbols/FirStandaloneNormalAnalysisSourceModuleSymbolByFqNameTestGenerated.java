@@ -74,6 +74,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByFqNameTestGenerated 
   }
 
   @Test
+  @TestMetadata("constInAnnotationFromLibrary.kt")
+  public void testConstInAnnotationFromLibrary() {
+    run("constInAnnotationFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("enumEntry.kt")
   public void testEnumEntry() {
     run("enumEntry.kt");

@@ -1413,7 +1413,7 @@ object FirErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         // Annotations
         map.put(ANNOTATION_USED_AS_ANNOTATION_ARGUMENT, "Annotations cannot be used as annotation arguments.")
         map.put(ANNOTATION_ON_ANNOTATION_ARGUMENT, "Annotations on annotation arguments are prohibited.")
-        map.put(ANNOTATION_CLASS_MEMBER, "Members are prohibited in annotation classes.")
+        map.put(ANNOTATION_CLASS_MEMBER, "Annotation classes cannot declare members other than 'const' properties in companion blocks.")
         map.put(ANNOTATION_ARGUMENT_MUST_BE_CONST, "Annotation argument must be a compile-time constant.")
         map.put(ANNOTATION_ARGUMENT_MUST_BE_ENUM_CONST, "Enum annotation argument must be an enum constant.")
         map.put(ANNOTATION_ARGUMENT_MUST_BE_KCLASS_LITERAL, "Annotation argument must be class literal (T::class).")

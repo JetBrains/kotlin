@@ -77,7 +77,7 @@ class MethodSignatureMapper(private val context: JvmBackendContext, private val 
             val propertyName = property.name.asString()
             val propertyParent = property.parentAsClass
 
-            if (propertyParent.isAnnotationClass) return propertyName
+            if (propertyParent.isAnnotationClass && function.dispatchReceiverParameter != null) return propertyName
 
             for (i in propertyParent.superTypes.indices) {
                 if (propertyParent.superTypes[i].isJavaLangRecord()) return propertyName

@@ -208,7 +208,8 @@ abstract class AnnotationImplementationTransformer(val context: CommonBackendCon
         }
 
         // Filter out inherited props. For example, `kotlin.Any` has private properties in Kotlin/Wasm.
-        return props.filterNot { it.isFakeOverride }
+        // Also filter out companion block properties.
+        return props.filter { !it.isFakeOverride && it.getter?.dispatchReceiverParameter != null }
     }
 
     abstract fun getArrayContentEqualsSymbol(type: IrType): IrFunctionSymbol

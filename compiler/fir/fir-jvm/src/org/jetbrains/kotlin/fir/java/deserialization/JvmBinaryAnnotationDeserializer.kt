@@ -146,14 +146,19 @@ class JvmBinaryAnnotationDeserializer(
         if (noAnnotationsInBytecode(propertyProto.flags)) return emptyList()
 
         val signature = getPropertySignature(propertyProto, nameResolver, typeTable, synthetic = true) ?: return emptyList()
-        val classIsInterface = containingClassProto?.let { Flags.CLASS_KIND.get(it.flags) == ProtoBuf.Class.Kind.INTERFACE } ?: false
+        val classKind = containingClassProto?.let { Flags.CLASS_KIND.get(it.flags) }
+        val isStatic = Flags.IS_STATIC_PROPERTY.get(propertyProto.flags)
         val jvmClassFlags = runIf(containingClassProto?.hasExtension(JvmProtoBuf.jvmClassFlags) == true) {
             containingClassProto.getExtension(JvmProtoBuf.jvmClassFlags)
         }
         val allCompatibilityModeIsEnabled = jvmClassFlags?.let { JvmFlags.IS_COMPILED_IN_COMPATIBILITY_MODE.get(it) } ?: true
         return findJvmBinaryClassAndLoadMemberAnnotations(
             signature,
-            searchInDefaultImpls = classIsInterface && allCompatibilityModeIsEnabled
+            searchInDefaultImpls = when (classKind) {
+                INTERFACE -> allCompatibilityModeIsEnabled && !isStatic
+                ANNOTATION_CLASS -> isStatic
+                else -> false
+            }
         ).map {
             buildAnnotation {
                 annotationTypeRef = it.annotationTypeRef

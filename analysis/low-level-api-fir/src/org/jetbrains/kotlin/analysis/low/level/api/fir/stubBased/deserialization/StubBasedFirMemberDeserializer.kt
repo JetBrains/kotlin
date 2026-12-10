@@ -411,7 +411,7 @@ internal class StubBasedFirMemberDeserializer(
                 parameter.modality,
                 visibility.toLazyEffectiveVisibility(classSymbol),
             ).apply {
-                setPropertyModifiers(parameter, isStatic)
+                setPropertyModifiers(parameter, isStatic = false)
             }
 
             status = resolvedStatus
@@ -476,7 +476,7 @@ internal class StubBasedFirMemberDeserializer(
             @OptIn(FirImplementationDetail::class)
             hasBackingFieldAttr = false
 
-            isDeserializedPropertyFromAnnotation = true
+            isDeserializedMemberPropertyFromAnnotation = true
 
             setLazyPublishedVisibility(c.session)
             this.getter?.setLazyPublishedVisibility(annotations, this, c.session)
@@ -541,6 +541,7 @@ internal class StubBasedFirMemberDeserializer(
         val propertyModality = property.modality
         val isVar = property.isVar
         val isStatic = property.hasModifier(KtTokens.COMPANION_KEYWORD) || property.isFromCompanionBlock
+        val isAnnotationPropertyParameter = isFromAnnotation && !isStatic
 
         val propertyStub: KotlinPropertyStubImpl = property.compiledStub
 
@@ -619,7 +620,7 @@ internal class StubBasedFirMemberDeserializer(
             this.initializer = c.annotationDeserializer.loadConstant(
                 property,
                 type = returnTypeRef.coneType,
-                isFromAnnotation,
+                isAnnotationPropertyParameter,
             )
 
             property.contextParameters.mapTo(contextParameters) {
@@ -633,8 +634,8 @@ internal class StubBasedFirMemberDeserializer(
                 hasBackingFieldAttr = hasBackingField
             }
 
-            if (isFromAnnotation) {
-                isDeserializedPropertyFromAnnotation = true
+            if (isAnnotationPropertyParameter) {
+                isDeserializedMemberPropertyFromAnnotation = true
             }
 
             if (propertyStub.hasDelegate) {

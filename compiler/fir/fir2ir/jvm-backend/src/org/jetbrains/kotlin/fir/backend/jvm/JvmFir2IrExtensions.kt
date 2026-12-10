@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.fir.backend.Fir2IrExtensions
 import org.jetbrains.kotlin.fir.backend.utils.InjectedValue
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.fir.declarations.utils.isDeserializedPropertyFromAnnotation
+import org.jetbrains.kotlin.fir.declarations.utils.isDeserializedMemberPropertyFromAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.java.hasJvmFieldAnnotation
 import org.jetbrains.kotlin.fir.references.FirReference
@@ -44,7 +44,7 @@ class JvmFir2IrExtensions : Fir2IrExtensions {
                 // Metadata for properties says that the backing field doesn't exist,
                 // but the field has to be generated in IR anyway as this is the only way
                 // to propagate default values
-                property.isDeserializedPropertyFromAnnotation == true ||
+                property.isDeserializedMemberPropertyFromAnnotation == true ||
                 Fir2IrExtensions.Default.hasBackingField(property, session)
 
     override fun specialBackingFieldVisibility(firProperty: FirProperty, session: FirSession): Visibility? {
