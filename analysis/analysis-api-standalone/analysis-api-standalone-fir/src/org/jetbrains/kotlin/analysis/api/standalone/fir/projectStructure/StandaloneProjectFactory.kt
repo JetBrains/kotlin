@@ -73,6 +73,7 @@ import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleGraph
+import org.jetbrains.kotlin.cli.jvm.modules.JrtFileSystems
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.library.KlibConstants.KLIB_FILE_EXTENSION_WITH_DOT
@@ -532,11 +533,11 @@ object StandaloneProjectFactory {
         getVirtualFilesForLibraryRoots(binaryRoots, environment) + binaryVirtualFiles
 
     /**
-     * Spells the JDK home of a `<JDK home>!/<module name>` path as `CliJavaModuleFinder` does (see [CoreJrtFileSystem.jdkHomePath]),
+     * Spells the JDK home of a `<JDK home>!/<module name>` path as `CliJavaModuleFinder` does (see [JrtFileSystems.jdkHomePath]),
      * so that both look up the JDK modules in the same `jrt:` file system.
      */
     private fun normalizeJdkHome(pathString: String): String {
-        val jdkHome = CoreJrtFileSystem.jdkHomePath(Paths.get(pathString.substringBefore(JAR_SEPARATOR)))
+        val jdkHome = JrtFileSystems.jdkHomePath(Paths.get(pathString.substringBefore(JAR_SEPARATOR)))
         return jdkHome + JAR_SEPARATOR + pathString.substringAfter(JAR_SEPARATOR)
     }
 

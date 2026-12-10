@@ -13,8 +13,8 @@ import org.jetbrains.kotlin.cli.common.getRuntimeJdkVersion
 import org.jetbrains.kotlin.cli.common.getLibraryFromHome
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
-import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleInfoSourceReader
+import org.jetbrains.kotlin.cli.jvm.modules.JrtFileSystems
 import org.jetbrains.kotlin.cli.jvm.modules.parseJavaModuleAccessOption
 import org.jetbrains.kotlin.cli.jvm.modules.parseJavaModulePatch
 import org.jetbrains.kotlin.cli.jvm.modules.putJavaModuleInfoSourceReader
@@ -321,7 +321,7 @@ fun <PathProvider : Any> CompilerConfiguration.configureStandardLibs(
 
 fun CompilerConfiguration.isModularJava(): Boolean {
     return get(JVMConfigurationKeys.JDK_HOME)?.let {
-        CoreJrtFileSystem.isModularJdk(it)
+        JrtFileSystems.isModularJdk(it)
     } ?: false
 }
 
