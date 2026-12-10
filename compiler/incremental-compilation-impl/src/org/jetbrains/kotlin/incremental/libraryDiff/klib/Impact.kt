@@ -22,6 +22,7 @@ internal sealed interface Impact {
  * A composite [Impact] containing all concrete impacts. Currently:
  *   1. [SupertypesInheritorsImpact]
  */
+// TODO(KT-92324): Check whether klibs need the JVM `TypeAliasExpansionImpact` and `ConstantsInCompanionObjectsImpact`
 internal object AllImpacts : Impact {
 
     private val allImpacts: List<Impact> = listOf(SupertypesInheritorsImpact)
@@ -99,6 +100,7 @@ private object SupertypesInheritorsImpact : Impact {
             allClassInfos.forEach { classInfo ->
                 val supertypes = classInfo.supertypes.filterTo(mutableSetOf()) { it in allClassIds }
                 if (supertypes.isNotEmpty()) {
+                    // TODO(KT-92304): A class declared in several klibs keeps only the supertypes of its last copy
                     put(classInfo.classId, supertypes)
                 }
             }
