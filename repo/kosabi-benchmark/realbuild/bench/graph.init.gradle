@@ -1,0 +1,12 @@
+// Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+// Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+
+// Writes the executed task graph (task -> direct dependencies) and the time it was ready to $TASK_GRAPH.
+gradle.taskGraph.whenReady { graph ->
+    def out = new File(System.getenv("TASK_GRAPH") ?: "task_graph.tsv")
+    def sb = new StringBuilder("#READY\t${System.currentTimeMillis()}\n")
+    graph.allTasks.each { t ->
+        sb.append(t.path).append('\t').append(graph.getDependencies(t).collect { it.path }.join(',')).append('\n')
+    }
+    out.text = sb.toString()
+}
