@@ -59,6 +59,27 @@ class TestDataManagerFunctionalTest {
             ),
         )
     }
+
+    @Test
+    fun `checkTestData runs only the managed tests that the test task of a module runs`() {
+        // The `test` task of the module excludes its Native tests by a tag: they are contract tests for Native,
+        // a subset it doesn't declare
+        assertEquals(
+            """
+                mode: CHECK
+                status: ERROR
+                tests: discovered 0, passed 0, failed 0, skipped 0
+                run errors:
+                  java.lang.IllegalStateException: Undeclared test subsets for task ':plugins:plugin-sandbox:checkTestData'
+            """.trimIndent(),
+            runTestDataManagerTask(
+                taskPath = ":plugins:plugin-sandbox:checkTestData",
+                projectDirectory = "plugins/plugin-sandbox",
+                testDataPath = "plugins/plugin-sandbox/testData/diagnostics/checkers/mixingInlineableAndNormalFunctions.kt",
+                expectFailure = true,
+            ),
+        )
+    }
 }
 
 private fun runPsiImplTask(taskName: String): String = runTestDataManagerTask(
@@ -86,8 +107,14 @@ private fun runTestDataManagerTask(
     val runner = GradleRunner.create()
         .withProjectDir(File("").absoluteFile)
         .withTestKitDir(File(gradleUserHome))
-        // The manager runs all managed tests, also when the environment requests a subset of the tests
-        .withEnvironment(System.getenv() - "TEST_FEDERATION_TASK_DECLARED_SUBSETS" + ("TEST_FEDERATION_SUBSETS" to "SmokeTests"))
+        // The manager runs all managed tests, also when the environment requests a subset of the tests or tags they don't have
+        .withEnvironment(
+            System.getenv() - "TEST_FEDERATION_TASK_DECLARED_SUBSETS" + mapOf(
+                "TEST_FEDERATION_SUBSETS" to "SmokeTests",
+                "TEST_FEDERATION_TASK_INCLUDE_TAGS" to "absentTag",
+                "TEST_FEDERATION_TASK_EXCLUDE_TAGS" to "absentTag",
+            )
+        )
         .withArguments(
             taskPath,
             "-Porg.jetbrains.kotlin.testDataManager.options.testDataPath=$testDataPath",
