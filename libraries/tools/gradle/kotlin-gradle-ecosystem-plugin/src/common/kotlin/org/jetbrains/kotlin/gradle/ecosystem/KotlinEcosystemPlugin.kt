@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.npm.JsNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.dsl.npm.WasmJsNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.ecosystem.internal.KotlinEcosystemExtensionImpl
-import org.jetbrains.kotlin.gradle.ecosystem.internal.isRootProject
 import org.jetbrains.kotlin.gradle.targets.web.npm.applyKotlinSharedNpmProjectPlugin
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.isKotlinSharedNpmProjectEnabled
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.registerKotlinSharedNpmProjectsRegistry
@@ -51,10 +50,14 @@ abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
         }
 
         registerKotlinSharedNpmProjectsRegistry(settings.gradle)
-        settings.gradle.lifecycle.beforeProject { project ->
-            if (project.isRootProject()) {
-                applyKotlinSharedNpmProjectPlugin(project, js, wasmJs)
-            }
+        // This approach is recommended by Gradle, but it's blocked by https://github.com/gradle/gradle/issues/36229
+        //settings.gradle.lifecycle.beforeProject { project ->
+        //    if (project.isRootProject()) {
+        //        applyKotlinSharedNpmProjectPlugin(project, js, wasmJs)
+        //    }
+        //}
+        settings.gradle.rootProject { project ->
+            applyKotlinSharedNpmProjectPlugin(project, js, wasmJs)
         }
     }
 }
