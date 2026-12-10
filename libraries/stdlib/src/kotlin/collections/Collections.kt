@@ -53,8 +53,11 @@ internal object EmptyList : List<Nothing>, Serializable, RandomAccess {
     private fun readResolve(): Any = EmptyList
 }
 
+/**
+ * Returns a new [ArrayList] from the given vararg [Array].
+ */
 @kotlin.internal.InlineOnly
-internal expect inline fun <T> Array<out T>.asArrayList(): ArrayList<T>
+internal expect inline fun <T> varargArrayAsArrayList(array: Array<out T>): ArrayList<T>
 
 internal fun <T> Array<out T>.asCollection(isVarargs: Boolean = false): Collection<T> = ArrayAsCollection(this, isVarargs = isVarargs)
 
@@ -118,14 +121,14 @@ public inline fun <T> arrayListOf(): ArrayList<T> = ArrayList()
  * @sample samples.collections.Collections.Lists.mutableList
  */
 public fun <T> mutableListOf(vararg elements: T): MutableList<T> =
-    if (elements.size == 0) ArrayList() else elements.asArrayList()
+    if (elements.size == 0) ArrayList() else varargArrayAsArrayList(elements)
 
 /**
  * Returns a new [ArrayList] with the given elements.
  * @sample samples.collections.Collections.Lists.arrayList
  */
 public fun <T> arrayListOf(vararg elements: T): ArrayList<T> =
-    if (elements.size == 0) ArrayList() else elements.asArrayList()
+    if (elements.size == 0) ArrayList() else varargArrayAsArrayList(elements)
 
 /**
  * Returns a new read-only list either of single given element, if it is not null, or empty list if the element is null. The returned list is serializable (JVM).
