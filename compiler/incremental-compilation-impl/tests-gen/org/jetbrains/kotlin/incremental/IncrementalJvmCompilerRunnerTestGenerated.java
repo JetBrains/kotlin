@@ -85,6 +85,12 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
     }
 
     @Test
+    @TestMetadata("changeTypeAliasAndUsage")
+    public void testChangeTypeAliasAndUsage() {
+      runTest("jps/jps-plugin/testData/incremental/pureKotlin/changeTypeAliasAndUsage/");
+    }
+
+    @Test
     @TestMetadata("changeTypeImplicitlyWithCircularDependency")
     public void testChangeTypeImplicitlyWithCircularDependency() {
       runTest("jps/jps-plugin/testData/incremental/pureKotlin/changeTypeImplicitlyWithCircularDependency/");
@@ -682,6 +688,12 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
     @TestMetadata("propertyRedeclaration")
     public void testPropertyRedeclaration() {
       runTest("jps/jps-plugin/testData/incremental/pureKotlin/propertyRedeclaration/");
+    }
+
+    @Test
+    @TestMetadata("protectedBecomesPublicAccessedTroughChild")
+    public void testProtectedBecomesPublicAccessedTroughChild() {
+      runTest("jps/jps-plugin/testData/incremental/pureKotlin/protectedBecomesPublicAccessedTroughChild/");
     }
 
     @Test
@@ -3341,6 +3353,12 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
     }
 
     @Test
+    @TestMetadata("protectedBecomesInternal")
+    public void testProtectedBecomesInternal() {
+      runTest("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/protectedBecomesInternal/");
+    }
+
+    @Test
     @TestMetadata("wrapJvmFieldInJvmNameWithObject")
     public void testWrapJvmFieldInJvmNameWithObject() {
       runTest("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/wrapJvmFieldInJvmNameWithObject/");
@@ -3413,6 +3431,20 @@ public class IncrementalJvmCompilerRunnerTestGenerated extends AbstractIncrement
       @Test
       public void testAllFilesPresentInInlineFunctionSmapStability() {
         KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/inlineFunctionSmapStability"), Pattern.compile("^([^.]+)$"), Pattern.compile("((^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^unwrapJvmFieldInJvmNameFromObject$)|(^changeMethodToPropertyInInheritance$))"), true);
+      }
+    }
+
+    @Nested
+    @TestMetadata("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/protectedBecomesInternal")
+    @TestDataPath("$PROJECT_ROOT")
+    public class ProtectedBecomesInternal {
+      private void run(String fileName) {
+        runTest("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/protectedBecomesInternal/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInProtectedBecomesInternal() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/protectedBecomesInternal"), Pattern.compile("^([^.]+)$"), Pattern.compile("((^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^unwrapJvmFieldInJvmNameFromObject$)|(^changeMethodToPropertyInInheritance$))"), true);
       }
     }
 

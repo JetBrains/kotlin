@@ -85,6 +85,12 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
     }
 
     @Test
+    @TestMetadata("changeTypeAliasAndUsage")
+    public void testChangeTypeAliasAndUsage() {
+      runTest("jps/jps-plugin/testData/incremental/pureKotlin/changeTypeAliasAndUsage/");
+    }
+
+    @Test
     @TestMetadata("changeTypeImplicitlyWithCircularDependency")
     public void testChangeTypeImplicitlyWithCircularDependency() {
       runTest("jps/jps-plugin/testData/incremental/pureKotlin/changeTypeImplicitlyWithCircularDependency/");
@@ -658,6 +664,12 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
     @TestMetadata("privateVarSignatureChanged")
     public void testPrivateVarSignatureChanged() {
       runTest("jps/jps-plugin/testData/incremental/pureKotlin/privateVarSignatureChanged/");
+    }
+
+    @Test
+    @TestMetadata("protectedBecomesPublicAccessedTroughChild")
+    public void testProtectedBecomesPublicAccessedTroughChild() {
+      runTest("jps/jps-plugin/testData/incremental/pureKotlin/protectedBecomesPublicAccessedTroughChild/");
     }
 
     @Test
