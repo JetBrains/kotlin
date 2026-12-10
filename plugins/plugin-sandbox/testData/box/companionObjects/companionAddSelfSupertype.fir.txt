@@ -1,0 +1,49 @@
+FILE: companionAddSelfSupertype.kt
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Implicit|)) [evaluated = vararg(<getClass>(Q|Implicit|))]) public abstract interface Implicit : R|kotlin/Any| {
+        public open fun value(): R|kotlin/String| {
+            ^value String(Implicit)
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|Implicit| {
+            private constructor(): R|Implicit.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Explicit|)) [evaluated = vararg(<getClass>(Q|Explicit|))]) public abstract interface Explicit : R|kotlin/Any| {
+        public open fun value(): R|kotlin/String| {
+            ^value String(Explicit)
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|Explicit| {
+            private constructor(): R|Explicit.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Named|)) [evaluated = vararg(<getClass>(Q|Named|))]) public abstract interface Named : R|kotlin/Any| {
+        public open fun value(): R|kotlin/String| {
+            ^value String(Named)
+        }
+
+        public final companion object Static : R|kotlin/Any|, R|Named| {
+            private constructor(): R|Named.Static| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Implicit), Q|Implicit(.<companion>)|.R|/Implicit.value|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Implicit), Q|Implicit.Companion|.R|/Implicit.value|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Explicit), Q|Explicit(.<companion>)|.R|/Explicit.value|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Explicit), Q|Explicit.Companion|.R|/Explicit.value|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Named), Q|Named(.<companion>)|.R|/Named.value|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Named), Q|Named.Static|.R|/Named.value|())
+        ^box String(OK)
+    }

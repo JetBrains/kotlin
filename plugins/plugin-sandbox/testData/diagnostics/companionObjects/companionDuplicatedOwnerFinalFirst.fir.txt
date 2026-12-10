@@ -1,0 +1,40 @@
+FILE: first.kt
+    package pack
+
+    public final class First : R|kotlin/Any| {
+        public constructor(): R|pack/First| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|pack/First|)) [evaluated = vararg(<getClass>(Q|pack/First|))]) public final class Owner : R|kotlin/Any| {
+        public constructor(): R|pack/Owner| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|pack/First| {
+            private constructor(): R|pack/Owner.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+FILE: second.kt
+    package pack
+
+    public abstract interface Second : R|kotlin/Any| {
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|pack/Second|)) [evaluated = vararg(<getClass>(Q|pack/Second|))]) public final class Owner : R|kotlin/Any| {
+        public constructor(): R|pack/Owner| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|pack/First| {
+            private constructor(): R|pack/Owner.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }

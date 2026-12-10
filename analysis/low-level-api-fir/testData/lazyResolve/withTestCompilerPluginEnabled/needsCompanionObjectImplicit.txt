@@ -1,0 +1,174 @@
+COMPANION_GENERATION:
+TARGET: public final companion [ResolvedTo(COMPANION_GENERATION)] object Companion : R|kotlin/Any| {
+}
+
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectImplicit.kt
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+
+SUPER_TYPES:
+TARGET: public final companion [ResolvedTo(SUPER_TYPES)] object Companion : R|kotlin/Any|, R|pack/Base| {
+}
+
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectImplicit.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+
+TYPES:
+TARGET: public final companion [ResolvedTo(TYPES)] object Companion : R|kotlin/Any|, R|pack/Base| {
+}
+
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectImplicit.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+
+STATUS:
+TARGET: public final companion [ResolvedTo(STATUS)] object Companion : R|kotlin/Any|, R|pack/Base| {
+}
+
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectImplicit.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+
+EXPECT_ACTUAL_MATCHING:
+TARGET: public final companion [ResolvedTo(EXPECT_ACTUAL_MATCHING)] object Companion : R|kotlin/Any|, R|pack/Base| {
+}
+
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectImplicit.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+
+CONTRACTS:
+TARGET: public final companion [ResolvedTo(CONTRACTS)] object Companion : R|kotlin/Any|, R|pack/Base| {
+}
+
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectImplicit.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+
+IMPLICIT_TYPES_BODY_RESOLVE:
+TARGET: public final companion [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] object Companion : R|kotlin/Any|, R|pack/Base| {
+}
+
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectImplicit.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+
+CONSTANT_EVALUATION:
+TARGET: public final companion [ResolvedTo(CONSTANT_EVALUATION)] object Companion : R|kotlin/Any|, R|pack/Base| {
+}
+
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectImplicit.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+
+ANNOTATION_ARGUMENTS:
+TARGET: public final companion [ResolvedTo(ANNOTATION_ARGUMENTS)] object Companion : R|kotlin/Any|, R|pack/Base| {
+}
+
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectImplicit.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+
+BODY_RESOLVE:
+TARGET: public final companion [ResolvedTo(BODY_RESOLVE)] object Companion : R|kotlin/Any|, R|pack/Base| {
+}
+
+FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectImplicit.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+
+FILE RAW TO BODY:
+FILE: [ResolvedTo(BODY_RESOLVE)] needsCompanionObjectImplicit.kt
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface Base : R|kotlin/Any| {
+        public open [ResolvedTo(BODY_RESOLVE)] fun value(): R|kotlin/String| {
+            ^value String(OK)
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](supertypes = vararg(<getClass>(Q|pack/Base|)) [evaluated = vararg(<getClass>(Q|pack/Base|))]) public final [ResolvedTo(BODY_RESOLVE)] class Owner : R|kotlin/Any| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
