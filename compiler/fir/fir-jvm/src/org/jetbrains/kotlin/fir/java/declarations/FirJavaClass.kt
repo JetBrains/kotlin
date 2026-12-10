@@ -100,9 +100,6 @@ class FirJavaClass @FirImplementationDetail internal constructor(
     override val controlFlowGraphReference: FirControlFlowGraphReference? get() = null
     override val staticControlFlowGraphReference: FirControlFlowGraphReference? get() = null
 
-    override val contextParameters: List<FirValueParameter>
-        get() = emptyList()
-
     init {
         @OptIn(FirImplementationDetail::class)
         symbol.bind(this)
@@ -243,10 +240,6 @@ class FirJavaClass @FirImplementationDetail internal constructor(
     }
 
     override fun <D> transformSuperTypeRefs(transformer: FirTransformer<D>, data: D): FirRegularClass {
-        return this
-    }
-
-    override fun <D> transformContextParameters(transformer: FirTransformer<D>, data: D): FirRegularClass {
         return this
     }
 

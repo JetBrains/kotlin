@@ -155,7 +155,6 @@ class FirReachabilityAnalyzer(private val session: FirSession) : FirVisitorVoid(
         regularClass.annotations.forEach { it.accept(this) }
         regularClass.superTypeRefs.forEach { it.accept(this) }
         regularClass.typeParameters.forEach { it.accept(this) }
-        regularClass.contextParameters.forEach { it.accept(this) }
 
         regularClass.declarations.forEach { decl ->
             if (decl is FirConstructor && decl.isPrimary){

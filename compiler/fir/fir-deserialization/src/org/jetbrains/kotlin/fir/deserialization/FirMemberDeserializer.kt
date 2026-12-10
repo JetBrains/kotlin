@@ -649,13 +649,6 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
         }
     }
 
-    internal fun createContextParametersForClass(
-        classProto: ProtoBuf.Class,
-        origin: FirDeclarationOrigin,
-        containingDeclarationSymbol: FirBasedSymbol<*>,
-    ): List<FirValueParameter> =
-        classProto.contextReceiverTypes(c.typeTable).map { loadLegacyContextReceiver(it, origin, containingDeclarationSymbol) }
-
     fun loadFunction(
         proto: ProtoBuf.Function,
         classProto: ProtoBuf.Class? = null,

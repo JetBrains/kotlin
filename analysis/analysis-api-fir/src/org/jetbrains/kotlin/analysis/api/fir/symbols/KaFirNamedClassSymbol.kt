@@ -119,12 +119,7 @@ internal class KaFirNamedClassSymbol private constructor(
         get() = entryPointImplementation { backingPsi?.isExpectDeclaration() ?: firSymbol.isExpect }
 
     override val contextReceivers: List<KaContextReceiver>
-        get() = entryPointImplementation {
-            if (backingPsi != null && backingPsi.modifierList?.contextParameterList == null)
-                emptyList()
-            else
-                firSymbol.createContextReceivers()
-        }
+        get() = entryPointImplementation { emptyList() }
 
     override val companionObject: KaNamedClassSymbol?
         get() = entryPointImplementation {
