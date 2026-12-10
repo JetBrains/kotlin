@@ -1,7 +1,6 @@
 Compiled: true
 Decompiled text loaded by type computation: false
 
-context(lib.A)
-//      ^A(use)
-public final class Foo public constructor() {
+public final class Foo context(lib.A) public constructor() {
+//                             ^A(use)
 }
