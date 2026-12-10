@@ -5,6 +5,7 @@
 
 @file:OptIn(DelicateTestFederationApi::class)
 
+import org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestFramework
 import org.jetbrains.kotlin.testFederation.*
 
 /**
@@ -160,17 +161,20 @@ private fun AbstractTestDataModuleTask.wireOptions(extension: TestDataManagerExt
     }
 
     // The test federation convention gives these to a `Test` task only in its `doFirst`, which the carrier never runs.
-    // Without them, the test runtime rejects every test of a declared subset. The system properties take precedence over
-    // the environment, so a subset or tags requested there don't select tests: the manager runs all managed tests.
+    // Without them, the test runtime rejects every test of a declared subset. The manager runs the tests without the
+    // JUnit Platform options of the carrier, so the tags of `test` are applied only by the runtime, which then skips the
+    // tests `test` excludes before checking their subsets. The system properties take precedence over the environment,
+    // so a subset or tags requested there don't select tests: the manager runs all managed tests that `test` runs.
     systemProperty(TEST_FEDERATION_TASK_PATH_KEY, path)
     systemProperty(TEST_FEDERATION_SUBSETS_KEY, TestSubset.AllTests.name)
-    systemProperty(TEST_FEDERATION_TASK_INCLUDE_TAGS_KEY, "")
-    systemProperty(TEST_FEDERATION_TASK_EXCLUDE_TAGS_KEY, "")
     jvmArguments.addAll(carrier.map { test ->
         val federation = test.testFederationExtension
+        val junitPlatformOptions = (test.testFramework as? JUnitPlatformTestFramework)?.options
         listOf(
             "-D$TEST_FEDERATION_DOMAINS_KEY=${test.testFederationDomains.get().toArgumentString()}",
             "-D$TEST_FEDERATION_TASK_DECLARED_SUBSETS_KEY=${federation.allDeclaredSubsets.get().toArgumentString()}",
+            "-D$TEST_FEDERATION_TASK_INCLUDE_TAGS_KEY=${junitPlatformOptions?.includeTags.orEmpty().joinToString(",")}",
+            "-D$TEST_FEDERATION_TASK_EXCLUDE_TAGS_KEY=${junitPlatformOptions?.excludeTags.orEmpty().joinToString(",")}",
             "-D$TEST_FEDERATION_AUTO_SMOKE_TEST_PERCENTAGE_KEY=${federation.smokeTests.autoSamplePercentage.getOrElse(0)}",
         )
     })
