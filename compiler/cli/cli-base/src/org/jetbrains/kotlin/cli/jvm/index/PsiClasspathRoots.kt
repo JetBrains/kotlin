@@ -12,10 +12,10 @@ import java.util.ArrayDeque
  * The classpath roots added to the PSI Java view, through [registerRoot], each once and in the order they were added.
  *
  * With [deferRegistration], the roots are only collected until [ensureRegistered] is first called, i.e. until the first request of the PSI
- * Java view: adding a jar to the PSI view opens it through the VFS, which the NIO root entries otherwise avoid. Roots added after that
- * are registered at once. Until then, the project's library scope is empty: a host that reads it directly, e.g. through
- * `ProjectScope.getLibrariesScope`, `FileIndexFacade` or `PackageIndex`, has to call `ensurePsiClasspathRootsRegistered` of
- * `KotlinCoreEnvironment` or of `VfsBasedProjectEnvironment` first.
+ * Java view (a `KotlinCliJavaFileManagerImpl` lookup or `psiSearchScope`): adding a jar to the PSI view opens it through the VFS, which
+ * the NIO root entries otherwise avoid. Roots added after that are registered at once. Until then, the project's library scope is
+ * empty: a host that reads it directly, e.g. through `ProjectScope.getLibrariesScope`, `FileIndexFacade` or `PackageIndex`, has to
+ * call `ensurePsiClasspathRootsRegistered` of `KotlinCoreEnvironment` or of `VfsBasedProjectEnvironment` first.
  */
 class PsiClasspathRoots(
     deferRegistration: Boolean,
