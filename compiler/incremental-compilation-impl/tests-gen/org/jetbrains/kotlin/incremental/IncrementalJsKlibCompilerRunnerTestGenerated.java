@@ -63,7 +63,7 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
 
     @Test
     public void testAllFilesPresentInPureKotlinAbstractIncrementalJsKlibCompilerRunnerTest() {
-      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/pureKotlin"), Pattern.compile("^([^.]+)$"), Pattern.compile("^(sealed.*|fileWithConstantRemoved|propertyRedeclaration|funRedeclaration|funVsConstructorOverloadConflict|bridgeWithThrows)|(^changeTypealiasTypeWithHierarchy$)|(^changeTopLevelTypeAlias$)|(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^unwrapJvmFieldInJvmNameFromObject$)|(^changeMethodToPropertyInInheritance$)"), false);
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/pureKotlin"), Pattern.compile("^([^.]+)$"), Pattern.compile("^(sealed.*|fileWithConstantRemoved|propertyRedeclaration|funRedeclaration|funVsConstructorOverloadConflict|bridgeWithThrows)|(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^unwrapJvmFieldInJvmNameFromObject$)|(^changeMethodToPropertyInInheritance$)"), false);
     }
 
     @Test
@@ -79,6 +79,12 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
     }
 
     @Test
+    @TestMetadata("changeTopLevelTypeAlias")
+    public void testChangeTopLevelTypeAlias() {
+      runTest("jps/jps-plugin/testData/incremental/pureKotlin/changeTopLevelTypeAlias/");
+    }
+
+    @Test
     @TestMetadata("changeTypeImplicitlyWithCircularDependency")
     public void testChangeTypeImplicitlyWithCircularDependency() {
       runTest("jps/jps-plugin/testData/incremental/pureKotlin/changeTypeImplicitlyWithCircularDependency/");
@@ -88,6 +94,12 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
     @TestMetadata("changeTypeWithHierarchyDependency")
     public void testChangeTypeWithHierarchyDependency() {
       runTest("jps/jps-plugin/testData/incremental/pureKotlin/changeTypeWithHierarchyDependency/");
+    }
+
+    @Test
+    @TestMetadata("changeTypealiasTypeWithHierarchy")
+    public void testChangeTypealiasTypeWithHierarchy() {
+      runTest("jps/jps-plugin/testData/incremental/pureKotlin/changeTypealiasTypeWithHierarchy/");
     }
 
     @Test

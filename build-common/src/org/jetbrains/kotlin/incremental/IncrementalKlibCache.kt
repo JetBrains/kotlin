@@ -18,6 +18,7 @@ package org.jetbrains.kotlin.incremental
 
 import com.intellij.util.io.DataExternalizer
 import org.jetbrains.annotations.TestOnly
+import org.jetbrains.kotlin.incremental.DifferenceCalculatorForPackageFacade.Companion.getVisibleTypeAliasFqNames
 import org.jetbrains.kotlin.incremental.js.*
 import org.jetbrains.kotlin.incremental.storage.*
 import org.jetbrains.kotlin.library.metadata.KlibMetadataSerializerProtocol
@@ -102,7 +103,11 @@ class IncrementalKlibCache(
             }
 
             for (classId in oldProtoMap.keys + newProtoMap.keys) {
-                changesCollector.collectProtoChanges(oldProtoMap[classId], newProtoMap[classId])
+                val oldProto = oldProtoMap[classId]
+                val newProto = newProtoMap[classId]
+                changesCollector.collectProtoChanges(oldProto, newProto)
+
+                compareAndUpdateTypeAliases(srcFile, oldProto, newProto)
             }
 
             translationResults.put(srcFile, newData.metadata)
@@ -131,6 +136,18 @@ class IncrementalKlibCache(
 
         for ([srcFile, newData] in incrementalResults.signatureIndexCache) {
             signatureIndexMap.put(srcFile, newData)
+        }
+    }
+
+    private fun compareAndUpdateTypeAliases(srcFile: File, oldProto: ProtoData?, newProto: ProtoData?) {
+        val visibleTypeAliasFqNamesOld = (oldProto as? PackagePartProtoData)?.getVisibleTypeAliasFqNames()
+        if (!visibleTypeAliasFqNamesOld.isNullOrEmpty()) {
+            sourceToTypealiasFqNameTwoWayMap.remove(srcFile)
+        }
+
+        val visibleTypeAliasFqNamesNew = (newProto as? PackagePartProtoData)?.getVisibleTypeAliasFqNames()
+        if (!visibleTypeAliasFqNamesNew.isNullOrEmpty()) {
+            sourceToTypealiasFqNameTwoWayMap[srcFile] = visibleTypeAliasFqNamesNew.toSet()
         }
     }
 
@@ -164,6 +181,7 @@ class IncrementalKlibCache(
             irInlineTranslationResults.remove(it)
             irInlineFunctionRepresentationMap.remove(it)
             signatureIndexMap.remove(it)
+            sourceToTypealiasFqNameTwoWayMap.remove(it)
         }
         removeAllFromClassStorage(dirtyOutputClassesMap.getDirtyOutputClasses(), changesCollector)
         dirtySources.clear()
