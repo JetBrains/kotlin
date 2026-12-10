@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.api.fir.test.cases.annotations
 
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotation
+import org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
 import org.jetbrains.kotlin.analysis.api.symbols.KaDebugRenderer
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaAnnotatedSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.symbol
@@ -49,6 +50,20 @@ abstract class AbstractAnalysisApiSpecificAnnotationOnDeclarationTest : Abstract
                 "Result before and after resolve are different"
             }
 
+            // The lookups above stay before the annotation arguments phase, and collecting the diagnostics resolves the declaration fully
+            val _ = contextDeclaration.diagnostics().toList()
+            val fullyResolvedList = renderAnnotation(declarationSymbol.annotations.single { it.classId == classId })
+            val directive = Directives.IGNORE_FULL_RESOLVE_CONSISTENCY
+            if (directive in mainModule.testModule.directives) {
+                testServices.assertions.assertNotEquals(fullyResolvedList, resolvedList) {
+                    "Results before and after full resolve are the same, remove the `${directive.name}` directive"
+                }
+            } else {
+                testServices.assertions.assertEquals(fullyResolvedList, resolvedList) {
+                    "Results before and after full resolve are different"
+                }
+            }
+
             resolvedList
         }
 
@@ -57,5 +72,9 @@ abstract class AbstractAnalysisApiSpecificAnnotationOnDeclarationTest : Abstract
 
     private object Directives : SimpleDirectivesContainer() {
         val CLASS_ID by stringDirective("ClassId of expected annotation")
+
+        val IGNORE_FULL_RESOLVE_CONSISTENCY by stringDirective(
+            "Disables the check that the annotation is the same after full resolve for a known difference. YT ticket must be provided"
+        )
     }
 }
