@@ -92,18 +92,18 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
                 ?: return
 
         addFunctionIfNotClashingWithSources(SELF, existingFunctionNames, allowGeneratedClash = false) {
-            builderSymbol.createJavaMethod(
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 it,
                 valueParameters = emptyList(),
                 returnTypeRef = builderType.toFirResolvedTypeRef(),
                 visibility = Visibilities.Protected,
                 modality = Modality.ABSTRACT,
                 key = BuilderGeneratorKey(BuilderDeclarationType.Function.Self)
-            ).symbol
+            )
         }
         val buildMethodName = Name.identifier(builder.buildMethodName)
         addFunctionIfNotClashingWithSources(buildMethodName, existingFunctionNames, allowGeneratedClash = false) {
-            builderSymbol.createJavaMethod(
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 it,
                 valueParameters = emptyList(),
                 returnTypeRef = classType.toFirResolvedTypeRef(),
@@ -114,7 +114,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
                         ownerDeclarationSymbol, lombokService.config.singularUseGuava
                     )
                 )
-            ).symbol
+            )
         }
     }
 
