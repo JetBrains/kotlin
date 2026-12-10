@@ -9,12 +9,16 @@ import org.jetbrains.kotlin.build.report.BuildReporter
 import org.jetbrains.kotlin.build.report.metrics.BuildPerformanceMetric
 import org.jetbrains.kotlin.build.report.metrics.BuildTimeMetric
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
+import org.jetbrains.kotlin.cli.common.createPerformanceManagerFor
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
 import org.jetbrains.kotlin.incremental.*
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.incremental.components.LookupTracker.DO_NOTHING
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistory
+import org.jetbrains.kotlin.native.pipeline.NativeKlibCliPipeline
+import org.jetbrains.kotlin.platform.konan.NativePlatforms
+import org.jetbrains.kotlin.platform.wasm.WasmPlatforms
 import java.io.File
 
 class IncrementalNativeCompilerRunner(
@@ -52,8 +56,11 @@ class IncrementalNativeCompilerRunner(
         return IncrementalKlibCachesManager(icContext, cacheDirectory, Native)
     }
 
-    override fun getCompiler(args: K2NativeCompilerArguments): K2Native {
-        return K2Native()
+    override fun getCompiler(args: K2NativeCompilerArguments): NativeKlibCliPipeline {
+        return NativeKlibCliPipeline(
+            createPerformanceManagerFor(NativePlatforms.unspecifiedNativePlatform),
+            isNativeOneStage = false
+        )
     }
 
     override fun destinationDir(args: K2NativeCompilerArguments): File {
