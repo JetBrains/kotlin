@@ -184,6 +184,7 @@ abstract class KotlinProjectExtension @Inject constructor(
     override val compilerVersion: Property<String> =
         project.objects.propertyWithConvention(project.getKotlinPluginVersion()).chainedFinalizeValueOnRead()
 
+    @ExperimentalKotlinGradlePluginApi
     override val coreKotlinLibrariesVersion: Property<String> =
         project.objects.propertyWithConvention(compilerVersion).chainedFinalizeValueOnRead()
 
