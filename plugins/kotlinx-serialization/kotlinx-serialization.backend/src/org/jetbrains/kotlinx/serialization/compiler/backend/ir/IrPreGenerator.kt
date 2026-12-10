@@ -69,7 +69,7 @@ class IrPreGenerator(
         }
         // Despite this function should be static in bytecode, registerFunctionAsMetadataVisible needs a correct dispatch receiver
         // to handle function metadata correctly. This dispatchReceiverParameter will be removed later.
-        method.parameters = listOfNotNull(irClass.thisReceiver?.copyTo(method, remapTypeMap = typeParamsMap))
+        method.parameters = listOfNotNull(irClass.thisReceiver?.copyTo(method, typeParametersMapping = typeParamsMap))
         val typeParamsAsArguments = typeParamsMap.values.map { it.defaultType }
 
         // object
