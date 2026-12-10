@@ -20,6 +20,7 @@ public class SirTrampolineVariable(
     override val name: String get() = source.name
     override val type: SirType get() = source.type
     override val isConstant: Boolean get() = false
+    override val initializer: SirExpression? get() = null
     override val isOverride: Boolean get() = false
     override val isInstance: Boolean get() = false
     override val modality: SirModality get() = SirModality.UNSPECIFIED

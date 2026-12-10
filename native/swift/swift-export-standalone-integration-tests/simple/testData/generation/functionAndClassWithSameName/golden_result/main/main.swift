@@ -7,6 +7,7 @@ import flattened
 
 public enum EnumWithFactory: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Swift.LosslessStringConvertible, Swift.RawRepresentable {
     case ONE
+    private static let __externalRCRef_ONE: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(EnumWithFactory_ONE())
     public var description: Swift.String {
         get {
             switch self {
@@ -41,6 +42,7 @@ public enum EnumWithFactory: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseI
         __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
+        defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
         switch __root___EnumWithFactory_ordinal(__externalRCRefUnsafe) {
         case 0: self = .ONE
         default: fatalError()
@@ -48,7 +50,7 @@ public enum EnumWithFactory: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseI
     }
     public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
         return switch self {
-        case .ONE: EnumWithFactory_ONE()
+        case .ONE: Self.__externalRCRef_ONE.toOpaque()
         default: fatalError()
         }
     }

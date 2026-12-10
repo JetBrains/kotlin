@@ -633,6 +633,7 @@ extension ExportedKotlinPackages.namespace.deeper {
 extension ExportedKotlinPackages.ignored {
     public enum ENUM: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Swift.LosslessStringConvertible, Swift.RawRepresentable {
         case A
+        private static let __externalRCRef_A: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(ignored_ENUM_A())
         public var description: Swift.String {
             get {
                 switch self {
@@ -667,6 +668,7 @@ extension ExportedKotlinPackages.ignored {
             __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
             options: KotlinRuntime.KotlinBaseConstructionOptions
         ) {
+            defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
             switch ignored_ENUM_ordinal(__externalRCRefUnsafe) {
             case 0: self = .A
             default: fatalError()
@@ -674,7 +676,7 @@ extension ExportedKotlinPackages.ignored {
         }
         public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
             return switch self {
-            case .A: ignored_ENUM_A()
+            case .A: Self.__externalRCRef_A.toOpaque()
             default: fatalError()
             }
         }

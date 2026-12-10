@@ -26,6 +26,7 @@ abstract class SirVariable : SirBridged(), SirDeclaration, SirDeclarationParent,
     abstract val isConstant: Boolean
     abstract val name: String
     abstract val type: SirType
+    abstract val initializer: SirExpression?
     abstract val getter: SirGetter?
     abstract val setter: SirSetter?
     override fun toString(): String {

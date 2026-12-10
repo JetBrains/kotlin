@@ -72,6 +72,7 @@ public object KotlinRuntimeSupportModule : SirModule() {
             kotlinBridgeable,
             kotlinExistentialPenBox,
             kotlinExistential,
+            unsafeExternalRef,
         )
     }
 
@@ -120,6 +121,12 @@ public object KotlinRuntimeSupportModule : SirModule() {
         visibility = SirVisibility.PUBLIC
         superClass = SirNominalType(kotlinExistentialPenBox)
         protocols.add(kotlinBridgeable)
+    }.initializeParentForSelfAndChildren(KotlinRuntimeSupportModule)
+
+    public val unsafeExternalRef: SirStruct = buildStruct {
+        origin = KotlinRuntimeElement()
+        name = "UnsafeExternalRef"
+        visibility = SirVisibility.PACKAGE
     }.initializeParentForSelfAndChildren(KotlinRuntimeSupportModule)
 
     public val typedList: SirProtocol = buildProtocol {

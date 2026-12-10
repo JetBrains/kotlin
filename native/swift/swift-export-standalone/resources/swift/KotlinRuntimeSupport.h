@@ -63,7 +63,12 @@ NSDictionary * KotlinBridgeable_Dictionary_unbox(void * ref);
 
 // _KotlinBridgeable type-tag dispatch for __createBridgeable
 int32_t KotlinBridgeable_getTypeTag(void * ref);
-void KotlinBridgeable_disposeRef(void * ref);
+
+// UnsafeExternalRef reference counting
+void UnsafeExternalRef_retain(void * ref);
+void UnsafeExternalRef_release(void * ref);
+void UnsafeExternalRef_dispose(void * ref);
+void UnsafeExternalRef_releaseAndDispose(void * ref);
 
 void * Kotlin_SwiftExport_allocInstanceForSwiftSubclass(Class swiftSubclass);
 

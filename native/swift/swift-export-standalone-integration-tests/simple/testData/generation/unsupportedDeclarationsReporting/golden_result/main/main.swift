@@ -60,6 +60,9 @@ extension ExportedKotlinPackages.a.b.c {
         case A
         case B
         case C
+        private static let __externalRCRef_A: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(a_b_c_E_A())
+        private static let __externalRCRef_B: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(a_b_c_E_B())
+        private static let __externalRCRef_C: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(a_b_c_E_C())
         public var description: Swift.String {
             get {
                 switch self {
@@ -100,6 +103,7 @@ extension ExportedKotlinPackages.a.b.c {
             __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
             options: KotlinRuntime.KotlinBaseConstructionOptions
         ) {
+            defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
             switch a_b_c_E_ordinal(__externalRCRefUnsafe) {
             case 0: self = .A
             case 1: self = .B
@@ -109,9 +113,9 @@ extension ExportedKotlinPackages.a.b.c {
         }
         public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
             return switch self {
-            case .A: a_b_c_E_A()
-            case .B: a_b_c_E_B()
-            case .C: a_b_c_E_C()
+            case .A: Self.__externalRCRef_A.toOpaque()
+            case .B: Self.__externalRCRef_B.toOpaque()
+            case .C: Self.__externalRCRef_C.toOpaque()
             default: fatalError()
             }
         }

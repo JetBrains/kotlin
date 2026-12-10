@@ -119,6 +119,24 @@ struct ObjectLifetimeTests {
         try #require(!isTrackedAlive())
     }
 
+    // Enum values are Swift value types with no wrapper to own a reference, so every crossing must balance its own:
+    // a returned reference is given up once read, and a passed one is lent from a per-entry cache.
+    @Test
+    func enumCrossingsDoNotLeakReferences() throws {
+        // The first crossings create the per-entry cached references; later ones must not add any.
+        _ = echoColor(color: .RED).next()
+        _ = echoColor(color: .GREEN).next()
+        let before = stableReferenceCount()
+        for _ in 0..<1_000 {
+            _ = getColor()
+            takeColor(color: .RED)
+            _ = echoColor(color: .GREEN)
+            _ = Color.RED.next()
+        }
+        let after = stableReferenceCount()
+        try #require(after <= before, "\(after - before) stable references leaked")
+    }
+
     // Permanent objects cannot be associated with a wrapper, so each return allocates a fresh uncached one.
     // Kotlin never collects permanent objects, so the wrappers themselves are checked instead: their
     // retain/release/_tryRetain fall through to NSObject, so a Swift weak reference tracks the wrapper lifetime.

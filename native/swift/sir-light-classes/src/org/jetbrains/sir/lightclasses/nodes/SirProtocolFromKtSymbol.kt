@@ -364,6 +364,7 @@ private class SirRelocatedVariable(
     override val isOverride: Boolean get() = false
     override val isInstance: Boolean get() = true
     override val isConstant: Boolean get() = source.isConstant
+    override val initializer: SirExpression? get() = source.initializer
     override val modality: SirModality get() = SirModality.UNSPECIFIED
     override val attributes: List<SirAttribute> get() = source.attributes
     override val getter: SirGetter? get() = source.getter

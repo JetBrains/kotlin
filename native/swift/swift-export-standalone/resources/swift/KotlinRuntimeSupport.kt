@@ -257,8 +257,25 @@ public fun KotlinBridgeable_getTypeTag(ref: kotlin.native.internal.NativePtr): I
     }
 }
 
-@ExportedBridge("KotlinBridgeable_disposeRef")
-public fun KotlinBridgeable_disposeRef(ref: kotlin.native.internal.NativePtr) {
+// UnsafeExternalRef reference counting
+
+@ExportedBridge("UnsafeExternalRef_retain")
+public fun UnsafeExternalRef_retain(ref: kotlin.native.internal.NativePtr) {
+    kotlin.native.internal.ref.retainExternalRCRef(ref)
+}
+
+@ExportedBridge("UnsafeExternalRef_release")
+public fun UnsafeExternalRef_release(ref: kotlin.native.internal.NativePtr) {
+    kotlin.native.internal.ref.releaseExternalRCRef(ref)
+}
+
+@ExportedBridge("UnsafeExternalRef_dispose")
+public fun UnsafeExternalRef_dispose(ref: kotlin.native.internal.NativePtr) {
+    kotlin.native.internal.ref.disposeExternalRCRef(ref)
+}
+
+@ExportedBridge("UnsafeExternalRef_releaseAndDispose")
+public fun UnsafeExternalRef_releaseAndDispose(ref: kotlin.native.internal.NativePtr) {
     kotlin.native.internal.ref.releaseExternalRCRef(ref)
     kotlin.native.internal.ref.disposeExternalRCRef(ref)
 }

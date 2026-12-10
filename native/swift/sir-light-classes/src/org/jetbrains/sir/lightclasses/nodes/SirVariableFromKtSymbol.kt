@@ -170,6 +170,7 @@ internal class SirVariableFromKtSymbol(
     override val isInstance: Boolean
         get() = !ktSymbol.isTopLevel && !(ktSymbol is KaPropertySymbol && ktSymbol.isStatic)
     override val isConstant: Boolean get() = false
+    override val initializer: SirExpression? get() = null
 }
 
 internal abstract class SirAbstractGetter(

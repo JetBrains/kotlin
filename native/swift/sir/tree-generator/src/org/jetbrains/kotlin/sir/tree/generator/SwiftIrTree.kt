@@ -248,6 +248,7 @@ object SwiftIrTree : AbstractSwiftIrTreeBuilder() {
         +field("isConstant", boolean)
         +field("name", string)
         +field("type", typeType)
+        +field("initializer", expressionType, nullable = true)
 
         +field("getter", getter, nullable = true)
         +field("setter", setter, nullable = true)

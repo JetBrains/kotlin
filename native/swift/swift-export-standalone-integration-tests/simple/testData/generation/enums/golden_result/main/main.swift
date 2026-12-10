@@ -6,6 +6,8 @@ import KotlinStdlib
 public enum Enum: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Swift.LosslessStringConvertible, Swift.RawRepresentable {
     case a
     case b
+    private static let __externalRCRef_a: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(Enum_a())
+    private static let __externalRCRef_b: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(Enum_b())
     public var description: Swift.String {
         get {
             switch self {
@@ -51,6 +53,7 @@ public enum Enum: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Sw
         __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
+        defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
         switch __root___Enum_ordinal(__externalRCRefUnsafe) {
         case 0: self = .a
         case 1: self = .b
@@ -59,8 +62,8 @@ public enum Enum: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Sw
     }
     public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
         return switch self {
-        case .a: Enum_a()
-        case .b: Enum_b()
+        case .a: Self.__externalRCRef_a.toOpaque()
+        case .b: Self.__externalRCRef_b.toOpaque()
         default: fatalError()
         }
     }
@@ -72,6 +75,9 @@ public enum EnumSimple: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterab
     case FIRST
     case SECOND
     case LAST
+    private static let __externalRCRef_FIRST: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(EnumSimple_FIRST())
+    private static let __externalRCRef_LAST: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(EnumSimple_LAST())
+    private static let __externalRCRef_SECOND: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(EnumSimple_SECOND())
     public var description: Swift.String {
         get {
             switch self {
@@ -112,6 +118,7 @@ public enum EnumSimple: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterab
         __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
+        defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
         switch __root___EnumSimple_ordinal(__externalRCRefUnsafe) {
         case 0: self = .FIRST
         case 1: self = .SECOND
@@ -121,9 +128,9 @@ public enum EnumSimple: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterab
     }
     public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
         return switch self {
-        case .FIRST: EnumSimple_FIRST()
-        case .SECOND: EnumSimple_SECOND()
-        case .LAST: EnumSimple_LAST()
+        case .FIRST: Self.__externalRCRef_FIRST.toOpaque()
+        case .SECOND: Self.__externalRCRef_SECOND.toOpaque()
+        case .LAST: Self.__externalRCRef_LAST.toOpaque()
         default: fatalError()
         }
     }
@@ -132,6 +139,9 @@ public enum EnumWithAbstractMembers: KotlinRuntimeSupport._KotlinBridgeable, Swi
     case YELLOW
     case SKY
     case MAGENTA
+    private static let __externalRCRef_MAGENTA: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(EnumWithAbstractMembers_MAGENTA())
+    private static let __externalRCRef_SKY: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(EnumWithAbstractMembers_SKY())
+    private static let __externalRCRef_YELLOW: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(EnumWithAbstractMembers_YELLOW())
     public var description: Swift.String {
         get {
             switch self {
@@ -177,6 +187,7 @@ public enum EnumWithAbstractMembers: KotlinRuntimeSupport._KotlinBridgeable, Swi
         __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
+        defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
         switch __root___EnumWithAbstractMembers_ordinal(__externalRCRefUnsafe) {
         case 0: self = .YELLOW
         case 1: self = .SKY
@@ -186,9 +197,9 @@ public enum EnumWithAbstractMembers: KotlinRuntimeSupport._KotlinBridgeable, Swi
     }
     public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
         return switch self {
-        case .YELLOW: EnumWithAbstractMembers_YELLOW()
-        case .SKY: EnumWithAbstractMembers_SKY()
-        case .MAGENTA: EnumWithAbstractMembers_MAGENTA()
+        case .YELLOW: Self.__externalRCRef_YELLOW.toOpaque()
+        case .SKY: Self.__externalRCRef_SKY.toOpaque()
+        case .MAGENTA: Self.__externalRCRef_MAGENTA.toOpaque()
         default: fatalError()
         }
     }
@@ -205,6 +216,8 @@ public enum EnumWithAbstractMembers: KotlinRuntimeSupport._KotlinBridgeable, Swi
 public enum EnumWithMembers: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Swift.LosslessStringConvertible, Swift.RawRepresentable {
     case NORTH
     case SOUTH
+    private static let __externalRCRef_NORTH: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(EnumWithMembers_NORTH())
+    private static let __externalRCRef_SOUTH: KotlinRuntimeSupport.UnsafeExternalRef = .fromOpaque(EnumWithMembers_SOUTH())
     public var description: Swift.String {
         get {
             switch self {
@@ -247,6 +260,7 @@ public enum EnumWithMembers: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseI
         __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
+        defer { KotlinRuntimeSupport.UnsafeExternalRef.fromOpaque(__externalRCRefUnsafe).releaseAndDispose() }
         switch __root___EnumWithMembers_ordinal(__externalRCRefUnsafe) {
         case 0: self = .NORTH
         case 1: self = .SOUTH
@@ -255,8 +269,8 @@ public enum EnumWithMembers: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseI
     }
     public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
         return switch self {
-        case .NORTH: EnumWithMembers_NORTH()
-        case .SOUTH: EnumWithMembers_SOUTH()
+        case .NORTH: Self.__externalRCRef_NORTH.toOpaque()
+        case .SOUTH: Self.__externalRCRef_SOUTH.toOpaque()
         default: fatalError()
         }
     }
