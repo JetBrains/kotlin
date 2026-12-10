@@ -1,4 +1,4 @@
-# Kosabi source-only ABIs in this build: chained mode (proof of concept)
+# Kosabi source-only ABIs in this build: flat mode (proof of concept)
 
 [Kosabi](https://github.com/meta/buck2/tree/main/prelude/toolchains/android/src/com/facebook/buck/jvm/kotlin/compilerplugins/kosabi)
 builds a source-only ABI of each Kotlin module from the module's own sources so the ABI does not wait for the full
@@ -8,12 +8,26 @@ compilation waits only for the short ABI tasks of its dependencies.
 This directory wires Kosabi into the normal `./gradlew` build. It is off by default: without
 `-Pkotlin.build.kosabi.plugin`, `settings.gradle.kts` applies nothing from here and the build is unchanged.
 
-## Chained mode
+## Flat mode
 
-Every module with a Kosabi ABI compiles its ABI directly against the Kosabi ABIs of its dependencies (no stubs for
-dependency modules; `kosabi-modes.chained.properties`; `class` modules publish their classes, unlisted modules keep
-the stock build). Chained mode uses Kosabi's core Buck-first compiler plugin API (`com.facebook.k2.jvm.abi.gen`)
-directly. No source changes and no stand-ins are needed.
+Most modules build their Kosabi ABI from their own sources without waiting for dependency ABIs
+(`kosabi-modes.flat.properties` with `kosabi.standInSelection=lazy`, the default in `gradle.properties`): 145 modules
+are `flat` and ten stay `chained` (including `:compiler:ir.serialization.js`, whose public
+`KotlinLibrary.serializedKlibFingerprint` returns a sibling value class), plus 3 `abidep` and 6 `class`.
+
+To keep Kosabi's Buck-first core compiler plugin API (`com.facebook.k2.jvm.abi.gen`, used by chained mode, which
+compiles directly against upstream Kosabi ABIs without stubs) clean, flat mode layers the dedicated Gradle-only
+lazy-skeleton API (`com.facebook.k2.jvm.abi.gen.gradle`, enabled by `kosabi.standInSelection=lazy`) on top. When a flat
+ABI needs a type from another module, Kosabi's lazy FIR providers load only the referenced sibling Kotlin skeletons
+(body-stripped on demand in memory) and Java declarations, so **zero Kotlin source edits** and **zero manual stand-in
+lists** are needed. Every class file stays byte-identical to stock.
+
+**Incremental trade-off:** unlike Buck2's pure source-only ABI (where upstream body-only edits stay ABI-compatible),
+`KosabiAliasesTask` currently hashes raw upstream `.kt` bytes to invalidate lazy skeletons, so editing a function body
+in an upstream module re-runs downstream flat `:kosabiAbi` tasks in Gradle — while downstream `:compileKotlin` tasks
+stay `UP-TO-DATE` because the regenerated ABI jar is unchanged. Chained mode (core `com.facebook.k2.jvm.abi.gen` API,
+no lazy skeletons) stays available via
+`-Pkosabi.modesFile=repo/kosabi/kosabi-modes.chained.properties -Pkosabi.standInSelection=none`.
 
 ## Use it
 
@@ -37,9 +51,10 @@ directly. No source changes and no stand-ins are needed.
 
 With the repository's default `gradle.properties` daemon (6 GB Gradle G1 / 3 GB Kotlin), the plugin automatically runs
 Kosabi ABIs in persistent worker compile servers (`kosabi.isolation=worker`, heap sized from machine memory), giving
-1.56x warm (1.62x with stdlib/generators cached) on an 88-core Linux machine. For the full in-daemon speed-up (1.91x
-warm / 1.94x cached on the same machine class, about 100 GB of memory), pass these Gradle daemon settings for stock and
-Kosabi alike as one argument (it overrides `org.gradle.jvmargs` of `gradle.properties`):
+1.57x warm (1.60x with stdlib/generators cached) in flat mode on an 88-core Linux machine (chained mode: 1.56x warm /
+1.62x cached). For the full in-daemon flat speed-up (2.11x warm / 2.12x cached on the same machine class, about 100 GB
+of memory), pass these Gradle daemon settings for stock and Kosabi alike as one argument (it overrides
+`org.gradle.jvmargs` of `gradle.properties`):
 ```
 "-Dorg.gradle.jvmargs=-Xmx64g -Xms64g -Xmn40g -XX:ReservedCodeCacheSize=2040m -XX:ProfiledCodeHeapSize=1400m -XX:NonProfiledCodeHeapSize=600m -XX:NonNMethodCodeHeapSize=40m -XX:+UseParallelGC -XX:CompressedClassSpaceSize=3g -Dkotlin.daemon.jvm.options=-Xmx32g,-Xms64m,-XX:+UseG1GC -Duser.country=US -Dfile.encoding=UTF-8"
 ```
@@ -79,6 +94,10 @@ kept inline body against the real classes and a check of the standard library's 
 
 - **Distribution.** Prebuilt jars are distributed via `meta/buck2` GitHub Releases (meta/buck2 `d717059f8c9b`, sha256s
   pinned in `kosabi-release.sha256`), or built from source with `build-kosabi.sh` and pinned public inputs.
+- **Incremental body edits.** Flat mode uses the Gradle-only lazy-skeleton API (`com.facebook.k2.jvm.abi.gen.gradle`);
+  because `KosabiAliasesTask` currently hashes raw upstream `.kt` bytes, an upstream function-body edit re-runs
+  downstream flat `:kosabiAbi` tasks, while downstream `:compileKotlin` tasks stay `UP-TO-DATE` because the regenerated
+  ABI jar is unchanged.
 - **Property-based configuration.** The Kosabi plugin reads its settings as Gradle properties in `gradle.properties`.
 - **Single hardware profile.** Measured on one machine class (88-core Linux, 176 hardware threads, 251 GB RAM).
 - Proof of concept: needs a discussion before review or merge.
