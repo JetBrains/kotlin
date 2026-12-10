@@ -17,6 +17,6 @@ interface I {
 
 fun box(): String {
     if (I::x.annotations.singleOrNull() !is MarkInstance) return "Fail x: ${I::x.annotations}"
-    if (I::X.annotations.singleOrNull() !is MarkInstance) return "Fail X: ${I::X.annotations}"
+    if (I::X.annotations.singleOrNull() !is MarkCompanion) return "Fail X: ${I::X.annotations}"
     return "OK"
 }
