@@ -333,7 +333,7 @@ extension ExportedKotlinPackages.namespace3 {
 }
 extension ExportedKotlinPackages.operators {
     public final class Foo: KotlinRuntime.KotlinBase {
-        public final class EmptyIterator: KotlinRuntime.KotlinBase {
+        public final class EmptyIterator: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlin.collections.Iterator, ExportedKotlinPackages.kotlin.collections.__Iterator {
             public static var shared: ExportedKotlinPackages.operators.Foo.EmptyIterator {
                 get {
                     return ExportedKotlinPackages.operators.Foo.EmptyIterator.__createClassWrapper(externalRCRef: operators_Foo_EmptyIterator_get())

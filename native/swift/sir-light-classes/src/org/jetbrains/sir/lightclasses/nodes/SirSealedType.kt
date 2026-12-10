@@ -298,9 +298,7 @@ internal sealed class SirSealedTypeFunction : SirFunction(), SirFromKtSymbol<KaN
 }
 
 private val KaClassSymbol?.isSealed: Boolean
-    get() = this?.modality == KaSymbolModality.SEALED &&
-            // Exclude generic interfaces as in SirAbstractClassFromKtSymbol::protocols
-            (this.classKind != KaClassKind.INTERFACE || this.typeParameters.isEmpty())
+    get() = this?.modality == KaSymbolModality.SEALED
 
 private val SirDeclaration.propagatedAttributes: List<SirAttribute>
     get() = attributes.filter { it is SirAttribute.Available || it is SirAttribute.SPI || it is SirAttribute.Documentation }

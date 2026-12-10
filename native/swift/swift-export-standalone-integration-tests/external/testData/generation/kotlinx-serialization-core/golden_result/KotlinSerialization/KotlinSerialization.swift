@@ -173,7 +173,7 @@ extension ExportedKotlinPackages.kotlinx.serialization {
     public protocol __StringFormat: KotlinRuntimeSupport._KotlinBridgeable, ExportedKotlinPackages.kotlinx.serialization.__SerialFormat {
     }
     @_spi(kotlinx$serialization$ExperimentalSerializationApi)
-    public final class ContextualSerializer: KotlinRuntime.KotlinBase {
+    public final class ContextualSerializer: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.serialization.KSerializer, ExportedKotlinPackages.kotlinx.serialization.__KSerializer {
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         public var descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor {
             @_spi(kotlinx$serialization$ExperimentalSerializationApi)
@@ -653,7 +653,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
     public protocol __GeneratedSerializer: KotlinRuntimeSupport._KotlinBridgeable, ExportedKotlinPackages.kotlinx.serialization.__KSerializer {
     }
     @_spi(kotlinx$serialization$InternalSerializationApi)
-    open class AbstractCollectionSerializer: KotlinRuntime.KotlinBase {
+    open class AbstractCollectionSerializer: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.serialization.KSerializer, ExportedKotlinPackages.kotlinx.serialization.__KSerializer {
         @_spi(kotlinx$serialization$InternalSerializationApi)
         open func deserialize(
             decoder: any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder
@@ -697,7 +697,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         }
     }
     @_spi(kotlinx$serialization$InternalSerializationApi)
-    open class AbstractPolymorphicSerializer: KotlinRuntime.KotlinBase {
+    open class AbstractPolymorphicSerializer: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.serialization.KSerializer, ExportedKotlinPackages.kotlinx.serialization.__KSerializer {
         @_spi(kotlinx$serialization$InternalSerializationApi) @available(*, unavailable, message: "Declaration uses unsupported types")
         open var baseClass: Swift.Never {
             @_spi(kotlinx$serialization$InternalSerializationApi)
@@ -1380,7 +1380,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
     }
 }
 extension ExportedKotlinPackages.kotlinx.serialization.builtins {
-    public final class LongAsStringSerializer: KotlinRuntime.KotlinBase {
+    public final class LongAsStringSerializer: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.serialization.KSerializer, ExportedKotlinPackages.kotlinx.serialization.__KSerializer {
         public var descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor {
             get {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_builtins_LongAsStringSerializer_descriptor_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor

@@ -25,6 +25,10 @@ _Bool kotlin_collections_IntIterator_hasNext__reverse_swift(void * self);
 
 int32_t kotlin_collections_IntIterator_nextInt__reverse_swift(void * self);
 
+_Bool kotlin_collections_Iterator_hasNext__reverse_swift(void * self);
+
+void * _Nullable kotlin_collections_Iterator_next__reverse_swift(void * self);
+
 _Bool kotlin_BooleanArray_get__TypesOfArguments__Swift_Int32__(void * self, int32_t index);
 
 void * kotlin_BooleanArray_iterator(void * self);
@@ -74,5 +78,9 @@ _Bool kotlin_collections_IntIterator_init_initialize__TypesOfArguments__Swift_Un
 int32_t kotlin_collections_IntIterator_next(void * self);
 
 int32_t kotlin_collections_IntIterator_nextInt(void * self);
+
+_Bool kotlin_collections_Iterator_hasNext(void * self);
+
+void * _Nullable kotlin_collections_Iterator_next(void * self);
 
 NS_ASSUME_NONNULL_END

@@ -216,7 +216,6 @@ internal abstract class SirAbstractClassFromKtSymbol(
             .filterIsInstance<KaClassType>()
             .mapNotNull { it.expandedSymbol }
             .filter { it.classKind == KaClassKind.INTERFACE }
-            .filter { it.typeParameters.isEmpty() } //Exclude generics
             .filter {
                 it.sirAvailability().let {
                     it is SirAvailability.Available && it.visibility > SirVisibility.INTERNAL

@@ -3,9 +3,9 @@ import KotlinRuntime
 import KotlinRuntimeSupport
 import KotlinStdlib
 
-public protocol MyListImpl_Typed<Element>: KotlinRuntimeSupport.TypedList {
+public protocol MyListImpl_Typed<Element>: ExportedKotlinPackages.kotlin.collections.List_Typed {
 }
-public protocol MyMutableListImpl_Typed<Element>: KotlinRuntimeSupport.TypedMutableList, CollectionsV2.MyListImpl_Typed {
+public protocol MyMutableListImpl_Typed<Element>: CollectionsV2.MyListImpl_Typed, ExportedKotlinPackages.kotlin.collections.MutableList_Typed {
 }
 public final class Bar: KotlinRuntime.KotlinBase {
     public var value: Swift.Int32 {
@@ -475,7 +475,7 @@ open class MyListImpl: KotlinRuntime.KotlinBase {
         }
     }
 }
-public final class MyMutableListImpl: CollectionsV2.MyListImpl {
+public final class MyMutableListImpl: CollectionsV2.MyListImpl, ExportedKotlinPackages.kotlin.collections.MutableList, ExportedKotlinPackages.kotlin.collections.__MutableList {
     public override var size: Swift.Int32 {
         get {
             return MyMutableListImpl_size_get(self.__externalRCRef())
