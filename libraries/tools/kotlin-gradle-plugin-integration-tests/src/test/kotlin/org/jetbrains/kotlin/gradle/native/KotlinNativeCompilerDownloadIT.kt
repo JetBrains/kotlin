@@ -310,6 +310,47 @@ class KotlinNativeCompilerDownloadIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("KT-89880: link task is up-to-date and configuration cache is reused after the build that downloaded Kotlin/Native")
+    @GradleTest
+    fun linkTaskUpToDateAfterNativeDownloadWithConfigurationCache(gradleVersion: GradleVersion, @TempDir konanTemp: Path) {
+        project(
+            "empty",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.copy(
+                konanDataDir = konanTemp,
+                configurationCache = BuildOptions.ConfigurationCacheValue.ENABLED,
+            )
+        ) {
+            addKgpToBuildScriptCompilationClasspath()
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    if (HostManager.hostIsMac) macosArm64() else linuxX64()
+                    sourceSets.commonTest.get().compileSource(
+                        """
+                        @kotlin.test.Test
+                        fun test() {}
+                        """.trimIndent()
+                    )
+                }
+            }
+
+            val linkTask = ":linkDebugTest${if (HostManager.hostIsMac) "MacosArm64" else "LinuxX64"}"
+
+            // The first build downloads Kotlin/Native into an empty konan.data.dir
+            build(linkTask) {
+                assertOutputContains(UNPUCK_KONAN_FINISHED_LOG)
+                assertConfigurationCacheStored()
+                assertTasksExecuted(linkTask)
+            }
+
+            // Platform libraries must be excluded from the `libraries` input the same way as in the first build
+            build(linkTask) {
+                assertConfigurationCacheReused()
+                assertTasksUpToDate(linkTask)
+            }
+        }
+    }
+
     @GradleTest
     fun checkNativeDownloadForCommonizeTask_KT_77732(gradleVersion: GradleVersion, @TempDir konanTemp: Path) {
         project("empty", gradleVersion) {
