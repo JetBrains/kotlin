@@ -32,6 +32,7 @@ val kotlinGradlePluginAndItsRequired = arrayOf(
     ":kotlin-util-io",
     ":kotlin-compiler-runner",
     ":kotlin-daemon-embeddable",
+    ":kotlin-daemon-client-embeddable",
     ":kotlin-daemon-client",
     ":kotlin-gradle-plugins-bom",
     ":kotlin-gradle-plugin-api",
