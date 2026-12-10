@@ -32,5 +32,12 @@ fun test_2(a1: A, a2: A, cond: Boolean) {
     a1 <!UNRESOLVED_REFERENCE!>+<!> a2 // error
 }
 
+fun test_3(a1: A, a2: A) {
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = injectAlgebra<A>()<!>) {
+        a1 <!UNRESOLVED_REFERENCE!>+<!> a2
+    }
+    a1 <!UNRESOLVED_REFERENCE!>+<!> a2
+}
+
 /* GENERATED_FIR_TAGS: additiveExpression, funWithExtensionReceiver, functionDeclaration, ifExpression,
-interfaceDeclaration, nullableType, operator, typeParameter */
+interfaceDeclaration, localProperty, nullableType, propertyDeclaration, tryExpression, typeParameter */

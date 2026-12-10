@@ -2836,6 +2836,12 @@ public class SourceLikeGetOrBuildFirTestGenerated extends AbstractSourceLikeGetO
     }
 
     @Test
+    @TestMetadata("catchParameterDefaultValue.kt")
+    public void testCatchParameterDefaultValue() {
+      run("catchParameterDefaultValue.kt");
+    }
+
+    @Test
     @TestMetadata("classLiteralWithArgument.kt")
     public void testClassLiteralWithArgument() {
       run("classLiteralWithArgument.kt");

@@ -1,0 +1,5 @@
+KtNameReferenceExpression(47,48): 'e'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  null

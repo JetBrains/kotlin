@@ -1,6 +1,118 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// WITH_STDLIB
+// ISSUE: KT-91946
+
 fun test() {
     try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = Exception()<!>) { }
+    try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = unresolved()<!>) { }
 }
 
-/* GENERATED_FIR_TAGS: functionDeclaration, localProperty, propertyDeclaration, tryExpression */
+private fun makeException(message: String): Exception = Exception(message)
+
+fun defaultValueDoesNotSmartCast(text: String?) {
+    try {
+        throw Exception()
+    } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = makeException(text ?: return)<!>) {
+        text<!UNSAFE_CALL!>.<!>length
+    }
+}
+
+fun defaultValueDoesNotAssign(input: String?) {
+    var text = input
+    if (text != null) {
+        try {
+            throw Exception()
+        } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = when {
+            else -> {
+                text = null
+                Exception()
+            }
+        }<!>) {
+            text.length
+        }
+    }
+}
+
+fun capturedVar(input: String?) {
+    var text: String? = input
+    val change = { text = null }
+    if (text != null) {
+        try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = makeException(text)<!>) { }
+        <!SMARTCAST_IMPOSSIBLE!>text<!>.length
+    }
+    change()
+}
+
+private fun later(change: () -> Unit): Exception = Exception()
+
+fun defaultValueDoesNotCapture(input: String?) {
+    var text: String? = input
+    val keepNonNull = { text = "updated" }
+    if (text != null) {
+        try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = run {
+            later { text = null }
+            makeException(text)
+        }<!>) {
+            text.length
+        }
+        text.length
+    }
+    keepNonNull()
+}
+
+fun smartCastFromOuter(text: Any) {
+    if (text is String) {
+        try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = makeException(text)<!>) { }
+    }
+}
+
+fun returnValueFromOuterLambda(): String = run {
+    try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = return@run 1<!>) { }
+    "x"
+}
+
+fun smartCastInDefault(text: Any) {
+    try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception =
+        if (text is String) makeException(text) else Exception()<!>
+    ) { }
+}
+
+fun defaultValueDoesNotAffectEarlierLambda(input: String?) {
+    var text: String? = input
+    if (text != null) {
+        val read = { text.length }
+        try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = run { text = null; Exception() }<!>) {}
+        read()
+    }
+}
+
+fun captureAfterDefault(input: String?) {
+    var text: String? = input
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = run { text = null; Exception() }<!>) {}
+    val keepNonNull = { text = "updated" }
+    if (text != null) text.length
+    keepNonNull()
+}
+
+private fun takeException(value: Exception) {}
+
+fun defaultValueDoesNotAlias(input: Throwable) {
+    val isException = input is Exception
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE, THROWABLE_TYPE_MISMATCH!>e: Boolean = isException<!>) {
+        if (e) takeException(<!ARGUMENT_TYPE_MISMATCH!>input<!>)
+    }
+}
+
+fun take(value: Unit) {}
+
+fun defaultInCall(b: Boolean) {
+    take(try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = if (b) run { Exception() } else Exception()<!>) {})
+}
+
+fun defaultReturningLambda() = run outer@{
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = return@outer { missing() }<!>) {}
+    "ok"
+}
+
+/* GENERATED_FIR_TAGS: assignment, equalityExpression, functionDeclaration, functionalType, ifExpression, isExpression,
+lambdaLiteral, localProperty, nullableType, propertyDeclaration, smartcast, stringLiteral, tryExpression */
