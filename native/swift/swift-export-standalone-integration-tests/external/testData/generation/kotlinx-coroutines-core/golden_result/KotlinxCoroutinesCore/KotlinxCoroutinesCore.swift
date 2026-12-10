@@ -80,7 +80,7 @@ public typealias __Runnable = ExportedKotlinPackages.kotlinx.coroutines.__Runnab
 public typealias TimeoutCancellationException = ExportedKotlinPackages.kotlinx.coroutines.TimeoutCancellationException
 public typealias CancellationException = ExportedKotlinPackages.kotlinx.coroutines.CancellationException
 public typealias CompletionHandler = ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
-public final class _ExportedKotlinPackages_kotlinx_coroutines_CoroutineExceptionHandler_Key: KotlinRuntime.KotlinBase {
+public final class _ExportedKotlinPackages_kotlinx_coroutines_CoroutineExceptionHandler_Key: KotlinRuntime.KotlinBase, KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key, KotlinStdlib.___ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
     public static var shared: KotlinxCoroutinesCore._ExportedKotlinPackages_kotlinx_coroutines_CoroutineExceptionHandler_Key {
         get {
             return KotlinxCoroutinesCore._ExportedKotlinPackages_kotlinx_coroutines_CoroutineExceptionHandler_Key.__createClassWrapper(externalRCRef: kotlinx_coroutines_CoroutineExceptionHandler_Key_get())
@@ -96,7 +96,7 @@ public final class _ExportedKotlinPackages_kotlinx_coroutines_CoroutineException
         fatalError()
     }
 }
-public final class _ExportedKotlinPackages_kotlinx_coroutines_Job_Key: KotlinRuntime.KotlinBase {
+public final class _ExportedKotlinPackages_kotlinx_coroutines_Job_Key: KotlinRuntime.KotlinBase, KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key, KotlinStdlib.___ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
     public static var shared: KotlinxCoroutinesCore._ExportedKotlinPackages_kotlinx_coroutines_Job_Key {
         get {
             return KotlinxCoroutinesCore._ExportedKotlinPackages_kotlinx_coroutines_Job_Key.__createClassWrapper(externalRCRef: kotlinx_coroutines_Job_Key_get())
@@ -661,7 +661,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
     public protocol __Runnable: KotlinRuntimeSupport._KotlinBridgeable {
     }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi) @available(*, unavailable, message: "Unavailable type(s): ExportedKotlinPackages.kotlinx.coroutines.JobSupport")
-    open class AbstractCoroutine: ExportedKotlinPackages.kotlinx.coroutines.JobSupport, ExportedKotlinPackages.kotlinx.coroutines.CoroutineScope, ExportedKotlinPackages.kotlinx.coroutines.__CoroutineScope {
+    open class AbstractCoroutine: ExportedKotlinPackages.kotlinx.coroutines.JobSupport, ExportedKotlinPackages.kotlin.coroutines.Continuation, ExportedKotlinPackages.kotlin.coroutines.__Continuation, ExportedKotlinPackages.kotlinx.coroutines.CoroutineScope, ExportedKotlinPackages.kotlinx.coroutines.__CoroutineScope {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
         public final var context: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
             @_spi(kotlinx$coroutines$InternalCoroutinesApi)
@@ -851,7 +851,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
         }
     }
     public final class CoroutineName: ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement {
-        public final class Key: KotlinRuntime.KotlinBase {
+        public final class Key: KotlinRuntime.KotlinBase, KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key, KotlinStdlib.___ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
             public static var shared: ExportedKotlinPackages.kotlinx.coroutines.CoroutineName.Key {
                 get {
                     return ExportedKotlinPackages.kotlinx.coroutines.CoroutineName.Key.__createClassWrapper(externalRCRef: kotlinx_coroutines_CoroutineName_Key_get())
@@ -1869,7 +1869,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.channels {
         }
     }
     @available(*, deprecated, message: "ConflatedBroadcastChannel is deprecated in the favour of SharedFlow and is no longer supported") @_spi(kotlinx$coroutines$ObsoleteCoroutinesApi)
-    public final class ConflatedBroadcastChannel: KotlinRuntime.KotlinBase {
+    public final class ConflatedBroadcastChannel: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.channels.BroadcastChannel, ExportedKotlinPackages.kotlinx.coroutines.channels.__BroadcastChannel {
         @_spi(kotlinx$coroutines$DelicateCoroutinesApi) @_spi(kotlinx$coroutines$ObsoleteCoroutinesApi)
         public var isClosedForSend: Swift.Bool {
             @_spi(kotlinx$coroutines$DelicateCoroutinesApi) @_spi(kotlinx$coroutines$ObsoleteCoroutinesApi)
@@ -2235,7 +2235,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow {
     public protocol __StateFlow: KotlinRuntimeSupport._KotlinBridgeable, ExportedKotlinPackages.kotlinx.coroutines.flow.__SharedFlow {
     }
     @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
-    open class AbstractFlow: KotlinRuntime.KotlinBase {
+    open class AbstractFlow: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, ExportedKotlinPackages.kotlinx.coroutines.flow.__Flow {
         @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
         public final func collect(
             collector: any ExportedKotlinPackages.kotlinx.coroutines.flow.FlowCollector
@@ -3396,7 +3396,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.`internal` {
     public protocol __FusibleFlow: KotlinRuntimeSupport._KotlinBridgeable, ExportedKotlinPackages.kotlinx.coroutines.flow.__Flow {
     }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
-    open class ChannelFlow: KotlinRuntime.KotlinBase {
+    open class ChannelFlow: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.FusibleFlow, ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.__FusibleFlow {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
         public final var capacity: Swift.Int32 {
             @_spi(kotlinx$coroutines$InternalCoroutinesApi)
@@ -3481,7 +3481,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.`internal` {
         }
     }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
-    public final class SendingCollector: KotlinRuntime.KotlinBase {
+    public final class SendingCollector: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.flow.FlowCollector, ExportedKotlinPackages.kotlinx.coroutines.flow.__FlowCollector {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
         public func emit(
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
@@ -3787,6 +3787,24 @@ extension ExportedKotlinPackages.kotlinx.coroutines.intrinsics {
     }
 }
 extension ExportedKotlinPackages.kotlinx.coroutines.selects {
+    public enum SelectBuilder_SealedType: KotlinRuntimeSupport.SealedType {
+        case unknown(ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder_SealedType.Unknown)
+        public struct Unknown: KotlinRuntimeSupport.SealedType {
+            public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder
+            init(
+                _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder
+            ) {
+                self.value = value
+            }
+        }
+        public var value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder {
+            get {
+                switch self {
+                case let .unknown(type): type.value
+                }
+            }
+        }
+    }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
     public enum SelectClause_SealedType: KotlinRuntimeSupport.SealedType {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
@@ -3825,6 +3843,66 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects {
             }
         }
     }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public enum SelectClause1_SealedType: KotlinRuntimeSupport.SealedType {
+        case unknown(ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1_SealedType.Unknown)
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        public struct Unknown: KotlinRuntimeSupport.SealedType {
+            public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
+            init(
+                _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
+            ) {
+                self.value = value
+            }
+        }
+        public var value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1 {
+            get {
+                switch self {
+                case let .unknown(type): type.value
+                }
+            }
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public enum SelectClause2_SealedType: KotlinRuntimeSupport.SealedType {
+        case unknown(ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2_SealedType.Unknown)
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        public struct Unknown: KotlinRuntimeSupport.SealedType {
+            public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
+            init(
+                _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
+            ) {
+                self.value = value
+            }
+        }
+        public var value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2 {
+            get {
+                switch self {
+                case let .unknown(type): type.value
+                }
+            }
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public enum SelectInstance_SealedType: KotlinRuntimeSupport.SealedType {
+        case unknown(ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance_SealedType.Unknown)
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        public struct Unknown: KotlinRuntimeSupport.SealedType {
+            public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance
+            init(
+                _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance
+            ) {
+                self.value = value
+            }
+        }
+        public var value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance {
+            get {
+                switch self {
+                case let .unknown(type): type.value
+                }
+            }
+        }
+    }
     public protocol SelectBuilder: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.selects._SelectBuilder {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
         func invoke(
@@ -3847,6 +3925,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects {
             _ receiver: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2,
             block: @escaping ((any KotlinRuntimeSupport._KotlinBridgeable)?) async throws -> (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void
+        func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder_SealedType
     }
     @objc(_ExportedKotlinPackages_kotlinx_coroutines_selects_SelectBuilder)
     public protocol _SelectBuilder {
@@ -3885,6 +3964,8 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects {
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
     public protocol SelectClause1: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause, ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause1 {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1_SealedType
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi) @_disfavoredOverload
         func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause_SealedType
     }
     @objc(_ExportedKotlinPackages_kotlinx_coroutines_selects_SelectClause1)
@@ -3896,6 +3977,8 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects {
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
     public protocol SelectClause2: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause, ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause2 {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2_SealedType
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi) @_disfavoredOverload
         func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause_SealedType
     }
     @objc(_ExportedKotlinPackages_kotlinx_coroutines_selects_SelectClause2)
@@ -3924,30 +4007,14 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects {
             clauseObject: any KotlinRuntimeSupport._KotlinBridgeable,
             result: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Bool
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance_SealedType
     }
     @objc(_ExportedKotlinPackages_kotlinx_coroutines_selects_SelectInstance)
     public protocol _SelectInstance {
     }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
     public protocol __SelectInstance: KotlinRuntimeSupport._KotlinBridgeable {
-    }
-    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
-    public struct SelectClause1_SealedType: KotlinRuntimeSupport.SealedType {
-        public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
-        init(
-            _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
-        ) {
-            self.value = value
-        }
-    }
-    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
-    public struct SelectClause2_SealedType: KotlinRuntimeSupport.SealedType {
-        public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
-        init(
-            _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
-        ) {
-            self.value = value
-        }
     }
     public static func select(
         builder: @escaping (any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder) -> Swift.Void
@@ -5183,6 +5250,11 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder where 
     ) -> Swift.Void {
         return { kotlinx_coroutines_selects_SelectBuilder_invoke__TypesOfArgumentsE__anyU20ExportedKotlinPackages_kotlinx_coroutines_selects_SelectClause2_U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable_U2920asyncU20throwsU202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), receiver.__externalRCRef(), Unmanaged.passRetained((block as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) async throws -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()); return () }()
     }
+    public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder_SealedType {
+        switch self {
+        default: .unknown(.init(self))
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlinx.coroutines.selects._SelectBuilder {
@@ -5234,8 +5306,8 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause where S
     public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause_SealedType {
         switch self {
         case let value as ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0: .selectClause0(value.sealedType())
-        case let value as ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1: .selectClause1(.init(value))
-        case let value as ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2: .selectClause2(.init(value))
+        case let value as ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1: .selectClause1(value.sealedType())
+        case let value as ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2: .selectClause2(value.sealedType())
         default: fatalError("missing sealedType for \(self)")
         }
     }
@@ -5271,6 +5343,12 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0 {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1 where Self : ExportedKotlinPackages.kotlinx.coroutines.selects.__SelectClause1 {
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1_SealedType {
+        switch self {
+        default: .unknown(.init(self))
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause1 {
@@ -5279,13 +5357,19 @@ extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1, ExportedKotlinPackages.kotlinx.coroutines.selects.__SelectClause1 where Wrapped : ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause1 {
 }
 extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1 {
-    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi) @_disfavoredOverload
     public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause_SealedType {
-        .selectClause1(.init(self))
+        .selectClause1(sealedType())
     }
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2 where Self : ExportedKotlinPackages.kotlinx.coroutines.selects.__SelectClause2 {
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2_SealedType {
+        switch self {
+        default: .unknown(.init(self))
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause2 {
@@ -5294,9 +5378,9 @@ extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2, ExportedKotlinPackages.kotlinx.coroutines.selects.__SelectClause2 where Wrapped : ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause2 {
 }
 extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2 {
-    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi) @_disfavoredOverload
     public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause_SealedType {
-        .selectClause2(.init(self))
+        .selectClause2(sealedType())
     }
 }
 @_documentation(visibility: internal)
@@ -5326,6 +5410,12 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance where
         result: (any KotlinRuntimeSupport._KotlinBridgeable)?
     ) -> Swift.Bool {
         return kotlinx_coroutines_selects_SelectInstance_trySelect__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), clauseObject.__externalRCRef(), result.map { it in it.__externalRCRef() } ?? nil)
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance_SealedType {
+        switch self {
+        default: .unknown(.init(self))
+        }
     }
 }
 @_documentation(visibility: internal)
