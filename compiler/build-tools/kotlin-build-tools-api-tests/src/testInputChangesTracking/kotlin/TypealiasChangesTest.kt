@@ -86,22 +86,19 @@ class TypealiasChangesTest : BaseCompilationTest() {
     @TestMetadata("ic-scenarios/typealias-to-value-class")
     fun testReplacingTypealiasWithValueClass(scenario: ScenarioCreator) {
         scenario {
-            val mod = module("ic-scenarios/typealias-to-value-class")
+            // `@JvmInline` is required on JVM, but cannot be used in non-JVM sources
+            val mod = when (this) {
+                is JvmScenarioDsl -> module("ic-scenarios/typealias-to-value-class")
+                is JsScenarioDsl, is WasmScenarioDsl -> module("ic-scenarios/typealias-to-value-class-klib")
+                else -> error("Unsupported scenario type: ${this@scenario}")
+            }
 
             mod.replaceFileWithVersion("Foo.kt", "change-to-value-class")
             mod.replaceFileWithVersion("Oof.kt", "change-to-value-class")
 
             mod.compile {
                 when (this@scenario) {
-                    is JvmScenarioDsl -> assertCompiledSources("Foo.kt", "Bar.kt", "Oof.kt")
-                    is JsScenarioDsl, is WasmScenarioDsl -> {
-                        // TODO(KT-89851): the klib IC cache does not track typealiases, so `Bar.kt` does not get into
-                        //  the dirty set, and `Oof.kt` is checked against the stale `bar(HashMap<String, String>)`.
-                        expectFailWithError(
-                            ".*Oof\\.kt:\\d+:\\d+ Expression 'Foo\\(hashMapOf\\(\"oof\" to \"bar\"\\)\\)' of type 'Foo' does not conform to value parameter 'foo' of type 'HashMap<String, String>'.*".toRegex()
-                        )
-                        assertCompiledSources("Foo.kt", "Oof.kt")
-                    }
+                    is JvmScenarioDsl, is JsScenarioDsl, is WasmScenarioDsl -> assertCompiledSources("Foo.kt", "Bar.kt", "Oof.kt")
                     else -> error("Unsupported scenario type: ${this@scenario}")
                 }
             }
