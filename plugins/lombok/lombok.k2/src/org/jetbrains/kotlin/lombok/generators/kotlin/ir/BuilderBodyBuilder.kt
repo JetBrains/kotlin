@@ -980,7 +980,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         }
 
     private fun IrSimpleFunction.constructedTypeArguments(): List<IrType> =
-        (returnType as? IrSimpleType)?.arguments?.map { it.typeOrFail } ?: emptyList()
+        (returnType as? IrSimpleType)?.arguments?.mapNotNull { it.typeOrNull } ?: emptyList()
 
     /**
      * Builds the call whose result [buildBuildMethod] returns: the entity constructor, or the
