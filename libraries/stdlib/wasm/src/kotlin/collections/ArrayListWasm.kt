@@ -7,8 +7,10 @@ package kotlin.collections
 
 import kotlin.internal.InlineOnly
 
-@InlineOnly
-internal actual inline fun arrayListInitialCapacityFor(collection: Collection<*>): Int = collection.size
+internal actual object ArrayListCollectionConstructorSupport {
+    @InlineOnly
+    actual inline fun initialCapacity(collection: Collection<*>): Int = collection.size
 
-@InlineOnly
-internal actual inline fun <E> arrayListBackingArrayOrNull(collection: Collection<E>): Array<E>? = null
+    @InlineOnly
+    actual inline fun <E> newBackingArrayOrNull(collection: Collection<E>): Array<E>? = null
+}
