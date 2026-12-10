@@ -12,8 +12,11 @@ package org.jetbrains.kotlin.gradle.targets.web.npm
 import org.gradle.api.Project
 import org.gradle.api.internal.project.ProjectInternal
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
+import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
+import org.jetbrains.kotlin.gradle.dsl.npm.JsNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.WasmJsNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockFileMismatchReport
@@ -42,6 +45,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
@@ -348,6 +352,26 @@ class SharedNpmManagerProjectTest {
             """.trimIndent(),
             actualNodeJsVersions
         )
+    }
+
+    @Test
+    @OptIn(ExperimentalNpmDependencyManagementDsl::class)
+    fun `the settings DSL cannot be passed to the plugin after the plugin has read its npm dependency management`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+            .npmDependencyManagement(KotlinWebPlatformType.JS)
+
+        assertFailsWith<IllegalStateException> {
+            applyKotlinSharedNpmProjectPlugin(
+                root,
+                js = root.objects.newInstance(JsNpmDependencyManagementDsl::class.java),
+                wasmJs = root.objects.newInstance(WasmJsNpmDependencyManagementDsl::class.java),
+            )
+        }
     }
 }
 

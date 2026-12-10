@@ -9,6 +9,7 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.ProjectLayout
+import org.gradle.api.model.ObjectFactory
 import org.gradle.api.plugins.BasePlugin
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.TaskProvider
@@ -16,6 +17,11 @@ import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApiKind.REQUIRES_KNOWLEDGE
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
+import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.npm.JsNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.NpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.WasmJsNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
@@ -33,6 +39,21 @@ import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import javax.inject.Inject
 
 /**
+ * Applies [KotlinSharedNpmProjectPlugin] to [project], with the npm dependency management options
+ * of the `npmDependencyManagement` blocks of the settings DSL. Called by the `org.jetbrains.kotlin.ecosystem` settings plugin.
+ */
+@InternalKotlinGradlePluginApi
+@OptIn(ExperimentalNpmDependencyManagementDsl::class)
+fun applyKotlinSharedNpmProjectPlugin(
+    project: Project,
+    js: JsNpmDependencyManagementDsl,
+    wasmJs: WasmJsNpmDependencyManagementDsl,
+) {
+    project.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+        .useNpmDependencyManagement(js, wasmJs)
+}
+
+/**
  * Creates one shared npm project per platform, JS and WasmJS independently,
  * used to resolve the npm dependencies declared in the subprojects.
  */
@@ -43,7 +64,53 @@ abstract class KotlinSharedNpmProjectPlugin
 internal constructor(
     private val providers: ProviderFactory,
     private val layout: ProjectLayout,
+    private val objects: ObjectFactory,
 ) : Plugin<Project> {
+
+    /**
+     * The npm dependency management options per platform.
+     *
+     * Set by [applyKotlinSharedNpmProjectPlugin] to the settings DSL,
+     * or on the first read of [npmDependencyManagement] to the defaults.
+     */
+    @OptIn(ExperimentalNpmDependencyManagementDsl::class)
+    private var npmDependencyManagements: Map<KotlinWebPlatformType, NpmDependencyManagementDsl>? = null
+
+    /**
+     * The npm dependency management options of [platform].
+     *
+     * Without [applyKotlinSharedNpmProjectPlugin], for example when this plugin is applied directly
+     * or by KGP's fallback for builds without the `org.jetbrains.kotlin.ecosystem` settings plugin,
+     * the defaults, with the lock files in this project's directory.
+     */
+    @OptIn(ExperimentalNpmDependencyManagementDsl::class)
+    internal fun npmDependencyManagement(platform: KotlinWebPlatformType): NpmDependencyManagementDsl {
+        val current = npmDependencyManagements ?: mapOf(
+            KotlinWebPlatformType.JS to defaultNpmDependencyManagement(JsNpmDependencyManagementDsl::class.java),
+            KotlinWebPlatformType.WasmJS to defaultNpmDependencyManagement(WasmJsNpmDependencyManagementDsl::class.java),
+        ).also { npmDependencyManagements = it }
+        return current.getValue(platform)
+    }
+
+    @OptIn(ExperimentalNpmDependencyManagementDsl::class)
+    private fun defaultNpmDependencyManagement(type: Class<out NpmDependencyManagementDsl>): NpmDependencyManagementDsl =
+        objects.newInstance(type).also { setNpmDependencyManagementConventions(it, layout.projectDirectory, providers) }
+
+    /**
+     * Uses the npm dependency management options of the settings DSL, see [applyKotlinSharedNpmProjectPlugin].
+     */
+    @OptIn(ExperimentalNpmDependencyManagementDsl::class)
+    internal fun useNpmDependencyManagement(js: JsNpmDependencyManagementDsl, wasmJs: WasmJsNpmDependencyManagementDsl) {
+        check(npmDependencyManagements == null) {
+            "The npm dependency management options of KotlinSharedNpmProjectPlugin were already read or set. " +
+                    "Set them right after applying the plugin."
+        }
+        npmDependencyManagements = mapOf(
+            KotlinWebPlatformType.JS to js,
+            KotlinWebPlatformType.WasmJS to wasmJs,
+        )
+    }
+
     override fun apply(project: Project) {
         // TODO KT-91824 Warn when several projects apply this plugin.
 
