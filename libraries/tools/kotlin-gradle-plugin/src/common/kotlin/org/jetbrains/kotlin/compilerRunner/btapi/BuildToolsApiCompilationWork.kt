@@ -395,7 +395,7 @@ private fun createRunner(
             metrics,
             JsKlibBuildOperationFactory(compilerArgs),
             icEnv?.let {
-                JsKlibIncrementalConfigurationStrategy(icEnv, workArguments.incrementalModuleInfo, outputDirs)
+                JsKlibIncrementalConfigurationStrategy(icEnv, workArguments.incrementalModuleInfo, outputDirs, compilerVersion)
             } ?: IncrementalConfigurationStrategy.Default,
             daemonJvmArgs,
             compilerArgumentsLogLevel,
@@ -415,7 +415,7 @@ private fun createRunner(
             metrics,
             WasmKlibBuildOperationFactory(compilerArgs),
             icEnv?.let {
-                WasmKlibIncrementalConfigurationStrategy(icEnv, workArguments.incrementalModuleInfo, outputDirs)
+                WasmKlibIncrementalConfigurationStrategy(icEnv, workArguments.incrementalModuleInfo, outputDirs, compilerVersion)
             } ?: IncrementalConfigurationStrategy.Default,
             daemonJvmArgs,
             compilerArgumentsLogLevel,

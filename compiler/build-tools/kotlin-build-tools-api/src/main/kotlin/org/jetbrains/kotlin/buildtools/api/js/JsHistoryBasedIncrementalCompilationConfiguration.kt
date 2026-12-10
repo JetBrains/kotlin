@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfigurati
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
+import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.internal.BaseOption
 import java.nio.file.Path
 
@@ -134,5 +135,17 @@ public interface JsHistoryBasedIncrementalCompilationConfiguration : JsIncrement
          */
         @JvmField
         public val HISTORY_FILE_DIR: Option<Path?> = Option("HISTORY_FILE_DIR", KotlinReleaseVersion(2, 4, 20))
+
+        /**
+         * When this option is enabled and a round of incremental compilation fails with compilation errors, the round is repeated once
+         * with a widened set of dirty source files before the errors are reported.
+         * This recovers from errors caused by unchanged sources that were not recompiled although they depend on the changes,
+         * for example, see KT-89857. At most one such round is performed per build.
+         *
+         * @since 2.5.20
+         */
+        @JvmField
+        @ExperimentalCompilerArgument
+        public val ENABLE_ERROR_RECOVERY_ROUND: Option<Boolean> = Option("ENABLE_ERROR_RECOVERY_ROUND", KotlinReleaseVersion(2, 5, 20))
     }
 }

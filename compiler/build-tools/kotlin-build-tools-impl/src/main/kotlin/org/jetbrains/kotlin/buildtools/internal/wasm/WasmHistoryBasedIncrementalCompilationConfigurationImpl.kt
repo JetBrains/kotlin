@@ -84,5 +84,6 @@ internal class WasmHistoryBasedIncrementalCompilationConfigurationImpl private c
     companion object {
         val ROOT_PROJECT_BUILD_DIR: Option<Path?> = Option("ROOT_PROJECT_BUILD_DIR", null)
         val HISTORY_FILE_DIR: Option<Path?> = Option("HISTORY_FILE_DIR", null)
+        val ENABLE_ERROR_RECOVERY_ROUND: Option<Boolean> = Option("ENABLE_ERROR_RECOVERY_ROUND", true)
     }
 }
