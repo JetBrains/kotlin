@@ -4,7 +4,6 @@ FILE: contextParameterSyntaxWithoutLanguageFeature.kt
     }
     public final fun bar(x: R|kotlin/collections/List<context(kotlin/String) () -> kotlin/Unit>|): R|kotlin/Unit| {
     }
-    context(s: R|kotlin/String|)
     public final class C : R|kotlin/Any| {
         public constructor(): R|C| {
             super<R|kotlin/Any|>()

@@ -147,6 +147,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             syntaxElementTypeSetOf(KotlinSyntaxElementTypes.EQ, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE, KotlinSyntaxElementTypes.SEMICOLON, KotlinSyntaxElementTypes.RPAR)
         private val CONTEXT_PARAMETERS_FOLLOW_SET = syntaxElementTypeSetOf(
             KotlinSyntaxElementTypes.CLASS_KEYWORD,
+            KotlinSyntaxElementTypes.INTERFACE_KEYWORD,
             KotlinSyntaxElementTypes.OBJECT_KEYWORD,
             KotlinSyntaxElementTypes.FUN_MODIFIER,
             KotlinSyntaxElementTypes.VAL_KEYWORD,
@@ -160,6 +161,11 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                     TOP_LEVEL_DECLARATION_FIRST
         private val EOL_OR_SEMICOLON_RBRACE_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.EOL_OR_SEMICOLON, KotlinSyntaxElementTypes.RBRACE)
         private val CLASS_INTERFACE_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.CLASS_KEYWORD, KotlinSyntaxElementTypes.INTERFACE_KEYWORD)
+        private val CLASS_INTERFACE_OBJECT_SET = syntaxElementTypeSetOf(
+            KotlinSyntaxElementTypes.CLASS_KEYWORD,
+            KotlinSyntaxElementTypes.INTERFACE_KEYWORD,
+            KotlinSyntaxElementTypes.OBJECT_KEYWORD,
+        )
 
         fun createForTopLevel(builder: SemanticWhitespaceAwareSyntaxBuilder): KotlinParsing {
             return KotlinParsing(builder, isTopLevel = true, isLazy = true)
@@ -752,9 +758,10 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         modifierKeywords: SyntaxElementTypeSet,
         annotationParsingMode: AnnotationParsingMode,
         noModifiersBefore: SyntaxElementTypeSet,
-        localDeclaration: Boolean = false,
-    ): Boolean {
-        var empty = true
+        localDeclaration: Boolean,
+        contextParameterListsAreErrors: Boolean,
+    ): ModifierListContent {
+        var content = ModifierListContent.EMPTY
         var beforeAnnotationMarker: SyntaxTreeBuilder.Marker?
         while (!eof()) {
             if (at(KotlinSyntaxElementTypes.AT) && annotationParsingMode.allowAnnotations) {
@@ -770,31 +777,51 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                             AnnotationParsingMode.WITH_SIGNIFICANT_WHITESPACE_BEFORE_ARGUMENTS
                         else
                             AnnotationParsingMode.WITH_SIGNIFICANT_WHITESPACE_BEFORE_ARGUMENTS_NO_CONTEXT
-                    doParseModifierListBody(modifierDetector, modifierKeywords, newMode, noModifiersBefore, localDeclaration)
-                    empty = false
-                    break
+                    val restContent = doParseModifierListBody(
+                        modifierDetector, modifierKeywords, newMode, noModifiersBefore, localDeclaration, contextParameterListsAreErrors,
+                    )
+                    return if (content == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST ||
+                        restContent == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST
+                    ) {
+                        ModifierListContent.WITH_CONTEXT_PARAMETER_LIST
+                    } else {
+                        ModifierListContent.WITHOUT_CONTEXT_PARAMETER_LIST
+                    }
                 } else {
                     beforeAnnotationMarker.drop()
                 }
             } else if (atWithRemap(KotlinSyntaxElementTypes.CONTEXT_KEYWORD) && annotationParsingMode.allowContextList && lookahead(1) === KotlinSyntaxElementTypes.LPAR) {
-                val contextMarker = mark()
+                var contextMarker = mark()
                 if (!parseContextParameterList(false) && localDeclaration) {
                     // Rollback the entire context declaration to make it possible to prevent parsing of potential local declarations
                     // that in fact are not declarations (we are trying to parse declarations at first and statements as second).
                     contextMarker.rollbackTo()
                     break
+                } else if (contextParameterListsAreErrors) {
+                    // Keep the tokens of the list, but not its context parameters, which have no meaning in this position
+                    val finishOffset = builder.currentOffset
+                    contextMarker.rollbackTo()
+                    contextMarker = mark()
+                    while (!eof() && builder.currentOffset < finishOffset) {
+                        advance()
+                    }
+                    contextMarker.error("Context parameters on classes are unsupported")
                 } else {
                     contextMarker.drop()
                 }
+                content = ModifierListContent.WITH_CONTEXT_PARAMETER_LIST
+                continue
             } else if (tryParseModifier(modifierDetector, noModifiersBefore, modifierKeywords)) {
                 // modifier advanced
             } else {
                 break
             }
-            empty = false
+            if (content == ModifierListContent.EMPTY) {
+                content = ModifierListContent.WITHOUT_CONTEXT_PARAMETER_LIST
+            }
         }
 
-        return empty
+        return content
     }
 
     private fun doParseModifierList(
@@ -804,23 +831,46 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         noModifiersBefore: SyntaxElementTypeSet,
         localDeclaration: Boolean = false,
     ): Boolean {
-        val list = mark()
+        var list = mark()
 
-        val empty = doParseModifierListBody(
+        var content = doParseModifierListBody(
             modifierDetector,
             modifierKeywords,
             annotationParsingMode,
             noModifiersBefore,
             localDeclaration,
+            contextParameterListsAreErrors = false,
         )
 
-        if (empty) {
+        // Context parameters on classes, interfaces and objects are unsupported, so their context parameter lists are syntax errors.
+        // Only the declaration keyword tells that, so parse the modifier list again.
+        if (content == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST && atClassAfterModifierList(modifierDetector)) {
+            list.rollbackTo()
+            list = mark()
+            content = doParseModifierListBody(
+                modifierDetector,
+                modifierKeywords,
+                annotationParsingMode,
+                noModifiersBefore,
+                localDeclaration,
+                contextParameterListsAreErrors = true,
+            )
+        }
+
+        if (content == ModifierListContent.EMPTY) {
             list.drop()
         } else {
             list.done(KotlinSyntaxElementTypes.MODIFIER_LIST)
         }
-        return !empty
+        return content != ModifierListContent.EMPTY
     }
+
+    /**
+     * Returns whether a class, interface or object follows the parsed modifier list, including an enum class without
+     * the `class` keyword, which [parseCommonDeclaration] parses as a class with an error.
+     */
+    private fun atClassAfterModifierList(modifierDetector: ModifierDetector?): Boolean =
+        atSet(CLASS_INTERFACE_OBJECT_SET) || modifierDetector?.isEnumDetected == true && at(KotlinSyntaxElementTypes.IDENTIFIER)
 
     private fun tryParseModifier(
         modifierDetector: ModifierDetector?,
@@ -1348,6 +1398,12 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             }
         }
         return false
+    }
+
+    private enum class ModifierListContent {
+        EMPTY,
+        WITHOUT_CONTEXT_PARAMETER_LIST,
+        WITH_CONTEXT_PARAMETER_LIST,
     }
 
     private enum class ParseEnumEntryResult {

@@ -11,14 +11,12 @@ FILE: [ResolvedTo(BODY_RESOLVE)] annotationOnReceiver.kt
         public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/Int| {
             ^ Int(0)
         }
-    context([ResolvedTo(BODY_RESOLVE)] R|kotlin/collections/List<@<ERROR TYPE REF: Symbol not found for ContextReceiverAnnotation>()  kotlin/Short>|, [ResolvedTo(BODY_RESOLVE)] R|kotlin/collections/List<@<ERROR TYPE REF: Symbol not found for ContextReceiverAnnotation>()  ERROR CLASS: Symbol not found for UInt>|)
     public final [ResolvedTo(BODY_RESOLVE)] class MyClass : R|kotlin/Any| {
         public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=MyClass] constructor(): R|MyClass| {
             super<R|kotlin/Any|>()
         }
 
     }
-    context([ResolvedTo(ANNOTATION_ARGUMENTS)] R|kotlin/collections/List<@<ERROR TYPE REF: Symbol not found for ContextReceiverAnnotation>()  kotlin/Short>|, [ResolvedTo(ANNOTATION_ARGUMENTS)] R|kotlin/collections/List<@<ERROR TYPE REF: Symbol not found for ContextReceiverAnnotation>()  ERROR CLASS: Symbol not found for UInt>|)
     public final [ResolvedTo(ANNOTATION_ARGUMENTS)] class MyClassWithExplicitConstructor : R|kotlin/Any| {
         public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=MyClassWithExplicitConstructor] constructor(): R|MyClassWithExplicitConstructor| {
             super<R|kotlin/Any|>()

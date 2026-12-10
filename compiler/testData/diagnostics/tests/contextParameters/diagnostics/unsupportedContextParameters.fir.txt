@@ -1,5 +1,4 @@
 FILE: unsupportedContextParameters.kt
-    context(<unused var>: R|kotlin/String|)
     public final class C : R|kotlin/Any| {
         context(<unused var>: R|kotlin/String|)
         public constructor(): R|C| {
@@ -17,10 +16,8 @@ FILE: unsupportedContextParameters.kt
         }
 
     }
-    context(<unused var>: R|kotlin/String|)
     public abstract interface I : R|kotlin/Any| {
     }
-    context(<unused var>: R|kotlin/String|)
     public final enum class E : R|kotlin/Enum<E>| {
         private constructor(): R|E| {
             super<R|kotlin/Enum<E>|>()
@@ -36,14 +33,12 @@ FILE: unsupportedContextParameters.kt
             public static get(): R|kotlin/enums/EnumEntries<E>|
 
     }
-    context(<unused var>: R|kotlin/String|)
     public final annotation class A : R|kotlin/Annotation| {
         public constructor(): R|A| {
             super<R|kotlin/Any|>()
         }
 
     }
-    context(<unused var>: R|kotlin/String|)
     public final object O : R|kotlin/Any| {
         private constructor(): R|O| {
             super<R|kotlin/Any|>()
@@ -118,7 +113,6 @@ FILE: unsupportedContextParameters.kt
     context(R|kotlin/String|)
     public final fun missingName(): R|kotlin/Unit| {
     }
-    context(R|kotlin/String|)
     public final class ClassWithContextReceiverSyntax : R|kotlin/Any| {
         context(R|kotlin/String|)
         public constructor(): R|ClassWithContextReceiverSyntax| {
@@ -126,7 +120,6 @@ FILE: unsupportedContextParameters.kt
         }
 
     }
-    context(x: R|kotlin/String| = ERROR_EXPR(Context parameters cannot have default values))
     public final class ClassWithContextDefaultValue : R|kotlin/Any| {
         public constructor(): R|ClassWithContextDefaultValue| {
             super<R|kotlin/Any|>()

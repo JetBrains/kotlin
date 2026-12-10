@@ -5,29 +5,24 @@ FILE: onClassifierDeclaration.kt
         }
 
     }
-    context(c: R|A|)
     public final class Test1 : R|kotlin/Any| {
         public constructor(): R|Test1| {
             super<R|kotlin/Any|>()
         }
 
     }
-    context(c: R|A|)
     public final object Test2 : R|kotlin/Any| {
         private constructor(): R|Test2| {
             super<R|kotlin/Any|>()
         }
 
     }
-    context(c: R|A|)
     public abstract interface Test3 : R|kotlin/Any| {
     }
-    context(c: R|A|)
     public abstract fun interface Test4 : R|kotlin/Any| {
         public abstract fun foo(): R|kotlin/Unit|
 
     }
-    context(c: R|A|)
     public final data class Test5 : R|kotlin/Any| {
         public constructor(a: R|kotlin/Int|): R|Test5| {
             super<R|kotlin/Any|>()
@@ -41,14 +36,12 @@ FILE: onClassifierDeclaration.kt
         public final fun copy(a: R|kotlin/Int| = this@R|/Test5|.R|/Test5.a|): R|Test5|
 
     }
-    context(c: R|A|)
     public final data object Test6 : R|kotlin/Any| {
         private constructor(): R|Test6| {
             super<R|kotlin/Any|>()
         }
 
     }
-    context(c: R|A|)
     public final enum class Test7 : R|kotlin/Enum<Test7>| {
         private constructor(): R|Test7| {
             super<R|kotlin/Enum<Test7>|>()
@@ -65,7 +58,6 @@ FILE: onClassifierDeclaration.kt
             public static get(): R|kotlin/enums/EnumEntries<Test7>|
 
     }
-    context(c: R|A|)
     @R|kotlin/jvm/JvmInline|() public final inline value class Test8 : R|kotlin/Any| {
         public constructor(a: R|kotlin/Int|): R|Test8| {
             super<R|kotlin/Any|>()
@@ -75,14 +67,12 @@ FILE: onClassifierDeclaration.kt
             public get(): R|kotlin/Int|
 
     }
-    context(c: R|A|)
     public final annotation class Test9 : R|kotlin/Annotation| {
         public constructor(): R|Test9| {
             super<R|kotlin/Any|>()
         }
 
     }
-    context(c: R|A|)
     public final class Test10<T> : R|kotlin/Any| {
         public constructor<T>(): R|Test10<T>| {
             super<R|kotlin/Any|>()
@@ -94,7 +84,6 @@ FILE: onClassifierDeclaration.kt
             super<R|kotlin/Any|>()
         }
 
-        context(c: R|A|)
         public final class Nested : R|kotlin/Any| {
             public constructor(): R|Test11.Nested| {
                 super<R|kotlin/Any|>()
@@ -102,7 +91,6 @@ FILE: onClassifierDeclaration.kt
 
         }
 
-        context(c: R|A|)
         public final inner class Inner : R|kotlin/Any| {
             public Test11.constructor(): R|Test11.Inner| {
                 super<R|kotlin/Any|>()
@@ -110,7 +98,6 @@ FILE: onClassifierDeclaration.kt
 
         }
 
-        context(c: R|A|)
         public final object Obj : R|kotlin/Any| {
             private constructor(): R|Test11.Obj| {
                 super<R|kotlin/Any|>()
@@ -118,7 +105,6 @@ FILE: onClassifierDeclaration.kt
 
         }
 
-        context(c: R|A|)
         public final companion object Companion : R|kotlin/Any| {
             private constructor(): R|Test11.Companion| {
                 super<R|kotlin/Any|>()
@@ -136,21 +122,18 @@ FILE: onClassifierDeclaration.kt
 
     }
     public final typealias Test13 = R|kotlin/String|
-    context(c: R|A|, d: R|A|)
     public final class Test14 : R|kotlin/Any| {
         public constructor(): R|Test14| {
             super<R|kotlin/Any|>()
         }
 
     }
-    context(R|A|)
     public final class Test15 : R|kotlin/Any| {
         public constructor(): R|Test15| {
             super<R|kotlin/Any|>()
         }
 
     }
-    context(c: R|A|)
     public final enum class Test20 : R|kotlin/Enum<Test20>| {
         private constructor(): R|Test20| {
             super<R|kotlin/Enum<Test20>|>()
@@ -168,7 +151,6 @@ FILE: onClassifierDeclaration.kt
 
     }
     public final fun local(): R|kotlin/Unit| {
-        context(c: R|A|)
         local final class Test16 : R|kotlin/Any| {
             public constructor(): R|<local>/Test16| {
                 super<R|kotlin/Any|>()
@@ -176,7 +158,6 @@ FILE: onClassifierDeclaration.kt
 
         }
 
-        context(c: R|A|)
         local final object Test17 : R|kotlin/Any| {
             private constructor(): R|<local>/Test17| {
                 super<R|kotlin/Any|>()
@@ -184,7 +165,6 @@ FILE: onClassifierDeclaration.kt
 
         }
 
-        context(c: R|A|)
         local abstract interface Test18 : R|kotlin/Any| {
         }
 

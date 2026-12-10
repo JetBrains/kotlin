@@ -1411,18 +1411,6 @@ public class FirIdeNormalAnalysisSourceLikeModuleReferenceShortenerTestGenerated
       }
 
       @Test
-      @TestMetadata("contextReceiver.kt")
-      public void testContextReceiver() {
-        run("contextReceiver.kt");
-      }
-
-      @Test
-      @TestMetadata("contextReceiver_nested.kt")
-      public void testContextReceiver_nested() {
-        run("contextReceiver_nested.kt");
-      }
-
-      @Test
       @TestMetadata("primaryConstructorParameter.kt")
       public void testPrimaryConstructorParameter() {
         run("primaryConstructorParameter.kt");

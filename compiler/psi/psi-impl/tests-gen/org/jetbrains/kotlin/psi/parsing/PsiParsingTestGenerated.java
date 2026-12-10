@@ -2464,12 +2464,6 @@ public class PsiParsingTestGenerated extends AbstractPsiParsingTest {
     }
 
     @Test
-    @TestMetadata("contextReceiversOnClass.kt")
-    public void testContextReceiversOnClass() {
-      run("contextReceiversOnClass.kt");
-    }
-
-    @Test
     @TestMetadata("contextReceiversOnFunctionType.kt")
     public void testContextReceiversOnFunctionType() {
       run("contextReceiversOnFunctionType.kt");
