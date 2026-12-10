@@ -11,7 +11,7 @@ FILE: [ResolvedTo(BODY_RESOLVE)] assignmentAfterPosition.kt
         R|<local>/a|
         R|<local>/a| = Int(43)
         R|/consume|(<L> = [ResolvedTo(BODY_RESOLVE)] consume@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
-            R|/takeInt|(R|<local>/a|)
+            R|/takeInt<Inapplicable(UNSTABLE_SMARTCAST): /takeInt>#|(R|<local>/a|)
         }
         )
         R|<local>/a| = String(str)
