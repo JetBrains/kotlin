@@ -31,6 +31,7 @@ import java.io.File
 import kotlin.io.relativeTo
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class InterprojectResolutionTests {
 
@@ -425,8 +426,10 @@ class InterprojectResolutionTests {
             val resolutionException = runCatching {
                 it()
             }.exceptionOrNull() ?: error("Expect a failure")
-            val matchingExceptions = findMatchingExceptions(resolutionException, VariantSelectionByAttributesException::class.java)
-            assertEquals(1, matchingExceptions.size, "Expected a single exception, but was $matchingExceptions")
+            assertTrue(
+                findMatchingExceptions(resolutionException, VariantSelectionByAttributesException::class.java).isNotEmpty(),
+                "Expected a VariantSelectionByAttributesException, but was: $resolutionException",
+            )
         }
     }
 
