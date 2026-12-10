@@ -1,0 +1,2 @@
+@kotlin.Deprecated(message = "", level = kotlin.DeprecationLevel.WARNING)
+const val X: kotlin.Int

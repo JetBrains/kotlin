@@ -194,6 +194,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByFqNameTestGenerated 
   }
 
   @Test
+  @TestMetadata("interfaceAnnotationsMethodNameClashFromLibrary.kt")
+  public void testInterfaceAnnotationsMethodNameClashFromLibrary() {
+    run("interfaceAnnotationsMethodNameClashFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("iterator.kt")
   public void testIterator() {
     run("iterator.kt");
