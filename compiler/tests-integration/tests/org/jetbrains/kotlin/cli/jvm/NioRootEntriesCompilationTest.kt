@@ -5,9 +5,12 @@
 
 package org.jetbrains.kotlin.cli.jvm
 
+import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.common.ExitCode
+import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
 import org.jetbrains.kotlin.test.CompilerTestUtil
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -225,6 +228,130 @@ class NioRootEntriesCompilationTest : JvmDependenciesIndexContractTestBase() {
         usesAuto.writeText("package app\n\nimport auto.Util\n\nfun call(): Int = Util.answer()\n")
         assertCompilesTheSameInBothModes(
             "automatic-module", listOf(autoAppModuleInfo, usesAuto), extraArgs = listOf("-Xmodule-path=$autoJar")
+        )
+    }
+
+    @Test
+    fun versionedModuleDescriptorDoesNotExportPackage() {
+        assumeJdk11OrNewer()
+
+        val libOut = tempDir.resolve("versionedOut").createDirectories()
+        val libModuleInfo = tempDir.resolve("versioned/module-info.java").apply { parent.createDirectories() }
+        libModuleInfo.writeText("module lib {\n    exports lib.api;\n}\n")
+        val api = tempDir.resolve("versioned/lib/api/Api.java").apply { parent.createDirectories() }
+        api.writeText("package lib.api;\n\npublic class Api {\n    public static int answer() { return 42; }\n}\n")
+        val hidden = tempDir.resolve("versioned/lib/internal/Hidden.java").apply { parent.createDirectories() }
+        hidden.writeText("package lib.internal;\n\npublic class Hidden {\n    public static int secret() { return 1; }\n}\n")
+        javac("--release", "11", "-d", libOut.toString(), libModuleInfo.toString(), api.toString(), hidden.toString())
+        val versionedDescriptor = libOut.resolve("META-INF/versions/11/module-info.class")
+        versionedDescriptor.parent.createDirectories()
+        Files.move(libOut.resolve("module-info.class"), versionedDescriptor)
+        val libJar = zipDir(
+            libOut,
+            tempDir.resolve("versioned.jar"),
+            manifest = Manifest().apply {
+                mainAttributes.putValue("Manifest-Version", "1.0")
+                mainAttributes.putValue("Multi-Release", "true")
+            },
+        )
+
+        val appModuleInfo = tempDir.resolve("versionedApp/module-info.java").apply { parent.createDirectories() }
+        appModuleInfo.writeText("module app {\n    requires kotlin.stdlib;\n    requires lib;\n}\n")
+        val usesApi = tempDir.resolve("versionedApp/usesApi.kt")
+        usesApi.writeText("package app\n\nimport lib.api.Api\n\nfun call(): Int = Api.answer()\n")
+        val usesHidden = tempDir.resolve("versionedApp/usesHidden.kt")
+        usesHidden.writeText("package app\n\nimport lib.internal.Hidden\n\nfun call(): Int = Hidden.secret()\n")
+
+        assertCompilesTheSameInBothModes(
+            "versioned-ok", listOf(appModuleInfo, usesApi), extraArgs = listOf("-Xmodule-path=$libJar")
+        )
+        val [nio, _] = assertCompilesTheSameInBothModes(
+            "versioned-bad",
+            listOf(appModuleInfo, usesHidden),
+            expectedExitCode = ExitCode.COMPILATION_ERROR,
+            extraArgs = listOf("-Xmodule-path=$libJar"),
+        )
+        assertTrue("does not export package 'lib.internal'" in nio.messages) { nio.messages }
+    }
+
+    @Test
+    fun automaticModuleIsNotReadableWithoutRequires() {
+        assumeJdk11OrNewer()
+
+        val autoOut = tempDir.resolve("autoNegativeOut").createDirectories()
+        val util = tempDir.resolve("autoNegative/auto/Util.java").apply { parent.createDirectories() }
+        util.writeText("package auto;\n\npublic class Util {\n    public static int answer() { return 1; }\n}\n")
+        javac("-d", autoOut.toString(), util.toString())
+        val autoJar = zipDir(
+            autoOut,
+            tempDir.resolve("autoNegative.jar"),
+            manifest = Manifest().apply {
+                mainAttributes.putValue("Manifest-Version", "1.0")
+                mainAttributes.putValue("Automatic-Module-Name", "auto.lib")
+            },
+        )
+
+        val appModuleInfo = tempDir.resolve("autoNegativeApp/module-info.java").apply { parent.createDirectories() }
+        appModuleInfo.writeText("module app {\n    requires kotlin.stdlib;\n}\n")
+        val usesAuto = tempDir.resolve("autoNegativeApp/usesAuto.kt")
+        usesAuto.writeText("package app\n\nimport auto.Util\n\nfun call(): Int = Util.answer()\n")
+        val [nio, _] = assertCompilesTheSameInBothModes(
+            "automatic-module-not-read",
+            listOf(appModuleInfo, usesAuto),
+            expectedExitCode = ExitCode.COMPILATION_ERROR,
+            extraArgs = listOf("-Xmodule-path=$autoJar"),
+        )
+        assertTrue("symbol is declared in module 'auto.lib', which the current module does not depend on" in nio.messages) { nio.messages }
+    }
+
+    /** What the daemon and BTA call between compilations (`clearJarCache`, `finishProjectCompilation`). */
+    @OptIn(CoreEnvironmentDeprecation::class)
+    private fun idleCleanup() {
+        KotlinCoreApplicationEnvironment.instance?.idleCleanup()
+    }
+
+    @Test
+    fun retargetedClasspathSymlinkIsNotServedFromStaleArchive() {
+        val dirA = tempDir.resolve("symA").createDirectories()
+        val dirB = tempDir.resolve("symB").createDirectories()
+        val cWithA = tempDir.resolve("SymWithA.kt")
+        cWithA.writeText("package p\n\nclass C { fun a() = 1 }\n")
+        val cWithB = tempDir.resolve("SymWithB.kt")
+        cWithB.writeText("package p\n\nclass C { fun b() = 2 }\n")
+        CompilerTestUtil.executeCompilerAssertSuccessful(K2JVMCompiler(), listOf(cWithA.toString(), "-d", dirA.toString()))
+        CompilerTestUtil.executeCompilerAssertSuccessful(K2JVMCompiler(), listOf(cWithB.toString(), "-d", dirB.toString()))
+        val jarA = zipDir(dirA, tempDir.resolve("symA.jar"))
+        val jarB = zipDir(dirB, tempDir.resolve("symB.jar"))
+
+        val usesA = tempDir.resolve("symUsesA.kt")
+        usesA.writeText("package p\n\nfun call(): Int = C().a()\n")
+        val usesB = tempDir.resolve("symUsesB.kt")
+        usesB.writeText("package p\n\nfun call(): Int = C().b()\n")
+
+        val link = tempDir.resolve("link.jar")
+        try {
+            Files.createSymbolicLink(link, jarA)
+        } catch (e: UnsupportedOperationException) {
+            assumeTrue(false, "symbolic links are not supported: $e")
+        } catch (e: java.io.IOException) {
+            assumeTrue(false, "symbolic links are not available: $e")
+        }
+        assertCompilesTheSameInBothModes("symlink-a-uses-a", listOf(usesA), classpath = link.toString())
+        assertCompilesTheSameInBothModes(
+            "symlink-a-uses-b", listOf(usesB), expectedExitCode = ExitCode.COMPILATION_ERROR, classpath = link.toString()
+        )
+
+        idleCleanup()
+        Files.delete(link)
+        assertCompilesTheSameInBothModes(
+            "symlink-deleted", listOf(usesA), expectedExitCode = ExitCode.COMPILATION_ERROR, classpath = link.toString()
+        )
+
+        idleCleanup()
+        Files.createSymbolicLink(link, jarB)
+        assertCompilesTheSameInBothModes("symlink-b-uses-b", listOf(usesB), classpath = link.toString())
+        assertCompilesTheSameInBothModes(
+            "symlink-b-uses-a", listOf(usesA), expectedExitCode = ExitCode.COMPILATION_ERROR, classpath = link.toString()
         )
     }
 
