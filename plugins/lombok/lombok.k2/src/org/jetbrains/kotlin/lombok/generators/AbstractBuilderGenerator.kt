@@ -676,8 +676,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                     // toBuilder() is always an instance method, so the class type parameters are
                     // already provided by the dispatch receiver. The method must not introduce its
                     // own independent type parameters — otherwise call-site inference would fail.
-                    createJavaOrKotlinMemberFunction(
-                        owner = containingClassSymbol,
+                    containingClassSymbol.createJavaOrKotlinMemberFunction(
                         name = name,
                         valueParameters = emptyList(),
                         returnTypeRef = @OptIn(SymbolInternals::class) createBuilderType(entitySymbol.typeParameterSymbols.map { it.fir }).toFirResolvedTypeRef(),
@@ -932,8 +931,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
         val visibility = builder.builderFunctionsVisibility(builderSymbol) ?: return
 
         addFunctionIfNotClashingWithSources(setterName, existingFunctionNames, allowGeneratedClash = allowSetterClashes) {
-            createJavaOrKotlinMemberFunction(
-                owner = builderSymbol,
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 name = it,
                 valueParameters = listOf(
                     ConeLombokValueParameter(
@@ -1083,8 +1081,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
 
         val singularSetterName = nameInSingularForm.toMethodName(builder)
         addFunctionIfNotClashingWithSources(singularSetterName, existingFunctionNames, allowGeneratedClash = allowSetterClashes) {
-            createJavaOrKotlinMemberFunction(
-                owner = builderSymbol,
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 name = it,
                 valueParameters = valueParameters,
                 returnTypeRef = builderType,
@@ -1126,8 +1123,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 ).toFirResolvedTypeRef()
             }
 
-            createJavaOrKotlinMemberFunction(
-                owner = builderSymbol,
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 name = name,
                 valueParameters = listOf(ConeLombokValueParameter(item.name, addMultipleParameterTypeRef)),
                 returnTypeRef = builderType,
@@ -1140,8 +1136,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
 
         val clearMethodName = item.name.toClearMethodName()
         addFunctionIfNotClashingWithSources(clearMethodName, existingFunctionNames, allowGeneratedClash = false) {
-            createJavaOrKotlinMemberFunction(
-                owner = builderSymbol,
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 name = it,
                 valueParameters = emptyList(),
                 returnTypeRef = builderType,
