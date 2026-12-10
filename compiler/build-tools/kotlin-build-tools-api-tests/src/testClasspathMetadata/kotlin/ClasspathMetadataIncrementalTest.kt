@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.model.ScenarioCreator
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.*
 import org.jetbrains.kotlin.buildtools.tests.compilation.util.compile
 import org.jetbrains.kotlin.test.TestMetadata
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
@@ -252,6 +253,18 @@ internal class ClasspathMetadataIncrementalTest : BaseCompilationTest() {
                 expectFailWithError(".*commonMain/result\\.kt:6:25 Unresolved reference 'A1'.*".toRegex())
                 assertCompiledSources("commonMain/result.kt")
             }
+        }
+    }
+
+    @DefaultStrategyAndPlatformAgnosticScenarioTest
+    @DisplayName("KT-92405: calling constructor of precompiled common class")
+    @TestMetadata("common-class-constructor")
+    @Disabled
+    fun testCommonClassConstructor(scenario: ScenarioCreator) {
+        scenario {
+            val module = kmpModule("common-class-constructor")
+            module.replaceFileWithVersion("platformMain/use.kt", "change")
+            module.compile()
         }
     }
 }
