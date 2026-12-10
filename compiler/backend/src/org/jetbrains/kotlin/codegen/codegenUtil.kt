@@ -10,7 +10,9 @@ import org.jetbrains.kotlin.codegen.inline.ReifiedTypeInliner
 import org.jetbrains.kotlin.codegen.inline.ReifiedTypeParametersUsages
 import org.jetbrains.kotlin.codegen.intrinsics.IntrinsicMethods
 import org.jetbrains.kotlin.codegen.intrinsics.TypeIntrinsics
+import org.jetbrains.kotlin.codegen.state.JvmBackendConfig
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.arguments
@@ -68,7 +70,7 @@ fun ReifiedTypeInliner.IntrinsicsSupport.generateAsCast(v: InstructionAdapter, t
 private fun ReifiedTypeInliner.IntrinsicsSupport.generateNullCheckForNonSafeAs(v: InstructionAdapter, type: IrType, asmType: Type) {
     with(v) {
         dup()
-        if (config.useOptimizedNullCastMessages(isInInlineScope)) {
+        if (config.shouldUseOptimizedNullCastMessages(type, isInInlineScope)) {
             aconst(asmType)
             invokestatic(IntrinsicMethods.INTRINSICS_CLASS_NAME, "checkNotNullInCast", "(Ljava/lang/Object;Ljava/lang/Class;)V", false)
         } else {
@@ -85,6 +87,11 @@ private fun ReifiedTypeInliner.IntrinsicsSupport.generateNullCheckForNonSafeAs(v
         }
     }
 }
+
+fun JvmBackendConfig.shouldUseOptimizedNullCastMessages(type: IrType, inInlineScope: Boolean): Boolean =
+    isOptimizedNullCastMessagesEnabled(inInlineScope) &&
+            // Keep more detailed messages for types with generic arguments and type-parameter-based types.
+            type is IrSimpleType && type.classifierOrNull is IrClassSymbol && type.arguments.isEmpty()
 
 class JvmKotlinType(val type: Type, val irType: IrType? = null)
 

@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.backend.common.lower.at
 import org.jetbrains.kotlin.backend.common.lower.irNot
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClassType
+import org.jetbrains.kotlin.codegen.shouldUseOptimizedNullCastMessages
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
@@ -82,14 +83,14 @@ internal class TypeOperatorLowering(private val backendContext: JvmBackendContex
                     (scope.scopeOwnerSymbol.owner as? IrDeclaration)?.inlineScopeVisibility != null
                 val symbols = backendContext.symbols
                 irLetS(argument, irType = context.irBuiltIns.anyNType) { tmp ->
-                    if (backendContext.config.useOptimizedNullCastMessages(inInlineScope)) {
+                    if (backendContext.config.shouldUseOptimizedNullCastMessages(type, inInlineScope)) {
                         irBlock(resultType = type) {
                             +irCall(symbols.checkNotNullInCast).apply {
                                 arguments[0] = irGet(tmp.owner)
                                 arguments[1] = irGet(
                                     symbols.javaLangClass.starProjectedType, receiver = null, symbols.kClassJavaObjectTypeGetter.symbol,
                                 ).apply {
-                                    arguments[0] = kClassReference(type.eraseIfTypeParameter())
+                                    arguments[0] = kClassReference(type)
                                 }
                             }
                             +irAs(irGet(tmp.owner), type.makeNullable())

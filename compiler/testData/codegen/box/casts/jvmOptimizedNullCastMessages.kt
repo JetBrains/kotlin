@@ -39,23 +39,23 @@ fun box(): String {
     assertEquals("kotlin.String", test { nil as String })
     assertEquals("kotlin.Int", test { nil as Int })
     assertEquals("kotlin.IntArray", test { nil as IntArray })
-    assertEquals("kotlin.Array", test { nil as Array<Int> })
-    assertEquals("kotlin.collections.List", test { nil as List<C> })
-    assertEquals("kotlin.collections.List", test { nil as MutableList<C> })
-    assertEquals("kotlin.Function0", test { nil as () -> Unit })
+    assertEquals("kotlin.Array<kotlin.Int>", test { nil as Array<Int> })
+    assertEquals("kotlin.collections.List<test.C>", test { nil as List<C> })
+    assertEquals("kotlin.collections.MutableList<test.C>", test { nil as MutableList<C> })
+    assertEquals("kotlin.Function0<kotlin.Unit>", test { nil as () -> Unit })
 
-    assertEquals("kotlin.Any", test { nil.castUnchecked<Number>() })
-    assertEquals("kotlin.Number", test { nil.castUncheckedNumber<Int>() })
+    assertEquals("U of test.TestKt.castUnchecked", test { nil.castUnchecked<Number>() })
+    assertEquals("U of test.TestKt.castUncheckedNumber", test { nil.castUncheckedNumber<Int>() })
 
     assertEquals("test.C", test { nil.cast<C>() })
     assertEquals("test.C.Nested", test { nil.cast<C.Nested>() })
     assertEquals("kotlin.String", test { nil.cast<String>() })
     assertEquals("kotlin.Int", test { nil.cast<Int>() })
     assertEquals("kotlin.IntArray", test { nil.cast<IntArray>() })
-    assertEquals("kotlin.Array", test { nil.cast<Array<Int>>() })
-    assertEquals("kotlin.Array", test { nil.castArray<C>() })
-    assertEquals("kotlin.collections.List", test { nil.cast<List<C>>() })
-    assertEquals("kotlin.collections.List", test { nil.cast<MutableList<C>>() })
+    assertEquals("kotlin.Array<kotlin.Int>", test { nil.cast<Array<Int>>() })
+    assertEquals("kotlin.Array<T of test.TestKt.castArray>", test { nil.castArray<C>() })
+    assertEquals("kotlin.collections.List<test.C>", test { nil.cast<List<C>>() })
+    assertEquals("kotlin.collections.MutableList<test.C>", test { nil.cast<MutableList<C>>() })
 
     return "OK"
 }

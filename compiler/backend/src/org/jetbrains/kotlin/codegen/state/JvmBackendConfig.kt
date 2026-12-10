@@ -53,7 +53,7 @@ class JvmBackendConfig(configuration: CompilerConfiguration) {
         languageVersionSettings.apiVersion >= ApiVersion.KOTLIN_1_4 &&
                 !configuration.getBoolean(JVMConfigurationKeys.NO_UNIFIED_NULL_CHECKS)
 
-    fun useOptimizedNullCastMessages(inInlineScope: Boolean): Boolean =
+    fun isOptimizedNullCastMessagesEnabled(inInlineScope: Boolean): Boolean =
         languageVersionSettings.supportsFeature(LanguageFeature.JvmOptimizedNullCastMessages) &&
                 (!inInlineScope || languageVersionSettings.supportsFeature(LanguageFeature.JvmOptimizedNullCastMessagesInInlineFunctions))
 
