@@ -1302,6 +1302,7 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         assertEquals("unspecified", packageJson.version, "version of $file")
         assertEquals(true, packageJson.private, "private of $file")
         assertEquals(workspaces, packageJson.workspaces?.toList(), "workspaces of $file")
+        assertNull(packageJson.overrides, "overrides of $file, when none are configured")
     }
 
     private fun assertWorkspacePackageJson(
