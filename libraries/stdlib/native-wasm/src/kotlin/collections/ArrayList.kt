@@ -64,12 +64,12 @@ public actual constructor(initialCapacity: Int) : MutableList<E>, RandomAccess, 
     private var backing = arrayOfUninitializedElements<E>(initialCapacity)
     private var length = 0
     private var isReadOnly = false
-    private companion object {
-        private val Empty = ArrayList<Nothing>(0).also { it.isReadOnly = true }
-    }
 
     companion {
-        internal fun <E> fromCollectionFast(elements: Collection<E>): ArrayList<E> =
+        private val Empty = ArrayList<Nothing>(0).also { it.isReadOnly = true }
+
+        /** Only use this on collections that won't change during the execution of this function */
+        internal fun <E> fromStableCollection(elements: Collection<E>): ArrayList<E> =
             ArrayList<E>(elements.size).apply {
                 addAll(elements)
             }
