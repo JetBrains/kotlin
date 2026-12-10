@@ -531,7 +531,6 @@ object FirErrors : KtDiagnosticsContainer() {
     val NAMED_CONTEXT_PARAMETER_IN_FUNCTION_TYPE: KtDiagnosticFactory0 = KtDiagnosticFactory0("NAMED_CONTEXT_PARAMETER_IN_FUNCTION_TYPE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val CONTEXT_PARAMETER_WITH_DEFAULT: KtDiagnosticFactory0 = KtDiagnosticFactory0("CONTEXT_PARAMETER_WITH_DEFAULT", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val UNSUPPORTED_CONTEXTUAL_DECLARATION_CALL: KtDiagnosticFactory0 = KtDiagnosticFactory0("UNSUPPORTED_CONTEXTUAL_DECLARATION_CALL", ERROR, PositioningStrategyKinds.NAME_IDENTIFIER, getRendererFactory())
-    val AMBIGUOUS_CALL_WITH_IMPLICIT_CONTEXT_RECEIVER: KtDiagnosticFactory0 = KtDiagnosticFactory0("AMBIGUOUS_CALL_WITH_IMPLICIT_CONTEXT_RECEIVER", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val COROUTINE_CONTEXT_AS_CONTEXT_PARAMETER_IS_RESERVED: KtDiagnosticFactory0 = KtDiagnosticFactory0("COROUTINE_CONTEXT_AS_CONTEXT_PARAMETER_IS_RESERVED", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
 
     // Types & type parameters

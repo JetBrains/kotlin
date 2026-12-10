@@ -24,7 +24,6 @@ class FlatSignature<out T>(
     val origin: T,
     val typeParameters: Collection<TypeParameterMarker>,
     val hasExtensionReceiver: Boolean,
-    val contextReceiverCount: Int,
     val hasVarargs: Boolean,
     val numDefaults: Int,
     val isExpect: Boolean,
@@ -38,13 +37,12 @@ class FlatSignature<out T>(
         typeParameters: Collection<TypeParameterMarker>,
         valueParameterTypes: List<KotlinTypeMarker?>,
         hasExtensionReceiver: Boolean,
-        contextReceiverCount: Int,
         hasVarargs: Boolean,
         numDefaults: Int,
         isExpect: Boolean,
         isSyntheticMember: Boolean,
     ) : this(
-        origin, typeParameters, hasExtensionReceiver, contextReceiverCount, hasVarargs, numDefaults, isExpect,
+        origin, typeParameters, hasExtensionReceiver, hasVarargs, numDefaults, isExpect,
         isSyntheticMember, valueParameterTypes.map(::TypeWithConversion)
     )
 
@@ -108,16 +106,8 @@ private fun <T> FlatSignatureComparisonState.isValueParameterTypeEquallyOrMoreSp
     general: FlatSignature<T>,
     typeKindSelector: (TypeWithConversion?) -> KotlinTypeMarker?,
 ): Boolean {
-    val specificContextReceiverCount = specific.contextReceiverCount
-    val generalContextReceiverCount = general.contextReceiverCount
-
-    var specificValueParameterTypes = specific.valueParameterTypes
-    var generalValueParameterTypes = general.valueParameterTypes
-
-    if (specificContextReceiverCount != generalContextReceiverCount) {
-        specificValueParameterTypes = specificValueParameterTypes.drop(specificContextReceiverCount)
-        generalValueParameterTypes = generalValueParameterTypes.drop(generalContextReceiverCount)
-    }
+    val specificValueParameterTypes = specific.valueParameterTypes
+    val generalValueParameterTypes = general.valueParameterTypes
 
     for (index in specificValueParameterTypes.indices) {
         val specificType = typeKindSelector(specificValueParameterTypes[index]) ?: continue
@@ -137,9 +127,7 @@ fun <T> SimpleConstraintSystem.signatureComparisonStateIfEquallyOrMoreSpecific(
     useOriginalSamTypes: Boolean = false,
 ): FlatSignatureComparisonState? {
     if (specific.hasExtensionReceiver != general.hasExtensionReceiver) return null
-    if (specific.contextReceiverCount > general.contextReceiverCount) return null
-    if (specific.valueParameterTypes.size - specific.contextReceiverCount != general.valueParameterTypes.size - general.contextReceiverCount)
-        return null
+    if (specific.valueParameterTypes.size != general.valueParameterTypes.size) return null
 
     val typeSubstitutor = registerTypeVariables(general.typeParameters)
     val state = FlatSignatureComparisonState(this, general.typeParameters, typeSubstitutor, callbacks, specificityComparator)

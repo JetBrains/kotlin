@@ -1467,12 +1467,6 @@ private fun KaDiagnosticConverterBuilder.addConversions25() {
             token,
         )
     }
-    add(FirErrors.AMBIGUOUS_CALL_WITH_IMPLICIT_CONTEXT_RECEIVER) { firDiagnostic ->
-        AmbiguousCallWithImplicitContextReceiverImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.NULLABLE_ON_DEFINITELY_NOT_NULLABLE) { firDiagnostic ->
         NullableOnDefinitelyNotNullableImpl(
             firDiagnostic as KtDiagnosticWithSource,
