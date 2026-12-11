@@ -531,6 +531,18 @@ public class FirStandaloneNormalAnalysisSourceModuleCollectDiagnosticsTestGenera
   }
 
   @Test
+  @TestMetadata("underscoreParameterNamedArgumentFromLibrary.kt")
+  public void testUnderscoreParameterNamedArgumentFromLibrary() {
+    run("underscoreParameterNamedArgumentFromLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("underscoreParameterOverrideFromLibrary.kt")
+  public void testUnderscoreParameterOverrideFromLibrary() {
+    run("underscoreParameterOverrideFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("unreachableCodeInClassInitializerAndConstructor.kt")
   public void testUnreachableCodeInClassInitializerAndConstructor() {
     run("unreachableCodeInClassInitializerAndConstructor.kt");

@@ -1,0 +1,4 @@
+Diagnostics from file:
+  for PSI element of type KtParameter at (17,38-46)
+    PARAMETER_NAME_CHANGED_ON_OVERRIDE      text ranges: [(139,142)]
+      PSI: KtParameter at (17,38-46)

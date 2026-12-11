@@ -65,6 +65,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("constructorWithUnderscoreValueParameter.kt")
+  public void testConstructorWithUnderscoreValueParameter() {
+    run("constructorWithUnderscoreValueParameter.kt");
+  }
+
+  @Test
   @TestMetadata("contextParameters.kt")
   public void testContextParameters() {
     run("contextParameters.kt");
@@ -122,6 +128,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   @TestMetadata("functionWithUnderscoreValueParameter.kt")
   public void testFunctionWithUnderscoreValueParameter() {
     run("functionWithUnderscoreValueParameter.kt");
+  }
+
+  @Test
+  @TestMetadata("functionWithUnnamedContextParameterAndUnderscoreValueParameter.kt")
+  public void testFunctionWithUnnamedContextParameterAndUnderscoreValueParameter() {
+    run("functionWithUnnamedContextParameterAndUnderscoreValueParameter.kt");
   }
 
   @Test
