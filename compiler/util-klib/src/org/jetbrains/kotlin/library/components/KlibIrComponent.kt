@@ -23,7 +23,6 @@ import org.jetbrains.kotlin.library.components.KlibIrConstants.KLIB_IR_FILES_FIL
 import org.jetbrains.kotlin.library.components.KlibIrConstants.KLIB_IR_FILE_ENTRIES_FILE_NAME
 import org.jetbrains.kotlin.library.impl.KlibIrComponentImpl
 import java.nio.file.Path
-import kotlin.io.path.exists
 
 /**
  * This component that provides read access to Klib IR. It can be used for two purposes:
@@ -59,7 +58,7 @@ interface KlibIrComponent : KlibComponent {
         }
 
         override fun createComponentIfDataInKlibIsAvailable(layoutReader: KlibLayoutReader<KlibIrComponentLayout>): KlibIrComponent? =
-            if (layoutReader.readInPlaceOrFallback(false) { it.irDir.exists() }) KlibIrComponentImpl(layoutReader) else null
+            if (layoutReader.hasEntry { irDir }) KlibIrComponentImpl(layoutReader) else null
     }
 }
 

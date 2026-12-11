@@ -41,6 +41,10 @@ object KlibConfigurationKeys {
     @JvmField
     val ZIP_FILE_SYSTEM_ACCESSOR = CompilerConfigurationKey.create<ZipFileSystemAccessor>("ZIP_FILE_SYSTEM_ACCESSOR")
 
+    // Use fast memory-mapped KLIB file system accessor for KLIB reading.
+    @JvmField
+    val USE_FAST_KLIB_FILE_SYSTEM = CompilerConfigurationKey.create<Boolean>("USE_FAST_KLIB_FILE_SYSTEM")
+
     // Skip library compatibility checks for stdlib and kotlin.test library.
     @JvmField
     val SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS = CompilerConfigurationKey.create<Boolean>("SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS")
@@ -82,6 +86,10 @@ var CompilerConfiguration.klibAbiCompatibilityLevel: KlibAbiCompatibilityLevel
 var CompilerConfiguration.zipFileSystemAccessor: ZipFileSystemAccessor?
     get() = get(KlibConfigurationKeys.ZIP_FILE_SYSTEM_ACCESSOR)
     set(value) { put(KlibConfigurationKeys.ZIP_FILE_SYSTEM_ACCESSOR, requireNotNull(value) { "nullable values are not allowed" }) }
+
+var CompilerConfiguration.useFastKlibFileSystem: Boolean
+    get() = get(KlibConfigurationKeys.USE_FAST_KLIB_FILE_SYSTEM, true)
+    set(value) { put(KlibConfigurationKeys.USE_FAST_KLIB_FILE_SYSTEM, value) }
 
 var CompilerConfiguration.skipLibrarySpecialCompatibilityChecks: Boolean
     get() = getBoolean(KlibConfigurationKeys.SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS)
