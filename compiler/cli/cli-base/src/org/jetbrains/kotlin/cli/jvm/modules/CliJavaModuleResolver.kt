@@ -100,9 +100,19 @@ class CliJavaModuleResolver(
     override fun checkAccessibility(
         fileFromOurModule: VirtualFile?, referencedClassFile: BinaryClassFileHandle, referencedPackage: FqName?,
     ): JavaModuleResolver.AccessError? = checkAccessibility(
-        fileFromOurModule,
+        fileFromOurModule != null,
         fileFromOurModule?.let(this::findJavaModule),
         findJavaModule(referencedClassFile.rootId),
         referencedPackage,
     )
+
+    override fun checkAccessibility(
+        sourceFileFromOurModule: String, referencedFile: VirtualFile, referencedPackage: FqName?,
+    ): JavaModuleResolver.AccessError? =
+        checkAccessibility(hasFileFromOurModule = true, sourceModule, findJavaModule(referencedFile), referencedPackage)
+
+    override fun checkAccessibility(
+        sourceFileFromOurModule: String, referencedClassFile: BinaryClassFileHandle, referencedPackage: FqName?,
+    ): JavaModuleResolver.AccessError? =
+        checkAccessibility(hasFileFromOurModule = true, sourceModule, findJavaModule(referencedClassFile.rootId), referencedPackage)
 }
