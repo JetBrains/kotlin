@@ -551,7 +551,8 @@ object KmpPositioningStrategies : PositioningStrategyRegistry<KmpPositioningStra
                 val children = tree.getChildren(current)
                 current = children.firstOrNull()?.takeIf { tree.getType(it) == KotlinSyntaxElementTypes.NULLABLE_TYPE }
                 prevQuest = quest
-                quest = children.getOrNull(1)
+                // The question mark isn't necessarily the second child: a comment can precede it.
+                quest = children.firstOrNull { tree.getType(it) == KotlinSyntaxElementTypes.QUEST }
                 if (lastQuest == null) {
                     lastQuest = quest
                 }
