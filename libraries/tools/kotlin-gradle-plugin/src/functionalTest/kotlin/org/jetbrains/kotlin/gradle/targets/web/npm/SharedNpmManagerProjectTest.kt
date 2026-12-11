@@ -3,13 +3,20 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(
+    ExperimentalNodeJsToolchainDsl::class,
+)
+
 package org.jetbrains.kotlin.gradle.targets.web.npm
 
 import org.gradle.api.Project
 import org.gradle.api.internal.project.ProjectInternal
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
+import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
+import org.jetbrains.kotlin.gradle.dsl.npm.JsNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.WasmJsNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockFileMismatchReport
@@ -25,17 +32,20 @@ import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinInstallNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSharedNpmProjectsRegistry
+import org.jetbrains.kotlin.gradle.tasks.withType
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.kotlin
 import org.jetbrains.kotlin.gradle.util.propertiesExtension
 import org.jetbrains.kotlin.gradle.utils.named
+import org.jetbrains.kotlin.internal.KgpBuildConstants
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
@@ -298,7 +308,6 @@ class SharedNpmManagerProjectTest {
     }
 
     @Test
-    @OptIn(ExperimentalNodeJsToolchainDsl::class)
     fun `install npm dependencies tasks can be configured when the root project applies the Kotlin plugin`() {
         val root = buildProjectWithMPP(
             projectBuilder = {
@@ -319,6 +328,50 @@ class SharedNpmManagerProjectTest {
             root.tasks.getByName(npmInstallLifecycleTaskName),
             "the legacy NodeJsRootPlugin registers kotlinNpmInstall when JS and Wasm Isolated Projects support is Off",
         )
+    }
+
+    @Test
+    fun `without settings DSL KotlinInstallNpmDependenciesTasks use default NodeJS version`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+        val actualNodeJsVersions = root.tasks.withType<KotlinInstallNpmDependenciesTask>()
+            .map { t -> t.path to t.nodeJsRequest.get().version.get() }
+            .map { (k, v) -> "$k = $v" }
+            .sorted()
+            .joinToString("\n")
+
+        assertEquals(
+            """
+                :kotlinInstallJsNpmDependencies = NodeJsVersion(version=${KgpBuildConstants.DEFAULT_NODE_JS_VERSION})
+                :kotlinInstallWasmJsNpmDependencies = NodeJsVersion(version=${KgpBuildConstants.DEFAULT_NODE_JS_VERSION})
+            """.trimIndent(),
+            actualNodeJsVersions
+        )
+    }
+
+    @Test
+    @OptIn(ExperimentalNpmDependencyManagementDsl::class)
+    fun `the settings DSL cannot be passed to the plugin after the plugin has read its npm dependency management`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+            .npmDependencyManagement(KotlinWebPlatformType.JS)
+
+        assertFailsWith<IllegalStateException> {
+            applyKotlinSharedNpmProjectPlugin(
+                root,
+                js = root.objects.newInstance(JsNpmDependencyManagementDsl::class.java),
+                wasmJs = root.objects.newInstance(WasmJsNpmDependencyManagementDsl::class.java),
+            )
+        }
     }
 }
 

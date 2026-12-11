@@ -4,28 +4,22 @@
  */
 @file:OptIn(
     InternalKotlinGradlePluginApi::class,
-    DelicateKotlinGradlePluginApi::class,
-    ExperimentalKotlinGradlePluginApi::class,
     ExperimentalNpmDependencyManagementDsl::class,
-    ExperimentalNodeJsToolchainDsl::class,
 )
 
 package org.jetbrains.kotlin.gradle.ecosystem
 
 import org.gradle.api.Plugin
 import org.gradle.api.initialization.Settings
-import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
+import org.jetbrains.kotlin.gradle.dsl.npm.JsNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.WasmJsNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.ecosystem.internal.KotlinEcosystemExtensionImpl
-import org.jetbrains.kotlin.gradle.ecosystem.internal.isRootProject
-import org.jetbrains.kotlin.gradle.ecosystem.npm.*
-import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin
+import org.jetbrains.kotlin.gradle.targets.web.npm.applyKotlinSharedNpmProjectPlugin
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.isKotlinSharedNpmProjectEnabled
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.registerKotlinSharedNpmProjectsRegistry
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.setNpmDependencyManagementConventions
 
 abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
 
@@ -37,36 +31,17 @@ abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
             settings,
         ) as KotlinEcosystemExtensionImpl
 
-        setNpmDependencyManagementConventions(settings, kotlin.js.npmDependencyManagement)
-        setNpmDependencyManagementConventions(settings, kotlin.wasmJs.npmDependencyManagement)
+        setNpmDependencyManagementConventions(kotlin.js.npmDependencyManagement, settings.layout.settingsDirectory, settings.providers)
+        setNpmDependencyManagementConventions(kotlin.wasmJs.npmDependencyManagement, settings.layout.settingsDirectory, settings.providers)
 
-        setupKotlinSharedNpmProject(settings)
+        setupKotlinSharedNpmProject(settings, kotlin.js.npmDependencyManagement, kotlin.wasmJs.npmDependencyManagement)
     }
 
-    private fun setNpmDependencyManagementConventions(
+    private fun setupKotlinSharedNpmProject(
         settings: Settings,
-        npmDeps: NpmDependencyManagementDsl,
+        js: JsNpmDependencyManagementDsl,
+        wasmJs: WasmJsNpmDependencyManagementDsl,
     ) {
-        npmDeps.ignoreScripts.convention(true)
-        npmDeps.sharedNpmDependenciesMode.convention(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT)
-        npmDeps.lockFile.directory.convention(
-            when (npmDeps) {
-                is JsNpmDependencyManagementDsl -> settings.layout.settingsDirectory.dir("kotlin-js-store")
-                is WasmJsNpmDependencyManagementDsl -> settings.layout.settingsDirectory.dir("kotlin-js-store/wasm")
-                else -> error("Unexpected ${npmDeps::class} instance")
-            }
-        )
-        npmDeps.lockFile.mismatchReport.convention(NpmLockFileMismatchReport.FAIL)
-        npmDeps.lockFile.reportNewLockFile.convention(false)
-        npmDeps.lockFile.autoReplace.convention(false)
-        npmDeps.nodeJsVersionForDependencyResolution.convention(
-            settings.providers.gradleProperty("kotlin.defaultNodeJsVersion")
-                .orElse("24.22.1")
-                .map(::NodeJsVersion)
-        )
-    }
-
-    private fun setupKotlinSharedNpmProject(settings: Settings) {
         if (!isKotlinSharedNpmProjectEnabled(settings.providers)) {
             // TODO KT-91658 Replace `isKotlinSharedNpmProjectEnabled` opt-in with the settings DSL's `sharedNpmDependenciesMode`.
             //      Register the registry and apply the plugin if JS or WasmJS is enabled, pass the enabled platforms to the registry,
@@ -75,10 +50,14 @@ abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
         }
 
         registerKotlinSharedNpmProjectsRegistry(settings.gradle)
-        settings.gradle.lifecycle.beforeProject { project ->
-            if (project.isRootProject()) {
-                project.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
-            }
+        // This approach is recommended by Gradle, but it's blocked by https://github.com/gradle/gradle/issues/36229
+        //settings.gradle.lifecycle.beforeProject { project ->
+        //    if (project.isRootProject()) {
+        //        applyKotlinSharedNpmProjectPlugin(project, js, wasmJs)
+        //    }
+        //}
+        settings.gradle.rootProject { project ->
+            applyKotlinSharedNpmProjectPlugin(project, js, wasmJs)
         }
     }
 }

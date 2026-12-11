@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.gradle.ecosystem.npm
+package org.jetbrains.kotlin.gradle.dsl.npm
 
 import org.gradle.api.Action
 import org.gradle.api.file.DirectoryProperty
@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApiKind.REQUIRES_KNOWLEDGE
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
 import javax.inject.Inject
 
@@ -105,13 +106,15 @@ abstract class NpmDependencyManagementDsl internal constructor(objects: ObjectFa
     abstract class OverridesDsl @Inject internal constructor(objects: ObjectFactory) {
 
         /** Versions of the npm packages to override, by package name. */
-        internal val versions: MapProperty<String, String> = objects.mapProperty(String::class.java, String::class.java)
+        @InternalKotlinGradlePluginApi
+        val versions: MapProperty<String, String> = objects.mapProperty(String::class.java, String::class.java)
 
         /**
          * Installs [version] of the npm package [name] wherever it occurs in the dependency tree.
          *
          * @since 2.5.20
          */
+        @OptIn(InternalKotlinGradlePluginApi::class)
         fun add(name: String, version: String) {
             versions.put(name, version)
         }
@@ -121,6 +124,7 @@ abstract class NpmDependencyManagementDsl internal constructor(objects: ObjectFa
          *
          * @since 2.5.20
          */
+        @OptIn(InternalKotlinGradlePluginApi::class)
         fun add(name: String, version: Provider<String>) {
             versions.put(name, version)
         }
