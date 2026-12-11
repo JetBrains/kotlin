@@ -1,5 +1,10 @@
 // TARGET_BACKEND: JVM
 // WITH_STDLIB
+// ISSUE: KT-92657
+
+// FILE: test.kt
+
+import util.createAnnFromPrivateInline
 
 private const val SYNTHETIC_CLASS_VISIBILITY_SHIFT = 8
 private const val SYNTHETIC_CLASS_VISIBILITY_MASK = 0b111
@@ -56,5 +61,27 @@ fun box(): String {
         return "Fail: expected annotation implementation class to NOT be public ABI in private inline context"
     }
 
+    val escapedPrivateInlineAnn = createAnnFromPrivateInline()
+    if (escapedPrivateInlineAnn.value != "OK") {
+        return "Fail: annotation value from escaped private inline function"
+    }
+    visibility = syntheticClassVisibility(escapedPrivateInlineAnn.javaClass)
+    if (visibility != LOCAL_VISIBILITY) {
+        return "Fail: expected LOCAL visibility (5) for annotation implementation from escaped private inline function, got $visibility"
+    }
+    if (!isPublicAbi(escapedPrivateInlineAnn.javaClass)) {
+        return "Fail: expected annotation implementation from escaped private inline function to be public ABI"
+    }
+
     return ann.value
 }
+
+// FILE: util.kt
+
+package util
+
+annotation class EscapingPrivateInlineAnn(val value: String)
+
+private inline fun escapingPrivateCreateAnn(): EscapingPrivateInlineAnn = EscapingPrivateInlineAnn("OK")
+
+internal inline fun createAnnFromPrivateInline(): EscapingPrivateInlineAnn = escapingPrivateCreateAnn()
