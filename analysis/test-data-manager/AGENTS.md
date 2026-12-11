@@ -13,7 +13,7 @@ This module provides infrastructure for:
 - `testFixtures/` — Runtime API for use by other modules
 - `tests/` — Module's own test suite
 - `src/` — the rules the runner and the wrapper share: the option names, run ids, how a `testDataPath` entry resolves
-  and which tests it includes, the JSON of the reports
+  and which tests it includes, the JSON of the reports, which tests a rerun takes from a report
 - `test-data-manager-cli/` — the wrapper aggregating the module reports, started by the `test-data-manager` launcher;
   its tests: `./gradlew :analysis:test-data-manager:test-data-manager-cli:test`
 

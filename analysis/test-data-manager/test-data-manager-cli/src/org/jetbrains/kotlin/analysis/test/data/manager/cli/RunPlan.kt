@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.test.data.manager.cli
 
 import org.jetbrains.kotlin.analysis.test.data.manager.filters.splitTestDataPaths
+import org.jetbrains.kotlin.analysis.test.data.manager.report.FailedTests
 import java.nio.file.Path
 
 /**
