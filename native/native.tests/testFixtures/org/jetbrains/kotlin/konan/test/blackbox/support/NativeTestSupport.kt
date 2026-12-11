@@ -363,7 +363,12 @@ object NativeTestSupport {
         return when {
             defaultCache == CacheMode.Alias.NO -> CacheMode.WithoutCache
             cacheMode == CacheMode.Alias.INCREMENTAL_PER_FILE
-                    || cacheMode == CacheMode.Alias.STATIC_PER_FILE_EVERYWHERE -> CacheMode.WithIncrementalCache
+                    || cacheMode == CacheMode.Alias.STATIC_PER_FILE_EVERYWHERE -> CacheMode.WithIncrementalCache(
+                externalLibrariesRoots = ProcessLevelProperty.EXTERNAL_LIBRARIES_ROOTS.readValueOrNull()
+                    ?.split(File.pathSeparatorChar)
+                    ?.mapNotNullTo(mutableSetOf()) { File(it).takeIf(File::isDirectory) }
+                    .orEmpty()
+            )
             else -> CacheMode.WithStaticCache(
                 useStaticCacheForUserLibraries,
                 useHeaders,

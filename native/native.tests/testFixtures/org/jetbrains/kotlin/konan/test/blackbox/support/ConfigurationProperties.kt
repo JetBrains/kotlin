@@ -16,11 +16,13 @@ internal enum class ProcessLevelProperty(shortName: String) {
     TEAMCITY("teamcity"),
     CUSTOM_KOTLIN_NATIVE_HOME("customNativeHome"),
     MINIDUMP_ANALYZER("minidumpAnalyzer"),
-    USE_PROVISIONED_XCODE("useProvisionedXcode");
+    USE_PROVISIONED_XCODE("useProvisionedXcode"),
+    EXTERNAL_LIBRARIES_ROOTS("externalLibrariesRoots");
 
     private val propertyName = fullPropertyName(shortName)
 
     fun readValue(): String = System.getProperty(propertyName) ?: fail { "Unspecified $propertyName system property" }
+    fun readValueOrNull(): String? = System.getProperty(propertyName)
 }
 
 /*************** Class-level system properties ***************/

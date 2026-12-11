@@ -56,7 +56,8 @@ private enum class TestProperty(shortName: String) {
     MINIDUMP_ANALYZER("minidumpAnalyzer"),
     USE_PROVISIONED_XCODE("useProvisionedXcode"),
     JDK_VERSION("jdkVersion"),
-    DEPEND_ON_PLATFORM_LIBS("dependOnPlatformLibs")
+    DEPEND_ON_PLATFORM_LIBS("dependOnPlatformLibs"),
+    EXTERNAL_LIBRARIES_ROOTS("externalLibrariesRoots"),
     ;
 
     val fullName = "kotlin.internal.native.test.$shortName"
@@ -159,6 +160,14 @@ private open class NativeArgsProvider @Inject constructor(
 
     @get:Internal
     protected val customNativeHome: Provider<String> = providers.testProperty(KOTLIN_NATIVE_HOME)
+
+    // The Gradle dependency caches: the klibs resolved from there are external libraries for the compiler under test,
+    // the same way KGP treats them (Gradle user home via `-Xauto-cache-from`).
+    @get:Internal
+    protected val externalLibrariesRoots: List<File> = listOfNotNull(
+        project.gradle.gradleUserHomeDir,
+        providers.environmentVariable("GRADLE_RO_DEP_CACHE").orNull?.takeIf { it.isNotEmpty() }?.let(::File),
+    )
 
     @get:Classpath
     val customCompilerDependencies: ConfigurableFileCollection = objects.fileCollection()
@@ -288,7 +297,8 @@ private open class NativeArgsProvider @Inject constructor(
             xctestFramework.orNull?.let { "-D${XCTEST_FRAMEWORK.fullName}=$it" },
             "-D${CUSTOM_KLIBS.fullName}=${customKlibs.joinToString(File.pathSeparator) { it.absolutePath }}".takeIf { customKlibs.isNotEmpty() },
             if (minidumpAnalyzer.isEmpty) null else "-D${MINIDUMP_ANALYZER.fullName}=${minidumpAnalyzer.singleFile.absolutePath}",
-            "-D${DEPEND_ON_PLATFORM_LIBS.fullName}=${dependOnPlatformLibs.get()}"
+            "-D${DEPEND_ON_PLATFORM_LIBS.fullName}=${dependOnPlatformLibs.get()}",
+            "-D${EXTERNAL_LIBRARIES_ROOTS.fullName}=${externalLibrariesRoots.joinToString(File.pathSeparator) { it.absolutePath }}",
         )
     }
 }
