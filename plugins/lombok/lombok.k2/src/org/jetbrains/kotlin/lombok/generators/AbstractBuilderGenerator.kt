@@ -731,6 +731,8 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             getBuilderModality(containingClassSymbol.entitySymbolForCallables() ?: containingClassSymbol) == Modality.ABSTRACT -> false
             // inside Java, we always generate the factory in a containing Java class
             containingClassSymbol.hasJavaOrigin -> true
+            // classes without a primary constructor cannot have a builder factory
+            ownerDeclarationSymbol is FirRegularClassSymbol && !ownerDeclarationSymbol.containsExplicitPrimaryConstructor() && containsExplicitConstructor(ownerDeclarationSymbol) -> false
             // if a regular named function is annotated, we generate the factory outside the companion (non-"static" case)
             ownerDeclarationSymbol.isNamedNeitherStaticNorCompanionFunction -> !containingClassSymbol.isCompanion
             // if a class or a static / companion function is annotated, we generate the factory inside the companion ("static" case)

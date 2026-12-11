@@ -427,6 +427,11 @@ internal fun FirClassSymbol<*>.primaryConstructorParameters(): List<FirValuePara
 }
 
 @OptIn(DirectDeclarationsAccess::class)
+internal fun FirClassSymbol<*>.containsExplicitPrimaryConstructor(): Boolean {
+    return declarationSymbols.any { it is FirConstructorSymbol && it.isPrimary && it.source?.kind is KtRealSourceElementKind }
+}
+
+@OptIn(DirectDeclarationsAccess::class)
 internal fun containsExplicitConstructor(classSymbol: FirClassSymbol<*>): Boolean {
     return classSymbol.declarationSymbols.any { it is FirConstructorSymbol && it.source?.kind is KtRealSourceElementKind }
 }
