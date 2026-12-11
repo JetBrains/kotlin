@@ -68,12 +68,6 @@ public actual constructor(initialCapacity: Int) : MutableList<E>, RandomAccess, 
     companion {
         private val Empty = ArrayList<Nothing>(0).also { it.isReadOnly = true }
 
-        /** Only use this on collections that won't change during the execution of this function */
-        internal fun <E> fromStableCollection(elements: Collection<E>): ArrayList<E> =
-            ArrayList<E>(elements.size).apply {
-                addAll(elements)
-            }
-
         /**
          * Creates an [ArrayList], adopting the given array as its backing array.
          * The size of the array is treated as the number of elements in the list, therefore
