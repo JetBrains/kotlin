@@ -37,6 +37,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.util.zip.ZipFile
 import kotlin.io.path.*
+import kotlin.io.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -838,6 +839,25 @@ class KotlinGradleIT : KGPBaseTest() {
         project("convention-plugin", gradleVersion, buildOptions = defaultBuildOptions.copy(runViaBuildToolsApi = true)) {
             build("help") {
                 assertOutputContains("my-plugin applied")
+            }
+        }
+    }
+
+    @TestMetadata("manyClasses")
+    @DisplayName("Test compatibility with LZ4 Java")
+    @GradleTest
+    fun testCompatibilityWithLz4Java(gradleVersion: GradleVersion) {
+        // 1024 classes are needed to fill the 32 KB pages of the IC caches,
+        // which are compressed with LZ4 (lz4-java lib, used in `com.intellij.util.CompressionUtil`).
+        // A missing or incompatible LZ4 makes IC fail and silently fall back to non-incremental compilation.
+        project("manyClasses", gradleVersion, defaultBuildOptions.copy(incremental = true, logLevel = LogLevel.DEBUG)) {
+            kotlinSourcesDir().resolve("classes.kt").writeText((0..1024).joinToString("\n") { "class Class$it { fun f() = $it }" })
+            build("compileKotlin")
+
+            val dummyKt = kotlinSourcesDir().resolve("dummy.kt")
+            dummyKt.modify { "$it\nfun foo() {}" }
+            build("compileKotlin") {
+                assertIncrementalCompilation(expectedCompiledKotlinFiles = listOf(projectPath.relativize(dummyKt)))
             }
         }
     }
