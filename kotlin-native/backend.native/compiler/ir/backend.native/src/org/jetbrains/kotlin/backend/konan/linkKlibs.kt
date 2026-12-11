@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.ir.util.ReferenceSymbolTable
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.konan.library.isImplicitlyLoadedFromKotlinNativeDistribution
 import org.jetbrains.kotlin.library.KotlinLibrary
+import org.jetbrains.kotlin.library.components.ir
 import org.jetbrains.kotlin.library.isHeader
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.metadata.*
@@ -99,6 +100,13 @@ internal fun LinkKlibsContext.linkKlibs(
         // Only the per-file caches need them: a monolithic cache is always rebuilt as a whole, with no dirty-file analysis involved.
         collectIrDependencies(irLinker, config.librariesToCache.keys)
     }
+    irLinker.loadInlineFunctionsFromCachedKlibs(
+            // Filter only modules with an actual IR, as only those may contain (inline) function calls.
+            modulesWithInlineCalls = irLinker.allModuleFragments.filter { it.kotlinLibrary?.ir != null },
+            // Load bodies of those special coroutine intrinsics unconditionally, as the inliner may remap other calls to them
+            // even while the user code does not call them directly. See [InlineFunctionResolverReplacingCoroutineIntrinsics].
+            intrinsicFunctionsToLoad = [symbols.suspendCoroutineUninterceptedOrReturn.owner, symbols.coroutineGetContext.owner]
+    )
     irLinker.finalizeIrLinkage(irBuiltIns)
 
     // Drop those platform library modules which remain unused (untouched) during the deserialization.
