@@ -243,9 +243,9 @@ data class DATA_CLASS_WITH_MANY_FIELDS(val a: Int, val b: String, val c: Any) {
     val e get() = "e"
 }
 
-inline class INLINE_CLASS(val a: Int)
+inline value class INLINE_CLASS(val a: Int)
 
-inline class INLINE_CLASS_WITH_REF(val i: DATA_CLASS_WITH_REF)
+inline value class INLINE_CLASS_WITH_REF(val i: DATA_CLASS_WITH_REF)
 
 sealed class SEALED {
     class C : SEALED()

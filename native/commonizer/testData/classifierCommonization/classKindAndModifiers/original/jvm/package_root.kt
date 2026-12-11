@@ -102,7 +102,7 @@ class CC3 {
     companion object
 }
 
-inline class EE1(val value: String)
+inline value class EE1(val value: String)
 class EE2(val value: String)
 
 class FF1(val property1: String) {

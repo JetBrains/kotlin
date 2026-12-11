@@ -141,7 +141,7 @@ package ignored
 
 import Class_without_package
 
-value class VALUE_CLASS(val a: Int)
+inline value class VALUE_CLASS(val a: Int)
 
 enum class ENUM {
     A,

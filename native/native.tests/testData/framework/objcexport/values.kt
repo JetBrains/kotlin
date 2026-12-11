@@ -237,9 +237,9 @@ fun getNamedObjectInterface(): OpenClassI = WithCompanionAndObject.Named
 typealias EE = Enumeration
 fun EE.getAnswer() : EE  = Enumeration.ANSWER
 
-inline class IC1(val value: Int)
-inline class IC2(val value: String)
-inline class IC3(val value: TripleVals<Any?>?)
+inline value class IC1(val value: Int)
+inline value class IC2(val value: String)
+inline value class IC3(val value: TripleVals<Any?>?)
 
 fun box(ic1: IC1): Any = ic1
 fun box(ic2: IC2): Any = ic2

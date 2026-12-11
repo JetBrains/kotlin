@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-inline class Example(val number: Int) {}
+inline value class Example(val number: Int) {}
 
 object ObjectForExample {
     val example: Example? = null

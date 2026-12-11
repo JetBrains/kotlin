@@ -438,7 +438,7 @@ class ObjCExportTypeTranslationTest(
         val header = header(
             """
             class A
-            value class Inlined(val a: A)
+            inline value class Inlined(val a: A)
             
             val foo: Inlined get() = error("stub")
         """.trimIndent()

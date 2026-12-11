@@ -34,7 +34,7 @@ fun isRuntimeFailureSingleton(value: AppError): Boolean = value === RuntimeFailu
 
 sealed interface ValueHost
 
-value class WrappedInt(val raw: Int) : ValueHost
+inline value class WrappedInt(val raw: Int) : ValueHost
 
 class PlainHost : ValueHost {
     override fun toString(): String = "PlainHost"

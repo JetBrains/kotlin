@@ -72,7 +72,7 @@ class GetClassIfCategoryTest : InlineSourceTestEnvironment {
     fun `test - null when extension type is inlined`() {
         val module = compileAndDeserializeSources(
             """
-            value class Foo(val i: Int)
+            inline value class Foo(val i: Int)
             fun Foo.foo() = Unit
         """.trimMargin()
         )
