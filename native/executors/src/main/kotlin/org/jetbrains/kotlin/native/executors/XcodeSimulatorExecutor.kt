@@ -9,9 +9,14 @@ import org.jetbrains.kotlin.konan.target.*
 import org.jetbrains.kotlin.*
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.concurrent.atomic.AtomicLong
 import java.util.logging.Logger
 import kotlin.jvm.Volatile
 import kotlin.jvm.Synchronized
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 private fun defaultDeviceId(target: KonanTarget) = when (target.family) {
     Family.TVOS -> "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K"
@@ -179,12 +184,91 @@ class XcodeSimulatorExecutor(
         val workingDirectory = request.workingDirectory ?: File(request.executableAbsolutePath).parentFile
         val name = deviceChecked?.name ?: error("No device available for $deviceId")
         // Starting Xcode 11 `simctl spawn` requires explicit `--standalone` flag.
-        return hostExecutor.execute(request.copying {
+        val response = hostExecutor.execute(request.copying {
             this.executableAbsolutePath = "/usr/bin/xcrun"
             this.workingDirectory = workingDirectory
             this.args.addAll(0, listOf("simctl", "spawn", "--standalone", *archSpecification, name, executable))
             this.environment.clear()
             this.environment.putAll(env)
         })
+        if (response.exitCode == SIMCTL_INVALID_DEVICE_EXIT_CODE) {
+            logSimulatorStateOnInvalidDevice(name)
+        }
+        return response
+    }
+
+    /**
+     * Dumps the CoreSimulator state to the log when a spawn fails with "Invalid device"
+     * (exit code [SIMCTL_INVALID_DEVICE_EXIT_CODE]).
+     *
+     * A device can transiently become unresolvable by `simctl spawn` while still existing in the registry,
+     * which makes all spawns in the affected time window fail instantly and then heals by itself.
+     * This dump is the only chance to capture the machine-side state of such an episode:
+     * test agents are often ephemeral and are destroyed together with their logs right after the build.
+     *
+     * Rate-limited to once per [SIMULATOR_STATE_DUMP_INTERVAL] per JVM, so that many spawns
+     * failing in a row don't spam the log with identical dumps.
+     */
+    private fun logSimulatorStateOnInvalidDevice(name: String) {
+        val now = System.currentTimeMillis()
+        val lastDump = lastSimulatorStateDumpMillis.get()
+        if (now - lastDump < SIMULATOR_STATE_DUMP_INTERVAL.inWholeMilliseconds) return
+        if (!lastSimulatorStateDumpMillis.compareAndSet(lastDump, now)) return
+
+        logger.severe(
+            """
+            |simctl spawn failed with "Invalid device: $name" (exit code $SIMCTL_INVALID_DEVICE_EXIT_CODE).
+            |Cached device descriptor: $deviceChecked
+            |Dumping CoreSimulator state to diagnose the failure (agents are ephemeral, so this is the only chance).
+            """.trimMargin()
+        )
+        logger.severe("simctl list devices --json:\n${runSimctlDiagnostic("list", "devices", "--json")}")
+        logger.severe("simctl list runtimes --json:\n${runSimctlDiagnostic("list", "runtimes", "--json")}")
+        logger.severe("Recent crash reports:\n${recentCrashReports()}")
+        logger.severe("Recent CoreSimulator entries from the unified log:\n${recentCoreSimulatorLog()}")
+    }
+
+    /**
+     * Runs `xcrun simctl [args]` and captures the full output. Never throws and never hangs
+     * for longer than the timeout: the daemon misbehaving is exactly what is being diagnosed here.
+     */
+    private fun runSimctlDiagnostic(vararg args: String): String =
+        runDiagnosticCommand("/usr/bin/xcrun", "simctl", *args)
+
+    private fun runDiagnosticCommand(executable: String, vararg args: String, timeout: Duration = DIAGNOSTIC_COMMAND_TIMEOUT): String {
+        val commandLine = (listOf(executable) + args).joinToString(" ")
+        return try {
+            hostExecutor.runProcess(executable, *args) {
+                this.timeout = timeout
+            }.output
+        } catch (e: RunProcessException) {
+            "Failed to run '$commandLine': $e"
+        }
+    }
+
+    private fun recentCrashReports(): String {
+        val crashReportsDir = File(System.getProperty("user.home"), "Library/Logs/DiagnosticReports")
+        val crashReports = crashReportsDir.listFiles() ?: return "No crash reports in ${crashReportsDir.absolutePath}"
+        val timestampFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+        return crashReports.sortedByDescending { it.lastModified() }
+                .take(20)
+                .joinToString("\n") { "${timestampFormat.format(Date(it.lastModified()))} ${it.name}" }
+    }
+
+    private fun recentCoreSimulatorLog(): String = runDiagnosticCommand(
+            "/usr/bin/log", "show", "--last", "3m", "--info", "--style", "compact",
+            "--predicate", "process CONTAINS 'CoreSimulator' OR subsystem CONTAINS 'com.apple.CoreSimulator'",
+            timeout = UNIFIED_LOG_COMMAND_TIMEOUT,
+    )
+
+    private companion object {
+        // `xcrun simctl spawn` exits with this code and prints "Invalid device: <name>"
+        // when the device cannot be resolved at the moment of the call.
+        private const val SIMCTL_INVALID_DEVICE_EXIT_CODE = 148
+
+        private val SIMULATOR_STATE_DUMP_INTERVAL = 60.seconds
+        private val DIAGNOSTIC_COMMAND_TIMEOUT = 30.seconds
+        private val UNIFIED_LOG_COMMAND_TIMEOUT = 60.seconds
+        private val lastSimulatorStateDumpMillis = AtomicLong(0L)
     }
 }
