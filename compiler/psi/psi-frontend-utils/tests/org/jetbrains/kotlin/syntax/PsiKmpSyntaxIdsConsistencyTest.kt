@@ -13,11 +13,13 @@ import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.isNodeType
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
+import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.lexer.KtSingleValueToken
 import org.jetbrains.kotlin.lexer.KtToken
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.psiUtil.UNWRAPPABLE_TOKEN_TYPES
+import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
 import org.junit.jupiter.api.Test
 import java.lang.Deprecated
 import java.lang.reflect.Modifier
@@ -79,6 +81,37 @@ class PsiKmpSyntaxIdsConsistencyTest {
                 "KMP_ID = $kmpId KMP_NODE_TYPE = $kmpNodeType PSI_ID = $psiId PSI_NODE_TYPE = $psiNodeType"
             )
         }
+    }
+
+    /**
+     * [KotlinSyntaxElementTypes.MODIFIERS] must be the KMP counterpart of [KtTokens.MODIFIER_KEYWORDS_ARRAY]:
+     * the PSI and KMP parsers use them to parse modifier lists, so the same tokens must get into the lists.
+     */
+    @Test
+    fun modifiers() {
+        val psiModifiers = KtTokens.MODIFIER_KEYWORDS_ARRAY.associateBy { it.syntaxId() }
+        val kmpModifiers = KotlinSyntaxElementTypes.MODIFIERS.associateBy { it.syntaxId }
+
+        assertEquals(
+            emptyMap(), psiModifiers - kmpModifiers.keys,
+            "The tokens of `KtTokens.MODIFIER_KEYWORDS_ARRAY` that are not in `KotlinSyntaxElementTypes.MODIFIERS`"
+        )
+        assertEquals(
+            emptyMap(), kmpModifiers - psiModifiers.keys,
+            "The tokens of `KotlinSyntaxElementTypes.MODIFIERS` that are not in `KtTokens.MODIFIER_KEYWORDS_ARRAY`"
+        )
+        assertEquals(
+            KotlinSyntaxIdSets.MODIFIERS.toSortedSet(), kmpModifiers.keys.toSortedSet(),
+            "`KotlinSyntaxIdSets.MODIFIERS` and `KotlinSyntaxElementTypes.MODIFIERS` differ"
+        )
+
+        val modifierTokensOutOfArray = KtTokens::class.java.declaredFields
+            .mapNotNull { it.get(null) as? KtModifierKeywordToken }
+            .filter { it !in KtTokens.MODIFIER_KEYWORDS_ARRAY }
+        assertEquals(
+            emptyList(), modifierTokensOutOfArray,
+            "`KtModifierKeywordToken`s that are not in `KtTokens.MODIFIER_KEYWORDS_ARRAY`"
+        )
     }
 
     /**
@@ -169,9 +202,18 @@ class PsiKmpSyntaxIdsConsistencyTest {
     fun syntaxIdSets() {
         val psiSets = mapOf(
             KotlinSyntaxIdSets::UNWRAPPABLE_TOKEN_TYPES.name to UNWRAPPABLE_TOKEN_TYPES,
+            KotlinSyntaxIdSets::TYPE_ELEMENT_TYPES.name to KtTokenSets.TYPE_ELEMENT_TYPES,
+            KotlinSyntaxIdSets::INSIDE_DIRECTIVE_EXPRESSIONS.name to KtTokenSets.INSIDE_DIRECTIVE_EXPRESSIONS,
+            KotlinSyntaxIdSets::MODIFIERS.name to KtTokens.MODIFIER_KEYWORDS,
             KotlinSyntaxIdSets::VISIBILITY_MODIFIERS.name to KtTokens.VISIBILITY_MODIFIERS,
             KotlinSyntaxIdSets::MODALITY_MODIFIERS.name to KtTokens.MODALITY_MODIFIERS,
             KotlinSyntaxIdSets::VAL_VAR.name to KtTokens.VAL_VAR,
+            KotlinSyntaxIdSets::AUGMENTED_ASSIGNMENTS.name to KtTokens.AUGMENTED_ASSIGNMENTS,
+            KotlinSyntaxIdSets::ALL_ASSIGNMENTS.name to KtTokens.ALL_ASSIGNMENTS,
+            KotlinSyntaxIdSets::QUALIFIED_ACCESS.name to KtTokens.QUALIFIED_ACCESS,
+            KotlinSyntaxIdSets::ALL_SAFE_ACCESSES.name to KtTokens.ALL_SAFE_ACCESSES,
+            KotlinSyntaxIdSets::WHITESPACES.name to KtTokens.WHITESPACES,
+            KotlinSyntaxIdSets::COMMENTS.name to KtTokens.COMMENTS,
             KotlinSyntaxIdSets::WHITE_SPACE_OR_COMMENT_BIT_SET.name to KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET,
         )
 
