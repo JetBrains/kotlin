@@ -65,6 +65,7 @@ import org.jetbrains.kotlin.fir.serialization.FirProvidedDeclarationsForMetadata
 import org.jetbrains.kotlin.fir.symbols.FirLazyDeclarationResolver
 import org.jetbrains.kotlin.fir.symbols.id.FirSymbolIdFactory
 import org.jetbrains.kotlin.fir.symbols.id.FirUniqueSymbolIdFactory
+import org.jetbrains.kotlin.fir.syntax.sourcesToPathsMapper
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.incremental.components.EnumWhenTracker
 import org.jetbrains.kotlin.incremental.components.ICFileMappingTracker
@@ -219,7 +220,6 @@ fun FirSession.registerJavaComponents(
  */
 @OptIn(SessionConfiguration::class)
 fun FirSession.registerResolveComponents(
-    parseTreeKind: ParseTreeKind,
     lookupTracker: LookupTracker? = null,
     enumWhenTracker: EnumWhenTracker? = null,
     importTracker: ImportTracker? = null,
@@ -228,7 +228,6 @@ fun FirSession.registerResolveComponents(
     register(FirQualifierResolver::class, FirQualifierResolverImpl(this))
     register(FirTypeResolver::class, FirTypeResolverImpl(this))
     register(FirModuleVisibilityChecker::class, FirModuleVisibilityChecker.Standard(this))
-    register(FirSourcesToPathsMapperHolder::class, FirSourcesToPathsMapperHolder(parseTreeKind.createSourcesToPathsMapper()))
     if (lookupTracker != null) {
         val firFileToPath: (KtSourceElement) -> String? = {
             sourcesToPathsMapper.getSourceFilePath(it)

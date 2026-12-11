@@ -44,7 +44,7 @@ import org.jetbrains.kotlin.fir.scopes.FirLookupDefaultStarImportsInSourcesSetti
 import org.jetbrains.kotlin.fir.scopes.SubstitutionScopeKeyFactory
 import org.jetbrains.kotlin.fir.session.FirSessionConfigurator
 import org.jetbrains.kotlin.fir.symbols.id.FirSymbolIdFactory
-import org.jetbrains.kotlin.fir.syntax.FirParseTreeKindProvider
+import org.jetbrains.kotlin.fir.syntax.FirParseTreeComponent
 
 @SessionConfiguration
 internal fun LLFirSession.registerIdeComponents(
@@ -64,7 +64,7 @@ internal fun LLFirSession.registerIdeComponents(
         createLookupDefaultStarImportsInSourcesSettingHolder(languageVersionSettings)
     )
     register(LLCheckersFactory::class, LLCheckersFactory(this))
-    register(FirParseTreeKindProvider::class, FirParseTreeKindProvider(PsiParseTreeKind)) // The Analysis API must work only with PSI.
+    register(FirParseTreeComponent::class, FirParseTreeComponent(PsiParseTreeKind)) // The Analysis API must work only with PSI.
     registerResolveExtensionTool()
     register(FirHiddenDeprecationProvider::class, LLHiddenDeprecationProvider(this))
 

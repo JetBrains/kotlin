@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.fir.resolve.providers.FirSymbolProvider
 import org.jetbrains.kotlin.fir.resolve.providers.impl.*
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.FirKotlinScopeProvider
-import org.jetbrains.kotlin.fir.syntax.FirParseTreeKindProvider
+import org.jetbrains.kotlin.fir.syntax.FirParseTreeComponent
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.syntax.NoParseTreeKind
 import org.jetbrains.kotlin.utils.addIfNotNull
@@ -265,7 +265,6 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
             if (configuration.dumpInferenceLogs) register(FirInferenceLogger::class, FirInferenceLogger())
             registerCliCompilerAndCommonComponents(languageVersionSettings, isFactoryForMetadataCompilation, configuration.parseTreeKind)
             registerResolveComponents(
-                configuration.parseTreeKind,
                 configuration.lookupTracker,
                 configuration.enumWhenTracker,
                 configuration.importTracker,
@@ -274,7 +273,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
             registerCliCompilerOnlyResolveComponents(
                 configuration.diagnosticFactoriesStorage ?: error("diagnosticFactoriesStorage is not registered in the configuration"),
             )
-            register(FirParseTreeKindProvider::class, FirParseTreeKindProvider(configuration.parseTreeKind))
+            register(FirParseTreeComponent::class, FirParseTreeComponent(configuration.parseTreeKind))
 
             registerSourceSessionComponents(context)
 
