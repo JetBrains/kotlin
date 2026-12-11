@@ -19,8 +19,8 @@ import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.compilationUnitId
 import org.jetbrains.kotlin.importmodels.proto.projectModel
 import java.nio.file.Path
-import java.nio.file.Paths
 import kotlin.io.path.invariantSeparatorsPathString
+import kotlin.io.path.relativeTo
 
 internal fun Project.projectImportModel(): ProjectModel = projectModel {
     id = KotlinImportModelIds.PROJECT_INFORMATION
@@ -98,4 +98,4 @@ internal fun compilationUnitIdValue(
 
 /** The path as the models carry it: relative to the project and slash-separated. */
 internal fun Project.importModelRelativePath(path: Path): String =
-    Paths.get(relativePath(path.toFile())).invariantSeparatorsPathString
+    path.relativeTo(projectDir.toPath()).invariantSeparatorsPathString

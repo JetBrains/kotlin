@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.gradle.testbase.assertExpectedImportModelsPresentInD
 import org.jetbrains.kotlin.gradle.testbase.assertHasDiagnostic
 import org.jetbrains.kotlin.gradle.testbase.assertTasksExecuted
 import org.jetbrains.kotlin.gradle.testbase.build
-import org.jetbrains.kotlin.gradle.testbase.generateImportModelsSources
+import org.jetbrains.kotlin.gradle.testbase.addKotlinGeneratedSources
 import org.jetbrains.kotlin.gradle.testbase.project
 import org.jetbrains.kotlin.gradle.plugin.importmodel.importModelRequestFileKey
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
@@ -76,7 +76,7 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
     @GradleTest
     fun `dump covers generated sources and test fixtures`(gradleVersion: GradleVersion) {
         project(projectName = "importModelsJvmProject", gradleVersion = gradleVersion) {
-            generateImportModelsSources()
+            addKotlinGeneratedSources()
             build(DUMP_TASK, DUMP_TASK_ARGUMENT) {
                 // The dump needs nothing else built, the generator included
                 assertEquals(setOf(":$DUMP_TASK"), tasks.map { it.path }.toSet())
