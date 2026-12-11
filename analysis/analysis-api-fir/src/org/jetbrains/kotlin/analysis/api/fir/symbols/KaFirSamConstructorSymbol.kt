@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.fir.declarations.utils.*
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.name.CallableId
@@ -59,6 +60,7 @@ internal class KaFirSamConstructorSymbol(
         get() = entryPointImplementation { firSymbol.createKtTypeParameters() }
 
     override fun createPointer(): KaSymbolPointer<KaSamConstructorSymbol> = entryPointImplementation {
+        @OptIn(DelicateConstructorApi::class)
         val typeAlias = firSymbol.fir.typeAliasConstructorInfo?.typeAliasSymbol
         val ownerPointer: KaSymbolPointer<KaClassLikeSymbol> = if (typeAlias != null) {
             // `functionalInterface` expands typealiased SAM interfaces.

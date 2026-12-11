@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.fir.resolve.calls.FirSimpleSyntheticPropertySymbol
 import org.jetbrains.kotlin.fir.resolve.findClassRepresentation
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.types.ConeUnionType
 import org.jetbrains.kotlin.fir.utils.exceptions.withConeTypeEntry
 import org.jetbrains.kotlin.fir.resolve.toSymbol
@@ -199,7 +200,9 @@ private fun Fir2IrComponents.toIrSymbol(
                 }
             }
         }
-        is FirConstructorSymbol -> declarationStorage.getIrConstructorSymbol(symbol.fir.typeAliasConstructorInfo?.originalConstructor?.symbol ?: symbol)
+        is FirConstructorSymbol -> @OptIn(DelicateConstructorApi::class) declarationStorage.getIrConstructorSymbol(
+            symbol.fir.typeAliasConstructorInfo?.originalConstructor?.symbol ?: symbol
+        )
         is FirFunctionSymbol<*> -> declarationStorage.getIrFunctionSymbol(symbol, fakeOverrideOwnerLookupTag)
         is FirPropertySymbol -> declarationStorage.getIrPropertySymbol(symbol, fakeOverrideOwnerLookupTag)
         is FirFieldSymbol -> {

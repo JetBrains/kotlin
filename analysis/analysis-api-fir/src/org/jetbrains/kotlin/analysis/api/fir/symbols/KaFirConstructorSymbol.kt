@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.lexer.KtTokens.ENUM_KEYWORD
@@ -95,6 +96,7 @@ internal class KaFirConstructorSymbol private constructor(
         }
 
     override val containingClassId: ClassId?
+        @OptIn(DelicateConstructorApi::class)
         get() = entryPointImplementation {
             backingPsi?.getContainingClassOrObject()?.getClassId()
                 ?: firSymbol.typeAliasConstructorInfo?.typeAliasSymbol?.takeUnless { it.isLocal }?.classId

@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.fir.references.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeInapplicableWrongReceiver
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
@@ -84,6 +85,7 @@ object FirUpperBoundViolatedQualifiedAccessExpressionChecker : FirQualifiedAcces
             mustRelaxDueToArgumentInteractionsBug: Boolean,
         ) {
             // TODO (KT-92047): missed typealias-to-SAM constructor
+            @OptIn(DelicateConstructorApi::class)
             val typeAliasConstructorInfo = (calleeSymbol as? FirFunctionSymbol<*>)?.typeAliasConstructorInfo
             val checkSamFunctions = LanguageFeature.ReportUpperBoundViolatedWithSamTypealiasedConstructors.isEnabled()
 
