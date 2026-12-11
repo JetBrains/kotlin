@@ -61,7 +61,7 @@ class Fir2IrLazyProperty(
     }
 
     override var annotations: List<IrAnnotation> by when {
-        fir.setter == null && fir.isLateinitVal -> createLazyAnnotations { it.withoutSetterAndSetterParameterTargeted() }
+        fir.isLateinitVal -> createLazyAnnotations { it.withoutSetterAndSetterParameterTargeted() }
         else -> createLazyAnnotations()
     }
 
