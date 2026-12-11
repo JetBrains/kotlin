@@ -17,20 +17,6 @@ constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration
 [
   {
     "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "valueParameter",
-      "index": 0
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the user name"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "see",
     "subject": {
       "kind": "element",
@@ -51,23 +37,6 @@ constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].do
   {
     "kind": "markdown",
     "content": "Secondary constructor documentation.\n\n"
-  }
-]
-constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "valueParameter",
-      "index": 0
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the number used to generate a name"
-      }
-    ]
   }
 ]
 
@@ -131,39 +100,11 @@ class User [sample/User///PointingToDeclaration/].tags:
   },
   {
     "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "valueParameter",
-      "index": 0
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the user name"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "see",
     "subject": {
       "kind": "element",
       "elementId": "sample/User"
     }
-  },
-  {
-    "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/User#name#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the stored user name"
-      }
-    ]
   },
   {
     "kind": "tag",

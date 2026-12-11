@@ -71,33 +71,6 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
 [
   {
     "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "valueParameter",
-      "index": 0
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "parameter of type "
-      },
-      {
-        "kind": "link",
-        "target": {
-          "kind": "element",
-          "elementId": "kotlin/Int"
-        },
-        "label": [
-          {
-            "kind": "markdown",
-            "content": "Int"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "return",
     "subject": null,
     "content": [
@@ -244,23 +217,6 @@ enum class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "markdown",
     "content": " link and a `code span`.\n\nA second paragraph with HTML:\n<iframe src=\"https://example.com\" title=\"Example\"></iframe>\n\n"
-  }
-]
-enum class Test [sample/Test///PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Test#name#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the name of the entry"
-      }
-    ]
   }
 ]
 

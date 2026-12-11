@@ -261,38 +261,6 @@ fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].documentation:
     "content": "Method doc."
   }
 ]
-fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "valueParameter",
-      "index": 0
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the parameter"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "typeParameter",
-      "index": 0,
-      "containerElementId": "sample/Test/m/#int/PointingToDeclaration/"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the result type"
-      }
-    ]
-  }
-]
 
 var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
 [

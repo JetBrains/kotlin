@@ -20,37 +20,6 @@ fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int
     "content": "A function with parameter documentation.\n\n"
   }
 ]
-fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int#kotlin.String?/PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "valueParameter",
-      "index": 0
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the value to print\nwith a second line"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "valueParameter",
-      "index": 1
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "an optional label"
-      }
-    ]
-  }
-]
 
 fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
 [
@@ -68,20 +37,6 @@ fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.I
 ]
 fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].tags:
 [
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "valueParameter",
-      "index": 0
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the radix used for conversion"
-      }
-    ]
-  },
   {
     "kind": "tag",
     "name": "receiver",
