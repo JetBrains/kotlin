@@ -63,14 +63,7 @@ class IdeCompilerArgumentsResolverTest {
             val argumentsList = project.kotlinIdeCompilerArgumentsResolver.resolveCompilerArguments(compilation)
                 ?: fail("Missing arguments for $compilation")
 
-            val parsedArguments = when (compilation.platformType) {
-                KotlinPlatformType.common -> if (compilation is KotlinSharedNativeCompilation)
-                    parseCommandLineArguments<K2NativeCompilerArguments>(argumentsList)
-                else parseCommandLineArguments<K2MetadataCompilerArguments>(argumentsList)
-                KotlinPlatformType.jvm, KotlinPlatformType.androidJvm -> parseCommandLineArguments<K2JVMCompilerArguments>(argumentsList)
-                KotlinPlatformType.js, KotlinPlatformType.wasm -> parseCommandLineArguments<K2JSCompilerArguments>(argumentsList)
-                KotlinPlatformType.native -> parseCommandLineArguments<K2NativeCompilerArguments>(argumentsList)
-            }
+            val parsedArguments = parseCompilerArguments(compilation, argumentsList)
 
             val parsedArgumentsList = parsedArguments.toArgumentStrings(shortArgumentKeys = true, compactArgumentValues = false)
             if (argumentsList != parsedArgumentsList) {
@@ -82,30 +75,57 @@ class IdeCompilerArgumentsResolverTest {
 
     @Test
     fun `test - language and api version follow compilerVersion`() {
-        assertEquals(mapOf("languageVersion" to "2.3", "apiVersion" to "2.3"), jvmMainLevels { compilerVersion.set("2.3.0") })
+        assertEquals(
+            mapOf("languageVersion" to "2.3", "apiVersion" to "2.3"),
+            jvmLanguageAndApiVersions { compilerVersion.set("2.3.0") },
+        )
     }
 
     @Test
     fun `test - explicit api version wins over compilerVersion`() {
-        val levels = jvmMainLevels {
+        val versions = jvmLanguageAndApiVersions {
             compilerVersion.set("2.4.0")
             compilerOptions.apiVersion.set(KotlinVersion.KOTLIN_2_3)
         }
-        assertEquals(mapOf("languageVersion" to "2.4", "apiVersion" to "2.3"), levels)
+        assertEquals(mapOf("languageVersion" to "2.4", "apiVersion" to "2.3"), versions)
     }
 
     @Test
     fun `test - explicit language version wins and caps api version`() {
-        val levels = jvmMainLevels {
+        val versions = jvmLanguageAndApiVersions {
             compilerVersion.set("2.4.0")
             compilerOptions.languageVersion.set(KotlinVersion.KOTLIN_2_3)
         }
-        assertEquals(mapOf("languageVersion" to "2.3", "apiVersion" to "2.3"), levels)
+        assertEquals(mapOf("languageVersion" to "2.3", "apiVersion" to "2.3"), versions)
     }
 
     @Test
-    fun `test - language and api version stay unset without compilerVersion`() {
-        assertEquals(mapOf("languageVersion" to null, "apiVersion" to null), jvmMainLevels { })
+    fun `test - language and api version default to plugin level without compilerVersion`() {
+        val defaultVersion = KotlinVersion.DEFAULT.version
+        assertEquals(mapOf("languageVersion" to defaultVersion, "apiVersion" to defaultVersion), jvmLanguageAndApiVersions { })
+    }
+
+    @Test
+    fun `test - multiplatform compilations default to plugin level without compilerVersion except native ones`() {
+        val project = buildProjectWithMPP {
+            kotlin {
+                jvm()
+                js()
+                linuxX64()
+            }
+        }.evaluate()
+
+        val defaultVersion = KotlinVersion.DEFAULT.version
+        val defaultVersions = mapOf("languageVersion" to defaultVersion, "apiVersion" to defaultVersion)
+        assertEquals(
+            mapOf(
+                "metadata" to defaultVersions,
+                "jvm" to defaultVersions,
+                "js" to defaultVersions,
+                "linuxX64" to mapOf("languageVersion" to null, "apiVersion" to null),
+            ),
+            project.languageAndApiVersionsByTarget(),
+        )
     }
 
     @Test
@@ -119,32 +139,44 @@ class IdeCompilerArgumentsResolverTest {
             }
         }.evaluate()
 
-        val languageVersions = project.multiplatformExtension.targets.associate { target ->
-            target.name to target.compilations.main.compileTaskProvider.get().compilerOptions.languageVersion.orNull
-        }
+        val versionsFromCompilerVersion =
+            mapOf("languageVersion" to KotlinVersion.KOTLIN_2_4.version, "apiVersion" to KotlinVersion.KOTLIN_2_4.version)
         assertEquals(
             mapOf(
-                "metadata" to KotlinVersion.KOTLIN_2_4,
-                "jvm" to KotlinVersion.KOTLIN_2_4,
-                "js" to KotlinVersion.KOTLIN_2_4,
+                "metadata" to versionsFromCompilerVersion,
+                "jvm" to versionsFromCompilerVersion,
+                "js" to versionsFromCompilerVersion,
                 // Native targets are always compiled with the compiler of the plugin's version
-                "linuxX64" to null,
+                "linuxX64" to mapOf("languageVersion" to null, "apiVersion" to null),
             ),
-            languageVersions,
+            project.languageAndApiVersionsByTarget(),
         )
     }
 
-    private fun jvmMainLevels(configure: KotlinJvmProjectExtension.() -> Unit): Map<String, String?> {
+    private fun Project.languageAndApiVersionsByTarget(): Map<String, Map<String, String?>> =
+        multiplatformExtension.targets.associate { target -> target.name to languageAndApiVersions(target.compilations.main) }
+
+    private fun jvmLanguageAndApiVersions(configure: KotlinJvmProjectExtension.() -> Unit): Map<String, String?> {
         val project = buildProjectWithJvm()
         project.kotlinJvmExtension.configure()
         project.evaluate()
-        return project.levels(project.kotlinJvmExtension.target.compilations.main)
+        return project.languageAndApiVersions(project.kotlinJvmExtension.target.compilations.main)
     }
 
-    private fun Project.levels(compilation: KotlinCompilation<*>): Map<String, String?> {
+    private fun Project.languageAndApiVersions(compilation: KotlinCompilation<*>): Map<String, String?> {
         val argumentsList = kotlinIdeCompilerArgumentsResolver.resolveCompilerArguments(compilation)
             ?: fail("Missing arguments for $compilation")
-        val arguments = parseCommandLineArguments<K2JVMCompilerArguments>(argumentsList)
+        val arguments = parseCompilerArguments(compilation, argumentsList)
         return mapOf("languageVersion" to arguments.languageVersion, "apiVersion" to arguments.apiVersion)
     }
+
+    private fun parseCompilerArguments(compilation: KotlinCompilation<*>, argumentsList: List<String>): CommonCompilerArguments =
+        when (compilation.platformType) {
+            KotlinPlatformType.common -> if (compilation is KotlinSharedNativeCompilation)
+                parseCommandLineArguments<K2NativeCompilerArguments>(argumentsList)
+            else parseCommandLineArguments<K2MetadataCompilerArguments>(argumentsList)
+            KotlinPlatformType.jvm, KotlinPlatformType.androidJvm -> parseCommandLineArguments<K2JVMCompilerArguments>(argumentsList)
+            KotlinPlatformType.js, KotlinPlatformType.wasm -> parseCommandLineArguments<K2JSCompilerArguments>(argumentsList)
+            KotlinPlatformType.native -> parseCommandLineArguments<K2NativeCompilerArguments>(argumentsList)
+        }
 }
