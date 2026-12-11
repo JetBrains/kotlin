@@ -20,8 +20,10 @@ import org.jetbrains.kotlin.gradle.plugin.CInteropSettings
 import org.jetbrains.kotlin.gradle.plugin.CInteropSettings.IncludeDirectories
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.targets.native.internal.CInteropIdentifier
-import org.jetbrains.kotlin.gradle.utils.*
 import org.jetbrains.kotlin.gradle.utils.getFile
+import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
+import org.jetbrains.kotlin.gradle.utils.newInstance
+import org.jetbrains.kotlin.gradle.utils.property
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
 import java.io.File
 import javax.inject.Inject
@@ -85,9 +87,10 @@ abstract class DefaultCInteropSettings @Inject internal constructor(
         getDefaultCinteropDefinitionFile().takeIf { it.exists() }
     )
 
-    private fun getDefaultCinteropDefinitionFile(): File = params.services.projectLayout.projectDirectory.file("src/nativeInterop/cinterop/$name.def").asFile
+    private fun getDefaultCinteropDefinitionFile(): File =
+        params.services.projectLayout.projectDirectory.file("src/nativeInterop/cinterop/$name.def").asFile
 
-    val definitionFile: RegularFileProperty = params.services.objectFactory.fileProperty().convention(
+    override val definitionFile: RegularFileProperty = params.services.objectFactory.fileProperty().convention(
         @Suppress("DEPRECATION_ERROR") // deprecated property is used intentionally during deprecation period
         params.services.projectLayout.file(defFileProperty)
     )
@@ -124,6 +127,7 @@ abstract class DefaultCInteropSettings @Inject internal constructor(
 
     // DSL methods.
 
+    @Deprecated("Deprecated to avoid untyped argument. Use the `definitionFile` property instead. Scheduled for removal in Kotlin 2.7.")
     override fun defFile(file: Any) {
         @Suppress("DEPRECATION_ERROR")
         defFileProperty.set(params.services.fileOperations.file(file))
