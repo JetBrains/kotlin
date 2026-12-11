@@ -5,6 +5,12 @@ null
 constructor() [sample/OldClass/OldClass/#/PointingToDeclaration/].deprecated:
 {
   "since": null,
+  "message": [
+    {
+      "kind": "text",
+      "content": "Use factory"
+    }
+  ],
   "level": "WARNING",
   "replaceWith": null
 }
@@ -12,6 +18,12 @@ constructor() [sample/OldClass/OldClass/#/PointingToDeclaration/].deprecated:
 fun oldFunction(): Unit [sample/OldClass/oldFunction/#/PointingToDeclaration/].deprecated:
 {
   "since": null,
+  "message": [
+    {
+      "kind": "text",
+      "content": "Use replacement"
+    }
+  ],
   "level": "WARNING",
   "replaceWith": null
 }
@@ -19,6 +31,12 @@ fun oldFunction(): Unit [sample/OldClass/oldFunction/#/PointingToDeclaration/].d
 val oldProperty: String [sample/OldClass/oldProperty/#/PointingToDeclaration/].deprecated:
 {
   "since": null,
+  "message": [
+    {
+      "kind": "text",
+      "content": "Use another property"
+    }
+  ],
   "level": "WARNING",
   "replaceWith": null
 }
@@ -26,6 +44,12 @@ val oldProperty: String [sample/OldClass/oldProperty/#/PointingToDeclaration/].d
 fun getAccessors(): String [sample/OldClass/getAccessors/#/PointingToDeclaration/].deprecated:
 {
   "since": null,
+  "message": [
+    {
+      "kind": "text",
+      "content": "Old getter"
+    }
+  ],
   "level": "WARNING",
   "replaceWith": null
 }
@@ -33,6 +57,12 @@ fun getAccessors(): String [sample/OldClass/getAccessors/#/PointingToDeclaration
 fun setAccessors(value: String): Unit [sample/OldClass/setAccessors/#kotlin.String/PointingToDeclaration/].deprecated:
 {
   "since": null,
+  "message": [
+    {
+      "kind": "text",
+      "content": "Old setter"
+    }
+  ],
   "level": "WARNING",
   "replaceWith": null
 }
@@ -43,6 +73,12 @@ null
 class OldClass [sample/OldClass///PointingToDeclaration/].deprecated:
 {
   "since": null,
+  "message": [
+    {
+      "kind": "text",
+      "content": "Use NewClass"
+    }
+  ],
   "level": "ERROR",
   "replaceWith": {
     "imports": [],
@@ -86,7 +122,12 @@ class OldJava [sample/OldJava///PointingToDeclaration/].deprecated:
 typealias OldAlias = String [sample/OldAlias///PointingToDeclaration/].deprecated:
 {
   "since": null,
+  "message": [
+    {
+      "kind": "text",
+      "content": "Use String"
+    }
+  ],
   "level": "WARNING",
   "replaceWith": null
 }
-
