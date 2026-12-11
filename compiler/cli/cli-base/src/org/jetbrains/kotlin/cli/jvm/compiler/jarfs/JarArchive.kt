@@ -62,7 +62,7 @@ class JarArchive(
                 isReadable = parsedEntries != null
                 entries = parsedEntries.orEmpty()
                 cachedManifest =
-                    entries.singleOrNull { MANIFEST_PATH.contentEquals(it.relativePath) }
+                    entries.singleOrNull { it.relativePath.contentEquals(MANIFEST_PATH) }
                         ?.let(largeBuffer::contentsToByteArray)
             } finally {
                 largeBuffer.unmap()
@@ -91,7 +91,7 @@ class JarArchive(
 
     fun contentsToByteArray(entry: ZipEntryDescription): ByteArray {
         val relativePath = entry.relativePath
-        if (MANIFEST_PATH.contentEquals(relativePath)) return cachedManifest ?: throw FileNotFoundException("$path!/$relativePath")
+        if (relativePath.contentEquals(MANIFEST_PATH)) return cachedManifest ?: throw FileNotFoundException("$path!/$relativePath")
         return readContents(path, entry)
     }
 
@@ -100,45 +100,42 @@ class JarArchive(
             val children = ArrayList<N>()
         }
 
-        // ByteArrayCharSequence should not be used instead of String
-        // because the former class does not support equals/hashCode properly
-        private val directories = hashMapOf("" to Directory(root))
+        private val rootDirectory = Directory(root)
+
+        private val directories = hashMapOf(ZipArchiveFileNameRef.EMPTY to rootDirectory)
+
+        // Entries of one directory usually follow each other in the central directory.
+        private var lastDirectoryPath: ZipArchiveFileNameRef = ZipArchiveFileNameRef.EMPTY
+        private var lastDirectory: Directory<N> = rootDirectory
 
         fun createFile(entry: ZipEntryDescription) {
             val [parentName, shortName] = entry.relativePath.splitPath()
 
             val parentDirectory = getOrCreateDirectory(parentName)
-            if ("." == shortName) {
+            if (shortName.contentEquals(".")) {
                 return
             }
 
-            parentDirectory.children += factory.createFile(shortName, parentDirectory.node, entry)
+            parentDirectory.children += factory.createFile(shortName.asCharSequence(), parentDirectory.node, entry)
         }
 
-        fun getOrCreateDirectory(entryName: CharSequence): Directory<N> {
-            return directories.getOrPut(entryName.toString()) {
+        fun getOrCreateDirectory(entryName: ZipArchiveFileNameRef): Directory<N> {
+            if (entryName == lastDirectoryPath) return lastDirectory
+            val directory = directories.getOrPut(entryName) {
                 val [parentPath, shortName] = entryName.splitPath()
                 val parentDirectory = getOrCreateDirectory(parentPath)
 
-                Directory(factory.createDirectory(shortName, parentDirectory.node)).also { parentDirectory.children += it.node }
+                Directory(factory.createDirectory(shortName.asCharSequence(), parentDirectory.node)).also { parentDirectory.children += it.node }
             }
+            lastDirectoryPath = entryName
+            lastDirectory = directory
+            return directory
         }
 
         fun initChildren() {
             for (directory in directories.values) {
                 factory.setChildren(directory.node, directory.children)
             }
-        }
-
-        private fun CharSequence.splitPath(): Pair<CharSequence, CharSequence> {
-            var slashIndex = this.length - 1
-
-            while (slashIndex >= 0 && this[slashIndex] != '/') {
-                slashIndex--
-            }
-
-            if (slashIndex == -1) return Pair("", this)
-            return Pair(subSequence(0, slashIndex), subSequence(slashIndex + 1, this.length))
         }
     }
 }

@@ -13,10 +13,11 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardOpenOption
 import java.util.concurrent.ConcurrentHashMap
+import java.util.zip.Inflater
 
-// The sizes of the FileAccessorCache that FastJar used before.
-private const val PROTECTED_OPEN_ARCHIVES = 20
-private const val PROBATIONAL_OPEN_ARCHIVES = 10
+// The heuristically chosen values for the number of open archives. Suitable for large projects.
+private const val PROTECTED_OPEN_ARCHIVES = 40
+private const val PROBATIONAL_OPEN_ARCHIVES = 20
 
 class JarArchiveCache(
     private val unmapBuffer: MappedByteBuffer.() -> Unit,
@@ -63,7 +64,7 @@ class JarArchiveCache(
         val openArchive = acquire(path)
         try {
             return synchronized(openArchive) {
-                openArchive.buffer.contentsToByteArray(entry)
+                openArchive.read(entry)
             }
         } finally {
             release(openArchive)
@@ -127,9 +128,20 @@ class JarArchiveCache(
         /** Guarded by [openArchives]. */
         var referenceCount = 0
 
+        private var inflater: Inflater? = null
+
+        fun read(entry: ZipEntryDescription): ByteArray {
+            val entryInflater = when (entry.compressionKind) {
+                ZipEntryDescription.CompressionKind.DEFLATE -> inflater ?: Inflater(true).also { inflater = it }
+                ZipEntryDescription.CompressionKind.PLAIN -> null
+            }
+            return buffer.contentsToByteArray(entry, entryInflater)
+        }
+
         fun close() {
             channel.close()
             buffer.unmap()
+            inflater?.end()
         }
     }
 }
@@ -147,24 +159,15 @@ private class SegmentedLruMap<K : Any, V : Any>(
     private val probationalSize: Int,
     private val onDrop: (V) -> Unit,
 ) {
-    private val probationalQueue = object : LinkedHashMap<K, V>(probationalSize, 0.75f, true) {
-        override fun removeEldestEntry(eldest: Map.Entry<K, V>): Boolean {
-            if (size <= probationalSize) return false
-            onDrop(eldest.value)
-            return true
-        }
-    }
-
-    private val protectedQueue = object : LinkedHashMap<K, V>(protectedSize, 0.75f, true) {
-        override fun removeEldestEntry(eldest: Map.Entry<K, V>): Boolean {
-            if (size <= protectedSize) return false
-            probationalQueue[eldest.key] = eldest.value
-            return true
-        }
-    }
+    // The implementation avoids subclassing `LinkedHashMap` to override `removeEldestEntry`, which would be a straightforward SLRU
+    // implementation: the measurements shown that this approach blocks JIT from inlining HashMap.putVal, that affects all code
+    // across the whole app.
+    // The eldest entries are removed by using putToProtected and putToProbational directly instead.
+    private val probationalQueue = LinkedHashMap<K, V>(probationalSize, 0.75f, true)
+    private val protectedQueue = LinkedHashMap<K, V>(protectedSize, 0.75f, true)
 
     operator fun get(key: K): V? =
-        protectedQueue[key] ?: probationalQueue.remove(key)?.also { protectedQueue[key] = it }
+        protectedQueue[key] ?: probationalQueue.remove(key)?.also { putToProtected(key, it) }
 
     /** Unlike [get], does not count as a request. */
     @TestOnly
@@ -172,7 +175,29 @@ private class SegmentedLruMap<K : Any, V : Any>(
 
     fun put(key: K, value: V) {
         protectedQueue.remove(key)?.let(onDrop)
+        putToProbational(key, value)
+    }
+
+    private fun putToProtected(key: K, value: V) {
+        protectedQueue[key] = value
+        if (protectedQueue.size <= protectedSize) return
+
+        val iterator = protectedQueue.entries.iterator()
+        val eldest = iterator.next()
+        val eldestKey = eldest.key
+        val eldestValue = eldest.value
+        iterator.remove()
+        putToProbational(eldestKey, eldestValue)
+    }
+
+    private fun putToProbational(key: K, value: V) {
         probationalQueue.put(key, value)?.let(onDrop)
+        if (probationalQueue.size <= probationalSize) return
+
+        val iterator = probationalQueue.entries.iterator()
+        val eldestValue = iterator.next().value
+        iterator.remove()
+        onDrop(eldestValue)
     }
 
     fun clear() {

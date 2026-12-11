@@ -76,13 +76,18 @@ open class VfsBasedProjectEnvironment(
         }
     }
 
+    /** The classpath this environment was created with; `null` if it was set up through the project services only. */
+    open val classpathEnvironment: JvmClasspathEnvironment?
+        get() = null
+
     override fun getKotlinClassFinder(classpath: JvmClasspath): KotlinClassFinder =
-        (VirtualFileFinderFactory.getInstance(project) as? CliVirtualFileFinderFactory
+        (classpathEnvironment?.kotlinClassFinderFactory
+            ?: VirtualFileFinderFactory.getInstance(project) as? CliVirtualFileFinderFactory
             ?: error("VfsBasedProjectEnvironment requires CliVirtualFileFinderFactory to filter Kotlin classes by JvmClasspath"))
             .create(classpath)
 
     override fun getJavaModuleResolver(): JavaModuleResolver =
-        JavaModuleResolver.getInstance(project)
+        classpathEnvironment?.javaModuleResolver ?: JavaModuleResolver.getInstance(project)
 
     override fun getPackagePartProvider(classpath: JvmClasspath): PackagePartProvider =
         getPackagePartProviderFn(classpath)
@@ -263,6 +268,9 @@ fun KotlinCoreEnvironment.toVfsBasedProjectEnvironment(): VfsBasedProjectEnviron
         ),
         { createPackagePartProvider(it) },
     ) {
+        override val classpathEnvironment: JvmClasspathEnvironment
+            get() = coreEnvironment.classpathEnvironment
+
         override fun ensurePsiClasspathRootsRegistered() {
             coreEnvironment.ensurePsiClasspathRootsRegistered()
         }

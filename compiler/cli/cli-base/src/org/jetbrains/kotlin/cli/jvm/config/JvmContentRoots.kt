@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.cli.CliDiagnostics.ROOTS_RESOLUTION_ERROR
 import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
 import org.jetbrains.kotlin.cli.common.config.KotlinSourceRoot
-import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
+import org.jetbrains.kotlin.cli.jvm.modules.JrtFileSystems
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
@@ -137,7 +137,7 @@ fun CompilerConfiguration.configureJdkClasspathRoots() {
     val javaRoot = get(JVMConfigurationKeys.JDK_HOME) ?: File(System.getProperty("java.home"))
     val classesRoots = PathUtil.getJdkClassesRootsFromJdkOrJre(javaRoot)
 
-    if (!CoreJrtFileSystem.isModularJdk(javaRoot)) {
+    if (!JrtFileSystems.isModularJdk(javaRoot)) {
         if (classesRoots.isEmpty()) {
             this.report(ROOTS_RESOLUTION_ERROR, "No class roots are found in the JDK path: $javaRoot")
         } else {

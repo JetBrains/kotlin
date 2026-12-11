@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.messageCollector
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
+import org.jetbrains.kotlin.extensions.KotlinSourceFileExtensionsProvider
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.CliScriptDefinitionProvider
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.isSnippetDefinition
@@ -56,6 +57,13 @@ class ScriptingCompilerConfigurationExtension(
             }
         }
     }
+}
+
+class ScriptingKotlinSourceFileExtensionsProvider(
+    private val scriptDefinitionProvider: ScriptDefinitionProvider,
+) : KotlinSourceFileExtensionsProvider {
+    override fun getKotlinSourceFileExtensions(): Collection<String> =
+        scriptDefinitionProvider.getKnownFilenameExtensions().toList()
 }
 
 fun ScriptDefinitionProvider?.updateScriptingConfiguration(

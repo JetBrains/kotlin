@@ -29,10 +29,15 @@ import org.jetbrains.kotlin.test.testFramework.disposeRootDisposable
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -114,6 +119,35 @@ class NioRootEntriesLifecycleTest {
     }
 
     @Test
+    fun disposingPipelineEnvironmentKeepsArchivesOfOtherEnvironments() {
+        val jar = jarWithClass()
+        val disposable = Disposer.newDisposable()
+        val otherDisposable = Disposer.newDisposable()
+        try {
+            val configuration = configuration(jar).apply { testEnvironment = true }
+            val projectEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+            val otherEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(
+                configuration(jar).apply { testEnvironment = true },
+                otherDisposable,
+            )
+
+            val classpathEnvironment = checkNotNull(projectEnvironment.classpathEnvironment)
+            assertSame(
+                classpathEnvironment.kotlinClassFinderFactory,
+                projectEnvironment.project.getService(VirtualFileFinderFactory::class.java),
+            )
+            readClass(jar, projectEnvironment.project)
+
+            Disposer.dispose(disposable)
+            assertTrue(applicationArchives.isOpen(jar), "disposing one of the environments keeps the shared archive open")
+            readClass(jar, otherEnvironment.project)
+        } finally {
+            disposeRootDisposable(disposable)
+            disposeRootDisposable(otherDisposable)
+        }
+    }
+
+    @Test
     fun idleCleanupReleasesArchivesOfLiveEnvironment() {
         val jar = jarWithClass()
         val disposable = Disposer.newDisposable()
@@ -127,6 +161,45 @@ class NioRootEntriesLifecycleTest {
 
             // The archive is reopened on the next read.
             readClass(jar, environment.project)
+        } finally {
+            disposeRootDisposable(disposable)
+        }
+    }
+
+    @Test
+    fun jarDeletedAfterIndexingFailsOnRead() {
+        val jar = jarWithClass()
+        val disposable = Disposer.newDisposable()
+        try {
+            val environment = KotlinCoreEnvironment.create(disposable, configuration(jar))
+            val index = (environment.project.getService(VirtualFileFinderFactory::class.java) as CliVirtualFileFinderFactory).index
+            val classId = ClassId.fromString("p/A")
+            val extensions = JavaFileExtensions(JavaFileExtension.CLASS)
+            assertTrue(index.findClassFiles(classId, extensions).isNotEmpty())
+
+            Files.delete(jar)
+            val handle = index.findClassFiles(classId, extensions).single()
+            assertThrows(NoSuchFileException::class.java) { handle.readBytes() }
+            assertFalse(applicationArchives.isOpen(jar), "a missing jar is not opened")
+        } finally {
+            disposeRootDisposable(disposable)
+        }
+    }
+
+    @Test
+    fun jarDeletedAfterReadKeepsServingRetainedHandle() {
+        assumeFalse(System.getProperty("os.name", "").startsWith("Windows"), "Windows cannot delete an open jar")
+        val jar = jarWithClass()
+        val disposable = Disposer.newDisposable()
+        try {
+            val environment = KotlinCoreEnvironment.create(disposable, configuration(jar))
+            val index = (environment.project.getService(VirtualFileFinderFactory::class.java) as CliVirtualFileFinderFactory).index
+            val handle = index.findClassFiles(ClassId.fromString("p/A"), JavaFileExtensions(JavaFileExtension.CLASS)).single()
+            assertArrayEquals(classBytes, handle.readBytes())
+            assertTrue(applicationArchives.isOpen(jar), "the archive stays open while the environment lives")
+
+            Files.delete(jar)
+            assertArrayEquals(classBytes, handle.readBytes())
         } finally {
             disposeRootDisposable(disposable)
         }

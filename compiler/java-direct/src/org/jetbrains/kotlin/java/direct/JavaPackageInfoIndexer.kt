@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.java.direct.util.readJavaSourceFileText
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 import org.jetbrains.kotlin.load.java.structure.JavaAnnotation
 import org.jetbrains.kotlin.name.FqName
-import java.io.File
+import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -36,7 +36,7 @@ internal class JavaPackageInfoIndexer(
      *   Used during directory-based lazy indexing to skip files with mismatched package/directory.
      *   When null (the file type source roots in init), any package is accepted.
      */
-    fun indexPackageInfo(file: File, expectedPackage: FqName?) {
+    fun indexPackageInfo(file: Path, expectedPackage: FqName?) {
         val source = readJavaSourceFileText(file) ?: return
         val tree = parseJavaToLightTree(source, 0)
         val root = tree.getRoot()

@@ -41,7 +41,7 @@ import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
-import java.io.File
+import java.nio.file.Path
 
 /**
  * Light-tree snapshot used by tests that need direct AST navigation.
@@ -120,10 +120,10 @@ private class SameFileOnlyClassFinder(private val context: () -> JavaResolutionC
 /**
  * Test-only [JavaClassFinderOverAstImpl] factory that supplies a dummy source-kind [FirSession].
  */
-internal fun JavaClassFinderOverAstImpl(sourceRoots: List<File>): JavaClassFinderOverAstImpl =
+internal fun JavaClassFinderOverAstImpl(sourceRoots: List<Path>): JavaClassFinderOverAstImpl =
     JavaClassFinderOverAstImpl(createDummyFirSessionForTests(), sourceRoots)
 
-internal fun JavaClassFinderOverAstImpl(session: FirSession, sourceRoots: List<File>): JavaClassFinderOverAstImpl =
+internal fun JavaClassFinderOverAstImpl(session: FirSession, sourceRoots: List<Path>): JavaClassFinderOverAstImpl =
     JavaClassFinderOverAstImpl(
         session,
         JavaSourceRootEntry.fromRootsWithoutPrefix(sourceRoots),

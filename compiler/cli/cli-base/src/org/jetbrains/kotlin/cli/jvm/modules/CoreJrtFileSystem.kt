@@ -22,17 +22,12 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.util.containers.ConcurrentFactoryMap
 import com.intellij.util.io.URLUtil
 import java.io.File
-import java.net.URI
-import java.net.URLClassLoader
-import java.nio.file.FileSystem
-import java.nio.file.FileSystems
-import java.nio.file.Path
 
 // There's JrtFileSystem in idea-full which we can't use in the compiler because it depends on NewVirtualFileSystem, absent in intellij-core
 class CoreJrtFileSystem : DeprecatedVirtualFileSystem() {
     private val roots =
         ConcurrentFactoryMap.createMap<String, CoreJrtVirtualFile?> { jdkHomePath ->
-            val fileSystem = globalJrtFsCache[jdkHomePath] ?: return@createMap null
+            val fileSystem = JrtFileSystems.fileSystem(jdkHomePath) ?: return@createMap null
             CoreJrtVirtualFile(this, jdkHomePath, fileSystem.getPath(""), parent = null)
         }
 
@@ -56,13 +51,11 @@ class CoreJrtFileSystem : DeprecatedVirtualFileSystem() {
     }
 
     companion object {
-        private fun loadJrtFsJar(jdkHome: File): File? =
-            File(jdkHome, "lib/jrt-fs.jar").takeIf(File::exists)
-
-        fun isModularJdk(jdkHome: File): Boolean =
-            loadJrtFsJar(jdkHome) != null
-
-        fun imageRoot(jdkHomePath: String): Path? = globalJrtFsCache[jdkHomePath]?.getPath("")
+        @Deprecated(
+            "Use JrtFileSystems.isModularJdk",
+            ReplaceWith("JrtFileSystems.isModularJdk(jdkHome)", "org.jetbrains.kotlin.cli.jvm.modules.JrtFileSystems"),
+        )
+        fun isModularJdk(jdkHome: File): Boolean = JrtFileSystems.isModularJdk(jdkHome)
 
         fun splitPath(path: String): Pair<String, String> {
             val separator = path.indexOf(URLUtil.JAR_SEPARATOR)
@@ -72,28 +65,6 @@ class CoreJrtFileSystem : DeprecatedVirtualFileSystem() {
             val localPath = path.substring(0, separator)
             val pathInJar = path.substring(separator + URLUtil.JAR_SEPARATOR.length)
             return Pair(localPath, pathInJar)
-        }
-
-        private val globalJrtFsCache = ConcurrentFactoryMap.createMap<String, FileSystem?> { jdkHomePath ->
-            val jdkHome = File(jdkHomePath)
-            val jrtFsJar = loadJrtFsJar(jdkHome) ?: return@createMap null
-            val rootUri = URI.create(StandardFileSystems.JRT_PROTOCOL + ":/")
-            /*
-              The ClassLoader, that was used to load JRT FS Provider actually lives as long as current thread due to ThreadLocal leak in jrt-fs,
-              See https://bugs.openjdk.java.net/browse/JDK-8260621
-              So that cache allows us to avoid creating too many classloaders for same JDK and reduce severity of that leak
-            */
-            if (isAtLeastJava9()) {
-                // If the runtime JDK is set to 9+ it has JrtFileSystemProvider,
-                // but to load proper jrt-fs (one that is pointed by jdkHome) we should provide "java.home" path
-                FileSystems.newFileSystem(rootUri, mapOf("java.home" to jdkHome.absolutePath))
-            } else {
-                val classLoader = URLClassLoader(arrayOf(jrtFsJar.toURI().toURL()), null)
-                // If the runtime JDK is set to <9, there are no JrtFileSystemProvider,
-                // we should create classloader with jrt-fs.jar, and DO NOT NEED to pass "java.home" path,
-                // as otherwise it will incur additional classloader creation
-                FileSystems.newFileSystem(rootUri, emptyMap<String, Nothing>(), classLoader)
-            }
         }
     }
 }

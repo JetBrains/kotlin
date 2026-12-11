@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.cli.jvm.index
 
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.resolve.jvm.JvmClassFileNameUtils
 import kotlin.concurrent.withLock
 
@@ -34,6 +35,22 @@ class JvmDependenciesIndexImpl(
         acceptedExtensions: JavaFileExtensions,
         filter: ClassFileFilter,
     ): Collection<BinaryClassFileHandle> = findClassFilesWithFilter(classId, acceptedExtensions, filter)
+
+    override fun traverseFileNamesInPackage(
+        packageFqName: FqName,
+        acceptedExtensions: JavaFileExtensions,
+        continueSearch: (String) -> Boolean,
+    ) {
+        traverseEntriesInPackage(packageFqName, acceptedExtensions.rootTypes) { file, _ ->
+            val extension = file.extension ?: return@traverseEntriesInPackage true
+
+            if (extension in acceptedExtensions) {
+                continueSearch(file.nameWithoutExtension)
+            } else {
+                true
+            }
+        }
+    }
 
     private fun findClassFilesWithFilter(
         classId: ClassId,

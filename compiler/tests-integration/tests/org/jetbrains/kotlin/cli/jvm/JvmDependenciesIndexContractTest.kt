@@ -65,6 +65,9 @@ abstract class JvmDependenciesIndexContractTestBase {
     /** Registers the roots the tests create; the indexes and root entry factories below read their files through it. */
     protected val rootRegistry = JavaRootRegistry()
 
+    /** One jar file system, so that a jar used as a root twice is one [VirtualFile], as [rootRegistry] requires. */
+    private val jarFileSystem = CoreJarFileSystem()
+
     @BeforeEach
     fun setUpApplication() {
         @OptIn(CoreEnvironmentDeprecation::class)
@@ -118,7 +121,7 @@ abstract class JvmDependenciesIndexContractTestBase {
 
     protected fun Path.asJarRootVirtualFile(): VirtualFile {
         val path = pathForVfs() + JAR_SEPARATOR
-        return checkNotNull(CoreJarFileSystem().findFileByPath(path)) { "not in the VFS: $path" }
+        return checkNotNull(jarFileSystem.findFileByPath(path)) { "not in the VFS: $path" }
     }
 
     protected fun Path.pathForVfs(): String = toAbsolutePath().normalize().toString().replace('\\', '/')
@@ -371,6 +374,22 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
     }
 
     @Test
+    fun traverseFileNamesMatchesNamesOfTraversedFiles() {
+        val bin = dir("bin", "p/A.class", "p/B.java", "p/sub/C.class")
+        val lib = jar("lib.jar", "p/D.class", "p/A.class", "p/E.txt")
+        val index = createIndex(listOf(bin.dirRoot(), lib.jarRoot()))
+
+        val names = mutableListOf<String>()
+        index.traverseFileNamesInPackage(fq("p"), CLASS) { names.add(it); true }
+        assertTrue(names.isNotEmpty())
+        assertEquals(index.files("p", CLASS).map { it.nameWithoutExtension }, names)
+
+        val namesWithBothExtensions = mutableListOf<String>()
+        index.traverseFileNamesInPackage(fq("p"), CLASS_AND_JAVA) { namesWithBothExtensions.add(it); true }
+        assertEquals(index.files("p", CLASS_AND_JAVA).map { it.nameWithoutExtension }, namesWithBothExtensions)
+    }
+
+    @Test
     fun traverseStopsWhenCallbackReturnsFalse() {
         val first = dir("first", "p/A.class", "p/B.class")
         val second = dir("second", "p/C.class")
@@ -384,6 +403,24 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
         assertEquals(2, seenUpToSecond.size)
         assertEquals(
             listOf(JvmClasspathRootId.of(first)), seenUpToSecond.map { it.rootId }.distinct(),
+            "the traversal does not go on to the next root"
+        )
+    }
+
+    @Test
+    fun traverseFileNamesStopsWhenCallbackReturnsFalse() {
+        val first = dir("first", "p/A.class", "p/B.class")
+        val second = dir("second", "p/C.class")
+        val index = createIndex(listOf(first.dirRoot(), second.dirRoot()))
+        val seen = mutableListOf<String>()
+        index.traverseFileNamesInPackage(fq("p"), CLASS) { seen.add(it); false }
+        assertEquals(1, seen.size)
+
+        val seenUpToSecond = mutableListOf<String>()
+        index.traverseFileNamesInPackage(fq("p"), CLASS) { seenUpToSecond.add(it); seenUpToSecond.size < 2 }
+        assertEquals(2, seenUpToSecond.size)
+        assertEquals(
+            listOf("A", "B"), seenUpToSecond.sorted(),
             "the traversal does not go on to the next root"
         )
     }
@@ -825,6 +862,18 @@ class JvmDependenciesIndexDynamicCompoundContractTest : JvmDependenciesIndexCont
         assertEquals(listOf("A", "A"), all.map { it.nameWithoutExtension })
         assertEquals(2, all.map { it.rootId }.distinct().size)
         assertEquals(all.first().rootId, seen.single().rootId)
+    }
+
+    @Test
+    fun traverseFileNamesStopsAcrossSubIndicesWhenCallbackReturnsFalse() {
+        val compound = compoundOfTwoWithClassA(shouldOnlyFindFirstClass = true)
+        val seen = mutableListOf<String>()
+        compound.traverseFileNamesInPackage(fq("p"), CLASS) { seen.add(it); false }
+        assertEquals(listOf("A"), seen)
+
+        val all = mutableListOf<String>()
+        compound.traverseFileNamesInPackage(fq("p"), CLASS) { all.add(it); true }
+        assertEquals(listOf("A", "A"), all)
     }
 
     private fun compoundOfTwoWithClassA(shouldOnlyFindFirstClass: Boolean): JvmDependenciesDynamicCompoundIndex {

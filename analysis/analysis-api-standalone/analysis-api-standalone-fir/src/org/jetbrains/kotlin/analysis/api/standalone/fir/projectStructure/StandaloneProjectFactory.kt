@@ -73,9 +73,9 @@ import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleGraph
+import org.jetbrains.kotlin.cli.jvm.modules.JrtFileSystems
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
-import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
 import org.jetbrains.kotlin.library.KlibConstants.KLIB_FILE_EXTENSION_WITH_DOT
 import org.jetbrains.kotlin.load.kotlin.MetadataFinderFactory
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
@@ -86,7 +86,6 @@ import org.jetbrains.kotlin.utils.topologicalSort
 import org.picocontainer.PicoContainer
 import java.nio.file.Path
 import java.nio.file.Paths
-import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.isDirectory
 
 @OptIn(StandaloneWorkaroundApi::class)
@@ -419,16 +418,8 @@ object StandaloneProjectFactory {
         environment: CoreApplicationEnvironment,
         rootRegistry: JavaRootRegistry,
     ): List<JavaRoot> {
-        return buildList {
-            for (module in withAllTransitiveDependencies(modules)) {
-                val roots = when (module) {
-                    is KaLibraryModule -> module.getJavaRoots(environment, rootRegistry)
-                    is KaLibrarySourceModule -> module.binaryLibrary.getJavaRoots(environment, rootRegistry)
-                    else -> emptyList()
-                }
-
-                addAll(roots)
-            }
+        return getAllBinaryRootFiles(modules, environment).map { root ->
+            rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
         }
     }
 
@@ -437,8 +428,17 @@ object StandaloneProjectFactory {
         modules: List<KaModule>,
         environment: CoreApplicationEnvironment,
     ): List<VirtualFile> {
-        val rootRegistry = JavaRootRegistry()
-        return getAllBinaryRoots(modules, environment, rootRegistry).map(rootRegistry::virtualFile)
+        return buildList {
+            for (module in withAllTransitiveDependencies(modules)) {
+                val roots = when (module) {
+                    is KaLibraryModule -> module.getBinaryRootFiles(environment)
+                    is KaLibrarySourceModule -> module.binaryLibrary.getBinaryRootFiles(environment)
+                    else -> emptyList()
+                }
+
+                addAll(roots)
+            }
+        }
     }
 
     fun createLibraryModuleSearchScope(
@@ -529,20 +529,15 @@ object StandaloneProjectFactory {
         }
     }
 
-    private fun KaLibraryModule.getJavaRoots(environment: CoreApplicationEnvironment, rootRegistry: JavaRootRegistry): List<JavaRoot> {
-        val binaryRootsAsVirtualFiles = getVirtualFilesForLibraryRoots(binaryRoots, environment) + binaryVirtualFiles
-        return binaryRootsAsVirtualFiles.map { root ->
-            rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
-        }
-    }
+    private fun KaLibraryModule.getBinaryRootFiles(environment: CoreApplicationEnvironment): List<VirtualFile> =
+        getVirtualFilesForLibraryRoots(binaryRoots, environment) + binaryVirtualFiles
 
     /**
-     * Spells the JDK home of a `<JDK home>!/<module name>` path as `CliJavaModuleFinder` does, absolute and normalized
-     * (see [toAbsoluteRootPath]), so that both look up the JDK modules in the same `jrt:` file system, which is cached
-     * by the JDK home string.
+     * Spells the JDK home of a `<JDK home>!/<module name>` path as `CliJavaModuleFinder` does (see [JrtFileSystems.jdkHomePath]),
+     * so that both look up the JDK modules in the same `jrt:` file system.
      */
     private fun normalizeJdkHome(pathString: String): String {
-        val jdkHome = Paths.get(pathString.substringBefore(JAR_SEPARATOR)).toAbsoluteRootPath().invariantSeparatorsPathString
+        val jdkHome = JrtFileSystems.jdkHomePath(Paths.get(pathString.substringBefore(JAR_SEPARATOR)))
         return jdkHome + JAR_SEPARATOR + pathString.substringAfter(JAR_SEPARATOR)
     }
 

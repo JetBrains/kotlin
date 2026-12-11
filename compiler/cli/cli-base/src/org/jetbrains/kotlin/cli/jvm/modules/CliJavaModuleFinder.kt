@@ -60,10 +60,10 @@ class CliJavaModuleFinder(
 
     private val jdkRoot: Path? = jdkHome?.path?.let(JvmRootLocation::localPath)?.toAbsoluteRootPath()
 
-    private val jrtJdkHome: String? = jdkRoot?.invariantSeparatorsPathString
+    private val jrtJdkHome: String? = jdkRoot?.let(JrtFileSystems::jdkHomePath)
 
     private val jrtModulePaths: Map<String, Path> by lazy {
-        val modules = jrtJdkHome?.let(CoreJrtFileSystem::imageRoot)?.resolve("modules")
+        val modules = jrtJdkHome?.let(JrtFileSystems::imageRoot)?.resolve("modules")
         if (modules == null || !Files.isDirectory(modules)) return@lazy emptyMap()
         try {
             Files.newDirectoryStream(modules).use { paths -> paths.associateBy { it.fileName.toString() } }

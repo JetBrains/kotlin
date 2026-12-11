@@ -26,10 +26,11 @@ fun VfsBasedProjectEnvironment.javaInterop(
     perfManager: PerformanceManager? = null,
 ): FirJavaInterop =
     if (configuration.useJavaDirect) {
+        val classpath = classpathEnvironment
         createJavaDirectJavaInterop(
             if (withJavaSources) configuration.javaSourceRootEntries() else emptyList(),
-            BinaryJavaClassCache(binaryClassFileIndex()),
-            javaModuleFinder(),
+            BinaryJavaClassCache(classpath?.kotlinClassFinderFactory?.binaryClassFileIndex() ?: binaryClassFileIndex()),
+            classpath?.javaModuleFinder ?: javaModuleFinder(),
             perfManager,
         )
     } else {
@@ -41,7 +42,7 @@ private fun CompilerConfiguration.javaSourceRootEntries(): List<JavaSourceRootEn
         .filterIsInstance<JavaSourceRoot>()
         .map { root ->
             val prefix = root.packagePrefix?.takeIf { it.isNotEmpty() }?.let(::FqName) ?: FqName.ROOT
-            JavaSourceRootEntry(root.file, prefix)
+            JavaSourceRootEntry(root.file.toPath(), prefix)
         }
 
 private fun VfsBasedProjectEnvironment.binaryClassFileIndex(): BinaryClassFileIndex {

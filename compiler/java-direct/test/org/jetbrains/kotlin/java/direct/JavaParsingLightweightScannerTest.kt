@@ -34,7 +34,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals("com.example", info.packageName)
         assertEquals(setOf("Foo"), info.topLevelClassNames)
@@ -53,7 +53,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals("com.example", info.packageName)
         assertEquals(setOf("Foo"), info.topLevelClassNames)
@@ -72,7 +72,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals("builder.subpackage", info.packageName)
         assertEquals(setOf("Foo"), info.topLevelClassNames)
@@ -91,7 +91,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals("com", info.packageName)
         assertEquals(setOf("Foo"), info.topLevelClassNames)
@@ -109,7 +109,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals("test", info.packageName)
         assertEquals(setOf("Valid"), info.topLevelClassNames)
@@ -126,7 +126,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        assertNull(extractFileInfoLightweight(file.toFile()))
+        assertNull(extractFileInfoLightweight(file))
     }
 
     @Test
@@ -138,7 +138,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertNull(info.packageName)
         assertEquals(setOf("Bar"), info.topLevelClassNames)
@@ -158,7 +158,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals("test", info.packageName)
         assertEquals(setOf("Multi", "Helper", "Service", "Color"), info.topLevelClassNames)
@@ -183,7 +183,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals(setOf("Comments"), info.topLevelClassNames)
     }
@@ -203,7 +203,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals(setOf("Outer"), info.topLevelClassNames)
     }
@@ -223,7 +223,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals(setOf("BlockComment"), info.topLevelClassNames)
     }
@@ -239,7 +239,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals("geometry", info.packageName)
         assertEquals(setOf("Point"), info.topLevelClassNames)
@@ -255,7 +255,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        assertNull(extractFileInfoLightweight(file.toFile()))
+        assertNull(extractFileInfoLightweight(file))
     }
 
     @Test
@@ -271,7 +271,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals("annotations", info.packageName)
         // @interface declares a type named MyAnnotation — the scanner extracts "MyAnnotation" from "interface MyAnnotation"
@@ -295,7 +295,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals("com.example", info.packageName)
         assertEquals(setOf("Broken", "Foo"), info.topLevelClassNames)
@@ -316,7 +316,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val info = extractFileInfoLightweight(file.toFile())
+        val info = extractFileInfoLightweight(file)
         assertNotNull(info)
         assertEquals(setOf("Foo", "Bar"), info.topLevelClassNames)
     }
@@ -334,7 +334,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         // findClass should succeed (class was cached during indexing for small files)
         val classId = ClassId(FqName("com.example"), Name.identifier("Small"))
@@ -359,7 +359,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
         """.trimIndent()
         )
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         // Both classes should be findable after a single parse during indexing
         val mainId = ClassId(FqName("test"), Name.identifier("Main"))
@@ -394,7 +394,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
 
         pkgDir.resolve("Large.java").writeText(largeContent)
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         // Class should be indexed and findable despite using lightweight scanning
         val classId = ClassId(FqName("com.big"), Name.identifier("Large"))
@@ -425,7 +425,7 @@ class JavaParsingLightweightScannerTest : JavaParsingTestBase() {
 
         pkgDir.resolve("BigMain.java").writeText(largeContent)
 
-        val finder = JavaClassFinderOverAstImpl(listOf(tempDir.toFile()))
+        val finder = JavaClassFinderOverAstImpl(listOf(tempDir))
 
         // First access triggers full parse, which should cache both classes
         val mainId = ClassId(FqName("test"), Name.identifier("BigMain"))

@@ -62,14 +62,14 @@ abstract class AbstractJavaModuleResolver(
     override fun checkAccessibility(
         fileFromOurModule: VirtualFile?, referencedFile: VirtualFile, referencedPackage: FqName?,
     ): JavaModuleResolver.AccessError? = checkAccessibility(
-        fileFromOurModule,
+        fileFromOurModule != null,
         fileFromOurModule?.let(this::findJavaModule),
         findJavaModule(referencedFile),
         referencedPackage,
     )
 
     protected fun checkAccessibility(
-        fileFromOurModule: VirtualFile?,
+        hasFileFromOurModule: Boolean,
         ourModule: JavaModule?,
         theirModule: JavaModule?,
         referencedPackage: FqName?,
@@ -98,7 +98,7 @@ abstract class AbstractJavaModuleResolver(
 
         val fqName = referencedPackage ?: return null
         // Without a file from our module, it's unknown whether our module is named, so ALL-UNNAMED is not applied.
-        val ourModuleName = ourModule?.name ?: ALL_UNNAMED.takeIf { fileFromOurModule != null }
+        val ourModuleName = ourModule?.name ?: ALL_UNNAMED.takeIf { hasFileFromOurModule }
         if (!theirModule.exports(fqName) && (ourModule == null || !theirModule.exportsTo(fqName, ourModule.name)) &&
             (ourModuleName == null || ourModuleName !in access.additionalExports["${theirModule.name}/${fqName.asString()}"].orEmpty())
         ) {

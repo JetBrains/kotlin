@@ -10,7 +10,7 @@ import java.nio.ByteBuffer
 import java.util.zip.Inflater
 
 class ZipEntryDescription(
-    val relativePath: CharSequence,
+    val relativePath: ZipArchiveFileNameRef,
     val compressedSize: Long,
     val uncompressedSize: Long,
     val offsetInFile: Long,
@@ -31,7 +31,8 @@ private const val LOCAL_FILE_HEADER_EXTRA_OFFSET = 28
 private const val LOCAL_FILE_HEADER_SIZE = LOCAL_FILE_HEADER_EXTRA_OFFSET + 2
 
 internal fun LargeDynamicMappedBuffer.contentsToByteArray(
-    zipEntryDescription: ZipEntryDescription
+    zipEntryDescription: ZipEntryDescription,
+    inflater: Inflater? = null,
 ): ByteArray =
     withMappedRangeFrom(zipEntryDescription.offsetInFile) {
         val extraSize = getUnsignedShort(LOCAL_FILE_HEADER_EXTRA_OFFSET)
@@ -43,23 +44,26 @@ internal fun LargeDynamicMappedBuffer.contentsToByteArray(
 
         when (zipEntryDescription.compressionKind) {
             ZipEntryDescription.CompressionKind.DEFLATE -> {
-                val inflater = Inflater(true)
-                val compressedSize = zipEntryDescription.compressedSize.toInt()
-                val setInput = setInflaterInputFromBuffer
-                if (setInput != null) {
-                    // JDK 11+: feed a slice of the mapped buffer directly, avoiding the allocation and the get() copy
-                    setInput(inflater, slicedBuffer(startPos, compressedSize))
-                } else {
-                    // JDK 8-10 fallback: copy the compressed bytes into a heap array first
-                    inflater.setInput(getBytes(startPos, compressedSize))
+                val usedInflater = inflater ?: Inflater(true)
+                try {
+                    val compressedSize = zipEntryDescription.compressedSize.toInt()
+                    val setInput = setInflaterInputFromBuffer
+                    if (setInput != null) {
+                        // JDK 11+: feed a slice of the mapped buffer directly, avoiding the allocation and the get() copy
+                        setInput(usedInflater, slicedBuffer(startPos, compressedSize))
+                    } else {
+                        // JDK 8-10 fallback: copy the compressed bytes into a heap array first
+                        usedInflater.setInput(getBytes(startPos, compressedSize))
+                    }
+
+                    val result = ByteArray(zipEntryDescription.uncompressedSize.toInt())
+
+                    inflateToByteArray(usedInflater, result)
+
+                    result
+                } finally {
+                    if (usedInflater === inflater) usedInflater.reset() else usedInflater.end()
                 }
-
-                val result = ByteArray(zipEntryDescription.uncompressedSize.toInt())
-
-                inflateToByteArray(inflater, result)
-                inflater.end()
-
-                result
             }
 
             ZipEntryDescription.CompressionKind.PLAIN -> getBytes(startPos, zipEntryDescription.compressedSize.toInt())
@@ -111,13 +115,7 @@ internal fun LargeDynamicMappedBuffer.parseCentralDirectory(): List<ZipEntryDesc
             val uncompressedSize = uncompressedSize32.toLongOrNextZip64ExtrField()
             val offsetOfFileData = offsetOfFileData32.toLongOrNextZip64ExtrField()
 
-            val bytesForName = getBytes(46, fileNameLength)
-
-            val name =
-                if (bytesForName.all { it >= 0 })
-                    ByteArrayCharSequence(bytesForName)
-                else
-                    String(bytesForName, Charsets.UTF_8)
+            val name = ZipArchiveFileNameRef(getBytes(46, fileNameLength))
             currentStart += 46 + fileNameLength + extraLength + fileCommentLength
 
             // We support version needed to extract 1.0, 2.0 and 4.5. However, there are zip
