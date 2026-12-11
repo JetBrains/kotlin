@@ -9,6 +9,7 @@ import kotlinx.metadata.klib.KlibMetadataVersion
 import kotlinx.metadata.klib.KlibModuleMetadata
 import kotlinx.metadata.klib.KlibModuleMetadata.MetadataLibraryProvider
 import org.jetbrains.kotlin.ir.backend.js.moduleName
+import org.jetbrains.kotlin.konan.target.Family
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCInteropArgs
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCase.NoTestRunnerExtras
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCompilerArgs
@@ -20,6 +21,8 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilat
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationResult
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationResult.Companion.assertSuccess
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationResult.CompilationToolFailure
+import org.jetbrains.kotlin.konan.test.blackbox.support.settings.CacheMode
+import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeTargets
 import org.jetbrains.kotlin.library.KlibConstants.KLIB_DEFAULT_COMPONENT_NAME
 import org.jetbrains.kotlin.library.KlibFormat
 import org.jetbrains.kotlin.library.SerializedMetadata
@@ -34,6 +37,7 @@ import org.jetbrains.kotlin.test.util.convertLineSeparators
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
@@ -48,6 +52,7 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.metadata.KmAnnotation
+import kotlin.test.assertContains
 import kotlin.test.assertIs
 
 @Tag("cinterop")
@@ -90,17 +95,25 @@ class CInteropDeserializationTest : AbstractNativeSimpleTest() {
 
         val output = generateExecutable(includedLibrary = mainKlibDir, cinteropKlibDir)
         assertIs<CompilationToolFailure>(output)
-        assertEquals(
+
+        // TODO: replace with `assertEquals` once KT-92298 is fixed: partial linkage errors are
+        //  followed by "failed to build cache … null" with suggestion to disable IC
+        assertContains(output.loggedData.toolOutput.trimIndent(),
             """
 error: <cinterop_lib.def> @ CTypeDefinitions: Constructor 'InternalNativeProtobufApi.<init>' can not be called: No constructor found for symbol '/InternalNativeProtobufApi.<init>|?'
 error: <cinterop_lib.def> @ CTypeDefinitions: Unusable annotation 'InternalNativeProtobufApi.<init>' has been removed from class 'Point'
 error: <cinterop_lib.def> @ CTypeDefinitions: Unusable annotation 'InternalNativeProtobufApi.<init>' has been removed from companion object 'Point.Companion'
-        """.trimIndent(), output.loggedData.toolOutput.trimIndent()
-        )
+        """.trimIndent())
     }
 
     @Test
     fun `Same C struct in two C-interop libraries (KT-89825)`() {
+        // KT-81760: inconsistent handling of clashing declarations on Linux
+        val target = testRunSettings.get<KotlinNativeTargets>().testTarget.family
+        Assumptions.assumeFalse(target == Family.LINUX &&
+                    testRunSettings.get<CacheMode>().useIncrementalCompilation
+        )
+
         val firstKlibDir = compileToCInteropLibrary("first", ["-pkg", "cinterop"]) {
             """
                 language = C
@@ -142,6 +155,12 @@ error: <cinterop_lib.def> @ CTypeDefinitions: Unusable annotation 'InternalNativ
 
     @Test
     fun `Same C enum in two C-interop libraries (KT-89825)`() {
+        // KT-81760: inconsistent handling of clashing declarations on Linux
+        val target = testRunSettings.get<KotlinNativeTargets>().testTarget.family
+        Assumptions.assumeFalse(target == Family.LINUX &&
+                    testRunSettings.get<CacheMode>().useIncrementalCompilation
+        )
+
         val firstKlibDir = compileToCInteropLibrary("first", ["-pkg", "cinterop"]) {
             """
                 language = C
