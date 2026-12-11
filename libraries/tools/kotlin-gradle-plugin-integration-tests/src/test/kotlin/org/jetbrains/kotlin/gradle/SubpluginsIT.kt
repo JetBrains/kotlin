@@ -252,17 +252,6 @@ class SubpluginsIT : KGPBaseTest() {
                     it.replace("<freefair_lombok_version>", freefairLombokVersion)
                 }
             }
-            if (compilerVersion < "2.5") {
-                listOf(subProject("yeskapt").buildGradle, subProject("withconfig").buildGradle).forEach {
-                    it.append(
-                        """
-                        kapt {
-                            detectMemoryLeaks = "default"
-                        }
-                        """.trimIndent()
-                    )
-                }
-            }
             build("build")
         }
     }
