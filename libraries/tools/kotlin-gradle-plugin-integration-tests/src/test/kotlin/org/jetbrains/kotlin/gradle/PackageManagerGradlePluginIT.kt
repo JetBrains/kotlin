@@ -25,6 +25,8 @@ import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.jetbrains.kotlin.gradle.testing.npm.MockNpmRegistry
+import org.jetbrains.kotlin.gradle.testing.npm.UseMockNpmRegistry
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import kotlin.io.path.*
@@ -62,8 +64,11 @@ class NpmGradlePluginIT : PackageManagerGradlePluginIT() {
     @GradleTest
     @JsGradlePluginTests
     @OsCondition(enabledOnCI = [OS.WINDOWS])
-    fun testPackageLockOsIndependent(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testPackageLockOsIndependent(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("kotlin-js-package-lock-project", gradleVersion) {
+            registry.publishKgpToolingStubs()
+            useMockNpmRegistry(registry)
 
             build(":kotlinStorePackageLock") {
                 val packageLock = projectPath.resolve(KOTLIN_JS_STORE).resolve(PACKAGE_LOCK)
@@ -171,11 +176,24 @@ class YarnGradlePluginIT : PackageManagerGradlePluginIT() {
     @DisplayName("js composite build works with lock file persistence")
     @GradleTest
     @JsGradlePluginTests
-    fun yarnStoreLockAlwaysTriggersNpmInstall(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun yarnStoreLockAlwaysTriggersNpmInstall(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
+        // The npm dependencies of all builds in the composite build.
+        registry.publish("node-fetch", "3.2.8")
+        registry.publish("is-odd", "3.0.1")
+        registry.publish("is-even", "1.0.0")
+        registry.publish("tiny-invariant", "1.3.3")
+        registry.publish("is-obj", "3.0.0")
+        registry.publish("async", "2.6.2")
+        registry.publish("decamelize", "1.1.1")
+        registry.publish("cowsay", "1.6.0")
+        registry.publish("uuid", "11.1.0")
         project(
             "js-composite-build",
             gradleVersion,
         ) {
+            useMockNpmRegistry(registry)
             // 1st run
             build(upgradeTaskName) {
                 assertTasksExecuted(":kotlinNpmInstall")
@@ -343,11 +361,15 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
     @DisplayName("Failing with lock file update")
     @GradleTest
     @JsGradlePluginTests
-    fun testFailingWithLockFileUpdate(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testFailingWithLockFileUpdate(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project(
             "kotlin-js-package-lock-project",
             gradleVersion,
         ) {
+            registry.publish("decamelize", "6.0.0")
+            registry.publishKgpToolingStubs()
+            useMockNpmRegistry(registry)
             testFailingWithLockFileUpdate(
                 storeTaskName = storeTaskName,
                 restoreTaskName = restoreTaskName,
@@ -598,8 +620,11 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
     @DisplayName("Lock file persistence")
     @GradleTest
     @JsGradlePluginTests
-    fun testLockStore(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testLockStore(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("nodeJsDownload", gradleVersion) {
+            registry.publishKgpToolingStubs()
+            useMockNpmRegistry(registry)
             testLockStore(
                 storeTaskName,
                 lockFileName
@@ -697,8 +722,11 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
     @DisplayName("Change rootPackageJson after its generation")
     @GradleTest
     @JsGradlePluginTests
-    fun testChangeRootPackageJsonAfterGeneration(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testChangeRootPackageJsonAfterGeneration(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("kotlin-js-package-lock-project", gradleVersion) {
+            registry.publishKgpToolingStubs()
+            useMockNpmRegistry(registry)
             buildGradleKts.modify {
                 //language=kotlin
                 """
@@ -750,29 +778,13 @@ abstract class PackageManagerGradlePluginIT : KGPBaseTest() {
     @DisplayName("Ensure that gradle offline mode passes --offline argument to npm executable")
     @GradleTest
     @JsGradlePluginTests
-    fun testOfflineFlag(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testOfflineFlag(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
+        registry.publish("decamelize", "6.0.0")
         project("js-only-npm", gradleVersion, enableOfflineMode = true) {
-            buildScriptInjection {
-                this.project.tasks.named("kotlinNpmInstall") {
-                    val buildDir = this.project.layout.buildDirectory
-
-                    it.doFirst {
-                        val npmCache = buildDir.dir("npm-cache").get().asFile.also {
-                            it.mkdirs()
-                        }
-                        buildDir.file("js/.npmrc").get().asFile.writeText(
-                            """
-                                cache=${npmCache.invariantSeparatorsPath}
-                            """.trimIndent()
-                        )
-                        buildDir.file("js/.yarnrc").get().asFile.writeText(
-                            """
-                                cache-folder "${npmCache.invariantSeparatorsPath}"
-                            """.trimIndent()
-                        )
-                    }
-                }
-            }
+            // The cache is inside the build directory, so that `clean` deletes it.
+            useMockNpmRegistry(registry, cacheDir = projectPath.resolve("build/npm-cache"))
 
             // populate Gradle cache
             build("kotlinNpmInstall", enableOfflineMode = false) {

@@ -277,6 +277,7 @@ tasks {
         gradlePluginProjects.forEach {
             dependsOn("$it:check")
         }
+        dependsOn(":build-tools:utils:mock-npm-registry:check")
     }
 
     testLifecycleTask("gradlePluginIntegrationSmokeTest", QualityGate.None) {

@@ -15,6 +15,7 @@ enum class Domain {
     AnalysisApi,
     BuildToolsApi,
     BuildToolsLibraries,
+    BuildToolsUtils,
     SwiftExport,
     CompilerPlugins,
     DocumentationModel,

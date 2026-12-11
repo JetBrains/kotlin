@@ -26,6 +26,9 @@ class JsSetupConfigurationCacheIT : KGPBaseTest() {
         // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
         get() = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish
+    //  the browser tooling locked in kotlin-npm-tooling/package-lock.json, for example karma's dependency @colors/colors.
+    //  publishKgpToolingStubs publishes only the top-level tooling packages.
     // hack to be run on Mac m*
     @DisplayName("Check Node.JS setup on different platforms")
     @GradleTest
@@ -44,6 +47,7 @@ class JsSetupConfigurationCacheIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once publishKgpToolingStubs handles karma, whose NpmVersions version is a GitHub reference.
     // hack to be run on Mac m*
     @DisplayName("Check Node.JS setup on different platforms with Yarn")
     @GradleTest
