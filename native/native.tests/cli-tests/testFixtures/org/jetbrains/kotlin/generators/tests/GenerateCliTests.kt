@@ -37,6 +37,7 @@ fun main(args: Array<String>) {
                     // TODO: 'fileWithConstantRemoved' should be fixed in https://youtrack.jetbrains.com/issue/KT-58824
                     excludedPattern = listOf(
                         "^(sealed.*|fileWithConstantRemoved|propertyRedeclaration|funRedeclaration|funVsConstructorOverloadConflict|bridgeWithThrows)",
+                        "^protectedBecomesPublicAccessedTroughChild", // KT-92671
                         ExcludePattern.JPS_ONLY,
                     ).joinToString("|")
                 )

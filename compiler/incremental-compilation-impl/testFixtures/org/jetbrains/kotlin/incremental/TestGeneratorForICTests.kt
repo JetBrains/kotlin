@@ -35,6 +35,7 @@ fun main(args: Array<String>) {
                     // TODO: 'fileWithConstantRemoved' should be fixed in https://youtrack.jetbrains.com/issue/KT-58824
                     excludedPattern = listOf(
                         "^(sealed.*|fileWithConstantRemoved|propertyRedeclaration|funRedeclaration|funVsConstructorOverloadConflict|bridgeWithThrows)",
+                        "^protectedBecomesPublicAccessedTroughChild", // KT-92671
                         ExcludePattern.JPS_ONLY,
                     ).joinToString("|")
                 )
@@ -150,7 +151,8 @@ object ExcludePattern {
         "(^addNullableAnnotation$)", // KT-89329
         "(^renameFileWithFunctionOverloadAndCreateConflict$)", // KT-89565
         "(^unwrapJvmFieldInJvmNameFromObject$)", // KT-89352
-        "(^changeMethodToPropertyInInheritance$)" // KT-11196
+        "(^changeMethodToPropertyInInheritance$)", // KT-11196
+        "(^protectedBecomesPublicAccessedTroughChild$)", // KT-92671
     ).joinToString("|")
 
     val forK2 = listOf(

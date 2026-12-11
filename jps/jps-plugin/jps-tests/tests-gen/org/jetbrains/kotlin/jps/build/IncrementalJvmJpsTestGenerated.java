@@ -63,7 +63,7 @@ public class IncrementalJvmJpsTestGenerated extends AbstractIncrementalJvmJpsTes
 
     @Test
     public void testAllFilesPresentInPureKotlinAbstractIncrementalJvmJpsTest() {
-      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/pureKotlin"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^.*Expect.*)"), false);
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/pureKotlin"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^.*Expect.*)|^protectedBecomesPublicAccessedTroughChild"), false);
     }
 
     @Test
@@ -88,6 +88,12 @@ public class IncrementalJvmJpsTestGenerated extends AbstractIncrementalJvmJpsTes
     @TestMetadata("changeTopLevelTypeAlias")
     public void testChangeTopLevelTypeAlias() {
       runTest("jps/jps-plugin/testData/incremental/pureKotlin/changeTopLevelTypeAlias/");
+    }
+
+    @Test
+    @TestMetadata("changeTypeAliasAndUsage")
+    public void testChangeTypeAliasAndUsage() {
+      runTest("jps/jps-plugin/testData/incremental/pureKotlin/changeTypeAliasAndUsage/");
     }
 
     @Test
@@ -3377,6 +3383,12 @@ public class IncrementalJvmJpsTestGenerated extends AbstractIncrementalJvmJpsTes
     }
 
     @Test
+    @TestMetadata("protectedBecomesInternal")
+    public void testProtectedBecomesInternal() {
+      runTest("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/protectedBecomesInternal/");
+    }
+
+    @Test
     @TestMetadata("wrapJvmFieldInJvmNameWithObject")
     public void testWrapJvmFieldInJvmNameWithObject() {
       runTest("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/wrapJvmFieldInJvmNameWithObject/");
@@ -3453,6 +3465,20 @@ public class IncrementalJvmJpsTestGenerated extends AbstractIncrementalJvmJpsTes
     }
 
     @Nested
+    @TestMetadata("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/protectedBecomesInternal")
+    @TestDataPath("$PROJECT_ROOT")
+    public class ProtectedBecomesInternal {
+      private void run(String fileName) {
+        runTest("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/protectedBecomesInternal/" + fileName);
+      }
+
+      @Test
+      public void testAllFilesPresentInProtectedBecomesInternal() {
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/protectedBecomesInternal"), Pattern.compile("^([^.]+)$"), null, true);
+      }
+    }
+
+    @Nested
     @TestMetadata("jps/jps-plugin/testData/incremental/incrementalJvmCompilerOnly/wrapJvmFieldInJvmNameWithObject")
     @TestDataPath("$PROJECT_ROOT")
     public class WrapJvmFieldInJvmNameWithObject {
@@ -3497,74 +3523,6 @@ public class IncrementalJvmJpsTestGenerated extends AbstractIncrementalJvmJpsTes
       @Test
       public void testAllFilesPresentInImportedClassRemoved() {
         KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/multiModule/withJavaUsedInKotlin/importedClassRemoved"), Pattern.compile("^([^.]+)$"), null, true);
-      }
-    }
-  }
-
-  @Nested
-  @TestMetadata("jps/jps-plugin/testData/incremental/scopeExpansion")
-  @TestDataPath("$PROJECT_ROOT")
-  public class ScopeExpansionAbstractIncrementalJvmJpsTest {
-    private void run(String fileName) {
-      runTest("jps/jps-plugin/testData/incremental/scopeExpansion/" + fileName);
-    }
-
-    @Test
-    public void testAllFilesPresentInScopeExpansionAbstractIncrementalJvmJpsTest() {
-      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/scopeExpansion"), Pattern.compile("^([^.]+)$"), Pattern.compile("^protectedBecomesPublicAccessedTroughChild"), true);
-    }
-
-    @Test
-    @TestMetadata("changeTypeAliasAndUsage")
-    public void testChangeTypeAliasAndUsage() {
-      runTest("jps/jps-plugin/testData/incremental/scopeExpansion/changeTypeAliasAndUsage/");
-    }
-
-    @Test
-    @TestMetadata("protectedBecomesInternal")
-    public void testProtectedBecomesInternal() {
-      runTest("jps/jps-plugin/testData/incremental/scopeExpansion/protectedBecomesInternal/");
-    }
-
-    @Nested
-    @TestMetadata("jps/jps-plugin/testData/incremental/scopeExpansion/changeTypeAliasAndUsage")
-    @TestDataPath("$PROJECT_ROOT")
-    public class ChangeTypeAliasAndUsage {
-      private void run(String fileName) {
-        runTest("jps/jps-plugin/testData/incremental/scopeExpansion/changeTypeAliasAndUsage/" + fileName);
-      }
-
-      @Test
-      public void testAllFilesPresentInChangeTypeAliasAndUsage() {
-        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/scopeExpansion/changeTypeAliasAndUsage"), Pattern.compile("^([^.]+)$"), Pattern.compile("^protectedBecomesPublicAccessedTroughChild"), true);
-      }
-    }
-
-    @Nested
-    @TestMetadata("jps/jps-plugin/testData/incremental/scopeExpansion/protectedBecomesInternal")
-    @TestDataPath("$PROJECT_ROOT")
-    public class ProtectedBecomesInternal {
-      private void run(String fileName) {
-        runTest("jps/jps-plugin/testData/incremental/scopeExpansion/protectedBecomesInternal/" + fileName);
-      }
-
-      @Test
-      public void testAllFilesPresentInProtectedBecomesInternal() {
-        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/scopeExpansion/protectedBecomesInternal"), Pattern.compile("^([^.]+)$"), Pattern.compile("^protectedBecomesPublicAccessedTroughChild"), true);
-      }
-    }
-
-    @Nested
-    @TestMetadata("jps/jps-plugin/testData/incremental/scopeExpansion/protectedBecomesPublicAccessedTroughChild")
-    @TestDataPath("$PROJECT_ROOT")
-    public class ProtectedBecomesPublicAccessedTroughChild {
-      private void run(String fileName) {
-        runTest("jps/jps-plugin/testData/incremental/scopeExpansion/protectedBecomesPublicAccessedTroughChild/" + fileName);
-      }
-
-      @Test
-      public void testAllFilesPresentInProtectedBecomesPublicAccessedTroughChild() {
-        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("jps/jps-plugin/testData/incremental/scopeExpansion/protectedBecomesPublicAccessedTroughChild"), Pattern.compile("^([^.]+)$"), Pattern.compile("^protectedBecomesPublicAccessedTroughChild"), true);
       }
     }
   }
