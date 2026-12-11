@@ -99,6 +99,19 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
     // See https://youtrack.jetbrains.com/issue/KT-67692.
     val useLlvmOpaquePointers = true
 
+    /**
+     * The instruction selector used when generating machine code from LLVM bitcode.
+     */
+    val instructionSelector: LlvmInstructionSelector by lazy {
+        resolveInstructionSelector(
+                requestedSelector = configuration.instructionSelector,
+                target = target,
+                targetTriple = platform.targetTriple,
+                defaultSelectorName = platform.configurables.llvmInstructionSelector,
+                onWarning = { message -> configuration.report(CliDiagnostics.KONAN_ARGUMENT_WARNING, message) },
+        )
+    }
+
     // TODO: debug info generation mode and debug/release variant selection probably requires some refactoring.
     val debug: Boolean get() = configuration.debug
     val lightDebug: Boolean = configuration[NativeConfigurationKeys.LIGHT_DEBUG]
@@ -743,4 +756,29 @@ private fun String.isRelease(): Boolean {
             ?: throw IllegalStateException("Cannot parse Kotlin/Native version: $this")
 
     return metaString.isEmpty() && build.isEmpty()
+}
+
+/**
+ * GlobalISel is only supported on 64-bit AArch64 targets (excluding ILP32 ABIs such as `arm64_32` on `watchos_arm64`).
+ */
+internal fun isGlobalISelSupported(target: KonanTarget, targetTriple: TargetTriple): Boolean =
+        target.architecture == Architecture.ARM64 && targetTriple.architecture != "arm64_32"
+
+internal fun resolveInstructionSelector(
+        requestedSelector: LlvmInstructionSelector?,
+        target: KonanTarget,
+        targetTriple: TargetTriple,
+        defaultSelectorName: String?,
+        onWarning: (String) -> Unit,
+): LlvmInstructionSelector {
+    val selector = requestedSelector
+            ?: defaultSelectorName?.let { selectorName ->
+                LlvmInstructionSelector.fromStringOrNull(selectorName)
+                        ?: error("Unknown 'llvmInstructionSelector' value in konan.properties for target $target: $selectorName")
+            } ?: error("Instruction selector cannot be null")
+    if (selector == LlvmInstructionSelector.GLOBAL_ISEL && !isGlobalISelSupported(target, targetTriple)) {
+        onWarning("GlobalISel is not supported for target '$target'. Falling back to SelectionDAG.")
+        return LlvmInstructionSelector.SELECTION_DAG
+    }
+    return selector
 }
