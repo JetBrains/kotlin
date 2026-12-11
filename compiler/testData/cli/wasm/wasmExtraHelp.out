@@ -229,6 +229,8 @@ where advanced options include:
   -Xsuppress-version-warnings Suppress warnings about outdated, inconsistent, or experimental language or API versions.
   -Xuse-fir-ic               Compile using frontend IR internal incremental compilation.
                              The option is deprecated since Kotlin $ABI_VERSION$. It will be removed in one of the future releases.
+  -Xuse-kmp-parser           Parse Kotlin sources with the experimental platform-independent parser
+                             and build the frontend representation directly from its syntax tree.
   -Xverbose-phases           Be verbose while performing the given backend phases.
   -Xverify-ir={none|warning|error}
                              IR verification mode (no verification by default).

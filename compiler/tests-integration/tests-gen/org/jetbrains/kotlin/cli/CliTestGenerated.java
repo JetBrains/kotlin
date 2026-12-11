@@ -2231,6 +2231,18 @@ public class CliTestGenerated extends AbstractCliTest {
     }
 
     @Test
+    @TestMetadata("useKmpParser.args")
+    public void testUseKmpParser() {
+      run("useKmpParser.args");
+    }
+
+    @Test
+    @TestMetadata("useKmpParserSyntaxError.args")
+    public void testUseKmpParserSyntaxError() {
+      run("useKmpParserSyntaxError.args");
+    }
+
+    @Test
     @TestMetadata("valhallaValueClassesIllegalConfiguration.args")
     public void testValhallaValueClassesIllegalConfiguration() {
       run("valhallaValueClassesIllegalConfiguration.args");

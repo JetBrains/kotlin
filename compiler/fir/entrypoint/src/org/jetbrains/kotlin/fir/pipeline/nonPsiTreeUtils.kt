@@ -4,11 +4,11 @@
  */
 
 /*
- * A facade for the light tree, which is absent in the Analysis API.
- * All code that directly depends on the light tree should be localized in this file.
+ * A facade for the non-psi parse trees (LightTree, KMP), which is absent in the Analysis API.
+ * All code that directly depends on those trees should be localized in this file.
  */
 
-@file:JvmName("LightTreeFirUtils")
+@file:JvmName("NonPsiTreeUtils")
 
 package org.jetbrains.kotlin.fir.pipeline
 
@@ -53,6 +53,14 @@ fun FirSession.registerSyntaxComponent(parseTreeKind: ParseTreeKind) {
     }
     register(FirSyntaxComponent::class, syntaxComponent)
 }
+
+/**
+ * The parse tree kind that the `-Xuse-kmp-parser` compiler argument selects.
+ *
+ * It's declared in this file because [KmpParseTreeKind], like the light tree, is absent in the Analysis API,
+ * so the code shipped with the Analysis API (e.g., the processing of compiler arguments) must not refer to it directly.
+ */
+val kmpParserParseTreeKind: ParseTreeKind get() = KmpParseTreeKind
 
 fun FirSession.buildFirViaLightTree(
     files: Collection<KtSourceFile>,

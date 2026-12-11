@@ -1,0 +1,4 @@
+$TESTDATA_DIR$/simple.kt
+-Xuse-kmp-parser
+-d
+$TEMP_DIR$

@@ -1013,6 +1013,17 @@ with bodies.""",
         }
 
     @Argument(
+        value = "-Xuse-kmp-parser",
+        description = """Parse Kotlin sources with the experimental platform-independent parser
+and build the frontend representation directly from its syntax tree.""",
+    )
+    var useKmpParser: Boolean = false
+        set(value) {
+            checkFrozen()
+            field = value
+        }
+
+    @Argument(
         value = "-Xverbose-phases",
         description = "Be verbose while performing the given backend phases.",
     )

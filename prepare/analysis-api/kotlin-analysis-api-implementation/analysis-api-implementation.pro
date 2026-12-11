@@ -59,4 +59,4 @@
 -dontwarn org.jetbrains.kotlin.java.direct.JavaDirectJavaInteropKt
 -dontwarn org.jetbrains.kotlin.java.direct.JavaSourceRootEntry
 -dontwarn org.jetbrains.kotlin.java.direct.modules.JavaModuleInfoSourceReaderKt
--dontwarn org.jetbrains.kotlin.fir.pipeline.LightTreeFirUtils
+-dontwarn org.jetbrains.kotlin.fir.pipeline.NonPsiTreeUtils
