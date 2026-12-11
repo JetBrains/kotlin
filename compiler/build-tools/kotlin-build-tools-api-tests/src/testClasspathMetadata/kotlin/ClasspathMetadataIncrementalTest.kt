@@ -254,6 +254,37 @@ internal class ClasspathMetadataIncrementalTest : BaseCompilationTest() {
             }
         }
     }
+
+    @DefaultStrategyAndPlatformAgnosticScenarioTest
+    @DisplayName("A new sealed subclass recompiles the hierarchy and the actual counterpart of an expect class declared in it")
+    @TestMetadata("sealed-hierarchy-expect-actual-metadata")
+    fun testNewSealedSubclassRecompilesActualOfExpectInHierarchy(scenario: ScenarioCreator) {
+        scenario {
+            val module = kmpModule("sealed-hierarchy-expect-actual-metadata")
+
+            module.createPredefinedFile("commonMain/C.kt", "add")
+
+            module.compile {
+                when (this@scenario) {
+                    // `B.kt` belongs to the sealed hierarchy and declares an expect class, so `Actual.kt` is recompiled with it.
+                    // `Expect2.kt`, `Actual2.kt` and `Unrelated.kt` have nothing to do with the hierarchy.
+                    is JvmScenarioDsl -> assertCompiledSources(
+                        "commonMain/Base.kt",
+                        "commonMain/A.kt",
+                        "commonMain/B.kt",
+                        "commonMain/C.kt",
+                        "platformMain/Actual.kt",
+                    )
+                    is JsScenarioDsl, is WasmScenarioDsl -> {
+                        // TODO(KT-92078): a new subclass added in a new file does not recompile the sealed hierarchy,
+                        //  so `B.kt` and the actual counterpart of its expect class are not reached.
+                        assertCompiledSources("commonMain/C.kt")
+                    }
+                    else -> error("Unsupported scenario type: ${this@scenario}")
+                }
+            }
+        }
+    }
 }
 
 /**

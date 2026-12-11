@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.buildtools.api.jvm.JvmSnapshotBasedIncrementalCompil
 import org.jetbrains.kotlin.buildtools.tests.CompilerExecutionStrategyConfiguration
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertCompiledSources
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertNoCompiledSources
+import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.expectFailWithError
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.DefaultStrategyAgnosticCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.jvmScenario
 import org.jetbrains.kotlin.test.TestMetadata
@@ -70,6 +71,36 @@ class IncrementalJavaChangeTest : BaseCompilationTest() {
             }
             app.compile {
                 assertNoCompiledSources()
+            }
+        }
+    }
+
+    @DefaultStrategyAgnosticCompilationTest
+    @DisplayName("Lib: deleting a Java class recompiles the Kotlin file in app that only imports it, and the file fails to compile")
+    @TestMetadata("ic-scenarios/imported-java-class-removed")
+    fun testAbiChangeInLib_deleteImportedJavaClass(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        jvmScenario(strategyConfig) {
+            val lib = module(
+                "ic-scenarios/imported-java-class-removed/lib",
+                compileJavaSources = true,
+                icOptionsConfigAction = disablePreciseJavaTracking,
+            )
+            val app = module(
+                "ic-scenarios/imported-java-class-removed/app",
+                dependencies = listOf(lib),
+                icOptionsConfigAction = disablePreciseJavaTracking,
+            )
+
+            lib.deleteFile("packageInBase/JavaClass.java")
+
+            lib.compile {
+                // Without precise Java tracking, a deleted Java source makes the module rebuild non-incrementally.
+                // The rebuild clears the output directory, so the class file of the deleted Java class is gone too.
+                assertCompiledSources("packageInBase/dummy.kt")
+            }
+            app.compile {
+                expectFailWithError(".*Unresolved reference 'JavaClass'.*".toRegex())
+                assertCompiledSources("Usage.kt")
             }
         }
     }
