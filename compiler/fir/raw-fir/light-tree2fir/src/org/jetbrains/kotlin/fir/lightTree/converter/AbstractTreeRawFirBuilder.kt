@@ -1,6 +1,6 @@
 /*
  * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
- * Use of this| source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.fir.lightTree.converter
@@ -36,6 +36,38 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
 
     override val Node.isVararg: Boolean
         get() = getModifierList()?.getVarargKeyword() != null
+
+    override fun KtSourceElement.isChildInParentheses(): Boolean =
+        toNode().getParent()?.toTokenId() == KotlinSyntaxNodeTypeIds.PARENTHESIZED
+
+    override val Node.receiverExpression: Node?
+        get() {
+            var candidate: Node? = null
+            forEachChildren {
+                when (it.toTokenId()) {
+                    KotlinSyntaxTokenIds.DOT, KotlinSyntaxTokenIds.SAFE_ACCESS, KotlinSyntaxTokenIds.ERROR_SAFE_ACCESS -> return candidate
+                    else -> if (it.toTokenId().isExpression()) candidate = it
+                }
+            }
+            return null
+        }
+
+    override val Node.selectorExpression: Node?
+        get() {
+            var isSelector = false
+            forEachChildren {
+                when (it.toTokenId()) {
+                    KotlinSyntaxTokenIds.DOT, KotlinSyntaxTokenIds.SAFE_ACCESS, KotlinSyntaxTokenIds.ERROR_SAFE_ACCESS -> isSelector = true
+                    else -> if (isSelector && it.toTokenId().isExpression()) return it
+                }
+            }
+            return null
+        }
+
+    override val Node.indexExpressions: List<Node>?
+        get() = getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.INDICES)?.forEachChildrenReturnList { node, container ->
+            if (node.toTokenId().isExpression()) container += node
+        }
 
     override fun Node.isArrayAccessExpression(): Boolean = toTokenId() == KotlinSyntaxNodeTypeIds.ARRAY_ACCESS_EXPRESSION
 
