@@ -11,11 +11,35 @@ import java.util.*
 
 const val NOT_INLINE_CLASS_PARAMETER_PLACEHOLDER = "_"
 
-class InfoForMangling(
-    val fqName: FqNameUnsafe,
-    val isValue: Boolean,
-    val isNullable: Boolean
-)
+sealed interface InfoForMangling {
+    fun appendInto(b: StringBuilder, skipNonValue: Boolean)
+
+    class Regular(
+        val fqName: FqNameUnsafe,
+        val isValue: Boolean,
+        val isNullable: Boolean
+    ) : InfoForMangling {
+        override fun appendInto(b: StringBuilder, skipNonValue: Boolean) {
+            if (isValue || !skipNonValue) {
+                b.append('L')
+                b.append(fqName)
+                if (isNullable) b.append('?')
+                b.append(';')
+            } else {
+                b.append(NOT_INLINE_CLASS_PARAMETER_PLACEHOLDER)
+            }
+        }
+    }
+
+    class Union(val elements: List<Regular>) : InfoForMangling {
+        override fun appendInto(b: StringBuilder, skipNonValue: Boolean) {
+            b.append('U')
+            b.append(elements.size)
+            elements.first().appendInto(b, skipNonValue = false)
+            elements.drop(1).sortedBy { it.fqName.asString() }.forEach { it.appendInto(b, skipNonValue = false) }
+        }
+    }
+}
 
 fun collectFunctionSignatureForManglingSuffix(
     useOldManglingRules: Boolean,
@@ -24,21 +48,15 @@ fun collectFunctionSignatureForManglingSuffix(
     returnTypeInfo: InfoForMangling?,
 ): String? {
     fun getSignatureElementForMangling(info: InfoForMangling?): String = buildString {
-        if (info == null) return ""
-        if (useOldManglingRules || info.isValue) {
-            append('L')
-            append(info.fqName)
-            if (info.isNullable) append('?')
-            append(';')
-        } else {
-            append(NOT_INLINE_CLASS_PARAMETER_PLACEHOLDER)
-        }
+        info?.appendInto(this, skipNonValue = !useOldManglingRules)
     }
 
-    fun collectSignatureForMangling(): String =
-        fqNamesForMangling.joinToString(separator = if (useOldManglingRules) ", " else "") {
-            getSignatureElementForMangling(it)
+    fun collectSignatureForMangling(): String = buildString {
+        fqNamesForMangling.forEachIndexed { i, info ->
+            if (i != 0 && useOldManglingRules) append(", ")
+            info?.appendInto(this, skipNonValue = !useOldManglingRules)
         }
+    }
 
     if (useOldManglingRules) {
         if (requiresFunctionNameManglingForParameterTypes) {

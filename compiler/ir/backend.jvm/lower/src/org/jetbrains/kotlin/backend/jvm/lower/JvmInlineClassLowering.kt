@@ -1127,7 +1127,9 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
 
     private fun IrSimpleFunction.signatureRequiresMangling(): Boolean {
         if (shouldBeExposedByAnnotationOrFlag(context)) return false
-        return nonDispatchParameters.any { it.type.getRequiresMangling() } || returnType.getRequiresMangling()
+        return nonDispatchParameters.any { it.type.getRequiresMangling() } ||
+                returnType.getRequiresMangling() ||
+                suspendFunctionOriginal().returnType.isUnion
     }
 
     // forbid other overrides without modifying dispatcher file JvmValueClassLoweringDispatcher.kt

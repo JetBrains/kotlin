@@ -205,7 +205,9 @@ class JvmSyntheticAccessorGenerator(context: JvmBackendContext) :
         return constructor.isOrShouldBeHiddenDueToOrigin &&
                 !DescriptorVisibilities.isPrivate(constructor.visibility) &&
                 !constructor.constructedClass.isInlineClass &&
-                constructor.hasMangledParameters() &&
+                (constructor.hasMangledParameters() ||
+                        constructor.referencesUnionTypes() ||
+                        constructor.constructedClass.defaultType.referencesUnionTypes()) &&
                 !constructor.hasIntroducedAtAnnotatedParameter() &&
                 !constructor.constructedClass.isAnonymousObject
     }

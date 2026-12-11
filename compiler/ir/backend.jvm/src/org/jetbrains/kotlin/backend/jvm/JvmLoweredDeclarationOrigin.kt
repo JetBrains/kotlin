@@ -51,4 +51,5 @@ object JvmLoweredDeclarationOrigin {
     val PROXY_FUN_FOR_METAFACTORY by IrDeclarationOriginImpl.Regular
     val SYNTHETIC_PROXY_FUN_FOR_METAFACTORY by IrDeclarationOriginImpl.Synthetic
     val DESERIALIZE_LAMBDA_FUN by IrDeclarationOriginImpl.Synthetic
+    val UNION_TYPE_PRIVATE_IMPL_FUNCTION by IrDeclarationOriginImpl.Regular
 }

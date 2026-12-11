@@ -1661,3 +1661,6 @@ val IrSimpleFunction.isTrivialGetter: Boolean
 
 fun IrSimpleFunction.findOverriddenMethodOfAny() =
     allOverridden().firstOrNull { it.parentClassOrNull?.isAny() == true }
+
+val IrType.isUnion: Boolean
+    get() = this is IrSimpleType && errorUnionElements.isNotEmpty()

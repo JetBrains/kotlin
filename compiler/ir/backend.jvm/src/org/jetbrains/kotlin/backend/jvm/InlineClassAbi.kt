@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.backend.jvm
 
 import org.jetbrains.kotlin.ir.util.erasedUpperBound
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClassType
+import org.jetbrains.kotlin.backend.jvm.ir.suspendFunctionOriginal
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.codegen.state.InfoForMangling
 import org.jetbrains.kotlin.codegen.state.collectFunctionSignatureForManglingSuffix
@@ -56,7 +57,7 @@ object InlineClassAbi {
         hashSuffix(
             useOldMangleRules,
             irFunction.nonDispatchParameters.map { it.type },
-            irFunction.returnType.takeIf { mangleReturnTypes && irFunction.hasMangledReturnType },
+            irFunction.returnTypeForMangling.takeIf { mangleReturnTypes },
             irFunction.isSuspend
         )
 
@@ -74,24 +75,29 @@ object InlineClassAbi {
             // TODO: Move suspend function view creation before JvmInlineClassLowering.
             if (addContinuation)
                 valueParameters.map { it.asInfoForMangling() } +
-                        InfoForMangling(FqNameUnsafe("kotlin.coroutines.Continuation"), isValue = false, isNullable = false)
+                        InfoForMangling.Regular(FqNameUnsafe("kotlin.coroutines.Continuation"), isValue = false, isNullable = false)
             else
                 valueParameters.map { it.asInfoForMangling() },
             returnType?.asInfoForMangling()
         )?.let(::md5base64)
 
-    private fun IrType.asInfoForMangling(): InfoForMangling =
-        InfoForMangling(
+    private fun IrType.asInfoForMangling(): InfoForMangling = when {
+        this is IrSimpleType && errorUnionElements.isNotEmpty() -> InfoForMangling.Union(
+            elements = errorUnionElements.map { it.asInfoForMangling() as InfoForMangling.Regular }
+        )
+        else -> InfoForMangling.Regular(
             erasedUpperBound.fqNameWhenAvailable!!.toUnsafe(),
             isValue = isInlineClassType(),
             isNullable = isNullable()
         )
+    }
 
     private val IrFunction.propertyName: Name
         get() = (this as IrSimpleFunction).correspondingPropertySymbol!!.owner.name
 }
 
 fun IrType.getRequiresMangling(): Boolean {
+    if (isUnion) return true
     val irClass = erasedUpperBound
     return irClass.isInlineClass && !irClass.isClassWithFqName(StandardNames.RESULT_FQ_NAME)
 }
@@ -102,7 +108,14 @@ fun IrFunction.hasMangledParameters(): Boolean =
             (this is IrConstructor && constructedClass.isInlineClass)
 
 val IrFunction.hasMangledReturnType: Boolean
-    get() = returnType.isInlineClassType() && parentClassOrNull?.isFileClass != true
+    get() = returnTypeForMangling != null
+
+val IrFunction.returnTypeForMangling: IrType?
+    get() = when {
+        returnType.isInlineClassType() && parentClassOrNull?.isFileClass != true -> returnType
+        suspendFunctionOriginal().returnType.isUnion -> suspendFunctionOriginal().returnType
+        else -> null
+    }
 
 val IrClass.inlineClassPropertyName: Name
     get() = (inlineClassRepresentation ?: error("Not an inline class: ${render()}")).underlyingPropertyName
