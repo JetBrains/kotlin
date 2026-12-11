@@ -40,6 +40,8 @@ external internal fun areEqualByValue(first: Long, second: Long): Boolean
 external internal fun areEqualByValue(first: NativePtr, second: NativePtr): Boolean
 
 // Bitwise equality:
+// For Float and Double, this is equivalent to first.toRawBits() == second.toRawBits().
+// Two NaNs compare equal only when their raw bits match.
 @TypedIntrinsic(IntrinsicType.ARE_EQUAL_BY_VALUE)
 @PublishedApi
 @UsedFromCompilerGeneratedCode
@@ -49,6 +51,17 @@ external internal fun areEqualByValue(first: Float, second: Float): Boolean
 @PublishedApi
 @UsedFromCompilerGeneratedCode
 external internal fun areEqualByValue(first: Double, second: Double): Boolean
+
+// Compare the bits after canonicalizing NaNs.
+// This differs from areEqualByValue only when both operands are NaNs
+// with different raw bit patterns. Those compare equal here.
+@UsedFromCompilerGeneratedCode
+internal fun areEqualByCanonicalBits(first: Float, second: Float): Boolean =
+    first.toBits() == second.toBits()
+
+@UsedFromCompilerGeneratedCode
+internal fun areEqualByCanonicalBits(first: Double, second: Double): Boolean =
+    first.toBits() == second.toBits()
 
 @TypedIntrinsic(IntrinsicType.ARE_EQUAL_BY_VALUE)
 @PublishedApi

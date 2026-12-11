@@ -170,6 +170,7 @@ private object CallableIds {
     val restoreCoroutineState = "restoreCoroutineState".internalCallableId
     val getObjectTypeInfo = "getObjectTypeInfo".internalCallableId
     val areEqualByValue = "areEqualByValue".internalCallableId
+    val areEqualByCanonicalBits = "areEqualByCanonicalBits".internalCallableId
     val ieee754Equals = "ieee754Equals".internalCallableId
     fun inBoxCache(type: BoxCache) = "in${type.name.lowercase().replaceFirstChar(Char::uppercaseChar)}BoxCache".internalCallableId
     fun getCached(type: BoxCache) = "getCached${type.name.lowercase().replaceFirstChar(Char::uppercaseChar)}Box".internalCallableId
@@ -469,11 +470,20 @@ class BackendNativeSymbols(
 
     // TODO: this is strange. It should be a map from IrClassSymbol
     val areEqualByValue: Map<PrimitiveBinaryType, IrSimpleFunctionSymbol> by lazy {
-        areEqualByValueFunctions.groupBy {
-            it.owner.parameters[0].type.computePrimitiveBinaryTypeOrNull()!!
-        }.mapValues {
-            it.value.singleOrNull() ?: error("Several ${CallableIds.areEqualByValue} functions found for type ${it.key}")
-        }
+        areEqualByValueFunctions.byFirstParameterPrimitiveType(CallableIds.areEqualByValue)
+    }
+
+    val areEqualByCanonicalBits: Map<PrimitiveBinaryType, IrSimpleFunctionSymbol> by lazy {
+        val callableId = CallableIds.areEqualByCanonicalBits
+        callableId.functionSymbols().value.byFirstParameterPrimitiveType(callableId)
+    }
+
+    private fun List<IrSimpleFunctionSymbol>.byFirstParameterPrimitiveType(
+        callableId: CallableId,
+    ): Map<PrimitiveBinaryType, IrSimpleFunctionSymbol> = groupBy {
+        it.owner.parameters[0].type.computePrimitiveBinaryTypeOrNull()!!
+    }.mapValues { entry ->
+        entry.value.singleOrNull() ?: error("Several $callableId functions found for type ${entry.key}")
     }
 
     val reinterpret by CallableIds.reinterpret.functionSymbol()
