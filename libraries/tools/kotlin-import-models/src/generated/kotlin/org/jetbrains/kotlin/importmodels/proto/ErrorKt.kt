@@ -10,6 +10,10 @@ package org.jetbrains.kotlin.importmodels.proto;
 public inline fun error(block: org.jetbrains.kotlin.importmodels.proto.ErrorKt.Dsl.() -> kotlin.Unit): org.jetbrains.kotlin.importmodels.proto.Error =
   org.jetbrains.kotlin.importmodels.proto.ErrorKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.Error.newBuilder()).apply { block() }._build()
 /**
+ * ```
+ * The failure of one model request
+ * ```
+ *
  * Protobuf type `org.jetbrains.kotlin.importmodels.proto.Error`
  */
 public object ErrorKt {

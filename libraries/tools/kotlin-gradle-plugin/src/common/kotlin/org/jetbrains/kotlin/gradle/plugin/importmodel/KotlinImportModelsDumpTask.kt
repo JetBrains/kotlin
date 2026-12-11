@@ -13,12 +13,12 @@ import org.gradle.work.DisableCachingByDefault
 import org.jetbrains.kotlin.gradle.plugin.KotlinProjectSetupAction
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
-// The embeddable kotlin-import-models jar bundles the Protobuf runtime relocated under this package
 import org.jetbrains.kotlin.importmodels.internal.protobuf.com.google.protobuf.TextFormat
 import org.jetbrains.kotlin.importmodels.internal.protobuf.com.google.protobuf.TypeRegistry
 import org.jetbrains.kotlin.importmodels.proto.KotlinImportModels
 import org.jetbrains.kotlin.importmodels.proto.Result
 import java.nio.file.Path
+import java.security.MessageDigest
 import javax.inject.Inject
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -34,14 +34,12 @@ private val textFormatRegistry: TypeRegistry by lazy {
         .build()
 }
 
-// The dump is a diagnostic, so the task exists only when the internal property asks for it
 internal val KotlinImportModelsDumpTaskSetupAction = KotlinProjectSetupAction {
     if (kotlinPropertiesProvider.dumpKotlinImportModels) {
         locateOrRegisterTask<KotlinImportModelsDumpTask>(DUMP_KOTLIN_IMPORT_MODELS_TASK_NAME) { task ->
             task.group = "ide"
             task.description =
                 "Dumps the served Kotlin import models as serialized Result bytes and a readable text form"
-            // Reading live project state makes the task configuration-cache-incompatible
             task.notCompatibleWithConfigurationCache(
                 "Kotlin import model dump is a diagnostic reading live project state"
             )
@@ -66,8 +64,9 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
             val resultBytes = producer.serveRequest(request.modelId, request.parameters)
             val resultText = TextFormat.printer().usingTypeRegistry(textFormatRegistry)
                 .printToString(Result.parseFrom(resultBytes))
-            write(outputRoot.resolve("${request.modelId}.bin")) { it.writeBytes(resultBytes) }
-            write(outputRoot.resolve("${request.modelId}.txt")) { it.writeText(resultText) }
+            val fileKey = importModelRequestFileKey(request.modelId, request.parameters)
+            write(outputRoot.resolve("$fileKey.bin")) { it.writeBytes(resultBytes) }
+            write(outputRoot.resolve("$fileKey.txt")) { it.writeText(resultText) }
         }
     }
 
@@ -78,3 +77,15 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
         throw GradleException("Failed to write the Kotlin import model dump '${file.fileName}'", e)
     }
 }
+
+@OptIn(ExperimentalStdlibApi::class)
+internal fun importModelRequestFileKey(modelId: String, parameters: ByteArray?): String {
+    if (parameters == null) return modelId
+    val hex = parameters.toHexString()
+    return if (hex.length <= KEY_MAX_HEX_LENGTH) "$modelId-$hex"
+    else "$modelId-${MessageDigest.getInstance("SHA-256").digest(parameters).toHexString().take(DIGEST_LENGTH)}"
+}
+
+// File names stay under the common 255-byte component limit even with a long model id
+private const val KEY_MAX_HEX_LENGTH = 180
+private const val DIGEST_LENGTH = 32

@@ -10,6 +10,10 @@ package org.jetbrains.kotlin.importmodels.proto;
 public inline fun result(block: org.jetbrains.kotlin.importmodels.proto.ResultKt.Dsl.() -> kotlin.Unit): org.jetbrains.kotlin.importmodels.proto.Result =
   org.jetbrains.kotlin.importmodels.proto.ResultKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.Result.newBuilder()).apply { block() }._build()
 /**
+ * ```
+ * The answer to one request: the requested model packed in Any, or the error
+ * ```
+ *
  * Protobuf type `org.jetbrains.kotlin.importmodels.proto.Result`
  */
 public object ResultKt {

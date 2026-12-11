@@ -6,6 +6,10 @@
 package org.jetbrains.kotlin.importmodels.proto;
 
 /**
+ * <pre>
+ * The failure of one model request
+ * </pre>
+ *
  * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.Error}
  */
 public final class Error extends
@@ -45,6 +49,10 @@ private static final long serialVersionUID = 0L;
   }
 
   /**
+   * <pre>
+   * Why the request failed
+   * </pre>
+   *
    * Protobuf enum {@code org.jetbrains.kotlin.importmodels.proto.Error.Type}
    */
   public enum Type
@@ -54,29 +62,61 @@ private static final long serialVersionUID = 0L;
      */
     ERROR_TYPE_UNSPECIFIED(0),
     /**
+     * <pre>
+     * The request names no model id, or one the producer does not know
+     * </pre>
+     *
      * <code>ERROR_TYPE_UNKNOWN_MODEL_ID = 1;</code>
      */
     ERROR_TYPE_UNKNOWN_MODEL_ID(1),
     /**
+     * <pre>
+     * No request arrived, or a parameterized model's parameters are absent, empty or undecodable
+     * </pre>
+     *
      * <code>ERROR_TYPE_UNKNOWN_MODEL_PARAMS = 2;</code>
      */
     ERROR_TYPE_UNKNOWN_MODEL_PARAMS(2),
     /**
+     * <pre>
+     * The request names a model this project does not serve
+     * </pre>
+     *
      * <code>ERROR_TYPE_UNSUPPORTED_MODEL_ID = 3;</code>
      */
     ERROR_TYPE_UNSUPPORTED_MODEL_ID(3),
     /**
+     * <pre>
+     * The parameters name a unit this project does not serve, or a parameterless model got parameters, empty bytes included
+     * </pre>
+     *
      * <code>ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS = 4;</code>
      */
     ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS(4),
     /**
+     * <pre>
+     * Serving the model failed inside the producer
+     * </pre>
+     *
      * <code>ERROR_TYPE_INTERNAL_ERROR = 5;</code>
      */
     ERROR_TYPE_INTERNAL_ERROR(5),
     /**
+     * <pre>
+     * A failure none of the specific types covers
+     * </pre>
+     *
      * <code>ERROR_TYPE_GENERIC_ERROR = 6;</code>
      */
     ERROR_TYPE_GENERIC_ERROR(6),
+    /**
+     * <pre>
+     * Nonempty parameter bytes deserialize, but a required value is missing or wrong
+     * </pre>
+     *
+     * <code>ERROR_TYPE_WRONG_MODEL_PARAMS = 7;</code>
+     */
+    ERROR_TYPE_WRONG_MODEL_PARAMS(7),
     UNRECOGNIZED(-1),
     ;
 
@@ -94,29 +134,61 @@ private static final long serialVersionUID = 0L;
      */
     public static final int ERROR_TYPE_UNSPECIFIED_VALUE = 0;
     /**
+     * <pre>
+     * The request names no model id, or one the producer does not know
+     * </pre>
+     *
      * <code>ERROR_TYPE_UNKNOWN_MODEL_ID = 1;</code>
      */
     public static final int ERROR_TYPE_UNKNOWN_MODEL_ID_VALUE = 1;
     /**
+     * <pre>
+     * No request arrived, or a parameterized model's parameters are absent, empty or undecodable
+     * </pre>
+     *
      * <code>ERROR_TYPE_UNKNOWN_MODEL_PARAMS = 2;</code>
      */
     public static final int ERROR_TYPE_UNKNOWN_MODEL_PARAMS_VALUE = 2;
     /**
+     * <pre>
+     * The request names a model this project does not serve
+     * </pre>
+     *
      * <code>ERROR_TYPE_UNSUPPORTED_MODEL_ID = 3;</code>
      */
     public static final int ERROR_TYPE_UNSUPPORTED_MODEL_ID_VALUE = 3;
     /**
+     * <pre>
+     * The parameters name a unit this project does not serve, or a parameterless model got parameters, empty bytes included
+     * </pre>
+     *
      * <code>ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS = 4;</code>
      */
     public static final int ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS_VALUE = 4;
     /**
+     * <pre>
+     * Serving the model failed inside the producer
+     * </pre>
+     *
      * <code>ERROR_TYPE_INTERNAL_ERROR = 5;</code>
      */
     public static final int ERROR_TYPE_INTERNAL_ERROR_VALUE = 5;
     /**
+     * <pre>
+     * A failure none of the specific types covers
+     * </pre>
+     *
      * <code>ERROR_TYPE_GENERIC_ERROR = 6;</code>
      */
     public static final int ERROR_TYPE_GENERIC_ERROR_VALUE = 6;
+    /**
+     * <pre>
+     * Nonempty parameter bytes deserialize, but a required value is missing or wrong
+     * </pre>
+     *
+     * <code>ERROR_TYPE_WRONG_MODEL_PARAMS = 7;</code>
+     */
+    public static final int ERROR_TYPE_WRONG_MODEL_PARAMS_VALUE = 7;
 
 
     public final int getNumber() {
@@ -150,6 +222,7 @@ private static final long serialVersionUID = 0L;
         case 4: return ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS;
         case 5: return ERROR_TYPE_INTERNAL_ERROR;
         case 6: return ERROR_TYPE_GENERIC_ERROR;
+        case 7: return ERROR_TYPE_WRONG_MODEL_PARAMS;
         default: return null;
       }
     }
@@ -456,6 +529,10 @@ private static final long serialVersionUID = 0L;
     return builder;
   }
   /**
+   * <pre>
+   * The failure of one model request
+   * </pre>
+   *
    * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.Error}
    */
   public static final class Builder extends

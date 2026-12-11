@@ -6,6 +6,10 @@
 package org.jetbrains.kotlin.importmodels.proto;
 
 /**
+ * <pre>
+ * A Kotlin tooling version: the numeric parts and an optional version suffix
+ * </pre>
+ *
  * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.Version}
  */
 public final class Version extends
@@ -358,6 +362,10 @@ private static final long serialVersionUID = 0L;
     return builder;
   }
   /**
+   * <pre>
+   * A Kotlin tooling version: the numeric parts and an optional version suffix
+   * </pre>
+   *
    * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.Version}
    */
   public static final class Builder extends

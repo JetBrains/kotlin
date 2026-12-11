@@ -6,6 +6,10 @@
 package org.jetbrains.kotlin.importmodels.proto;
 
 /**
+ * <pre>
+ * The compilation units one project serves
+ * </pre>
+ *
  * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.ProjectModel}
  */
 public final class ProjectModel extends
@@ -308,6 +312,10 @@ private static final long serialVersionUID = 0L;
     return builder;
   }
   /**
+   * <pre>
+   * The compilation units one project serves
+   * </pre>
+   *
    * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.ProjectModel}
    */
   public static final class Builder extends

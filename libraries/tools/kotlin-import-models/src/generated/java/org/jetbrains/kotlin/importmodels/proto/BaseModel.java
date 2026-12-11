@@ -6,6 +6,10 @@
 package org.jetbrains.kotlin.importmodels.proto;
 
 /**
+ * <pre>
+ * The entry model a consumer requests first: the serving plugin's version and the project's capabilities
+ * </pre>
+ *
  * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.BaseModel}
  */
 public final class BaseModel extends
@@ -45,6 +49,10 @@ private static final long serialVersionUID = 0L;
   }
 
   /**
+   * <pre>
+   * A project shape whose compilations the producer serves as units
+   * </pre>
+   *
    * Protobuf enum {@code org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability}
    */
   public enum Capability
@@ -54,6 +62,10 @@ private static final long serialVersionUID = 0L;
      */
     CAPABILITY_UNSPECIFIED(0),
     /**
+     * <pre>
+     * The project applies the Kotlin JVM Gradle plugin
+     * </pre>
+     *
      * <code>CAPABILITY_KOTLIN_JVM = 1;</code>
      */
     CAPABILITY_KOTLIN_JVM(1),
@@ -74,6 +86,10 @@ private static final long serialVersionUID = 0L;
      */
     public static final int CAPABILITY_UNSPECIFIED_VALUE = 0;
     /**
+     * <pre>
+     * The project applies the Kotlin JVM Gradle plugin
+     * </pre>
+     *
      * <code>CAPABILITY_KOTLIN_JVM = 1;</code>
      */
     public static final int CAPABILITY_KOTLIN_JVM_VALUE = 1;
@@ -212,6 +228,10 @@ private static final long serialVersionUID = 0L;
   public static final int PLUGIN_VERSION_FIELD_NUMBER = 2;
   private org.jetbrains.kotlin.importmodels.proto.Version pluginVersion_;
   /**
+   * <pre>
+   * The version of the Kotlin Gradle plugin producing the models
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
    * @return Whether the pluginVersion field is set.
    */
@@ -220,6 +240,10 @@ private static final long serialVersionUID = 0L;
     return ((bitField0_ & 0x00000002) != 0);
   }
   /**
+   * <pre>
+   * The version of the Kotlin Gradle plugin producing the models
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
    * @return The pluginVersion.
    */
@@ -228,6 +252,10 @@ private static final long serialVersionUID = 0L;
     return pluginVersion_ == null ? org.jetbrains.kotlin.importmodels.proto.Version.getDefaultInstance() : pluginVersion_;
   }
   /**
+   * <pre>
+   * The version of the Kotlin Gradle plugin producing the models
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
    */
   @java.lang.Override
@@ -248,6 +276,10 @@ private static final long serialVersionUID = 0L;
             }
           };
   /**
+   * <pre>
+   * The model capabilities available for this project
+   * </pre>
+   *
    * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
    * @return A list containing the capabilities.
    */
@@ -257,6 +289,10 @@ private static final long serialVersionUID = 0L;
         org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability>(capabilities_, capabilities_converter_);
   }
   /**
+   * <pre>
+   * The model capabilities available for this project
+   * </pre>
+   *
    * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
    * @return The count of capabilities.
    */
@@ -265,6 +301,10 @@ private static final long serialVersionUID = 0L;
     return capabilities_.size();
   }
   /**
+   * <pre>
+   * The model capabilities available for this project
+   * </pre>
+   *
    * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
    * @param index The index of the element to return.
    * @return The capabilities at the given index.
@@ -274,6 +314,10 @@ private static final long serialVersionUID = 0L;
     return capabilities_converter_.convert(capabilities_.getInt(index));
   }
   /**
+   * <pre>
+   * The model capabilities available for this project
+   * </pre>
+   *
    * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
    * @return A list containing the enum numeric values on the wire for capabilities.
    */
@@ -283,6 +327,10 @@ private static final long serialVersionUID = 0L;
     return capabilities_;
   }
   /**
+   * <pre>
+   * The model capabilities available for this project
+   * </pre>
+   *
    * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
    * @param index The index of the value to return.
    * @return The enum numeric value on the wire of capabilities at the given index.
@@ -496,6 +544,10 @@ private static final long serialVersionUID = 0L;
     return builder;
   }
   /**
+   * <pre>
+   * The entry model a consumer requests first: the serving plugin's version and the project's capabilities
+   * </pre>
+   *
    * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.BaseModel}
    */
   public static final class Builder extends
@@ -784,6 +836,10 @@ private static final long serialVersionUID = 0L;
     private com.google.protobuf.SingleFieldBuilder<
         org.jetbrains.kotlin.importmodels.proto.Version, org.jetbrains.kotlin.importmodels.proto.Version.Builder, org.jetbrains.kotlin.importmodels.proto.VersionOrBuilder> pluginVersionBuilder_;
     /**
+     * <pre>
+     * The version of the Kotlin Gradle plugin producing the models
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
      * @return Whether the pluginVersion field is set.
      */
@@ -791,6 +847,10 @@ private static final long serialVersionUID = 0L;
       return ((bitField0_ & 0x00000002) != 0);
     }
     /**
+     * <pre>
+     * The version of the Kotlin Gradle plugin producing the models
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
      * @return The pluginVersion.
      */
@@ -802,6 +862,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The version of the Kotlin Gradle plugin producing the models
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
      */
     public Builder setPluginVersion(org.jetbrains.kotlin.importmodels.proto.Version value) {
@@ -818,6 +882,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The version of the Kotlin Gradle plugin producing the models
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
      */
     public Builder setPluginVersion(
@@ -832,6 +900,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The version of the Kotlin Gradle plugin producing the models
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
      */
     public Builder mergePluginVersion(org.jetbrains.kotlin.importmodels.proto.Version value) {
@@ -853,6 +925,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The version of the Kotlin Gradle plugin producing the models
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
      */
     public Builder clearPluginVersion() {
@@ -866,6 +942,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The version of the Kotlin Gradle plugin producing the models
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
      */
     public org.jetbrains.kotlin.importmodels.proto.Version.Builder getPluginVersionBuilder() {
@@ -874,6 +954,10 @@ private static final long serialVersionUID = 0L;
       return getPluginVersionFieldBuilder().getBuilder();
     }
     /**
+     * <pre>
+     * The version of the Kotlin Gradle plugin producing the models
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
      */
     public org.jetbrains.kotlin.importmodels.proto.VersionOrBuilder getPluginVersionOrBuilder() {
@@ -885,6 +969,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The version of the Kotlin Gradle plugin producing the models
+     * </pre>
+     *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
      */
     private com.google.protobuf.SingleFieldBuilder<
@@ -910,6 +998,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @return A list containing the capabilities.
      */
@@ -918,6 +1010,10 @@ private static final long serialVersionUID = 0L;
           org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability>(capabilities_, capabilities_converter_);
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @return The count of capabilities.
      */
@@ -925,6 +1021,10 @@ private static final long serialVersionUID = 0L;
       return capabilities_.size();
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @param index The index of the element to return.
      * @return The capabilities at the given index.
@@ -933,6 +1033,10 @@ private static final long serialVersionUID = 0L;
       return capabilities_converter_.convert(capabilities_.getInt(index));
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @param index The index to set the value at.
      * @param value The capabilities to set.
@@ -949,6 +1053,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @param value The capabilities to add.
      * @return This builder for chaining.
@@ -963,6 +1071,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @param values The capabilities to add.
      * @return This builder for chaining.
@@ -977,6 +1089,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @return This builder for chaining.
      */
@@ -987,6 +1103,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @return A list containing the enum numeric values on the wire for capabilities.
      */
@@ -995,6 +1115,10 @@ private static final long serialVersionUID = 0L;
       return java.util.Collections.unmodifiableList(capabilities_);
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @param index The index of the value to return.
      * @return The enum numeric value on the wire of capabilities at the given index.
@@ -1003,6 +1127,10 @@ private static final long serialVersionUID = 0L;
       return capabilities_.getInt(index);
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @param index The index to set the value at.
      * @param value The enum numeric value on the wire for capabilities to set.
@@ -1016,6 +1144,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @param value The enum numeric value on the wire for capabilities to add.
      * @return This builder for chaining.
@@ -1027,6 +1159,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The model capabilities available for this project
+     * </pre>
+     *
      * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
      * @param values The enum numeric values on the wire for capabilities to add.
      * @return This builder for chaining.

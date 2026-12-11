@@ -10,6 +10,10 @@ package org.jetbrains.kotlin.importmodels.proto;
 public inline fun baseModel(block: org.jetbrains.kotlin.importmodels.proto.BaseModelKt.Dsl.() -> kotlin.Unit): org.jetbrains.kotlin.importmodels.proto.BaseModel =
   org.jetbrains.kotlin.importmodels.proto.BaseModelKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.BaseModel.newBuilder()).apply { block() }._build()
 /**
+ * ```
+ * The entry model a consumer requests first: the serving plugin's version and the project's capabilities
+ * ```
+ *
  * Protobuf type `org.jetbrains.kotlin.importmodels.proto.BaseModel`
  */
 public object BaseModelKt {
@@ -53,6 +57,10 @@ public object BaseModelKt {
     }
 
     /**
+     * ```
+     * The version of the Kotlin Gradle plugin producing the models
+     * ```
+     *
      * `.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;`
      */
     public var pluginVersion: org.jetbrains.kotlin.importmodels.proto.Version
@@ -63,12 +71,20 @@ public object BaseModelKt {
         _builder.pluginVersion = value
       }
     /**
+     * ```
+     * The version of the Kotlin Gradle plugin producing the models
+     * ```
+     *
      * `.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;`
      */
     public fun clearPluginVersion() {
       _builder.clearPluginVersion()
     }
     /**
+     * ```
+     * The version of the Kotlin Gradle plugin producing the models
+     * ```
+     *
      * `.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;`
      * @return Whether the pluginVersion field is set.
      */
@@ -85,6 +101,10 @@ public object BaseModelKt {
     @kotlin.OptIn(com.google.protobuf.kotlin.OnlyForUseByGeneratedProtoCode::class)
     public class CapabilitiesProxy private constructor() : com.google.protobuf.kotlin.DslProxy()
     /**
+     * ```
+     * The model capabilities available for this project
+     * ```
+     *
      * `repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;`
      */
     public val capabilities: com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability, CapabilitiesProxy>
@@ -93,6 +113,10 @@ public object BaseModelKt {
         _builder.capabilitiesList
       )
     /**
+     * ```
+     * The model capabilities available for this project
+     * ```
+     *
      * `repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;`
      * @param value The capabilities to add.
      */
@@ -101,6 +125,10 @@ public object BaseModelKt {
     public fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability, CapabilitiesProxy>.add(value: org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability) {
       _builder.addCapabilities(value)
     }/**
+     * ```
+     * The model capabilities available for this project
+     * ```
+     *
      * `repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;`
      * @param value The capabilities to add.
      */
@@ -110,6 +138,10 @@ public object BaseModelKt {
     public inline operator fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability, CapabilitiesProxy>.plusAssign(value: org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability) {
       add(value)
     }/**
+     * ```
+     * The model capabilities available for this project
+     * ```
+     *
      * `repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;`
      * @param values The capabilities to add.
      */
@@ -118,6 +150,10 @@ public object BaseModelKt {
     public fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability, CapabilitiesProxy>.addAll(values: kotlin.collections.Iterable<org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability>) {
       _builder.addAllCapabilities(values)
     }/**
+     * ```
+     * The model capabilities available for this project
+     * ```
+     *
      * `repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;`
      * @param values The capabilities to add.
      */
@@ -127,6 +163,10 @@ public object BaseModelKt {
     public inline operator fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability, CapabilitiesProxy>.plusAssign(values: kotlin.collections.Iterable<org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability>) {
       addAll(values)
     }/**
+     * ```
+     * The model capabilities available for this project
+     * ```
+     *
      * `repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;`
      * @param index The index to set the value at.
      * @param value The capabilities to set.
@@ -136,6 +176,10 @@ public object BaseModelKt {
     public operator fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability, CapabilitiesProxy>.set(index: kotlin.Int, value: org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability) {
       _builder.setCapabilities(index, value)
     }/**
+     * ```
+     * The model capabilities available for this project
+     * ```
+     *
      * `repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;`
      */
     @kotlin.jvm.JvmSynthetic

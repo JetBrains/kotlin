@@ -6,6 +6,10 @@
 package org.jetbrains.kotlin.importmodels.proto;
 
 /**
+ * <pre>
+ * The opaque key of one compilation unit; consumers compare whole ids and never parse them
+ * </pre>
+ *
  * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitId}
  */
 public final class CompilationUnitId extends
@@ -253,6 +257,10 @@ private static final long serialVersionUID = 0L;
     return builder;
   }
   /**
+   * <pre>
+   * The opaque key of one compilation unit; consumers compare whole ids and never parse them
+   * </pre>
+   *
    * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitId}
    */
   public static final class Builder extends

@@ -27,43 +27,75 @@ public interface BaseModelOrBuilder extends
       getIdBytes();
 
   /**
+   * <pre>
+   * The version of the Kotlin Gradle plugin producing the models
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
    * @return Whether the pluginVersion field is set.
    */
   boolean hasPluginVersion();
   /**
+   * <pre>
+   * The version of the Kotlin Gradle plugin producing the models
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
    * @return The pluginVersion.
    */
   org.jetbrains.kotlin.importmodels.proto.Version getPluginVersion();
   /**
+   * <pre>
+   * The version of the Kotlin Gradle plugin producing the models
+   * </pre>
+   *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version plugin_version = 2;</code>
    */
   org.jetbrains.kotlin.importmodels.proto.VersionOrBuilder getPluginVersionOrBuilder();
 
   /**
+   * <pre>
+   * The model capabilities available for this project
+   * </pre>
+   *
    * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
    * @return A list containing the capabilities.
    */
   java.util.List<org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability> getCapabilitiesList();
   /**
+   * <pre>
+   * The model capabilities available for this project
+   * </pre>
+   *
    * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
    * @return The count of capabilities.
    */
   int getCapabilitiesCount();
   /**
+   * <pre>
+   * The model capabilities available for this project
+   * </pre>
+   *
    * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
    * @param index The index of the element to return.
    * @return The capabilities at the given index.
    */
   org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability getCapabilities(int index);
   /**
+   * <pre>
+   * The model capabilities available for this project
+   * </pre>
+   *
    * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
    * @return A list containing the enum numeric values on the wire for capabilities.
    */
   java.util.List<java.lang.Integer>
   getCapabilitiesValueList();
   /**
+   * <pre>
+   * The model capabilities available for this project
+   * </pre>
+   *
    * <code>repeated .org.jetbrains.kotlin.importmodels.proto.BaseModel.Capability capabilities = 3;</code>
    * @param index The index of the value to return.
    * @return The enum numeric value on the wire of capabilities at the given index.

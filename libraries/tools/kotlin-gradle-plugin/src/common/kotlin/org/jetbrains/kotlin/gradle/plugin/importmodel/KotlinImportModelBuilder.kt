@@ -17,9 +17,7 @@ import org.jetbrains.kotlin.importmodels.proto.Error
 import javax.inject.Inject
 
 /**
- * Registers [KotlinImportModelBuilder] on JVM projects, so they serve
- * their models and projects without the registration serve none;
- * multiplatform projects register when their models arrive.
+ * Registers [KotlinImportModelBuilder] only for Kotlin/JVM projects.
  */
 internal val KotlinImportModelBuilderSetupAction = KotlinProjectSetupAction {
     objects.newInstance<KotlinImportModelBuilderRegistrar>().register()
@@ -33,12 +31,6 @@ internal abstract class KotlinImportModelBuilderRegistrar @Inject constructor(
     }
 }
 
-/**
- * Adapter that serves the import models of one Gradle project through the Tooling API:
- * it forwards a [ModelRequest] to the producer's serve operation and returns the serialized
- * `Result` bytes in a [KotlinGradleModel], so the transport never sees a Protobuf type.
- * A request the project cannot answer stays a typed error `Result`, never a failed call.
- */
 internal class KotlinImportModelBuilder : ParameterizedToolingModelBuilder<ModelRequest> {
     override fun canBuild(modelName: String): Boolean = modelName == KotlinGradleModel::class.java.name
 

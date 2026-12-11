@@ -10,6 +10,10 @@ package org.jetbrains.kotlin.importmodels.proto;
 public inline fun projectModel(block: org.jetbrains.kotlin.importmodels.proto.ProjectModelKt.Dsl.() -> kotlin.Unit): org.jetbrains.kotlin.importmodels.proto.ProjectModel =
   org.jetbrains.kotlin.importmodels.proto.ProjectModelKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.ProjectModel.newBuilder()).apply { block() }._build()
 /**
+ * ```
+ * The compilation units one project serves
+ * ```
+ *
  * Protobuf type `org.jetbrains.kotlin.importmodels.proto.ProjectModel`
  */
 public object ProjectModelKt {

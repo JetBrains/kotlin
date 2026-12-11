@@ -6,137 +6,107 @@
 package org.jetbrains.kotlin.gradle.plugin.importmodel
 
 import org.gradle.api.Project
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
-import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
-import org.jetbrains.kotlin.gradle.dsl.kotlinExtensionOrNull
-import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
-import org.jetbrains.kotlin.gradle.plugin.kotlinToolingVersion
-import org.jetbrains.kotlin.gradle.utils.currentBuildId
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.internal.KotlinImportModelSerialization
 import org.jetbrains.kotlin.importmodels.internal.KotlinImportModelSerialization.errorResult
-import org.jetbrains.kotlin.importmodels.proto.*
-import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
+import org.jetbrains.kotlin.importmodels.internal.ModelParametersDecodingException
+import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
+import org.jetbrains.kotlin.importmodels.proto.Error
 
-/**
- * Producer of the import models of one Gradle project, independent of any transport:
- * [enumerateRequests] lists the requests the project serves, and [serveRequest] answers one request,
- * taking the model id and optional parameter bytes and returning the serialized `Result` bytes.
- * A request the project cannot answer becomes an error `Result`, never a thrown exception.
- */
 internal class KotlinImportModelProducer(private val project: Project) {
 
-    /**
-     * Lists the requests this project serves; the set varies by project.
-     * Consumers could take the list instead of hardcoding the model catalog,
-     * as the dump does, so later models need no consumer change.
-     */
     fun enumerateRequests(): List<Request> = buildList {
         add(Request(KotlinImportModelIds.BASE))
-        if (servesJvmProjectInformation()) add(Request(KotlinImportModelIds.PROJECT_INFORMATION))
+        add(Request(KotlinImportModelIds.PROJECT_INFORMATION))
+        project.importModelUnits().forEach { unit ->
+            add(Request(KotlinImportModelIds.COMPILATION_UNIT, compilationUnitRequestParameters(unit)))
+        }
     }
 
-    /**
-     * Answers one request with the serialized `Result` bytes: [modelId] selects the model, and
-     * [parameters] carries the request's serialized parameters, null when the model takes none.
-     * A null or unknown [modelId] answers [Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID].
-     * A known id this project does not serve answers [Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_ID].
-     * Parameters for a parameterless model answer [Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS].
-     * A failure inside production answers [Error.Type.ERROR_TYPE_INTERNAL_ERROR] with the failure's message.
-     * Errors, such as OOM, propagate by design.
-     */
     fun serveRequest(modelId: String?, parameters: ByteArray?): ByteArray = try {
-        when (modelId) {
-            null -> errorResult(Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID, "Kotlin import model ID is required")
-            KotlinImportModelIds.BASE -> checkRequestIsParameterless(modelId, parameters)
-                ?: KotlinImportModelSerialization.modelResult(baseInformation())
-            KotlinImportModelIds.PROJECT_INFORMATION -> if (servesJvmProjectInformation()) {
-                checkRequestIsParameterless(modelId, parameters)
-                    ?: KotlinImportModelSerialization.modelResult(projectInformation())
-            } else {
-                errorResult(
-                    Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_ID,
-                    "Kotlin import model '$modelId' is not supported by this project",
+        KotlinImportModelSerialization.modelResult(
+            when (modelId) {
+                null -> unservableRequest(Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID, "Kotlin import model ID is required")
+                KotlinImportModelIds.BASE -> {
+                    requireNoParameters(modelId, parameters)
+                    project.baseImportModel()
+                }
+                KotlinImportModelIds.PROJECT_INFORMATION -> {
+                    requireNoParameters(modelId, parameters)
+                    project.projectImportModel()
+                }
+                KotlinImportModelIds.COMPILATION_UNIT -> {
+                    val (parsed, unit) = compilationUnitRequest(modelId, parameters)
+                    project.compilationUnitImportModel(parsed, unit)
+                }
+                else -> unservableRequest(
+                    Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID,
+                    "Kotlin import model '$modelId' is not known to the producer",
                 )
             }
-            else -> errorResult(
-                Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID,
-                "Kotlin import model '$modelId' is not known to the producer",
-            )
-        }
-    } catch (failure: Exception) { // Errors (OOM, StackOverflowError) propagate by design
+        )
+    } catch (failure: UnservableImportModelRequest) {
+        errorResult(failure.errorType, failure.message ?: failure.toString())
+    } catch (failure: Exception) {
         errorResult(
             Error.Type.ERROR_TYPE_INTERNAL_ERROR,
             "Failed to produce Kotlin import model '$modelId': ${failure.message ?: failure.toString()}",
         )
     }
 
-    private fun baseInformation(): BaseModel = baseModel {
-        id = KotlinImportModelIds.BASE
-        pluginVersion = project.kotlinToolingVersion.toImportModelVersion()
-        capabilities += appliedCapabilities()
-    }
-
-    private fun projectInformation(): ProjectModel {
-        val target = project.kotlinJvmExtension.target
-        // The plain JVM target's name is empty, so the id scheme carries "jvm" as its target key
-        val targetKey = target.targetName.ifEmpty { "jvm" }
-        val buildPath = project.currentBuildId().buildPath
-        val projectPath = project.path
-        val unitIds = target.compilations.toList().map { compilation ->
-            compilationUnitId {
-                value = compilationUnitIdValue(
-                    buildPath = buildPath,
-                    projectPath = projectPath,
-                    targetKey = targetKey,
-                    compilationName = compilation.name,
-                )
-            }
-        }
-        return projectModel {
-            id = KotlinImportModelIds.PROJECT_INFORMATION
-            // Ordered for byte stability; the contract does not require it
-            compilationUnitIds += unitIds.sortedBy { it.value }
-        }
-    }
-
-    // The strict accessor: the producer exists only on projects with a Kotlin plugin applied,
-    // so a missing `kotlin` extension is a broken state that serveRequest answers with INTERNAL_ERROR
-    private fun appliedCapabilities(): List<BaseModel.Capability> = when (project.kotlinExtension) {
-        is KotlinJvmProjectExtension -> listOf(BaseModel.Capability.CAPABILITY_KOTLIN_JVM)
-        else -> emptyList()
-    }.sorted()
-
-    private fun servesJvmProjectInformation(): Boolean = project.kotlinExtensionOrNull is KotlinJvmProjectExtension
-
-    private fun checkRequestIsParameterless(modelId: String, parameters: ByteArray?): ByteArray? =
-        if (parameters == null) null else errorResult(
+    private fun requireNoParameters(modelId: String, parameters: ByteArray?) {
+        if (parameters != null) unservableRequest(
             Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
             "Kotlin import model '$modelId' does not accept parameters",
         )
+    }
 
-    /**
-     * One request the producer serves: the model id and, for parameterized models, its serialized parameters.
-     */
+    private fun compilationUnitRequest(
+        modelId: String,
+        parameters: ByteArray?,
+    ): Pair<CompilationUnitModel.Parameters, ImportModelUnit> {
+        val parsed = parseModelParameters(modelId, parameters) { bytes ->
+            CompilationUnitModel.Parameters.parseFrom(bytes)
+        }
+        val unitId = requiredModelParam(modelId, "compilation unit id", parsed.compilationUnitId.value)
+        val unit = project.resolveImportModelUnit(parsed.compilationUnitId) ?: unservableRequest(
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+            "Kotlin import model '$modelId' does not serve compilation unit '$unitId'",
+        )
+        return parsed to unit
+    }
+
     class Request(val modelId: String, val parameters: ByteArray? = null)
 }
 
-/**
- * The stable opaque key of a compilation unit: <build-path>|<project-path>|<target-key>|<compilation-name>,
- * with `%` and `|` percent-escaped per component.
- * Consumers match unit ids across builds, so the layout and the escaping must not change.
- */
-internal fun compilationUnitIdValue(
-    buildPath: String,
-    projectPath: String,
-    targetKey: String,
-    compilationName: String,
-): String = listOf(buildPath, projectPath, targetKey, compilationName)
-    .joinToString("|") { it.replace("%", "%25").replace("|", "%7C") }
-
-private fun KotlinToolingVersion.toImportModelVersion(): Version = version {
-    major = this@toImportModelVersion.major
-    minor = this@toImportModelVersion.minor
-    patch = this@toImportModelVersion.patch
-    this@toImportModelVersion.classifier?.let { classifier = it }
+// The serialization decodes, so the bundled runtime's exception types stay out of this module
+internal fun <T> parseModelParameters(modelId: String, parameters: ByteArray?, parse: (ByteArray) -> T): T {
+    if (parameters == null || parameters.isEmpty()) unservableRequest(
+        Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+        "Kotlin import model '$modelId' requires parameters",
+    )
+    return try {
+        KotlinImportModelSerialization.decodeModelParameters(parameters, parse)
+    } catch (_: ModelParametersDecodingException) {
+        unservableRequest(
+            Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+            "Kotlin import model '$modelId' parameters cannot be deserialized",
+        )
+    }
 }
+
+internal fun requiredModelParam(modelId: String, name: String, value: String?): String {
+    if (value.isNullOrEmpty()) unservableRequest(
+        Error.Type.ERROR_TYPE_WRONG_MODEL_PARAMS,
+        "Kotlin import model '$modelId' parameters carry no $name",
+    )
+    return value
+}
+
+private fun unservableRequest(errorType: Error.Type, message: String): Nothing =
+    throw UnservableImportModelRequest(errorType, message)
+
+internal class UnservableImportModelRequest(
+    val errorType: Error.Type,
+    message: String,
+) : RuntimeException(message)
