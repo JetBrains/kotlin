@@ -33,7 +33,6 @@ import kotlin.test.assertFalse
 private const val DUMP_TASK = "dumpKotlinImportModels"
 private const val DUMP_TASK_ARGUMENT = "-Pkotlin.internal.dumpKotlinImportModels=true"
 
-// The dump names the per-unit files by the request key, so the test derives the same key
 private fun requestFileKey(modelId: String, compilationName: String): String =
     importModelRequestFileKey(
         modelId,
@@ -53,7 +52,6 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
         ) {
             build(DUMP_TASK, DUMP_TASK_ARGUMENT) {
                 assertTasksExecuted(":$DUMP_TASK")
-                // The dump needs nothing else built
                 assertEquals(setOf(":$DUMP_TASK"), tasks.map { it.path }.toSet())
                 assertHasDiagnostic(
                     KotlinToolingDiagnostics.InternalKotlinGradlePluginPropertiesUsed,
@@ -78,7 +76,6 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
         project(projectName = "importModelsJvmProject", gradleVersion = gradleVersion) {
             addKotlinGeneratedSources()
             build(DUMP_TASK, DUMP_TASK_ARGUMENT) {
-                // The dump needs nothing else built, the generator included
                 assertEquals(setOf(":$DUMP_TASK"), tasks.map { it.path }.toSet())
             }
 
@@ -89,8 +86,6 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
                 dumpRoot.resolve("${requestFileKey("compilationUnit", compilationName)}.bin").readBytes()
                     .let(Result::parseFrom).model.unpack(CompilationUnitModel::class.java)
 
-            // The test-fixtures compilation serves its purpose, and the CRI output arrives
-            // beside the classes one
             assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST_FIXTURES, compilationUnitOf("testFixtures").purpose)
             val mainUnit = compilationUnitOf("main")
             assertEquals(
