@@ -46,7 +46,7 @@ class SingularUnsupportedType {
 
 class ParameterDefaultIgnored {
     @Builder
-    fun init(id: Int = <!BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION!>0<!>) {
+    fun init(id: Int = 0) {
     }
 }
 

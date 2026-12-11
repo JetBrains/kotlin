@@ -7,14 +7,22 @@ import lombok.Singular
 
 @Builder
 class WithPlainInitializer(
-    val name: String = <!BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION!>"default"<!>,
+    val name: String = "default",
 )
 
 @Builder
 class WithMissingDefaultInitializer(
+    val id: Int,
+) {
+    @Builder.Default
+    lateinit var <!BUILDER_PROPERTY_NOT_INCLUDED!>name<!>: String
+}
+
+@Builder
+class MixedPropertyWithMissingDefaultInitializer {
     <!BUILDER_DEFAULT_REQUIRES_INITIALIZING_EXPRESSION!>@Builder.Default<!>
-    val name: String,
-)
+    lateinit var name: String
+}
 
 @Builder
 class Farm(
@@ -30,16 +38,16 @@ class Container(
 
 @Builder
 class MixedDefaultAndSingular(
-    <!BUILDER_DEFAULT_AND_SINGULAR_MIXED!>@Builder.Default<!>
+    <!BUILDER_DEFAULT_HAS_NO_EFFECT!>@Builder.Default<!>
     @Singular
-    val items: List<String> = emptyList(),
+    val items: List<String> = <!BUILDER_WILL_IGNORE_DEFAULT_ARGUMENT!>emptyList()<!>,
 )
 
 // No diagnostics expected: builder-eligible properties used correctly.
 @Builder
 class CleanWidget(
     val id: Int,
-    @Builder.Default
+    <!BUILDER_DEFAULT_HAS_NO_EFFECT!>@Builder.Default<!>
     val name: String = "default",
     @Singular
     val tags: List<String>,
@@ -51,7 +59,7 @@ class CleanWidget(
 // a parameter has no field - which Kotlin's own annotation-target checker rejects before this checker runs.
 @Builder
 class ParametersWithoutVal(
-    plain: String = <!BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION!>"default"<!>,
+    plain: String = "default",
     <!CANNOT_SINGULARIZE_NAME!>@Singular<!> sheep: List<String>,
     <!UNSUPPORTED_SINGULAR_TYPE!>@Singular("thing")<!> things: Array<String>,
 ) {
@@ -169,7 +177,7 @@ class ConstructorSingularCannotSingularize(val id: Int) {
 
 class ConstructorParameterDefaultIgnored(val id: Int, val extra: Int) {
     @Builder
-    constructor(id: Int = <!BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION!>0<!>) : this(id, -1)
+    constructor(id: Int = 0) : this(id, -1)
 }
 
 @Builder(access = AccessLevel.PROTECTED)

@@ -13,7 +13,9 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
 import org.jetbrains.kotlin.fir.analysis.checkers.isPrimaryConstructor
+import org.jetbrains.kotlin.fir.correspondingProperty
 import org.jetbrains.kotlin.fir.declarations.FirFunction
+import org.jetbrains.kotlin.fir.declarations.getCompilerRequiredAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassId
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.declarations.utils.isSuspend
@@ -32,7 +34,6 @@ import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations
 import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.lombok.generators.hasReceiverOrContextParameters
 import org.jetbrains.kotlin.lombok.generators.kotlin.findAnnotationOnPropertyOrField
-import org.jetbrains.kotlin.lombok.generators.kotlin.promotedPropertiesByName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 
@@ -105,15 +106,9 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
     private fun checkBuilderFunctionHasExplicitTypeRef(function: FirNamedFunctionSymbol, builder: ConeLombokAnnotations.Builder) {
         if (function.resolvedReturnTypeRef.source?.kind != KtFakeSourceElementKind.ImplicitTypeRef) return
 
-        reporter.reportOn(builder.annotation.source, LombokFirDiagnostics.BUILDER_REQUIRES_EXPLICIT_RETURN_TYPE, context)
+        reporter.reportOn(builder.annotation.source, LombokFirDiagnostics.BUILDER_REQUIRES_EXPLICIT_RETURN_TYPE)
     }
 
-    /**
-     * `@Builder.Default` is `@Target(FIELD)`, so it can never land on a bare constructor parameter
-     * (Kotlin's own annotation-target checker rejects that) — only `@Singular` (`@Target(FIELD, PARAMETER)`)
-     * is possible here. A parameter's own default value (`= expr`) is still flagged as ignored, the same
-     * way a plain property initializer is for a class-level `@Builder`.
-     */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkFunctionParameters(
         classSymbol: FirRegularClassSymbol,
@@ -123,38 +118,42 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
         functionBuilder: ConeLombokAnnotations.Builder?,
     ) {
         val isPrimaryConstructor = function.isPrimaryConstructor()
-        val promotedProperties = if (isPrimaryConstructor) classSymbol.promotedPropertiesByName() else emptyMap()
         val declaredPropertyNames = classSymbol.declaredPropertyNames()
         val isPrimaryConstructorInBuilderCapableClass = isPrimaryConstructor && classSymbol.isBuilderCapableClass
         for (parameterSymbol in function.valueParameterSymbols) {
             // See the same guard in `checkClassProperties`: a parameter without a name is left alone.
             if (parameterSymbol.name.isSpecial) continue
 
-            val property = promotedProperties[parameterSymbol.name]
-            if (!isPrimaryConstructorInBuilderCapableClass || property == null) {
-                // This check is mostly required for parameters.
-                // Checking properties of a primary constructor is an exceptional situation bound to builder-incapable classes.
-                checkDefaultAndSingular(parameterSymbol, property)
+            // '@Builder.Default' on a function parameter can only appear in the primary constructor on a property-backed parameter.
+            // However, the property can never have a field initializer and can only have a default argument.
+            // Default arguments are automatically recognized and used by Kotlin/Lombok on any kind of function,
+            // so the annotation is always redundant in this position.
+            val property = parameterSymbol.correspondingProperty
+            val defaultAnnotation = property?.findAnnotationOnPropertyOrField(LombokNames.BUILDER_DEFAULT_ID)
+            if (defaultAnnotation != null) {
+                reporter.reportOn(defaultAnnotation.source, LombokFirDiagnostics.BUILDER_DEFAULT_HAS_NO_EFFECT, parameterSymbol.name)
             }
 
-            val explicitInitializerSource = parameterSymbol.resolvedDefaultValueSource
-            val defaultAnnotation = property?.findAnnotationOnPropertyOrField(LombokNames.BUILDER_DEFAULT_ID)
-            if (explicitInitializerSource != null && (functionBuilder != null || isPrimaryConstructorInBuilderCapableClass && defaultAnnotation == null)) {
-                // Primary constructor properties have to hold `@Builder.Default` to use default values
-                // Function parameters cannot hold `@Builder.Default` at all
-                reporter.reportOn(explicitInitializerSource, LombokFirDiagnostics.BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION, context)
+            val singularAnnotation = parameterSymbol.getCompilerRequiredAnnotationByClassId(LombokNames.SINGULAR_ID)
+                ?: property?.findAnnotationOnPropertyOrField(LombokNames.SINGULAR_ID)
+            if (singularAnnotation != null) {
+                val supportedSingularType = checkSingular(parameterSymbol, singularAnnotation)
+
+                // '@Singular' annotated builder properties will ignore their default argument value.
+                // An empty collection is always used as the default value by the builder.
+                val defaultValueSource = parameterSymbol.resolvedDefaultValueSource
+                if (supportedSingularType && defaultValueSource != null) {
+                    reporter.reportOn(defaultValueSource, LombokFirDiagnostics.BUILDER_WILL_IGNORE_DEFAULT_ARGUMENT)
+                }
             }
-            if (explicitInitializerSource == null && isPrimaryConstructorInBuilderCapableClass && defaultAnnotation != null) {
-                // `@Builder.Default` requires a default value
-                reporter.reportOn(defaultAnnotation.source, LombokFirDiagnostics.BUILDER_DEFAULT_REQUIRES_INITIALIZING_EXPRESSION, context)
-            }
+
             if (parameterSymbol.name !in declaredPropertyNames) {
                 // If we don't have a property matching a parameter name, `@Builder(toBuilder = true)` cannot obtain it.
                 // TODO: implement `@Builder.ObtainVia` as another way to obtain a value (KT-89186)
                 if (functionBuilder?.requiresToBuilder == true && !classSymbol.isCompanion ||
                     classBuilder?.requiresToBuilder == true && isPrimaryConstructorInBuilderCapableClass
                 ) {
-                    reporter.reportOn(parameterSymbol.source, LombokFirDiagnostics.TO_BUILDER_CANNOT_OBTAIN, parameterSymbol.name, context)
+                    reporter.reportOn(parameterSymbol.source, LombokFirDiagnostics.TO_BUILDER_CANNOT_OBTAIN, parameterSymbol.name)
                 }
             }
         }

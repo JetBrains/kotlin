@@ -26,27 +26,26 @@ import org.jetbrains.kotlin.lombok.LombokNames
 import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.lombok.generators.AbstractBuilderGenerator
 import org.jetbrains.kotlin.lombok.generators.kotlin.findAnnotationOnPropertyOrField
-import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
 object FirLombokBuilderPropertyChecker : FirPropertyChecker(MppCheckerKind.Platform) {
     private val BUILDER_FIELD_ANNOTATION_IDS = listOf(LombokNames.BUILDER_DEFAULT_ID, LombokNames.SINGULAR_ID)
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirProperty) {
-        val containingClassSymbol = declaration.getContainingClassSymbol() as? FirRegularClassSymbol ?: return
-        if (!containingClassSymbol.isBuilderCapableClass) return
         val name = declaration.name.takeUnless { it.isSpecial } ?: return
 
-        val fromPrimaryConstructor = declaration.fromPrimaryConstructor == true
-        val primaryConstructor = containingClassSymbol.primaryConstructorIfAny(context.session)
-        val parameter = runIf(fromPrimaryConstructor) {
-            primaryConstructor?.valueParameterSymbols?.find {
-                it.name == declaration.name
-            }
-        }
-        checkDefaultAndSingular(parameter, declaration.symbol)
+        // Don't check properties which are from the primary constructor.
+        // These are covered by 'FirLombokBuilderFunctionChecker'.
+        if (declaration.fromPrimaryConstructor == true) return
 
-        if (fromPrimaryConstructor) return
+        // Don't check properties from non-builder classes.
+        val containingClassSymbol = declaration.getContainingClassSymbol() as? FirRegularClassSymbol ?: return
+        if (!containingClassSymbol.isBuilderCapableClass) return
+        val lombokService = context.session.lombokService
+        if (lombokService.getBuilder(containingClassSymbol) == null && lombokService.getSuperBuilder(containingClassSymbol) == null) return
+
+        checkDefaultAndSingular(parameter = null, declaration.symbol)
+
         if (declaration.isVal) {
             // `@Builder.Default` and `@Singular` shape a builder field,
             // and a Kotlin class's builder fields are the value parameters of the constructor or function that `build()` calls,
@@ -56,16 +55,12 @@ object FirLombokBuilderPropertyChecker : FirPropertyChecker(MppCheckerKind.Platf
                 reporter.reportOn(
                     annotation.source,
                     LombokFirDiagnostics.BUILDER_FIELD_ANNOTATION_ON_BODY_PROPERTY,
-                    annotationClassId.relativeClassName.asString(),
-                    context,
+                    annotationClassId.relativeClassName.asString()
                 )
             }
         }
 
-        val lombokService = context.session.lombokService
-        if (lombokService.getBuilder(containingClassSymbol) == null && lombokService.getSuperBuilder(containingClassSymbol) == null) return
-
-        if (primaryConstructor == null) return
+        val primaryConstructor = containingClassSymbol.primaryConstructorIfAny(context.session) ?: return
         val parameterNames = primaryConstructor.valueParameterSymbols.mapTo(mutableSetOf()) { it.name }
         val whyNotIncluded = with(AbstractBuilderGenerator) {
             declaration.symbol.whyNotIncludedInBuilder(parameterNames, resolveInProcess = false)
@@ -91,14 +86,17 @@ object FirLombokBuilderPropertyChecker : FirPropertyChecker(MppCheckerKind.Platf
             } else {
                 LombokFirDiagnostics.BUILDER_PROPERTY_NOT_INCLUDED
             }
-            reporter.reportOn(declaration.source, diagnostic, name, whyNotIncluded, context)
+            reporter.reportOn(declaration.source, diagnostic, name, whyNotIncluded)
             return
         }
 
-        if (declaration.symbol.findAnnotationOnPropertyOrField(LombokNames.BUILDER_DEFAULT_ID) == null) return
-        val initializer = declaration.initializer ?: return
-        if (initializer.usesInstanceOf(containingClassSymbol)) {
-            reporter.reportOn(initializer.source, LombokFirDiagnostics.BUILDER_DEFAULT_INITIALIZER_USES_INSTANCE, context)
+        val builderDefault = declaration.symbol.findAnnotationOnPropertyOrField(LombokNames.BUILDER_DEFAULT_ID) ?: return
+        val initializer = declaration.initializer
+        if (initializer == null) {
+            // '@Builder.Default' requires a default value.
+            reporter.reportOn(builderDefault.source, LombokFirDiagnostics.BUILDER_DEFAULT_REQUIRES_INITIALIZING_EXPRESSION)
+        } else if (initializer.usesInstanceOf(containingClassSymbol)) {
+            reporter.reportOn(initializer.source, LombokFirDiagnostics.BUILDER_DEFAULT_INITIALIZER_USES_INSTANCE)
         }
     }
 
