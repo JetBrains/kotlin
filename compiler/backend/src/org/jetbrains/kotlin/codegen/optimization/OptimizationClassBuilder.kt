@@ -17,6 +17,7 @@ package org.jetbrains.kotlin.codegen.optimization
 
 import org.jetbrains.kotlin.codegen.ClassBuilder
 import org.jetbrains.kotlin.codegen.DelegatingClassBuilder
+import org.jetbrains.kotlin.codegen.inline.coroutines.FOR_INLINE_SUFFIX
 import org.jetbrains.kotlin.codegen.state.GenerationState
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.org.objectweb.asm.MethodVisitor
@@ -34,9 +35,12 @@ class OptimizationClassBuilder(private val delegate: ClassBuilder, private val g
         signature: String?,
         exceptions: Array<out String>?
     ): MethodVisitor {
+        val mandatoryTransformationsOnly =
+            name.endsWith(FOR_INLINE_SUFFIX) || origin != null && generationState.isInlineVersionOfSuspendFunction(origin)
+
         return OptimizationMethodVisitor(
             super.newMethod(origin, access, name, desc, signature, exceptions),
-            generationState, access, name, desc, signature, exceptions
+            generationState, mandatoryTransformationsOnly, access, name, desc, signature, exceptions
         )
     }
 }
