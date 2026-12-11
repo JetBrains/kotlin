@@ -495,7 +495,7 @@ class FirElementSerializer private constructor(
         var hasSetter = false
 
         val propertyAnnotations = property.nonSourceAnnotations(session).let { annotations ->
-            if (property.isLateinitValWithoutSetterDeclaration) {
+            if (property.isVal && property.isLateInit) {
                 annotations.withoutSetterAndSetterParameterTargeted()
             } else {
                 annotations

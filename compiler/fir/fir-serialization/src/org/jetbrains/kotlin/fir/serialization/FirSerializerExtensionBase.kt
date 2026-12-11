@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.FirEvaluatorResult
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.evaluatedInitializer
 import org.jetbrains.kotlin.fir.declarations.utils.isConst
+import org.jetbrains.kotlin.fir.declarations.utils.isLateInit
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.languageVersionSettings
@@ -97,12 +98,14 @@ abstract class FirSerializerExtensionBase(
             destination += annotation
         }
 
-        if (property.isLateinitValWithoutSetterDeclaration) {
+        if (property.isVal && property.isLateInit) {
             val annotations = property.allRequiredAnnotations(session, additionalMetadataProvider)
             annotations.withoutSetterAndSetterParameterTargeted()
                 .serializeAnnotations(proto, protocol.propertyAnnotation, proto::addAnnotation)
-            annotations.onlySetterTargeted()
-                .serializeAnnotations(proto, protocol.propertySetterAnnotation, proto::addSetterAnnotation)
+            if (property.setter == null) {
+                annotations.onlySetterTargeted()
+                    .serializeAnnotations(proto, protocol.propertySetterAnnotation, proto::addSetterAnnotation)
+            }
         } else {
             property.serializeAnnotations(proto, protocol.propertyAnnotation, proto::addAnnotation)
         }

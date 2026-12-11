@@ -314,8 +314,12 @@ open class FirJvmSerializerExtension(
         }
 
         serializeAnnotations(getter, proto::addGetterAnnotation)
-        if (property.isLateinitValWithoutSetterDeclaration) {
-            serializeAnnotations(property, proto::addSetterAnnotation) { it == AnnotationUseSiteTarget.PROPERTY_SETTER }
+        if (property.isVal && property.isLateInit) {
+            if (property.setter == null) {
+                serializeAnnotations(property, proto::addSetterAnnotation) { it == AnnotationUseSiteTarget.PROPERTY_SETTER }
+            } else {
+                serializeAnnotations(setter, proto::addSetterAnnotation)
+            }
             serializeAnnotations(property, proto::addAnnotation) {
                 it != AnnotationUseSiteTarget.PROPERTY_SETTER && it != AnnotationUseSiteTarget.SETTER_PARAMETER
             }
