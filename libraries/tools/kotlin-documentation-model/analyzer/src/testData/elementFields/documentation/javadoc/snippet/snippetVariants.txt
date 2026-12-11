@@ -1,0 +1,39 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Snippet without attributes.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "val indented = \"value\"\nval other = 1"
+  }
+]
+
+var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Snippet with an attribute without a value and markup without attributes.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "val highlighted = \"value\"\nval flagged = \"value\"\nval malformed = \"value\" // @\nval two = \"value\""
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Snippet without attributes.\n"
+  },
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "val indented = \"value\"\nval other = 1"
+  }
+]

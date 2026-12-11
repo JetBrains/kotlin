@@ -9,6 +9,7 @@ package org.jetbrains.kotlin.documentation.analyzer.internal
 import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.DokkaSourceSetID
 import org.jetbrains.dokka.analysis.kotlin.KotlinAnalysisPlugin
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.kdDocumentationIn
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.plugability.DokkaContext
@@ -101,12 +102,14 @@ internal class DocumentableConverter(
 
         if (isVisibleFromDependentSourceSet(module, fragmentName)) {
             val packageIds = module.packages.mapNotNull { visitPackage(it, fragmentName, elements, embeddedElements) }
+            val sourceSet = pickDeclaredSourceSetOrNull(module.sourceSets, fragmentName)
+            val documentation = sourceSet?.let { module.kdDocumentationIn(it) }
             val element = KdModule(
                 name = module.name,
                 packages = packageIds,
-                annotations = pickDeclaredSourceSetOrNull(module.sourceSets, fragmentName)
-                    ?.let { module.extra.annotationsIn(it) }.orEmpty(),
-                documentation = KdDocumentation.EMPTY,
+                annotations = sourceSet?.let { module.extra.annotationsIn(it) }.orEmpty(),
+                documentation = documentation?.content.orEmpty(),
+                tags = documentation?.tags.orEmpty(),
             )
             elements.putElement(module.dri.toKdElementId(), element)
         }
@@ -196,12 +199,14 @@ internal class DocumentableConverter(
 
         // The root package and the module have the same textual DRI.
         val id = if (pkg.packageName.isEmpty()) KdElementId("package:${pkg.dri}") else pkg.dri.toKdElementId()
+        val sourceSet = pickDeclaredSourceSetOrDependent(pkg, fragmentName)
+        val (content, tags) = pkg.kdDocumentationIn(sourceSet)
         val element = KdPackage(
             name = pkg.packageName,
             declarations = declarations,
-            annotations = pickDeclaredSourceSetOrDependent(pkg, fragmentName)
-                .let { pkg.extra.annotationsIn(it) },
-            documentation = KdDocumentation.EMPTY,
+            annotations = pkg.extra.annotationsIn(sourceSet),
+            documentation = content,
+            tags = tags,
         )
         elements.putElement(id, element)
         return id

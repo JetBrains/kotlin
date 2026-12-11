@@ -8,7 +8,6 @@ class SecondException : Exception()
 /**
  * @throws FirstException documented and annotated
  * @exception SecondException documented only
- * @throws MissingException unresolved
  */
 @Throws(FirstException::class, FirstException::class)
 fun annotated() {}

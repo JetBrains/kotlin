@@ -1,0 +1,57 @@
+fragment main
+fun half(value: Int): Int [sample//half/#kotlin.Int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "A function returning a documented value.\n\n"
+  }
+]
+fun half(value: Int): Int [sample//half/#kotlin.Int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "half of the input"
+      }
+    ]
+  }
+]
+
+fun rounded(value: Double): Int [sample//rounded/#kotlin.Double/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "A function whose return documentation contains a link.\n\n"
+  }
+]
+fun rounded(value: Double): Int [sample//rounded/#kotlin.Double/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "the rounded "
+      },
+      {
+        "kind": "link",
+        "target": {
+          "kind": "element",
+          "elementId": "kotlin/Int"
+        },
+        "label": [
+          {
+            "kind": "markdown",
+            "content": "Int"
+          }
+        ]
+      }
+    ]
+  }
+]

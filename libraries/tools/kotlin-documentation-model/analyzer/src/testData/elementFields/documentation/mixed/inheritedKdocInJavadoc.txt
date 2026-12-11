@@ -1,0 +1,32 @@
+fragment main
+constructor() [sample/KotlinBase/KotlinBase/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Inherited KDoc for the base. "
+  }
+]
+
+fun foo(): Unit [sample/KotlinBase/foo/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Inherited KDoc for foo. "
+  }
+]
+
+class KotlinBase [sample/KotlinBase///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Inherited KDoc for the base. "
+  }
+]
+
+fun foo(): Unit [sample/JavaImpl/foo/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Inherited KDoc for foo. "
+  }
+]

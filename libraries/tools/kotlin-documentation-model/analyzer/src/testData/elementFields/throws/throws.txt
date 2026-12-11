@@ -161,4 +161,3 @@ embeddedElements: constructor(cause: Throwable?) [kotlin/Throwable/Throwable/#ko
 
 embeddedElements: constructor() [kotlin/Throwable/Throwable/#/PointingToDeclaration/].throws:
 []
-
