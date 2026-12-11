@@ -42,6 +42,19 @@ fun Document.findKotlinPlugin(): Element {
 }
 
 /**
+ * Removes all direct child elements with the given [tagName].
+ */
+fun Element.removeChildren(tagName: String) {
+    val children = (0 until childNodes.length)
+        .map(childNodes::item)
+        .filterIsInstance<Element>()
+        .filter { it.tagName == tagName }
+    for (child in children) {
+        removeChild(child)
+    }
+}
+
+/**
  * Gets or creates a direct child element with the given [tagName].
  */
 fun Element.getOrCreateChild(tagName: String): Element {

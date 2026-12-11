@@ -19,6 +19,7 @@ package org.jetbrains.kotlin.maven.kapt;
 import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
 import org.apache.maven.artifact.resolver.ResolutionErrorHandler;
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.compiler.DependencyCoordinate;
 import org.apache.maven.plugins.annotations.*;
 import org.jetbrains.annotations.NotNull;
@@ -135,6 +136,35 @@ public class KaptJVMCompilerMojo extends K2JVMCompileMojo {
         cachedAnnotationProcessingManager = new AnnotationProcessingManager(
                 artifactHandlerManager, session, project, system, resolutionErrorHandler);
         return cachedAnnotationProcessingManager;
+    }
+
+    @Override
+    public void execute() throws MojoExecutionException, MojoFailureException {
+        if (shouldSkipAnnotationProcessing()) {
+            getLog().info("Skipping kapt: no annotation processors to run");
+            dropStaleAnnotationProcessingOutputs();
+            return;
+        }
+
+        super.execute();
+    }
+
+    private void dropStaleAnnotationProcessingOutputs() {
+        String sourceSetName = getSourceSetName();
+        deleteRecursivelySafe(getGeneratedSourcesDirectory(project, sourceSetName));
+        deleteRecursivelySafe(getGeneratedKotlinSourcesDirectory(project, sourceSetName));
+        deleteRecursivelySafe(getStubsDirectory(project, sourceSetName));
+    }
+
+    private boolean shouldSkipAnnotationProcessing() {
+        // "stubs"-only mode generates Java stubs without running annotation processing, so it always
+        // has work to do; an unknown aptMode is left to the compiler to report
+        if (!"stubsAndApt".equals(aptMode) && !"apt".equals(aptMode)) return false;
+
+        // Kapt skips all annotation processing when the annotation processor classpath is empty:
+        // neither compile-classpath discovery nor explicit <annotationProcessors> run on top of
+        // an empty <annotationProcessorPaths>, so there is nothing to do. See KT-92572.
+        return annotationProcessorPaths == null || annotationProcessorPaths.isEmpty();
     }
 
     @NotNull
