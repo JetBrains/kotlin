@@ -482,7 +482,7 @@ public abstract interface class org/jetbrains/kotlin/lexer/KtTokens {
 	public static final field CONTEXT_KEYWORD_Id I
 	public static final field CONTINUE_KEYWORD Lorg/jetbrains/kotlin/lexer/KtKeywordToken;
 	public static final field CONTINUE_KEYWORD_Id I
-	public static final field CONTRACT_KEYWORD Lorg/jetbrains/kotlin/lexer/KtModifierKeywordToken;
+	public static final field CONTRACT_KEYWORD Lorg/jetbrains/kotlin/lexer/KtKeywordToken;
 	public static final field CONTRACT_KEYWORD_Id I
 	public static final field CROSSINLINE_KEYWORD Lorg/jetbrains/kotlin/lexer/KtModifierKeywordToken;
 	public static final field CROSSINLINE_KEYWORD_Id I

@@ -1,0 +1,27 @@
+FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContractInModifierPositionKt]]
+  facadeFqName: ContractInModifierPositionKt
+  partSimpleName: "ContractInModifierPositionKt"
+  PACKAGE_DIRECTIVE
+  IMPORT_LIST
+  FUNCTION[fqName=function, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=function]
+    VALUE_PARAMETER_LIST
+  MODIFIER_LIST[public]
+  CLASS[classId=/Class, fqName=Class, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Class, superNames=[]]
+    PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Class]
+      VALUE_PARAMETER_LIST
+        VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=contract]
+        VALUE_PARAMETER[fqName=Class.property, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=property]
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Int]
+  FUNCTION[fqName=<no name provided>, hasBody=false, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=false, name=null]
+    TYPE_PARAMETER_LIST
+      TYPE_PARAMETER[fqName=null, name=contract]
+  FUNCTION[fqName=<no name provided>, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=null]
+  FUNCTION[fqName=contractDescription, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=contractDescription]
+    VALUE_PARAMETER_LIST
+    CONTRACT_EFFECT_LIST
+      CONTRACT_EFFECT
+        CALL_EXPRESSION
+          REFERENCE_EXPRESSION[referencedName=returns]
+          VALUE_ARGUMENT_LIST

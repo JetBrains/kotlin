@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Contract
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.BREAK_KEYWORD
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.CONTINUE_KEYWORD
-import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.CONTRACT_MODIFIER
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.CONTRACT_KEYWORD
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.DO_KEYWORD
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.FALSE_KEYWORD
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.FOR_KEYWORD
@@ -2329,7 +2329,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     }
 
     private fun parseFunctionContract(): Boolean {
-        if (atWithRemap(CONTRACT_MODIFIER)) {
+        if (atWithRemap(CONTRACT_KEYWORD)) {
             expressionParsing.parseContractDescriptionBlock()
             return true
         }

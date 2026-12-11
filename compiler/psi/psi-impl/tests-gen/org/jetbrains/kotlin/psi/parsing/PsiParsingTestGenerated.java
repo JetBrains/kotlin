@@ -263,6 +263,12 @@ public class PsiParsingTestGenerated extends AbstractPsiParsingTest {
   }
 
   @Test
+  @TestMetadata("ContractInModifierPosition.kt")
+  public void testContractInModifierPosition() {
+    run("ContractInModifierPosition.kt");
+  }
+
+  @Test
   @TestMetadata("ControlStructures.kt")
   public void testControlStructures() {
     run("ControlStructures.kt");
