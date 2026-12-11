@@ -950,6 +950,22 @@ open class KaptIT : KaptBaseIT() {
         }
     }
 
+    @TestMetadata("kapt/simple")
+    @MustRunOnChangesInBuildToolsApi
+    @DisplayName("KT-92598: Default detectMemoryLeaks works with compilers before and after 'default' was renamed to 'standard'")
+    @GradleWithCompilerVersionTest
+    @CompilerVersions(versions = ["2.5.0-Beta2", "2.4.20"])
+    fun testDefaultDetectMemoryLeaksWithOlderCompilers(gradleVersion: GradleVersion, compilerVersion: String) {
+        project("simple".withPrefix, gradleVersion) {
+            chooseCompilerVersion(compilerVersion)
+
+            build("build") {
+                assertTasksExecuted(":kaptGenerateStubsKotlin", ":kaptKotlin")
+                assertOutputDoesNotContain("The 'default' value for 'detectMemoryLeaks' is deprecated")
+            }
+        }
+    }
+
     private fun parseProbes(output: String): Map<String, Boolean> =
         Regex("""kapt-probe (\S+) visible: (true|false)""")
             .findAll(output)
