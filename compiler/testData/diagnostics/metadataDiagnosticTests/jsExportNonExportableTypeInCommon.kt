@@ -2,12 +2,15 @@
 // LANGUAGE: +MultiPlatformProjects
 // OPT_IN: kotlin.js.ExperimentalJsExport
 // WITH_STDLIB
-// ISSUE: KT-85629
+// ISSUE: KT-85629, KT-90220
 import kotlin.js.JsExport
 
 @JsExport
 interface A {
-    val b: B
+    <!NON_EXPORTABLE_TYPE!>val b: B<!>
+    val c: C
 }
 
 interface B
+
+expect class C
