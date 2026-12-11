@@ -29,7 +29,7 @@ import org.jetbrains.kotlin.gradle.targets.web.nodejs.CommonNodeJsRootPlugin
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.installNpmDependenciesTaskName
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.SHARED_NPM_PACKAGES_DIRECTORY
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinInstallNpmDependenciesTask
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmLockFile
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmProjectPackageLock
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.yarn.BaseYarnRootEnvSpec
 import org.jetbrains.kotlin.gradle.targets.web.yarn.BaseYarnRootExtension
@@ -182,7 +182,7 @@ class WebIsolatedProjectsSupportTest {
                     .mapNotNull { task -> task.compilation.target.webPlatformType?.let { platform -> task to platform } }
                 assertTrue(npmTasks.isNotEmpty())
                 val tasksWithoutLockFile = npmTasks
-                    .filter { (task, platform) -> !task.npmDependenciesLockFiles.files.containsAll(project.sharedNpmLockFile(platform).files) }
+                    .filter { (task, platform) -> !task.npmDependenciesLockFiles.files.containsAll(project.sharedNpmProjectPackageLock(platform).files) }
                     .map { (task, _) -> task.name }
                 assertEquals(emptyList(), tasksWithoutLockFile)
             },

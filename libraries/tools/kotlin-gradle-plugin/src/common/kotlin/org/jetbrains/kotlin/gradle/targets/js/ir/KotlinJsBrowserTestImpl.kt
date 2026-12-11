@@ -165,7 +165,7 @@ internal abstract class KotlinJsBrowserTestImpl
 
     private fun KotlinJsIrCompilation.registerTestLocations(): Provider<KotlinDefaultJsTestLocation> {
         return when {
-            isWasm -> locateOrRegisterEsmBundleKotlinJsTestsTask().map { it.kotlinJsTestLocation }
+            target.isWasm -> locateOrRegisterEsmBundleKotlinJsTestsTask().map { it.kotlinJsTestLocation }
             else -> locateOrRegisterBrowserTestBundleTask {
                 // enabled when at least one browser runner is enabled. So the user has an intention to test via the browser pipeline.
                 browserRunnersDeclared.set(providers.provider { browserRunners.isNotEmpty() })

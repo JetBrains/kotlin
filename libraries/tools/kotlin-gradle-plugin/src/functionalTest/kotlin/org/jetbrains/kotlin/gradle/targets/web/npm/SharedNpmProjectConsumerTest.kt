@@ -17,13 +17,7 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.installNpmDependenciesTaskName
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
-import org.jetbrains.kotlin.gradle.util.assertNoDiagnostics
-import org.jetbrains.kotlin.gradle.util.assertFailsWithChainedCause
-import org.jetbrains.kotlin.gradle.util.buildProject
-import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
-import org.jetbrains.kotlin.gradle.util.enableDefaultJsDomApiDependency
-import org.jetbrains.kotlin.gradle.util.enableDefaultStdlibDependency
-import org.jetbrains.kotlin.gradle.util.kotlin
+import org.jetbrains.kotlin.gradle.util.*
 import org.jetbrains.kotlin.gradle.utils.named
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -66,9 +60,9 @@ class SharedNpmProjectConsumerTest {
         installTask(platform).lockFileOutput.get().asFile
 
     private fun assertNoSharedNpmProject(lib: Project) {
-        assertEquals(emptySet(), lib.sharedNpmLockFile(KotlinWebPlatformType.JS).files)
+        assertEquals(emptySet(), lib.sharedNpmProjectPackageLock(KotlinWebPlatformType.JS).files)
         val failure = assertFailsWithChainedCause<IllegalStateException> {
-            lib.sharedNpmInstallDirectory(KotlinWebPlatformType.JS).get()
+            lib.sharedNpmProjectDirectory(KotlinWebPlatformType.JS).get()
         }
         assertContains(failure.message.orEmpty(), "Expected one 'js' shared npm project for ${lib.path}, but found 0")
     }
@@ -97,33 +91,21 @@ class SharedNpmProjectConsumerTest {
         }
 
         KotlinWebPlatformType.entries.forEach { platform ->
-            assertEquals(root.expectedInstallDirectory(platform), lib.sharedNpmInstallDirectory(platform).get().asFile)
-            assertEquals(listOf(root.expectedLockFile(platform)), lib.sharedNpmLockFile(platform).files.toList())
+            assertEquals(root.expectedInstallDirectory(platform), lib.sharedNpmProjectDirectory(platform).get().asFile)
+            assertEquals(listOf(root.expectedLockFile(platform)), lib.sharedNpmProjectPackageLock(platform).files.toList())
         }
     }
 
     @Test
-    fun `the lock file carries the dependency on the install task`() {
+    fun `the package lock depends on the install task, the directory location does not`() {
         root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
         val lib = kotlinProject("lib") { js { nodejs() } }
+        val sharedNpmProject = SharedNpmProjectResolvableConfigurations(lib, KotlinWebPlatformType.JS)
+        val installTask = root.installTask(KotlinWebPlatformType.JS)
 
-        assertEquals(
-            setOf(root.installTask(KotlinWebPlatformType.JS)),
-            lib.sharedNpmLockFile(KotlinWebPlatformType.JS).buildDependencies.getDependencies(null),
-        )
-    }
-
-    @Test
-    fun `the install directory carries no dependency on the install task`() {
-        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
-        val lib = kotlinProject("lib") { js { nodejs() } }
-
+        assertEquals(setOf(installTask), sharedNpmProject.packageLock.buildDependencies.getDependencies(null))
         // Tasks use locations inside it before the install runs, for example as their output directory.
-        assertEquals(
-            emptySet(),
-            lib.maybeCreateSharedNpmInstallDirectoryResolver(KotlinWebPlatformType.JS).incoming.files
-                .buildDependencies.getDependencies(null),
-        )
+        assertEquals(emptySet(), sharedNpmProject.directoryLocation.buildDependencies.getDependencies(null))
     }
 
     @Test
@@ -172,7 +154,7 @@ class SharedNpmProjectConsumerTest {
 
         assertEquals(
             manager.expectedInstallDirectory(KotlinWebPlatformType.JS),
-            lib.sharedNpmInstallDirectory(KotlinWebPlatformType.JS).get().asFile,
+            lib.sharedNpmProjectDirectory(KotlinWebPlatformType.JS).get().asFile,
         )
     }
 
@@ -185,7 +167,7 @@ class SharedNpmProjectConsumerTest {
 
         assertEquals(
             root.expectedInstallDirectory(KotlinWebPlatformType.JS),
-            root.sharedNpmInstallDirectory(KotlinWebPlatformType.JS).get().asFile,
+            root.sharedNpmProjectDirectory(KotlinWebPlatformType.JS).get().asFile,
         )
     }
 
@@ -193,7 +175,7 @@ class SharedNpmProjectConsumerTest {
     fun `resolving the installed shared npm project does not stop collecting projects`() {
         root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
         val early = kotlinProject("early") { js { nodejs() } }
-        early.sharedNpmInstallDirectory(KotlinWebPlatformType.JS).get()
+        early.sharedNpmProjectDirectory(KotlinWebPlatformType.JS).get()
 
         val late = kotlinProject("late") { js { nodejs() } }
 
@@ -201,14 +183,14 @@ class SharedNpmProjectConsumerTest {
     }
 
     @Test
-    fun `without a project providing the shared npm project, the lock file is empty and the install directory fails`() {
+    fun `without a project providing the shared npm project, the package lock is empty and the directory location fails`() {
         val lib = kotlinProject("lib") { js { nodejs() } }
 
         assertNoSharedNpmProject(lib)
     }
 
     @Test
-    fun `without the registry, the lock file is empty and the install directory fails`() {
+    fun `without the registry, the package lock is empty and the directory location fails`() {
         val rootWithoutRegistry = buildProject(projectBuilder = { withName("root-without-registry") })
         rootWithoutRegistry.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
         val lib = kotlinProject("lib", parent = rootWithoutRegistry) { js { nodejs() } }
@@ -218,7 +200,7 @@ class SharedNpmProjectConsumerTest {
     }
 
     @Test
-    fun `resolving every resolvable configuration selects the shared npm project unambiguously, and only for the shared npm project`() {
+    fun `only the shared npm project resolver depends on the project providing the shared npm project`() {
         root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
         val lib = buildProjectWithMPP(
             projectBuilder = { withParent(root).withName("lib") },
@@ -231,11 +213,10 @@ class SharedNpmProjectConsumerTest {
         }
         lib.evaluate()
 
-        // For example, the documented idiom to write dependency locks resolves every resolvable configuration.
         val dependenciesOnProvider = lib.dependenciesOnProject(":")
 
         assertEquals(
-            setOf("kotlinSharedNpmLockFileJsResolver", "kotlinSharedNpmInstallDirectoryJsResolver"),
+            setOf("kotlinSharedNpmProjectJsResolver"),
             dependenciesOnProvider.keys,
         )
         dependenciesOnProvider.forEach { (configurationName, results) ->
@@ -244,6 +225,21 @@ class SharedNpmProjectConsumerTest {
                 results.filterNot { it is ResolvedDependencyResult },
                 "$configurationName must resolve the shared npm project unambiguously",
             )
+        }
+    }
+
+    @Test
+    fun `resolving the files of the shared npm project resolver directly selects the package lock`() {
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+        val lib = kotlinProject("lib") {
+            js { nodejs() }
+            wasmJs { nodejs() }
+        }
+
+        // Builds can resolve every resolvable configuration without an artifact view, for example to write dependency locks.
+        KotlinWebPlatformType.entries.forEach { platform ->
+            val resolver = lib.configurations.getByName(platform.sharedNpmProjectResolverConfigurationName)
+            assertEquals(listOf(root.expectedLockFile(platform)), resolver.files.toList())
         }
     }
 
