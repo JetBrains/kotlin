@@ -1,0 +1,2 @@
+# kotlin-native/.gitignore ignores every `lib/` directory, but the vendored Swift demangler keeps its sources in one.
+!lib/

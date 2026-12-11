@@ -964,7 +964,7 @@ extension ExportedKotlinPackages.intersection_overrides {
     open class AbstractFooBar: KotlinRuntime.KotlinBase, ExportedKotlinPackages.intersection_overrides.Foo, ExportedKotlinPackages.intersection_overrides.__Foo, ExportedKotlinPackages.intersection_overrides.Bar, ExportedKotlinPackages.intersection_overrides.__Bar {
         open var baz: Swift.Int32 {
             get {
-                if Self.self == ExportedKotlinPackages.intersection_overrides.AbstractFooBar.self {
+                if Self.self == ExportedKotlinPackages.intersection_overrides.AbstractFooBar.self || Self.__kotlinIsDynamicWrapper {
                     return intersection_overrides_AbstractFooBar_baz_get(self.__externalRCRef())
                 } else {
                     fatalError("Cannot invoke the inherited implementation of abstract property 'ExportedKotlinPackages.intersection_overrides.AbstractFooBar.baz': a Swift subclass must override it and must not call super.")
@@ -973,7 +973,7 @@ extension ExportedKotlinPackages.intersection_overrides {
         }
         open var fooBar: Swift.Int32 {
             get {
-                if Self.self == ExportedKotlinPackages.intersection_overrides.AbstractFooBar.self {
+                if Self.self == ExportedKotlinPackages.intersection_overrides.AbstractFooBar.self || Self.__kotlinIsDynamicWrapper {
                     return intersection_overrides_AbstractFooBar_fooBar_get(self.__externalRCRef())
                 } else {
                     fatalError("Cannot invoke the inherited implementation of abstract property 'ExportedKotlinPackages.intersection_overrides.AbstractFooBar.fooBar': a Swift subclass must override it and must not call super.")
@@ -996,7 +996,7 @@ extension ExportedKotlinPackages.intersection_overrides {
     open class Baz: KotlinRuntime.KotlinBase, ExportedKotlinPackages.intersection_overrides.Foo, ExportedKotlinPackages.intersection_overrides.__Foo, ExportedKotlinPackages.intersection_overrides.Bar, ExportedKotlinPackages.intersection_overrides.__Bar {
         open var bar: Swift.String {
             get {
-                if Self.self == ExportedKotlinPackages.intersection_overrides.Baz.self {
+                if Self.self == ExportedKotlinPackages.intersection_overrides.Baz.self || Self.__kotlinIsDynamicWrapper {
                     return intersection_overrides_Baz_bar_get(self.__externalRCRef())
                 } else {
                     return intersection_overrides_Baz_bar_get_direct(self.__externalRCRef())
@@ -1010,7 +1010,7 @@ extension ExportedKotlinPackages.intersection_overrides {
         }
         open var foo: Swift.String {
             get {
-                if Self.self == ExportedKotlinPackages.intersection_overrides.Baz.self {
+                if Self.self == ExportedKotlinPackages.intersection_overrides.Baz.self || Self.__kotlinIsDynamicWrapper {
                     return intersection_overrides_Baz_foo_get(self.__externalRCRef())
                 } else {
                     return intersection_overrides_Baz_foo_get_direct(self.__externalRCRef())

@@ -96,6 +96,7 @@ bool objcDisposeOnMain() noexcept;
 bool objcDisposeWithRunLoop() noexcept;
 bool enableSafepointSignposts() noexcept;
 bool swiftExport() noexcept;
+bool swiftExportDynamicRuntimeExtensions() noexcept;
 bool latin1Strings() noexcept;
 uint8_t mmapTag() noexcept;
 const char* minidumpLocation() noexcept;

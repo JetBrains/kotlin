@@ -37,7 +37,7 @@ open class AsyncAbstractBase: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func abstractGreet() async throws -> Swift.String {
-        if Self.self == main.AsyncAbstractBase.self {
+        if Self.self == main.AsyncAbstractBase.self || Self.__kotlinIsDynamicWrapper {
             return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = AsyncAbstractBase_abstractGreet(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.String) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
         }
@@ -46,7 +46,7 @@ open class AsyncAbstractBase: KotlinRuntime.KotlinBase {
         }
     }
     open func concreteGreet() async throws -> Swift.String {
-        if Self.self == main.AsyncAbstractBase.self {
+        if Self.self == main.AsyncAbstractBase.self || Self.__kotlinIsDynamicWrapper {
             return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = AsyncAbstractBase_concreteGreet(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.String) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
         }
@@ -75,7 +75,7 @@ open class AsyncBase: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func count() async throws -> Swift.Int32 {
-        if Self.self == main.AsyncBase.self {
+        if Self.self == main.AsyncBase.self || Self.__kotlinIsDynamicWrapper {
             return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = AsyncBase_count(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Int32) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
         }
@@ -88,7 +88,7 @@ open class AsyncBase: KotlinRuntime.KotlinBase {
     open func greet(
         name: Swift.String
     ) async throws -> Swift.String {
-        if Self.self == main.AsyncBase.self {
+        if Self.self == main.AsyncBase.self || Self.__kotlinIsDynamicWrapper {
             return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = AsyncBase_greet__TypesOfArguments__Swift_String__(self.__externalRCRef(), name, Unmanaged.passRetained((continuation as (Swift.String) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
         }
@@ -106,7 +106,7 @@ open class AsyncBase: KotlinRuntime.KotlinBase {
     open func sync(
         name: Swift.String
     ) -> Swift.String {
-        if Self.self == main.AsyncBase.self {
+        if Self.self == main.AsyncBase.self || Self.__kotlinIsDynamicWrapper {
             return AsyncBase_sync__TypesOfArguments__Swift_String__(self.__externalRCRef(), name)
         } else {
             return AsyncBase_sync__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), name)
@@ -133,7 +133,7 @@ open class AsyncGreeterBase: KotlinRuntime.KotlinBase, main.AsyncGreeter, main._
     open func greet(
         name: Swift.String
     ) async throws -> Swift.String {
-        if Self.self == main.AsyncGreeterBase.self {
+        if Self.self == main.AsyncGreeterBase.self || Self.__kotlinIsDynamicWrapper {
             return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = AsyncGreeterBase_greet__TypesOfArguments__Swift_String__(self.__externalRCRef(), name, Unmanaged.passRetained((continuation as (Swift.String) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
         }
@@ -144,7 +144,7 @@ open class AsyncGreeterBase: KotlinRuntime.KotlinBase, main.AsyncGreeter, main._
         }
     }
     open func salutation() async throws -> Swift.String {
-        if Self.self == main.AsyncGreeterBase.self {
+        if Self.self == main.AsyncGreeterBase.self || Self.__kotlinIsDynamicWrapper {
             return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = AsyncGreeterBase_salutation(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.String) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
         }
@@ -180,7 +180,7 @@ open class AsyncOverloaded: KotlinRuntime.KotlinBase {
     open func overloaded(
         arg1: Swift.String
     ) async throws -> Swift.String {
-        if Self.self == main.AsyncOverloaded.self {
+        if Self.self == main.AsyncOverloaded.self || Self.__kotlinIsDynamicWrapper {
             return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = AsyncOverloaded_overloaded__TypesOfArguments__Swift_String__(self.__externalRCRef(), arg1, Unmanaged.passRetained((continuation as (Swift.String) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
         }
@@ -194,7 +194,7 @@ open class AsyncOverloaded: KotlinRuntime.KotlinBase {
         arg1: Swift.String,
         arg2: Swift.Int32
     ) async throws -> Swift.String {
-        if Self.self == main.AsyncOverloaded.self {
+        if Self.self == main.AsyncOverloaded.self || Self.__kotlinIsDynamicWrapper {
             return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = AsyncOverloaded_overloaded__TypesOfArguments__Swift_String_Swift_Int32__(self.__externalRCRef(), arg1, arg2, Unmanaged.passRetained((continuation as (Swift.String) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
         }
@@ -207,7 +207,7 @@ open class AsyncOverloaded: KotlinRuntime.KotlinBase {
     open func same(
         arg: Swift.Int32
     ) async throws -> Swift.String {
-        if Self.self == main.AsyncOverloaded.self {
+        if Self.self == main.AsyncOverloaded.self || Self.__kotlinIsDynamicWrapper {
             return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = AsyncOverloaded_same__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), arg, Unmanaged.passRetained((continuation as (Swift.String) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
         }
@@ -220,7 +220,7 @@ open class AsyncOverloaded: KotlinRuntime.KotlinBase {
     open func same(
         arg: Swift.String
     ) async throws -> Swift.String {
-        if Self.self == main.AsyncOverloaded.self {
+        if Self.self == main.AsyncOverloaded.self || Self.__kotlinIsDynamicWrapper {
             return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = AsyncOverloaded_same__TypesOfArguments__Swift_String__(self.__externalRCRef(), arg, Unmanaged.passRetained((continuation as (Swift.String) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
         }

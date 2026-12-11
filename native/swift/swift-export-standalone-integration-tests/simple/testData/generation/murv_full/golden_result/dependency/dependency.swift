@@ -22,7 +22,7 @@ extension ExportedKotlinPackages.dependency {
             super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
         }
         open func checked() -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.dependency.DependencyBase.self {
+            if Self.self == ExportedKotlinPackages.dependency.DependencyBase.self || Self.__kotlinIsDynamicWrapper {
                 return dependency_DependencyBase_checked(self.__externalRCRef())
             } else {
                 return dependency_DependencyBase_checked_direct(self.__externalRCRef())
@@ -30,7 +30,7 @@ extension ExportedKotlinPackages.dependency {
         }
         @discardableResult
         open func ignorable() -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.dependency.DependencyBase.self {
+            if Self.self == ExportedKotlinPackages.dependency.DependencyBase.self || Self.__kotlinIsDynamicWrapper {
                 return dependency_DependencyBase_ignorable(self.__externalRCRef())
             } else {
                 return dependency_DependencyBase_ignorable_direct(self.__externalRCRef())

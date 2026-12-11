@@ -329,7 +329,7 @@ open class StringProducer: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func produce() -> Swift.String {
-        if Self.self == main.StringProducer.self {
+        if Self.self == main.StringProducer.self || Self.__kotlinIsDynamicWrapper {
             return StringProducer_produce(self.__externalRCRef())
         } else {
             return StringProducer_produce_direct(self.__externalRCRef())

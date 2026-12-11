@@ -137,7 +137,7 @@ open class OverrideBase: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func bar() -> Swift.String {
-        if Self.self == lib.OverrideBase.self {
+        if Self.self == lib.OverrideBase.self || Self.__kotlinIsDynamicWrapper {
             return OverrideBase_bar(self.__externalRCRef())
         } else {
             return OverrideBase_bar_direct(self.__externalRCRef())
@@ -145,7 +145,7 @@ open class OverrideBase: KotlinRuntime.KotlinBase {
     }
     @_spi(ExperimentalLibApi)
     open func foo() -> Swift.String {
-        if Self.self == lib.OverrideBase.self {
+        if Self.self == lib.OverrideBase.self || Self.__kotlinIsDynamicWrapper {
             return OverrideBase_foo(self.__externalRCRef())
         } else {
             return OverrideBase_foo_direct(self.__externalRCRef())
@@ -171,7 +171,7 @@ open class OverrideDerived: lib.OverrideBase {
     }
     @_spi(ExperimentalLibApi)
     open override func bar() -> Swift.String {
-        if Self.self == lib.OverrideDerived.self {
+        if Self.self == lib.OverrideDerived.self || Self.__kotlinIsDynamicWrapper {
             return OverrideDerived_bar(self.__externalRCRef())
         } else {
             return OverrideDerived_bar_direct(self.__externalRCRef())
@@ -179,7 +179,7 @@ open class OverrideDerived: lib.OverrideBase {
     }
     @_spi(ExperimentalLibApi)
     open override func foo() -> Swift.String {
-        if Self.self == lib.OverrideDerived.self {
+        if Self.self == lib.OverrideDerived.self || Self.__kotlinIsDynamicWrapper {
             return OverrideDerived_foo(self.__externalRCRef())
         } else {
             return OverrideDerived_foo_direct(self.__externalRCRef())
@@ -243,7 +243,7 @@ open class SpiAbstractClass: KotlinRuntime.KotlinBase {
     }
     @_spi(ExperimentalLibApi)
     open func implementMe() -> Swift.String {
-        if Self.self == lib.SpiAbstractClass.self {
+        if Self.self == lib.SpiAbstractClass.self || Self.__kotlinIsDynamicWrapper {
             return SpiAbstractClass_implementMe(self.__externalRCRef())
         } else {
             fatalError("Cannot invoke the inherited implementation of abstract member 'lib.SpiAbstractClass.implementMe': a Swift subclass must override it and must not call super.")

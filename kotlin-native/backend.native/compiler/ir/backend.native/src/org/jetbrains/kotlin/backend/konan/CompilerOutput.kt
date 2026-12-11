@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.Family
 import org.jetbrains.kotlin.konan.target.supportsCoreSymbolication
 import org.jetbrains.kotlin.konan.target.supportsLibBacktrace
+import org.jetbrains.kotlin.konan.target.supportsSmokeAndMirrors
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
@@ -154,6 +155,11 @@ private fun collectLlvmModules(generationState: NativeGenerationState, generated
         if (config.target.supportsLibBacktrace()) {
             add(RuntimeModule.SOURCE_INFO_LIBBACKTRACE)
             add(RuntimeModule.LIBBACKTRACE)
+        }
+        if (config.target.supportsSmokeAndMirrors()) {
+            add(RuntimeModule.SMOKE_AND_MIRRORS_COMMON)
+            add(RuntimeModule.SMOKE_AND_MIRRORS_MANGLING_CORE)
+            add(RuntimeModule.SMOKE_AND_MIRRORS_CORE)
         }
         when (config.allocationMode) {
             AllocationMode.STD -> {

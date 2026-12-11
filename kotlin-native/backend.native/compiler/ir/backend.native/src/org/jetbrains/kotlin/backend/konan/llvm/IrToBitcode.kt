@@ -2717,6 +2717,7 @@ internal class CodeGeneratorVisitor(
 
             overrideRuntimeGlobal(NativeRuntimeOverridableConstants.ENABLE_SAFEPOINT_SIGNPOSTS, context.config.enableSafepointSignposts.toLlvmConstInt32())
             overrideRuntimeGlobal(NativeRuntimeOverridableConstants.SWIFT_EXPORT, context.config.swiftExport.toLlvmConstInt32())
+            overrideRuntimeGlobal(NativeRuntimeOverridableConstants.SWIFT_EXPORT_DYNAMIC_RUNTIME_EXTENSIONS, context.config.swiftExportDynamicRuntimeExtensions.toLlvmConstInt32())
             overrideRuntimeGlobal(NativeRuntimeOverridableConstants.LATIN1_STRINGS, context.config.latin1Strings.toLlvmConstInt32())
             overrideRuntimeGlobal(NativeRuntimeOverridableConstants.MMAP_TAG, context.config.mmapTag.toLlvmConstUInt8())
 

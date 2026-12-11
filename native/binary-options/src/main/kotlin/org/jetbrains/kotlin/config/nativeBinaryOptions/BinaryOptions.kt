@@ -105,6 +105,8 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val swiftExport by booleanOption()
 
+    val swiftExportDynamicRuntimeExtensions by booleanOption()
+
     val genericSafeCasts by booleanOption()
 
     val smallBinary by booleanOption()

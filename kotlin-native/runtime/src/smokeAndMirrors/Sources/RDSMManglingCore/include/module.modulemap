@@ -1,0 +1,6 @@
+// The pure-C shim over the vendored demangler, whose C++ stays out.
+module RDSMManglingCore {
+    header "rdsm/mangling.h"
+    header "rdsm/mangling_kinds.h"
+    export *
+}

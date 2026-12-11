@@ -5,7 +5,7 @@ import KotlinRuntimeSupport
 open class AbstractBase: KotlinRuntime.KotlinBase {
     open var abstractVal: Swift.Int32 {
         get {
-            if Self.self == overrides.AbstractBase.self {
+            if Self.self == overrides.AbstractBase.self || Self.__kotlinIsDynamicWrapper {
                 return AbstractBase_abstractVal_get(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract property 'overrides.AbstractBase.abstractVal': a Swift subclass must override it and must not call super.")
@@ -33,14 +33,14 @@ open class AbstractBase: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func abstractFun1() -> Swift.Void {
-        if Self.self == overrides.AbstractBase.self {
+        if Self.self == overrides.AbstractBase.self || Self.__kotlinIsDynamicWrapper {
             return { AbstractBase_abstractFun1(self.__externalRCRef()); return () }()
         } else {
             fatalError("Cannot invoke the inherited implementation of abstract member 'overrides.AbstractBase.abstractFun1': a Swift subclass must override it and must not call super.")
         }
     }
     open func abstractFun2() -> Swift.Void {
-        if Self.self == overrides.AbstractBase.self {
+        if Self.self == overrides.AbstractBase.self || Self.__kotlinIsDynamicWrapper {
             return { AbstractBase_abstractFun2(self.__externalRCRef()); return () }()
         } else {
             fatalError("Cannot invoke the inherited implementation of abstract member 'overrides.AbstractBase.abstractFun2': a Swift subclass must override it and must not call super.")
@@ -69,7 +69,7 @@ open class AbstractDerived2: overrides.OpenDerived1 {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open override func abstractFun1() -> Swift.Void {
-        if Self.self == overrides.AbstractDerived2.self {
+        if Self.self == overrides.AbstractDerived2.self || Self.__kotlinIsDynamicWrapper {
             return { AbstractDerived2_abstractFun1(self.__externalRCRef()); return () }()
         } else {
             fatalError("Cannot invoke the inherited implementation of abstract member 'overrides.AbstractDerived2.abstractFun1': a Swift subclass must override it and must not call super.")
@@ -79,7 +79,7 @@ open class AbstractDerived2: overrides.OpenDerived1 {
 open class Child: overrides.Parent {
     open override var objectOptionalVar: overrides.Parent? {
         get {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return { switch Child_objectOptionalVar_get(self.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
             } else {
                 return { switch Child_objectOptionalVar_get_direct(self.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
@@ -88,7 +88,7 @@ open class Child: overrides.Parent {
     }
     open override var objectVar: overrides.Parent {
         get {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return overrides.Parent.__createClassWrapper(externalRCRef: Child_objectVar_get(self.__externalRCRef()))
             } else {
                 return overrides.Parent.__createClassWrapper(externalRCRef: Child_objectVar_get_direct(self.__externalRCRef()))
@@ -97,7 +97,7 @@ open class Child: overrides.Parent {
     }
     open override var primitiveTypeVar: Swift.Int32 {
         get {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return Child_primitiveTypeVar_get(self.__externalRCRef())
             } else {
                 return Child_primitiveTypeVar_get_direct(self.__externalRCRef())
@@ -106,7 +106,7 @@ open class Child: overrides.Parent {
     }
     open override var subtypeObjectVar: overrides.Child {
         get {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return overrides.Child.__createClassWrapper(externalRCRef: Child_subtypeObjectVar_get(self.__externalRCRef()))
             } else {
                 return overrides.Child.__createClassWrapper(externalRCRef: Child_subtypeObjectVar_get_direct(self.__externalRCRef()))
@@ -115,7 +115,7 @@ open class Child: overrides.Parent {
     }
     open override var subtypeOptionalObjectVar: overrides.Child {
         get {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return overrides.Child.__createClassWrapper(externalRCRef: Child_subtypeOptionalObjectVar_get(self.__externalRCRef()))
             } else {
                 return overrides.Child.__createClassWrapper(externalRCRef: Child_subtypeOptionalObjectVar_get_direct(self.__externalRCRef()))
@@ -124,7 +124,7 @@ open class Child: overrides.Parent {
     }
     open override var subtypeOptionalPrimitiveVar: Swift.Int32 {
         get {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return Child_subtypeOptionalPrimitiveVar_get(self.__externalRCRef())
             } else {
                 return Child_subtypeOptionalPrimitiveVar_get_direct(self.__externalRCRef())
@@ -133,14 +133,14 @@ open class Child: overrides.Parent {
     }
     open override var subtypeValToVar: overrides.Child {
         get {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return overrides.Child.__createClassWrapper(externalRCRef: Child_subtypeValToVar_get(self.__externalRCRef()))
             } else {
                 return overrides.Child.__createClassWrapper(externalRCRef: Child_subtypeValToVar_get_direct(self.__externalRCRef()))
             }
         }
         set {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return { Child_subtypeValToVar_set__TypesOfArguments__overrides_Child__(self.__externalRCRef(), newValue.__externalRCRef()); return () }()
             } else {
                 return { Child_subtypeValToVar_set__TypesOfArguments__overrides_Child___direct(self.__externalRCRef(), newValue.__externalRCRef()); return () }()
@@ -149,14 +149,14 @@ open class Child: overrides.Parent {
     }
     open override var valToVar: Swift.Int32 {
         get {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return Child_valToVar_get(self.__externalRCRef())
             } else {
                 return Child_valToVar_get_direct(self.__externalRCRef())
             }
         }
         set {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return { Child_valToVar_set__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), newValue); return () }()
             } else {
                 return { Child_valToVar_set__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), newValue); return () }()
@@ -165,14 +165,14 @@ open class Child: overrides.Parent {
     }
     open override var varToVar: Swift.Int32 {
         get {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return Child_varToVar_get(self.__externalRCRef())
             } else {
                 return Child_varToVar_get_direct(self.__externalRCRef())
             }
         }
         set {
-            if Self.self == overrides.Child.self {
+            if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
                 return { Child_varToVar_set__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), newValue); return () }()
             } else {
                 return { Child_varToVar_set__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), newValue); return () }()
@@ -228,7 +228,7 @@ open class Child: overrides.Parent {
         poly: overrides.Parent,
         nullablePoly: overrides.Parent?
     ) -> Swift.Void {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return { Child_actuallyOverride__TypesOfArguments__Swift_Optional_Swift_Int32__overrides_Parent_Swift_Optional_overrides_Parent___(self.__externalRCRef(), nullable.map { it in NSNumber(value: it) } ?? nil, poly.__externalRCRef(), nullablePoly.map { it in it.__externalRCRef() } ?? nil); return () }()
         } else {
             return { Child_actuallyOverride__TypesOfArguments__Swift_Optional_Swift_Int32__overrides_Parent_Swift_Optional_overrides_Parent____direct(self.__externalRCRef(), nullable.map { it in NSNumber(value: it) } ?? nil, poly.__externalRCRef(), nullablePoly.map { it in it.__externalRCRef() } ?? nil); return () }()
@@ -237,7 +237,7 @@ open class Child: overrides.Parent {
     open override func contains(
         element: Swift.Int32
     ) -> Swift.Bool {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return Child_contains__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), element)
         } else {
             return Child_contains__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), element)
@@ -249,7 +249,7 @@ open class Child: overrides.Parent {
     open override func functionTypeFunc(
         arg: @escaping (overrides.Child) -> overrides.Parent
     ) -> (overrides.Child) -> overrides.Parent {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return {
             let pointerToBlock = KotlinRuntime.KotlinBase(__externalRCRefUnsafe: Child_functionTypeFunc__TypesOfArguments__U28overrides_ChildU29202D_U20overrides_Parent__(self.__externalRCRef(), Unmanaged.passRetained((arg as (overrides.Child) -> overrides.Parent) as AnyObject).toOpaque()), options: .asBestFittingWrapper)
             return { _1 in return overrides.Parent.__createClassWrapper(externalRCRef: overrides_internal_functional_type_caller_overridesU2EParent__TypesOfArguments__Swift_UnsafeMutableRawPointer_overrides_Child__(pointerToBlock.__externalRCRef(), _1.__externalRCRef())) }
@@ -262,14 +262,14 @@ open class Child: overrides.Parent {
         }
     }
     open func genericReturnTypeFunc() -> [overrides.Child] {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return Child_genericReturnTypeFunc(self.__externalRCRef()) as! Swift.Array<overrides.Child>
         } else {
             return Child_genericReturnTypeFunc_direct(self.__externalRCRef()) as! Swift.Array<overrides.Child>
         }
     }
     open func nonoverride() -> Swift.Never {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return { Child_nonoverride(self.__externalRCRef()); fatalError() }()
         } else {
             return { Child_nonoverride_direct(self.__externalRCRef()); fatalError() }()
@@ -278,7 +278,7 @@ open class Child: overrides.Parent {
     open override func objectFunc(
         arg: overrides.Child
     ) -> overrides.Parent {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return overrides.Parent.__createClassWrapper(externalRCRef: Child_objectFunc__TypesOfArguments__overrides_Child__(self.__externalRCRef(), arg.__externalRCRef()))
         } else {
             return overrides.Parent.__createClassWrapper(externalRCRef: Child_objectFunc__TypesOfArguments__overrides_Child___direct(self.__externalRCRef(), arg.__externalRCRef()))
@@ -287,14 +287,14 @@ open class Child: overrides.Parent {
     open override func objectOptionalFunc(
         arg: overrides.Child
     ) -> overrides.Parent? {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return { switch Child_objectOptionalFunc__TypesOfArguments__overrides_Child__(self.__externalRCRef(), arg.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
         } else {
             return { switch Child_objectOptionalFunc__TypesOfArguments__overrides_Child___direct(self.__externalRCRef(), arg.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
         }
     }
     open override func overrideChainFunc() -> Swift.Void {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return { Child_overrideChainFunc(self.__externalRCRef()); return () }()
         } else {
             return { Child_overrideChainFunc_direct(self.__externalRCRef()); return () }()
@@ -303,7 +303,7 @@ open class Child: overrides.Parent {
     open override func primitiveTypeFunc(
         arg: Swift.Int32
     ) -> Swift.Int32 {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return Child_primitiveTypeFunc__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), arg)
         } else {
             return Child_primitiveTypeFunc__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), arg)
@@ -312,21 +312,21 @@ open class Child: overrides.Parent {
     open override func subtypeObjectFunc(
         arg: overrides.Child
     ) -> overrides.Child {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return overrides.Child.__createClassWrapper(externalRCRef: Child_subtypeObjectFunc__TypesOfArguments__overrides_Child__(self.__externalRCRef(), arg.__externalRCRef()))
         } else {
             return overrides.Child.__createClassWrapper(externalRCRef: Child_subtypeObjectFunc__TypesOfArguments__overrides_Child___direct(self.__externalRCRef(), arg.__externalRCRef()))
         }
     }
     open override func subtypeOptionalObjectFunc() -> overrides.Child {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return overrides.Child.__createClassWrapper(externalRCRef: Child_subtypeOptionalObjectFunc(self.__externalRCRef()))
         } else {
             return overrides.Child.__createClassWrapper(externalRCRef: Child_subtypeOptionalObjectFunc_direct(self.__externalRCRef()))
         }
     }
     open override func subtypeOptionalPrimitiveFunc() -> Swift.Int32 {
-        if Self.self == overrides.Child.self {
+        if Self.self == overrides.Child.self || Self.__kotlinIsDynamicWrapper {
             return Child_subtypeOptionalPrimitiveFunc(self.__externalRCRef())
         } else {
             return Child_subtypeOptionalPrimitiveFunc_direct(self.__externalRCRef())
@@ -366,7 +366,7 @@ public final class GrandChild: overrides.Child {
 open class OpenDerived1: overrides.AbstractBase {
     open override var abstractVal: Swift.Int32 {
         get {
-            if Self.self == overrides.OpenDerived1.self {
+            if Self.self == overrides.OpenDerived1.self || Self.__kotlinIsDynamicWrapper {
                 return OpenDerived1_abstractVal_get(self.__externalRCRef())
             } else {
                 return OpenDerived1_abstractVal_get_direct(self.__externalRCRef())
@@ -402,14 +402,14 @@ open class OpenDerived1: overrides.AbstractBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open override func abstractFun1() -> Swift.Void {
-        if Self.self == overrides.OpenDerived1.self {
+        if Self.self == overrides.OpenDerived1.self || Self.__kotlinIsDynamicWrapper {
             return { OpenDerived1_abstractFun1(self.__externalRCRef()); return () }()
         } else {
             return { OpenDerived1_abstractFun1_direct(self.__externalRCRef()); return () }()
         }
     }
     open override func abstractFun2() -> Swift.Void {
-        if Self.self == overrides.OpenDerived1.self {
+        if Self.self == overrides.OpenDerived1.self || Self.__kotlinIsDynamicWrapper {
             return { OpenDerived1_abstractFun2(self.__externalRCRef()); return () }()
         } else {
             return { OpenDerived1_abstractFun2_direct(self.__externalRCRef()); return () }()
@@ -419,7 +419,7 @@ open class OpenDerived1: overrides.AbstractBase {
 open class Parent: KotlinRuntime.KotlinBase {
     open var objectOptionalVar: overrides.Parent? {
         get {
-            if Self.self == overrides.Parent.self {
+            if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
                 return { switch Parent_objectOptionalVar_get(self.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
             } else {
                 return { switch Parent_objectOptionalVar_get_direct(self.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
@@ -428,7 +428,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     }
     open var objectVar: overrides.Parent {
         get {
-            if Self.self == overrides.Parent.self {
+            if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
                 return overrides.Parent.__createClassWrapper(externalRCRef: Parent_objectVar_get(self.__externalRCRef()))
             } else {
                 return overrides.Parent.__createClassWrapper(externalRCRef: Parent_objectVar_get_direct(self.__externalRCRef()))
@@ -437,7 +437,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     }
     open var primitiveTypeVar: Swift.Int32 {
         get {
-            if Self.self == overrides.Parent.self {
+            if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
                 return Parent_primitiveTypeVar_get(self.__externalRCRef())
             } else {
                 return Parent_primitiveTypeVar_get_direct(self.__externalRCRef())
@@ -446,7 +446,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     }
     open var subtypeObjectVar: overrides.Parent {
         get {
-            if Self.self == overrides.Parent.self {
+            if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
                 return overrides.Parent.__createClassWrapper(externalRCRef: Parent_subtypeObjectVar_get(self.__externalRCRef()))
             } else {
                 return overrides.Parent.__createClassWrapper(externalRCRef: Parent_subtypeObjectVar_get_direct(self.__externalRCRef()))
@@ -455,7 +455,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     }
     open var subtypeOptionalObjectVar: overrides.Parent? {
         get {
-            if Self.self == overrides.Parent.self {
+            if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
                 return { switch Parent_subtypeOptionalObjectVar_get(self.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
             } else {
                 return { switch Parent_subtypeOptionalObjectVar_get_direct(self.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
@@ -464,7 +464,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     }
     open var subtypeOptionalPrimitiveVar: Swift.Int32? {
         get {
-            if Self.self == overrides.Parent.self {
+            if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
                 return Parent_subtypeOptionalPrimitiveVar_get(self.__externalRCRef()).map { it in it.int32Value }
             } else {
                 return Parent_subtypeOptionalPrimitiveVar_get_direct(self.__externalRCRef()).map { it in it.int32Value }
@@ -473,7 +473,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     }
     open var subtypeValToVar: overrides.Parent {
         get {
-            if Self.self == overrides.Parent.self {
+            if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
                 return overrides.Parent.__createClassWrapper(externalRCRef: Parent_subtypeValToVar_get(self.__externalRCRef()))
             } else {
                 return overrides.Parent.__createClassWrapper(externalRCRef: Parent_subtypeValToVar_get_direct(self.__externalRCRef()))
@@ -482,7 +482,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     }
     open var valToVar: Swift.Int32 {
         get {
-            if Self.self == overrides.Parent.self {
+            if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
                 return Parent_valToVar_get(self.__externalRCRef())
             } else {
                 return Parent_valToVar_get_direct(self.__externalRCRef())
@@ -496,14 +496,14 @@ open class Parent: KotlinRuntime.KotlinBase {
     }
     open var varToVar: Swift.Int32 {
         get {
-            if Self.self == overrides.Parent.self {
+            if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
                 return Parent_varToVar_get(self.__externalRCRef())
             } else {
                 return Parent_varToVar_get_direct(self.__externalRCRef())
             }
         }
         set {
-            if Self.self == overrides.Parent.self {
+            if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
                 return { Parent_varToVar_set__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), newValue); return () }()
             } else {
                 return { Parent_varToVar_set__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), newValue); return () }()
@@ -533,7 +533,7 @@ open class Parent: KotlinRuntime.KotlinBase {
         poly: overrides.Child,
         nullablePoly: overrides.Child
     ) -> Swift.Void {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return { Parent_actuallyOverride__TypesOfArguments__Swift_Int32_overrides_Child_overrides_Child__(self.__externalRCRef(), nullable, poly.__externalRCRef(), nullablePoly.__externalRCRef()); return () }()
         } else {
             return { Parent_actuallyOverride__TypesOfArguments__Swift_Int32_overrides_Child_overrides_Child___direct(self.__externalRCRef(), nullable, poly.__externalRCRef(), nullablePoly.__externalRCRef()); return () }()
@@ -542,21 +542,21 @@ open class Parent: KotlinRuntime.KotlinBase {
     open func contains(
         element: Swift.Int32
     ) -> Swift.Bool {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return Parent_contains__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), element)
         } else {
             return Parent_contains__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), element)
         }
     }
     open func finalOverrideFunc() -> Swift.Void {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return { Parent_finalOverrideFunc(self.__externalRCRef()); return () }()
         } else {
             return { Parent_finalOverrideFunc_direct(self.__externalRCRef()); return () }()
         }
     }
     open func finalOverrideHopFunc() -> Swift.Void {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return { Parent_finalOverrideHopFunc(self.__externalRCRef()); return () }()
         } else {
             return { Parent_finalOverrideHopFunc_direct(self.__externalRCRef()); return () }()
@@ -565,7 +565,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     open func functionTypeFunc(
         arg: @escaping (overrides.Child) -> overrides.Parent
     ) -> (overrides.Child) -> overrides.Parent {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return {
             let pointerToBlock = KotlinRuntime.KotlinBase(__externalRCRefUnsafe: Parent_functionTypeFunc__TypesOfArguments__U28overrides_ChildU29202D_U20overrides_Parent__(self.__externalRCRef(), Unmanaged.passRetained((arg as (overrides.Child) -> overrides.Parent) as AnyObject).toOpaque()), options: .asBestFittingWrapper)
             return { _1 in return overrides.Parent.__createClassWrapper(externalRCRef: overrides_internal_functional_type_caller_overridesU2EParent__TypesOfArguments__Swift_UnsafeMutableRawPointer_overrides_Child__(pointerToBlock.__externalRCRef(), _1.__externalRCRef())) }
@@ -578,21 +578,21 @@ open class Parent: KotlinRuntime.KotlinBase {
         }
     }
     open func genericReturnTypeFunc() -> [overrides.Parent] {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return Parent_genericReturnTypeFunc(self.__externalRCRef()) as! Swift.Array<overrides.Parent>
         } else {
             return Parent_genericReturnTypeFunc_direct(self.__externalRCRef()) as! Swift.Array<overrides.Parent>
         }
     }
     open func hopFunc() -> Swift.Void {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return { Parent_hopFunc(self.__externalRCRef()); return () }()
         } else {
             return { Parent_hopFunc_direct(self.__externalRCRef()); return () }()
         }
     }
     open func nonoverride() -> Swift.Int32 {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return Parent_nonoverride(self.__externalRCRef())
         } else {
             return Parent_nonoverride_direct(self.__externalRCRef())
@@ -601,7 +601,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     open func objectFunc(
         arg: overrides.Child
     ) -> overrides.Parent {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return overrides.Parent.__createClassWrapper(externalRCRef: Parent_objectFunc__TypesOfArguments__overrides_Child__(self.__externalRCRef(), arg.__externalRCRef()))
         } else {
             return overrides.Parent.__createClassWrapper(externalRCRef: Parent_objectFunc__TypesOfArguments__overrides_Child___direct(self.__externalRCRef(), arg.__externalRCRef()))
@@ -610,14 +610,14 @@ open class Parent: KotlinRuntime.KotlinBase {
     open func objectOptionalFunc(
         arg: overrides.Child
     ) -> overrides.Parent? {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return { switch Parent_objectOptionalFunc__TypesOfArguments__overrides_Child__(self.__externalRCRef(), arg.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
         } else {
             return { switch Parent_objectOptionalFunc__TypesOfArguments__overrides_Child___direct(self.__externalRCRef(), arg.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
         }
     }
     open func overrideChainFunc() -> Swift.Void {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return { Parent_overrideChainFunc(self.__externalRCRef()); return () }()
         } else {
             return { Parent_overrideChainFunc_direct(self.__externalRCRef()); return () }()
@@ -626,7 +626,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     open func primitiveTypeFunc(
         arg: Swift.Int32
     ) -> Swift.Int32 {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return Parent_primitiveTypeFunc__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), arg)
         } else {
             return Parent_primitiveTypeFunc__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), arg)
@@ -635,7 +635,7 @@ open class Parent: KotlinRuntime.KotlinBase {
     open func subtypeFunctionTypeFunc(
         arg: @escaping (overrides.Child) -> overrides.Parent
     ) -> (overrides.Child) -> overrides.Parent {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return {
             let pointerToBlock = KotlinRuntime.KotlinBase(__externalRCRefUnsafe: Parent_subtypeFunctionTypeFunc__TypesOfArguments__U28overrides_ChildU29202D_U20overrides_Parent__(self.__externalRCRef(), Unmanaged.passRetained((arg as (overrides.Child) -> overrides.Parent) as AnyObject).toOpaque()), options: .asBestFittingWrapper)
             return { _1 in return overrides.Parent.__createClassWrapper(externalRCRef: overrides_internal_functional_type_caller_overridesU2EParent__TypesOfArguments__Swift_UnsafeMutableRawPointer_overrides_Child__(pointerToBlock.__externalRCRef(), _1.__externalRCRef())) }
@@ -650,21 +650,21 @@ open class Parent: KotlinRuntime.KotlinBase {
     open func subtypeObjectFunc(
         arg: overrides.Child
     ) -> overrides.Parent {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return overrides.Parent.__createClassWrapper(externalRCRef: Parent_subtypeObjectFunc__TypesOfArguments__overrides_Child__(self.__externalRCRef(), arg.__externalRCRef()))
         } else {
             return overrides.Parent.__createClassWrapper(externalRCRef: Parent_subtypeObjectFunc__TypesOfArguments__overrides_Child___direct(self.__externalRCRef(), arg.__externalRCRef()))
         }
     }
     open func subtypeOptionalObjectFunc() -> overrides.Parent? {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return { switch Parent_subtypeOptionalObjectFunc(self.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
         } else {
             return { switch Parent_subtypeOptionalObjectFunc_direct(self.__externalRCRef()) { case nil: .none; case let res?: overrides.Parent.__createClassWrapper(externalRCRef: res); } }()
         }
     }
     open func subtypeOptionalPrimitiveFunc() -> Swift.Int32? {
-        if Self.self == overrides.Parent.self {
+        if Self.self == overrides.Parent.self || Self.__kotlinIsDynamicWrapper {
             return Parent_subtypeOptionalPrimitiveFunc(self.__externalRCRef()).map { it in it.int32Value }
         } else {
             return Parent_subtypeOptionalPrimitiveFunc_direct(self.__externalRCRef()).map { it in it.int32Value }

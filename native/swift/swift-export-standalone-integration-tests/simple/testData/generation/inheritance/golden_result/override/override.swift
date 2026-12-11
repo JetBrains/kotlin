@@ -30,7 +30,7 @@ open class Base: KotlinRuntime.KotlinBase {
     open func g(
         x: any override.P
     ) -> Swift.Void {
-        if Self.self == override.Base.self {
+        if Self.self == override.Base.self || Self.__kotlinIsDynamicWrapper {
             return { Base_g__TypesOfArguments__anyU20override_P__(self.__externalRCRef(), x.__externalRCRef()); return () }()
         } else {
             return { Base_g__TypesOfArguments__anyU20override_P___direct(self.__externalRCRef(), x.__externalRCRef()); return () }()
@@ -57,7 +57,7 @@ open class Sub: override.Base {
     open override func g(
         x: any override.P
     ) -> Swift.Void {
-        if Self.self == override.Sub.self {
+        if Self.self == override.Sub.self || Self.__kotlinIsDynamicWrapper {
             return { Sub_g__TypesOfArguments__anyU20override_P__(self.__externalRCRef(), x.__externalRCRef()); return () }()
         } else {
             return { Sub_g__TypesOfArguments__anyU20override_P___direct(self.__externalRCRef(), x.__externalRCRef()); return () }()

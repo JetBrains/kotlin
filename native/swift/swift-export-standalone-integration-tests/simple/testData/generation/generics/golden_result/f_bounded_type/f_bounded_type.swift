@@ -48,7 +48,7 @@ open class SelfReferencing: KotlinRuntime.KotlinBase {
     open func compareTo(
         other: f_bounded_type.SelfReferencing
     ) -> Swift.Int32 {
-        if Self.self == f_bounded_type.SelfReferencing.self {
+        if Self.self == f_bounded_type.SelfReferencing.self || Self.__kotlinIsDynamicWrapper {
             return SelfReferencing_compareTo__TypesOfArguments__f_bounded_type_SelfReferencing__(self.__externalRCRef(), other.__externalRCRef())
         } else {
             return SelfReferencing_compareTo__TypesOfArguments__f_bounded_type_SelfReferencing___direct(self.__externalRCRef(), other.__externalRCRef())

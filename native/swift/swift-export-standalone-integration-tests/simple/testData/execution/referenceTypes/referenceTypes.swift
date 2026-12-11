@@ -1,6 +1,7 @@
 import ReferenceTypes
 import second_main
 import KotlinRuntime
+import ObjectiveC
 import overrides
 import overrides_across_modules
 import Testing
@@ -334,7 +335,13 @@ func openClassesAdhereToLSP() throws {
     let privateImpl = getPrivateImpl()
     let impl = getImpl()
 
+#if KOTLIN_DYNAMIC_RUNTIME_EXTENSIONS
+    // The hidden `PrivateImpl` gets a class of its own, made at runtime, that inherits `Abstract`.
+    try #require(type(of: privateImpl) != Abstract.self)
+    try #require(class_getSuperclass(type(of: privateImpl)) == Abstract.self)
+#else
     try #require(type(of: privateImpl) == Abstract.self)
+#endif
     try #require(type(of: impl) == Impl.self)
 
     try #require(type(of: abstractPolymorphicObject) == Impl.self)

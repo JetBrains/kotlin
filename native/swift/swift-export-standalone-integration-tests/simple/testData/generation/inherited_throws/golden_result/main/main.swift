@@ -28,7 +28,7 @@ open class Base: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func foo() throws -> Swift.String {
-        if Self.self == main.Base.self {
+        if Self.self == main.Base.self || Self.__kotlinIsDynamicWrapper {
             var _out_error: UnsafeMutableRawPointer? = nil
             let _result = Base_foo(self.__externalRCRef(), &_out_error)
             try KotlinRuntimeSupport.raiseKotlinError(_out_error)
@@ -116,7 +116,7 @@ open class KotlinSubclass: main.Base {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open override func foo() throws -> Swift.String {
-        if Self.self == main.KotlinSubclass.self {
+        if Self.self == main.KotlinSubclass.self || Self.__kotlinIsDynamicWrapper {
             var _out_error: UnsafeMutableRawPointer? = nil
             let _result = KotlinSubclass_foo(self.__externalRCRef(), &_out_error)
             try KotlinRuntimeSupport.raiseKotlinError(_out_error)

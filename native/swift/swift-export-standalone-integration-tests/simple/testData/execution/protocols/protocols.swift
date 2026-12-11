@@ -126,7 +126,12 @@ func testSAMConverterShouldBridge() throws {
 func testExistentialWithExportedSuperclass() throws {
     let x: any InhFoo = returnInhFoo()
     #expect(x is InhFoo)
+#if KOTLIN_DYNAMIC_RUNTIME_EXTENSIONS
+    // The class the runtime makes for the hidden `InhBaz` inherits its exported superclass.
+    #expect((x as? InhBar) != nil)
+#else
     #expect((x as? InhBar) == nil)
+#endif
 }
 
 @Test
@@ -139,5 +144,10 @@ func testExistentialInheritsExportedSuperInterface() throws {
 @Test
 func testDuplicateMyInterfaceName() throws {
     #expect(returnMyClassBAsMyInterfaceA() is MyClassA)
+#if KOTLIN_DYNAMIC_RUNTIME_EXTENSIONS
+    // The class the runtime makes for the hidden `MyClassB` inherits `MyClassA` and conforms to both interfaces.
+    #expect(returnMyClassBAsMyInterfaceB() is MyClassA)
+#else
     #expect(!(returnMyClassBAsMyInterfaceB() is MyClassA))
+#endif
 }

@@ -91,7 +91,7 @@ internal fun SirClassMemberDeclaration.forwardBridgedBody(
         proxy.createSwiftInvocation(useDirectDispatch = true) { "return $it" }
     }
     return SirFunctionBody(buildList {
-        add("if Self.self == $wrapperFqName.self {")
+        add("if Self.self == $wrapperFqName.self || Self.__kotlinIsDynamicWrapper {")
         virtualLines.forEach { add("    $it") }
         add("} else {")
         fallbackLines.forEach { add("    $it") }

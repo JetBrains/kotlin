@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.swiftexport.standalone.test
 
+import org.jetbrains.kotlin.config.nativeBinaryOptions.BinaryOptions
 import org.jetbrains.kotlin.konan.target.Distribution
 import org.jetbrains.kotlin.konan.target.Family
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCase
@@ -15,6 +16,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilat
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.SimpleTestRunProvider.getTestRun
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestExecutable
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestRunners.createProperTestRunner
+import org.jetbrains.kotlin.konan.test.blackbox.support.settings.ExplicitBinaryOptions
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeTargets
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.systemFrameworksPath
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.systemToolchainPath
@@ -63,8 +65,24 @@ abstract class AbstractSwiftExportExecutionTest : AbstractSwiftExportWithBinaryC
             objCTestFiles,
             swiftModules,
             kotlinBinaryLibrary,
+            compilationConditions = compilationConditions(testCase),
         )
         runExecutableAndVerify(testCase, testExecutable)
+    }
+
+    /**
+     * Swift compilation conditions describing the Kotlin binary, so that a test can expect what each mode does:
+     * `KOTLIN_DYNAMIC_RUNTIME_EXTENSIONS` when the binary has `swiftExportDynamicRuntimeExtensions` on.
+     */
+    private fun compilationConditions(testCase: TestCase): List<String> {
+        // A test's own binary options come after the ones of the whole run, so they win.
+        val testOption = testCase.freeCompilerArgs.compilerArgs
+            .lastOrNull { it.startsWith(DYNAMIC_RUNTIME_EXTENSIONS_ARG) }
+            ?.removePrefix(DYNAMIC_RUNTIME_EXTENSIONS_ARG)
+            ?.toBooleanStrictOrNull()
+        val runOption = testRunSettings.get<ExplicitBinaryOptions>().getOrNull(BinaryOptions.swiftExportDynamicRuntimeExtensions)
+        val dynamicRuntimeExtensions = testOption ?: runOption ?: true
+        return if (dynamicRuntimeExtensions) listOf("-D", "KOTLIN_DYNAMIC_RUNTIME_EXTENSIONS") else emptyList()
     }
 
     internal fun runExecutableAndVerify(testCase: TestCase, executable: TestExecutable) {
@@ -111,6 +129,7 @@ abstract class AbstractSwiftExportExecutionTest : AbstractSwiftExportWithBinaryC
         objCSources: List<File>,
         swiftModules: Set<TestCompilationArtifact.Swift.Module>,
         kotlinBinaryLibrary: TestCompilationArtifact.BinaryLibrary,
+        compilationConditions: List<String>,
     ): TestExecutable {
         // todo: KT-81344 Swift Export Execution tests uses 2 different xcode installlation
         val swiftExtraOpts = swiftModules.flatMap {
@@ -129,7 +148,7 @@ abstract class AbstractSwiftExportExecutionTest : AbstractSwiftExportWithBinaryC
             "-framework", "Testing",
             testRunSettings.systemToolchainPath?.let { "-plugin-path" },
             testRunSettings.systemToolchainPath?.let { "${it}/usr/lib/swift/host/plugins/testing/" },
-        ) + objCCompilationOptions(testPathFull, objCSources) + extraSwiftCompilerOptions
+        ) + objCCompilationOptions(testPathFull, objCSources) + compilationConditions + extraSwiftCompilerOptions
 
         val success = SwiftCompilation(
             testRunSettings,
@@ -146,5 +165,9 @@ abstract class AbstractSwiftExportExecutionTest : AbstractSwiftExportWithBinaryC
             success.loggedData,
             listOf(TestName(testPathFull.name))
         )
+    }
+
+    private companion object {
+        const val DYNAMIC_RUNTIME_EXTENSIONS_ARG = "-Xbinary=swiftExportDynamicRuntimeExtensions="
     }
 }

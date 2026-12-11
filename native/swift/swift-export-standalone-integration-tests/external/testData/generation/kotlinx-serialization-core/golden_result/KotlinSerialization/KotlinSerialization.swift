@@ -499,7 +499,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.modules {
         open func dumpTo(
             collector: any ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModuleCollector
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_modules_SerializersModule_dumpTo__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_modules_SerializersModuleCollector__(self.__externalRCRef(), collector.__externalRCRef()); return () }()
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule.dumpTo': a Swift subclass must override it and must not call super.")
@@ -658,7 +658,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open func deserialize(
             decoder: any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder
         ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.AbstractCollectionSerializer.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.AbstractCollectionSerializer.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_serialization_internal_AbstractCollectionSerializer_deserialize__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_encoding_Decoder__(self.__externalRCRef(), decoder.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
             } else {
                 return { switch kotlinx_serialization_internal_AbstractCollectionSerializer_deserialize__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_encoding_Decoder___direct(self.__externalRCRef(), decoder.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
@@ -676,7 +676,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
             encoder: any ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder,
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.AbstractCollectionSerializer.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.AbstractCollectionSerializer.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_internal_AbstractCollectionSerializer_serialize__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_encoding_Encoder_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), encoder.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlinx.serialization.`internal`.AbstractCollectionSerializer.serialize': a Swift subclass must override it and must not call super.")
@@ -716,7 +716,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
             decoder: any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder,
             klassName: Swift.String?
         ) -> (any ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.AbstractPolymorphicSerializer.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.AbstractPolymorphicSerializer.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_serialization_internal_AbstractPolymorphicSerializer_findPolymorphicSerializerOrNull__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_encoding_CompositeDecoder_Swift_Optional_Swift_String___(self.__externalRCRef(), decoder.__externalRCRef(), klassName ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy; } }()
             } else {
                 return { switch kotlinx_serialization_internal_AbstractPolymorphicSerializer_findPolymorphicSerializerOrNull__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_encoding_CompositeDecoder_Swift_Optional_Swift_String____direct(self.__externalRCRef(), decoder.__externalRCRef(), klassName ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy; } }()
@@ -727,7 +727,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
             encoder: any ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder,
             value: any KotlinRuntimeSupport._KotlinBridgeable
         ) -> (any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.AbstractPolymorphicSerializer.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.AbstractPolymorphicSerializer.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_serialization_internal_AbstractPolymorphicSerializer_findPolymorphicSerializerOrNull__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_encoding_Encoder_anyU20KotlinRuntimeSupport__KotlinBridgeable__(self.__externalRCRef(), encoder.__externalRCRef(), value.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy; } }()
             } else {
                 return { switch kotlinx_serialization_internal_AbstractPolymorphicSerializer_findPolymorphicSerializerOrNull__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_encoding_Encoder_anyU20KotlinRuntimeSupport__KotlinBridgeable___direct(self.__externalRCRef(), encoder.__externalRCRef(), value.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy; } }()
@@ -753,7 +753,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open var descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor {
             @_spi(kotlinx$serialization$InternalSerializationApi)
             get {
-                if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.MapLikeSerializer.self {
+                if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.MapLikeSerializer.self || Self.__kotlinIsDynamicWrapper {
                     return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_MapLikeSerializer_descriptor_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
                 } else {
                     fatalError("Cannot invoke the inherited implementation of abstract property 'ExportedKotlinPackages.kotlinx.serialization.`internal`.MapLikeSerializer.descriptor': a Swift subclass must override it and must not call super.")
@@ -779,7 +779,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
             encoder: any ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder,
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.MapLikeSerializer.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.MapLikeSerializer.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_internal_MapLikeSerializer_serialize__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_encoding_Encoder_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), encoder.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 return { kotlinx_serialization_internal_MapLikeSerializer_serialize__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_encoding_Encoder_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), encoder.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
@@ -840,7 +840,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open var serializersModule: ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule {
             @_spi(kotlinx$serialization$InternalSerializationApi)
             get {
-                if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self {
+                if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self || Self.__kotlinIsDynamicWrapper {
                     return ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule.__createClassWrapper(externalRCRef: kotlinx_serialization_internal_TaggedDecoder_serializersModule_get(self.__externalRCRef()))
                 } else {
                     return ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule.__createClassWrapper(externalRCRef: kotlinx_serialization_internal_TaggedDecoder_serializersModule_get_direct(self.__externalRCRef()))
@@ -851,7 +851,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open func beginStructure(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_TaggedDecoder_beginStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_TaggedDecoder_beginStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder
@@ -922,7 +922,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open func decodeInline(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_TaggedDecoder_decodeInline__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_TaggedDecoder_decodeInline__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder
@@ -959,7 +959,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi) @_spi(kotlinx$serialization$InternalSerializationApi)
         open func decodeNotNullMark() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_internal_TaggedDecoder_decodeNotNullMark(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_internal_TaggedDecoder_decodeNotNullMark_direct(self.__externalRCRef())
@@ -1013,7 +1013,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open func endStructure(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_internal_TaggedDecoder_endStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()); return () }()
             } else {
                 return { kotlinx_serialization_internal_TaggedDecoder_endStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()); return () }()
@@ -1029,7 +1029,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open func decodeSerializableValue(
             deserializer: any ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy
         ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_serialization_internal_TaggedDecoder_decodeSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy__(self.__externalRCRef(), deserializer.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
             } else {
                 return { switch kotlinx_serialization_internal_TaggedDecoder_decodeSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy___direct(self.__externalRCRef(), deserializer.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
@@ -1039,7 +1039,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open func decodeNullableSerializableValue(
             deserializer: any ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy
         ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_serialization_internal_TaggedDecoder_decodeNullableSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy__(self.__externalRCRef(), deserializer.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
             } else {
                 return { switch kotlinx_serialization_internal_TaggedDecoder_decodeNullableSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy___direct(self.__externalRCRef(), deserializer.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
@@ -1048,7 +1048,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open func decodeCollectionSize(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_internal_TaggedDecoder_decodeCollectionSize__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef())
             } else {
                 return kotlinx_serialization_internal_TaggedDecoder_decodeCollectionSize__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef())
@@ -1057,7 +1057,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open func decodeElementIndex(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_internal_TaggedDecoder_decodeElementIndex__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.decodeElementIndex': a Swift subclass must override it and must not call super.")
@@ -1065,7 +1065,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeSequentially() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_internal_TaggedDecoder_decodeSequentially(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_internal_TaggedDecoder_decodeSequentially_direct(self.__externalRCRef())
@@ -1084,7 +1084,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open var serializersModule: ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule {
             @_spi(kotlinx$serialization$InternalSerializationApi)
             get {
-                if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+                if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                     return ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule.__createClassWrapper(externalRCRef: kotlinx_serialization_internal_TaggedEncoder_serializersModule_get(self.__externalRCRef()))
                 } else {
                     return ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule.__createClassWrapper(externalRCRef: kotlinx_serialization_internal_TaggedEncoder_serializersModule_get_direct(self.__externalRCRef()))
@@ -1095,7 +1095,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open func beginStructure(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_TaggedEncoder_beginStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_TaggedEncoder_beginStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder
@@ -1182,7 +1182,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         open func encodeInline(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_TaggedEncoder_encodeInline__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_TaggedEncoder_encodeInline__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder
@@ -1225,7 +1225,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi) @_spi(kotlinx$serialization$InternalSerializationApi)
         open func encodeNotNullMark() -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeNotNullMark(self.__externalRCRef()); return () }()
             } else {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeNotNullMark_direct(self.__externalRCRef()); return () }()
@@ -1233,7 +1233,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi) @_spi(kotlinx$serialization$InternalSerializationApi)
         open func encodeNull() -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeNull(self.__externalRCRef()); return () }()
             } else {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeNull_direct(self.__externalRCRef()); return () }()
@@ -1246,7 +1246,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
             serializer: any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy,
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeNullableSerializableElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32_anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), descriptor.__externalRCRef(), index, serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeNullableSerializableElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32_anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), descriptor.__externalRCRef(), index, serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
@@ -1259,7 +1259,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
             serializer: any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy,
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeSerializableElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32_anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), descriptor.__externalRCRef(), index, serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeSerializableElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32_anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), descriptor.__externalRCRef(), index, serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
@@ -1310,7 +1310,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor,
             collectionSize: Swift.Int32
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_TaggedEncoder_beginCollection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32__(self.__externalRCRef(), descriptor.__externalRCRef(), collectionSize), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_internal_TaggedEncoder_beginCollection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32___direct(self.__externalRCRef(), descriptor.__externalRCRef(), collectionSize), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder
@@ -1321,7 +1321,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
             serializer: any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy,
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeNullableSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeNullableSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
@@ -1331,7 +1331,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
             serializer: any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy,
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 return { kotlinx_serialization_internal_TaggedEncoder_encodeSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
@@ -1342,7 +1342,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.`internal` {
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor,
             index: Swift.Int32
         ) -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.`internal`.TaggedEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_internal_TaggedEncoder_shouldEncodeElementDefault__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32__(self.__externalRCRef(), descriptor.__externalRCRef(), index)
             } else {
                 return kotlinx_serialization_internal_TaggedEncoder_shouldEncodeElementDefault__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32___direct(self.__externalRCRef(), descriptor.__externalRCRef(), index)
@@ -2775,7 +2775,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open var serializersModule: ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule {
             @_spi(kotlinx$serialization$ExperimentalSerializationApi)
             get {
-                if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+                if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                     return ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule.__createClassWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractDecoder_serializersModule_get(self.__externalRCRef()))
                 } else {
                     fatalError("Cannot invoke the inherited implementation of abstract property 'ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.serializersModule': a Swift subclass must override it and must not call super.")
@@ -2786,7 +2786,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func beginStructure(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractDecoder_beginStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractDecoder_beginStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeDecoder
@@ -2794,7 +2794,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeBoolean() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeBoolean(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeBoolean_direct(self.__externalRCRef())
@@ -2809,7 +2809,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeByte() -> Swift.Int8 {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeByte(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeByte_direct(self.__externalRCRef())
@@ -2824,7 +2824,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeChar() -> Swift.Unicode.UTF16.CodeUnit {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeChar(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeChar_direct(self.__externalRCRef())
@@ -2839,7 +2839,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeDouble() -> Swift.Double {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeDouble(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeDouble_direct(self.__externalRCRef())
@@ -2856,7 +2856,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func decodeEnum(
             enumDescriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeEnum__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), enumDescriptor.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeEnum__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), enumDescriptor.__externalRCRef())
@@ -2864,7 +2864,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeFloat() -> Swift.Float {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeFloat(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeFloat_direct(self.__externalRCRef())
@@ -2881,7 +2881,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func decodeInline(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractDecoder_decodeInline__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractDecoder_decodeInline__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder
@@ -2892,7 +2892,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor,
             index: Swift.Int32
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractDecoder_decodeInlineElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32__(self.__externalRCRef(), descriptor.__externalRCRef(), index), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractDecoder_decodeInlineElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32___direct(self.__externalRCRef(), descriptor.__externalRCRef(), index), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.Decoder
@@ -2900,7 +2900,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeInt() -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeInt(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeInt_direct(self.__externalRCRef())
@@ -2915,7 +2915,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeLong() -> Swift.Int64 {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeLong(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeLong_direct(self.__externalRCRef())
@@ -2930,7 +2930,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeNotNullMark() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeNotNullMark(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeNotNullMark_direct(self.__externalRCRef())
@@ -2938,7 +2938,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeNull() -> Swift.Never? {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractDecoder_decodeNull(self.__externalRCRef()); return nil }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractDecoder_decodeNull_direct(self.__externalRCRef()); return nil }()
@@ -2960,7 +2960,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             deserializer: any ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy,
             previousValue: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_serialization_encoding_AbstractDecoder_decodeSerializableElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32_anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), descriptor.__externalRCRef(), index, deserializer.__externalRCRef(), previousValue.map { it in it.__externalRCRef() } ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
             } else {
                 return { switch kotlinx_serialization_encoding_AbstractDecoder_decodeSerializableElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32_anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), descriptor.__externalRCRef(), index, deserializer.__externalRCRef(), previousValue.map { it in it.__externalRCRef() } ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
@@ -2971,7 +2971,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             deserializer: any ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy,
             previousValue: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_serialization_encoding_AbstractDecoder_decodeSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), deserializer.__externalRCRef(), previousValue.map { it in it.__externalRCRef() } ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
             } else {
                 return { switch kotlinx_serialization_encoding_AbstractDecoder_decodeSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), deserializer.__externalRCRef(), previousValue.map { it in it.__externalRCRef() } ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
@@ -2979,7 +2979,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeShort() -> Swift.Int16 {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeShort(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeShort_direct(self.__externalRCRef())
@@ -2994,7 +2994,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeString() -> Swift.String {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeString(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeString_direct(self.__externalRCRef())
@@ -3009,7 +3009,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeValue() -> any KotlinRuntimeSupport._KotlinBridgeable {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: kotlinx_serialization_encoding_AbstractDecoder_decodeValue(self.__externalRCRef()))
             } else {
                 return KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: kotlinx_serialization_encoding_AbstractDecoder_decodeValue_direct(self.__externalRCRef()))
@@ -3019,7 +3019,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func endStructure(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractDecoder_endStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractDecoder_endStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()); return () }()
@@ -3035,7 +3035,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func decodeSerializableValue(
             deserializer: any ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy
         ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_serialization_encoding_AbstractDecoder_decodeSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy__(self.__externalRCRef(), deserializer.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
             } else {
                 return { switch kotlinx_serialization_encoding_AbstractDecoder_decodeSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy___direct(self.__externalRCRef(), deserializer.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
@@ -3045,7 +3045,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func decodeNullableSerializableValue(
             deserializer: any ExportedKotlinPackages.kotlinx.serialization.DeserializationStrategy
         ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlinx_serialization_encoding_AbstractDecoder_decodeNullableSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy__(self.__externalRCRef(), deserializer.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
             } else {
                 return { switch kotlinx_serialization_encoding_AbstractDecoder_decodeNullableSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_DeserializationStrategy___direct(self.__externalRCRef(), deserializer.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
@@ -3054,7 +3054,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func decodeCollectionSize(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeCollectionSize__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeCollectionSize__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef())
@@ -3063,7 +3063,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func decodeElementIndex(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeElementIndex__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.decodeElementIndex': a Swift subclass must override it and must not call super.")
@@ -3071,7 +3071,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func decodeSequentially() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractDecoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeSequentially(self.__externalRCRef())
             } else {
                 return kotlinx_serialization_encoding_AbstractDecoder_decodeSequentially_direct(self.__externalRCRef())
@@ -3090,7 +3090,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open var serializersModule: ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule {
             @_spi(kotlinx$serialization$ExperimentalSerializationApi)
             get {
-                if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+                if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                     return ExportedKotlinPackages.kotlinx.serialization.modules.SerializersModule.__createClassWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractEncoder_serializersModule_get(self.__externalRCRef()))
                 } else {
                     fatalError("Cannot invoke the inherited implementation of abstract property 'ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.serializersModule': a Swift subclass must override it and must not call super.")
@@ -3101,7 +3101,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func beginStructure(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractEncoder_beginStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractEncoder_beginStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder
@@ -3111,7 +3111,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeBoolean(
             value: Swift.Bool
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeBoolean__TypesOfArguments__Swift_Bool__(self.__externalRCRef(), value); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeBoolean__TypesOfArguments__Swift_Bool___direct(self.__externalRCRef(), value); return () }()
@@ -3129,7 +3129,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeByte(
             value: Swift.Int8
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeByte__TypesOfArguments__Swift_Int8__(self.__externalRCRef(), value); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeByte__TypesOfArguments__Swift_Int8___direct(self.__externalRCRef(), value); return () }()
@@ -3147,7 +3147,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeChar(
             value: Swift.Unicode.UTF16.CodeUnit
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeChar__TypesOfArguments__Swift_Unicode_UTF16_CodeUnit__(self.__externalRCRef(), value); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeChar__TypesOfArguments__Swift_Unicode_UTF16_CodeUnit___direct(self.__externalRCRef(), value); return () }()
@@ -3165,7 +3165,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeDouble(
             value: Swift.Double
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeDouble__TypesOfArguments__Swift_Double__(self.__externalRCRef(), value); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeDouble__TypesOfArguments__Swift_Double___direct(self.__externalRCRef(), value); return () }()
@@ -3184,7 +3184,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor,
             index: Swift.Int32
         ) -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractEncoder_encodeElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32__(self.__externalRCRef(), descriptor.__externalRCRef(), index)
             } else {
                 return kotlinx_serialization_encoding_AbstractEncoder_encodeElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32___direct(self.__externalRCRef(), descriptor.__externalRCRef(), index)
@@ -3195,7 +3195,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             enumDescriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor,
             index: Swift.Int32
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeEnum__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32__(self.__externalRCRef(), enumDescriptor.__externalRCRef(), index); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeEnum__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32___direct(self.__externalRCRef(), enumDescriptor.__externalRCRef(), index); return () }()
@@ -3205,7 +3205,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeFloat(
             value: Swift.Float
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeFloat__TypesOfArguments__Swift_Float__(self.__externalRCRef(), value); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeFloat__TypesOfArguments__Swift_Float___direct(self.__externalRCRef(), value); return () }()
@@ -3223,7 +3223,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeInline(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractEncoder_encodeInline__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractEncoder_encodeInline__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.Encoder
@@ -3240,7 +3240,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeInt(
             value: Swift.Int32
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeInt__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), value); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeInt__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), value); return () }()
@@ -3258,7 +3258,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeLong(
             value: Swift.Int64
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeLong__TypesOfArguments__Swift_Int64__(self.__externalRCRef(), value); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeLong__TypesOfArguments__Swift_Int64___direct(self.__externalRCRef(), value); return () }()
@@ -3274,7 +3274,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func encodeNull() -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeNull(self.__externalRCRef()); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeNull_direct(self.__externalRCRef()); return () }()
@@ -3287,7 +3287,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             serializer: any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy,
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeNullableSerializableElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32_anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), descriptor.__externalRCRef(), index, serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeNullableSerializableElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32_anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), descriptor.__externalRCRef(), index, serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
@@ -3300,7 +3300,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             serializer: any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy,
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeSerializableElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32_anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), descriptor.__externalRCRef(), index, serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeSerializableElement__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32_anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), descriptor.__externalRCRef(), index, serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
@@ -3310,7 +3310,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeShort(
             value: Swift.Int16
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeShort__TypesOfArguments__Swift_Int16__(self.__externalRCRef(), value); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeShort__TypesOfArguments__Swift_Int16___direct(self.__externalRCRef(), value); return () }()
@@ -3328,7 +3328,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeString(
             value: Swift.String
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeString__TypesOfArguments__Swift_String__(self.__externalRCRef(), value); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeString__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), value); return () }()
@@ -3346,7 +3346,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func encodeValue(
             value: any KotlinRuntimeSupport._KotlinBridgeable
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeValue__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable__(self.__externalRCRef(), value.__externalRCRef()); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeValue__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable___direct(self.__externalRCRef(), value.__externalRCRef()); return () }()
@@ -3356,7 +3356,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         open func endStructure(
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_endStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor__(self.__externalRCRef(), descriptor.__externalRCRef()); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_endStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor___direct(self.__externalRCRef(), descriptor.__externalRCRef()); return () }()
@@ -3373,7 +3373,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor,
             collectionSize: Swift.Int32
         ) -> any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractEncoder_beginCollection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32__(self.__externalRCRef(), descriptor.__externalRCRef(), collectionSize), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_serialization_encoding_AbstractEncoder_beginCollection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32___direct(self.__externalRCRef(), descriptor.__externalRCRef(), collectionSize), conformsTo: ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder.Type.self) as! any ExportedKotlinPackages.kotlinx.serialization.encoding.CompositeEncoder
@@ -3381,7 +3381,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
         }
         @_spi(kotlinx$serialization$ExperimentalSerializationApi)
         open func encodeNotNullMark() -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeNotNullMark(self.__externalRCRef()); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeNotNullMark_direct(self.__externalRCRef()); return () }()
@@ -3392,7 +3392,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             serializer: any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy,
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeNullableSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeNullableSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
@@ -3402,7 +3402,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             serializer: any ExportedKotlinPackages.kotlinx.serialization.SerializationStrategy,
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
             } else {
                 return { kotlinx_serialization_encoding_AbstractEncoder_encodeSerializableValue__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_SerializationStrategy_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), serializer.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil); return () }()
@@ -3413,7 +3413,7 @@ extension ExportedKotlinPackages.kotlinx.serialization.encoding {
             descriptor: any ExportedKotlinPackages.kotlinx.serialization.descriptors.SerialDescriptor,
             index: Swift.Int32
         ) -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self {
+            if Self.self == ExportedKotlinPackages.kotlinx.serialization.encoding.AbstractEncoder.self || Self.__kotlinIsDynamicWrapper {
                 return kotlinx_serialization_encoding_AbstractEncoder_shouldEncodeElementDefault__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32__(self.__externalRCRef(), descriptor.__externalRCRef(), index)
             } else {
                 return kotlinx_serialization_encoding_AbstractEncoder_shouldEncodeElementDefault__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32___direct(self.__externalRCRef(), descriptor.__externalRCRef(), index)

@@ -106,7 +106,7 @@ open class OpenBaz: KotlinRuntime.KotlinBase {
     open func doubleReceiverExtFun(
         _ receiver: any ExportedKotlinPackages.foo.Foo
     ) -> Swift.String {
-        if Self.self == main.OpenBaz.self {
+        if Self.self == main.OpenBaz.self || Self.__kotlinIsDynamicWrapper {
             return OpenBaz_doubleReceiverExtFun__TypesOfArgumentsE__anyU20ExportedKotlinPackages_foo_Foo__(self.__externalRCRef(), receiver.__externalRCRef())
         } else {
             return OpenBaz_doubleReceiverExtFun__TypesOfArgumentsE__anyU20ExportedKotlinPackages_foo_Foo___direct(self.__externalRCRef(), receiver.__externalRCRef())
@@ -115,7 +115,7 @@ open class OpenBaz: KotlinRuntime.KotlinBase {
     open func getDoubleReceiverExtProp(
         _ receiver: any ExportedKotlinPackages.foo.Foo
     ) -> Swift.Int32 {
-        if Self.self == main.OpenBaz.self {
+        if Self.self == main.OpenBaz.self || Self.__kotlinIsDynamicWrapper {
             return OpenBaz_doubleReceiverExtProp_get__TypesOfArgumentsE__anyU20ExportedKotlinPackages_foo_Foo__(self.__externalRCRef(), receiver.__externalRCRef())
         } else {
             return OpenBaz_doubleReceiverExtProp_get__TypesOfArgumentsE__anyU20ExportedKotlinPackages_foo_Foo___direct(self.__externalRCRef(), receiver.__externalRCRef())
@@ -125,7 +125,7 @@ open class OpenBaz: KotlinRuntime.KotlinBase {
         _ receiver: any ExportedKotlinPackages.foo.Foo,
         value: Swift.Int32
     ) -> Swift.Void {
-        if Self.self == main.OpenBaz.self {
+        if Self.self == main.OpenBaz.self || Self.__kotlinIsDynamicWrapper {
             return { OpenBaz_doubleReceiverExtProp_set__TypesOfArgumentsE__anyU20ExportedKotlinPackages_foo_Foo_Swift_Int32__(self.__externalRCRef(), receiver.__externalRCRef(), value); return () }()
         } else {
             return { OpenBaz_doubleReceiverExtProp_set__TypesOfArgumentsE__anyU20ExportedKotlinPackages_foo_Foo_Swift_Int32___direct(self.__externalRCRef(), receiver.__externalRCRef(), value); return () }()
