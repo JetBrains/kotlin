@@ -16,16 +16,12 @@ import org.jetbrains.kotlin.cli.CliDiagnostics.COMPILER_ARGUMENTS_ERROR
 import org.jetbrains.kotlin.cli.CliDiagnostics.COMPILER_PLUGIN_INITIALIZATION_ERROR
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
-import org.jetbrains.kotlin.cli.common.config.KotlinSourceRoot
 import org.jetbrains.kotlin.cli.common.modules.ModuleChunk
 import org.jetbrains.kotlin.cli.jvm.compiler.*
 import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
-import org.jetbrains.kotlin.cli.jvm.index.JvmClasspathIndexes
 import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
 import org.jetbrains.kotlin.cli.jvm.index.findVirtualFile
-import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
-import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleResolver
 import org.jetbrains.kotlin.cli.pipeline.*
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors.CheckDiagnosticCollector
 import org.jetbrains.kotlin.cli.report
@@ -42,13 +38,10 @@ import org.jetbrains.kotlin.fir.pipeline.*
 import org.jetbrains.kotlin.fir.session.*
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
-import org.jetbrains.kotlin.load.kotlin.MetadataFinderFactory
 import org.jetbrains.kotlin.load.kotlin.PackagePartProvider
-import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
 import org.jetbrains.kotlin.modules.Module
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
-import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
 import org.jetbrains.kotlin.util.PhaseType
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 import java.io.File
@@ -487,66 +480,18 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
 
         val javaFileManager = project.getService(CoreJavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
 
-        val jdkRelease = configuration.jdkRelease
-
-        val classpathIndexes = JvmClasspathIndexes(configuration, projectEnvironment.jarFileSystem)
-        val rootRegistry = classpathIndexes.rootRegistry
-
-        val javaModuleFinder = CliJavaModuleFinder(
-            configuration.jdkHome,
+        val classpathEnvironment = JvmClasspathEnvironment(
             configuration,
+            projectEnvironment.jarFileSystem,
+            { it.findVirtualFile(localFileSystem, projectEnvironment.jarFileSystem) },
             javaFileManager,
-            jdkRelease,
-            rootRegistry,
-            classpathIndexes.rootEntryFactory,
         )
 
-        val outputDirectory = configuration.modules.singleOrNull()?.getOutputDirectory()
-            ?: configuration.outputDirectory?.absolutePath
-
-        val contentRoots = configuration.contentRoots
-
-        val classpathRootsResolver = ClasspathRootsResolver(
-            configuration,
-            additionalModules = configuration.additionalJavaModules,
-            locationToVirtualFile = { it.findVirtualFile(localFileSystem, projectEnvironment.jarFileSystem) },
-            javaModuleFinder,
-            requireStdlibModule = !configuration.allowKotlinPackage,
-            outputDirectory?.let { JvmClasspathRootId.of(Path(it)) },
-            javaFileManager::findClassOnClasspath,
-            jdkRelease,
-            hasKotlinSources = contentRoots.any { it is KotlinSourceRoot },
-            rootRegistry = rootRegistry,
-            rootEntries = classpathIndexes.rootEntryFactory,
-        )
-
-        (val roots, val javaModules = modules, val singleJavaFileRoots) = classpathRootsResolver.convertClasspathRoots(contentRoots)
-
-        // REPL updates classpath dynamically
-        classpathIndexes.addRoots(roots)
+        val classpathIndexes = classpathEnvironment.classpathIndexes
+        val rootRegistry = classpathIndexes.rootRegistry
         val rootsIndex = classpathIndexes.javaFileManagerIndex
 
-        val perfManager = configuration.perfManager
-
-        val fileFinderFactory =
-            CliVirtualFileFinderFactory(
-                classpathIndexes.classFinderIndex,
-                enableSearchInCtSym = jdkRelease != null,
-                perfManager,
-                vfsIndex = classpathIndexes.javaFileManagerIndex,
-            )
-        project.registerService(
-            JavaModuleResolver::class.java,
-            CliJavaModuleResolver(
-                classpathRootsResolver.javaModuleGraph, javaModules, javaModuleFinder.systemModules.toList(),
-                fileFinderFactory.create(JvmClasspath.ProjectLibraries()),
-                rootRegistry,
-                classpathRootsResolver.javaModuleAccess,
-            )
-        )
-
-        project.registerService(VirtualFileFinderFactory::class.java, fileFinderFactory)
-        project.registerService(MetadataFinderFactory::class.java, CliMetadataFinderFactory(fileFinderFactory))
+        classpathEnvironment.registerProjectServices(project)
 
         project.setupHighestLanguageLevel()
 
@@ -554,19 +499,18 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             project,
             listOfNotNull(projectEnvironment.jarFileSystem, projectEnvironment.environment.jrtFileSystem, localFileSystem),
             { JvmPackagePartProvider(classpathIndexes.moduleMappings, it) },
-            roots, configuration,
+            configuration,
             projectEnvironment,
-            classpathRootsResolver,
-            classpathIndexes,
+            classpathEnvironment,
         ).also {
             it.registerIndexedClasspathRoots(rootsIndex.indexedRoots.map(JavaRoot::id).asIterable(), rootRegistry::findVirtualFile)
             javaFileManager.initialize(
                 rootsIndex,
                 it.packagePartProviders,
-                SingleJavaFileRootsIndex(singleJavaFileRoots, rootRegistry),
+                SingleJavaFileRootsIndex(classpathEnvironment.singleJavaFileRoots, rootRegistry),
                 configuration.usePsiClassFilesReading,
-                javaModuleFinder,
-                perfManager,
+                classpathEnvironment.javaModuleFinder,
+                configuration.perfManager,
                 beforePsiAccess = it::ensurePsiClasspathRootsRegistered,
             )
         }
@@ -576,12 +520,13 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
         project: Project,
         knownFileSystems: List<VirtualFileSystem>,
         getPackagePartProviderFn: (JvmClasspath) -> PackagePartProvider,
-        initialRoots: List<JavaRoot>,
         val configuration: CompilerConfiguration,
         val projectEnvironment: KotlinCoreProjectEnvironment,
-        val classpathRootsResolver: ClasspathRootsResolver,
-        val classpathIndexes: JvmClasspathIndexes,
+        override val classpathEnvironment: JvmClasspathEnvironment,
     ) : VfsBasedProjectEnvironment(project, knownFileSystems, getPackagePartProviderFn) {
+        private val classpathRootsResolver = classpathEnvironment.classpathRootsResolver
+        private val classpathIndexes = classpathEnvironment.classpathIndexes
+        private val initialRoots = classpathEnvironment.initialRoots
 
         private val currentRoots = initialRoots.toMutableList()
         private val psiClasspathRoots = classpathIndexes.createPsiClasspathRoots(projectEnvironment::addSourcesToClasspath)

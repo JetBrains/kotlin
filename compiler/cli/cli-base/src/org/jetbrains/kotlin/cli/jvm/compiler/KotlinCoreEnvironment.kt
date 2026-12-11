@@ -7,7 +7,6 @@
 
 package org.jetbrains.kotlin.cli.jvm.compiler
 
-import com.intellij.core.CoreApplicationEnvironment
 import com.intellij.core.CoreJavaFileManager
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
@@ -16,101 +15,54 @@ import com.intellij.psi.impl.*
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
-import org.jetbrains.kotlin.cli.common.config.KotlinSourceRoot
 import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.index.*
-import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
-import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleResolver
 import org.jetbrains.kotlin.compiler.plugin.*
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.extensions.*
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
-import org.jetbrains.kotlin.load.kotlin.MetadataFinderFactory
-import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
-import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
 import java.io.File
-import java.nio.file.Paths
 
 @OptIn(CoreEnvironmentDeprecation::class)
 class KotlinCoreEnvironment private constructor(
     val projectEnvironment: KotlinCoreProjectEnvironment,
     val configuration: CompilerConfiguration
 ) {
-    private val classpathIndexes = JvmClasspathIndexes(configuration, projectEnvironment.jarFileSystem)
+    private val javaFileManager = projectEnvironment.project.getService(CoreJavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
+
+    val classpathEnvironment = JvmClasspathEnvironment(
+        configuration,
+        projectEnvironment.jarFileSystem,
+        { it.findVirtualFile(projectEnvironment.environment.localFileSystem, projectEnvironment.jarFileSystem) },
+        javaFileManager,
+    )
+
+    private val classpathIndexes = classpathEnvironment.classpathIndexes
     private val psiClasspathRoots = classpathIndexes.createPsiClasspathRoots(projectEnvironment::addSourcesToClasspath)
 
     val packagePartProviders: List<JvmPackagePartProvider>
         field = mutableListOf<JvmPackagePartProvider>()
 
-    private val classpathRootsResolver: ClasspathRootsResolver
-    private val initialRoots = ArrayList<JavaRoot>()
+    private val classpathRootsResolver = classpathEnvironment.classpathRootsResolver
+    private val initialRoots = ArrayList<JavaRoot>(classpathEnvironment.initialRoots)
 
     init {
         val project = projectEnvironment.project
 
-        val javaFileManager = project.getService(CoreJavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
-
-        val jdkHome = configuration.jdkHome
-        val releaseTarget = configuration.jdkRelease
-        val javaModuleFinder = CliJavaModuleFinder(
-            jdkHome, configuration, javaFileManager, releaseTarget, classpathIndexes.rootRegistry, classpathIndexes.rootEntryFactory,
-        )
-
-        val outputDirectory = configuration.modules.singleOrNull()?.getOutputDirectory() ?: configuration.outputDirectory?.absolutePath
-        val contentRoots = configuration.contentRoots
-
-        classpathRootsResolver = ClasspathRootsResolver(
-            configuration,
-            additionalModules = configuration.additionalJavaModules,
-            { it.findVirtualFile(applicationEnvironment.localFileSystem, projectEnvironment.jarFileSystem) },
-            javaModuleFinder,
-            requireStdlibModule = !configuration.allowKotlinPackage,
-            outputDirectory?.let { JvmClasspathRootId.of(Paths.get(it)) },
-            javaFileManager::findClassOnClasspath,
-            jdkRelease = releaseTarget,
-            hasKotlinSources = contentRoots.any { it is KotlinSourceRoot },
-            rootRegistry = classpathIndexes.rootRegistry,
-            rootEntries = classpathIndexes.rootEntryFactory,
-        )
-
-        (val roots, val javaModules = modules, val singleJavaFileRoots) = classpathRootsResolver.convertClasspathRoots(contentRoots)
-        initialRoots.addAll(roots)
-
-        // REPL updates classpath dynamically
-        updateClasspathFromRootsIndex(classpathIndexes.addRoots(roots))
-
-        val perfManager = configuration.perfManager
+        updateClasspathFromRootsIndex(classpathIndexes.javaFileManagerIndex)
 
         javaFileManager.initialize(
             classpathIndexes.javaFileManagerIndex,
             packagePartProviders,
-            SingleJavaFileRootsIndex(singleJavaFileRoots, classpathIndexes.rootRegistry),
+            SingleJavaFileRootsIndex(classpathEnvironment.singleJavaFileRoots, classpathIndexes.rootRegistry),
             configuration.usePsiClassFilesReading,
-            javaModuleFinder,
-            perfManager,
+            classpathEnvironment.javaModuleFinder,
+            configuration.perfManager,
             beforePsiAccess = ::ensurePsiClasspathRootsRegistered,
         )
 
-        val fileFinderFactory =
-            CliVirtualFileFinderFactory(
-                classpathIndexes.classFinderIndex,
-                enableSearchInCtSym = releaseTarget != null,
-                perfManager,
-                vfsIndex = classpathIndexes.javaFileManagerIndex,
-            )
-        project.registerService(
-            JavaModuleResolver::class.java,
-            CliJavaModuleResolver(
-                classpathRootsResolver.javaModuleGraph, javaModules, javaModuleFinder.systemModules.toList(),
-                fileFinderFactory.create(JvmClasspath.ProjectLibraries()),
-                classpathIndexes.rootRegistry,
-                classpathRootsResolver.javaModuleAccess,
-            )
-        )
-
-        project.registerService(VirtualFileFinderFactory::class.java, fileFinderFactory)
-        project.registerService(MetadataFinderFactory::class.java, CliMetadataFinderFactory(fileFinderFactory))
+        classpathEnvironment.registerProjectServices(project)
         project.setupHighestLanguageLevel()
     }
 
@@ -120,9 +72,6 @@ class KotlinCoreEnvironment private constructor(
             packagePartProviders += this
         }
     }
-
-    private val applicationEnvironment: CoreApplicationEnvironment
-        get() = projectEnvironment.environment
 
     val project: Project
         get() = projectEnvironment.project
