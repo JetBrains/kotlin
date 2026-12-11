@@ -37,12 +37,6 @@
       <artifactId>kotlin-reflect</artifactId>
       <version>ArtifactsTest.version</version>
       <scope>compile</scope>
-      <exclusions>
-        <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.jetbrains.kotlinx</groupId>

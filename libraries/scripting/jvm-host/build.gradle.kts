@@ -20,7 +20,7 @@ dependencies {
     compileOnly(libs.guava)
     publishedRuntime(project(":kotlin-compiler"))
     publishedRuntime(project(":kotlin-scripting-compiler"))
-    publishedRuntime(project(":kotlin-reflect")) { isTransitive = false }
+    publishedRuntime(project(":kotlin-reflect"))
 }
 
 sourceSets {
