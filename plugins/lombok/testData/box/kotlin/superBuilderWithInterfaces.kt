@@ -23,7 +23,7 @@ open class Person(override val name: String) : Base(), Named
 
 @SuperBuilder
 class Adult(name: String, override val age: Int) : Person(name), Aged {
-    override val kind: String get() = "adult"
+    override val <!BUILDER_PROPERTY_NOT_INCLUDED!>kind<!>: String get() = "adult"
 }
 
 fun box(): String {

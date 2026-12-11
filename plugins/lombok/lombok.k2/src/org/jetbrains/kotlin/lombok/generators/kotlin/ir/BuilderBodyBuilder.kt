@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.lombok.generators.kotlin.ir
 
 import org.jetbrains.kotlin.backend.common.ir.ValueRemapper
+import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.backend.FirMetadataSource
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -40,7 +41,9 @@ import org.jetbrains.kotlin.ir.util.findDeclaration
 import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.getSimpleFunction
 import org.jetbrains.kotlin.ir.util.isNullable
+import org.jetbrains.kotlin.ir.util.parentClassOrNull
 import org.jetbrains.kotlin.ir.util.primaryConstructor
+import org.jetbrains.kotlin.ir.util.superClass
 import org.jetbrains.kotlin.lombok.generators.BuilderDeclarationType
 import org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey
 import org.jetbrains.kotlin.lombok.LombokNames
@@ -78,6 +81,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         key: BuilderGeneratorKey,
         declaration: IrSimpleFunction,
     ) {
+        if (declaration.modality == Modality.ABSTRACT) return
         val regularParameters = declaration.parameters.filter { it.kind == IrParameterKind.Regular }
         val builderFunctionType = key.type as? BuilderDeclarationType.Function ?: return
         when (builderFunctionType) {
@@ -255,11 +259,16 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         useGuavaForSingular: Boolean,
         resolvedValues: Map<IrValueSymbol, IrValueSymbol>,
     ): IrExpression? {
-        val field = builderClass.findBuilderField(itemName) ?: return null
-        val fieldRead = irGetField(irGet(thisParameter), field)
+        val property = builderClass.findBuilderProperty(itemName) ?: return null
+        val field = property.backingField
+        val fieldRead = if (field != null && property.parentClassOrNull == builderClass) {
+            irGetField(irGet(thisParameter), field)
+        } else {
+            irCall(property.getter!!.symbol).apply { arguments[0] = irGet(thisParameter) }
+        }
         return when {
             itemName in singularFieldNames ->
-                buildSingularResult(field, thisParameter, itemType, useGuavaForSingular)
+                buildSingularResult(field!!, thisParameter, itemType, useGuavaForSingular)
             else -> builderClass.defaultFlagField(itemName)?.let { flagField ->
                 buildDefaultOrSetValue(
                     declaration, itemDefaultValue, itemType, flagField, thisParameter, fieldRead, resolvedValues
@@ -298,7 +307,12 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
     @OptIn(UnsafeDuringIrConstructionAPI::class)
     private fun IrBlockBodyBuilder.buildBuilderFactory(declaration: IrSimpleFunction) {
         val builderClass = declaration.returnType.classOrNull!!.owner
-        +irReturn(irConstructBuilder(declaration, builderClass))
+        val classToInstantiate = builderClass.takeIf {
+            it.modality != Modality.ABSTRACT && it.modality != Modality.SEALED
+        } ?: declaration.parentClassOrNull?.parentClassOrNull?.declarations?.filterIsInstance<IrClass>()?.find {
+            it.name.asString() == "${builderClass.name}Impl"
+        } ?: builderClass
+        +irReturn(irConstructBuilder(declaration, classToInstantiate))
     }
 
     /**
@@ -354,12 +368,22 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         +irReturn(irGet(builder))
     }
 
+    private fun IrClass.findBuilderField(name: Name): IrField? {
+        return findBuilderProperty(name)?.backingField
+    }
+
     @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private fun IrClass.findBuilderField(name: Name): IrField? =
-        declarations.firstNotNullOfOrNull { declaration ->
-            val field = (declaration as? IrProperty)?.backingField
-            field?.takeIf { it.name == name }
+    private fun IrClass.findBuilderProperty(name: Name): IrProperty? {
+        var klass: IrClass? = this
+        while (klass != null) {
+            val result = klass.declarations.firstNotNullOfOrNull { declaration ->
+                (declaration as? IrProperty)?.takeIf { it.name == name }
+            }
+            if (result != null) return result
+            klass = klass.superClass
         }
+        return null
+    }
 
     @OptIn(UnsafeDuringIrConstructionAPI::class)
     private fun IrClass.singularFieldNames(): Set<Name> =
