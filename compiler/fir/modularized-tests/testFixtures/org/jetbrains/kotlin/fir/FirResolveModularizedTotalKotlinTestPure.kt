@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.ObsoleteTestInfrastructure
+import org.jetbrains.kotlin.cli.DEFAULT_PARSE_TREE_KIND
 import org.jetbrains.kotlin.cli.common.collectSources
 import org.jetbrains.kotlin.cli.common.toBooleanLenient
 import org.jetbrains.kotlin.cli.jvm.compiler.*
@@ -23,6 +24,7 @@ import org.jetbrains.kotlin.diagnostics.impl.PendingDiagnosticsReporterImpl
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.collectors.AbstractDiagnosticCollector
 import org.jetbrains.kotlin.fir.analysis.collectors.components.DiagnosticComponentsFactory
+import org.jetbrains.kotlin.fir.builder.MultiplatformParsing2Fir
 import org.jetbrains.kotlin.fir.builder.PsiRawFirBuilder
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.lightTree.LightTree2Fir
@@ -36,13 +38,14 @@ import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.syntax.KmpParseTreeKind
 import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
+import org.jetbrains.kotlin.syntax.ParseTreeKind
 import org.jetbrains.kotlin.syntax.PsiParseTreeKind
+import org.jetbrains.kotlin.utils.addToStdlib.reverse
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 import java.io.File
 import java.io.FileOutputStream
 import java.io.PrintStream
 import java.lang.management.ManagementFactory
-
 
 private const val FAIL_FAST = true
 
@@ -53,10 +56,37 @@ internal val PASSES = System.getProperty("fir.bench.passes")?.toInt() ?: 3
 internal val SEPARATE_PASS_DUMP = System.getProperty("fir.bench.dump.separate_pass", "false").toBooleanLenient()!!
 private val APPEND_ERROR_REPORTS = System.getProperty("fir.bench.report.errors.append", "false").toBooleanLenient()!!
 private val RUN_CHECKERS = System.getProperty("fir.bench.run.checkers", "false").toBooleanLenient()!!
-private val USE_LIGHT_TREE = System.getProperty("fir.bench.use.light.tree", "true").toBooleanLenient()!!
+
+private const val PARSER_PROPERTY = "fir.bench.parser"
+
+/**
+ * The parser that builds raw FIR. It's selected by the [PARSER_PROPERTY] property (`psi`, `light-tree` or `kmp`)
+ * and defaults to the parser of [DEFAULT_PARSE_TREE_KIND].
+ *
+ * It's lazy to report an unsupported value on every access instead of failing the initialization of the file class,
+ * which hides the message behind `NoClassDefFoundError`.
+ */
+private val PARSE_TREE_KIND: ParseTreeKind by lazy {
+    val parseTreeKeyToKindMap = mapOf(
+        "psi" to PsiParseTreeKind,
+        "light-tree" to LightTreeParseTreeKind,
+        "kmp" to KmpParseTreeKind,
+    )
+    val supportedValues = parseTreeKeyToKindMap.keys.joinToString(", ")
+
+    // The property is replaced, and ignoring it silently would benchmark another parser than the one requested
+    check(System.getProperty("fir.bench.use.light.tree") == null) {
+        "`fir.bench.use.light.tree` is not supported anymore, use `$PARSER_PROPERTY` ($supportedValues) instead"
+    }
+
+    val defaultParseTreeKey = parseTreeKeyToKindMap.reverse().getValue(DEFAULT_PARSE_TREE_KIND)
+    val parserValue = System.getProperty(PARSER_PROPERTY, defaultParseTreeKey)
+
+    parseTreeKeyToKindMap[parserValue]
+        ?: error("Unknown value of '$PARSER_PROPERTY': '$parserValue'. The supported values are $supportedValues")
+}
+
 private val DUMP_MEMORY = System.getProperty("fir.bench.dump.memory", "false").toBooleanLenient()!!
-
-
 
 class FirResolveModularizedTotalKotlinTestPure(config: ModularizedTestConfig) : AbstractFrontendModularizedTest(config) {
 
@@ -75,10 +105,9 @@ class FirResolveModularizedTotalKotlinTestPure(config: ModularizedTestConfig) : 
             PsiParseTreeKind -> {
                 projectEnvironment.computeKtSources(configuration).map { KtPsiSourceFile(it) }
             }
-            LightTreeParseTreeKind -> {
+            LightTreeParseTreeKind, KmpParseTreeKind -> {
                 collectSources(configuration, projectEnvironment).platformSources
             }
-            KmpParseTreeKind -> TODO("KT-91322")
             else -> shouldNotBeCalled("Unsupported parse tree kind")
         }
 
@@ -103,12 +132,20 @@ class FirResolveModularizedTotalKotlinTestPure(config: ModularizedTestConfig) : 
 
         val firProvider = session.firProvider as FirProviderImpl
 
-        val firFiles = if (USE_LIGHT_TREE) {
-            val lightTree2Fir = LightTree2Fir(session, firProvider.kotlinScopeProvider, diagnosticsReporter = null)
-            bench.buildFiles(lightTree2Fir, sourceFiles)
-        } else {
-            val builder = PsiRawFirBuilder(session, firProvider.kotlinScopeProvider)
-            bench.buildFiles(builder, sourceFiles.map { it as KtPsiSourceFile })
+        val firFiles = when (configuration.parseTreeKind) {
+            PsiParseTreeKind -> {
+                val builder = PsiRawFirBuilder(session, firProvider.kotlinScopeProvider)
+                bench.buildFiles(builder, sourceFiles.map { it as KtPsiSourceFile })
+            }
+            LightTreeParseTreeKind -> {
+                val lightTree2Fir = LightTree2Fir(session, firProvider.kotlinScopeProvider, diagnosticsReporter = null)
+                bench.buildFiles(lightTree2Fir, sourceFiles)
+            }
+            KmpParseTreeKind -> {
+                val kmpTree2Fir = MultiplatformParsing2Fir(session, firProvider.kotlinScopeProvider, diagnosticsReporter = null)
+                bench.buildFiles(kmpTree2Fir, sourceFiles)
+            }
+            else -> shouldNotBeCalled("Unsupported parse tree kind")
         }
 
 
@@ -124,7 +161,7 @@ class FirResolveModularizedTotalKotlinTestPure(config: ModularizedTestConfig) : 
 
         val configuration = createDefaultConfiguration(moduleData)
         configureLanguageVersionSettings(configuration, moduleData, LanguageVersion.fromVersionString(LANGUAGE_VERSION_K2)!!)
-        configuration.parseTreeKind = if (USE_LIGHT_TREE) LightTreeParseTreeKind else PsiParseTreeKind
+        configuration.parseTreeKind = PARSE_TREE_KIND
 
         @OptIn(CoreEnvironmentDeprecation::class)
         val environment = KotlinCoreEnvironment.create(disposable, configuration)
@@ -204,6 +241,10 @@ class FirResolveModularizedTotalKotlinTestPure(config: ModularizedTestConfig) : 
     override fun testTotalKotlin() {
 
         beforeAllPasses()
+
+        // Makes it visible in the log which parser is benchmarked, e.g., when the property is mistyped and the default is used
+        val parserOrigin = if (System.getProperty(PARSER_PROPERTY) != null) "set by `$PARSER_PROPERTY`" else "default"
+        println("Parser: ${PARSE_TREE_KIND::class.simpleName} ($parserOrigin)")
 
         for (i in 0 until PASSES) {
             println("Pass $i")
