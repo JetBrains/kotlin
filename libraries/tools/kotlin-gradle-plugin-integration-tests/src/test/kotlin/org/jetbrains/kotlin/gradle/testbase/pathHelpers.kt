@@ -132,10 +132,11 @@ val GradleProject.projectPersistentCache: Path
  * Create a new file plus required directories under given [relativeFilePath] and writes
  * [content] in it.
  */
-fun Path.source(relativeFilePath: String, content: () -> String) {
+fun Path.source(relativeFilePath: String, content: () -> String): Path {
     val sourceFile = resolve(relativeFilePath)
     sourceFile.parent.createDirectories()
     sourceFile.writeText(
         text = content()
     )
+    return sourceFile
 }

@@ -17,6 +17,7 @@
 package org.jetbrains.kotlin.gradle
 
 import org.gradle.api.logging.LogLevel
+import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.config.LanguageVersion
@@ -850,12 +851,22 @@ class KotlinGradleIT : KGPBaseTest() {
         // 1024 classes are needed to fill the 32 KB pages of the IC caches,
         // which are compressed with LZ4 (lz4-java lib, used in `com.intellij.util.CompressionUtil`).
         // A missing or incompatible LZ4 makes IC fail and silently fall back to non-incremental compilation.
-        project("manyClasses", gradleVersion, defaultBuildOptions.copy(incremental = true, logLevel = LogLevel.DEBUG)) {
-            kotlinSourcesDir().resolve("classes.kt").writeText((0..1024).joinToString("\n") { "class Class$it { fun f() = $it }" })
+        project("empty", gradleVersion, defaultBuildOptions.copy(incremental = true, logLevel = LogLevel.DEBUG)) {
+            plugins {
+                kotlin("jvm")
+            }
+
+            kotlinSourcesDir().source("classes.kt") {
+                (0..1024).joinToString("\n") { "class Class$it { fun f() = $it }" }
+            }
+
+            val dummyKt = kotlinSourcesDir().source("dummy.kt") {
+                "fun foo() {}"
+            }
+
             build("compileKotlin")
 
-            val dummyKt = kotlinSourcesDir().resolve("dummy.kt")
-            dummyKt.modify { "$it\nfun foo() {}" }
+            dummyKt.modify { "$it\nfun bar() {}" }
             build("compileKotlin") {
                 assertIncrementalCompilation(expectedCompiledKotlinFiles = listOf(projectPath.relativize(dummyKt)))
             }
