@@ -34,14 +34,12 @@ private val textFormatRegistry: TypeRegistry by lazy {
         .build()
 }
 
-// The dump is a diagnostic, so the task exists only when the internal property asks for it
 internal val KotlinImportModelsDumpTaskSetupAction = KotlinProjectSetupAction {
     if (kotlinPropertiesProvider.dumpKotlinImportModels) {
         locateOrRegisterTask<KotlinImportModelsDumpTask>(DUMP_KOTLIN_IMPORT_MODELS_TASK_NAME) { task ->
             task.group = "ide"
             task.description =
                 "Dumps the served Kotlin import models as serialized Result bytes and a readable text form"
-            // Reading live project state makes the task configuration-cache-incompatible
             task.notCompatibleWithConfigurationCache(
                 "Kotlin import model dump is a diagnostic reading live project state"
             )
@@ -80,18 +78,9 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
     }
 }
 
-/**
- * File-safe key of one request: the model id, with the request's parameter bytes as a hex
- * suffix when it has any, or their digest when the hex would not fit a file name.
- * Zero-length bytes count as parameters, so their key keeps the suffix and stays distinct
- * from a request without parameters. The dump names its files by the key and the golden
- * harness looks them up by it, so several requests of one model id stay distinct without
- * either side reading the parameters' contents.
- */
 @OptIn(ExperimentalStdlibApi::class)
 internal fun importModelRequestFileKey(modelId: String, parameters: ByteArray?): String {
     if (parameters == null) return modelId
-    // A long parameter list exceeds the file name limit, so its key falls back to a digest
     val hex = parameters.toHexString()
     return if (hex.length <= KEY_MAX_HEX_LENGTH) "$modelId-$hex"
     else "$modelId-${MessageDigest.getInstance("SHA-256").digest(parameters).toHexString().take(DIGEST_LENGTH)}"
