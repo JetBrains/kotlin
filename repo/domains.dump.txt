@@ -200,6 +200,7 @@ CompilerPlugins:
  - plugins/allopen
  - plugins/assign-plugin
  - plugins/atomicfu
+ - plugins/code-rules.md
  - plugins/compose
  - plugins/js-plain-objects
  - plugins/jvm-abi-gen
@@ -273,6 +274,7 @@ Unknown:
  - benchmarks
  - code-rules.md
  - compiler/AGENTS.md
+ - compiler/code-rules.md
  - compiler/ir/code-rules.md
  - compiler/test-coverage
  - dependencies
