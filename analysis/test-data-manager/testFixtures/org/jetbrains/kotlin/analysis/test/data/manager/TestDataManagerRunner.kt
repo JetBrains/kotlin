@@ -15,12 +15,14 @@ import org.jetbrains.kotlin.analysis.test.data.manager.report.ModuleReport
 import org.jetbrains.kotlin.analysis.test.data.manager.report.RunStatus
 import org.jetbrains.kotlin.analysis.test.data.manager.report.TestDataManagerReport
 import org.jetbrains.kotlin.analysis.test.data.manager.report.displayPath
+import org.junit.platform.engine.DiscoverySelector
 import org.junit.platform.engine.Filter
 import org.junit.platform.engine.discovery.ClassNameFilter
 import org.junit.platform.engine.discovery.DiscoverySelectors
 import org.junit.platform.launcher.*
 import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder
 import org.junit.platform.launcher.core.LauncherFactory
+import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.system.exitProcess
@@ -86,7 +88,8 @@ internal fun validateConflicts(tests: List<DiscoveredTest>): List<VariantChainCo
  * - `runId` - the id of the run, naming its report `<runId>.json` (optional, a UUIDv7 by default)
  * - `rerunId` - the id of the earlier run this one reruns; the rotation of old reports keeps its report (optional)
  * - `output` - `verbose` for the progress of every group and pass (optional, compact by default)
- * - `testPackages` - comma-separated packages of the managed tests (optional, [DEFAULT_TEST_PACKAGE] by default)
+ * - `testClassesDirs` - the directories of the module's test classes, separated by [File.pathSeparator], where the managed tests are
+ *   discovered
  *
  * The tasks also pass `rootDir` (the repository root), `projectDir`, `projectName` and `reportDir`.
  *
@@ -97,11 +100,6 @@ internal object TestDataManagerRunner {
 
     /** How many lines of each list (problems, errors, changed files) the compact output prints. */
     private const val COMPACT_LIST_LIMIT = 50
-
-    /**
-     * The package of the managed tests of a module which doesn't declare its own ones (`testDataManager { testPackages }`).
-     */
-    internal const val DEFAULT_TEST_PACKAGE = "org.jetbrains.kotlin"
 
     /**
      * Holds timing measurements collected during test data manager execution.
@@ -130,7 +128,7 @@ internal object TestDataManagerRunner {
         val testClassPattern = System.getProperty(TEST_DATA_MANAGER_OPTIONS_TEST_CLASS_PATTERN)
         val goldenOnly = System.getProperty(TEST_DATA_MANAGER_OPTIONS_GOLDEN_ONLY)?.toBooleanStrictOrNull() ?: false
         val incremental = System.getProperty(TEST_DATA_MANAGER_OPTIONS_INCREMENTAL)?.toBooleanStrictOrNull() ?: false
-        val testPackages = parseTestPackages(System.getProperty(TEST_DATA_MANAGER_OPTIONS_TEST_PACKAGES))
+        val testClassesDirs = parseTestClassesDirs(System.getProperty(TEST_DATA_MANAGER_OPTIONS_TEST_CLASSES_DIRS))
         val requestedRunId = System.getProperty(TEST_DATA_MANAGER_OPTIONS_RUN_ID)?.takeIf(String::isNotBlank)
         val runIdProblem = requestedRunId?.let(::runIdError)
         val runId = requestedRunId?.takeIf { runIdProblem == null } ?: Uuid.generateV7().toString()
@@ -155,7 +153,7 @@ internal object TestDataManagerRunner {
                 println("  testClassPattern: ${testClassPattern ?: "NOT SET"}")
                 println("  goldenOnly: $goldenOnly")
                 println("  incremental: $incremental")
-                println("  testPackages: ${testPackages.joinToString()}")
+                println("  testClassesDirs: ${testClassesDirs?.joinToString() ?: "NOT SET"}")
             } else {
                 val project = report.project?.let { "$it " }.orEmpty()
                 println("Test data manager: $project${mode ?: "mode not set"}, runId $runId")
@@ -165,6 +163,13 @@ internal object TestDataManagerRunner {
                 runIdProblem != null -> {
                     System.err.println("ERROR: $runIdProblem")
                     report.runErrors += runIdProblem
+                }
+
+                testClassesDirs == null -> {
+                    val error = "The test classes directories are not set: " +
+                            "run the test data manager with `checkTestData` or `updateTestData`"
+                    System.err.println("ERROR: $error")
+                    report.runErrors += error
                 }
 
                 mode == null -> {
@@ -180,7 +185,7 @@ internal object TestDataManagerRunner {
                             testDataPath,
                             goldenOnly,
                             incremental,
-                            testPackages,
+                            DiscoverySelectors.selectClasspathRoots(testClassesDirs.toSet()),
                             rootDir = rootDir,
                             projectDir = projectDir,
                             launcherSession = launcherSession,
@@ -293,7 +298,7 @@ internal object TestDataManagerRunner {
      *
      * @param testDataPath the comma-separated `testDataPath` option, resolved against [rootDir] if it is set:
      *                     a path that doesn't exist fails the run, see [resolveTestDataPaths]
-     * @param testPackages the packages to discover the tests in, see [buildDiscoveryRequest]
+     * @param selectors what to discover the tests in, see [buildDiscoveryRequest]
      * @param projectDir the module directory, to suggest the repository-relative form of a module-relative path
      * @param additionalFilters discovery filters on top of the options, e.g., to exclude some packages in tests
      */
@@ -303,7 +308,7 @@ internal object TestDataManagerRunner {
         testDataPath: String?,
         goldenOnly: Boolean = false,
         incremental: Boolean = false,
-        testPackages: List<String> = listOf(DEFAULT_TEST_PACKAGE),
+        selectors: List<DiscoverySelector>,
         vararg additionalFilters: Filter<*>,
         rootDir: Path? = null,
         projectDir: Path? = null,
@@ -322,7 +327,7 @@ internal object TestDataManagerRunner {
 
         val timingStats = TimingStats()
         val launcher = launcherSession.launcher
-        val request = buildDiscoveryRequest(testClassPattern, testDataPaths, goldenOnly, testPackages, *additionalFilters)
+        val request = buildDiscoveryRequest(testClassPattern, testDataPaths, goldenOnly, selectors, *additionalFilters)
 
         // Phase 1: Discover tests with variant chains
         (val discoveredTests = value, val discoveryTime = duration) = measureTimedValue {
@@ -490,20 +495,26 @@ internal object TestDataManagerRunner {
     }
 
     /**
-     * Parses the comma-separated [value] of the `testPackages` option.
+     * Parses the [value] of the `testClassesDirs` option, the directories separated by [File.pathSeparator], or returns `null` if it
+     * names none.
      */
-    internal fun parseTestPackages(value: String?): List<String> =
-        value?.split(",")?.map(String::trim)?.filter(String::isNotEmpty)?.takeIf { it.isNotEmpty() } ?: listOf(DEFAULT_TEST_PACKAGE)
+    internal fun parseTestClassesDirs(value: String?): List<Path>? =
+        value?.split(File.pathSeparator)?.filter(String::isNotBlank)?.map(::Path)?.takeIf { it.isNotEmpty() }
+
+    /**
+     * Builds the request discovering the managed tests in [selectors]: the module's test classes directories in a run, as the `test`
+     * task finds its tests there, or packages of fake tests in the tests of the runner.
+     */
 
     internal fun buildDiscoveryRequest(
         testClassPattern: String? = null,
         testDataPaths: List<TestMetadataPath>? = null,
         goldenOnly: Boolean = false,
-        testPackages: List<String> = listOf(DEFAULT_TEST_PACKAGE),
+        selectors: List<DiscoverySelector>,
         vararg additionalFilters: Filter<*>,
     ): LauncherDiscoveryRequest {
         val builder = LauncherDiscoveryRequestBuilder.request()
-            .selectors(testPackages.map(DiscoverySelectors::selectPackage))
+            .selectors(selectors)
             .filters(
                 EngineFilter.includeEngines("junit-jupiter"),
                 // Only generated tests are included to significantly reduce the number of candidates

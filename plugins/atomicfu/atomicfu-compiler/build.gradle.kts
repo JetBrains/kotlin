@@ -180,10 +180,6 @@ sourceSets {
 
 optInToK1Deprecation()
 
-testDataManager {
-    testPackages.add("org.jetbrains.kotlinx.atomicfu")
-}
-
 projectTests {
     testTask {
         useJUnitPlatform {

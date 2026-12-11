@@ -19,7 +19,6 @@ import kotlin.io.path.invariantSeparatorsPathString
  * project path.
  */
 internal class Repository(val root: Path, val modules: List<ManagedModule>) {
-    private val modulesByProject: Map<String, ManagedModule> = modules.associateBy { it.project }
     private val modulesByDirectory: Map<String, ManagedModule> = modules.associateBy { it.directory }
 
     /**
@@ -44,15 +43,6 @@ internal class Repository(val root: Path, val modules: List<ManagedModule>) {
         }
 
         return projectPath(module)
-    }
-
-    /**
-     * The repository-relative build file of [module], a project path: in the directory Gradle gave, or in the default one of
-     * an unknown module.
-     */
-    fun buildFile(module: String): String {
-        val directory = modulesByProject[module]?.directory ?: module.removePrefix(":").replace(':', '/')
-        return if (directory.isEmpty()) "build.gradle.kts" else "$directory/build.gradle.kts"
     }
 
     /**

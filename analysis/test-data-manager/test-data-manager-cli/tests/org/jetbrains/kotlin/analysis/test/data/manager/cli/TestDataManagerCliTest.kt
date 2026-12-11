@@ -365,10 +365,6 @@ class TestDataManagerCliTest {
         val [exitCode, summary] = runJson(stub, "update", "--path", "plugins/custom/testData")
         assertEquals(0 to RunStatus.PASSED, exitCode to summary.status)
         assertTrue(":custom-plugin:updateTestData" in gradleArgs())
-        assertEquals(
-            ":custom-plugin" to "plugins/custom/build.gradle.kts",
-            summary.modules.first().let { (project, buildFile) -> project to buildFile },
-        )
 
         // A directory given as `--module` is the project in it
         val [directoryExitCode, directorySummary] = runJson(stub, "check", "--module", "plugins/custom")
@@ -695,7 +691,6 @@ class TestDataManagerCliTest {
                     status = ModuleStatus.PASSED,
                     tests = tests(1, 1, 0),
                     report = root.resolve("mod-b/build/test-data-manager/${summary.runId}.json").toString(),
-                    buildFile = "mod-b/build.gradle.kts",
                 ),
             ),
             summary.modules,
@@ -1006,43 +1001,21 @@ class TestDataManagerCliTest {
     fun `filters matching nothing are an error`() {
         val empty = StubModule { it.copy(tests = tests(0, 0, 0)) }
         val stub = Stub(ALL_MODULES.associateWith { empty })
-        val hint = "A module finds its managed tests only in the packages of `testDataManager { testPackages }` (`org.jetbrains.kotlin` " +
-                "by default): if the tests exist, check their packages there, in "
         val [exitCode, summary] = runJson(stub, "check", "--class-pattern", ".*Nope.*")
-        assertEquals(
-            2 to listOf(
-                "No managed test in any module matches the filters. " + hint +
-                        "mod-a/build.gradle.kts, mod-a/nested/build.gradle.kts, mod-b/build.gradle.kts",
-            ),
-            exitCode to summary.runErrors,
-        )
+        assertEquals(2 to listOf(NO_MATCH_ERROR), exitCode to summary.runErrors)
 
-        // With `--path`, only the modules that ran are named, and the entries no test is in are named as well
+        // With `--path`, the entries no test is in are named as well
         write("mod-b/testData/file.txt", "")
         val unmatched = StubModule { it.copy(tests = tests(0, 0, 0), unmatchedTestDataPaths = listOf("mod-b/testData/file.txt")) }
         val [pathExitCode, pathSummary] = runJson(Stub(mapOf(":mod-b" to unmatched)), "check", "--path", "mod-b/testData/file.txt")
         assertEquals(
             2 to listOf(
                 unmatchedPathError("mod-b/testData/file.txt"),
-                "No managed test in any module matches the filters. " + hint + "mod-b/build.gradle.kts",
+                NO_MATCH_ERROR,
             ),
             pathExitCode to pathSummary.runErrors,
         )
-        assertEquals(
-            listOf(
-                ":mod-b" to "mod-b/build.gradle.kts",
-                ":mod-a" to "mod-a/build.gradle.kts",
-                ":mod-a:nested" to "mod-a/nested/build.gradle.kts",
-            ),
-            pathSummary.modules.map { (project, buildFile) -> project to buildFile },
-        )
-
-        // Too many modules to name: the summary has the build file of each
-        assertEquals(
-            "No managed test in any module matches the filters. " + hint +
-                    "the build file of each module that ran (`buildFile` of the modules in the summary)",
-            noMatchError((0..MAX_NAMED_BUILD_FILES).map { "mod-$it/build.gradle.kts" }),
-        )
+        assertEquals(listOf(":mod-b", ":mod-a", ":mod-a:nested"), projects(pathSummary))
 
         val [noFilterExitCode, noFilterSummary] = runJson(stub, "check")
         assertEquals(0 to emptyList<Any>(), noFilterExitCode to noFilterSummary.runErrors)

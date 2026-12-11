@@ -248,9 +248,13 @@ internal fun Project.createGeneralTestTask(
                 description = "Carries Test configuration for test-data-manager"
 
                 testTaskInitializer()
-                // The IDE offers every `Test` task whose `testClassesDirs` cover a test source as a gutter run option.
-                // The test data manager reads only `classpath`, so dropping them hides the carrier from the gutter.
-                testClassesDirs = files()
+
+                // The IDE offers every `Test` task whose `testClassesDirs` cover a test source as a gutter run option, reading them
+                // in its sync: dropping them there hides the carrier from the gutter, while the test data manager reads them in a build
+                if (properties.isInIdeaSync.get()) {
+                    testClassesDirs = files()
+                }
+
                 onlyIf("configuration carrier; tests must not be executed") {
                     false
                 }
