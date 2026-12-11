@@ -139,5 +139,7 @@ public actual fun <T> listOf(element: T): List<T> = arrayListOf(element)
  * Returns a new [ArrayList] from the given vararg [Array].
  */
 @InlineOnly
-internal actual inline fun <T> varargArrayAsArrayList(array: Array<out T>): ArrayList<T> =
-    ArrayList.fromStableCollection(array.asCollection(isVarargs = true))
+internal actual inline fun <T> varargArrayAsArrayList(array: Array<out T>): ArrayList<T> {
+    @Suppress("UNCHECKED_CAST")
+    return ArrayList.fromArrayConsuming(array as Array<T>)
+}
