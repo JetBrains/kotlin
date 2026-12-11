@@ -6,10 +6,12 @@
 package org.jetbrains.kotlin.lombok.generators
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
+import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.extensions.CompanionObjectGenerationContext
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
@@ -62,8 +64,18 @@ class LombokConstructorsGenerator(session: FirSession) :
         classSymbol: FirRegularClassSymbol,
         context: CompanionObjectGenerationContext
     ): GeneratedDeclarationKey? {
-        if (!isCompanionNeeded(classSymbol, context)) return null
-        return runIf(parts.any { part -> part.generatesStaticFactory(classSymbol) }) { LombokCompanionObjectKey }
+        if (!isCompanionNeeded(classSymbol)) return null
+        return runIf(parts.any { part ->
+            val constructorInfo = part.getConstructorInfo(classSymbol) ?: return@any false
+            when {
+                constructorInfo.staticName == null -> false
+                constructorInfo.accessLevel.toVisibility(classSymbol) == null -> false
+                // Only regular classes may have static factory constructors (no objects/interfaces/enums/annotations)
+                classSymbol.classKind != ClassKind.CLASS -> false
+                !classSymbol.supportsGeneratedConstructor || classSymbol.isInner -> false
+                else -> true
+            }
+        }) { LombokCompanionObjectKey }
     }
 
     private val cache: FirCache<FirClassSymbol<*>, Collection<FirFunctionSymbol<*>>?, MemberGenerationContext> =

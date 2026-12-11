@@ -91,7 +91,7 @@ class LoggerGenerator(session: FirSession) : FirDeclarationGenerationExtension(s
         classSymbol: FirRegularClassSymbol,
         context: CompanionObjectGenerationContext
     ): GeneratedDeclarationKey? {
-        if (!isCompanionNeeded(classSymbol, context)) return null
+        if (!isCompanionNeeded(classSymbol)) return null
         if (!session.lombokService.config.logFieldIsStatic) return null
         if (session.lombokService.getLogs(classSymbol).isEmpty()) return null
 

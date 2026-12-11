@@ -390,13 +390,13 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
         classSymbol: FirRegularClassSymbol,
         context: CompanionObjectGenerationContext,
     ): GeneratedDeclarationKey? {
-        if (!isCompanionNeeded(classSymbol, context)) return null
+        if (!isCompanionNeeded(classSymbol)) return null
         val builderDescriptions = builderDescriptionsCache.getValue(classSymbol) ?: return null
-        return if (!builderDescriptions.all {
-                // Regular (non-"static") builder owners requires factory in a class, not in its companion
-                // null value of builderMethodName suppresses the factory creation at all
-                it.ownerDeclarationSymbol.isNamedNeitherStaticNorCompanionFunction || it.builder.builderMethodName == null
-            }) LombokCompanionObjectKey else null
+        return runIf(!builderDescriptions.all {
+            // Regular (non-"static") builder owners requires factory in a class, not in its companion
+            // null value of builderMethodName suppresses the factory creation at all
+            it.ownerDeclarationSymbol.isNamedNeitherStaticNorCompanionFunction || it.builder.builderMethodName == null
+        }) { LombokCompanionObjectKey }
     }
 
     /**

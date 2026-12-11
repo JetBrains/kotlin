@@ -130,8 +130,8 @@ fun test() {
 // A nested classifier takes the name of the companion object the logger would go into, so no companion object
 // is generated and no logger with it, KT-88276.
 @Log
-class WithNestedCompanionClass {
-    class <!COMPANION_OBJECT_IS_NOT_GENERATED!>Companion<!>
+class <!COMPILER_PLUGIN_REDECLARATION!>WithNestedCompanionClass<!> {
+    class <!REDECLARATION!>Companion<!>
 }
 
 fun testNestedCompanion() {

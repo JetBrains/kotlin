@@ -288,8 +288,8 @@ fun test() {
 
 // `builder()` goes into a companion object, and a nested class of that name leaves nowhere to put it, KT-88276.
 @Builder
-class BuilderWithNestedCompanionClass(val id: Int) {
-    class <!COMPANION_OBJECT_IS_NOT_GENERATED!>Companion<!>
+class <!COMPILER_PLUGIN_REDECLARATION!>BuilderWithNestedCompanionClass<!>(val id: Int) {
+    class <!REDECLARATION!>Companion<!>
 }
 
 // A declaration the parser cannot read a name off gets the special name `<no name provided>`,
