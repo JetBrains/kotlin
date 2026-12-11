@@ -1181,7 +1181,8 @@ object LightTreePositioningStrategies : PositioningStrategyRegistry<LightTreePos
             while (child != null) {
                 child = getNullableChild(tree, child, ref)
                 prevQuest = quest
-                quest = ref.get().elementAtOrNull(1)
+                // The question mark isn't necessarily the second child: a whitespace or a comment can precede it.
+                quest = ref.get().firstOrNull { it?.tokenType == KtTokens.QUEST }
                 if (lastQuest == null) {
                     lastQuest = quest
                 }
