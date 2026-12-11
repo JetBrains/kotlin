@@ -1,0 +1,29 @@
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: false
+// - Show declarations: true
+
+// Library unique name: <main>
+open annotation class /Ann1 : kotlin/Annotation { // /Ann1|null[0]
+    constructor <init>() // /Ann1.<init>|<init>(){}[0]
+}
+open annotation class /Ann2 : kotlin/Annotation { // /Ann2|null[0]
+    constructor <init>() // /Ann2.<init>|<init>(){}[0]
+}
+open annotation class /Ann3 : kotlin/Annotation { // /Ann3|null[0]
+    constructor <init>() // /Ann3.<init>|<init>(){}[0]
+}
+final object /Err1 : kotlin/RichError { // /Err1|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /Err1.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /Err1.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /Err1.toString|toString(){}[0]
+}
+final object /Err2 : kotlin/RichError { // /Err2|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /Err2.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /Err2.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /Err2.toString|toString(){}[0]
+}
+final fun <#A: kotlin/Any?> /bar(): (#A!! | /Err1) // /bar|bar(){0§<kotlin.Any?>}[0]
+final fun /baz(): (kotlin/Nothing | /Err1 | /Err2) // /baz|baz(){}[0]
+final fun /foo((kotlin/Int | /Err1 | /Err2)) // /foo|foo(kotlin.Any){}[0]
+final fun /foobar(): (kotlin/String | /Err1) // /foobar|foobar(){}[0]

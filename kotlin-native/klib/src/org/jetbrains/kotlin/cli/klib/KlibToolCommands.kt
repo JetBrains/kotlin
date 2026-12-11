@@ -237,14 +237,16 @@ internal class DumpIrInlinableFunctions(output: KlibToolOutput, args: ParsedArgu
         }
 
         val symbolTable = SymbolTable(signaturer = null, IrFactoryImpl)
+        val anyClass = symbolTable.referenceClass(StandardClassIds.Any.toIdSignature())
 
         val moduleDeserializer = NonLinkingIrInlineFunctionDeserializer.ModuleDeserializer(
                 inlinableFunctionsIr = inlinableFunctionsIr,
                 detachedSymbolTable = symbolTable,
                 irInterner = IrInterningService(),
                 irFactory = symbolTable.irFactory,
-                anyNType = symbolTable.referenceClass(StandardClassIds.Any.toIdSignature()).defaultTypeWithoutArguments.makeNullable(),
+                anyNType = anyClass.defaultTypeWithoutArguments.makeNullable(),
                 unitType = symbolTable.referenceClass(StandardClassIds.Unit.toIdSignature()).defaultTypeWithoutArguments,
+                anyClass = anyClass,
                 nothingType = symbolTable.referenceClass(StandardClassIds.Nothing.toIdSignature()).defaultTypeWithoutArguments,
         )
 

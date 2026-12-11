@@ -51,6 +51,7 @@ import org.jetbrains.kotlin.backend.common.serialization.proto.IrFile as ProtoFi
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrFunctionBase as ProtoFunctionBase
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrProperty as ProtoProperty
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleType as ProtoSimpleType
+import org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType as ProtoUnionType
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleTypeLegacy as ProtoSimpleTypeLegacy
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleTypeNullability as ProtoSimpleTypeNullability
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrType as ProtoType
@@ -279,7 +280,7 @@ private class LibraryDeserializer(
                     ProtoType.KindCase.DNN -> return extractIdSignature(type.dnn.underlyingTypeId)
                     ProtoType.KindCase.SIMPLE -> type.simple.classifier
                     ProtoType.KindCase.LEGACYSIMPLE -> type.legacySimple.classifier
-                    ProtoType.KindCase.DYNAMIC, ProtoType.KindCase.ERROR, ProtoType.KindCase.KIND_NOT_SET, null -> return null
+                    ProtoType.KindCase.DYNAMIC, ProtoType.KindCase.UNION, ProtoType.KindCase.ERROR, ProtoType.KindCase.KIND_NOT_SET, null -> return null
                 }
                 return deserializeIdSignature(symbolId)
             }
@@ -702,6 +703,7 @@ private class LibraryDeserializer(
                 when (val kindCase = proto.kindCase) {
                     ProtoType.KindCase.DNN -> deserializeDefinitelyNotNullType(proto.dnn, typeParameterResolver)
                     ProtoType.KindCase.SIMPLE -> deserializeSimpleType(proto.simple, typeParameterResolver)
+                    ProtoType.KindCase.UNION -> deserializeUnionType(proto.union, typeParameterResolver)
                     ProtoType.KindCase.LEGACYSIMPLE -> deserializeSimpleType(proto.legacySimple, typeParameterResolver)
                     ProtoType.KindCase.DYNAMIC -> DynamicTypeImpl
                     ProtoType.KindCase.ERROR -> ErrorTypeImpl
@@ -799,6 +801,9 @@ private class LibraryDeserializer(
                 else -> error("Unexpected combination of symbol kind ($symbolKind) and a signature: ${idSignature::class.java}, ${idSignature.render()}")
             }
         }
+
+        private fun deserializeUnionType(proto: ProtoUnionType, typeParameterResolver: TypeParameterResolver): AbiType.Union =
+            UnionTypeImpl(proto.typeList.map { deserializeType(it, typeParameterResolver) })
 
         private fun deserializeTypeArguments(
             typeArgumentIds: List<Long>,

@@ -428,7 +428,7 @@ interface AbiTypeParameter {
     val upperBounds: List<AbiType>
 }
 
-/** Represents a Kotlin type. Can be either of: [Dynamic], [Error], [Simple]. */
+/** Represents a Kotlin type. Can be either of: [Dynamic], [Error], [Simple] or [Union]. */
 @ExperimentalLibraryAbiReader
 sealed interface AbiType {
     /** The Kotlin/JavaScript `dynamic` type. */
@@ -452,6 +452,15 @@ sealed interface AbiType {
         val classifierReference: AbiClassifierReference
         val arguments: List<AbiTypeArgument>
         val nullability: AbiTypeNullability
+    }
+
+    /**
+     * A union type. The first type is the primary type, the rest are error variants.
+     *
+     * @property types The types of the union.
+     */
+    interface Union : AbiType {
+        val types: List<AbiType>
     }
 }
 

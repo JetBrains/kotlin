@@ -42,6 +42,7 @@ import org.jetbrains.kotlin.library.abi.impl.SimpleTypeImpl
 import org.jetbrains.kotlin.library.abi.impl.StarProjectionImpl
 import org.jetbrains.kotlin.library.abi.impl.TypeParameterReferenceImpl
 import org.jetbrains.kotlin.library.abi.impl.TypeProjectionImpl
+import org.jetbrains.kotlin.library.abi.impl.UnionTypeImpl
 
 // This file contains Cursor methods specific to parsing klib dump files
 
@@ -153,9 +154,12 @@ internal fun Cursor.parsePackageName(peek: Boolean = false) = parseSymbol(anythi
 
 internal fun Cursor.parseAbiType(peek: Boolean = false): AbiType? {
     val cursor = subCursor(peek)
-    // A type will either be a qualified name (kotlin/Array) or a type reference (#A)
+    // A type will either be a qualified name (kotlin/Array), a type reference (#A) or union type (A | B | C)
     // try to parse a qualified name and a type reference if it doesn't exist
     cursor.parseTypeReference()?.let {
+        return it
+    }
+    cursor.parseUnionType()?.let {
         return it
     }
     val abiQualifiedName = cursor.parseAbiQualifiedName() ?: return null
@@ -204,6 +208,18 @@ internal fun Cursor.parseTypeReference(): AbiType? {
         arguments = typeArgs,
         nullability = nullability,
     )
+}
+
+internal fun Cursor.parseUnionType(): AbiType? {
+    parseSymbol("(") ?: return null
+    val types = buildList {
+        while (true) {
+            add(parseAbiType() ?: return null)
+            if (parseSymbol("|") == null) break
+        }
+    }
+    parseSymbol(")") ?: return null
+    return UnionTypeImpl(types)
 }
 
 internal fun Cursor.parseTag() = parseSymbol(tagRegex)?.removePrefix("#")
