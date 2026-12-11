@@ -45,7 +45,7 @@ import kotlin.script.experimental.util.add
 
 class K2ReplCompiler(
     private val state: ReplCompilerState,
-    private val convertToFir: SourceCode.(FirSession, BaseDiagnosticsCollector) -> FirFile = SourceCode::convertToFirViaLightTree,
+    private val convertToFir: SourceCode.(FirSession, BaseDiagnosticsCollector) -> FirFile = SourceCode::convertScriptToFir,
 ) : ReplCompiler<CompiledSnippet> {
 
     override val lastCompiledSnippet: LinkedSnippet<CompiledSnippet>?
