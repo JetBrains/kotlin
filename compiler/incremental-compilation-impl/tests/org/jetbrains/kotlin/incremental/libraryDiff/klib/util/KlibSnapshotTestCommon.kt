@@ -34,7 +34,10 @@ abstract class KlibSnapshotTestCommon {
     val KlibFileSnapshot.sourceFilePath: String
         get() = sourceFilePaths.getValue(sourceFilePathKey)
 
-    /** The package content hash covers the fragment's name tables, which hold its source file name, so it identifies the fragment. */
+    /**
+     * The package content hash covers the fragment's name tables, which hold its source file name, so it identifies the fragment.
+     * `removeDuplicateClasses` keeps the package snapshot of the fragments it trims, so the key also works for them.
+     */
     private val KlibFileSnapshot.sourceFilePathKey: Any
         get() = packageName to packageSnapshot.contentHash
 
