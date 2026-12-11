@@ -38,14 +38,19 @@ class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
         )
     }
 
+    /** Duplicate classes are removed on load: the second klib keeps only its fragments with package members, without classes. */
     @Test
     fun testDuplicateSnapshotsAcrossKlibs() {
         val lazyKlibSnapshot = lazyKlibSnapshot(currentEntrySnapshots = listOf(firstKlib, firstKlib))
+        val fragments = lazyKlibSnapshot.getCurrentKlibSnapshot(OnClasspathDiffComputation)
+        val firstKlibSize = firstKlib.klibFileSnapshots.size
 
         assertEquals(
-            (firstKlib.klibFileSnapshots + firstKlib.klibFileSnapshots).map { it.sourceFilePath },
-            lazyKlibSnapshot.getCurrentKlibSnapshot(OnClasspathDiffComputation).map { it.sourceFilePath },
+            firstKlib.klibFileSnapshots.map { it.sourceFilePath } +
+                    firstKlib.klibFileSnapshots.filter { it.packageSnapshot.packageMemberNames.isNotEmpty() }.map { it.sourceFilePath },
+            fragments.map { it.sourceFilePath },
         )
+        assertEquals(emptyList(), fragments.drop(firstKlibSize).flatMap { it.classSnapshots })
     }
 
     @Test
@@ -101,6 +106,39 @@ class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
                 .getSavedShrunkKlibSnapshotAgainstPreviousLookups(OnClasspathDiffComputation)
                 .mapTo(mutableSetOf()) { it.sourceFilePath },
         )
+    }
+
+    /**
+     * The first copy of `Sub` is shrunk away, while a fragment with a later copy is retained for its top-level function. The saved
+     * snapshot must not bring back that later copy.
+     */
+    @Test
+    fun testShrinkAndSaveKlibSnapshotWithShadowedClassInRetainedFragment() {
+        val dir = File(klibTestDataDir, "LazyKlibSnapshotTest/shadowedClassInRetainedFragment")
+        val currentSnapshotFiles = listOf("klib", "otherKlib").map { name ->
+            File(tmpDir, "$name.bin").also { KlibEntrySnapshotExternalizer.saveToFile(it, snapshotKlib(File(dir, name))) }
+        }
+        val classpathChanges = ToBeComputedByIncrementalCompiler(ClasspathSnapshotFiles(currentSnapshotFiles, tmpDir))
+        val shrunkSnapshotFile = classpathChanges.classpathSnapshotFiles.shrunkPreviousClasspathSnapshotFile
+
+        val icContext = IncrementalCompilationContext(
+            storeFullFqNamesInLookupCache = true,
+            transaction = NonRecoverableCompilationTransaction(),
+        )
+        LookupStorage(File(tmpDir, "lookups"), icContext).use { lookupStorage ->
+            val lookups = smartSetMultiMapOf<LookupSymbol, String>()
+                .apply { put(LookupSymbol("topLevelFunction", "com.example"), "/src/Usage.kt") }
+            lookupStorage.addAll(lookups, setOf("/src/Usage.kt"))
+
+            shrinkAndSaveKlibSnapshot(
+                classpathChanges, lookupStorage, LazyKlibSnapshot(shrunkSnapshotFile, currentSnapshotFiles, reporter), reporter
+            )
+        }
+
+        val savedShrunk = LazyKlibSnapshot(shrunkSnapshotFile, emptyList(), reporter)
+            .getSavedShrunkKlibSnapshotAgainstPreviousLookups(OnClasspathDiffComputation)
+        assertEquals(listOf("com/example/OtherSubAndTopLevel.kt"), savedShrunk.map { it.sourceFilePath })
+        assertEquals(listOf("com.example.Other"), savedShrunk.flatMap { it.classSnapshots }.map { it.classId.asFqNameString() })
     }
 
     private val reporter = ClasspathSnapshotBuildReporter(DoNothingBuildReporter)
