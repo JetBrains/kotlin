@@ -72,8 +72,6 @@ class OutputFiles(val outputName: String, target: KonanTarget, val produce: Comp
 
     val bitcodeDependenciesFile = tempCacheDirectory?.cacheBinaryPart()?.resolve(CachedLibraries.BITCODE_DEPENDENCIES_FILE_NAME)
 
-    val inlineFunctionBodiesFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.INLINE_FUNCTION_BODIES_FILE_NAME)
-
     val classInfoFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.CLASS_INFO_FILE_NAME)
 
     val eagerInitializedPropertiesFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.EAGER_INITIALIZED_PROPERTIES_FILE_NAME)
