@@ -705,7 +705,8 @@ public class KotlinParsing extends AbstractKotlinParsing {
      */
     private boolean atClassAfterModifierList(@Nullable Consumer<IElementType> tokenConsumer) {
         if (atSet(CLASS_INTERFACE_OBJECT_SET)) return true;
-        return tokenConsumer instanceof ModifierDetector && ((ModifierDetector) tokenConsumer).isEnumDetected() && at(IDENTIFIER);
+        return tokenConsumer instanceof ModifierDetector && ((ModifierDetector) tokenConsumer).isEnumDetected() &&
+               getTokenId() == IDENTIFIER_Id;
     }
 
     private boolean tryParseModifier(

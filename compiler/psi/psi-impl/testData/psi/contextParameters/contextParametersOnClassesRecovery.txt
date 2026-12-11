@@ -628,13 +628,17 @@ KtFile: contextParametersOnClassesRecovery.kt
   PsiComment(EOL_COMMENT)('// Not enum classes: `context` and `value` aren't identifiers in the position of the class name')
   PsiWhiteSpace('\n')
   MODIFIER_LIST
-    PsiErrorElement:Context parameters on classes are unsupported
+    CONTEXT_PARAMETER_LIST
       PsiElement(context)('context')
       PsiElement(LPAR)('(')
-      PsiElement(IDENTIFIER)('a')
-      PsiElement(COLON)(':')
-      PsiWhiteSpace(' ')
-      PsiElement(IDENTIFIER)('A')
+      VALUE_PARAMETER
+        PsiElement(IDENTIFIER)('a')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        TYPE_REFERENCE
+          USER_TYPE
+            REFERENCE_EXPRESSION
+              PsiElement(IDENTIFIER)('A')
       PsiElement(RPAR)(')')
     PsiWhiteSpace(' ')
     PsiElement(enum)('enum')
@@ -652,13 +656,17 @@ KtFile: contextParametersOnClassesRecovery.kt
   MODIFIER_LIST
     PsiElement(enum)('enum')
     PsiWhiteSpace(' ')
-    PsiErrorElement:Context parameters on classes are unsupported
+    CONTEXT_PARAMETER_LIST
       PsiElement(context)('context')
       PsiElement(LPAR)('(')
-      PsiElement(IDENTIFIER)('a')
-      PsiElement(COLON)(':')
-      PsiWhiteSpace(' ')
-      PsiElement(IDENTIFIER)('A')
+      VALUE_PARAMETER
+        PsiElement(IDENTIFIER)('a')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        TYPE_REFERENCE
+          USER_TYPE
+            REFERENCE_EXPRESSION
+              PsiElement(IDENTIFIER)('A')
       PsiElement(RPAR)(')')
   PsiWhiteSpace(' ')
   PsiErrorElement:Expecting a top level declaration

@@ -162,5 +162,15 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersOnClassesRe
                               USER_TYPE
                                 REFERENCE_EXPRESSION[referencedName=get]
   MODIFIER_LIST[enum]
+    CONTEXT_PARAMETER_LIST
+      VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
+        TYPE_REFERENCE
+          USER_TYPE
+            REFERENCE_EXPRESSION[referencedName=A]
   FUNCTION[fqName=<no name provided>, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=null]
   MODIFIER_LIST[enum]
+    CONTEXT_PARAMETER_LIST
+      VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
+        TYPE_REFERENCE
+          USER_TYPE
+            REFERENCE_EXPRESSION[referencedName=A]

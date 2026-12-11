@@ -870,7 +870,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      * the `class` keyword, which [parseCommonDeclaration] parses as a class with an error.
      */
     private fun atClassAfterModifierList(modifierDetector: ModifierDetector?): Boolean =
-        atSet(CLASS_INTERFACE_OBJECT_SET) || modifierDetector?.isEnumDetected == true && at(KotlinSyntaxElementTypes.IDENTIFIER)
+        atSet(CLASS_INTERFACE_OBJECT_SET) || modifierDetector?.isEnumDetected == true && tokenId == KotlinSyntaxTokenIds.IDENTIFIER
 
     private fun tryParseModifier(
         modifierDetector: ModifierDetector?,
