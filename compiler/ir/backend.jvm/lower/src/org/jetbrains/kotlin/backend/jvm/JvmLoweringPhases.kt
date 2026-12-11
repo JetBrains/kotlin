@@ -35,6 +35,8 @@ private val jvmFilePhases = createFilePhases(
     ::JvmOverloadsAnnotationLowering,
     ::MainMethodGenerationLowering,
 
+    ::PrepareCallableReferencesForInlining,
+    ::MarkEscapingPrivateInlineFunctions,
     ::AnnotationLowering,
     ::JvmAnnotationImplementationLowering,
     ::PolymorphicSignatureLowering,
@@ -43,7 +45,6 @@ private val jvmFilePhases = createFilePhases(
     ::JvmLateinitLowering,
     ::JvmInventNamesForLocalClasses,
 
-    ::PrepareCallableReferencesForInlining,
     ::DirectInvokeLowering,
     ::FunctionReferenceLowering,
 
