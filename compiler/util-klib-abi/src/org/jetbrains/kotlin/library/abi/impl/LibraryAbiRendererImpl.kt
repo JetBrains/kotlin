@@ -214,9 +214,9 @@ internal class AbiRendererImpl(
                         }
                     }
                     is AbiType.Union -> {
-                        type.types.joinTo(this, separator = " | ", prefix = "(", postfix = ")") {
-                            appendType(it)
-                            ""
+                        type.types.forEachIndexed { index, type ->
+                            if (index != 0) append(" | ")
+                            appendType(type)
                         }
                     }
                     is AbiType.Dynamic -> append("dynamic")
