@@ -164,7 +164,8 @@ public interface CompilationUnitModelOrBuilder extends
 
   /**
    * <pre>
-   * The compiler version the compilation runs with, absent when the lookup fails
+   * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+   * absent when its lookup yields none
    * </pre>
    *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -173,7 +174,8 @@ public interface CompilationUnitModelOrBuilder extends
   boolean hasCompilerVersion();
   /**
    * <pre>
-   * The compiler version the compilation runs with, absent when the lookup fails
+   * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+   * absent when its lookup yields none
    * </pre>
    *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -182,7 +184,8 @@ public interface CompilationUnitModelOrBuilder extends
   org.jetbrains.kotlin.importmodels.proto.Version getCompilerVersion();
   /**
    * <pre>
-   * The compiler version the compilation runs with, absent when the lookup fails
+   * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+   * absent when its lookup yields none
    * </pre>
    *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -191,8 +194,7 @@ public interface CompilationUnitModelOrBuilder extends
 
   /**
    * <pre>
-   * The Gradle name of the target owning the compilation, absent when it has none;
-   * the plain Kotlin/JVM target's name is empty
+   * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
    * </pre>
    *
    * <code>string target_name = 9;</code>
@@ -201,8 +203,7 @@ public interface CompilationUnitModelOrBuilder extends
   boolean hasTargetName();
   /**
    * <pre>
-   * The Gradle name of the target owning the compilation, absent when it has none;
-   * the plain Kotlin/JVM target's name is empty
+   * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
    * </pre>
    *
    * <code>string target_name = 9;</code>
@@ -211,8 +212,7 @@ public interface CompilationUnitModelOrBuilder extends
   java.lang.String getTargetName();
   /**
    * <pre>
-   * The Gradle name of the target owning the compilation, absent when it has none;
-   * the plain Kotlin/JVM target's name is empty
+   * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
    * </pre>
    *
    * <code>string target_name = 9;</code>

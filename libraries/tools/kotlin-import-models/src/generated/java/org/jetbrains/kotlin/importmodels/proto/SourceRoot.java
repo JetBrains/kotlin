@@ -296,7 +296,7 @@ private static final long serialVersionUID = 0L;
   private boolean isPureKotlin_ = false;
   /**
    * <pre>
-   * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+   * True when the root contains and could compile only Kotlin source files; a resource root is never pure
    * </pre>
    *
    * <code>bool is_pure_kotlin = 3;</code>
@@ -308,7 +308,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+   * True when the root contains and could compile only Kotlin source files; a resource root is never pure
    * </pre>
    *
    * <code>bool is_pure_kotlin = 3;</code>
@@ -849,7 +849,7 @@ private static final long serialVersionUID = 0L;
     private boolean isPureKotlin_ ;
     /**
      * <pre>
-     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * True when the root contains and could compile only Kotlin source files; a resource root is never pure
      * </pre>
      *
      * <code>bool is_pure_kotlin = 3;</code>
@@ -861,7 +861,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * True when the root contains and could compile only Kotlin source files; a resource root is never pure
      * </pre>
      *
      * <code>bool is_pure_kotlin = 3;</code>
@@ -873,7 +873,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * True when the root contains and could compile only Kotlin source files; a resource root is never pure
      * </pre>
      *
      * <code>bool is_pure_kotlin = 3;</code>
@@ -889,7 +889,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * True when the root contains and could compile only Kotlin source files; a resource root is never pure
      * </pre>
      *
      * <code>bool is_pure_kotlin = 3;</code>

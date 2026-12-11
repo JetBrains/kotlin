@@ -101,7 +101,7 @@ public object SourceRootKt {
 
     /**
      * ```
-     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * True when the root contains and could compile only Kotlin source files; a resource root is never pure
      * ```
      *
      * `bool is_pure_kotlin = 3;`
@@ -115,7 +115,7 @@ public object SourceRootKt {
       }
     /**
      * ```
-     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * True when the root contains and could compile only Kotlin source files; a resource root is never pure
      * ```
      *
      * `bool is_pure_kotlin = 3;`
@@ -125,7 +125,7 @@ public object SourceRootKt {
     }
     /**
      * ```
-     * True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+     * True when the root contains and could compile only Kotlin source files; a resource root is never pure
      * ```
      *
      * `bool is_pure_kotlin = 3;`

@@ -123,8 +123,7 @@ class KotlinImportModelProducerTest {
         assertEquals("main", model.name)
         assertEquals(CompilationUnitModel.Platform.PLATFORM_JVM, model.platform)
         assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN, model.purpose)
-        // The plain JVM target's name is empty, so the unit carries no target name
-        assertFalse(model.hasTargetName())
+        assertEquals("jvm", model.targetName)
         // A version distinct from KGP's own proves the model echoes the task's, not the plugin's
         assertVersionEquals(pinnedCompilerVersion, model.compilerVersion)
 
@@ -209,6 +208,103 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
+    fun `answers TEST for a suite whose Java directories are empty`() {
+        val project = buildProjectWithJvm {
+            extensions.getByType(TestingExtension::class.java).suites
+                .register("suiteUnderTest", JvmTestSuite::class.java) { suite ->
+                    suite.sources.java.setSrcDirs(emptyList<String>())
+                }
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST, producer.serveCompilationUnit(project, "suiteUnderTest").purpose)
+    }
+
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    @Test
+    fun `answers TEST for a compilation sharing source roots with a differently named suite`() {
+        val project = buildProjectWithJvm {
+            extensions.getByType(JavaPluginExtension::class.java).sourceSets.create("shared")
+            extensions.getByType(JavaPluginExtension::class.java).sourceSets.create("unrelated")
+            kotlinExtension.sourceSets.getByName("shared").generatedKotlin.srcDir("src/shared/generated")
+            extensions.getByType(TestingExtension::class.java).suites
+                .register("suiteUnderTest", JvmTestSuite::class.java) { suite ->
+                    suite.sources.java.setSrcDirs(listOf(project.file("src/shared/generated/jvm")))
+                }
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST, producer.serveCompilationUnit(project, "shared").purpose)
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST, producer.serveCompilationUnit(project, "suiteUnderTest").purpose)
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_UNSPECIFIED, producer.serveCompilationUnit(project, "unrelated").purpose)
+    }
+
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    @Test
+    fun `answers TEST for a compilation sharing only a generated root with a differently named suite`() {
+        val project = buildProjectWithJvm {
+            extensions.getByType(JavaPluginExtension::class.java).sourceSets.create("shared")
+            extensions.getByType(TestingExtension::class.java).suites
+                .register("suiteUnderTest", JvmTestSuite::class.java) { suite ->
+                    suite.sources.java.setSrcDirs(emptyList<String>())
+                }
+            kotlinExtension.sourceSets.getByName("shared").generatedKotlin.setSrcDirs(listOf(project.file("src/shared/generated")))
+            kotlinExtension.sourceSets.getByName("suiteUnderTest").generatedKotlin.setSrcDirs(listOf(project.file("src/shared/generated")))
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST, producer.serveCompilationUnit(project, "shared").purpose)
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST, producer.serveCompilationUnit(project, "suiteUnderTest").purpose)
+    }
+
+    @Test
+    fun `answers TEST for a compilation sharing only a Java root with a differently named suite`() {
+        val project = buildProjectWithJvm {
+            extensions.getByType(JavaPluginExtension::class.java).sourceSets.create("shared")
+            kotlinExtension.sourceSets.getByName("shared").kotlin.setSrcDirs(listOf(project.file("src/shared/kotlinOnly")))
+            extensions.getByType(TestingExtension::class.java).suites
+                .register("suiteUnderTest", JvmTestSuite::class.java) { suite ->
+                    suite.sources.java.setSrcDirs(listOf(project.file("src/shared/java")))
+                }
+            kotlinExtension.sourceSets.getByName("suiteUnderTest").kotlin.setSrcDirs(listOf(project.file("src/suiteUnderTest/kotlinOnly")))
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST, producer.serveCompilationUnit(project, "shared").purpose)
+    }
+
+    @Test
+    fun `answers TEST for a compilation whose root contains a suite's sources`() {
+        val project = buildProjectWithJvm {
+            extensions.getByType(JavaPluginExtension::class.java).sourceSets.create("custom")
+            kotlinExtension.sourceSets.getByName("custom").kotlin.setSrcDirs(listOf(project.file("src")))
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST, producer.serveCompilationUnit(project, "custom").purpose)
+    }
+
+    @Test
+    fun `answers TEST for a fixtures compilation a suite claims`() {
+        val project = buildProjectWithJvm {
+            plugins.apply("java-test-fixtures")
+            extensions.getByType(TestingExtension::class.java).suites
+                .register("suiteUnderTest", JvmTestSuite::class.java) { suite ->
+                    suite.sources.java.setSrcDirs(listOf(project.file("src/testFixtures/java")))
+                }
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST, producer.serveCompilationUnit(project, "testFixtures").purpose)
+    }
+
+    @Test
     fun `maps a target to its id key and wire platform`() {
         // The mapping's non-JVM branch serves no unit today; a KMP project's metadata target covers it,
         // and a named jvm target pins the key passthrough (the plain-JVM unit ids cover the name fallback)
@@ -256,8 +352,7 @@ class KotlinImportModelProducerTest {
 
     @Test
     fun `serves a named target's unit with its target name`() {
-        // The plain JVM target leaves the field unset; the production fills it for a named
-        // target's unit, which no served project provides yet
+        // No served project provides a named target's unit, so the test constructs one
         val project = buildProjectWithMPP { kotlin { jvm("desktop") } }
         project.evaluate()
 
@@ -397,9 +492,7 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
-    fun `serves a unit without the compiler version when its lookup fails`() {
-        // The version lookup resolves the build-tools classpath graph; a failure there must
-        // leave the unit served, its version absent
+    fun `answers a failed compiler-version lookup with INTERNAL_ERROR and its message`() {
         val project = buildProjectWithJvm { }
         project.evaluate()
         project.tasks.withType(KotlinCompile::class.java).configureEach { task ->
@@ -409,10 +502,9 @@ class KotlinImportModelProducerTest {
         }
         val producer = KotlinImportModelProducer(project)
 
-        val model = producer.serveMainCompilationUnit(project)
-
-        assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN, model.purpose)
-        assertFalse(model.hasCompilerVersion())
+        val compileTask = project.tasks.getByName("compileKotlin") as KotlinCompile
+        val failure = assertFailsWith<RuntimeException> { compileTask.kotlinCompilerVersion.get() }
+        assertMainUnitAnswersInternalError(project, producer, failure.message)
     }
 
     @Test
@@ -599,6 +691,10 @@ class KotlinImportModelProducerTest {
         // the message assertion below, not the type, pins it
         val compileTask = project.tasks.getByName("compileKotlin") as KotlinCompile
         val failure = assertFailsWith<RuntimeException> { compileTask.destinationDirectory.get() }
+        assertMainUnitAnswersInternalError(project, producer, failure.message)
+    }
+
+    private fun assertMainUnitAnswersInternalError(project: Project, producer: KotlinImportModelProducer, failureMessage: String?) {
         val error = Result.parseFrom(
             producer.serveRequest(
                 KotlinImportModelIds.COMPILATION_UNIT,
@@ -607,7 +703,7 @@ class KotlinImportModelProducerTest {
         ).error
 
         assertEquals(Error.Type.ERROR_TYPE_INTERNAL_ERROR, error.errorType)
-        assertEquals("Failed to produce Kotlin import model 'compilationUnit': ${failure.message}", error.errorMessage)
+        assertEquals("Failed to produce Kotlin import model 'compilationUnit': $failureMessage", error.errorMessage)
     }
 
     @Test

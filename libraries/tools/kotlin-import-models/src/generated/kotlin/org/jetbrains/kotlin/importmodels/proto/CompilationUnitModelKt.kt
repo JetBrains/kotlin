@@ -338,7 +338,8 @@ public object CompilationUnitModelKt {
 
     /**
      * ```
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * ```
      *
      * `.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;`
@@ -352,7 +353,8 @@ public object CompilationUnitModelKt {
       }
     /**
      * ```
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * ```
      *
      * `.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;`
@@ -362,7 +364,8 @@ public object CompilationUnitModelKt {
     }
     /**
      * ```
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * ```
      *
      * `.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;`
@@ -376,8 +379,7 @@ public object CompilationUnitModelKt {
 
     /**
      * ```
-     * The Gradle name of the target owning the compilation, absent when it has none;
-     * the plain Kotlin/JVM target's name is empty
+     * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
      * ```
      *
      * `string target_name = 9;`
@@ -391,8 +393,7 @@ public object CompilationUnitModelKt {
       }
     /**
      * ```
-     * The Gradle name of the target owning the compilation, absent when it has none;
-     * the plain Kotlin/JVM target's name is empty
+     * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
      * ```
      *
      * `string target_name = 9;`
@@ -402,8 +403,7 @@ public object CompilationUnitModelKt {
     }
     /**
      * ```
-     * The Gradle name of the target owning the compilation, absent when it has none;
-     * the plain Kotlin/JVM target's name is empty
+     * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
      * ```
      *
      * `string target_name = 9;`
