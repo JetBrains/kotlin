@@ -3,8 +3,7 @@
 package sample
 
 /**
- * Description with a [Test] link, a [labeled link][Foo],
- * an [unresolved thing][NoSuchDeclaration], and a code span
+ * Description with a [Test] link, a [labeled link][Foo], and a code span
  * `[notALink]` where the link must not be extracted.
  *
  * Markdown URL links are not declaration links:

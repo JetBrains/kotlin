@@ -57,6 +57,7 @@ class LinkableContentTest : BaseAbstractTest() {
                     analysisPlatform = "jvm"
                     dependentSourceSets = setOf(common.value.sourceSetID, jvmAndJsSecondCommonMain.value.sourceSetID)
                     sourceRoots = listOf(Paths.get("$testDataDir/jvmMain/kotlin").toString())
+                    classpath = listOfNotNull(jvmStdlibPath)
                     includes = listOf(Paths.get("$includesDir/include1.md").toString())
                 }
             }

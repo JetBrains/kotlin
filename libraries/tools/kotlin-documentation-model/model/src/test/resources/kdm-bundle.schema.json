@@ -1117,9 +1117,6 @@
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocumentationElement.Link.Target.TypeParameter"
                 },
                 {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocumentationElement.Link.Target.Unresolved"
-                },
-                {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocumentationElement.Link.Target.ValueParameter"
                 }
             ]
@@ -1189,23 +1186,6 @@
                 "kind",
                 "index",
                 "containerElementId"
-            ],
-            "additionalProperties": false
-        },
-        "org.jetbrains.kotlin.documentation.KdDocumentationElement.Link.Target.Unresolved": {
-            "type": "object",
-            "properties": {
-                "kind": {
-                    "type": "string",
-                    "const": "unresolved"
-                },
-                "link": {
-                    "type": "string"
-                }
-            },
-            "required": [
-                "kind",
-                "link"
             ],
             "additionalProperties": false
         },

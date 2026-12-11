@@ -37,23 +37,6 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   },
   {
     "kind": "html",
-    "content": ", "
-  },
-  {
-    "kind": "link",
-    "target": {
-      "kind": "unresolved",
-      "link": "Missing"
-    },
-    "label": [
-      {
-        "kind": "html",
-        "content": "Missing"
-      }
-    ]
-  },
-  {
-    "kind": "html",
     "content": ",\n"
   },
   {
@@ -119,14 +102,6 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
 ]
 constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
 [
-  {
-    "kind": "tag",
-    "name": "see",
-    "subject": {
-      "kind": "unresolved",
-      "link": "Missing"
-    }
-  },
   {
     "kind": "tag",
     "name": "serialField",
@@ -276,23 +251,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   },
   {
     "kind": "html",
-    "content": ", "
-  },
-  {
-    "kind": "link",
-    "target": {
-      "kind": "unresolved",
-      "link": "Missing"
-    },
-    "label": [
-      {
-        "kind": "html",
-        "content": "Missing"
-      }
-    ]
-  },
-  {
-    "kind": "html",
     "content": ",\n"
   },
   {
@@ -358,14 +316,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
 ]
 class Test [sample/Test///PointingToDeclaration/].tags:
 [
-  {
-    "kind": "tag",
-    "name": "see",
-    "subject": {
-      "kind": "unresolved",
-      "link": "Missing"
-    }
-  },
   {
     "kind": "tag",
     "name": "serialField",

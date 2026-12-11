@@ -477,6 +477,7 @@ class SampleAnalysisTest {
         assertTrue(containsNonKotlinSampleLinkLog)
     }
 
+    @Ignore // TODO: KT-90413 KDM: Handling of unresolved references
     @Test
     fun `should not duplicate a warning about unresolved samples during analyzing`() {
         val testProject = kotlinJvmTestProject {

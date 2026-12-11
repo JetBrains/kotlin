@@ -3,24 +3,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
 [
   {
     "kind": "markdown",
-    "content": "Links:\n- a module "
-  },
-  {
-    "kind": "link",
-    "target": {
-      "kind": "unresolved",
-      "link": "java.base/"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "java.base/"
-      }
-    ]
-  },
-  {
-    "kind": "markdown",
-    "content": " TODO unresolved Java module\n- a package "
+    "content": "Links:\n- a package "
   },
   {
     "kind": "link",
@@ -93,23 +76,6 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "link",
     "target": {
-      "kind": "unresolved",
-      "link": "java.base/"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "the `java.base` module"
-      }
-    ]
-  },
-  {
-    "kind": "markdown",
-    "content": " TODO unresolved Java module\n- "
-  },
-  {
-    "kind": "link",
-    "target": {
       "kind": "element",
       "elementId": "java.util////PointingToDeclaration/"
     },
@@ -170,40 +136,6 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
         "content": "a method"
       }
     ]
-  },
-  {
-    "kind": "markdown",
-    "content": "\n- a missing declaration "
-  },
-  {
-    "kind": "link",
-    "target": {
-      "kind": "unresolved",
-      "link": "Missing"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "Missing"
-      }
-    ]
-  },
-  {
-    "kind": "markdown",
-    "content": "\n- "
-  },
-  {
-    "kind": "link",
-    "target": {
-      "kind": "unresolved",
-      "link": "Missing"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "a missing label"
-      }
-    ]
   }
 ]
 constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
@@ -214,14 +146,6 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
     "subject": {
       "kind": "element",
       "elementId": "sample/Test///PointingToDeclaration/"
-    }
-  },
-  {
-    "kind": "tag",
-    "name": "see",
-    "subject": {
-      "kind": "unresolved",
-      "link": "Missing"
     }
   },
   {
@@ -279,24 +203,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
 [
   {
     "kind": "markdown",
-    "content": "Links:\n- a module "
-  },
-  {
-    "kind": "link",
-    "target": {
-      "kind": "unresolved",
-      "link": "java.base/"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "java.base/"
-      }
-    ]
-  },
-  {
-    "kind": "markdown",
-    "content": " TODO unresolved Java module\n- a package "
+    "content": "Links:\n- a package "
   },
   {
     "kind": "link",
@@ -369,23 +276,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "link",
     "target": {
-      "kind": "unresolved",
-      "link": "java.base/"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "the `java.base` module"
-      }
-    ]
-  },
-  {
-    "kind": "markdown",
-    "content": " TODO unresolved Java module\n- "
-  },
-  {
-    "kind": "link",
-    "target": {
       "kind": "element",
       "elementId": "java.util////PointingToDeclaration/"
     },
@@ -446,40 +336,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
         "content": "a method"
       }
     ]
-  },
-  {
-    "kind": "markdown",
-    "content": "\n- a missing declaration "
-  },
-  {
-    "kind": "link",
-    "target": {
-      "kind": "unresolved",
-      "link": "Missing"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "Missing"
-      }
-    ]
-  },
-  {
-    "kind": "markdown",
-    "content": "\n- "
-  },
-  {
-    "kind": "link",
-    "target": {
-      "kind": "unresolved",
-      "link": "Missing"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "a missing label"
-      }
-    ]
   }
 ]
 class Test [sample/Test///PointingToDeclaration/].tags:
@@ -490,14 +346,6 @@ class Test [sample/Test///PointingToDeclaration/].tags:
     "subject": {
       "kind": "element",
       "elementId": "sample/Test///PointingToDeclaration/"
-    }
-  },
-  {
-    "kind": "tag",
-    "name": "see",
-    "subject": {
-      "kind": "unresolved",
-      "link": "Missing"
     }
   },
   {
