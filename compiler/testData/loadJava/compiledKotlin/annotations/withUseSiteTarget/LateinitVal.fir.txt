@@ -21,6 +21,9 @@ public final class C : R|kotlin/Any| {
     @PROPERTY:R|test/A|(value = String(property)) public final lateinit val propertyAndSetterParameter: R|kotlin/String|
         public get(): R|kotlin/String|
 
+    @PROPERTY:R|test/A|(value = String(property)) public final lateinit val propertyAndParameterOfDeclaredSetter: R|kotlin/String|
+        public get(): R|kotlin/String|
+
     public final lateinit val noAnnotations: R|kotlin/String|
         public get(): R|kotlin/String|
 

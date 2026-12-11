@@ -13,5 +13,10 @@ class C {
     @setparam:B(["parameter"])
     lateinit val propertyAndSetterParameter: String
 
+    @A("property")
+    @setparam:B(["parameter"])
+    lateinit val propertyAndParameterOfDeclaredSetter: String
+        internal set
+
     lateinit val noAnnotations: String
 }
