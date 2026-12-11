@@ -758,12 +758,18 @@ fun Project.publishShadowedJar(
             classifier = jarTask.flatMap { it.archiveClassifier }
         )
 
+        // KT-92601: embedded libraries (e.g. org.tukaani.xz) are multi-release; without this flag
+        // the JVM ignores their META-INF/versions/9 optimized classes.
+        manifest.attributes("Multi-Release" to "true")
+
         from(baselineShadowJarTask.map { task -> zipTree(task.archiveFile.get()) }) {
             exclude("META-INF/MANIFEST.MF")
+            exclude(STRAY_VAR_HANDLE_WRAPPER_IMPL)
         }
 
         from(specificShadowJarTask.map { task -> zipTree(task.archiveFile.get()) }) {
             exclude("META-INF/MANIFEST.MF")
+            exclude(STRAY_VAR_HANDLE_WRAPPER_IMPL)
         }
     }
 
@@ -795,6 +801,12 @@ fun Project.publishShadowedJar(
 }
 
 private const val EMBEDDABLE_BASELINE_TASK_NAME = "embeddableBaselineJar"
+
+// Stray Java 9 class without a base copy and without its supertype from IJ-platform dependency (via compiler deps).
+// KGP is not using it.
+// TODO: remove in KT-70247
+private const val STRAY_VAR_HANDLE_WRAPPER_IMPL =
+    "META-INF/versions/9/org/jetbrains/kotlin/com/intellij/concurrency/VarHandleWrapperImpl.class"
 
 fun Project.addBomCheckTask() {
     val checkBomTask = tasks.register("checkGradlePluginsBom") {
