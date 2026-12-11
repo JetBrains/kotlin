@@ -190,7 +190,7 @@ public final class org/jetbrains/kotlin/syntax/KotlinSyntaxTokenIds {
 	public static final field CONST_MODIFIER I
 	public static final field CONTEXT_KEYWORD I
 	public static final field CONTINUE_KEYWORD I
-	public static final field CONTRACT_MODIFIER I
+	public static final field CONTRACT_KEYWORD I
 	public static final field CROSSINLINE_MODIFIER I
 	public static final field DANGLING_NEWLINE I
 	public static final field DATA_MODIFIER I

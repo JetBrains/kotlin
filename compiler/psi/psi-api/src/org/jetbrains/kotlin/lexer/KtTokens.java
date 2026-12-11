@@ -133,9 +133,9 @@ public interface KtTokens {
     int CATCH_KEYWORD_Id = KotlinSyntaxTokenIds.CATCH_KEYWORD;
     int DYNAMIC_KEYWORD_Id = KotlinSyntaxTokenIds.DYNAMIC_KEYWORD;
     int FINALLY_KEYWORD_Id = KotlinSyntaxTokenIds.FINALLY_KEYWORD;
+    int CONTRACT_KEYWORD_Id = KotlinSyntaxTokenIds.CONTRACT_KEYWORD;
     int ABSTRACT_KEYWORD_Id = KotlinSyntaxTokenIds.ABSTRACT_MODIFIER;
     int ENUM_KEYWORD_Id = KotlinSyntaxTokenIds.ENUM_MODIFIER;
-    int CONTRACT_KEYWORD_Id = KotlinSyntaxTokenIds.CONTRACT_MODIFIER;
     int OPEN_KEYWORD_Id = KotlinSyntaxTokenIds.OPEN_MODIFIER;
     int INNER_KEYWORD_Id = KotlinSyntaxTokenIds.INNER_MODIFIER;
     int OVERRIDE_KEYWORD_Id = KotlinSyntaxTokenIds.OVERRIDE_MODIFIER;
@@ -305,10 +305,10 @@ public interface KtTokens {
     @NotNull KtKeywordToken CATCH_KEYWORD     = KtKeywordToken.softKeyword("catch", CATCH_KEYWORD_Id);
     @NotNull KtKeywordToken DYNAMIC_KEYWORD   = KtKeywordToken.softKeyword("dynamic", DYNAMIC_KEYWORD_Id);
     @NotNull KtKeywordToken FINALLY_KEYWORD   = KtKeywordToken.softKeyword("finally", FINALLY_KEYWORD_Id);
+    @NotNull KtKeywordToken CONTRACT_KEYWORD  = KtKeywordToken.softKeyword("contract", CONTRACT_KEYWORD_Id);
 
     @NotNull KtModifierKeywordToken ABSTRACT_KEYWORD  = KtModifierKeywordToken.softKeywordModifier("abstract", ABSTRACT_KEYWORD_Id);
     @NotNull KtModifierKeywordToken ENUM_KEYWORD      = KtModifierKeywordToken.softKeywordModifier("enum", ENUM_KEYWORD_Id);
-    @NotNull KtModifierKeywordToken CONTRACT_KEYWORD  = KtModifierKeywordToken.softKeywordModifier("contract", CONTRACT_KEYWORD_Id);
     @NotNull KtModifierKeywordToken OPEN_KEYWORD      = KtModifierKeywordToken.softKeywordModifier("open", OPEN_KEYWORD_Id);
     @NotNull KtModifierKeywordToken INNER_KEYWORD     = KtModifierKeywordToken.softKeywordModifier("inner", INNER_KEYWORD_Id);
     @NotNull KtModifierKeywordToken OVERRIDE_KEYWORD  = KtModifierKeywordToken.softKeywordModifier("override", OVERRIDE_KEYWORD_Id);

@@ -1020,7 +1020,7 @@ internal open class KotlinExpressionParsing(
     }
 
     fun parseContractDescriptionBlock() {
-        require(atWithRemap(KotlinSyntaxElementTypes.CONTRACT_MODIFIER))
+        require(atWithRemap(KotlinSyntaxElementTypes.CONTRACT_KEYWORD))
 
         advance() // CONTRACT_KEYWORD
 
