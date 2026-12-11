@@ -111,10 +111,9 @@ fun main(args: Array<String>) {
                     )
                 }
             }
-            // TODO: uncomment after OSIP-1363 is done
-            //testClass<AbstractPhasedJvmDiagnosticMultiplatformParsingTest> {
-            //    phasedModel(allowKts = false)
-            //}
+            testClass<AbstractPhasedJvmDiagnosticKmpTreeTest> {
+                phasedModel(allowKts = false)
+            }
             testClass<AbstractPhasedJvmDiagnosticLightTreeTest> {
                 phasedModel(allowKts = false)
             }

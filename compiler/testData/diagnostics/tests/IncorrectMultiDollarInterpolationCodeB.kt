@@ -10,16 +10,16 @@
 // string literal kinds: single-line, multi-line
 fun emptyInterpolation() {
     "${<!SYNTAX!><!>}"
-    <!UNSUPPORTED_FEATURE{LT}!>$"${<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"$${<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"$$$${<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"$$$$$$$${<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"${<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"$${<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"$$$${<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"$$$$$$$${<!SYNTAX!><!>}"<!>
 
     """${<!SYNTAX!><!>}"""
-    <!UNSUPPORTED_FEATURE{LT}!>$"""${<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"""$${<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"""$$$${<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"""$$$$$$$${<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"""${<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"""$${<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"""$$$${<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"""$$$$$$$${<!SYNTAX!><!>}"""<!>
 }
 
 // interpolation prefix length: 0, 1, 2, 4, 8
@@ -27,16 +27,16 @@ fun emptyInterpolation() {
 // string literal kinds: single-line, multi-line
 fun blankInterpolation() {
     "${<!SYNTAX!><!>    }"
-    <!UNSUPPORTED_FEATURE{LT}!>$"${<!SYNTAX!><!>    }"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"$${<!SYNTAX!><!>    }"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"$$$${<!SYNTAX!><!>    }"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"$$$$$$$${<!SYNTAX!><!>    }"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"${<!SYNTAX!><!>    }"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"$${<!SYNTAX!><!>    }"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"$$$${<!SYNTAX!><!>    }"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"$$$$$$$${<!SYNTAX!><!>    }"<!>
 
     """${<!SYNTAX!><!>    }"""
-    <!UNSUPPORTED_FEATURE{LT}!>$"""${<!SYNTAX!><!>    }"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"""$${<!SYNTAX!><!>    }"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"""$$$${<!SYNTAX!><!>    }"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"""$$$$$$$${<!SYNTAX!><!>    }"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"""${<!SYNTAX!><!>    }"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"""$${<!SYNTAX!><!>    }"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"""$$$${<!SYNTAX!><!>    }"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"""$$$$$$$${<!SYNTAX!><!>    }"""<!>
 }
 
 // interpolation prefix length: 0, 1, 2, 4, 8
@@ -45,24 +45,24 @@ fun blankInterpolation() {
 fun linebreakInterpolation() {
     "${<!SYNTAX!><!>
     }"
-    <!UNSUPPORTED_FEATURE{LT}!>$"${<!SYNTAX!><!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"${<!SYNTAX!><!>
     }"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"$${<!SYNTAX!><!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"$${<!SYNTAX!><!>
     }"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"$$$${<!SYNTAX!><!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"$$$${<!SYNTAX!><!>
     }"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"$$$$$$$${<!SYNTAX!><!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"$$$$$$$${<!SYNTAX!><!>
     }"<!>
 
     """${<!SYNTAX!><!>
     }"""
-    <!UNSUPPORTED_FEATURE{LT}!>$"""${<!SYNTAX!><!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"""${<!SYNTAX!><!>
     }"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"""$${<!SYNTAX!><!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"""$${<!SYNTAX!><!>
     }"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"""$$$${<!SYNTAX!><!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"""$$$${<!SYNTAX!><!>
     }"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"""$$$$$$$${<!SYNTAX!><!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"""$$$$$$$${<!SYNTAX!><!>
     }"""<!>
 }
 
@@ -119,10 +119,10 @@ fun interpolationOfMisplacedDollar() {
     <!UNSUPPORTED_FEATURE!>$$$$$$$$"$$$$$$$$<!UNRESOLVED_REFERENCE!>`$`<!>"<!>
 
     "${<!SYNTAX!><!>$<!SYNTAX!><!>}"
-    <!UNSUPPORTED_FEATURE{LT}!>$"${<!SYNTAX!><!>$<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"$${<!SYNTAX!><!>$<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"${<!SYNTAX!><!>$<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"$${<!SYNTAX!><!>$<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"<!>
 
 
     """$<!UNRESOLVED_REFERENCE!>`$`<!>"""
@@ -132,10 +132,10 @@ fun interpolationOfMisplacedDollar() {
     <!UNSUPPORTED_FEATURE!>$$$$$$$$"""$$$$$$$$<!UNRESOLVED_REFERENCE!>`$`<!>"""<!>
 
     """${<!SYNTAX!><!>$<!SYNTAX!><!>}"""
-    <!UNSUPPORTED_FEATURE{LT}!>$"""${<!SYNTAX!><!>$<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"""$${<!SYNTAX!><!>$<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"""$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"""$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"""${<!SYNTAX!><!>$<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"""$${<!SYNTAX!><!>$<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"""$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"""$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"""<!>
 }
 
 // interpolation prefix length: 0, 1, 2, 4, 8
@@ -149,10 +149,10 @@ fun interpolationOfMisplacedInterpolation() {
     <!UNSUPPORTED_FEATURE!>$$$$$$$$"$$$$$$$$<!UNRESOLVED_REFERENCE!>`$$$$$$$$value`<!>"<!>
 
     "${<!SYNTAX!><!>$value<!SYNTAX!><!>}"
-    <!UNSUPPORTED_FEATURE{LT}!>$"${<!SYNTAX!><!>$value<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"$${<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"${<!SYNTAX!><!>$value<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"$${<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"<!>
 
 
     """$<!UNRESOLVED_REFERENCE!>`$value`<!>"""
@@ -162,10 +162,10 @@ fun interpolationOfMisplacedInterpolation() {
     <!UNSUPPORTED_FEATURE!>$$$$$$$$"""$$$$$$$$<!UNRESOLVED_REFERENCE!>`$$$$$$$$value`<!>"""<!>
 
     """${<!SYNTAX!><!>$value<!SYNTAX!><!>}"""
-    <!UNSUPPORTED_FEATURE{LT}!>$"""${<!SYNTAX!><!>$value<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"""$${<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"""$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"""$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"""${<!SYNTAX!><!>$value<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"""$${<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"""$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"""$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"""<!>
 }
 
 // interpolation prefix length: 0, 1, 2, 4, 8
@@ -173,16 +173,16 @@ fun interpolationOfMisplacedInterpolation() {
 // string literal kinds: single-line, multi-line
 fun interpolationOfIncorrectExpression() {
     "${42 +<!SYNTAX!><!>}"
-    <!UNSUPPORTED_FEATURE{LT}!>$"${42 +<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"$${42 +<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"$$$${42 +<!SYNTAX!><!>}"<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"$$$$$$$${42 +<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"${42 +<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"$${42 +<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"$$$${42 +<!SYNTAX!><!>}"<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"$$$$$$$${42 +<!SYNTAX!><!>}"<!>
 
     """${42 +<!SYNTAX!><!>}"""
-    <!UNSUPPORTED_FEATURE{LT}!>$"""${42 +<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$"""$${42 +<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$"""$$$${42 +<!SYNTAX!><!>}"""<!>
-    <!UNSUPPORTED_FEATURE{LT}!>$$$$$$$$"""$$$$$$$${42 +<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$"""${42 +<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$"""$${42 +<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$"""$$$${42 +<!SYNTAX!><!>}"""<!>
+    <!UNSUPPORTED_FEATURE{LT;KMP}!>$$$$$$$$"""$$$$$$$${42 +<!SYNTAX!><!>}"""<!>
 }
 
 val runTimeConstant get() = 42
