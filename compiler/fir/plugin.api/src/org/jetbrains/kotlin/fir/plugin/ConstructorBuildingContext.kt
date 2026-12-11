@@ -33,7 +33,9 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.fir.types.constructType
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.callableIdForConstructor
 import org.jetbrains.kotlin.types.Variance
@@ -194,7 +196,21 @@ private fun FirConstructor.tryPopulatingNoArgDelegatingConstructorCall(session: 
 public fun FirClassSymbol<*>.tryGeneratingNoArgDelegatingConstructorCall(session: FirSession): FirDelegatedConstructorCall? {
     return buildDelegatedConstructorCall {
         val superClassSymbol = getSuperClassSymbolOrAny(session) ?: return null
-        constructedTypeRef = superClassSymbol.defaultType().toFirResolvedTypeRef()
+        val selfTypeParameters = typeParameterSymbols
+        val superTypeParameters = superClassSymbol.typeParameterSymbols
+        // Here we try to guess how type arguments may look like. In fact, it may work properly only in two cases:
+        // - when self & super type parameters match each other (same size and order)
+        // - when super type parameters are empty
+        // In all other cases we generate invalid IR, because self type parameters are in fact inaccessible here
+        val typeParameters = if (selfTypeParameters.size != superTypeParameters.size) superTypeParameters else selfTypeParameters
+        constructedTypeRef = superClassSymbol.constructType(
+            typeArguments = typeParameters.map {
+                ConeTypeParameterType(
+                    it.toLookupTag(),
+                    isMarkedNullable = false
+                )
+            }.toTypedArray()
+        ).toFirResolvedTypeRef()
         val superConstructorSymbol = superClassSymbol.declaredMemberScope(session, memberRequiredPhase = null)
             .getDeclaredConstructors()
             .firstOrNull { it.valueParameterSymbols.isEmpty() } ?: return null

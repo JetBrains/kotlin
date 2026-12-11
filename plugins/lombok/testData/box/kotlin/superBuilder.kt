@@ -1,4 +1,5 @@
 // ISSUE: KT-86149
+// DUMP_IR
 
 import lombok.experimental.SuperBuilder
 import kotlin.test.assertEquals
