@@ -17,25 +17,25 @@ class KlibEntrySnapshot(
  *
  * [packageName] is not unique: a package may have several fragments, also across klibs.
  *
- * [classInfos] and [packageMemberNames] include only accessible classes and non-private package members.
+ * [classSnapshots] includes only accessible classes, and [KlibPackageSnapshot.packageMemberNames] only non-private package members.
  */
 class KlibFileSnapshot(
     val packageName: FqName,
-    val contentHash: Long,
+    val classSnapshots: List<KlibClassSnapshot>,
+    val packageSnapshot: KlibPackageSnapshot,
+) {
+    // TODO(KT-92173): Compute hash from proto
+    val contentHash: Long = packageSnapshot.contentHash + classSnapshots.sumOf { it.contentHash }
+}
 
-    val classInfos: List<KlibClassInfo>,
-    val packageMemberNames: Set<String>,
-
-    val classMemberLevelSnapshot: KlibFileInfo?,
-)
-
-class KlibFileInfo(
-    val packageName: FqName,
-    val packageFragmentProto: ByteArray,
-)
-
-class KlibClassInfo(
+class KlibClassSnapshot(
     val classId: ClassId,
+    val contentHash: Long,
     val supertypes: List<ClassId>,
 )
 
+class KlibPackageSnapshot(
+    val packageName: FqName,
+    val contentHash: Long,
+    val packageMemberNames: Set<String>,
+)

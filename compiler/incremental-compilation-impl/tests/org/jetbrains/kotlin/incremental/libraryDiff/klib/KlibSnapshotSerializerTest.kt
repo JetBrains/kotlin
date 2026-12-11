@@ -5,24 +5,32 @@
 
 package org.jetbrains.kotlin.incremental.libraryDiff.klib
 
-import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity
-import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity.CLASS_LEVEL
-import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity.CLASS_MEMBER_LEVEL
 import org.jetbrains.kotlin.incremental.storage.fromByteArray
 import org.jetbrains.kotlin.incremental.storage.toByteArray
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Named
-import org.junit.jupiter.api.Named.named
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.MethodSource
+import org.junit.jupiter.api.Test
 
 class KlibSnapshotSerializerTest {
 
-    @ParameterizedTest(name = "{0}: {displayName}")
-    @MethodSource("snapshots")
-    fun `test KlibSnapshotExternalizer`(originalSnapshot: KlibFileSnapshot) {
+    @Test
+    fun `test KlibSnapshotExternalizer`() {
+        val originalSnapshot = KlibFileSnapshot(
+            packageName = FqName("com.example"),
+            classSnapshots = listOf(
+                KlibClassSnapshot(
+                    ClassId.fromString("com/example/SomeClass"),
+                    contentHash = 1L,
+                    supertypes = listOf(ClassId.fromString("com/example/SomeInterface")),
+                ),
+                KlibClassSnapshot(ClassId.fromString("com/example/Outer.Nested"), contentHash = 2L, supertypes = emptyList()),
+            ),
+            packageSnapshot = KlibPackageSnapshot(
+                FqName("com.example"), contentHash = 3L, packageMemberNames = setOf("topLevelFunction", "topLevelProperty"),
+            ),
+        )
+
         val serializedSnapshot = KlibSnapshotExternalizer.toByteArray(originalSnapshot)
         val deserializedSnapshot = KlibSnapshotExternalizer.fromByteArray(serializedSnapshot)
 
@@ -30,38 +38,13 @@ class KlibSnapshotSerializerTest {
     }
 
     private fun assertSnapshotEquals(expected: KlibFileSnapshot, actual: KlibFileSnapshot) {
-        assertEquals(expected.contentHash, actual.contentHash)
         assertEquals(expected.packageName, actual.packageName)
-        assertEquals(expected.classInfos.map { it.classId to it.supertypes }, actual.classInfos.map { it.classId to it.supertypes })
-        assertEquals(expected.packageMemberNames, actual.packageMemberNames)
-        assertEquals(expected.classMemberLevelSnapshot?.packageName, actual.classMemberLevelSnapshot?.packageName)
         assertEquals(
-            expected.classMemberLevelSnapshot?.packageFragmentProto?.toList(),
-            actual.classMemberLevelSnapshot?.packageFragmentProto?.toList(),
+            expected.classSnapshots.map { Triple(it.classId, it.contentHash, it.supertypes) },
+            actual.classSnapshots.map { Triple(it.classId, it.contentHash, it.supertypes) },
         )
-    }
-
-    companion object {
-        @JvmStatic
-        fun snapshots(): List<Named<KlibFileSnapshot>> = ClassSnapshotGranularity.entries.map { granularity ->
-            named("[$granularity]", snapshot(granularity))
-        }
-
-        private fun snapshot(granularity: ClassSnapshotGranularity) = KlibFileSnapshot(
-            packageName = FqName("com.example"),
-            contentHash = 42L,
-            classInfos = listOf(
-                KlibClassInfo(
-                    ClassId.fromString("com/example/SomeClass"),
-                    supertypes = listOf(ClassId.fromString("com/example/SomeInterface"))
-                ),
-                KlibClassInfo(ClassId.fromString("com/example/Outer.Nested"), supertypes = emptyList()),
-            ),
-            packageMemberNames = setOf("topLevelFunction", "topLevelProperty"),
-            classMemberLevelSnapshot = when (granularity) {
-                CLASS_LEVEL -> null
-                CLASS_MEMBER_LEVEL -> KlibFileInfo(FqName("com.example"), byteArrayOf(1, 2, 3))
-            },
-        )
+        assertEquals(expected.packageSnapshot.packageName, actual.packageSnapshot.packageName)
+        assertEquals(expected.packageSnapshot.contentHash, actual.packageSnapshot.contentHash)
+        assertEquals(expected.packageSnapshot.packageMemberNames, actual.packageSnapshot.packageMemberNames)
     }
 }

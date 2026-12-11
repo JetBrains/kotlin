@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.incremental.libraryDiff.klib
 
-import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity.CLASS_LEVEL
-import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity.CLASS_MEMBER_LEVEL
 import org.jetbrains.kotlin.incremental.libraryDiff.klib.util.KlibSnapshotTestCommon
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -14,8 +12,6 @@ import org.junit.jupiter.api.Test
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 
 class KlibEntrySnapshotterTest : KlibSnapshotTestCommon() {
 
@@ -37,7 +33,6 @@ class KlibEntrySnapshotterTest : KlibSnapshotTestCommon() {
     fun testAccessibleClassesAndSupertypes() {
         val snapshots = snapshotKlib(classesAndPackageMembersDir).klibFileSnapshots.associateBy { it.sourceFilePath }
         val snapshot = snapshots.getValue("com/example/Classes.kt")
-        val classInfos = snapshot.classInfos.associateBy { it.classId }
 
         assertEquals(
             setOf(
@@ -47,11 +42,11 @@ class KlibEntrySnapshotterTest : KlibSnapshotTestCommon() {
                 "com/example/Outer",
                 "com/example/Outer.PublicNested"
             ),
-            classInfos.keys.mapTo(mutableSetOf()) { it.asString() },
+            snapshot.classSnapshots.mapTo(mutableSetOf()) { it.classId.asString() },
         )
         assertEquals(
             setOf(ClassId.fromString("com/example/Base"), ClassId.fromString("com/example/SomeInterface")),
-            classInfos.getValue(ClassId.fromString("com/example/Derived")).supertypes.toSet(),
+            snapshot.classSnapshots.single { it.classId == ClassId.fromString("com/example/Derived") }.supertypes.toSet(),
         )
     }
 
@@ -61,9 +56,9 @@ class KlibEntrySnapshotterTest : KlibSnapshotTestCommon() {
 
         assertEquals(
             setOf("publicFunction", "publicProperty", "internalFunction", "PublicTypeAlias"),
-            snapshots.getValue("com/example/TopLevel.kt").packageMemberNames,
+            snapshots.getValue("com/example/TopLevel.kt").packageSnapshot.packageMemberNames,
         )
-        assertEquals(emptySet(), snapshots.getValue("com/example/Classes.kt").packageMemberNames)
+        assertEquals(emptySet(), snapshots.getValue("com/example/Classes.kt").packageSnapshot.packageMemberNames)
     }
 
     @Test
@@ -71,22 +66,14 @@ class KlibEntrySnapshotterTest : KlibSnapshotTestCommon() {
         val snapshots = snapshotKlib(classesAndPackageMembersDir).klibFileSnapshots.associateBy { it.sourceFilePath }
         val snapshot = snapshots.getValue("com/example/ClassAndTopLevelMembers.kt")
 
-        assertEquals(listOf(ClassId.fromString("com/example/SomeClass")), snapshot.classInfos.map { it.classId })
-        assertEquals(setOf("topLevelFunction", "topLevelProperty"), snapshot.packageMemberNames)
-    }
-
-    @Test
-    fun testGranularity() {
-        snapshotKlib(classesAndPackageMembersDir, CLASS_MEMBER_LEVEL).klibFileSnapshots
-            .forEach { assertNotNull(it.classMemberLevelSnapshot) }
-        snapshotKlib(classesAndPackageMembersDir, CLASS_LEVEL).klibFileSnapshots
-            .forEach { assertNull(it.classMemberLevelSnapshot) }
+        assertEquals(listOf(ClassId.fromString("com/example/SomeClass")), snapshot.classSnapshots.map { it.classId })
+        assertEquals(setOf("topLevelFunction", "topLevelProperty"), snapshot.packageSnapshot.packageMemberNames)
     }
 
     @Test
     fun testContentHashIsStable() {
-        val first = snapshotKlib(classesAndPackageMembersDir).klibFileSnapshots.associate { it.sourceFilePath to it.contentHash }
-        val second = snapshotKlib(classesAndPackageMembersDir).klibFileSnapshots.associate { it.sourceFilePath to it.contentHash }
+        val first = snapshotKlib(classesAndPackageMembersDir).klibFileSnapshots.associate { it.sourceFilePath to it.contentHashes }
+        val second = snapshotKlib(classesAndPackageMembersDir).klibFileSnapshots.associate { it.sourceFilePath to it.contentHashes }
 
         assertEquals(first, second)
     }
@@ -94,7 +81,7 @@ class KlibEntrySnapshotterTest : KlibSnapshotTestCommon() {
     @Test
     fun testContentHashChangesOnlyOnAbiChange() {
         fun contentHashes(dir: String) = snapshotKlib(File(testDataDir, "testContentHash/src/$dir"))
-            .klibFileSnapshots.associate { it.sourceFilePath to it.contentHash }
+            .klibFileSnapshots.associate { it.sourceFilePath to it.contentHashes }
 
         val current = contentHashes("current")
         val previous = contentHashes("previous")

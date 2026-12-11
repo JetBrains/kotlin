@@ -48,17 +48,17 @@ internal object KlibSnapshotShrinker {
         )
 
         return allSnapshots.filter { snapshot ->
-            val hasReferencedClass = snapshot.classInfos.any { it.classId in transitivelyReferencedClassIds }
+            val hasReferencedClass = snapshot.classSnapshots.any { it.classId in transitivelyReferencedClassIds }
             if (hasReferencedClass) return@filter true
 
             val lookupNamesInPackage = lookupSymbolSet.getLookupNamesInScope(snapshot.packageName)
-            snapshot.packageMemberNames.any { it in lookupNamesInPackage }
+            snapshot.packageSnapshot.packageMemberNames.any { it in lookupNamesInPackage }
         }
     }
 
     private fun findReferencedClassIds(allSnapshots: List<KlibFileSnapshot>, lookupSymbols: LookupSymbolSet): Set<ClassId> =
         allSnapshots
-            .flatMap { it.classInfos }
+            .flatMap { it.classSnapshots }
             .map { it.classId }
             .filterToSetOrEmpty { classId ->
                 ClassSymbol(classId).toLookupSymbol() in lookupSymbols
