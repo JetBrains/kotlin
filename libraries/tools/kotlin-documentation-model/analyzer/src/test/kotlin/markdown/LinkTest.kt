@@ -15,6 +15,7 @@ import org.jetbrains.dokka.model.doc.*
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import utils.text
 import java.io.File
+import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -984,6 +985,7 @@ class LinkTest : BaseAbstractTest() {
         }
     }
 
+    @Ignore // TODO: KT-90413 KDM: Handling of unresolved references
     @Test
     fun `full link should not lead to members of typealias #3521`() {
         testInline(
@@ -1093,6 +1095,7 @@ class LinkTest : BaseAbstractTest() {
         }
     }
 
+    @Ignore // TODO: KT-90413 KDM: Handling of unresolved references
     @Test
     fun `KDoc link should lead to java synthetic properties`() {
         testInline(
@@ -1132,6 +1135,7 @@ class LinkTest : BaseAbstractTest() {
         }
     }
 
+    @Ignore // TODO: KT-90413 KDM: Handling of unresolved references
     @Test
     fun `KDoc link should be unresolved to non-existed property with the name of Kotlin getter #3681`() {
         testInline(
@@ -1546,6 +1550,7 @@ class LinkTest : BaseAbstractTest() {
         }
     }
 
+    @Ignore // TODO: KT-90413 KDM: Handling of unresolved references
     @Test
     fun `should warn about unresolved links`() {
         testInline(
@@ -1662,6 +1667,7 @@ class LinkTest : BaseAbstractTest() {
         }
     }
 
+    @Ignore // TODO: KT-90413 KDM: Handling of unresolved references
     @Test
     fun `KDoc links to companion object, companion block and companion extensions`() {
         testInline(

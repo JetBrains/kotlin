@@ -137,14 +137,13 @@ private fun Array<PsiDocTag>.paramTagContent(
         val normalizedSubject = if (stripAngleBrackets) subject?.removeSurrounding("<", ">") else subject
         normalizedSubject == name
     }
-    .flatMap { it.toKdDocumentationTag(isMarkdownComment).content.asSequence() }
+    .flatMap { it.toKdDocumentationContent(isMarkdownComment).asSequence() }
     .toList()
 
 /**
  * JavaDoc block tags whose first non-whitespace data element is a *subject*: the name or reference
  * the tag is about, as opposed to its free-text description. The subject is removed from the tag
- * content; [KdDocumentationElement.Tag.subject] contains its resolved target, or an unresolved
- * target preserving the original reference when the name does not resolve.
+ * content; [KdDocumentationElement.Tag.subject] contains its resolved target.
  *
  * Per the [JavaDoc spec](https://docs.oracle.com/en/java/javase/27/docs/specs/javadoc/doc-comment-spec.html):
  * - `@param parameter-name description`: the value-parameter name.
@@ -185,22 +184,28 @@ private fun PsiElement?.isJavaDocReference(): Boolean =
             this?.node?.elementType == JavaDocElementType.DOC_METHOD_OR_FIELD_REF
 
 private fun PsiDocTag.toKdDocumentationTag(isMarkdownComment: Boolean): KdDocumentationElement.Tag {
-    // `dataElements` excludes whitespace, so the subject (e.g. the parameter name of @param) is clean
-    val subjectElement = kdSubjectElement()
-    val subject = subjectElement?.kdSubjectText()
-    val contentElements = children
-        .filterNot { it.node?.elementType == JavaDocTokenType.DOC_TAG_NAME }
-        .filterNot { subject != null && it == subjectElement }
+    val subjectElement = kdSubjectWithText()
     return KdDocumentationElement.Tag(
         name = name,
-        subject = if (subjectElement != null && subject != null) resolveKdSubjectTarget(subjectElement) else null,
+        subject = subjectElement?.let(::resolveKdSubjectTarget),
+        content = toKdDocumentationContent(isMarkdownComment),
+    )
+}
+
+/** The subject element of this tag, or `null` if the tag has no subject or the subject has no text. */
+// `dataElements` excludes whitespace, so the subject (e.g. the parameter name of @param) is clean
+private fun PsiDocTag.kdSubjectWithText(): PsiElement? =
+    kdSubjectElement()?.takeIf { it.kdSubjectText() != null }
+
+/** The content of this tag without its name and subject; the subject is not resolved. */
+private fun PsiDocTag.toKdDocumentationContent(isMarkdownComment: Boolean): List<KdDocumentationElement> {
+    val subjectElement = kdSubjectWithText()
+    return children
+        .filterNot { it.node?.elementType == JavaDocTokenType.DOC_TAG_NAME }
+        .filterNot { it == subjectElement }
         // `@serialField` keeps its whole `field-name field-type field-description` triple as content;
         // the PSI separates those parts, so their same-line separators must be preserved.
-        content = contentElements.toKdDocumentationContent(
-            isMarkdownComment,
-            preserveSpacesBetweenDataElements = name == "serialField",
-        ),
-    )
+        .toKdDocumentationContent(isMarkdownComment, preserveSpacesBetweenDataElements = name == "serialField")
 }
 
 private fun resolveKdElementDri(subjectElement: PsiElement): DRI? {
@@ -213,7 +218,7 @@ private fun resolveKdElementDri(subjectElement: PsiElement): DRI? {
 
 private fun resolveKdSubjectTarget(subjectElement: PsiElement): KdDocumentationElement.Link.Target =
     resolveKdElementDri(subjectElement)?.toKdDocumentationLinkTarget()
-        ?: KdDocumentationElement.Link.Target.Unresolved(subjectElement.kdUnresolvedLinkText())
+        ?: throwUnresolvedDocumentationLink(subjectElement.kdUnresolvedLinkText())
 
 private fun PsiElement.kdUnresolvedLinkText(): String =
     when (this) {
@@ -236,12 +241,12 @@ private fun PsiInlineDocTag.resolveKdElementDri(): DRI? =
 // TODO: do not use DRI
 private fun PsiMarkdownReferenceLink.resolveKdLinkTarget(): KdDocumentationElement.Link.Target =
     resolveKdElementDri()?.toKdDocumentationLinkTarget()
-        ?: KdDocumentationElement.Link.Target.Unresolved(linkElement?.text.orEmpty())
+        ?: throwUnresolvedDocumentationLink(linkElement?.text.orEmpty())
 
 // TODO: do not use DRI
 private fun PsiInlineDocTag.resolveKdLinkTarget(): KdDocumentationElement.Link.Target =
     resolveKdElementDri()?.toKdDocumentationLinkTarget()
-        ?: KdDocumentationElement.Link.Target.Unresolved(dataElements.firstOrNull()?.text.orEmpty())
+        ?: throwUnresolvedDocumentationLink(dataElements.firstOrNull()?.text.orEmpty())
 
 /** The subject text of a block tag, or `null` for a tag without a subject (e.g. a bare `@param`). */
 private fun PsiElement.kdSubjectText(): String? = when (this) {

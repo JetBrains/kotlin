@@ -174,13 +174,12 @@ private fun resolveKDocLinkToDRI(kDocLink: KDocLink): DRI? {
  *
  * A link to the extension receiver is represented by [KdDocumentationElement.Link.Target.Receiver]; links to
  * value, context, and type parameters use the corresponding structured target instead of encoding the parameter
- * in an opaque [KdElementId]. Unresolved links preserve their original link text in
- * [KdDocumentationElement.Link.Target.Unresolved].
+ * in an opaque [KdElementId]. Unresolved links are not supported yet, see [throwUnresolvedDocumentationLink].
  */
 internal fun KDocLink.resolveKDocLinkToKdDocumentationLinkTarget(): KdDocumentationElement.Link.Target {
     analyze(this) {
         val symbol = resolveToSymbol(this@resolveKDocLinkToKdDocumentationLinkTarget)
-            ?: return KdDocumentationElement.Link.Target.Unresolved(getLinkText())
+            ?: throwUnresolvedDocumentationLink(getLinkText())
         return when (symbol) {
             is KaReceiverParameterSymbol -> KdDocumentationElement.Link.Target.Receiver
             is KaValueParameterSymbol -> {
@@ -232,3 +231,12 @@ private var linkCandidatesComparator: Comparator<KaSymbol> = compareBy {
         else -> 5
     }
 }
+
+/**
+ * Fails on a documentation link or tag subject that could not be resolved.
+ *
+ * @param link the original link text.
+ */
+// TODO: KT-90413 KDM: Handling of unresolved references
+internal fun throwUnresolvedDocumentationLink(link: String): Nothing =
+    error("Unresolved documentation link: '$link'")

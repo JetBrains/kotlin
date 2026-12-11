@@ -3,7 +3,7 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].document
 [
   {
     "kind": "html",
-    "content": "JavaDoc block tags with resolved and unresolved subjects."
+    "content": "JavaDoc block tags with subjects."
   }
 ]
 constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
@@ -33,20 +33,6 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
       {
         "kind": "html",
         "content": "the documented field"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "see",
-    "subject": {
-      "kind": "unresolved",
-      "link": "MissingDeclaration"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "an unresolved reference"
       }
     ]
   },
@@ -88,20 +74,6 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   },
   {
     "kind": "tag",
-    "name": "provides",
-    "subject": {
-      "kind": "unresolved",
-      "link": "MissingService"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "an unresolved service type"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "uses",
     "subject": {
       "kind": "element",
@@ -111,20 +83,6 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
       {
         "kind": "html",
         "content": "the service used by the module"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "uses",
-    "subject": {
-      "kind": "unresolved",
-      "link": "MissingService"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "another unresolved service type"
       }
     ]
   }
@@ -162,20 +120,6 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
   },
   {
     "kind": "tag",
-    "name": "throws",
-    "subject": {
-      "kind": "unresolved",
-      "link": "MissingException"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "when the exception is unresolved"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "exception",
     "subject": {
       "kind": "element",
@@ -185,20 +129,6 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
       {
         "kind": "html",
         "content": "when the argument is illegal"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "exception",
-    "subject": {
-      "kind": "unresolved",
-      "link": "MissingException"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "when the exception is unresolved"
       }
     ]
   }
@@ -256,7 +186,7 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].documentation:
 [
   {
     "kind": "html",
-    "content": "JavaDoc block tags with resolved and unresolved subjects."
+    "content": "JavaDoc block tags with subjects."
   }
 ]
 class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
@@ -286,20 +216,6 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
       {
         "kind": "html",
         "content": "the documented field"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "see",
-    "subject": {
-      "kind": "unresolved",
-      "link": "MissingDeclaration"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "an unresolved reference"
       }
     ]
   },
@@ -341,20 +257,6 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   },
   {
     "kind": "tag",
-    "name": "provides",
-    "subject": {
-      "kind": "unresolved",
-      "link": "MissingService"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "an unresolved service type"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "uses",
     "subject": {
       "kind": "element",
@@ -364,20 +266,6 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
       {
         "kind": "html",
         "content": "the service used by the module"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "uses",
-    "subject": {
-      "kind": "unresolved",
-      "link": "MissingService"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "another unresolved service type"
       }
     ]
   }
