@@ -20,7 +20,9 @@ import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.assertNotNull
 import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
+import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 import kotlin.io.path.readText
 import kotlin.test.assertEquals
 
@@ -93,12 +95,18 @@ sealed class WasmNpmToolingDependenciesIT(
 
                 assertTasksExecuted(":kotlinWasmToolingSetup")
 
-                val kgpNpmToolingDir = wasmJsNpmToolingDir.toPath().listDirectoryEntries().singleOrNull()
+                val entries = wasmJsNpmToolingDir.toPath().listDirectoryEntries()
+                val kgpNpmToolingDir = entries.singleOrNull { it.isDirectory() }
                 assertNotNull(kgpNpmToolingDir) {
                     "missing npm tooling directory in ${wasmJsNpmToolingDir}. " +
                             "All entries: " +
-                            wasmJsNpmToolingDir.toPath().listDirectoryEntries()
+                            entries
                 }
+                assertEquals(
+                    setOf(kgpNpmToolingDir.name, "${kgpNpmToolingDir.name}.lock"),
+                    entries.map { it.name }.toSet(),
+                    "Unexpected entries in ${wasmJsNpmToolingDir}",
+                )
 
                 val packageJsonFile = kgpNpmToolingDir.resolve("package.json")
                 assertFileExists(packageJsonFile)

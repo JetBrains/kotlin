@@ -63,7 +63,9 @@ internal constructor() :
     @TaskAction
     fun install() {
         val destinationDir = destination.getFile()
-        val lockFile = destinationDir.resolve("lock")
+        // The lock file must be outside the output directory: the directory is shared between builds,
+        // and Gradle fails to snapshot the outputs on Windows while another build holds the lock
+        val lockFile = destinationDir.resolveSibling("${destinationDir.name}.lock")
         FileChannel.open(
             lockFile.toPath(),
             StandardOpenOption.CREATE, StandardOpenOption.WRITE

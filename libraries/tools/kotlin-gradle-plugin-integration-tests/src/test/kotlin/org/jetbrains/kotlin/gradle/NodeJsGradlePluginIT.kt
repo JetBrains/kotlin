@@ -269,7 +269,7 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
             build(
                 ":kotlinNpmInstall",
                 "-Pkotlin.js.nodeJsToolchainMode=download",
-                environmentVariables = EnvironmentalVariables { it + ("PATH" to pathWithoutNodeJs(it)) },
+                environmentVariables = EnvironmentalVariables { it.withPathWithoutNodeJs() },
             ) {
                 assertTasksSkipped(":kotlinNodeJsSetup")
                 assertTasksExecuted(":kotlinNpmInstall")
@@ -278,7 +278,11 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
     }
 }
 
-private fun pathWithoutNodeJs(environment: Map<String, String>): String =
-    environment.getValue("PATH").split(File.pathSeparator)
+private fun Map<String, String>.withPathWithoutNodeJs(): Map<String, String> {
+    // On Windows the variable is usually named `Path`, and the map returned by `System.getenv()` is case-sensitive
+    val pathKey = keys.firstOrNull { it.equals("PATH", ignoreCase = true) } ?: return this
+    val path = getValue(pathKey).split(File.pathSeparator)
         .filterNot { dir -> listOf("node", "node.exe", "npm", "npm.cmd").any { File(dir, it).exists() } }
         .joinToString(File.pathSeparator)
+    return this + (pathKey to path)
+}
