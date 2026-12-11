@@ -27,11 +27,12 @@ for the full annotation guide and placement rules.
 Use `AskUserQuestion` to present a selection of modules. The user must pick one. Only modules that have a per-module
 codebase test are listed here:
 
-| Choice                        | Module path (project-relative)                                 | Gradle codebase test task                                                    |
-|-------------------------------|----------------------------------------------------------------|------------------------------------------------------------------------------|
-| `analysis-api-fir`            | `analysis/analysis-api-fir`                                    | `:analysis:analysis-api-fir:testCodebase`                                    |
-| `analysis-api-standalone-fir` | `analysis/analysis-api-standalone/analysis-api-standalone-fir` | `:analysis:analysis-api-standalone:analysis-api-standalone-fir:testCodebase` |
-| `low-level-api-fir`           | `analysis/low-level-api-fir`                                   | `:analysis:low-level-api-fir:testCodebase`                                   |
+| Choice                            | Module path (project-relative)                                 | Gradle codebase test task                                                    |
+|-----------------------------------|----------------------------------------------------------------|------------------------------------------------------------------------------|
+| `analysis-api-fir`                | `analysis/analysis-api-fir`                                    | `:analysis:analysis-api-fir:testCodebase`                                    |
+| `analysis-api-platform-interface` | `analysis/analysis-api-platform-interface`                     | `:analysis:analysis-api-platform-interface:testCodebase`                     |
+| `analysis-api-standalone-fir`     | `analysis/analysis-api-standalone/analysis-api-standalone-fir` | `:analysis:analysis-api-standalone:analysis-api-standalone-fir:testCodebase` |
+| `low-level-api-fir`               | `analysis/low-level-api-fir`                                   | `:analysis:low-level-api-fir:testCodebase`                                   |
 
 Throughout this skill, `<module>` and `<gradle-task>` refer to the user's selection.
 
@@ -53,6 +54,9 @@ the `suggestedAnnotation` overrides:
   `isExempt` override — that package is a public surface so its declarations are never flagged and never reach this skill.
 - `low-level-api-fir` → `@KaImplementationDetail` for declarations in `org.jetbrains.kotlin.analysis.low.level.api.fir.api`
   (and subpackages); `@LLFirInternals` for everything else.
+- `analysis-api-platform-interface` → always `@KaPlatformInterface`. The declarations of this module are the contract for
+  platform implementations outside this repository, so their usages here don't decide anything: keep the suggestion and skip
+  Phase 2 for this module.
 
 The set of annotations the test treats as already-marked (so they're never flagged) lives in
 [`AnalysisApiNonPublicMarkers`](../../../compiler/psi/psi-api/testFixtures/org/jetbrains/kotlin/AnalysisApiNonPublicMarkers.kt):
