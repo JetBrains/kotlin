@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.lightTree.LightTree2Fir
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.providers.impl.FirProviderImpl
-import org.jetbrains.kotlin.fir.session.sourcesToPathsMapper
+import org.jetbrains.kotlin.fir.syntax.sourcesToPathsMapper
 import org.jetbrains.kotlin.readSourceFileWithMapping
 import org.jetbrains.kotlin.syntax.KmpParseTreeKind
 import org.jetbrains.kotlin.syntax.NonPsiSourcesToPathsMapper

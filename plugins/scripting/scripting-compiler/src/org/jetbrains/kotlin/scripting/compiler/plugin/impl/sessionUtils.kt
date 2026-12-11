@@ -43,7 +43,7 @@ import org.jetbrains.kotlin.fir.scopes.FirKotlinScopeProvider
 import org.jetbrains.kotlin.fir.session.*
 import org.jetbrains.kotlin.fir.session.FirJvmSessionFactory.flattenAndFilterOwnProviders
 import org.jetbrains.kotlin.fir.session.FirJvmSessionFactory.registerLibrarySessionComponents
-import org.jetbrains.kotlin.fir.syntax.FirParseTreeKindProvider
+import org.jetbrains.kotlin.fir.syntax.FirParseTreeComponent
 import org.jetbrains.kotlin.fir.syntax.parseTreeKind
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
@@ -150,8 +150,8 @@ internal fun createScriptAnnotationResolutionSession(
         registerCliCompilerAndCommonComponents(
             configuration.languageVersionSettings, isMetadataCompilation = false, configuration.parseTreeKind,
         )
-        registerResolveComponents(configuration.parseTreeKind)
-        register(FirParseTreeKindProvider::class, FirParseTreeKindProvider(configuration.parseTreeKind))
+        registerResolveComponents()
+        register(FirParseTreeComponent::class, FirParseTreeComponent(configuration.parseTreeKind))
         registerCliCompilerOnlyResolveComponents(
             configuration.diagnosticFactoriesStorage ?: error("diagnosticFactoriesStorage is not registered in the configuration")
         )
