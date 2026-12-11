@@ -13,5 +13,5 @@ fun consumeUnion(x: Int | Err): Int = if (x is Int) x else 0
 
 fun <T: NonError, E: RichError> consumeGenericUnion(x: T | E): T = if (x is NonError) @Suppress("UNCHECKED_CAST") (x as T) else error("x is error")
 
-//fun overload(x: Int | Err) {}
-//fun overload(x: String | Err) {}
+fun overload(x: Int | Err) {}
+fun overload(x: String | Err) {}

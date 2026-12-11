@@ -25,5 +25,5 @@ final object /Err2 : kotlin/RichError { // /Err2|null[0]
 }
 final fun <#A: kotlin/Any?> /bar(): (#A!! | /Err1) // /bar|bar(){0§<kotlin.Any?>}[0]
 final fun /baz(): (kotlin/Nothing | /Err1 | /Err2) // /baz|baz(){}[0]
-final fun /foo((kotlin/Int | /Err1 | /Err2)) // /foo|foo(kotlin.Any){}[0]
+final fun /foo((kotlin/Int | /Err1 | /Err2)) // /foo|foo((kotlin.Int|Err1|Err2)){}[0]
 final fun /foobar(): (kotlin/String | /Err1) // /foobar|foobar(){}[0]
