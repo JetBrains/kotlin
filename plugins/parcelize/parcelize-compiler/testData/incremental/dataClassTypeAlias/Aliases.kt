@@ -1,5 +1,3 @@
-@file:OptIn(kotlinx.parcelize.Experimental::class)
-
 package test
 
 import kotlinx.parcelize.DataClass

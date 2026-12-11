@@ -36,5 +36,4 @@ package kotlinx.parcelize
  */
 @Target(AnnotationTarget.TYPE)
 @Retention(AnnotationRetention.BINARY)
-@Experimental
 annotation class DataClass
