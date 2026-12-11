@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.scriptingHostConfiguration
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
+import org.jetbrains.kotlin.extensions.KotlinSourceFileExtensionsProvider
 import org.jetbrains.kotlin.fir.extensions.CollectAdditionalSourceFilesExtension
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.CliScriptConfigurationsProvider
@@ -74,6 +75,7 @@ class ScriptingK2CompilerPluginRegistrar : CompilerPluginRegistrar() {
         )
 
         CompilerConfigurationExtension.registerExtension(ScriptingCompilerConfigurationExtension(hostConfiguration, scriptDefinitionProvider))
+        KotlinSourceFileExtensionsProvider.registerExtension(ScriptingKotlinSourceFileExtensionsProvider(scriptDefinitionProvider))
     }
 
     override val pluginId: String get() = KOTLIN_SCRIPTING_PLUGIN_ID

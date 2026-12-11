@@ -11,6 +11,7 @@ import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.isFile
 import com.intellij.psi.PsiManager
+import com.intellij.util.containers.CollectionFactory
 import org.jetbrains.kotlin.K1Deprecation
 import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.KtSourceFile
@@ -26,6 +27,7 @@ import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.dontSortSourceFiles
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
+import org.jetbrains.kotlin.extensions.KotlinSourceFileExtensionsProvider
 import org.jetbrains.kotlin.fir.extensions.CollectAdditionalSourceFilesExtension
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.psi.KtFile
@@ -84,6 +86,9 @@ fun collectSources(
     val commonSources = createSet()
     val sourcesByModuleName = mutableMapOf<String, MutableSet<KtSourceFile>>()
 
+    val isPsi = compilerConfiguration.parseTreeKind.isPsi
+
+    // PSI files are created by file type, so the PSI mode needs the file types registered by the plugins
     var pluginsConfigured = false
     fun ensurePluginsConfigured() {
         if (!pluginsConfigured) {
@@ -94,6 +99,24 @@ fun collectSources(
             pluginsConfigured = true
         }
     }
+
+    val kotlinFileExtensions by lazy {
+        CollectionFactory.createFilePathSet().apply {
+            add(KotlinFileType.EXTENSION)
+            add(KotlinFileType.SCRIPT_EXTENSION)
+            for (provider in compilerConfiguration.getCompilerExtensions(KotlinSourceFileExtensionsProvider)) {
+                addAll(provider.getKotlinSourceFileExtensions())
+            }
+        }
+    }
+
+    fun isKotlinFile(virtualFile: VirtualFile): Boolean =
+        if (isPsi) {
+            ensurePluginsConfigured()
+            virtualFile.fileType == KotlinFileType.INSTANCE
+        } else {
+            virtualFile.extension in kotlinFileExtensions
+        }
 
     fun findVirtualFile(file: File): VirtualFile? =
         projectEnvironment.knownFileSystems.findFileByPath(file.normalize().path, StandardFileSystems.FILE_PROTOCOL)
@@ -108,8 +131,7 @@ fun collectSources(
                     KotlinFileType.EXTENSION -> true
                     else -> {
                         if (virtualFile.isFile) {
-                            ensurePluginsConfigured()
-                            val isKotlin = virtualFile.fileType == KotlinFileType.INSTANCE
+                            val isKotlin = isKotlinFile(virtualFile)
                             if (isExplicit && !isKotlin) {
                                 compilerConfiguration.report(
                                     CliDiagnostics.ROOTS_RESOLUTION_ERROR,
@@ -141,7 +163,7 @@ fun collectSources(
         }
 
     val sources = GroupedKtSources(platformSources, commonSources, sourcesByModuleName)
-    return when (compilerConfiguration.parseTreeKind.isPsi) {
+    return when (isPsi) {
         true -> sources.toPsiSources(projectEnvironment.project)
         false -> sources
     }

@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.scripting.test.captureOutErrRet
 import org.jetbrains.kotlin.scripting.test.runWithK2JVMCompiler
 import org.jetbrains.kotlin.scripting.test.runWithKotlinc
 import org.jetbrains.kotlin.scripting.test.withTempDir
+import org.jetbrains.kotlin.test.runners.codegen.TestScriptWithNonKtsExtension
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -299,6 +300,49 @@ class ScriptingWithCliCompilerTest {
                 )
             }
             assertEquals(ExitCode.OK.code, ret.code, "Expecting successful compilation, got:\n$err")
+        }
+    }
+
+    @Test
+    fun testCustomExtensionScriptFromSourceRootDirectory() {
+        checkCustomExtensionScriptFromSourceRootDirectory()
+    }
+
+    @Test
+    fun testCustomExtensionScriptFromSourceRootDirectoryWithKmpParser() {
+        checkCustomExtensionScriptFromSourceRootDirectory(USE_KMP_PARSER)
+    }
+
+    private fun checkCustomExtensionScriptFromSourceRootDirectory(vararg parserArguments: String) {
+        withTempDir { tmpdir ->
+            // The script's extension does not end in "kts", so the tree-based (light tree or KMP parser) source collection accepts
+            // it from a source directory only by the extensions that the scripting plugin registers in
+            // KotlinSourceFileExtensionsProvider (see ScriptingK2CompilerPluginRegistrar); without them, the file is skipped
+            val srcDir = File(tmpdir, "src").apply { mkdirs() }
+            File(srcDir, "simple.customext").writeText("val greeting = \"Hello, \$name!\"\n")
+            File(srcDir, "regular.kt").writeText("class Regular\n")
+
+            val outDir = File(tmpdir, "out")
+            val [_, err, ret] = captureOutErrRet {
+                CLICompiler.doMainNoExit(
+                    K2JVMCompiler(),
+                    arrayOf(
+                        *parserArguments,
+                        "-P", "plugin:kotlin.scripting:disable-script-definitions-autoloading=true",
+                        "-P", "plugin:kotlin.scripting:script-templates=${TestScriptWithNonKtsExtension::class.java.name}",
+                        K2JVMCompilerArguments::classpath.cliArgument,
+                        ForTestCompileRuntime.scriptingTestsRuntimeClasspathForTests().path,
+                        K2JVMCompilerArguments::destination.cliArgument, outDir.path,
+                        K2JVMCompilerArguments::allowAnyScriptsInSourceRoots.cliArgument,
+                        srcDir.path,
+                    )
+                )
+            }
+            assertEquals(ExitCode.OK.code, ret.code, "Expecting successful compilation, got:\n$err")
+            assertTrue(
+                File(outDir, "Simple.class").exists(),
+                "Expecting the custom extension script to be collected from the source directory and compiled, got:\n$err"
+            )
         }
     }
 
