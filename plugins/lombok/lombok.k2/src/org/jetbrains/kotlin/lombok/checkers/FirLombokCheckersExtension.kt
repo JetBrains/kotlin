@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirPropertyChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.ExpressionCheckers
+import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirAnnotationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirBasicExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirFunctionCallChecker
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
@@ -52,6 +53,10 @@ class FirLombokCheckersExtension(session: FirSession) : FirAdditionalCheckersExt
 
         override val functionCallCheckers: Set<FirFunctionCallChecker> = setOf(
             FirLombokBuilderSetterCallChecker
+        )
+
+        override val annotationCheckers: Set<FirAnnotationChecker> = setOf(
+            FirLombokAnnotationStringArgumentChecker
         )
     }
 
