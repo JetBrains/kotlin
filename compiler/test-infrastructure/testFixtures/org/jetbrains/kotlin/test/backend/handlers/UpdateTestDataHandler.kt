@@ -85,7 +85,7 @@ private fun AssertionFailedError.withSkippedManagedFileNote(managedTestData: Man
     if (file.exists() && file.readText() == actual?.stringRepresentation) return null
 
     val note = "`kotlin.test.update.test.data` doesn't write the test data of managed tests: update `${file.name}` with " +
-            "`python3 analysis/test-data-manager/test-data-manager.py update --path ${managedTestData.baseTestDataFile.absolutePath}`"
+            "`analysis/test-data-manager/test-data-manager update --path ${managedTestData.baseTestDataFile.absolutePath}`"
 
     return AssertionFailedError("$message\n$note", fileInfo, actual?.value, this)
 }

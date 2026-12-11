@@ -3,7 +3,7 @@ If you need to update all test data in bulk, such as after changing a format of 
 The property doesn't update the test data of managed tests: the `*Generated` tests implementing `ManagedTest` in the modules applying `id("test-data-manager")`. In the managed tests of the compiler test infrastructure, most failures of such a file say so. Update them with the test data manager instead, see [Working with Test Data](../analysis/AGENTS.md#working-with-test-data):
 
 ```
-python3 analysis/test-data-manager/test-data-manager.py update --path <dir-or-file>
+analysis/test-data-manager/test-data-manager update --path <dir-or-file>
 ```
 
 The script below will try to update all the test data in the repository. If you are lucky, it will be up-to-date when you are reading this, otherwise you will need to adjust it for a changes in test organization.
