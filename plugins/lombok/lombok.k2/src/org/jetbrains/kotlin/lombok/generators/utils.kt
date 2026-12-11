@@ -432,8 +432,8 @@ internal fun FirClassSymbol<*>.containsExplicitPrimaryConstructor(): Boolean {
 }
 
 @OptIn(DirectDeclarationsAccess::class)
-internal fun containsExplicitConstructor(classSymbol: FirClassSymbol<*>): Boolean {
-    return classSymbol.declarationSymbols.any { it is FirConstructorSymbol && it.source?.kind is KtRealSourceElementKind }
+internal fun FirClassSymbol<*>.containsExplicitConstructor(): Boolean {
+    return declarationSymbols.any { it is FirConstructorSymbol && it.source?.kind is KtRealSourceElementKind }
 }
 
 fun FirNamedFunctionSymbol.clashesByParametersWith(session: FirSession, other: FirNamedFunctionSymbol): Boolean {
