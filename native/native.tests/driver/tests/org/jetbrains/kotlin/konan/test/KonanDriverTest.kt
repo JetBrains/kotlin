@@ -100,32 +100,32 @@ class KonanDriverTest : AbstractNativeSimpleTest() {
         compileSimpleFile(listOf("-Xllvm-isel=global", "-Xverbose-phases=ObjectFiles")).let {
             if (isGlobalISelSupported) {
                 assertTrue(
-                        it.stderr.contains("-global-isel=true"),
-                        "'-global-isel=true' must be passed to clang with -Xllvm-isel=global.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
+                    it.stderr.contains("-global-isel=true"),
+                    "'-global-isel=true' must be passed to clang with -Xllvm-isel=global.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
                 )
             } else {
                 assertTrue(
-                        "GlobalISel is not supported for target" in it.stderr &&
-                                "-fast-isel=false" in it.stderr && "-global-isel=false" in it.stderr,
-                        "Unsupported GlobalISel targets must warn and fall back to SelectionDAG.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
+                    "GlobalISel is not supported for target" in it.stderr &&
+                            "-fast-isel=false" in it.stderr && "-global-isel=false" in it.stderr,
+                    "Unsupported GlobalISel targets must warn and fall back to SelectionDAG.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
                 )
             }
         }
         compileSimpleFile(listOf("-Xllvm-isel=selection-dag", "-Xverbose-phases=ObjectFiles")).let {
             assertTrue(
-                    "-fast-isel=false" in it.stderr && "-global-isel=false" in it.stderr,
-                    "Both other selectors must be disabled for clang with -Xllvm-isel=selection-dag.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
+                "-fast-isel=false" in it.stderr && "-global-isel=false" in it.stderr,
+                "Both other selectors must be disabled for clang with -Xllvm-isel=selection-dag.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
             )
         }
         runKonanc(
-                source.absolutePath,
-                "-output", buildDir.resolve("kexe.kexe").absolutePath,
-                "-target", targets.testTarget.visibleName,
-                "-Xllvm-isel=bogus",
-        ).let {
+            source.absolutePath,
+            "-output", buildDir.resolve("kexe.kexe").absolutePath,
+            "-target", targets.testTarget.visibleName,
+            "-Xllvm-isel=bogus",
+        ).let { (val stdout, val stderr) ->
             assertTrue(
-                    it.stderr.contains("Unsupported -Xllvm-isel=bogus"),
-                    "An unsupported -Xllvm-isel value must be reported as an error.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
+                stderr.contains("Unsupported -Xllvm-isel=bogus"),
+                "An unsupported -Xllvm-isel value must be reported as an error.\nSTDOUT: $stdout\nSTDERR: $stderr\n---"
             )
         }
     }

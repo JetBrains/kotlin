@@ -1155,6 +1155,17 @@ Omitting the argument is equivalent to 'default'.""".asReleaseDependent()
         )
     }
 
+    compilerArgument {
+        name = "Xin-process-obj-emission"
+        description = """Emit object files from LLVM bitcode in-process, without invoking an external clang process.
+This is an experimental mode and is expected to be faster than the default one.""".asReleaseDependent()
+        valueType = BooleanType.defaultFalse
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20,
+        )
+    }
+
     @OptIn(ExperimentalArgumentApi::class)
     compilerArgument {
         name = "Xmanifest-native-targets"
