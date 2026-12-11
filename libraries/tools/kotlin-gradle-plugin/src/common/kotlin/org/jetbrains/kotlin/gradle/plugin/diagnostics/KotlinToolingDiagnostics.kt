@@ -2636,6 +2636,20 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
+    internal object KotlinCompilerArgumentsIgnored : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Compiler.Warning) {
+        operator fun invoke(ignoredArguments: Set<String>, compilerVersion: String, pluginVersion: String) = build {
+            title { "Kotlin compiler ignored compiler arguments" }
+                .description {
+                    "Kotlin compiler ignored unsupported arguments: ${ignoredArguments.joinToString { "'$it'" }}. " +
+                            "Errors above may come from the features these arguments enable.\n" +
+                            "This build uses Kotlin compiler $compilerVersion with Kotlin Gradle Plugin $pluginVersion."
+                }
+                .solution {
+                    "Remove the unsupported arguments, or align 'kotlin.compilerVersion' with the Kotlin Gradle Plugin version."
+                }
+        }
+    }
+
     internal object KotlinCompilerVersionNotFound : ToolingDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke(compilerVersion: String, attemptedVersion: String, resolutionFailure: String?) = build {
             val message = if (attemptedVersion == compilerVersion) {

@@ -66,6 +66,9 @@ internal class KotlinWrapperPre2_5_0(
         override fun <R> executeOperation(operation: BuildOperation<R>, executionPolicy: ExecutionPolicy, logger: KotlinLogger?): R {
             // Unwrap so the pre-2.4.0 executeOperation can handle its own type check
             val realOperation = if (operation is BuildOperationWrapper) operation.baseOperation else operation
+            if (operation is JvmCompilationOperationWrapper) {
+                operation.unknownExtraFlags.forEach { logger?.warn("Flag is not supported by this version of the compiler: '$it'.") }
+            }
             return base.executeOperation(realOperation, executionPolicy, logger)
         }
     }
@@ -91,28 +94,33 @@ internal class KotlinWrapperPre2_5_0(
 
     private inner class JvmCompilationOperationBuilderWrapper(
         private val base: JvmCompilationOperation.Builder,
+        unknownExtraFlags: Set<String> = emptySet(),
     ) : JvmCompilationOperation.Builder by base {
-        override val compilerArguments: JvmCompilerArguments.Builder = JvmCompilerArgumentsBuilderWrapper(base.compilerArguments)
+        override val compilerArguments: JvmCompilerArgumentsBuilderWrapper =
+            JvmCompilerArgumentsBuilderWrapper(base.compilerArguments, unknownExtraFlags.toMutableSet())
 
         override fun build(): JvmCompilationOperation {
             return JvmCompilationOperationWrapper(
-                base.build()
+                base.build(),
+                compilerArguments.unknownExtraFlags.toSet(),
             )
         }
     }
 
     private inner class JvmCompilationOperationWrapper(
         private val base: JvmCompilationOperation,
+        val unknownExtraFlags: Set<String>,
     ) : JvmCompilationOperation by base, BuildOperationWrapper<CompilationResult>(base) {
 
-        override fun toBuilder(): JvmCompilationOperation.Builder = JvmCompilationOperationBuilderWrapper(base.toBuilder())
+        override fun toBuilder(): JvmCompilationOperation.Builder = JvmCompilationOperationBuilderWrapper(base.toBuilder(), unknownExtraFlags)
     }
 
     internal inner class JvmCompilerArgumentsBuilderWrapper(
         private val base: JvmCompilerArguments.Builder,
+        val unknownExtraFlags: MutableSet<String> = mutableSetOf(),
     ) : JvmCompilerArguments.Builder by base {
         override fun applyCommandLineArguments(arguments: List<String>) {
-            applyCommandLineArgumentsImpl(base, arguments)
+            applyCommandLineArgumentsImpl(base, arguments, unknownExtraFlags)
         }
     }
 
@@ -230,7 +238,11 @@ internal class KotlinWrapperPre2_5_0(
         override fun applyCommandLineArguments(arguments: List<String>) = applyCommandLineArgumentsImpl(base, arguments)
     }
 
-    private fun applyCommandLineArgumentsImpl(base: CommonCompilerArguments.Builder, arguments: List<String>) {
+    private fun applyCommandLineArgumentsImpl(
+        base: CommonCompilerArguments.Builder,
+        arguments: List<String>,
+        unknownExtraFlags: MutableSet<String> = mutableSetOf(),
+    ) {
         val compilerArgs = base.build().toCompilerArguments()
         val compilerArgsClass = compilerArgs.javaClass
         val parseCommandLineArgumentsClass =
@@ -269,6 +281,11 @@ internal class KotlinWrapperPre2_5_0(
             ).invoke(null, errors) as List<String>
         }
 
+        fun extractUnknownExtraFlags(errors: Any?): List<String> {
+            @Suppress("UNCHECKED_CAST")
+            return errors?.let { it.javaClass.getMethod("getUnknownExtraFlags").invoke(it) as List<String> }.orEmpty()
+        }
+
         val containsAnyPluginsRelatedArguments = setOf(
             "-Xplugin", "-P", "-Xcompiler-plugin-order"
         ).any { prefix -> arguments.any { it == prefix || it.startsWith("$prefix=") } }
@@ -288,6 +305,8 @@ internal class KotlinWrapperPre2_5_0(
         findArgumentValidationErrorsSet(base)?.let { argumentValidationErrors ->
             validateArgumentsAllErrors(errors).forEach { error -> argumentValidationErrors.add(error) }
         } ?: validateArgumentsAllErrors(errors).firstOrNull()?.let { throw CompilerArgumentsParseException(it) }
+
+        unknownExtraFlags += extractUnknownExtraFlags(errors)
 
         @Suppress("UNCHECKED_CAST") val argumentStrings = toArgumentStrings(
             compilerArgs,
