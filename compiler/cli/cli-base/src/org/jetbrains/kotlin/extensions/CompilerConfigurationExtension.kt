@@ -19,5 +19,9 @@ interface CompilerConfigurationExtension {
 
     fun updateConfiguration(project: Project, configuration: CompilerConfiguration)
 
+    /**
+     * Registers file types in the application's file type registry. Only the source collection of the PSI parse kind uses them;
+     * the tree-based parse kinds take the extensions of non-`.kt` Kotlin sources from [KotlinSourceFileExtensionsProvider].
+     */
     fun updateFileRegistry(project: Project) {}
 }
