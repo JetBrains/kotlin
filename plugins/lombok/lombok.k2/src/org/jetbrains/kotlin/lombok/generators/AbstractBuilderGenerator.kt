@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.createCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.caches.getValue
+import org.jetbrains.kotlin.fir.correspondingProperty
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.FirRegularClassBuilder
 import org.jetbrains.kotlin.fir.declarations.builder.buildOuterClassTypeParameterRef
@@ -285,7 +286,9 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                     val valueParameterSymbols = primaryConstructor?.symbol?.valueParameterSymbols.orEmpty()
                     val parameterNames = valueParameterSymbols.mapTo(mutableSetOf()) { it.name }
 
-                    valueParameterSymbols + declarations.mapNotNull { declaration ->
+                    valueParameterSymbols.filter { symbol ->
+                        symbol.correspondingProperty != null || this is BuilderGenerator
+                    } + declarations.mapNotNull { declaration ->
                         (declaration as? FirProperty)?.takeIf {
                             it.symbol.whyNotIncludedInBuilder(parameterNames, resolveInProcess = true) == null
                         }?.symbol
