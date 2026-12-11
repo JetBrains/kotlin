@@ -130,15 +130,23 @@ private fun PsiElement.collectKDocTagsInto(into: MutableSet<KDocTag>) {
 }
 
 /**
- * Maps a KDoc block tag (e.g. the `@param x ...` tag) to a KDM block tag.
+ * Maps a KDoc block tag (e.g. the `@throws E ...` tag) to a KDM block tag.
+ *
+ * The subject is `null` only for a tag that does not take one (see [KDocKnownTag.isReferenceRequired]);
+ * a missing or unresolved subject of a tag that takes one fails, see [throwUnresolvedDocumentationLink].
  */
 context(_: KaSession)
 private fun KDocTag.toKdDocumentationTag(): KdDocumentationElement.Tag? {
     val name = name ?: return null
-    val subjectLink = getSubjectLink()
+    val subject = if (knownTag?.isReferenceRequired == true) {
+        getSubjectLink()?.resolveKDocLinkToKdDocumentationLinkTarget()
+            ?: throwUnresolvedDocumentationLink("@$name")
+    } else {
+        null
+    }
     return KdDocumentationElement.Tag(
         name = name,
-        subject = subjectLink?.resolveKDocLinkToKdDocumentationLinkTarget(),
+        subject = subject,
         content = buildKdDocumentationContent(),
     )
 }
