@@ -95,6 +95,7 @@ internal class JvmDefaultParameterInjector(context: JvmBackendContext) : Default
                 val lastParameter = restParameters.last()
                 put(lastParameter, IrConstImpl.constNull(startOffset, endOffset, lastParameter.type))
             }
+            // Abacaba
         }
     }
 }
