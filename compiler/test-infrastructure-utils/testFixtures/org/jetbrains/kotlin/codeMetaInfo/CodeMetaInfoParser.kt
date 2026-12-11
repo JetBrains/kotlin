@@ -79,16 +79,14 @@ object CodeMetaInfoParser {
             val allMetaInfos = openingMatchResult.tags
             tagRegex.findAll(allMetaInfos).map { it.groups }.forEach {
                 val tag = it[1]!!.value
-                val attributes = it[3]?.value?.split(";") ?: emptyList()
+                val attributes = it[3]?.value?.split(';') ?: emptyList()
                 val description = it[5]?.value
 
-                val distinctAttributes = attributes.distinct()
-                val duplications = attributes.size - distinctAttributes.size
-                (0..duplications).mapTo(result) {
+                attributes.splitIntoIdenticalInfosAttributes().mapTo(result) { infoAttributes ->
                     ParsedCodeMetaInfo(
                         openingMatchResult.startOffset,
                         closingMatchResult,
-                        distinctAttributes.toMutableList(),
+                        infoAttributes.toMutableList(),
                         tag,
                         description
                     )
@@ -96,5 +94,33 @@ object CodeMetaInfoParser {
             }
         }
         return result
+    }
+
+    /**
+     * Restores the identical meta infos (the same range and tag) from the attributes of the single meta info they are rendered as.
+     *
+     * The same diagnostic can be reported several times on the same range in one test mode. E.g., in
+     * `diagnosticFileAnnotationInWrongPlace.kt` PSI reports `INAPPLICABLE_FILE_TARGET` twice on `file` in `@file:[bar baz]`
+     * (once per annotation), whereas LightTree and KMP report it on `bar` and `baz`. The number of such meta infos has to
+     * survive rendering and parsing: otherwise the test can't tell one report from two.
+     *
+     * [CodeMetaInfoRenderer] doesn't render identical meta infos with attributes as separate markers: it merges them into
+     * a single one with the concatenated attributes. So an attribute repeated N times means that N of the identical meta
+     * infos have it, and the number of the meta infos is the count of the most repeated attribute (one if there are no
+     * attributes):
+     * - `{PSI;PSI}` is two meta infos with `PSI` (the example above)
+     * - `{PSI;KMP;PSI;KMP}` is two meta infos with `PSI` and `KMP`
+     * - `{PSI;KMP;PSI}` is a meta info with `PSI` and `KMP` and a meta info with `PSI`
+     *
+     * Counting the repetitions regardless of the attribute isn't enough: `{PSI;KMP;PSI;KMP}` has two repetitions,
+     * but it's two meta infos, not three.
+     *
+     * @return the attributes of each of the identical meta infos
+     */
+    private fun List<String>.splitIntoIdenticalInfosAttributes(): List<List<String>> {
+        // `eachCount` keeps the order of the first occurrences
+        val attributeCounts: Map<String, Int> = groupingBy { it }.eachCount()
+        val infosCount = attributeCounts.values.maxOrNull() ?: 1
+        return List(infosCount) { infoIndex -> attributeCounts.filterValues { it > infoIndex }.keys.toList() }
     }
 }
