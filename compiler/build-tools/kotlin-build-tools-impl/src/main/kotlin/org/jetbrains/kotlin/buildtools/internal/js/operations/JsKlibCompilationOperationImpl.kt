@@ -34,10 +34,11 @@ import org.jetbrains.kotlin.buildtools.internal.js.JsHistoryBasedIncrementalComp
 import org.jetbrains.kotlin.buildtools.internal.js.JsHistoryBasedIncrementalCompilationConfigurationImpl.Companion.HISTORY_FILE_DIR
 import org.jetbrains.kotlin.buildtools.internal.js.JsHistoryBasedIncrementalCompilationConfigurationImpl.Companion.ROOT_PROJECT_BUILD_DIR
 import org.jetbrains.kotlin.buildtools.internal.trackers.getMetricsReporter
-import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
+import org.jetbrains.kotlin.cli.common.createPerformanceManagerFor
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
-import org.jetbrains.kotlin.cli.js.K2JSCompiler
+import org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline
+import org.jetbrains.kotlin.cli.pipeline.web.JsCliPipeline
 import org.jetbrains.kotlin.daemon.common.CompileService
 import org.jetbrains.kotlin.daemon.common.CompilerMode
 import org.jetbrains.kotlin.daemon.common.IncrementalCompilationOptions
@@ -45,6 +46,7 @@ import org.jetbrains.kotlin.daemon.common.MultiModuleICSettings
 import org.jetbrains.kotlin.incremental.*
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistoryJs
 import org.jetbrains.kotlin.incremental.storage.FileLocations
+import org.jetbrains.kotlin.platform.js.JsPlatforms
 import java.nio.file.Path
 
 internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsArgumentsImpl, K2JSCompilerArguments>,
@@ -203,8 +205,8 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
         }
     }
 
-    override fun createCompiler(): CLICompiler<K2JSCompilerArguments> {
-        return K2JSCompiler()
+    override fun createCompiler(): AbstractCliPipeline<K2JSCompilerArguments> {
+        return JsCliPipeline(createPerformanceManagerFor(JsPlatforms.defaultJsPlatform))
     }
 
     override fun K2JSCompilerArguments.addSources() {

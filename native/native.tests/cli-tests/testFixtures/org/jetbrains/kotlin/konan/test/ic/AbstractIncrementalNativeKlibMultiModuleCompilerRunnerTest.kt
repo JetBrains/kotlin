@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.konan.test.ic
 import org.jetbrains.kotlin.build.report.BuildReporter
 import org.jetbrains.kotlin.build.report.ICReporter
 import org.jetbrains.kotlin.build.report.metrics.DoNothingBuildMetricsReporter
-import org.jetbrains.kotlin.cli.bc.IncrementalNativeCompilerRunner
+import org.jetbrains.kotlin.incremental.IncrementalNativeCompilerRunner
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.config.LanguageVersion
