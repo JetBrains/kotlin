@@ -10,7 +10,9 @@ final class rich_errors.test/Err : kotlin/RichError { // rich_errors.test/Err|nu
     final fun hashCode(): kotlin/Int // rich_errors.test/Err.hashCode|3409210261493131192[0]
     final fun toString(): kotlin/String // rich_errors.test/Err.toString|-1522858123163872138[0]
 }
-final fun <#A: kotlin/Any, #B: kotlin/RichError> rich_errors.test/consumeGenericUnion((#A | #B)): #A // rich_errors.test/consumeGenericUnion|1781535840015271417[0]
-final fun rich_errors.test/consumeUnion((kotlin/Int | rich_errors.test/Err)): kotlin/Int // rich_errors.test/consumeUnion|-9141510711900412408[0]
+final fun <#A: kotlin/Any, #B: kotlin/RichError> rich_errors.test/consumeGenericUnion((#A | #B)): #A // rich_errors.test/consumeGenericUnion|2023542040174320865[0]
+final fun rich_errors.test/consumeUnion((kotlin/Int | rich_errors.test/Err)): kotlin/Int // rich_errors.test/consumeUnion|-3563114268965598450[0]
 final fun rich_errors.test/mapInt(kotlin/Int): (kotlin/Int | rich_errors.test/Err) // rich_errors.test/mapInt|-20689412727388409[0]
+final fun rich_errors.test/overload((kotlin/Int | rich_errors.test/Err)) // rich_errors.test/overload|2506275565343223214[0]
+final fun rich_errors.test/overload((kotlin/String | rich_errors.test/Err)) // rich_errors.test/overload|1887657338856200396[0]
 final fun <#A: kotlin/Any, #B: kotlin/RichError> rich_errors.test/produceGenericUnion(#A, #B, kotlin/Boolean): (#A | #B) // rich_errors.test/produceGenericUnion|4716791836244300807[0]
