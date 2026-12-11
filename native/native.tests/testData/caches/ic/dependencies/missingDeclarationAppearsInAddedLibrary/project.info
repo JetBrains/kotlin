@@ -1,0 +1,20 @@
+// DISABLE_NATIVE: targetFamily=MINGW
+
+// KT-87402: a declaration referenced by a cached file is missing at the moment the cache is built,
+// because the library declaring it is not passed to the compiler, and then the library is added.
+// lib2 <- lib1 <- main. foo.kt of lib1 calls lib2.bar().
+//
+// STEP 0 links without lib2. The cache of foo.kt is built with the call replaced with a linkage error,
+// and the detected issue is stored in the cache. This step links with partial linkage warnings allowed.
+//
+// STEP 1 adds lib2 to the link, lib1 is not recompiled. Nothing leads from the files of lib2
+// to foo.kt, but its cache must be rebuilt nevertheless: it remembers that bar() was missing.
+// Otherwise the obsolete issue would be replayed as an error, while the clean link of the same klibs succeeds.
+
+MODULES: lib2, lib1, main
+
+STEP 0:
+    libs: lib2, lib1, main
+
+STEP 1:
+    libs: main

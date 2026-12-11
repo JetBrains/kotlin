@@ -1,0 +1,15 @@
+STEP 0:
+    dependencies: base
+    modifications:
+        U : probe.kt -> probe.kt
+    added cache: probe.kt
+
+// user is not recompiled, the cache of probe.kt is rebuilt because of the removed target.kt
+STEP 1:
+    dependencies: base
+    modified cache: probe.kt
+
+// user is not recompiled, the cache of probe.kt is rebuilt because Target is not missing anymore
+STEP 2:
+    dependencies: base
+    modified cache: probe.kt

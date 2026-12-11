@@ -1,0 +1,25 @@
+// DISABLE_NATIVE: targetFamily=MINGW
+
+// A member referenced by a cached file is missing at the moment the cache is built, and then is back.
+// base <- user <- main. probe.kt calls base.Target.answer().
+//
+// STEP 1 removes answer() from Target, while user is not recompiled (its source would not
+// compile against the new base). The cache of probe.kt is rebuilt with the call replaced with
+// a linkage error, and the detected issue is stored in the cache. The generated code uses nothing
+// declared in target.kt anymore: Target is only the type of a parameter there. This step links
+// with partial linkage warnings allowed.
+//
+// STEP 2 brings answer() back. The cache of probe.kt must be rebuilt: its IR still references
+// Target.answer(). Otherwise the obsolete issue would be replayed as an error, while the clean
+// link of the same klibs succeeds.
+
+MODULES: base, user, main
+
+STEP 0:
+    libs: base, user, main
+
+STEP 1:
+    libs: base, main
+
+STEP 2:
+    libs: base, main

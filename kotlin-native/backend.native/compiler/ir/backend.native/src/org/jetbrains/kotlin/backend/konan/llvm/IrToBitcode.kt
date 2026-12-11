@@ -2112,8 +2112,6 @@ internal class CodeGeneratorVisitor(
         val inlinedBlockScope = InlinedBlockScope(value)
         generateDebugTrambolineIf("inline", value)
 
-        // Even though the function was inlined, the edge [caller -> callee] still needs to be recorded (generally).
-        value.inlinedFunctionSymbol?.let { generationState.dependenciesTracker.add(it.owner) }
         return using(inlinedBlockScope) {
             evaluateContainerExpression(value, resultSlot)
         }
@@ -2559,12 +2557,6 @@ internal class CodeGeneratorVisitor(
     //-------------------------------------------------------------------------//
 
     fun callDirect(function: IrSimpleFunction, args: List<LLVMValueRef>, resultLifetime: Lifetime, resultSlot: LLVMValueRef?): LLVMValueRef {
-        if (function.isFakeOverride) {
-            // The call binds to the implementation inherited by the class, which is located somewhere
-            // in the superclasses chain. But what is inherited is defined by the class itself
-            // (e.g., it may get its own override later), so the caller must be rebuilt whenever the class changes (KT-91377).
-            generationState.dependenciesTracker.add(function.parentAsClass)
-        }
         val functionDeclarations = codegen.getLlvmFunctionFrom(function.target)
         return call(function, functionDeclarations, args, resultLifetime, resultSlot)
     }

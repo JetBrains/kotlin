@@ -54,6 +54,7 @@ internal class NativeBackendContext(
         val irLinker: KonanIrLinker,
         override val symbols: BackendNativeSymbols,
         override val symbolTable: ReferenceSymbolTable,
+        val irDependencies: CollectedIrDependencies,
 ) : BasicNativeBackendPhaseContext(config), NativeLoweringContext {
     override val configuration get() = config.configuration
 

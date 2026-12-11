@@ -1,0 +1,25 @@
+// DISABLE_NATIVE: targetFamily=MINGW
+
+// The constructor of an annotation used by a cached file is missing at the moment the cache is built.
+// base <- user <- main. holder.kt has a class annotated with base.Ann, and a function annotated
+// with base.Outer taking base.Ann as an argument.
+//
+// STEP 1 changes the type of the parameter of Ann, while user is not recompiled (its source would
+// not compile against the new base). The cache of holder.kt is rebuilt with the constructor of Ann
+// unresolved. An annotation computes its class and its type out of its constructor, so neither is
+// available at that moment, and the compiler must not fail because of that. The partial linkage
+// then drops the unusable annotations. This step links with partial linkage warnings allowed.
+//
+// STEP 2 brings the old constructor back. The cache of holder.kt must be rebuilt once again:
+// its IR still references Ann.
+
+MODULES: base, user, main
+
+STEP 0:
+    libs: base, user, main
+
+STEP 1:
+    libs: base, main
+
+STEP 2:
+    libs: base, main

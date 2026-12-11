@@ -1,0 +1,10 @@
+STEP 0:
+    dependencies: lib2
+    modifications:
+        U : foo.kt -> foo.kt
+    added cache: foo.kt
+
+// lib1 is not recompiled, the cache of foo.kt is rebuilt because bar() is not missing anymore
+STEP 1:
+    dependencies: lib2
+    modified cache: foo.kt

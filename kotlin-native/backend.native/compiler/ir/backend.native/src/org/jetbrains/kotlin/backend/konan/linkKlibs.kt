@@ -59,6 +59,7 @@ internal class LinkKlibsOutput(
         val symbolTable: ReferenceSymbolTable,
         val irLinker: KonanIrLinker,
         val irModulesToCompile: List<IrModuleFragment>,
+        val irDependencies: CollectedIrDependencies,
 ) : KotlinBackendIrHolder {
 
     override val kotlinIr: IrElement
@@ -92,6 +93,8 @@ internal fun LinkKlibsContext.linkKlibs(
     val symbols = BackendNativeSymbols(this, irBuiltIns, config.configuration)
 
     irLinker.drainDeserializationQueue()
+    // Must be done before the partial linkage gets a chance to drop the references it finds unusable.
+    val irDependencies = collectIrDependencies(irLinker, config.librariesToCache.keys)
     irLinker.finalizeIrLinkage(irBuiltIns)
 
     // Drop those platform library modules which remain unused (untouched) during the deserialization.
@@ -133,6 +136,7 @@ internal fun LinkKlibsContext.linkKlibs(
                 symbolTable = symbolTable,
                 irLinker = irLinker,
                 irModulesToCompile = listOf(mainModule),
+                irDependencies = irDependencies,
         )
     } else {
         val [libraryModules, otherModules] = irModulesForLinkKlibsOutput.partition { it.kotlinLibrary in config.librariesToCache }
@@ -144,6 +148,7 @@ internal fun LinkKlibsContext.linkKlibs(
                 symbolTable = symbolTable,
                 irLinker = irLinker,
                 irModulesToCompile = libraryModules,
+                irDependencies = irDependencies,
         )
     }
 }

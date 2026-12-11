@@ -1,0 +1,7 @@
+// lib2 is not linked at this step, so it has no cache
+STEP 0:
+    modifications:
+        U : bar.kt -> bar.kt
+
+STEP 1:
+    added cache: bar.kt
