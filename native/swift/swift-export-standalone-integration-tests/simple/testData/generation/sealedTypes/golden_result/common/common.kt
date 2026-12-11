@@ -16,6 +16,8 @@
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.NonSealedNonOptInClassA::class, "22ExportedKotlinPackages3orgO6kotlinO3fooO6commonE23NonSealedNonOptInClassAC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.NonSealedNonOptInClassB::class, "22ExportedKotlinPackages3orgO6kotlinO3fooO6commonE23NonSealedNonOptInClassBC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.NonSealedOptInClass::class, "22ExportedKotlinPackages3orgO6kotlinO3fooO6commonE19NonSealedOptInClassC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.ObjCNamedSealedClass::class, "22ExportedKotlinPackages3orgO6kotlinO3fooO6commonE18RenamedSealedClassC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.ObjCNamedSealedClass.Inheritor::class, "22ExportedKotlinPackages3orgO6kotlinO3fooO6commonE18RenamedSealedClassC9InheritorC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.SealedClassA::class, "22ExportedKotlinPackages3orgO6kotlinO3fooO6commonE12SealedClassAC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.SealedClassB::class, "22ExportedKotlinPackages3orgO6kotlinO3fooO6commonE12SealedClassBC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.SealedClassDeprecatedError::class, "22ExportedKotlinPackages3orgO6kotlinO3fooO6commonE26SealedClassDeprecatedErrorC")
@@ -24,10 +26,16 @@
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.SealedNonOptInClass::class, "22ExportedKotlinPackages3orgO6kotlinO3fooO6commonE19SealedNonOptInClassC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.SealedOptInClass::class, "22ExportedKotlinPackages3orgO6kotlinO3fooO6commonE16SealedOptInClassC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.InterfaceC::class, "_ExportedKotlinPackages_org_kotlin_foo_InterfaceC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.InterfaceWithNestedSealedA::class, "_ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA")
+@file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.InterfaceWithNestedSealedB::class, "_ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.QueryResult::class, "_ExportedKotlinPackages_org_kotlin_foo_QueryResult")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.SealedInterfaceA::class, "_ExportedKotlinPackages_org_kotlin_foo_SealedInterfaceA")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.SealedInterfaceB::class, "_ExportedKotlinPackages_org_kotlin_foo_SealedInterfaceB")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.SealedInterfaceWithContainedInheritor::class, "_ExportedKotlinPackages_org_kotlin_foo_SealedInterfaceWithContainedInheritor")
+@file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.InterfaceWithNestedSealedA.Child::class, "6common71_ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_ChildC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.InterfaceWithNestedSealedA.Child.X::class, "6common71_ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_ChildC1XC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.InterfaceWithNestedSealedB.Child::class, "6common71_ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_ChildC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.InterfaceWithNestedSealedB.Child.Y::class, "6common71_ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_ChildC1YC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.QueryResult.AsyncValue::class, "6common61_ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValueC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(org.kotlin.foo.QueryResult.Value::class, "6common56_ExportedKotlinPackages_org_kotlin_foo_QueryResult_ValueC")
 
@@ -162,6 +170,18 @@ public fun org_kotlin_foo_ExportedContainedInheritor_init_initialize__TypesOfArg
     return true
 }
 
+@ExportedBridge("org_kotlin_foo_InterfaceWithNestedSealedA_Child_X_get")
+public fun org_kotlin_foo_InterfaceWithNestedSealedA_Child_X_get(): kotlin.native.internal.NativePtr {
+    val _result = org.kotlin.foo.InterfaceWithNestedSealedA.Child.X
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("org_kotlin_foo_InterfaceWithNestedSealedB_Child_Y_get")
+public fun org_kotlin_foo_InterfaceWithNestedSealedB_Child_Y_get(): kotlin.native.internal.NativePtr {
+    val _result = org.kotlin.foo.InterfaceWithNestedSealedB.Child.Y
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
 @ExportedBridge("org_kotlin_foo_MyClassA_init_allocate")
 public fun org_kotlin_foo_MyClassA_init_allocate(): kotlin.native.internal.NativePtr {
     val _result = kotlin.native.internal.createUninitializedInstance<org.kotlin.foo.MyClassA>()
@@ -254,6 +274,19 @@ public fun org_kotlin_foo_NonSealedOptInClass_init_allocate(): kotlin.native.int
 public fun org_kotlin_foo_NonSealedOptInClass_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, org.kotlin.foo.NonSealedOptInClass())
+    return true
+}
+
+@ExportedBridge("org_kotlin_foo_ObjCNamedSealedClass_Inheritor_init_allocate")
+public fun org_kotlin_foo_ObjCNamedSealedClass_Inheritor_init_allocate(): kotlin.native.internal.NativePtr {
+    val _result = kotlin.native.internal.createUninitializedInstance<org.kotlin.foo.ObjCNamedSealedClass.Inheritor>()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("org_kotlin_foo_ObjCNamedSealedClass_Inheritor_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
+public fun org_kotlin_foo_ObjCNamedSealedClass_Inheritor_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
+    val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
+    kotlin.native.internal.initInstance(____kt, org.kotlin.foo.ObjCNamedSealedClass.Inheritor())
     return true
 }
 

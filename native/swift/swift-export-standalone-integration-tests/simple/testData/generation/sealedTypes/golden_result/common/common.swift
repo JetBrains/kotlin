@@ -3,6 +3,26 @@
 import KotlinRuntime
 import KotlinRuntimeSupport
 
+public enum _ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child_SealedType: KotlinRuntimeSupport.SealedType {
+    case x(common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child.X_SealedType)
+    public var value: common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child {
+        get {
+            switch self {
+            case let .x(type): type.value
+            }
+        }
+    }
+}
+public enum _ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child_SealedType: KotlinRuntimeSupport.SealedType {
+    case y(common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child.Y_SealedType)
+    public var value: common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child {
+        get {
+            switch self {
+            case let .y(type): type.value
+            }
+        }
+    }
+}
 public typealias ClassC = ExportedKotlinPackages.org.kotlin.foo.ClassC
 public typealias ClassC_SealedType = ExportedKotlinPackages.org.kotlin.foo.ClassC_SealedType
 public typealias ClassD = ExportedKotlinPackages.org.kotlin.foo.ClassD
@@ -23,6 +43,8 @@ public typealias ExportedContainedInheritor = ExportedKotlinPackages.org.kotlin.
 public typealias ExportedContainedInheritor_SealedType = ExportedKotlinPackages.org.kotlin.foo.ExportedContainedInheritor_SealedType
 public typealias InterfaceC = ExportedKotlinPackages.org.kotlin.foo.InterfaceC
 public typealias InterfaceC_SealedType = ExportedKotlinPackages.org.kotlin.foo.InterfaceC_SealedType
+public typealias InterfaceWithNestedSealedA = ExportedKotlinPackages.org.kotlin.foo.InterfaceWithNestedSealedA
+public typealias InterfaceWithNestedSealedB = ExportedKotlinPackages.org.kotlin.foo.InterfaceWithNestedSealedB
 public typealias MyClassA = ExportedKotlinPackages.org.kotlin.foo.MyClassA
 public typealias MyClassB = ExportedKotlinPackages.org.kotlin.foo.MyClassB
 public typealias MySealedClass = ExportedKotlinPackages.org.kotlin.foo.MySealedClass
@@ -44,6 +66,8 @@ public typealias NonSealedOptInClass = ExportedKotlinPackages.org.kotlin.foo.Non
 @_spi(org$kotlin$foo$OptInA) @_spi(org$kotlin$foo$OptInB)
 public typealias NonSealedOptInClass_SealedType = ExportedKotlinPackages.org.kotlin.foo.NonSealedOptInClass_SealedType
 public typealias QueryResult = ExportedKotlinPackages.org.kotlin.foo.QueryResult
+public typealias RenamedSealedClass = ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass
+public typealias RenamedSealedClass_SealedType = ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass_SealedType
 public typealias SealedClassA = ExportedKotlinPackages.org.kotlin.foo.SealedClassA
 public typealias SealedClassA_SealedType = ExportedKotlinPackages.org.kotlin.foo.SealedClassA_SealedType
 public typealias SealedClassB = ExportedKotlinPackages.org.kotlin.foo.SealedClassB
@@ -71,15 +95,101 @@ public typealias SealedOptInClass = ExportedKotlinPackages.org.kotlin.foo.Sealed
 @_spi(org$kotlin$foo$OptInA)
 public typealias SealedOptInClass_SealedType = ExportedKotlinPackages.org.kotlin.foo.SealedOptInClass_SealedType
 public typealias _InterfaceC = ExportedKotlinPackages.org.kotlin.foo._InterfaceC
+public typealias _InterfaceWithNestedSealedA = ExportedKotlinPackages.org.kotlin.foo._InterfaceWithNestedSealedA
+public typealias _InterfaceWithNestedSealedB = ExportedKotlinPackages.org.kotlin.foo._InterfaceWithNestedSealedB
 public typealias _QueryResult = ExportedKotlinPackages.org.kotlin.foo._QueryResult
 public typealias _SealedInterfaceA = ExportedKotlinPackages.org.kotlin.foo._SealedInterfaceA
 public typealias _SealedInterfaceB = ExportedKotlinPackages.org.kotlin.foo._SealedInterfaceB
 public typealias _SealedInterfaceWithContainedInheritor = ExportedKotlinPackages.org.kotlin.foo._SealedInterfaceWithContainedInheritor
 public typealias __InterfaceC = ExportedKotlinPackages.org.kotlin.foo.__InterfaceC
+public typealias __InterfaceWithNestedSealedA = ExportedKotlinPackages.org.kotlin.foo.__InterfaceWithNestedSealedA
+public typealias __InterfaceWithNestedSealedB = ExportedKotlinPackages.org.kotlin.foo.__InterfaceWithNestedSealedB
 public typealias __QueryResult = ExportedKotlinPackages.org.kotlin.foo.__QueryResult
 public typealias __SealedInterfaceA = ExportedKotlinPackages.org.kotlin.foo.__SealedInterfaceA
 public typealias __SealedInterfaceB = ExportedKotlinPackages.org.kotlin.foo.__SealedInterfaceB
 public typealias __SealedInterfaceWithContainedInheritor = ExportedKotlinPackages.org.kotlin.foo.__SealedInterfaceWithContainedInheritor
+open class _ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child: KotlinRuntime.KotlinBase {
+    public final class X: common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child {
+        public static var shared: common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child.X {
+            get {
+                return common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child.X.__createClassWrapper(externalRCRef: org_kotlin_foo_InterfaceWithNestedSealedA_Child_X_get())
+            }
+        }
+        private init() {
+            fatalError()
+        }
+        package override init(
+            __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+            options: KotlinRuntime.KotlinBaseConstructionOptions
+        ) {
+            super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+        }
+        public override func sealedType() -> common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child_SealedType {
+            .x(.init(self))
+        }
+    }
+    public struct X_SealedType: KotlinRuntimeSupport.SealedType {
+        public let value: common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child.X
+        init(
+            _ value: common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child.X
+        ) {
+            self.value = value
+        }
+    }
+    package override init(
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+        options: KotlinRuntime.KotlinBaseConstructionOptions
+    ) {
+        super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+    }
+    open func sealedType() -> common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child_SealedType {
+        switch self {
+        case let value as common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child.X: .x(.init(value))
+        default: fatalError("missing sealedType for \(self)")
+        }
+    }
+}
+open class _ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child: KotlinRuntime.KotlinBase {
+    public final class Y: common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child {
+        public static var shared: common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child.Y {
+            get {
+                return common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child.Y.__createClassWrapper(externalRCRef: org_kotlin_foo_InterfaceWithNestedSealedB_Child_Y_get())
+            }
+        }
+        private init() {
+            fatalError()
+        }
+        package override init(
+            __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+            options: KotlinRuntime.KotlinBaseConstructionOptions
+        ) {
+            super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+        }
+        public override func sealedType() -> common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child_SealedType {
+            .y(.init(self))
+        }
+    }
+    public struct Y_SealedType: KotlinRuntimeSupport.SealedType {
+        public let value: common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child.Y
+        init(
+            _ value: common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child.Y
+        ) {
+            self.value = value
+        }
+    }
+    package override init(
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+        options: KotlinRuntime.KotlinBaseConstructionOptions
+    ) {
+        super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+    }
+    open func sealedType() -> common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child_SealedType {
+        switch self {
+        case let value as common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child.Y: .y(.init(value))
+        default: fatalError("missing sealedType for \(self)")
+        }
+    }
+}
 public final class _ExportedKotlinPackages_org_kotlin_foo_QueryResult_AsyncValue: KotlinRuntime.KotlinBase {
     public var value: (any KotlinRuntimeSupport._KotlinBridgeable)? {
         get {
@@ -127,6 +237,20 @@ extension ExportedKotlinPackages.org.kotlin.foo.InterfaceC {
     public func sealedType() -> ExportedKotlinPackages.org.kotlin.foo.SealedInterfaceA_SealedType {
         .interfaceC(.init(self))
     }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.org.kotlin.foo.InterfaceWithNestedSealedA where Self : ExportedKotlinPackages.org.kotlin.foo.__InterfaceWithNestedSealedA {
+}
+extension ExportedKotlinPackages.org.kotlin.foo.InterfaceWithNestedSealedA {
+    public typealias Child = common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child
+    public typealias Child_SealedType = common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA_Child_SealedType
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.org.kotlin.foo.InterfaceWithNestedSealedB where Self : ExportedKotlinPackages.org.kotlin.foo.__InterfaceWithNestedSealedB {
+}
+extension ExportedKotlinPackages.org.kotlin.foo.InterfaceWithNestedSealedB {
+    public typealias Child = common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child
+    public typealias Child_SealedType = common._ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB_Child_SealedType
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.org.kotlin.foo.QueryResult where Self : ExportedKotlinPackages.org.kotlin.foo.__QueryResult {
@@ -184,6 +308,12 @@ extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.org.ko
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.org.kotlin.foo.InterfaceC, ExportedKotlinPackages.org.kotlin.foo.__InterfaceC where Wrapped : ExportedKotlinPackages.org.kotlin.foo._InterfaceC {
 }
 @_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.org.kotlin.foo.InterfaceWithNestedSealedA, ExportedKotlinPackages.org.kotlin.foo.__InterfaceWithNestedSealedA where Wrapped : ExportedKotlinPackages.org.kotlin.foo._InterfaceWithNestedSealedA {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.org.kotlin.foo.InterfaceWithNestedSealedB, ExportedKotlinPackages.org.kotlin.foo.__InterfaceWithNestedSealedB where Wrapped : ExportedKotlinPackages.org.kotlin.foo._InterfaceWithNestedSealedB {
+}
+@_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.org.kotlin.foo._QueryResult {
 }
 @_documentation(visibility: internal)
@@ -197,6 +327,12 @@ extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.org.kotlin.foo._InterfaceC {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.org.kotlin.foo._InterfaceWithNestedSealedA {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.org.kotlin.foo._InterfaceWithNestedSealedB {
 }
 extension ExportedKotlinPackages.org.kotlin.foo {
     public enum EnumClassA: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Swift.LosslessStringConvertible, Swift.RawRepresentable {
@@ -327,6 +463,16 @@ extension ExportedKotlinPackages.org.kotlin.foo {
                 switch self {
                 case let .myClassAInner(type): type.value
                 case let .myClassBInner(type): type.value
+                }
+            }
+        }
+    }
+    public enum RenamedSealedClass_SealedType: KotlinRuntimeSupport.SealedType {
+        case inheritor(ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass.Inheritor_SealedType)
+        public var value: ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass {
+            get {
+                switch self {
+                case let .inheritor(type): type.value
                 }
             }
         }
@@ -492,6 +638,10 @@ extension ExportedKotlinPackages.org.kotlin.foo {
     public protocol InterfaceC: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo.SealedInterfaceA, ExportedKotlinPackages.org.kotlin.foo._InterfaceC {
         func sealedType() -> ExportedKotlinPackages.org.kotlin.foo.SealedInterfaceA_SealedType
     }
+    public protocol InterfaceWithNestedSealedA: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo._InterfaceWithNestedSealedA {
+    }
+    public protocol InterfaceWithNestedSealedB: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo._InterfaceWithNestedSealedB {
+    }
     public protocol QueryResult: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo._QueryResult {
     }
     public protocol SealedInterfaceA: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo._SealedInterfaceA {
@@ -506,6 +656,12 @@ extension ExportedKotlinPackages.org.kotlin.foo {
     @objc(_ExportedKotlinPackages_org_kotlin_foo_InterfaceC)
     public protocol _InterfaceC: ExportedKotlinPackages.org.kotlin.foo._SealedInterfaceA {
     }
+    @objc(_ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedA)
+    public protocol _InterfaceWithNestedSealedA {
+    }
+    @objc(_ExportedKotlinPackages_org_kotlin_foo_InterfaceWithNestedSealedB)
+    public protocol _InterfaceWithNestedSealedB {
+    }
     @objc(_ExportedKotlinPackages_org_kotlin_foo_QueryResult)
     public protocol _QueryResult {
     }
@@ -519,6 +675,10 @@ extension ExportedKotlinPackages.org.kotlin.foo {
     public protocol _SealedInterfaceWithContainedInheritor {
     }
     public protocol __InterfaceC: KotlinRuntimeSupport._KotlinBridgeable, ExportedKotlinPackages.org.kotlin.foo.__SealedInterfaceA {
+    }
+    public protocol __InterfaceWithNestedSealedA: KotlinRuntimeSupport._KotlinBridgeable {
+    }
+    public protocol __InterfaceWithNestedSealedB: KotlinRuntimeSupport._KotlinBridgeable {
     }
     public protocol __QueryResult: KotlinRuntimeSupport._KotlinBridgeable {
     }
@@ -792,6 +952,44 @@ extension ExportedKotlinPackages.org.kotlin.foo {
         @_spi(org$kotlin$foo$OptInA)
         public override func sealedType() -> ExportedKotlinPackages.org.kotlin.foo.SealedOptInClass_SealedType {
             .nonSealedOptInClass(.init(self))
+        }
+    }
+    open class RenamedSealedClass: KotlinRuntime.KotlinBase {
+        public final class Inheritor: ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass {
+            public init() {
+                let __kt = org_kotlin_foo_ObjCNamedSealedClass_Inheritor_init_allocate()
+                super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
+                { org_kotlin_foo_ObjCNamedSealedClass_Inheritor_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt); return () }()
+            }
+            package override init(
+                __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+                options: KotlinRuntime.KotlinBaseConstructionOptions
+            ) {
+                super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+            }
+            public override func sealedType() -> ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass_SealedType {
+                .inheritor(.init(self))
+            }
+        }
+        public struct Inheritor_SealedType: KotlinRuntimeSupport.SealedType {
+            public let value: ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass.Inheritor
+            init(
+                _ value: ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass.Inheritor
+            ) {
+                self.value = value
+            }
+        }
+        package override init(
+            __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+            options: KotlinRuntime.KotlinBaseConstructionOptions
+        ) {
+            super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+        }
+        open func sealedType() -> ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass_SealedType {
+            switch self {
+            case let value as ExportedKotlinPackages.org.kotlin.foo.RenamedSealedClass.Inheritor: .inheritor(.init(value))
+            default: fatalError("missing sealedType for \(self)")
+            }
         }
     }
     open class SealedClassA: KotlinRuntime.KotlinBase, ExportedKotlinPackages.org.kotlin.foo.SealedInterfaceA, ExportedKotlinPackages.org.kotlin.foo.__SealedInterfaceA {

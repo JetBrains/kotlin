@@ -115,6 +115,33 @@ internal class InternalContainer {
     class Builder : SealedInterfaceWithContainedInheritor
 }
 
+// FILE: nested_in_interfaces.kt
+package org.kotlin.foo
+
+// KT-92149: sealed classes relocated out of protocols must not clash by their simple name
+interface InterfaceWithNestedSealedA {
+    sealed class Child {
+        object X : Child()
+    }
+}
+
+interface InterfaceWithNestedSealedB {
+    sealed class Child {
+        object Y : Child()
+    }
+}
+
+// FILE: objc_name.kt
+@file:OptIn(kotlin.experimental.ExperimentalObjCName::class)
+package org.kotlin.foo
+
+import kotlin.native.ObjCName
+
+@ObjCName("RenamedSealedClass")
+sealed class ObjCNamedSealedClass {
+    class Inheritor : ObjCNamedSealedClass()
+}
+
 // FIXME: platform test are not supported right now, enable in KT-86819
 // DISABLED MODULE: platform()()(common)
 // TARGET_PLATFORM: Native

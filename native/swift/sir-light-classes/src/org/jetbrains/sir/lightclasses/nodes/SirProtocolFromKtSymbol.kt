@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.sir.providers.*
 import org.jetbrains.kotlin.sir.providers.source.KotlinImplementationMarkerProtocol
 import org.jetbrains.kotlin.sir.providers.source.KotlinMarkerProtocol
 import org.jetbrains.kotlin.sir.providers.source.KotlinSource
-import org.jetbrains.kotlin.sir.providers.source.kaSymbolOrNull
 import org.jetbrains.kotlin.sir.providers.utils.*
 import org.jetbrains.kotlin.sir.util.isUnavailable
 import org.jetbrains.kotlin.sir.util.replaceOrAddPropagatedUnavailability
@@ -557,8 +556,8 @@ internal class SirAuxiliaryProtocolDeclarationsFromKtSymbol(
             .map { declaration ->
                 buildTypealias {
                     origin = SirOrigin.Trampoline(declaration)
-                    // FIXME: we make here the best effort to restore the original name of a relocated declaration
-                    name = declaration.kaSymbolOrNull<KaDeclarationSymbol>()?.sirDeclarationName() ?: declaration.name
+                    // Restore the name the declaration had before relocation, if it used to be nested inside a protocol.
+                    name = declaration.name.removePrefix(declaration.relocatedDeclarationNamePrefix(targetProtocol) ?: "")
                     type = SirNominalType(declaration) // Has to be nominal even for protocol declarations
                 }
             }
