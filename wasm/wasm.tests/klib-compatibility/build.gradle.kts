@@ -75,10 +75,10 @@ fun Project.customCompilerTest(
             setupBinaryen()
         }
         // the WASI tests run as components on Wasmtime, see `WasiComponentizer`
-        with(wasmtimeKotlinBuild) {
+        wasmtimeKotlinBuild {
             setupWasmtime()
         }
-        with(wasmToolsKotlinBuild) {
+        wasmToolsKotlinBuild {
             setupWasmTools()
         }
         addAbsoluteDirectoryProperty(

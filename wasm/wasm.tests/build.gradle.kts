@@ -349,11 +349,11 @@ projectTests {
                     setupNodeJs(nodejsVersion)
                 }
             }
-            with(wasmtimeKotlinBuild) {
+            wasmtimeKotlinBuild {
                 setupWasmtime()
             }
             // the WASI tests run as components, see `WasiComponentizer`
-            with(wasmToolsKotlinBuild) {
+            wasmToolsKotlinBuild {
                 setupWasmTools()
             }
             addAbsoluteDirectoryProperty(
