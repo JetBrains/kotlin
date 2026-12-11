@@ -20,7 +20,6 @@ import org.jetbrains.kotlin.backend.konan.serialization.PartialCacheInfo
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedClassInfo
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedClassHierarchyRecord
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedEagerInitializedFile
-import org.jetbrains.kotlin.backend.konan.serialization.SerializedInlineFunctionReference
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedObjCAdapter
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedRawValGetter
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
@@ -74,7 +73,6 @@ internal class NativeGenerationState(
 
     var klibHash: FingerprintHash = FingerprintHash(Hash128Bits(0U, 0U))
 
-    val inlineFunctionBodies = mutableListOf<SerializedInlineFunctionReference>()
     val classInfos = mutableListOf<SerializedClassInfo>()
     val eagerInitializedFiles = mutableListOf<SerializedEagerInitializedFile>()
     val rawValGetters = mutableListOf<SerializedRawValGetter>()

@@ -59,7 +59,6 @@ class CachedLibraries(
     sealed class Cache(protected val target: KonanTarget, val kind: Kind, val path: String, val rootDirectory: String) {
         val bitcodeDependencies by lazy { computeBitcodeDependencies() }
         val binariesPaths by lazy { computeBinariesPaths() }
-        val serializedInlineFunctionBodies by lazy { computeSerializedInlineFunctionBodies() }
         val serializedClassInfos by lazy { computeSerializedClassInfos() }
         val serializedEagerInitializedFiles by lazy { computeSerializedEagerInitializedFiles() }
         val serializedRawValGetters by lazy { computeSerializedRawValGetters() }
@@ -68,7 +67,6 @@ class CachedLibraries(
 
         protected abstract fun computeBitcodeDependencies(): List<DependenciesTracker.UnresolvedDependency>
         protected abstract fun computeBinariesPaths(): List<String>
-        protected abstract fun computeSerializedInlineFunctionBodies(): List<SerializedInlineFunctionReference>
         protected abstract fun computeSerializedClassInfos(): List<SerializedClassInfo>
         protected abstract fun computeSerializedEagerInitializedFiles(): List<SerializedEagerInitializedFile>
         protected abstract fun computeSerializedRawValGetters(): List<SerializedRawValGetter>
@@ -118,12 +116,6 @@ class CachedLibraries(
             }
 
             override fun computeBinariesPaths() = listOf(path)
-
-            override fun computeSerializedInlineFunctionBodies() = mutableListOf<SerializedInlineFunctionReference>().also {
-                val directory = Path(path).absolute().parent.parent
-                val data = directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(INLINE_FUNCTION_BODIES_FILE_NAME).readBytes()
-                InlineFunctionBodyReferenceSerializer.deserializeTo(data, it)
-            }
 
             override fun computeSerializedClassInfos() = mutableListOf<SerializedClassInfo>().also {
                 val directory = Path(path).absolute().parent.parent
@@ -185,13 +177,6 @@ class CachedLibraries(
 
             override fun computeBinariesPaths() = existingFileDirs.map {
                 it.resolve(PER_FILE_CACHE_BINARY_LEVEL_DIR_NAME).resolve(getArtifactName(target, it.name, kind.toCompilerOutputKind())).absolutePathString()
-            }
-
-            override fun computeSerializedInlineFunctionBodies() = mutableListOf<SerializedInlineFunctionReference>().also {
-                existingFileDirs.forEach { fileDir ->
-                    val data = fileDir.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(INLINE_FUNCTION_BODIES_FILE_NAME).readBytes()
-                    InlineFunctionBodyReferenceSerializer.deserializeTo(data, it)
-                }
             }
 
             override fun computeSerializedClassInfos() = mutableListOf<SerializedClassInfo>().also {
@@ -361,7 +346,6 @@ class CachedLibraries(
 
         const val METADATA_FILE_NAME = "metadata.properties"
         const val BITCODE_DEPENDENCIES_FILE_NAME = "bitcode_deps"
-        const val INLINE_FUNCTION_BODIES_FILE_NAME = "inline_bodies"
         const val CLASS_INFO_FILE_NAME = "class_info"
         const val EAGER_INITIALIZED_PROPERTIES_FILE_NAME = "eager_init"
         const val RAW_VAL_GETTERS_FILE_NAME = "raw_val_getters"

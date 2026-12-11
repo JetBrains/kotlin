@@ -85,7 +85,7 @@ internal class NativeBackendContext(
         val deserializer = moduleDeserializerProvider.getDeserializerOrNull(function)
                 ?: error("No module deserializer for ${function.render()}")
         return inlineFunctionDeserializers.getOrPut(deserializer) {
-            InlineFunctionDeserializer(irBuiltIns, deserializer, config.cachedLibraries, irLinker)
+            InlineFunctionDeserializer(irBuiltIns, irLinker)
         }
     }
 
