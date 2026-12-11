@@ -42,4 +42,6 @@ abstract class AbstractSteppingTestBase(val parser: FirParser) : AbstractKotlinC
     }
 }
 
+@FirKmpTreeCodegenTest
+open class AbstractFirKmpTreeSteppingTest : AbstractSteppingTestBase(FirParser.KmpTree)
 open class AbstractFirLightTreeSteppingTest : AbstractSteppingTestBase(FirParser.LightTree)

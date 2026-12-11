@@ -69,6 +69,11 @@ picks the modules, so one run covers the compiler and the LL tests of a file:
 it. The flag applies to the suites of that run only. It leaves the files of the managed tests in the run alone, but an unmanaged suite
 writes the file it read even where a managed test reads it too, e.g., a `.kt` file of `testsWithAnyBackend/`.
 
+- The KMP parse tree tests of `:compiler:jvm.tests`: `PhasedJvmDiagnosticKmpTreeTestGenerated` over `tests/`, `testsWithAnyBackend/` and
+  `testsWithStdLib/`, and `FirKmpTreeDiagnosticTestSpecGenerated` over `specTests/`. They read the `.kt` files that the golden tests
+  write, not the variants. Their diagnostics may differ from the golden ones only in a test with `COMPARE_PARSE_TREES`, where the
+  difference is kept in the [parse tree attributes](#inline-diagnostic-markers): if such a test fails after `update`, run the KMP suite
+  with the flag, review the attributes it wrote, and run `update` on the file again.
 - The JS, Wasm and Native compiler diagnostic tests (`:js:js.tests`, `:wasm:wasm.tests`,
   `:native:native.tests:klib-ir-inliner:withPlatformLibs`) over `testsWithJsStdLib/`, `wasmTests/`, `wasmWasiTests/`, `nativeTests/`, and
   over `testsWithAnyBackend/` and `tests/defaultArguments/`, whose `.kt` files the golden test writes too.

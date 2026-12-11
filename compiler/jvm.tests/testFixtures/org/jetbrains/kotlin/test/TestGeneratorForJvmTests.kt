@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.generators.util.TestGeneratorUtil.canFreezeIDE
 import org.jetbrains.kotlin.test.runners.*
 import org.jetbrains.kotlin.test.runners.codegen.*
 import org.jetbrains.kotlin.test.runners.codegen.inlineScopes.*
+import org.jetbrains.kotlin.test.runners.ir.AbstractFirKmpTreeJvmIrSourceRangesTest
+import org.jetbrains.kotlin.test.runners.ir.AbstractFirKmpTreeJvmIrTextTest
 import org.jetbrains.kotlin.test.runners.ir.AbstractFirLightTreeJvmIrSourceRangesTest
 import org.jetbrains.kotlin.test.runners.ir.AbstractFirLightTreeJvmIrTextTest
 
@@ -128,6 +130,10 @@ fun main(args: Array<String>) {
                 model("phasedPipelineChecker")
             }
 
+            testClass<AbstractFirKmpTreeDiagnosticTestSpec> {
+                model("specTests", excludeDirs = listOf("helpers"))
+            }
+
             testClass<AbstractFirLightTreeDiagnosticTestSpec> {
                 model("specTests", excludeDirs = listOf("helpers"))
             }
@@ -165,6 +171,11 @@ fun main(args: Array<String>) {
                 model("boxJvm")
             }
 
+            testClass<AbstractFirKmpTreeBlackBoxCodegenTest> {
+                model("box")
+                model("boxJvm")
+            }
+
             testClass<AbstractJvmLightTreeBlackBoxCodegenWithSeparateKmpCompilationTest> {
                 model("box/multiplatform/k2")
                 model("boxJvm/multiplatform/k2")
@@ -191,8 +202,16 @@ fun main(args: Array<String>) {
                 model("klib/syntheticAccessors")
             }
 
+            testClass<AbstractFirKmpTreeSteppingTest> {
+                model("debug/stepping")
+            }
+
             testClass<AbstractFirLightTreeSteppingTest> {
                 model("debug/stepping")
+            }
+
+            testClass<AbstractFirKmpTreeLocalVariableTest> {
+                model("debug/localVariables")
             }
 
             testClass<AbstractFirLightTreeLocalVariableTest> {
@@ -221,11 +240,22 @@ fun main(args: Array<String>) {
         }
 
         testGroup(testRoot, testDataRoot = "compiler/testData") {
+            testClass<AbstractFirKmpTreeJvmIrTextTest> {
+                model(
+                    "ir/irText",
+                    excludeDirs = listOf("declarations/multiplatform/k1")
+                )
+            }
+
             testClass<AbstractFirLightTreeJvmIrTextTest> {
                 model(
                     "ir/irText",
                     excludeDirs = listOf("declarations/multiplatform/k1")
                 )
+            }
+
+            testClass<AbstractFirKmpTreeJvmIrSourceRangesTest> {
+                model("ir/sourceRanges")
             }
 
             testClass<AbstractFirLightTreeJvmIrSourceRangesTest> {

@@ -23,6 +23,8 @@ abstract class AbstractFirDiagnosticTestSpecBase(parser: FirParser) : AbstractFi
     }
 }
 
+abstract class AbstractFirKmpTreeDiagnosticTestSpec : AbstractFirDiagnosticTestSpecBase(FirParser.KmpTree)
+
 /**
  * The golden test of the spec diagnostic test data: low-level API tests of the same test data are its variants.
  */
