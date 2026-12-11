@@ -34,7 +34,7 @@ dependencies {
     compileOnly(project(":core:descriptors"))
     compileOnly(project(":kotlin-util-klib-metadata"))
     implementation(project(":kotlin-power-assert-compiler-plugin")) // TODO: KT-74787
-    implementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
+    runtimeOnly(project(":kotlin-reflect")) { isTransitive = false }
 }
 
 optInToExperimentalCompilerApi()

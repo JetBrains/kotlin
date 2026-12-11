@@ -144,7 +144,7 @@ configurations.all {
 
 dependencies {
     api(kotlinStdlib("jdk8"))
-    api(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
+    api(project(":kotlin-reflect")) { isTransitive = false }
     api(libs.kotlinx.coroutines.core)
     api(project(":compiler:build-tools:kotlin-build-tools-api"))
 
