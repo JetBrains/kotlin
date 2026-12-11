@@ -158,7 +158,7 @@ internal class JpsBtaCompilerRunner {
         if (KotlinBuilder.LOG.isDebugEnabled) {
             KotlinBuilder.LOG.debug("Build Tools API arguments for ${request.targetId.name}: ${argumentStrings.joinToString(" ")}")
         }
-        @Suppress("DEPRECATION")
+        @Suppress("DEPRECATION_ERROR")
         builder.compilerArguments.applyArgumentStrings(argumentStrings)
 
         val [javaSourceRoots, javaPackagePrefix] = javaSourceRootsAndPackagePrefix(request.javaSourceRoots)
