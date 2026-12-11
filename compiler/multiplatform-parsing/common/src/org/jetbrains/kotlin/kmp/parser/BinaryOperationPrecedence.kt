@@ -6,22 +6,22 @@
 package org.jetbrains.kotlin.kmp.parser
 
 import com.intellij.platform.syntax.SyntaxElementType
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.SOFT_KEYWORDS_AND_MODIFIERS
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.SOFT_KEYWORDS_AND_MODIFIERS
 
 enum class BinaryOperationPrecedence(val higherPriority: BinaryOperationPrecedence?, vararg val tokens: SyntaxElementType) {
-    AS(null, KtTokens.AS_KEYWORD, KtTokens.AS_SAFE),
-    MULTIPLICATIVE(AS, KtTokens.MUL, KtTokens.DIV, KtTokens.PERC),
-    ADDITIVE(MULTIPLICATIVE, KtTokens.PLUS, KtTokens.MINUS),
-    RANGE(ADDITIVE, KtTokens.RANGE, KtTokens.RANGE_UNTIL),
-    INFIX(RANGE, KtTokens.IDENTIFIER),
-    ELVIS(INFIX, KtTokens.ELVIS),
-    IN_OR_IS(ELVIS, KtTokens.IN_MODIFIER, KtTokens.NOT_IN, KtTokens.IS_KEYWORD, KtTokens.NOT_IS),
-    COMPARISON(IN_OR_IS, KtTokens.LT, KtTokens.GT, KtTokens.LTEQ, KtTokens.GTEQ),
-    EQUALITY(COMPARISON, KtTokens.EQEQ, KtTokens.EXCLEQ, KtTokens.EQEQEQ, KtTokens.EXCLEQEQEQ),
-    CONJUNCTION(EQUALITY, KtTokens.ANDAND),
-    DISJUNCTION(CONJUNCTION, KtTokens.OROR),
-    ASSIGNMENT(DISJUNCTION, KtTokens.EQ, KtTokens.PLUSEQ, KtTokens.MINUSEQ, KtTokens.MULTEQ, KtTokens.DIVEQ, KtTokens.PERCEQ),
+    AS(null, KotlinSyntaxElementTypes.AS_KEYWORD, KotlinSyntaxElementTypes.AS_SAFE),
+    MULTIPLICATIVE(AS, KotlinSyntaxElementTypes.MUL, KotlinSyntaxElementTypes.DIV, KotlinSyntaxElementTypes.PERC),
+    ADDITIVE(MULTIPLICATIVE, KotlinSyntaxElementTypes.PLUS, KotlinSyntaxElementTypes.MINUS),
+    RANGE(ADDITIVE, KotlinSyntaxElementTypes.RANGE, KotlinSyntaxElementTypes.RANGE_UNTIL),
+    INFIX(RANGE, KotlinSyntaxElementTypes.IDENTIFIER),
+    ELVIS(INFIX, KotlinSyntaxElementTypes.ELVIS),
+    IN_OR_IS(ELVIS, KotlinSyntaxElementTypes.IN_MODIFIER, KotlinSyntaxElementTypes.NOT_IN, KotlinSyntaxElementTypes.IS_KEYWORD, KotlinSyntaxElementTypes.NOT_IS),
+    COMPARISON(IN_OR_IS, KotlinSyntaxElementTypes.LT, KotlinSyntaxElementTypes.GT, KotlinSyntaxElementTypes.LTEQ, KotlinSyntaxElementTypes.GTEQ),
+    EQUALITY(COMPARISON, KotlinSyntaxElementTypes.EQEQ, KotlinSyntaxElementTypes.EXCLEQ, KotlinSyntaxElementTypes.EQEQEQ, KotlinSyntaxElementTypes.EXCLEQEQEQ),
+    CONJUNCTION(EQUALITY, KotlinSyntaxElementTypes.ANDAND),
+    DISJUNCTION(CONJUNCTION, KotlinSyntaxElementTypes.OROR),
+    ASSIGNMENT(DISJUNCTION, KotlinSyntaxElementTypes.EQ, KotlinSyntaxElementTypes.PLUSEQ, KotlinSyntaxElementTypes.MINUSEQ, KotlinSyntaxElementTypes.MULTEQ, KotlinSyntaxElementTypes.DIVEQ, KotlinSyntaxElementTypes.PERCEQ),
     ;
 
     companion object {
@@ -51,7 +51,7 @@ enum class BinaryOperationPrecedence(val higherPriority: BinaryOperationPreceden
                 for (type in entry.tokens) {
                     register(type, entry)
 
-                    if (type === KtTokens.IDENTIFIER && includeSoftIdentifiers) {
+                    if (type === KotlinSyntaxElementTypes.IDENTIFIER && includeSoftIdentifiers) {
                         // Soft keywords work as identifiers (it's actual for INFIX functions).
                         // However, they are being remapped to IDENTIFIER during parsing.
                         for (softKeyword in SOFT_KEYWORDS_AND_MODIFIERS) {

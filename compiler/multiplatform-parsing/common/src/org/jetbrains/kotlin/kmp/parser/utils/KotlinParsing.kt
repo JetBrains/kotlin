@@ -12,154 +12,154 @@ import com.intellij.platform.syntax.parser.SyntaxTreeBuilder
 import com.intellij.platform.syntax.parser.WhitespacesBinders
 import com.intellij.platform.syntax.syntaxElementTypeSetOf
 import org.jetbrains.annotations.Contract
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.BREAK_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.CONTINUE_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.CONTRACT_MODIFIER
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.DO_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.FALSE_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.FOR_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.FUN_MODIFIER
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.IF_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.NULL_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.OBJECT_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.RETURN_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.SUPER_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.THIS_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.THROW_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.TRUE_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.TRY_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.WHEN_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.WHILE_KEYWORD
-import org.jetbrains.kotlin.kmp.parser.KtNodeTypes
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.BREAK_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.CONTINUE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.CONTRACT_MODIFIER
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.DO_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.FALSE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.FOR_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.FUN_MODIFIER
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.IF_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.NULL_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.OBJECT_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.RETURN_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.SUPER_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.THIS_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.THROW_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.TRUE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.TRY_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.WHEN_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.WHILE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 
 internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwareSyntaxBuilder, isTopLevel: Boolean, isLazy: Boolean) :
     AbstractKotlinParsing(builder, isLazy) {
     companion object {
-        private val GT_COMMA_COLON_SET = syntaxElementTypeSetOf(KtTokens.GT, KtTokens.COMMA, KtTokens.COLON)
+        private val GT_COMMA_COLON_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.GT, KotlinSyntaxElementTypes.COMMA, KotlinSyntaxElementTypes.COLON)
 
         private val TOP_LEVEL_DECLARATION_FIRST = syntaxElementTypeSetOf(
-            KtTokens.TYPE_ALIAS_KEYWORD, KtTokens.INTERFACE_KEYWORD, KtTokens.CLASS_KEYWORD, KtTokens.OBJECT_KEYWORD,
-            KtTokens.FUN_MODIFIER, KtTokens.VAL_KEYWORD, KtTokens.VAR_KEYWORD, KtTokens.PACKAGE_KEYWORD
+            KotlinSyntaxElementTypes.TYPE_ALIAS_KEYWORD, KotlinSyntaxElementTypes.INTERFACE_KEYWORD, KotlinSyntaxElementTypes.CLASS_KEYWORD, KotlinSyntaxElementTypes.OBJECT_KEYWORD,
+            KotlinSyntaxElementTypes.FUN_MODIFIER, KotlinSyntaxElementTypes.VAL_KEYWORD, KotlinSyntaxElementTypes.VAR_KEYWORD, KotlinSyntaxElementTypes.PACKAGE_KEYWORD
         )
         private val TOP_LEVEL_DECLARATION_FIRST_SEMICOLON_SET =
-            TOP_LEVEL_DECLARATION_FIRST + syntaxElementTypeSetOf(KtTokens.SEMICOLON)
+            TOP_LEVEL_DECLARATION_FIRST + syntaxElementTypeSetOf(KotlinSyntaxElementTypes.SEMICOLON)
         private val LT_EQ_SEMICOLON_TOP_LEVEL_DECLARATION_FIRST_SET =
-            syntaxElementTypeSetOf(KtTokens.LT, KtTokens.EQ, KtTokens.SEMICOLON) + TOP_LEVEL_DECLARATION_FIRST
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LT, KotlinSyntaxElementTypes.EQ, KotlinSyntaxElementTypes.SEMICOLON) + TOP_LEVEL_DECLARATION_FIRST
         private val DECLARATION_FIRST =
             TOP_LEVEL_DECLARATION_FIRST +
-                    syntaxElementTypeSetOf(KtTokens.INIT_KEYWORD, KtTokens.GET_KEYWORD, KtTokens.SET_KEYWORD, KtTokens.CONSTRUCTOR_KEYWORD)
+                    syntaxElementTypeSetOf(KotlinSyntaxElementTypes.INIT_KEYWORD, KotlinSyntaxElementTypes.GET_KEYWORD, KotlinSyntaxElementTypes.SET_KEYWORD, KotlinSyntaxElementTypes.CONSTRUCTOR_KEYWORD)
 
         private val CLASS_NAME_RECOVERY_SET =
-            syntaxElementTypeSetOf(KtTokens.LT, KtTokens.LPAR, KtTokens.COLON, KtTokens.LBRACE) +
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LT, KotlinSyntaxElementTypes.LPAR, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.LBRACE) +
                     TOP_LEVEL_DECLARATION_FIRST
 
         private val TYPE_PARAMETER_GT_RECOVERY_SET =
-            syntaxElementTypeSetOf(KtTokens.WHERE_KEYWORD, KtTokens.LPAR, KtTokens.COLON, KtTokens.LBRACE, KtTokens.GT)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.WHERE_KEYWORD, KotlinSyntaxElementTypes.LPAR, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.GT)
         val PARAMETER_NAME_RECOVERY_SET =
-            syntaxElementTypeSetOf(KtTokens.COLON, KtTokens.EQ, KtTokens.COMMA, KtTokens.RPAR, KtTokens.VAL_KEYWORD, KtTokens.VAR_KEYWORD)
-        private val PACKAGE_NAME_RECOVERY_SET = syntaxElementTypeSetOf(KtTokens.DOT, KtTokens.EOL_OR_SEMICOLON)
-        private val IMPORT_RECOVERY_SET = syntaxElementTypeSetOf(KtTokens.AS_KEYWORD, KtTokens.DOT, KtTokens.EOL_OR_SEMICOLON)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.EQ, KotlinSyntaxElementTypes.COMMA, KotlinSyntaxElementTypes.RPAR, KotlinSyntaxElementTypes.VAL_KEYWORD, KotlinSyntaxElementTypes.VAR_KEYWORD)
+        private val PACKAGE_NAME_RECOVERY_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.DOT, KotlinSyntaxElementTypes.EOL_OR_SEMICOLON)
+        private val IMPORT_RECOVERY_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.AS_KEYWORD, KotlinSyntaxElementTypes.DOT, KotlinSyntaxElementTypes.EOL_OR_SEMICOLON)
         private val TYPE_REF_FIRST =
-            syntaxElementTypeSetOf(KtTokens.LBRACKET, KtTokens.IDENTIFIER, KtTokens.LPAR, KtTokens.HASH, KtTokens.DYNAMIC_KEYWORD)
-        private val LBRACE_RBRACE_TYPE_REF_FIRST_SET = syntaxElementTypeSetOf(KtTokens.LBRACE, KtTokens.RBRACE) +
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LBRACKET, KotlinSyntaxElementTypes.IDENTIFIER, KotlinSyntaxElementTypes.LPAR, KotlinSyntaxElementTypes.HASH, KotlinSyntaxElementTypes.DYNAMIC_KEYWORD)
+        private val LBRACE_RBRACE_TYPE_REF_FIRST_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE) +
                 TYPE_REF_FIRST
         private val COLON_COMMA_LBRACE_RBRACE_TYPE_REF_FIRST_SET =
-            syntaxElementTypeSetOf(KtTokens.COLON, KtTokens.COMMA, KtTokens.LBRACE, KtTokens.RBRACE) + TYPE_REF_FIRST
-        private val RECEIVER_TYPE_TERMINATORS = syntaxElementTypeSetOf(KtTokens.DOT, KtTokens.SAFE_ACCESS, KtTokens.ERROR_SAFE_ACCESS)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.COMMA, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE) + TYPE_REF_FIRST
+        private val RECEIVER_TYPE_TERMINATORS = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.DOT, KotlinSyntaxElementTypes.SAFE_ACCESS, KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS)
 
-        private val MODIFIER_WITHOUT_FUN = KtTokens.MODIFIERS - KtTokens.FUN_MODIFIER
+        private val MODIFIER_WITHOUT_FUN = KotlinSyntaxElementTypes.MODIFIERS - KotlinSyntaxElementTypes.FUN_MODIFIER
         private val VALUE_PARAMETER_FIRST =
-            syntaxElementTypeSetOf(KtTokens.IDENTIFIER, KtTokens.LBRACKET, KtTokens.VAL_KEYWORD, KtTokens.VAR_KEYWORD) +
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.IDENTIFIER, KotlinSyntaxElementTypes.LBRACKET, KotlinSyntaxElementTypes.VAL_KEYWORD, KotlinSyntaxElementTypes.VAR_KEYWORD) +
                     MODIFIER_WITHOUT_FUN
         private val LAMBDA_VALUE_PARAMETER_FIRST =
-            syntaxElementTypeSetOf(KtTokens.IDENTIFIER, KtTokens.LBRACKET) +
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.IDENTIFIER, KotlinSyntaxElementTypes.LBRACKET) +
                     MODIFIER_WITHOUT_FUN
 
-        private val SOFT_KEYWORDS_AT_MEMBER_START = syntaxElementTypeSetOf(KtTokens.CONSTRUCTOR_KEYWORD, KtTokens.INIT_KEYWORD)
+        private val SOFT_KEYWORDS_AT_MEMBER_START = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.CONSTRUCTOR_KEYWORD, KotlinSyntaxElementTypes.INIT_KEYWORD)
         private val ANNOTATION_TARGETS = syntaxElementTypeSetOf(
-            KtTokens.ALL_KEYWORD,
-            KtTokens.FILE_KEYWORD,
-            KtTokens.FIELD_KEYWORD,
-            KtTokens.GET_KEYWORD,
-            KtTokens.SET_KEYWORD,
-            KtTokens.PROPERTY_KEYWORD,
-            KtTokens.RECEIVER_KEYWORD,
-            KtTokens.PARAM_KEYWORD,
-            KtTokens.SETPARAM_KEYWORD,
-            KtTokens.DELEGATE_KEYWORD
+            KotlinSyntaxElementTypes.ALL_KEYWORD,
+            KotlinSyntaxElementTypes.FILE_KEYWORD,
+            KotlinSyntaxElementTypes.FIELD_KEYWORD,
+            KotlinSyntaxElementTypes.GET_KEYWORD,
+            KotlinSyntaxElementTypes.SET_KEYWORD,
+            KotlinSyntaxElementTypes.PROPERTY_KEYWORD,
+            KotlinSyntaxElementTypes.RECEIVER_KEYWORD,
+            KotlinSyntaxElementTypes.PARAM_KEYWORD,
+            KotlinSyntaxElementTypes.SETPARAM_KEYWORD,
+            KotlinSyntaxElementTypes.DELEGATE_KEYWORD
         )
         private val ANNOTATION_TARGET_ERROR_MESSAGES: Map<SyntaxElementType, String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-            (ANNOTATION_TARGETS + KtTokens.FILE_KEYWORD).associateWith { """Expecting "$it${KtTokens.COLON}" prefix for $it annotations""" }
+            (ANNOTATION_TARGETS + KotlinSyntaxElementTypes.FILE_KEYWORD).associateWith { """Expecting "$it${KotlinSyntaxElementTypes.COLON}" prefix for $it annotations""" }
         }
-        private val BLOCK_DOC_COMMENT_SET = syntaxElementTypeSetOf(KtTokens.BLOCK_COMMENT, KtTokens.DOC_COMMENT)
-        private val SEMICOLON_SET = syntaxElementTypeSetOf(KtTokens.SEMICOLON)
-        private val COMMA_COLON_GT_SET = syntaxElementTypeSetOf(KtTokens.COMMA, KtTokens.COLON, KtTokens.GT)
-        private val IDENTIFIER_RBRACKET_LBRACKET_SET = syntaxElementTypeSetOf(KtTokens.IDENTIFIER, KtTokens.RBRACKET, KtTokens.LBRACKET)
-        private val LBRACE_RBRACE_SET = syntaxElementTypeSetOf(KtTokens.LBRACE, KtTokens.RBRACE)
+        private val BLOCK_DOC_COMMENT_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.BLOCK_COMMENT, KotlinSyntaxElementTypes.DOC_COMMENT)
+        private val SEMICOLON_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.SEMICOLON)
+        private val COMMA_COLON_GT_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.COMMA, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.GT)
+        private val IDENTIFIER_RBRACKET_LBRACKET_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.IDENTIFIER, KotlinSyntaxElementTypes.RBRACKET, KotlinSyntaxElementTypes.LBRACKET)
+        private val LBRACE_RBRACE_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE)
         private val NO_MODIFIERS_BEFORE_FOR_ENUM_ENTRY =
-            syntaxElementTypeSetOf(KtTokens.COMMA, KtTokens.SEMICOLON, KtTokens.RBRACE, KtTokens.LPAR, KtTokens.LBRACE)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.COMMA, KotlinSyntaxElementTypes.SEMICOLON, KotlinSyntaxElementTypes.RBRACE, KotlinSyntaxElementTypes.LPAR, KotlinSyntaxElementTypes.LBRACE)
         private val VALUE_ARGS_RECOVERY_SET =
-            syntaxElementTypeSetOf(KtTokens.LBRACE, KtTokens.SEMICOLON, KtTokens.RPAR, KtTokens.EOL_OR_SEMICOLON, KtTokens.RBRACE)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.SEMICOLON, KotlinSyntaxElementTypes.RPAR, KotlinSyntaxElementTypes.EOL_OR_SEMICOLON, KotlinSyntaxElementTypes.RBRACE)
         private val PROPERTY_NAME_FOLLOW_SET = syntaxElementTypeSetOf(
-            KtTokens.COLON,
-            KtTokens.EQ,
-            KtTokens.LBRACE,
-            KtTokens.RBRACE,
-            KtTokens.SEMICOLON,
-            KtTokens.VAL_KEYWORD,
-            KtTokens.VAR_KEYWORD,
-            KtTokens.FUN_MODIFIER,
-            KtTokens.CLASS_KEYWORD
+            KotlinSyntaxElementTypes.COLON,
+            KotlinSyntaxElementTypes.EQ,
+            KotlinSyntaxElementTypes.LBRACE,
+            KotlinSyntaxElementTypes.RBRACE,
+            KotlinSyntaxElementTypes.SEMICOLON,
+            KotlinSyntaxElementTypes.VAL_KEYWORD,
+            KotlinSyntaxElementTypes.VAR_KEYWORD,
+            KotlinSyntaxElementTypes.FUN_MODIFIER,
+            KotlinSyntaxElementTypes.CLASS_KEYWORD
         )
-        private val DESTRUCTURING_PROPERTY_NAME_FOLLOW_SET = PROPERTY_NAME_FOLLOW_SET - KtTokens.VAL_VAR
+        private val DESTRUCTURING_PROPERTY_NAME_FOLLOW_SET = PROPERTY_NAME_FOLLOW_SET - KotlinSyntaxElementTypes.VAL_VAR
         private val PROPERTY_NAME_FOLLOW_MULTI_DECLARATION_RECOVERY_SET =
             PROPERTY_NAME_FOLLOW_SET + PARAMETER_NAME_RECOVERY_SET
         private val PROPERTY_NAME_FOLLOW_FUNCTION_OR_PROPERTY_RECOVERY_SET =
             PROPERTY_NAME_FOLLOW_SET + LBRACE_RBRACE_SET + TOP_LEVEL_DECLARATION_FIRST
         private val IDENTIFIER_EQ_COLON_SEMICOLON_SET =
-            syntaxElementTypeSetOf(KtTokens.IDENTIFIER, KtTokens.EQ, KtTokens.COLON, KtTokens.SEMICOLON)
-        private val COMMA_RPAR_RBRACKET_COLON_EQ_SET = syntaxElementTypeSetOf(KtTokens.COMMA, KtTokens.RPAR, KtTokens.RBRACKET, KtTokens.COLON, KtTokens.EQ)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.IDENTIFIER, KotlinSyntaxElementTypes.EQ, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.SEMICOLON)
+        private val COMMA_RPAR_RBRACKET_COLON_EQ_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.COMMA, KotlinSyntaxElementTypes.RPAR, KotlinSyntaxElementTypes.RBRACKET, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.EQ)
         private val ACCESSOR_FIRST_OR_PROPERTY_END =
-            KtTokens.MODIFIERS +
+            KotlinSyntaxElementTypes.MODIFIERS +
                     syntaxElementTypeSetOf(
-                        KtTokens.AT,
-                        KtTokens.GET_KEYWORD,
-                        KtTokens.SET_KEYWORD,
-                        KtTokens.FIELD_KEYWORD,
-                        KtTokens.EOL_OR_SEMICOLON,
-                        KtTokens.RBRACE
+                        KotlinSyntaxElementTypes.AT,
+                        KotlinSyntaxElementTypes.GET_KEYWORD,
+                        KotlinSyntaxElementTypes.SET_KEYWORD,
+                        KotlinSyntaxElementTypes.FIELD_KEYWORD,
+                        KotlinSyntaxElementTypes.EOL_OR_SEMICOLON,
+                        KotlinSyntaxElementTypes.RBRACE
                     )
         private val RPAR_IDENTIFIER_COLON_LBRACE_EQ_SET =
-            syntaxElementTypeSetOf(KtTokens.RPAR, KtTokens.IDENTIFIER, KtTokens.COLON, KtTokens.LBRACE, KtTokens.EQ)
-        private val COMMA_COLON_RPAR_SET = syntaxElementTypeSetOf(KtTokens.COMMA, KtTokens.COLON, KtTokens.RPAR)
-        private val RPAR_COLON_LBRACE_EQ_SET = syntaxElementTypeSetOf(KtTokens.RPAR, KtTokens.COLON, KtTokens.LBRACE, KtTokens.EQ)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.RPAR, KotlinSyntaxElementTypes.IDENTIFIER, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.EQ)
+        private val COMMA_COLON_RPAR_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.COMMA, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.RPAR)
+        private val RPAR_COLON_LBRACE_EQ_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.RPAR, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.EQ)
         private val LBRACKET_LBRACE_RBRACE_LPAR_SET =
-            syntaxElementTypeSetOf(KtTokens.LBRACKET, KtTokens.LBRACE, KtTokens.RBRACE, KtTokens.LPAR)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LBRACKET, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE, KotlinSyntaxElementTypes.LPAR)
         private val FUNCTION_NAME_FOLLOW_SET =
-            syntaxElementTypeSetOf(KtTokens.LT, KtTokens.LPAR, KtTokens.RPAR, KtTokens.COLON, KtTokens.EQ)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LT, KotlinSyntaxElementTypes.LPAR, KotlinSyntaxElementTypes.RPAR, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.EQ)
         private val FUNCTION_NAME_RECOVERY_SET =
-            syntaxElementTypeSetOf(KtTokens.LT, KtTokens.LPAR, KtTokens.RPAR, KtTokens.COLON, KtTokens.EQ) +
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LT, KotlinSyntaxElementTypes.LPAR, KotlinSyntaxElementTypes.RPAR, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.EQ) +
                     LBRACE_RBRACE_SET +
                     TOP_LEVEL_DECLARATION_FIRST
         private val VALUE_PARAMETERS_FOLLOW_SET =
-            syntaxElementTypeSetOf(KtTokens.EQ, KtTokens.LBRACE, KtTokens.RBRACE, KtTokens.SEMICOLON, KtTokens.RPAR)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.EQ, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE, KotlinSyntaxElementTypes.SEMICOLON, KotlinSyntaxElementTypes.RPAR)
         private val CONTEXT_PARAMETERS_FOLLOW_SET = syntaxElementTypeSetOf(
-            KtTokens.CLASS_KEYWORD,
-            KtTokens.OBJECT_KEYWORD,
-            KtTokens.FUN_MODIFIER,
-            KtTokens.VAL_KEYWORD,
-            KtTokens.VAR_KEYWORD
+            KotlinSyntaxElementTypes.CLASS_KEYWORD,
+            KotlinSyntaxElementTypes.OBJECT_KEYWORD,
+            KotlinSyntaxElementTypes.FUN_MODIFIER,
+            KotlinSyntaxElementTypes.VAL_KEYWORD,
+            KotlinSyntaxElementTypes.VAR_KEYWORD
         )
-        private val LPAR_VALUE_PARAMETERS_FOLLOW_SET = syntaxElementTypeSetOf(KtTokens.LPAR) + VALUE_PARAMETERS_FOLLOW_SET
+        private val LPAR_VALUE_PARAMETERS_FOLLOW_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LPAR) + VALUE_PARAMETERS_FOLLOW_SET
         private val LPAR_LBRACE_COLON_CONSTRUCTOR_KEYWORD_SET =
-            syntaxElementTypeSetOf(KtTokens.LPAR, KtTokens.LBRACE, KtTokens.COLON, KtTokens.CONSTRUCTOR_KEYWORD)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LPAR, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.CONSTRUCTOR_KEYWORD)
         private val definitelyOutOfReceiverSet =
-            syntaxElementTypeSetOf(KtTokens.EQ, KtTokens.COLON, KtTokens.LBRACE, KtTokens.RBRACE, KtTokens.BY_KEYWORD) +
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.EQ, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE, KotlinSyntaxElementTypes.BY_KEYWORD) +
                     TOP_LEVEL_DECLARATION_FIRST
-        private val EOL_OR_SEMICOLON_RBRACE_SET = syntaxElementTypeSetOf(KtTokens.EOL_OR_SEMICOLON, KtTokens.RBRACE)
-        private val CLASS_INTERFACE_SET = syntaxElementTypeSetOf(KtTokens.CLASS_KEYWORD, KtTokens.INTERFACE_KEYWORD)
+        private val EOL_OR_SEMICOLON_RBRACE_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.EOL_OR_SEMICOLON, KotlinSyntaxElementTypes.RBRACE)
+        private val CLASS_INTERFACE_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.CLASS_KEYWORD, KotlinSyntaxElementTypes.INTERFACE_KEYWORD)
 
         fun createForTopLevel(builder: SemanticWhitespaceAwareSyntaxBuilder): KotlinParsing {
             return KotlinParsing(builder, isTopLevel = true, isLazy = true)
@@ -174,21 +174,21 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         }
 
         val EXPRESSION_FIRST: SyntaxElementTypeSet = syntaxElementTypeSetOf( // Prefix
-            KtTokens.MINUS, KtTokens.PLUS, KtTokens.MINUSMINUS, KtTokens.PLUSPLUS,
-            KtTokens.EXCL, KtTokens.EXCLEXCL,  // Joining complex tokens makes it necessary to put EXCLEXCL here
+            KotlinSyntaxElementTypes.MINUS, KotlinSyntaxElementTypes.PLUS, KotlinSyntaxElementTypes.MINUSMINUS, KotlinSyntaxElementTypes.PLUSPLUS,
+            KotlinSyntaxElementTypes.EXCL, KotlinSyntaxElementTypes.EXCLEXCL,  // Joining complex tokens makes it necessary to put EXCLEXCL here
             // Atomic
 
-            KtTokens.COLONCOLON,  // callable reference
+            KotlinSyntaxElementTypes.COLONCOLON,  // callable reference
 
-            KtTokens.LPAR,  // parenthesized
+            KotlinSyntaxElementTypes.LPAR,  // parenthesized
             // literal constant
 
             TRUE_KEYWORD, FALSE_KEYWORD,
-            KtTokens.INTERPOLATION_PREFIX, KtTokens.OPEN_QUOTE,
-            KtTokens.INTEGER_LITERAL, KtTokens.CHARACTER_LITERAL, KtTokens.FLOAT_LITERAL,
+            KotlinSyntaxElementTypes.INTERPOLATION_PREFIX, KotlinSyntaxElementTypes.OPEN_QUOTE,
+            KotlinSyntaxElementTypes.INTEGER_LITERAL, KotlinSyntaxElementTypes.CHARACTER_LITERAL, KotlinSyntaxElementTypes.FLOAT_LITERAL,
             NULL_KEYWORD,
 
-            KtTokens.LBRACE,  // functionLiteral
+            KotlinSyntaxElementTypes.LBRACE,  // functionLiteral
             FUN_MODIFIER,  // expression function
 
             THIS_KEYWORD,  // this
@@ -209,68 +209,68 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             WHILE_KEYWORD,
             DO_KEYWORD,
 
-            KtTokens.IDENTIFIER,  // SimpleName
+            KotlinSyntaxElementTypes.IDENTIFIER,  // SimpleName
 
-            KtTokens.AT,  // Just for better recovery and maybe for annotations
+            KotlinSyntaxElementTypes.AT,  // Just for better recovery and maybe for annotations
 
-            KtTokens.LBRACKET // Collection literal expression
+            KotlinSyntaxElementTypes.LBRACKET // Collection literal expression
         )
 
         val EXPRESSION_FOLLOW: SyntaxElementTypeSet = syntaxElementTypeSetOf(
-            KtTokens.EOL_OR_SEMICOLON, KtTokens.ARROW, KtTokens.COMMA, KtTokens.RBRACE, KtTokens.RPAR, KtTokens.RBRACKET
+            KotlinSyntaxElementTypes.EOL_OR_SEMICOLON, KotlinSyntaxElementTypes.ARROW, KotlinSyntaxElementTypes.COMMA, KotlinSyntaxElementTypes.RBRACE, KotlinSyntaxElementTypes.RPAR, KotlinSyntaxElementTypes.RBRACKET
         )
 
         private val USER_TYPE_NAME_RECOVERY_SET: SyntaxElementTypeSet =
             EXPRESSION_FIRST + EXPRESSION_FOLLOW + DECLARATION_FIRST
 
         private val NO_MODIFIER_BEFORE_FOR_VALUE_PARAMETER =
-            syntaxElementTypeSetOf(KtTokens.COMMA, KtTokens.COLON, KtTokens.EQ, KtTokens.RPAR)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.COMMA, KotlinSyntaxElementTypes.COLON, KotlinSyntaxElementTypes.EQ, KotlinSyntaxElementTypes.RPAR)
 
-        private val LAST_DOT_AFTER_RECEIVER_LPAR_PATTERN_SET = syntaxElementTypeSetOf(KtTokens.QUEST, KtTokens.LPAR, KtTokens.RPAR)
+        private val LAST_DOT_AFTER_RECEIVER_LPAR_PATTERN_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.QUEST, KotlinSyntaxElementTypes.LPAR, KotlinSyntaxElementTypes.RPAR)
 
         private val LAST_DOT_AFTER_RECEIVER_NOT_LPAR_PATTERN_SET =
-            syntaxElementTypeSetOf(KtTokens.LT, KtTokens.DOT, KtTokens.SAFE_ACCESS, KtTokens.QUEST, KtTokens.ERROR_SAFE_ACCESS, KtTokens.OR)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LT, KotlinSyntaxElementTypes.DOT, KotlinSyntaxElementTypes.SAFE_ACCESS, KotlinSyntaxElementTypes.QUEST, KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS, KotlinSyntaxElementTypes.OR)
 
         private val ACCESSOR_BODY_EXPECTED_RECOVERY_SET by lazy(LazyThreadSafetyMode.PUBLICATION) {
-            ACCESSOR_FIRST_OR_PROPERTY_END + syntaxElementTypeSetOf(KtTokens.LBRACE, KtTokens.LPAR, KtTokens.EQ)
+            ACCESSOR_FIRST_OR_PROPERTY_END + syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.LPAR, KotlinSyntaxElementTypes.EQ)
         }
 
         private val SECONDARY_CONSTRUCTOR_RECOVERY_SET by lazy(LazyThreadSafetyMode.PUBLICATION) {
-            VALUE_ARGS_RECOVERY_SET + syntaxElementTypeSetOf(KtTokens.COLON)
+            VALUE_ARGS_RECOVERY_SET + syntaxElementTypeSetOf(KotlinSyntaxElementTypes.COLON)
         }
 
         private val PROPERTY_GETTER_OR_SETTER_EXPECTED_RECOVERY_SET by lazy(LazyThreadSafetyMode.PUBLICATION) {
-            DECLARATION_FIRST + syntaxElementTypeSetOf(KtTokens.EOL_OR_SEMICOLON, KtTokens.LBRACE, KtTokens.RBRACE)
+            DECLARATION_FIRST + syntaxElementTypeSetOf(KotlinSyntaxElementTypes.EOL_OR_SEMICOLON, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE)
         }
 
         private val PROPERTY_COMPONENT_RECOVERY_SET by lazy(LazyThreadSafetyMode.PUBLICATION) {
             syntaxElementTypeSetOf(
-                KtTokens.RPAR,
-                KtTokens.COLON,
-                KtTokens.LBRACE,
-                KtTokens.RBRACE,
-                KtTokens.EQ,
-                KtTokens.EOL_OR_SEMICOLON
+                KotlinSyntaxElementTypes.RPAR,
+                KotlinSyntaxElementTypes.COLON,
+                KotlinSyntaxElementTypes.LBRACE,
+                KotlinSyntaxElementTypes.RBRACE,
+                KotlinSyntaxElementTypes.EQ,
+                KotlinSyntaxElementTypes.EOL_OR_SEMICOLON
             )
         }
 
         private val TYPE_REF_CONTENTS_RECOVERY_SET by lazy(LazyThreadSafetyMode.PUBLICATION) {
             TOP_LEVEL_DECLARATION_FIRST +
                     syntaxElementTypeSetOf(
-                        KtTokens.EQ,
-                        KtTokens.COMMA,
-                        KtTokens.GT,
-                        KtTokens.RBRACKET,
-                        KtTokens.DOT,
-                        KtTokens.RPAR,
-                        KtTokens.RBRACE,
-                        KtTokens.LBRACE,
-                        KtTokens.SEMICOLON
+                        KotlinSyntaxElementTypes.EQ,
+                        KotlinSyntaxElementTypes.COMMA,
+                        KotlinSyntaxElementTypes.GT,
+                        KotlinSyntaxElementTypes.RBRACKET,
+                        KotlinSyntaxElementTypes.DOT,
+                        KotlinSyntaxElementTypes.RPAR,
+                        KotlinSyntaxElementTypes.RBRACE,
+                        KotlinSyntaxElementTypes.LBRACE,
+                        KotlinSyntaxElementTypes.SEMICOLON
                     )
         }
 
         private val USER_TYPE_RECOVERY_SET by lazy(LazyThreadSafetyMode.PUBLICATION) {
-            syntaxElementTypeSetOf(KtTokens.IDENTIFIER, KtTokens.LBRACE, KtTokens.RBRACE)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.IDENTIFIER, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE)
         }
     }
 
@@ -306,8 +306,8 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         AtSet(RECEIVER_TYPE_TERMINATORS),
         object : AbstractTokenStreamPredicate() {
             override fun matching(topLevel: Boolean): Boolean {
-                if (topLevel && (atSetWithRemap(definitelyOutOfReceiverSet) || at(KtTokens.LPAR))) return true
-                if (topLevel && atWithRemap(KtTokens.IDENTIFIER)) {
+                if (topLevel && (atSetWithRemap(definitelyOutOfReceiverSet) || at(KotlinSyntaxElementTypes.LPAR))) return true
+                if (topLevel && atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER)) {
                     return !LAST_DOT_AFTER_RECEIVER_NOT_LPAR_PATTERN_SET.contains(lookahead(1))
                 }
                 return false
@@ -329,7 +329,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         }
 
         checkUnclosedBlockComment()
-        fileMarker.done(KtNodeTypes.FILE)
+        fileMarker.done(KotlinSyntaxElementTypes.FILE)
     }
 
     private fun checkUnclosedBlockComment() {
@@ -351,7 +351,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         checkForUnexpectedSymbols()
 
-        marker.done(KtNodeTypes.TYPE_CODE_FRAGMENT)
+        marker.done(KotlinSyntaxElementTypes.TYPE_CODE_FRAGMENT)
     }
 
     fun parseExpressionCodeFragment() {
@@ -360,14 +360,14 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         checkForUnexpectedSymbols()
 
-        marker.done(KtNodeTypes.EXPRESSION_CODE_FRAGMENT)
+        marker.done(KotlinSyntaxElementTypes.EXPRESSION_CODE_FRAGMENT)
     }
 
     fun parseBlockCodeFragment() {
         val marker = mark()
         val blockMarker = mark()
 
-        if (at(KtTokens.PACKAGE_KEYWORD) || atWithRemap(KtTokens.IMPORT_KEYWORD)) {
+        if (at(KotlinSyntaxElementTypes.PACKAGE_KEYWORD) || atWithRemap(KotlinSyntaxElementTypes.IMPORT_KEYWORD)) {
             val err = mark()
             parsePreamble()
             err.error("Package directive and imports are forbidden in code fragments")
@@ -377,8 +377,8 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         checkForUnexpectedSymbols()
 
-        blockMarker.done(KtNodeTypes.BLOCK)
-        marker.done(KtNodeTypes.BLOCK_CODE_FRAGMENT)
+        blockMarker.done(KotlinSyntaxElementTypes.BLOCK)
+        marker.done(KotlinSyntaxElementTypes.BLOCK_CODE_FRAGMENT)
     }
 
     fun parseLambdaExpression() {
@@ -402,13 +402,13 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         checkForUnexpectedSymbols()
 
-        blockMarker.done(KtNodeTypes.BLOCK)
+        blockMarker.done(KotlinSyntaxElementTypes.BLOCK)
         blockMarker.setCustomEdgeTokenBinders(PRECEDING_ALL_BINDER, TRAILING_ALL_BINDER)
 
-        scriptMarker.done(KtNodeTypes.SCRIPT)
+        scriptMarker.done(KotlinSyntaxElementTypes.SCRIPT)
         scriptMarker.setCustomEdgeTokenBinders(PRECEDING_ALL_BINDER, TRAILING_ALL_BINDER)
 
-        fileMarker.done(KtNodeTypes.FILE)
+        fileMarker.done(KotlinSyntaxElementTypes.FILE)
     }
 
     private fun checkForUnexpectedSymbols() {
@@ -439,7 +439,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         var packageDirective = mark()
         parseModifierList(emptySyntaxElementTypeSet())
 
-        if (at(KtTokens.PACKAGE_KEYWORD)) {
+        if (at(KotlinSyntaxElementTypes.PACKAGE_KEYWORD)) {
             advance() // PACKAGE_KEYWORD
 
             parsePackageName()
@@ -448,7 +448,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
             consumeIfSemicolon()
 
-            packageDirective.done(KtNodeTypes.PACKAGE_DIRECTIVE)
+            packageDirective.done(KotlinSyntaxElementTypes.PACKAGE_DIRECTIVE)
         } else {
             // When package directive is omitted we should not report error on non-file annotations at the beginning of the file.
             // So, we rollback the parsing position and reparse file annotation list without report error on non-file annotations.
@@ -456,7 +456,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
             parseFileAnnotationList(AnnotationParsingMode.FILE_ANNOTATIONS_WHEN_PACKAGE_OMITTED)
             packageDirective = mark()
-            packageDirective.done(KtNodeTypes.PACKAGE_DIRECTIVE)
+            packageDirective.done(KotlinSyntaxElementTypes.PACKAGE_DIRECTIVE)
             // Need to skip everything but shebang comment to allow comments at the start of the file to be bound to the first declaration.
             packageDirective.setCustomEdgeTokenBinders(BindFirstShebangWithWhitespaceOnly, null)
         }
@@ -474,7 +474,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                 break
             }
 
-            if (at(KtTokens.DOT)) {
+            if (at(KotlinSyntaxElementTypes.DOT)) {
                 advance() // DOT
                 qualifiedExpression.error("Package name must be a '.'-separated identifier list")
                 qualifiedExpression = mark()
@@ -485,18 +485,18 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             val simpleNameFound =
                 expectIdentifierWithRemap("Package name must be a '.'-separated identifier list", PACKAGE_NAME_RECOVERY_SET)
             if (simpleNameFound) {
-                nsName.done(KtNodeTypes.REFERENCE_EXPRESSION)
+                nsName.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
             } else {
                 nsName.drop()
             }
 
             if (!simpleName) {
                 val precedingMarker = qualifiedExpression.precede()
-                qualifiedExpression.done(KtNodeTypes.DOT_QUALIFIED_EXPRESSION)
+                qualifiedExpression.done(KotlinSyntaxElementTypes.DOT_QUALIFIED_EXPRESSION)
                 qualifiedExpression = precedingMarker
             }
 
-            if (at(KtTokens.DOT)) {
+            if (at(KotlinSyntaxElementTypes.DOT)) {
                 advance() // DOT
 
                 if (simpleName && !simpleNameFound) {
@@ -518,7 +518,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   ;
      */
     private fun parseImportDirective() {
-        require(atWithRemap(KtTokens.IMPORT_KEYWORD))
+        require(atWithRemap(KotlinSyntaxElementTypes.IMPORT_KEYWORD))
         val importDirective = mark()
         advance() // IMPORT_KEYWORD
 
@@ -526,11 +526,11 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             return
         }
 
-        if (!atWithRemap(KtTokens.IDENTIFIER)) {
+        if (!atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER)) {
             val error = mark()
-            skipUntil(syntaxElementTypeSetOf(KtTokens.EOL_OR_SEMICOLON))
+            skipUntil(syntaxElementTypeSetOf(KotlinSyntaxElementTypes.EOL_OR_SEMICOLON))
             error.error("Expecting qualified name")
-            importDirective.done(KtNodeTypes.IMPORT_DIRECTIVE)
+            importDirective.done(KotlinSyntaxElementTypes.IMPORT_DIRECTIVE)
             consumeIfSemicolon()
             return
         }
@@ -538,9 +538,9 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         var qualifiedName = mark()
         var reference = mark()
         advance() // IDENTIFIER
-        reference.done(KtNodeTypes.REFERENCE_EXPRESSION)
+        reference.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
 
-        while (at(KtTokens.DOT) && lookahead(1) !== KtTokens.MUL) {
+        while (at(KotlinSyntaxElementTypes.DOT) && lookahead(1) !== KotlinSyntaxElementTypes.MUL) {
             advance() // DOT
 
             if (closeImportWithErrorIfNewline(importDirective, null, "Import must be placed on a single line")) {
@@ -550,44 +550,44 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
             reference = mark()
             if (expectIdentifierWithRemap("Qualified name must be a '.'-separated identifier list", IMPORT_RECOVERY_SET)) {
-                reference.done(KtNodeTypes.REFERENCE_EXPRESSION)
+                reference.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
             } else {
                 reference.drop()
             }
 
             val precede = qualifiedName.precede()
-            qualifiedName.done(KtNodeTypes.DOT_QUALIFIED_EXPRESSION)
+            qualifiedName.done(KotlinSyntaxElementTypes.DOT_QUALIFIED_EXPRESSION)
             qualifiedName = precede
         }
         qualifiedName.drop()
 
-        if (at(KtTokens.DOT)) {
+        if (at(KotlinSyntaxElementTypes.DOT)) {
             advance() // DOT
-            require(at(KtTokens.MUL))
+            require(at(KotlinSyntaxElementTypes.MUL))
             advance() // MUL
-            if (at(KtTokens.AS_KEYWORD)) {
+            if (at(KotlinSyntaxElementTypes.AS_KEYWORD)) {
                 val asMark = mark()
                 advance() // AS_KEYWORD
                 if (closeImportWithErrorIfNewline(importDirective, null, "Expecting identifier")) {
                     asMark.drop()
                     return
                 }
-                consumeIfWithRemap(KtTokens.IDENTIFIER)
-                asMark.done(KtNodeTypes.IMPORT_ALIAS)
+                consumeIfWithRemap(KotlinSyntaxElementTypes.IDENTIFIER)
+                asMark.done(KotlinSyntaxElementTypes.IMPORT_ALIAS)
                 asMark.precede().error("Cannot rename all imported items to one identifier")
             }
         }
-        if (at(KtTokens.AS_KEYWORD)) {
+        if (at(KotlinSyntaxElementTypes.AS_KEYWORD)) {
             val alias = mark()
             advance() // AS_KEYWORD
             if (closeImportWithErrorIfNewline(importDirective, alias, "Expecting identifier")) {
                 return
             }
             expectIdentifierWithRemap("Expecting identifier", SEMICOLON_SET)
-            alias.done(KtNodeTypes.IMPORT_ALIAS)
+            alias.done(KotlinSyntaxElementTypes.IMPORT_ALIAS)
         }
         consumeIfSemicolon()
-        importDirective.done(KtNodeTypes.IMPORT_DIRECTIVE)
+        importDirective.done(KotlinSyntaxElementTypes.IMPORT_DIRECTIVE)
         importDirective.setCustomEdgeTokenBinders(null, TrailingCommentsBinder)
     }
 
@@ -597,9 +597,9 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         errorMessage: String,
     ): Boolean {
         if (builder.newlineBeforeCurrentToken()) {
-            importAlias?.done(KtNodeTypes.IMPORT_ALIAS)
+            importAlias?.done(KotlinSyntaxElementTypes.IMPORT_ALIAS)
             error(errorMessage)
-            importDirective.done(KtNodeTypes.IMPORT_DIRECTIVE)
+            importDirective.done(KotlinSyntaxElementTypes.IMPORT_DIRECTIVE)
             return true
         }
         return false
@@ -607,14 +607,14 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
     private fun parseImportDirectives() {
         val importList = mark()
-        if (!atWithRemap(KtTokens.IMPORT_KEYWORD)) {
+        if (!atWithRemap(KotlinSyntaxElementTypes.IMPORT_KEYWORD)) {
             // this is necessary to allow comments at the start of the file to be bound to the first declaration
             importList.setCustomEdgeTokenBinders(DoNotBindAnything, null)
         }
-        while (atWithRemap(KtTokens.IMPORT_KEYWORD)) {
+        while (atWithRemap(KotlinSyntaxElementTypes.IMPORT_KEYWORD)) {
             parseImportDirective()
         }
-        importList.done(KtNodeTypes.IMPORT_LIST)
+        importList.done(KotlinSyntaxElementTypes.IMPORT_LIST)
     }
 
     /*
@@ -629,7 +629,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   ;
      */
     private fun parseTopLevelDeclaration() {
-        if (at(KtTokens.SEMICOLON)) {
+        if (at(KotlinSyntaxElementTypes.SEMICOLON)) {
             advance() // SEMICOLON
             return
         }
@@ -640,14 +640,14 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         var declType = parseCommonDeclaration(detector, NameParsingMode.REQUIRED, DeclarationParsingMode.MEMBER_OR_TOPLEVEL)
 
-        if (declType == null && at(KtTokens.LBRACE)) {
+        if (declType == null && at(KotlinSyntaxElementTypes.LBRACE)) {
             error("Expecting a top level declaration")
             parseBlock()
-            declType = KtNodeTypes.FUN
+            declType = KotlinSyntaxElementTypes.FUN
         }
 
         if (declType == null) {
-            if (atWithRemap(KtTokens.IMPORT_KEYWORD)) {
+            if (atWithRemap(KotlinSyntaxElementTypes.IMPORT_KEYWORD)) {
                 error("imports are only allowed in the beginning of file")
                 parseImportDirectives()
             } else {
@@ -674,12 +674,12 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             KotlinSyntaxTokenIds.VAL_KEYWORD,
             KotlinSyntaxTokenIds.VAR_KEYWORD,
                 -> return parseProperty(declarationParsingMode)
-            KotlinSyntaxTokenIds.LPAR if lookahead(1) in KtTokens.VAL_VAR -> return parseProperty(declarationParsingMode)
-            KotlinSyntaxTokenIds.LBRACKET if lookahead(1) in KtTokens.VAL_VAR -> return parseProperty(declarationParsingMode)
+            KotlinSyntaxTokenIds.LPAR if lookahead(1) in KotlinSyntaxElementTypes.VAL_VAR -> return parseProperty(declarationParsingMode)
+            KotlinSyntaxTokenIds.LBRACKET if lookahead(1) in KotlinSyntaxElementTypes.VAL_VAR -> return parseProperty(declarationParsingMode)
             KotlinSyntaxTokenIds.TYPE_ALIAS_KEYWORD -> return parseTypeAlias()
             KotlinSyntaxTokenIds.OBJECT_KEYWORD -> {
                 parseObject(nameParsingModeForObject, true, declarationParsingMode)
-                return KtNodeTypes.OBJECT_DECLARATION
+                return KotlinSyntaxElementTypes.OBJECT_DECLARATION
             }
             KotlinSyntaxTokenIds.IDENTIFIER -> if (detector.isEnumDetected && declarationParsingMode.canBeEnumUsedAsSoftKeyword) {
                 return parseClass(enumClass = true, expectKindKeyword = false, declarationParsingMode)
@@ -717,13 +717,13 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      * @param localDeclaration is `true` if we are trying to parse a local declaration
      */
     fun parseModifierList(modifierDetector: ModifierDetector?, noModifiersBefore: SyntaxElementTypeSet, localDeclaration: Boolean = false): Boolean {
-        return doParseModifierList(modifierDetector, KtTokens.MODIFIERS, AnnotationParsingMode.DEFAULT, noModifiersBefore, localDeclaration)
+        return doParseModifierList(modifierDetector, KotlinSyntaxElementTypes.MODIFIERS, AnnotationParsingMode.DEFAULT, noModifiersBefore, localDeclaration)
     }
 
     private fun parseFunctionTypeValueParameterModifierList() {
         doParseModifierList(
             modifierDetector = null,
-            modifierKeywords = KtTokens.RESERVED_VALUE_PARAMETER_MODIFIER_KEYWORDS,
+            modifierKeywords = KotlinSyntaxElementTypes.RESERVED_VALUE_PARAMETER_MODIFIER_KEYWORDS,
             annotationParsingMode = AnnotationParsingMode.NO_ANNOTATIONS_NO_CONTEXT,
             noModifiersBefore = NO_MODIFIER_BEFORE_FOR_VALUE_PARAMETER
         )
@@ -732,7 +732,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     private fun parseTypeModifierList() {
         doParseModifierList(
             modifierDetector = null,
-            modifierKeywords = KtTokens.TYPE_MODIFIER_KEYWORDS,
+            modifierKeywords = KotlinSyntaxElementTypes.TYPE_MODIFIER_KEYWORDS,
             annotationParsingMode = AnnotationParsingMode.TYPE_CONTEXT,
             noModifiersBefore = emptySyntaxElementTypeSet()
         )
@@ -741,7 +741,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     private fun parseTypeArgumentModifierList() {
         doParseModifierList(
             null,
-            KtTokens.TYPE_ARGUMENT_MODIFIER_KEYWORDS,
+            KotlinSyntaxElementTypes.TYPE_ARGUMENT_MODIFIER_KEYWORDS,
             AnnotationParsingMode.NO_ANNOTATIONS_NO_CONTEXT,
             COMMA_COLON_GT_SET
         )
@@ -757,7 +757,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         var empty = true
         var beforeAnnotationMarker: SyntaxTreeBuilder.Marker?
         while (!eof()) {
-            if (at(KtTokens.AT) && annotationParsingMode.allowAnnotations) {
+            if (at(KotlinSyntaxElementTypes.AT) && annotationParsingMode.allowAnnotations) {
                 beforeAnnotationMarker = mark()
 
                 val isAnnotationParsed = parseAnnotationOrList(annotationParsingMode)
@@ -776,7 +776,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                 } else {
                     beforeAnnotationMarker.drop()
                 }
-            } else if (atWithRemap(KtTokens.CONTEXT_KEYWORD) && annotationParsingMode.allowContextList && lookahead(1) === KtTokens.LPAR) {
+            } else if (atWithRemap(KotlinSyntaxElementTypes.CONTEXT_KEYWORD) && annotationParsingMode.allowContextList && lookahead(1) === KotlinSyntaxElementTypes.LPAR) {
                 val contextMarker = mark()
                 if (!parseContextParameterList(false) && localDeclaration) {
                     // Rollback the entire context declaration to make it possible to prevent parsing of potential local declarations
@@ -817,7 +817,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         if (empty) {
             list.drop()
         } else {
-            list.done(KtNodeTypes.MODIFIER_LIST)
+            list.done(KotlinSyntaxElementTypes.MODIFIER_LIST)
         }
         return !empty
     }
@@ -832,7 +832,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         if (atSetWithRemap(modifierKeywords)) {
             val lookahead = lookahead(1)
 
-            if (at(KtTokens.FUN_MODIFIER) && lookahead !== KtTokens.INTERFACE_KEYWORD) {
+            if (at(KotlinSyntaxElementTypes.FUN_MODIFIER) && lookahead !== KotlinSyntaxElementTypes.INTERFACE_KEYWORD) {
                 marker.rollbackTo()
                 return false
             }
@@ -860,15 +860,15 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      * as in `context(String) fun foo()`, and `true` otherwise.
      */
     private fun parseContextParameterList(inFunctionType: Boolean): Boolean {
-        require(atWithRemap(KtTokens.CONTEXT_KEYWORD))
+        require(atWithRemap(KotlinSyntaxElementTypes.CONTEXT_KEYWORD))
         val contextParameterList = mark()
         advance() // CONTEXT_KEYWORD
 
-        require(at(KtTokens.LPAR))
+        require(at(KotlinSyntaxElementTypes.LPAR))
 
         val noError: Boolean
 
-        if (lookahead(1) === KtTokens.RPAR) {
+        if (lookahead(1) === KotlinSyntaxElementTypes.RPAR) {
             advance() // LPAR
             error("Empty context parameter list")
             advance() // RPAR
@@ -880,7 +880,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             noError = valueParameterLoop(inFunctionType, CONTEXT_PARAMETERS_FOLLOW_SET) { parseContextParameter(inFunctionType) }
         }
 
-        contextParameterList.done(KtNodeTypes.CONTEXT_PARAMETER_LIST)
+        contextParameterList.done(KotlinSyntaxElementTypes.CONTEXT_PARAMETER_LIST)
         return noError
     }
 
@@ -901,7 +901,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         val contextParameter = mark()
         parseTypeRef()
-        closeDeclarationWithCommentBinders(contextParameter, KtNodeTypes.VALUE_PARAMETER, false)
+        closeDeclarationWithCommentBinders(contextParameter, KotlinSyntaxElementTypes.VALUE_PARAMETER, false)
         return inFunctionType
     }
 
@@ -918,7 +918,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         val fileAnnotationsList = mark()
 
         if (parseAnnotations(mode)) {
-            fileAnnotationsList.done(KtNodeTypes.FILE_ANNOTATION_LIST)
+            fileAnnotationsList.done(KotlinSyntaxElementTypes.FILE_ANNOTATION_LIST)
         } else {
             fileAnnotationsList.drop()
         }
@@ -959,21 +959,21 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   ;
      */
     private fun parseAnnotationOrList(mode: AnnotationParsingMode): Boolean {
-        if (at(KtTokens.AT)) {
+        if (at(KotlinSyntaxElementTypes.AT)) {
             val nextRawToken = builder.rawLookup(1)
             var tokenToMatch = nextRawToken
             var isTargetedAnnotation = false
 
-            if ((nextRawToken === KtTokens.IDENTIFIER || ANNOTATION_TARGETS.contains(nextRawToken)) && lookahead(2) === KtTokens.COLON) {
+            if ((nextRawToken === KotlinSyntaxElementTypes.IDENTIFIER || ANNOTATION_TARGETS.contains(nextRawToken)) && lookahead(2) === KotlinSyntaxElementTypes.COLON) {
                 tokenToMatch = lookahead(3)
                 isTargetedAnnotation = true
-            } else if (lookahead(1) === KtTokens.COLON) {
+            } else if (lookahead(1) === KotlinSyntaxElementTypes.COLON) {
                 // recovery for "@:ann"
                 isTargetedAnnotation = true
                 tokenToMatch = lookahead(2)
             }
 
-            return when (KtTokens.getElementTypeId(tokenToMatch)) {
+            return when (tokenToMatch.syntaxId) {
                 KotlinSyntaxTokenIds.IDENTIFIER -> {
                     parseAnnotation(mode)
                 }
@@ -982,7 +982,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                 }
                 else -> {
                     if (isTargetedAnnotation) {
-                        val advanceTokenCount = if (lookahead(1) === KtTokens.COLON) {
+                        val advanceTokenCount = if (lookahead(1) === KotlinSyntaxElementTypes.COLON) {
                             2 // AT, COLON
                         } else {
                             3 // AT, (ANNOTATION TARGET KEYWORD), COLON
@@ -1000,7 +1000,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     }
 
     private fun parseAnnotationList(mode: AnnotationParsingMode): Boolean {
-        require(at(KtTokens.AT))
+        require(at(KotlinSyntaxElementTypes.AT))
         val annotation = mark()
 
         builder.disableNewlines()
@@ -1013,29 +1013,29 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             return false
         }
 
-        require(at(KtTokens.LBRACKET))
+        require(at(KotlinSyntaxElementTypes.LBRACKET))
         advance() // LBRACKET
 
-        if (!atWithRemap(KtTokens.IDENTIFIER) && !at(KtTokens.AT)) {
+        if (!atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER) && !at(KotlinSyntaxElementTypes.AT)) {
             error("Expecting a list of annotations")
         } else {
-            while (atWithRemap(KtTokens.IDENTIFIER) || at(KtTokens.AT)) {
-                if (at(KtTokens.AT)) {
+            while (atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER) || at(KotlinSyntaxElementTypes.AT)) {
+                if (at(KotlinSyntaxElementTypes.AT)) {
                     errorAndAdvance("No '@' needed in annotation list") // AT
                     continue
                 }
 
                 parseAnnotation(AnnotationParsingMode.DEFAULT)
-                while (at(KtTokens.COMMA)) {
+                while (at(KotlinSyntaxElementTypes.COMMA)) {
                     errorAndAdvance("No commas needed to separate annotations")
                 }
             }
         }
 
-        expect(KtTokens.RBRACKET, "Expecting ']' to close the annotation list")
+        expect(KotlinSyntaxElementTypes.RBRACKET, "Expecting ']' to close the annotation list")
         builder.restoreNewlinesState()
 
-        annotation.done(KtNodeTypes.ANNOTATION)
+        annotation.done(KotlinSyntaxElementTypes.ANNOTATION)
         return true
     }
 
@@ -1043,7 +1043,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     private fun parseAnnotationTargetIfNeeded(mode: AnnotationParsingMode): Boolean {
         val expectedAnnotationTargetBeforeColon = "Expected annotation target before ':'"
 
-        if (at(KtTokens.COLON)) {
+        if (at(KotlinSyntaxElementTypes.COLON)) {
             // recovery for "@:ann"
             errorAndAdvance(expectedAnnotationTargetBeforeColon) // COLON
             return true
@@ -1055,12 +1055,12 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             null
         }
         if (mode == AnnotationParsingMode.FILE_ANNOTATIONS_WHEN_PACKAGE_OMITTED &&
-            !(targetKeyword === KtTokens.FILE_KEYWORD && lookahead(1) === KtTokens.COLON)
+            !(targetKeyword === KotlinSyntaxElementTypes.FILE_KEYWORD && lookahead(1) === KotlinSyntaxElementTypes.COLON)
         ) {
             return false
         }
 
-        if (lookahead(1) === KtTokens.COLON && targetKeyword == null && atWithRemap(KtTokens.IDENTIFIER)) {
+        if (lookahead(1) === KotlinSyntaxElementTypes.COLON && targetKeyword == null && atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER)) {
             // recovery for "@fil:ann"
             errorAndAdvance(expectedAnnotationTargetBeforeColon) // IDENTIFIER
             advance() // COLON
@@ -1068,7 +1068,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         }
 
         if (targetKeyword == null && mode.isFileAnnotationParsingMode) {
-            parseAnnotationTarget(KtTokens.FILE_KEYWORD)
+            parseAnnotationTarget(KotlinSyntaxElementTypes.FILE_KEYWORD)
         } else if (targetKeyword != null) {
             parseAnnotationTarget(targetKeyword)
         }
@@ -1083,10 +1083,10 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             errorWithRecovery(ANNOTATION_TARGET_ERROR_MESSAGES.getValue(keyword), recoverySet = null)
             marker.drop()
         } else {
-            marker.done(KtNodeTypes.ANNOTATION_TARGET)
+            marker.done(KotlinSyntaxElementTypes.ANNOTATION_TARGET)
         }
 
-        if (!at(KtTokens.COLON)) {
+        if (!at(KotlinSyntaxElementTypes.COLON)) {
             errorWithRecovery(ANNOTATION_TARGET_ERROR_MESSAGES.getValue(keyword), IDENTIFIER_RBRACKET_LBRACKET_SET)
         } else {
             advance() // Skip COLON
@@ -1104,14 +1104,14 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      */
     private fun parseAnnotation(mode: AnnotationParsingMode): Boolean {
         require(
-            atWithRemap(KtTokens.IDENTIFIER) ||  // We have "@ann" or "@:ann" or "@ :ann", but not "@ ann"
+            atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER) ||  // We have "@ann" or "@:ann" or "@ :ann", but not "@ ann"
                     // (it's guaranteed that call sites do not allow the latter case)
-                    (at(KtTokens.AT) && (!isNextRawTokenCommentOrWhitespace || lookahead(1) === KtTokens.COLON))
+                    (at(KotlinSyntaxElementTypes.AT) && (!isNextRawTokenCommentOrWhitespace || lookahead(1) === KotlinSyntaxElementTypes.COLON))
         ) { "Invalid annotation prefix" }
 
         val annotation = mark()
 
-        val atAt = at(KtTokens.AT)
+        val atAt = at(KotlinSyntaxElementTypes.AT)
         if (atAt) {
             advance() // AT
         }
@@ -1124,14 +1124,14 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         val reference = mark()
         val typeReference = mark()
         parseUserType()
-        typeReference.done(KtNodeTypes.TYPE_REFERENCE)
-        reference.done(KtNodeTypes.CONSTRUCTOR_CALLEE)
+        typeReference.done(KotlinSyntaxElementTypes.TYPE_REFERENCE)
+        reference.done(KotlinSyntaxElementTypes.CONSTRUCTOR_CALLEE)
 
         parseTypeArgumentList()
 
-        if (at(KtTokens.LPAR) &&
-            !KtTokens.VAL_VAR.contains(lookahead(1)) &&
-            !(KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(builder.rawLookup(-1)) && mode.withSignificantWhitespaceBeforeArguments)
+        if (at(KotlinSyntaxElementTypes.LPAR) &&
+            !KotlinSyntaxElementTypes.VAL_VAR.contains(lookahead(1)) &&
+            !(KotlinSyntaxElementTypes.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(builder.rawLookup(-1)) && mode.withSignificantWhitespaceBeforeArguments)
         ) {
             expressionParsing.parseValueArgumentList()
 
@@ -1146,18 +1146,18 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
              * In both cases, parser should rollback to start parsing of annotation and tries parse it with significant whitespace.
              * A marker is set here which means that we must to rollback.
              */
-            if (mode.typeContext && (lastToken !== KtTokens.RPAR || at(KtTokens.ARROW))) {
-                annotation.done(KtNodeTypes.ANNOTATION_ENTRY)
+            if (mode.typeContext && (lastToken !== KotlinSyntaxElementTypes.RPAR || at(KotlinSyntaxElementTypes.ARROW))) {
+                annotation.done(KotlinSyntaxElementTypes.ANNOTATION_ENTRY)
                 return false
             }
         }
-        annotation.done(KtNodeTypes.ANNOTATION_ENTRY)
+        annotation.done(KotlinSyntaxElementTypes.ANNOTATION_ENTRY)
 
         return true
     }
 
     private val isNextRawTokenCommentOrWhitespace: Boolean
-        get() = KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(builder.rawLookup(1))
+        get() = KotlinSyntaxElementTypes.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(builder.rawLookup(1))
 
     enum class NameParsingMode {
         REQUIRED,
@@ -1193,7 +1193,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     ): SyntaxElementType {
         if (expectKindKeyword) {
             if (isObject) {
-                require(at(KtTokens.OBJECT_KEYWORD))
+                require(at(KotlinSyntaxElementTypes.OBJECT_KEYWORD))
             } else {
                 require(atSet(CLASS_INTERFACE_SET))
             }
@@ -1207,7 +1207,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             expectIdentifierWithRemap("Name expected", CLASS_NAME_RECOVERY_SET)
         } else {
             require(isObject) { "Must be an object to be nameless" }
-            if (atWithRemap(KtTokens.IDENTIFIER)) {
+            if (atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER)) {
                 if (nameParsingMode == NameParsingMode.PROHIBITED) {
                     errorAndAdvance("An object expression cannot bind a name")
                 } else {
@@ -1232,29 +1232,29 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         //    error("")
         if (hasConstructorModifiers &&
             (!atSetWithRemap(LPAR_LBRACE_COLON_CONSTRUCTOR_KEYWORD_SET) ||
-                    statementWithNewlineBeforeConstructorModifiers && !atWithRemap(KtTokens.CONSTRUCTOR_KEYWORD))
+                    statementWithNewlineBeforeConstructorModifiers && !atWithRemap(KotlinSyntaxElementTypes.CONSTRUCTOR_KEYWORD))
         ) {
             beforeConstructorModifiers.rollbackTo()
-            return if (isObject) KtNodeTypes.OBJECT_DECLARATION else KtNodeTypes.CLASS
+            return if (isObject) KotlinSyntaxElementTypes.OBJECT_DECLARATION else KotlinSyntaxElementTypes.CLASS
         }
 
         // We are still inside a class declaration
         beforeConstructorModifiers.drop()
 
-        val hasConstructorKeyword = atWithRemap(KtTokens.CONSTRUCTOR_KEYWORD)
+        val hasConstructorKeyword = atWithRemap(KotlinSyntaxElementTypes.CONSTRUCTOR_KEYWORD)
         if (hasConstructorKeyword) {
             advance() // CONSTRUCTOR_KEYWORD
         }
 
-        if (at(KtTokens.LPAR)) {
+        if (at(KotlinSyntaxElementTypes.LPAR)) {
             parseValueParameterList(isFunctionTypeContents = false, typeRequired = true, recoverySet = LBRACE_RBRACE_SET)
-            primaryConstructorMarker.done(KtNodeTypes.PRIMARY_CONSTRUCTOR)
+            primaryConstructorMarker.done(KotlinSyntaxElementTypes.PRIMARY_CONSTRUCTOR)
         } else if (hasConstructorModifiers || hasConstructorKeyword) {
             // A comprehensive error message for cases like:
             //    class A private : Foo
             // or
             //    class A private {
-            primaryConstructorMarker.done(KtNodeTypes.PRIMARY_CONSTRUCTOR)
+            primaryConstructorMarker.done(KotlinSyntaxElementTypes.PRIMARY_CONSTRUCTOR)
             if (hasConstructorKeyword) {
                 error("Expecting primary constructor parameter list")
             } else {
@@ -1264,7 +1264,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             primaryConstructorMarker.drop()
         }
 
-        if (at(KtTokens.COLON)) {
+        if (at(KotlinSyntaxElementTypes.COLON)) {
             advance() // COLON
             parseDelegationSpecifierList()
         }
@@ -1273,7 +1273,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         parseTypeConstraintsGuarded(typeParametersDeclared)
         whereMarker.error("Where clause is not allowed for objects")
 
-        if (at(KtTokens.LBRACE)) {
+        if (at(KotlinSyntaxElementTypes.LBRACE)) {
             if (enumClass) {
                 parseEnumClassBody()
             } else {
@@ -1282,10 +1282,10 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         } else if (!optionalBody) {
             val fakeBody = mark()
             error("Expecting a class body")
-            fakeBody.done(KtNodeTypes.CLASS_BODY)
+            fakeBody.done(KotlinSyntaxElementTypes.CLASS_BODY)
         }
 
-        return if (isObject) KtNodeTypes.OBJECT_DECLARATION else KtNodeTypes.CLASS
+        return if (isObject) KotlinSyntaxElementTypes.OBJECT_DECLARATION else KotlinSyntaxElementTypes.CLASS
     }
 
     private fun parseClass(
@@ -1308,21 +1308,21 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   ;
      */
     private fun parseEnumClassBody() {
-        if (!at(KtTokens.LBRACE)) return
+        if (!at(KotlinSyntaxElementTypes.LBRACE)) return
 
         val body = mark()
         builder.enableNewlines()
 
         advance() // LBRACE
 
-        if (!parseEnumEntries() && !at(KtTokens.RBRACE)) {
+        if (!parseEnumEntries() && !at(KotlinSyntaxElementTypes.RBRACE)) {
             error("Expecting ';' after the last enum entry or '}' to close enum class body")
         }
         parseMembers()
-        expect(KtTokens.RBRACE, "Expecting '}' to close enum class body")
+        expect(KotlinSyntaxElementTypes.RBRACE, "Expecting '}' to close enum class body")
 
         builder.restoreNewlinesState()
-        body.done(KtNodeTypes.CLASS_BODY)
+        body.done(KotlinSyntaxElementTypes.CLASS_BODY)
     }
 
     /**
@@ -1333,10 +1333,10 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      * @return true if enum regular members can follow, false otherwise
      */
     private fun parseEnumEntries(): Boolean {
-        while (!eof() && !at(KtTokens.RBRACE)) {
+        while (!eof() && !at(KotlinSyntaxElementTypes.RBRACE)) {
             when (parseEnumEntry()) {
                 ParseEnumEntryResult.FAILED ->                     // Special case without any enum entries but with possible members after semicolon
-                    if (at(KtTokens.SEMICOLON)) {
+                    if (at(KotlinSyntaxElementTypes.SEMICOLON)) {
                         advance()
                         return true
                     } else {
@@ -1367,10 +1367,10 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         parseModifierList(NO_MODIFIERS_BEFORE_FOR_ENUM_ENTRY)
 
-        if (!atSetWithRemap(SOFT_KEYWORDS_AT_MEMBER_START) && atWithRemap(KtTokens.IDENTIFIER)) {
+        if (!atSetWithRemap(SOFT_KEYWORDS_AT_MEMBER_START) && atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER)) {
             advance() // IDENTIFIER
 
-            if (at(KtTokens.LPAR)) {
+            if (at(KotlinSyntaxElementTypes.LPAR)) {
                 // Arguments should be parsed here
                 // Also, "fake" constructor call tree is created,
                 // with empty type name inside
@@ -1381,29 +1381,29 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                 val typeReference = mark()
                 val type = mark()
                 val referenceExpr = mark()
-                referenceExpr.done(KtNodeTypes.ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION)
-                type.done(KtNodeTypes.USER_TYPE)
-                typeReference.done(KtNodeTypes.TYPE_REFERENCE)
-                callee.done(KtNodeTypes.CONSTRUCTOR_CALLEE)
+                referenceExpr.done(KotlinSyntaxElementTypes.ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION)
+                type.done(KotlinSyntaxElementTypes.USER_TYPE)
+                typeReference.done(KotlinSyntaxElementTypes.TYPE_REFERENCE)
+                callee.done(KotlinSyntaxElementTypes.CONSTRUCTOR_CALLEE)
 
                 expressionParsing.parseValueArgumentList()
-                delegatorSuperCall.done(KtNodeTypes.SUPER_TYPE_CALL_ENTRY)
-                initializerList.done(KtNodeTypes.INITIALIZER_LIST)
+                delegatorSuperCall.done(KotlinSyntaxElementTypes.SUPER_TYPE_CALL_ENTRY)
+                initializerList.done(KotlinSyntaxElementTypes.INITIALIZER_LIST)
             }
-            if (at(KtTokens.LBRACE)) {
+            if (at(KotlinSyntaxElementTypes.LBRACE)) {
                 parseClassBody()
             }
-            val commaFound = at(KtTokens.COMMA)
+            val commaFound = at(KotlinSyntaxElementTypes.COMMA)
             if (commaFound) {
                 advance()
             }
-            val semicolonFound = at(KtTokens.SEMICOLON)
+            val semicolonFound = at(KotlinSyntaxElementTypes.SEMICOLON)
             if (semicolonFound) {
                 advance()
             }
 
             // Probably some helper function
-            closeDeclarationWithCommentBinders(entry, KtNodeTypes.ENUM_ENTRY, true)
+            closeDeclarationWithCommentBinders(entry, KotlinSyntaxElementTypes.ENUM_ENTRY, true)
             return if (semicolonFound)
                 ParseEnumEntryResult.SEMICOLON_DELIMITER
             else
@@ -1424,14 +1424,14 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         builder.enableNewlines()
 
-        if (expect(KtTokens.LBRACE, "Expecting a class body")) {
+        if (expect(KotlinSyntaxElementTypes.LBRACE, "Expecting a class body")) {
             parseMembers()
-            expect(KtTokens.RBRACE, "Missing '}")
+            expect(KotlinSyntaxElementTypes.RBRACE, "Missing '}")
         }
 
         builder.restoreNewlinesState()
 
-        body.done(KtNodeTypes.CLASS_BODY)
+        body.done(KotlinSyntaxElementTypes.CLASS_BODY)
     }
 
     /**
@@ -1440,7 +1440,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      * ;
      */
     private fun parseMembers() {
-        while (!eof() && !at(KtTokens.RBRACE)) {
+        while (!eof() && !at(KotlinSyntaxElementTypes.RBRACE)) {
             parseMemberDeclaration()
         }
     }
@@ -1463,14 +1463,14 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   ;
      */
     private fun parseMemberDeclaration() {
-        if (at(KtTokens.SEMICOLON)) {
+        if (at(KotlinSyntaxElementTypes.SEMICOLON)) {
             advance() // SEMICOLON
             return
         }
         val decl = mark()
 
         val isCompanionBlock =
-            atWithRemap(KtTokens.COMPANION_MODIFIER) && lookahead(1) === KtTokens.LBRACE
+            atWithRemap(KotlinSyntaxElementTypes.COMPANION_MODIFIER) && lookahead(1) === KotlinSyntaxElementTypes.LBRACE
 
         val detector = ModifierDetector()
         parseModifierList(detector, emptySyntaxElementTypeSet())
@@ -1498,28 +1498,28 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         if (declType != null) return declType
 
-        if (atWithRemap(KtTokens.INIT_KEYWORD)) {
+        if (atWithRemap(KotlinSyntaxElementTypes.INIT_KEYWORD)) {
             advance() // init
-            if (at(KtTokens.LBRACE)) {
+            if (at(KotlinSyntaxElementTypes.LBRACE)) {
                 parseBlock()
             } else {
                 mark().error("Expecting '{' after 'init'")
             }
-            declType = KtNodeTypes.CLASS_INITIALIZER
-        } else if (atWithRemap(KtTokens.CONSTRUCTOR_KEYWORD)) {
+            declType = KotlinSyntaxElementTypes.CLASS_INITIALIZER
+        } else if (atWithRemap(KotlinSyntaxElementTypes.CONSTRUCTOR_KEYWORD)) {
             parseSecondaryConstructor()
-            declType = KtNodeTypes.SECONDARY_CONSTRUCTOR
-        } else if (at(KtTokens.LBRACE)) {
+            declType = KotlinSyntaxElementTypes.SECONDARY_CONSTRUCTOR
+        } else if (at(KotlinSyntaxElementTypes.LBRACE)) {
             error("Expecting member declaration")
             parseBlock()
-            declType = KtNodeTypes.FUN
+            declType = KotlinSyntaxElementTypes.FUN
         }
         return declType
     }
 
     private fun parseCompanionBlock(): SyntaxElementType {
         parseClassBody()
-        return KtNodeTypes.COMPANION_BLOCK
+        return KotlinSyntaxElementTypes.COMPANION_BLOCK
     }
 
     /*
@@ -1531,35 +1531,35 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   : "super" valueArguments
      */
     private fun parseSecondaryConstructor() {
-        require(atWithRemap(KtTokens.CONSTRUCTOR_KEYWORD))
+        require(atWithRemap(KotlinSyntaxElementTypes.CONSTRUCTOR_KEYWORD))
 
         advance() // CONSTRUCTOR_KEYWORD
 
-        if (at(KtTokens.LPAR)) {
+        if (at(KotlinSyntaxElementTypes.LPAR)) {
             parseValueParameterList(isFunctionTypeContents = false, typeRequired = true, recoverySet = VALUE_ARGS_RECOVERY_SET)
         } else {
             errorWithRecovery("Expecting '('", SECONDARY_CONSTRUCTOR_RECOVERY_SET)
         }
 
-        if (at(KtTokens.COLON)) {
+        if (at(KotlinSyntaxElementTypes.COLON)) {
             advance() // COLON
 
             val delegationCall = mark()
 
-            if (at(KtTokens.THIS_KEYWORD) || at(KtTokens.SUPER_KEYWORD)) {
+            if (at(KotlinSyntaxElementTypes.THIS_KEYWORD) || at(KotlinSyntaxElementTypes.SUPER_KEYWORD)) {
                 parseThisOrSuper()
                 expressionParsing.parseValueArgumentList()
             } else {
                 error("Expecting a 'this' or 'super' constructor call")
                 var beforeWrongDelegationCallee: SyntaxTreeBuilder.Marker? = null
-                if (!at(KtTokens.LPAR)) {
+                if (!at(KotlinSyntaxElementTypes.LPAR)) {
                     beforeWrongDelegationCallee = mark()
                     advance() // wrong delegation callee
                 }
                 expressionParsing.parseValueArgumentList()
 
                 if (beforeWrongDelegationCallee != null) {
-                    if (at(KtTokens.LBRACE)) {
+                    if (at(KotlinSyntaxElementTypes.LBRACE)) {
                         beforeWrongDelegationCallee.drop()
                     } else {
                         beforeWrongDelegationCallee.rollbackTo()
@@ -1567,26 +1567,26 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                 }
             }
 
-            delegationCall.done(KtNodeTypes.CONSTRUCTOR_DELEGATION_CALL)
+            delegationCall.done(KotlinSyntaxElementTypes.CONSTRUCTOR_DELEGATION_CALL)
         } else {
             // empty constructor delegation call
             val emptyDelegationCall = mark()
-            mark().done(KtNodeTypes.CONSTRUCTOR_DELEGATION_REFERENCE)
-            emptyDelegationCall.done(KtNodeTypes.CONSTRUCTOR_DELEGATION_CALL)
+            mark().done(KotlinSyntaxElementTypes.CONSTRUCTOR_DELEGATION_REFERENCE)
+            emptyDelegationCall.done(KotlinSyntaxElementTypes.CONSTRUCTOR_DELEGATION_CALL)
         }
 
-        if (at(KtTokens.LBRACE)) {
+        if (at(KotlinSyntaxElementTypes.LBRACE)) {
             parseBlock()
         }
     }
 
     private fun parseThisOrSuper() {
-        require(at(KtTokens.THIS_KEYWORD) || at(KtTokens.SUPER_KEYWORD))
+        require(at(KotlinSyntaxElementTypes.THIS_KEYWORD) || at(KotlinSyntaxElementTypes.SUPER_KEYWORD))
         val mark = mark()
 
         advance() // THIS_KEYWORD | SUPER_KEYWORD
 
-        mark.done(KtNodeTypes.CONSTRUCTOR_DELEGATION_REFERENCE)
+        mark.done(KotlinSyntaxElementTypes.CONSTRUCTOR_DELEGATION_REFERENCE)
     }
 
     /*
@@ -1595,7 +1595,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   ;
      */
     private fun parseTypeAlias(): SyntaxElementType {
-        require(at(KtTokens.TYPE_ALIAS_KEYWORD))
+        require(at(KotlinSyntaxElementTypes.TYPE_ALIAS_KEYWORD))
 
         advance() // TYPE_ALIAS_KEYWORD
 
@@ -1603,19 +1603,19 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         parseTypeParameterList(TYPE_PARAMETER_GT_RECOVERY_SET)
 
-        if (atWithRemap(KtTokens.WHERE_KEYWORD)) {
+        if (atWithRemap(KotlinSyntaxElementTypes.WHERE_KEYWORD)) {
             val error = mark()
             parseTypeConstraints()
             error.error("Type alias parameters can't have bounds")
         }
 
-        expect(KtTokens.EQ, "Expecting '='", TOP_LEVEL_DECLARATION_FIRST_SEMICOLON_SET)
+        expect(KotlinSyntaxElementTypes.EQ, "Expecting '='", TOP_LEVEL_DECLARATION_FIRST_SEMICOLON_SET)
 
         parseTypeRef()
 
         consumeIfSemicolon()
 
-        return KtNodeTypes.TYPEALIAS
+        return KotlinSyntaxElementTypes.TYPEALIAS
     }
 
     enum class DeclarationParsingMode(
@@ -1643,19 +1643,19 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   ;
      */
     fun parseProperty(mode: DeclarationParsingMode): SyntaxElementType {
-        val isShortForm = at(KtTokens.VAL_KEYWORD) || at(KtTokens.VAR_KEYWORD)
+        val isShortForm = at(KotlinSyntaxElementTypes.VAL_KEYWORD) || at(KotlinSyntaxElementTypes.VAR_KEYWORD)
         if (isShortForm) {
             advance()
         }
 
-        val typeParametersDeclared = at(KtTokens.LT) && parseTypeParameterList(IDENTIFIER_EQ_COLON_SEMICOLON_SET)
+        val typeParametersDeclared = at(KotlinSyntaxElementTypes.LT) && parseTypeParameterList(IDENTIFIER_EQ_COLON_SEMICOLON_SET)
 
         builder.disableJoiningComplexTokens()
 
         val receiver = mark()
         val receiverTypeDeclared = parseReceiverType("property", PROPERTY_NAME_FOLLOW_SET)
 
-        val multiDeclaration = at(KtTokens.LPAR) || at(KtTokens.LBRACKET)
+        val multiDeclaration = at(KotlinSyntaxElementTypes.LPAR) || at(KotlinSyntaxElementTypes.LBRACKET)
 
         errorIf(receiver, multiDeclaration && receiverTypeDeclared, "Receiver type is not allowed on a destructuring declaration")
 
@@ -1681,7 +1681,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         builder.restoreJoiningComplexTokensState()
 
         var noTypeReference = true
-        if (at(KtTokens.COLON)) {
+        if (at(KotlinSyntaxElementTypes.COLON)) {
             noTypeReference = false
             val type = mark()
             advance() // COLON
@@ -1701,7 +1701,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                 beforeName.drop()
             }
 
-            return if (multiDeclaration) KtNodeTypes.DESTRUCTURING_DECLARATION else KtNodeTypes.PROPERTY
+            return if (multiDeclaration) KotlinSyntaxElementTypes.DESTRUCTURING_DECLARATION else KotlinSyntaxElementTypes.PROPERTY
         }
 
         beforeName.drop()
@@ -1725,7 +1725,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                 }
 
                 if (!atSetWithRemap(EOL_OR_SEMICOLON_RBRACE_SET)) {
-                    if (lastToken !== KtTokens.SEMICOLON) {
+                    if (lastToken !== KotlinSyntaxElementTypes.SEMICOLON) {
                         errorUntil("Property getter or setter expected", PROPERTY_GETTER_OR_SETTER_EXPECTED_RECOVERY_SET)
                     }
                 } else {
@@ -1734,16 +1734,16 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             }
         }
 
-        return if (multiDeclaration) KtNodeTypes.DESTRUCTURING_DECLARATION else KtNodeTypes.PROPERTY
+        return if (multiDeclaration) KotlinSyntaxElementTypes.DESTRUCTURING_DECLARATION else KotlinSyntaxElementTypes.PROPERTY
     }
 
     private fun parsePropertyDelegateOrAssignment(): Boolean {
         return when {
-            atWithRemap(KtTokens.BY_KEYWORD) -> {
+            atWithRemap(KotlinSyntaxElementTypes.BY_KEYWORD) -> {
                 parsePropertyDelegate()
                 true
             }
-            at(KtTokens.EQ) -> {
+            at(KotlinSyntaxElementTypes.EQ) -> {
                 advance() // EQ
                 expressionParsing.parseExpression()
                 true
@@ -1758,11 +1758,11 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   ;
      */
     private fun parsePropertyDelegate() {
-        require(atWithRemap(KtTokens.BY_KEYWORD))
+        require(atWithRemap(KotlinSyntaxElementTypes.BY_KEYWORD))
         val delegate = mark()
         advance() // BY_KEYWORD
         expressionParsing.parseExpression()
-        delegate.done(KtNodeTypes.PROPERTY_DELEGATE)
+        delegate.done(KotlinSyntaxElementTypes.PROPERTY_DELEGATE)
     }
 
     enum class MultiDeclarationMode {
@@ -1782,14 +1782,14 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         //   [val a: X, var b] = foo()
         builder.disableNewlines()
 
-        val isParentheses = at(KtTokens.LPAR)
-        val closingBrace = if (isParentheses) KtTokens.RPAR else KtTokens.RBRACKET
+        val isParentheses = at(KotlinSyntaxElementTypes.LPAR)
+        val closingBrace = if (isParentheses) KotlinSyntaxElementTypes.RPAR else KotlinSyntaxElementTypes.RBRACKET
 
         advance() // LPAR | LBRACKET
 
         if (!atSetWithRemap(follow)) {
             while (true) {
-                if (at(KtTokens.COMMA)) {
+                if (at(KotlinSyntaxElementTypes.COMMA)) {
                     errorAndAdvance("Expecting a name")
                 } else if (at(closingBrace)) { // For declaration similar to `val () = somethingCall()`
                     error("Expecting a name")
@@ -1799,14 +1799,14 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
                 when (mode) {
                     MultiDeclarationMode.Full -> {
-                        if (at(KtTokens.VAL_KEYWORD) || at(KtTokens.VAR_KEYWORD)) {
+                        if (at(KotlinSyntaxElementTypes.VAL_KEYWORD) || at(KotlinSyntaxElementTypes.VAR_KEYWORD)) {
                             advance()
                         } else {
                             errorWithRecovery("Expecting val or var keyword", recoverySet)
                         }
                     }
                     MultiDeclarationMode.FullValOnly -> {
-                        if (at(KtTokens.VAL_KEYWORD)) {
+                        if (at(KotlinSyntaxElementTypes.VAL_KEYWORD)) {
                             advance()
                         } else {
                             errorWithRecovery("Expecting val keyword", recoverySet)
@@ -1819,19 +1819,19 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
                 expectIdentifierWithRemap("Expecting a name", recoverySet)
 
-                if (at(KtTokens.COLON)) {
+                if (at(KotlinSyntaxElementTypes.COLON)) {
                     advance() // COLON
                     parseTypeRef(follow)
                 }
 
-                if (at(KtTokens.EQ) && closingBrace == KtTokens.RPAR) {
+                if (at(KotlinSyntaxElementTypes.EQ) && closingBrace == KotlinSyntaxElementTypes.RPAR) {
                     advance()
                     expressionParsing.parseSimpleNameExpression()
                 }
 
-                property.done(KtNodeTypes.DESTRUCTURING_DECLARATION_ENTRY)
+                property.done(KotlinSyntaxElementTypes.DESTRUCTURING_DECLARATION_ENTRY)
 
-                if (!at(KtTokens.COMMA)) break
+                if (!at(KotlinSyntaxElementTypes.COMMA)) break
                 advance() // COMMA
                 if (at(closingBrace)) break
             }
@@ -1875,11 +1875,11 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         val propertyComponent = mark()
 
         parseModifierList(emptySyntaxElementTypeSet())
-        val propertyComponentKind = if (atWithRemap(KtTokens.GET_KEYWORD)) {
+        val propertyComponentKind = if (atWithRemap(KotlinSyntaxElementTypes.GET_KEYWORD)) {
             PropertyComponentKind.GET
-        } else if (atWithRemap(KtTokens.SET_KEYWORD)) {
+        } else if (atWithRemap(KotlinSyntaxElementTypes.SET_KEYWORD)) {
             PropertyComponentKind.SET
-        } else if (atWithRemap(KtTokens.FIELD_KEYWORD)) {
+        } else if (atWithRemap(KotlinSyntaxElementTypes.FIELD_KEYWORD)) {
             PropertyComponentKind.FIELD
         } else {
             propertyComponent.rollbackTo()
@@ -1893,12 +1893,12 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         advance() // GET_KEYWORD, SET_KEYWORD or FIELD_KEYWORD
 
-        if (!at(KtTokens.LPAR) && propertyComponentKind != PropertyComponentKind.FIELD) {
+        if (!at(KotlinSyntaxElementTypes.LPAR) && propertyComponentKind != PropertyComponentKind.FIELD) {
             // Account for Jet-114 (val a : int get {...})
             if (!atSetWithRemap(ACCESSOR_FIRST_OR_PROPERTY_END)) {
                 errorUntil("Accessor body expected", ACCESSOR_BODY_EXPECTED_RECOVERY_SET)
             } else {
-                closeDeclarationWithCommentBinders(propertyComponent, KtNodeTypes.PROPERTY_ACCESSOR, true)
+                closeDeclarationWithCommentBinders(propertyComponent, KotlinSyntaxElementTypes.PROPERTY_ACCESSOR, true)
                 return propertyComponentKind
             }
         }
@@ -1907,32 +1907,32 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         if (propertyComponentKind != PropertyComponentKind.FIELD) {
             val parameterList = mark()
-            expect(KtTokens.LPAR, "Expecting '('", RPAR_IDENTIFIER_COLON_LBRACE_EQ_SET)
+            expect(KotlinSyntaxElementTypes.LPAR, "Expecting '('", RPAR_IDENTIFIER_COLON_LBRACE_EQ_SET)
             if (propertyComponentKind == PropertyComponentKind.SET) {
                 val setterParameter = mark()
                 parseModifierList(COMMA_COLON_RPAR_SET)
                 expectIdentifierWithRemap("Expecting parameter name", RPAR_COLON_LBRACE_EQ_SET)
 
-                if (at(KtTokens.COLON)) {
+                if (at(KotlinSyntaxElementTypes.COLON)) {
                     advance() // COLON
                     parseTypeRef()
                 }
-                setterParameter.done(KtNodeTypes.VALUE_PARAMETER)
-                if (at(KtTokens.COMMA)) {
+                setterParameter.done(KotlinSyntaxElementTypes.VALUE_PARAMETER)
+                if (at(KotlinSyntaxElementTypes.COMMA)) {
                     advance() // COMMA
                 }
             }
-            if (!at(KtTokens.RPAR)) {
+            if (!at(KotlinSyntaxElementTypes.RPAR)) {
                 errorUntil("Expecting ')'", PROPERTY_COMPONENT_RECOVERY_SET)
             }
-            if (at(KtTokens.RPAR)) {
+            if (at(KotlinSyntaxElementTypes.RPAR)) {
                 advance()
             }
-            parameterList.done(KtNodeTypes.VALUE_PARAMETER_LIST)
+            parameterList.done(KotlinSyntaxElementTypes.VALUE_PARAMETER_LIST)
         }
         builder.restoreNewlinesState()
 
-        if (at(KtTokens.COLON)) {
+        if (at(KotlinSyntaxElementTypes.COLON)) {
             advance()
 
             parseTypeRef()
@@ -1941,16 +1941,16 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         if (propertyComponentKind != PropertyComponentKind.FIELD) {
             parseFunctionContract()
             parseFunctionBody()
-        } else if (at(KtTokens.EQ)) {
+        } else if (at(KotlinSyntaxElementTypes.EQ)) {
             advance()
             expressionParsing.parseExpression()
             consumeIfSemicolon()
         }
 
         if (propertyComponentKind == PropertyComponentKind.FIELD) {
-            closeDeclarationWithCommentBinders(propertyComponent, KtNodeTypes.BACKING_FIELD, true)
+            closeDeclarationWithCommentBinders(propertyComponent, KotlinSyntaxElementTypes.BACKING_FIELD, true)
         } else {
-            closeDeclarationWithCommentBinders(propertyComponent, KtNodeTypes.PROPERTY_ACCESSOR, true)
+            closeDeclarationWithCommentBinders(propertyComponent, KotlinSyntaxElementTypes.PROPERTY_ACCESSOR, true)
         }
 
         return propertyComponentKind
@@ -1972,18 +1972,18 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      */
     @Contract("false -> !null")
     fun parseFunction(failIfIdentifierExists: Boolean): SyntaxElementType? {
-        require(at(KtTokens.FUN_MODIFIER))
+        require(at(KotlinSyntaxElementTypes.FUN_MODIFIER))
 
         advance() // FUN_KEYWORD
 
         // Recovery for the case of class A { fun| }
-        if (at(KtTokens.RBRACE)) {
+        if (at(KotlinSyntaxElementTypes.RBRACE)) {
             error("Function body expected")
-            return KtNodeTypes.FUN
+            return KotlinSyntaxElementTypes.FUN
         }
 
         var typeParameterListOccurred = false
-        if (at(KtTokens.LT)) {
+        if (at(KotlinSyntaxElementTypes.LT)) {
             parseTypeParameterList(LBRACKET_LBRACE_RBRACE_LPAR_SET)
             typeParameterListOccurred = true
         }
@@ -1992,7 +1992,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         val receiverFound = parseReceiverType("function", FUNCTION_NAME_FOLLOW_SET)
 
-        if (atWithRemap(KtTokens.IDENTIFIER) && failIfIdentifierExists) {
+        if (atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER) && failIfIdentifierExists) {
             builder.restoreJoiningComplexTokensState()
             return null
         }
@@ -2008,7 +2008,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         builder.restoreJoiningComplexTokensState()
 
-        if (at(KtTokens.LT)) {
+        if (at(KotlinSyntaxElementTypes.LT)) {
             var error = mark()
             parseTypeParameterList(LPAR_VALUE_PARAMETERS_FOLLOW_SET)
             if (typeParameterListOccurred) {
@@ -2023,13 +2023,13 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             typeParameterListOccurred = true
         }
 
-        if (at(KtTokens.LPAR)) {
+        if (at(KotlinSyntaxElementTypes.LPAR)) {
             parseValueParameterList(isFunctionTypeContents = false, typeRequired = false, recoverySet = VALUE_PARAMETERS_FOLLOW_SET)
         } else {
             error("Expecting '('")
         }
 
-        if (at(KtTokens.COLON)) {
+        if (at(KotlinSyntaxElementTypes.COLON)) {
             advance() // COLON
 
             parseTypeRef()
@@ -2043,13 +2043,13 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             parseFunctionContract()
         }
 
-        if (at(KtTokens.SEMICOLON)) {
+        if (at(KotlinSyntaxElementTypes.SEMICOLON)) {
             advance() // SEMICOLON
-        } else if (at(KtTokens.EQ) || at(KtTokens.LBRACE)) {
+        } else if (at(KotlinSyntaxElementTypes.EQ) || at(KotlinSyntaxElementTypes.LBRACE)) {
             parseFunctionBody()
         }
 
-        return KtNodeTypes.FUN
+        return KotlinSyntaxElementTypes.FUN
     }
 
     /*
@@ -2083,7 +2083,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     }
 
     private fun lastDotAfterReceiver(): Int {
-        val pattern = if (at(KtTokens.LPAR)) lastDotAfterReceiverLParPattern else lastDotAfterReceiverNotLParPattern
+        val pattern = if (at(KotlinSyntaxElementTypes.LPAR)) lastDotAfterReceiverLParPattern else lastDotAfterReceiverNotLParPattern
         pattern.reset()
         return matchTokenStreamPredicate(pattern)
     }
@@ -2100,7 +2100,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     ) {
         if (!nameRequired && atSetWithRemap(nameFollow)) return  // no name
 
-        if (expectWithRemap(KtTokens.IDENTIFIER)) {
+        if (expectWithRemap(KotlinSyntaxElementTypes.IDENTIFIER)) {
             return
         }
 
@@ -2146,31 +2146,31 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         builder.enableNewlines()
 
-        val hasOpeningBrace = expect(KtTokens.LBRACE, "Expecting '{' to open a block")
+        val hasOpeningBrace = expect(KotlinSyntaxElementTypes.LBRACE, "Expecting '{' to open a block")
         val canCollapse = collapse && hasOpeningBrace && isLazy
 
         if (canCollapse) {
             advanceBalancedBlock()
         } else {
             expressionParsing.parseStatements()
-            expect(KtTokens.RBRACE, "Expecting '}'")
+            expect(KotlinSyntaxElementTypes.RBRACE, "Expecting '}'")
         }
 
         builder.restoreNewlinesState()
 
         if (canCollapse) {
-            lazyBlock.collapse(KtNodeTypes.BLOCK)
+            lazyBlock.collapse(KotlinSyntaxElementTypes.BLOCK)
         } else {
-            lazyBlock.done(KtNodeTypes.BLOCK)
+            lazyBlock.done(KotlinSyntaxElementTypes.BLOCK)
         }
     }
 
     fun advanceBalancedBlock() {
         var braceCount = 1
         while (!eof()) {
-            if (at(KtTokens.LBRACE)) {
+            if (at(KotlinSyntaxElementTypes.LBRACE)) {
                 braceCount++
-            } else if (at(KtTokens.RBRACE)) {
+            } else if (at(KotlinSyntaxElementTypes.RBRACE)) {
                 braceCount--
             }
 
@@ -2189,16 +2189,16 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         val list = mark()
 
         while (true) {
-            if (at(KtTokens.COMMA)) {
+            if (at(KotlinSyntaxElementTypes.COMMA)) {
                 errorAndAdvance("Expecting a delegation specifier")
                 continue
             }
             parseDelegationSpecifier()
-            if (!at(KtTokens.COMMA)) break
+            if (!at(KotlinSyntaxElementTypes.COMMA)) break
             advance() // COMMA
         }
 
-        list.done(KtNodeTypes.SUPER_TYPE_LIST)
+        list.done(KotlinSyntaxElementTypes.SUPER_TYPE_LIST)
     }
 
     /*
@@ -2217,18 +2217,18 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         val reference = mark()
         parseTypeRef()
 
-        if (atWithRemap(KtTokens.BY_KEYWORD)) {
+        if (atWithRemap(KotlinSyntaxElementTypes.BY_KEYWORD)) {
             reference.drop()
             advance() // BY_KEYWORD
             createForByClause(builder, isLazy).expressionParsing.parseExpression()
-            delegator.done(KtNodeTypes.DELEGATED_SUPER_TYPE_ENTRY)
-        } else if (at(KtTokens.LPAR)) {
-            reference.done(KtNodeTypes.CONSTRUCTOR_CALLEE)
+            delegator.done(KotlinSyntaxElementTypes.DELEGATED_SUPER_TYPE_ENTRY)
+        } else if (at(KotlinSyntaxElementTypes.LPAR)) {
+            reference.done(KotlinSyntaxElementTypes.CONSTRUCTOR_CALLEE)
             expressionParsing.parseValueArgumentList()
-            delegator.done(KtNodeTypes.SUPER_TYPE_CALL_ENTRY)
+            delegator.done(KotlinSyntaxElementTypes.SUPER_TYPE_CALL_ENTRY)
         } else {
             reference.drop()
-            delegator.done(KtNodeTypes.SUPER_TYPE_ENTRY)
+            delegator.done(KotlinSyntaxElementTypes.SUPER_TYPE_ENTRY)
         }
     }
 
@@ -2239,28 +2239,28 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      */
     private fun parseTypeParameterList(recoverySet: SyntaxElementTypeSet?): Boolean {
         var result = false
-        if (at(KtTokens.LT)) {
+        if (at(KotlinSyntaxElementTypes.LT)) {
             val list = mark()
 
             builder.disableNewlines()
             advance() // LT
 
             while (true) {
-                if (at(KtTokens.COMMA)) errorAndAdvance("Expecting type parameter declaration")
+                if (at(KotlinSyntaxElementTypes.COMMA)) errorAndAdvance("Expecting type parameter declaration")
                 parseTypeParameter()
 
-                if (!at(KtTokens.COMMA)) break
+                if (!at(KotlinSyntaxElementTypes.COMMA)) break
                 advance() // COMMA
-                if (at(KtTokens.GT)) {
+                if (at(KotlinSyntaxElementTypes.GT)) {
                     break
                 }
             }
 
-            expect(KtTokens.GT, "Missing '>'", recoverySet)
+            expect(KotlinSyntaxElementTypes.GT, "Missing '>'", recoverySet)
             builder.restoreNewlinesState()
             result = true
 
-            list.done(KtNodeTypes.TYPE_PARAMETER_LIST)
+            list.done(KotlinSyntaxElementTypes.TYPE_PARAMETER_LIST)
         }
         return result
     }
@@ -2277,7 +2277,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     }
 
     private fun parseTypeConstraints(): Boolean {
-        if (atWithRemap(KtTokens.WHERE_KEYWORD)) {
+        if (atWithRemap(KotlinSyntaxElementTypes.WHERE_KEYWORD)) {
             parseTypeConstraintList()
             return true
         }
@@ -2288,20 +2288,20 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      * typeConstraint{","}
      */
     private fun parseTypeConstraintList() {
-        require(atWithRemap(KtTokens.WHERE_KEYWORD))
+        require(atWithRemap(KotlinSyntaxElementTypes.WHERE_KEYWORD))
 
         advance() // WHERE_KEYWORD
 
         val list = mark()
 
         while (true) {
-            if (at(KtTokens.COMMA)) errorAndAdvance("Type constraint expected")
+            if (at(KotlinSyntaxElementTypes.COMMA)) errorAndAdvance("Type constraint expected")
             parseTypeConstraint()
-            if (!at(KtTokens.COMMA)) break
+            if (!at(KotlinSyntaxElementTypes.COMMA)) break
             advance() // COMMA
         }
 
-        list.done(KtNodeTypes.TYPE_CONSTRAINT_LIST)
+        list.done(KotlinSyntaxElementTypes.TYPE_CONSTRAINT_LIST)
     }
 
     /*
@@ -2316,16 +2316,16 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         val reference = mark()
         if (expectIdentifierWithRemap("Expecting type parameter name", COLON_COMMA_LBRACE_RBRACE_TYPE_REF_FIRST_SET)) {
-            reference.done(KtNodeTypes.REFERENCE_EXPRESSION)
+            reference.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
         } else {
             reference.drop()
         }
 
-        expect(KtTokens.COLON, "Expecting ':' before the upper bound", LBRACE_RBRACE_TYPE_REF_FIRST_SET)
+        expect(KotlinSyntaxElementTypes.COLON, "Expecting ':' before the upper bound", LBRACE_RBRACE_TYPE_REF_FIRST_SET)
 
         parseTypeRef()
 
-        constraint.done(KtNodeTypes.TYPE_CONSTRAINT)
+        constraint.done(KotlinSyntaxElementTypes.TYPE_CONSTRAINT)
     }
 
     private fun parseFunctionContract(): Boolean {
@@ -2353,12 +2353,12 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         expectIdentifierWithRemap("Type parameter name expected", emptySyntaxElementTypeSet())
 
-        if (at(KtTokens.COLON)) {
+        if (at(KotlinSyntaxElementTypes.COLON)) {
             advance() // COLON
             parseTypeRef()
         }
 
-        mark.done(KtNodeTypes.TYPE_PARAMETER)
+        mark.done(KotlinSyntaxElementTypes.TYPE_PARAMETER)
     }
 
     fun parseTypeRefWithoutIntersectionsOrUnions() {
@@ -2387,7 +2387,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
     private fun parseTypeRef(extraRecoverySet: SyntaxElementTypeSet, allowSimpleIntersectionTypes: Boolean, allowUnionTypes: Boolean) {
         val typeRefMarker = parseTypeRefContents(extraRecoverySet, allowSimpleIntersectionTypes, allowUnionTypes)
-        typeRefMarker.done(KtNodeTypes.TYPE_REFERENCE)
+        typeRefMarker.done(KotlinSyntaxElementTypes.TYPE_REFERENCE)
     }
 
     // The extraRecoverySet is needed for the foo(bar<x, 1, y>(z)) case, to tell whether we should stop
@@ -2404,7 +2404,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         val lookahead = lookahead(1)
         val lookahead2 = lookahead(2)
         var typeBeforeDot = true
-        val withContextParameterList = atWithRemap(KtTokens.CONTEXT_KEYWORD) && lookahead === KtTokens.LPAR
+        val withContextParameterList = atWithRemap(KotlinSyntaxElementTypes.CONTEXT_KEYWORD) && lookahead === KotlinSyntaxElementTypes.LPAR
         var wasFunctionTypeParsed = false
 
         val contextParameterListStart = mark()
@@ -2416,18 +2416,18 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         var typeElementMarker = mark()
 
         when {
-            atWithRemap(KtTokens.IDENTIFIER) &&
-                    !(lookahead === KtTokens.DOT && lookahead2 === KtTokens.IDENTIFIER) &&
-                    lookahead !== KtTokens.LT
-                    && atWithRemap(KtTokens.DYNAMIC_KEYWORD) -> {
+            atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER) &&
+                    !(lookahead === KotlinSyntaxElementTypes.DOT && lookahead2 === KotlinSyntaxElementTypes.IDENTIFIER) &&
+                    lookahead !== KotlinSyntaxElementTypes.LT
+                    && atWithRemap(KotlinSyntaxElementTypes.DYNAMIC_KEYWORD) -> {
                 val dynamicType = mark()
                 advance() // DYNAMIC_KEYWORD
-                dynamicType.done(KtNodeTypes.DYNAMIC_TYPE)
+                dynamicType.done(KotlinSyntaxElementTypes.DYNAMIC_TYPE)
             }
-            atWithRemap(KtTokens.IDENTIFIER) || at(KtTokens.PACKAGE_KEYWORD) || atParenthesizedMutableForPlatformTypes(0) -> {
+            atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER) || at(KotlinSyntaxElementTypes.PACKAGE_KEYWORD) || atParenthesizedMutableForPlatformTypes(0) -> {
                 parseUserType()
             }
-            at(KtTokens.LPAR) -> {
+            at(KotlinSyntaxElementTypes.LPAR) -> {
                 val functionOrParenthesizedType = mark()
 
                 // This may be a function parameter list or just a parenthesized type
@@ -2438,7 +2438,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                     allowUnionTypes = true,
                 ).drop() // parenthesized types, no reference element around it is needed
 
-                if (at(KtTokens.RPAR) && lookahead(1) !== KtTokens.ARROW) {
+                if (at(KotlinSyntaxElementTypes.RPAR) && lookahead(1) !== KotlinSyntaxElementTypes.ARROW) {
                     // It's a parenthesized type
                     //    (A)
                     advance()
@@ -2466,40 +2466,40 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         builder.restoreJoiningComplexTokensState()
 
         var wasIntersection = false
-        if (allowSimpleIntersectionTypes && at(KtTokens.AND)) {
+        if (allowSimpleIntersectionTypes && at(KotlinSyntaxElementTypes.AND)) {
             val leftTypeRef = typeElementMarker
 
             typeElementMarker = typeElementMarker.precede()
             val intersectionType = leftTypeRef.precede()
 
-            leftTypeRef.done(KtNodeTypes.TYPE_REFERENCE)
+            leftTypeRef.done(KotlinSyntaxElementTypes.TYPE_REFERENCE)
 
             advance() // &
             parseTypeRef(extraRecoverySet, allowSimpleIntersectionTypes = true, allowUnionTypes = false)
 
-            intersectionType.done(KtNodeTypes.INTERSECTION_TYPE)
+            intersectionType.done(KotlinSyntaxElementTypes.INTERSECTION_TYPE)
             wasIntersection = true
         }
 
         var wasUnion = false
-        if (allowUnionTypes && at(KtTokens.OR)) {
+        if (allowUnionTypes && at(KotlinSyntaxElementTypes.OR)) {
             val firstTypeRef = typeRefMarker
 
             typeRefMarker = typeRefMarker.precede()
             val unionType = firstTypeRef.precede()
 
-            firstTypeRef.done(KtNodeTypes.TYPE_REFERENCE)
+            firstTypeRef.done(KotlinSyntaxElementTypes.TYPE_REFERENCE)
 
-            while (at(KtTokens.OR)) {
+            while (at(KotlinSyntaxElementTypes.OR)) {
                 advance() // |
                 parseTypeRef(extraRecoverySet, allowSimpleIntersectionTypes = true, allowUnionTypes = false)
             }
 
-            unionType.done(KtNodeTypes.UNION_TYPE)
+            unionType.done(KotlinSyntaxElementTypes.UNION_TYPE)
             wasUnion = true
         }
 
-        if (typeBeforeDot && at(KtTokens.DOT) && !wasIntersection && !wasUnion && !wasFunctionTypeParsed) {
+        if (typeBeforeDot && at(KotlinSyntaxElementTypes.DOT) && !wasIntersection && !wasUnion && !wasFunctionTypeParsed) {
             // This is a receiver for a function type
             //  A.(B) -> C
             //   ^
@@ -2508,12 +2508,12 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
             val receiverTypeRef = typeElementMarker.precede()
             val receiverType = receiverTypeRef.precede()
-            receiverTypeRef.done(KtNodeTypes.TYPE_REFERENCE)
-            receiverType.done(KtNodeTypes.FUNCTION_TYPE_RECEIVER)
+            receiverTypeRef.done(KotlinSyntaxElementTypes.TYPE_REFERENCE)
+            receiverType.done(KotlinSyntaxElementTypes.FUNCTION_TYPE_RECEIVER)
 
             advance() // DOT
 
-            if (at(KtTokens.LPAR)) {
+            if (at(KotlinSyntaxElementTypes.LPAR)) {
                 parseFunctionType(functionType)
             } else {
                 functionType.drop()
@@ -2535,10 +2535,10 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     private fun parseNullableTypeSuffix(typeElementMarker: SyntaxTreeBuilder.Marker): SyntaxTreeBuilder.Marker {
         // ?: is joined regardless of joining state
         var typeElementMarker = typeElementMarker
-        while (at(KtTokens.QUEST) && builder.rawLookup(1) !== KtTokens.COLON) {
+        while (at(KotlinSyntaxElementTypes.QUEST) && builder.rawLookup(1) !== KotlinSyntaxElementTypes.COLON) {
             val precede = typeElementMarker.precede()
             advance() // QUEST
-            typeElementMarker.done(KtNodeTypes.NULLABLE_TYPE)
+            typeElementMarker.done(KotlinSyntaxElementTypes.NULLABLE_TYPE)
             typeElementMarker = precede
         }
         return typeElementMarker
@@ -2557,11 +2557,11 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     private fun parseUserType() {
         var userType = mark()
 
-        if (at(KtTokens.PACKAGE_KEYWORD)) {
+        if (at(KotlinSyntaxElementTypes.PACKAGE_KEYWORD)) {
             val keyword = mark()
             advance() // PACKAGE_KEYWORD
             keyword.error("Expecting an element")
-            expect(KtTokens.DOT, "Expecting '.'", USER_TYPE_RECOVERY_SET)
+            expect(KotlinSyntaxElementTypes.DOT, "Expecting '.'", USER_TYPE_RECOVERY_SET)
         }
 
         var reference = mark()
@@ -2569,7 +2569,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             recoverOnParenthesizedWordForPlatformTypes(0, "Mutable", true)
 
             if (expectIdentifierWithRemap("Expecting type name", USER_TYPE_NAME_RECOVERY_SET)) {
-                reference.done(KtNodeTypes.REFERENCE_EXPRESSION)
+                reference.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
             } else {
                 reference.drop()
                 break
@@ -2579,24 +2579,24 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
             recoverOnPlatformTypeSuffix()
 
-            if (!at(KtTokens.DOT)) {
+            if (!at(KotlinSyntaxElementTypes.DOT)) {
                 break
             }
-            if (lookahead(1) === KtTokens.LPAR && !atParenthesizedMutableForPlatformTypes(1)) {
+            if (lookahead(1) === KotlinSyntaxElementTypes.LPAR && !atParenthesizedMutableForPlatformTypes(1)) {
                 // This may be a receiver for a function type
                 //   Int.(Int) -> Int
                 break
             }
 
             val precede = userType.precede()
-            userType.done(KtNodeTypes.USER_TYPE)
+            userType.done(KotlinSyntaxElementTypes.USER_TYPE)
             userType = precede
 
             advance() // DOT
             reference = mark()
         }
 
-        userType.done(KtNodeTypes.USER_TYPE)
+        userType.done(KotlinSyntaxElementTypes.USER_TYPE)
     }
 
     private fun atParenthesizedMutableForPlatformTypes(offset: Int): Boolean {
@@ -2605,10 +2605,10 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
     private fun recoverOnParenthesizedWordForPlatformTypes(offset: Int, word: String, consume: Boolean): Boolean {
         // Array<(out) Foo>! or (Mutable)List<Bar>!
-        if (lookahead(offset) === KtTokens.LPAR &&
-            lookahead(offset + 1) === KtTokens.IDENTIFIER &&
-            lookahead(offset + 2) === KtTokens.RPAR &&
-            lookahead(offset + 3) === KtTokens.IDENTIFIER
+        if (lookahead(offset) === KotlinSyntaxElementTypes.LPAR &&
+            lookahead(offset + 1) === KotlinSyntaxElementTypes.IDENTIFIER &&
+            lookahead(offset + 2) === KotlinSyntaxElementTypes.RPAR &&
+            lookahead(offset + 3) === KotlinSyntaxElementTypes.IDENTIFIER
         ) {
             val error = mark()
 
@@ -2637,7 +2637,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
     private fun recoverOnPlatformTypeSuffix() {
         // Recovery for platform types
-        if (at(KtTokens.EXCL)) {
+        if (at(KotlinSyntaxElementTypes.EXCL)) {
             val error = mark()
             advance() // EXCL
             error.error("Unexpected token")
@@ -2648,13 +2648,13 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *  (optionalProjection type){","}
      */
     private fun parseTypeArgumentList() {
-        if (!at(KtTokens.LT)) return
+        if (!at(KotlinSyntaxElementTypes.LT)) return
 
         val list = mark()
 
         tryParseTypeArgumentList(emptySyntaxElementTypeSet())
 
-        list.done(KtNodeTypes.TYPE_ARGUMENT_LIST)
+        list.done(KotlinSyntaxElementTypes.TYPE_ARGUMENT_LIST)
     }
 
     fun tryParseTypeArgumentList(extraRecoverySet: SyntaxElementTypeSet): Boolean {
@@ -2670,20 +2670,20 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             // Annotations on other kinds of type arguments should be parsed as common type annotations (within parseTypeRef call)
             parseTypeArgumentModifierList()
 
-            if (at(KtTokens.MUL)) {
+            if (at(KotlinSyntaxElementTypes.MUL)) {
                 advance() // MUL
             } else {
                 parseTypeRef(extraRecoverySet)
             }
-            projection.done(KtNodeTypes.TYPE_PROJECTION)
-            if (!at(KtTokens.COMMA)) break
+            projection.done(KotlinSyntaxElementTypes.TYPE_PROJECTION)
+            if (!at(KotlinSyntaxElementTypes.COMMA)) break
             advance() // COMMA
-            if (at(KtTokens.GT)) {
+            if (at(KotlinSyntaxElementTypes.GT)) {
                 break
             }
         }
 
-        val atGT = at(KtTokens.GT)
+        val atGT = at(KotlinSyntaxElementTypes.GT)
         if (!atGT) {
             error("Expecting a '>'")
         } else {
@@ -2699,15 +2699,15 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   ;
      */
     private fun parseFunctionType(functionType: SyntaxTreeBuilder.Marker) {
-        parseFunctionTypeContents(functionType).done(KtNodeTypes.FUNCTION_TYPE)
+        parseFunctionTypeContents(functionType).done(KotlinSyntaxElementTypes.FUNCTION_TYPE)
     }
 
     private fun parseFunctionTypeContents(functionType: SyntaxTreeBuilder.Marker): SyntaxTreeBuilder.Marker {
-        require(at(KtTokens.LPAR)) { tt()!! }
+        require(at(KotlinSyntaxElementTypes.LPAR)) { tt()!! }
 
         parseValueParameterList(isFunctionTypeContents = true, typeRequired = true, recoverySet = emptySyntaxElementTypeSet())
 
-        expect(KtTokens.ARROW, "Expecting '->' to specify return type of a function type", TYPE_REF_FIRST)
+        expect(KotlinSyntaxElementTypes.ARROW, "Expecting '->' to specify return type of a function type", TYPE_REF_FIRST)
         parseTypeRef()
 
         return functionType
@@ -2727,7 +2727,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      *   ;
      */
     private fun parseValueParameterList(isFunctionTypeContents: Boolean, typeRequired: Boolean, recoverySet: SyntaxElementTypeSet) {
-        require(at(KtTokens.LPAR))
+        require(at(KotlinSyntaxElementTypes.LPAR))
         val parameters = mark()
 
         builder.disableNewlines()
@@ -2741,7 +2741,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                     val valueParameter = mark()
                     parseFunctionTypeValueParameterModifierList()
                     parseTypeRef()
-                    closeDeclarationWithCommentBinders(valueParameter, KtNodeTypes.VALUE_PARAMETER, false)
+                    closeDeclarationWithCommentBinders(valueParameter, KotlinSyntaxElementTypes.VALUE_PARAMETER, false)
                 }
             } else {
                 parseValueParameter(typeRequired)
@@ -2751,7 +2751,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         builder.restoreNewlinesState()
 
-        parameters.done(KtNodeTypes.VALUE_PARAMETER_LIST)
+        parameters.done(KotlinSyntaxElementTypes.VALUE_PARAMETER_LIST)
     }
 
     /**
@@ -2767,23 +2767,23 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         var noError = true
 
-        if (!at(KtTokens.RPAR) && !atSetWithRemap(recoverySet)) {
+        if (!at(KotlinSyntaxElementTypes.RPAR) && !atSetWithRemap(recoverySet)) {
             while (true) {
                 val offsetBefore = builder.currentOffset
-                if (at(KtTokens.RPAR)) {
+                if (at(KotlinSyntaxElementTypes.RPAR)) {
                     break
                 }
 
                 noError = parseParameter() && noError
 
-                if (at(KtTokens.COMMA)) {
+                if (at(KotlinSyntaxElementTypes.COMMA)) {
                     advance() // COMMA
-                } else if (at(KtTokens.COLON)) {
+                } else if (at(KotlinSyntaxElementTypes.COLON)) {
                     // recovery for the case "fun bar(x: Array<Int> : Int)" when we've just parsed "x: Array<Int>"
                     // error should be reported in the `parseValueParameter` call
                     continue
                 } else {
-                    if (!at(KtTokens.RPAR)) {
+                    if (!at(KotlinSyntaxElementTypes.RPAR)) {
                         error("Expecting comma or ')'")
                         noError = false
                     }
@@ -2793,7 +2793,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             }
         }
 
-        return expect(KtTokens.RPAR, "Expecting ')'", recoverySet) && noError
+        return expect(KotlinSyntaxElementTypes.RPAR, "Expecting ')'", recoverySet) && noError
     }
 
     /*
@@ -2814,7 +2814,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
 
         parseModifierList(NO_MODIFIER_BEFORE_FOR_VALUE_PARAMETER)
 
-        if (at(KtTokens.VAR_KEYWORD) || at(KtTokens.VAL_KEYWORD)) {
+        if (at(KotlinSyntaxElementTypes.VAR_KEYWORD) || at(KotlinSyntaxElementTypes.VAL_KEYWORD)) {
             advance() // VAR_KEYWORD | VAL_KEYWORD
         }
 
@@ -2823,7 +2823,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             return false
         }
 
-        closeDeclarationWithCommentBinders(parameter, KtNodeTypes.VALUE_PARAMETER, false)
+        closeDeclarationWithCommentBinders(parameter, KotlinSyntaxElementTypes.VALUE_PARAMETER, false)
         return true
     }
 
@@ -2835,15 +2835,15 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     private fun parseFunctionParameterRest(typeRequired: Boolean): Boolean {
         var noErrors = true
 
-        if (at(KtTokens.COMMA) || at(KtTokens.RPAR)) {
+        if (at(KotlinSyntaxElementTypes.COMMA) || at(KotlinSyntaxElementTypes.RPAR)) {
             error("Expecting a parameter declaration")
             noErrors = false
-        } else if (atWithRemap(KtTokens.IDENTIFIER) && lookahead(1) === KtTokens.LT) {
+        } else if (atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER) && lookahead(1) === KotlinSyntaxElementTypes.LT) {
             // Recovery for the case 'fun foo(Array<String>) {}'
             error("Parameter name expected")
             noErrors = false
             parseTypeRef()
-        } else if (at(KtTokens.COLON)) {
+        } else if (at(KotlinSyntaxElementTypes.COLON)) {
             // Recovery for the case 'fun foo(: Int) {}'
             error("Parameter name expected")
             // We keep noErrors == true so that unnamed parameters starting with ":" are not rolled back during parsing of functional types
@@ -2852,10 +2852,10 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         } else {
             expectIdentifierWithRemap("Parameter name expected", PARAMETER_NAME_RECOVERY_SET)
 
-            if (at(KtTokens.COLON)) {
+            if (at(KotlinSyntaxElementTypes.COLON)) {
                 advance() // COLON
 
-                if (atWithRemap(KtTokens.IDENTIFIER) && lookahead(1) === KtTokens.COLON) {
+                if (atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER) && lookahead(1) === KotlinSyntaxElementTypes.COLON) {
                     // recovery for the case "fun foo(x: y: Int)" when we're at "y: " it's likely that this is a name of the next parameter,
                     // not a type reference of the current one
                     error("Type reference expected")
@@ -2869,7 +2869,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             }
         }
 
-        if (at(KtTokens.EQ)) {
+        if (at(KotlinSyntaxElementTypes.EQ)) {
             advance() // EQ
             expressionParsing.parseExpression()
         }
@@ -2888,9 +2888,9 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             private set
 
         fun consume(item: SyntaxElementType?) {
-            if (item === KtTokens.ENUM_MODIFIER) {
+            if (item === KotlinSyntaxElementTypes.ENUM_MODIFIER) {
                 this.isEnumDetected = true
-            } else if (item === KtTokens.COMPANION_MODIFIER) {
+            } else if (item === KotlinSyntaxElementTypes.COMPANION_MODIFIER) {
                 this.isCompanionDetected = true
             }
         }
