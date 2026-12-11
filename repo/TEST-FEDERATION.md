@@ -63,7 +63,7 @@ Js:
 ```
 
 Entries under `include` and `exclude` can be directory paths or glob patterns. A directory path matches the directory and all its
-descendants. A domain is changed when any file belonging to it is changed.
+descendants. Glob patterns are matched case-sensitively on all platforms. A domain is changed when any file belonging to it is changed.
 
 Similar to `.gitignore`, the order of entries matters:
 
