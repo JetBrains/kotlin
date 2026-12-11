@@ -847,7 +847,7 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         // Only the modifier lists of top-level, member and local declarations have a `ModifierDetector`.
         if (content == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST &&
             modifierDetector != null &&
-            atClassAfterModifierList(modifierDetector)
+            atClassAfterModifierList(modifierDetector, localDeclaration)
         ) {
             list.rollbackTo()
             list = mark()
@@ -873,8 +873,12 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
      * Returns whether a class, interface or object follows the parsed modifier list of a declaration, including an enum class
      * without the `class` keyword, which [parseCommonDeclaration] parses as a class with an error.
      */
-    private fun atClassAfterModifierList(modifierDetector: ModifierDetector): Boolean =
-        atSet(CLASS_INTERFACE_OBJECT_SET) || modifierDetector.isEnumDetected && tokenId == KotlinSyntaxTokenIds.IDENTIFIER
+    private fun atClassAfterModifierList(modifierDetector: ModifierDetector, localDeclaration: Boolean): Boolean {
+        if (atSet(CLASS_INTERFACE_OBJECT_SET)) return true
+        // An enum class without the `class` keyword isn't parsed in a local declaration or at the top level of a script,
+        // see `DeclarationParsingMode.canBeEnumUsedAsSoftKeyword`
+        return !localDeclaration && modifierDetector.isEnumDetected && tokenId == KotlinSyntaxTokenIds.IDENTIFIER
+    }
 
     private fun tryParseModifier(
         modifierDetector: ModifierDetector?,

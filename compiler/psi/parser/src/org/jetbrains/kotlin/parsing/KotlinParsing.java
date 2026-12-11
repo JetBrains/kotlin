@@ -680,7 +680,7 @@ public class KotlinParsing extends AbstractKotlinParsing {
         // Only the modifier lists of top-level, member and local declarations have a `ModifierDetector`.
         if (content == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST &&
             tokenConsumer instanceof ModifierDetector &&
-            atClassAfterModifierList((ModifierDetector) tokenConsumer)
+            atClassAfterModifierList((ModifierDetector) tokenConsumer, localDeclaration)
         ) {
             list.rollbackTo();
             list = mark();
@@ -707,9 +707,11 @@ public class KotlinParsing extends AbstractKotlinParsing {
      * Returns whether a class, interface or object follows the parsed modifier list of a declaration, including an enum class
      * without the `class` keyword, which {@link #parseCommonDeclaration} parses as a class with an error.
      */
-    private boolean atClassAfterModifierList(@NotNull ModifierDetector modifierDetector) {
+    private boolean atClassAfterModifierList(@NotNull ModifierDetector modifierDetector, boolean localDeclaration) {
         if (atSet(CLASS_INTERFACE_OBJECT_SET)) return true;
-        return modifierDetector.isEnumDetected() && getTokenId() == IDENTIFIER_Id;
+        // An enum class without the `class` keyword isn't parsed in a local declaration or at the top level of a script,
+        // see `DeclarationParsingMode.canBeEnumUsedAsSoftKeyword`
+        return !localDeclaration && modifierDetector.isEnumDetected() && getTokenId() == IDENTIFIER_Id;
     }
 
     private boolean tryParseModifier(
