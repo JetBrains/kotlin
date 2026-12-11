@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.kmp.lexer
 
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.element.SyntaxTokenTypes
 import com.intellij.platform.syntax.util.lexer.FlexLexer
@@ -778,8 +779,8 @@ companion object {
 
   private fun commentStateToTokenType(state: Int): SyntaxElementType {
     return when (state) {
-      BLOCK_COMMENT -> KtTokens.BLOCK_COMMENT
-      DOC_COMMENT -> KtTokens.DOC_COMMENT
+      BLOCK_COMMENT -> KotlinSyntaxElementTypes.BLOCK_COMMENT
+      DOC_COMMENT -> KotlinSyntaxElementTypes.DOC_COMMENT
       else -> throw IllegalArgumentException("Unexpected state: $state")
     }
   }
@@ -1102,12 +1103,12 @@ companion object {
           // fall through
           110 -> break
           2 -> {
-            return BasicElementTypes.WHITE_SPACE
+            return KotlinSyntaxElementTypes.WHITE_SPACE
             }
           // fall through
           111 -> break
           3 -> {
-            return KtTokens.EXCL
+            return KotlinSyntaxElementTypes.EXCL
             }
           // fall through
           112 -> break
@@ -1115,122 +1116,122 @@ companion object {
             val interpolationPrefix = yylength() - 1
             pushInterpolationPrefix(maxOf(interpolationPrefix, 1))
             yypushback(1)
-            if (interpolationPrefix != 0) return KtTokens.INTERPOLATION_PREFIX
+            if (interpolationPrefix != 0) return KotlinSyntaxElementTypes.INTERPOLATION_PREFIX
             }
           // fall through
           113 -> break
           5 -> {
-            return KtTokens.HASH
+            return KotlinSyntaxElementTypes.HASH
             }
           // fall through
           114 -> break
           6 -> {
-            return KtTokens.PERC
+            return KotlinSyntaxElementTypes.PERC
             }
           // fall through
           115 -> break
           7 -> {
-            return KtTokens.AND
+            return KotlinSyntaxElementTypes.AND
             }
           // fall through
           116 -> break
           8 -> {
-            return KtTokens.CHARACTER_LITERAL
+            return KotlinSyntaxElementTypes.CHARACTER_LITERAL
             }
           // fall through
           117 -> break
           9 -> {
-            return KtTokens.LPAR
+            return KotlinSyntaxElementTypes.LPAR
             }
           // fall through
           118 -> break
           10 -> {
-            return KtTokens.RPAR
+            return KotlinSyntaxElementTypes.RPAR
             }
           // fall through
           119 -> break
           11 -> {
-            return KtTokens.MUL
+            return KotlinSyntaxElementTypes.MUL
             }
           // fall through
           120 -> break
           12 -> {
-            return KtTokens.PLUS
+            return KotlinSyntaxElementTypes.PLUS
             }
           // fall through
           121 -> break
           13 -> {
-            return KtTokens.COMMA
+            return KotlinSyntaxElementTypes.COMMA
             }
           // fall through
           122 -> break
           14 -> {
-            return KtTokens.MINUS
+            return KotlinSyntaxElementTypes.MINUS
             }
           // fall through
           123 -> break
           15 -> {
-            return KtTokens.DOT
+            return KotlinSyntaxElementTypes.DOT
             }
           // fall through
           124 -> break
           16 -> {
-            return KtTokens.DIV
+            return KotlinSyntaxElementTypes.DIV
             }
           // fall through
           125 -> break
           17 -> {
-            return KtTokens.INTEGER_LITERAL
+            return KotlinSyntaxElementTypes.INTEGER_LITERAL
             }
           // fall through
           126 -> break
           18 -> {
-            return KtTokens.COLON
+            return KotlinSyntaxElementTypes.COLON
             }
           // fall through
           127 -> break
           19 -> {
-            return KtTokens.SEMICOLON
+            return KotlinSyntaxElementTypes.SEMICOLON
             }
           // fall through
           128 -> break
           20 -> {
-            return KtTokens.LT
+            return KotlinSyntaxElementTypes.LT
             }
           // fall through
           129 -> break
           21 -> {
-            return KtTokens.EQ
+            return KotlinSyntaxElementTypes.EQ
             }
           // fall through
           130 -> break
           22 -> {
-            return KtTokens.GT
+            return KotlinSyntaxElementTypes.GT
             }
           // fall through
           131 -> break
           23 -> {
-            return KtTokens.QUEST
+            return KotlinSyntaxElementTypes.QUEST
             }
           // fall through
           132 -> break
           24 -> {
-            return KtTokens.AT
+            return KotlinSyntaxElementTypes.AT
             }
           // fall through
           133 -> break
           25 -> {
-            return KtTokens.IDENTIFIER
+            return KotlinSyntaxElementTypes.IDENTIFIER
             }
           // fall through
           134 -> break
           26 -> {
-            return KtTokens.LBRACKET
+            return KotlinSyntaxElementTypes.LBRACKET
             }
           // fall through
           135 -> break
           27 -> {
-            return KtTokens.RBRACKET
+            return KotlinSyntaxElementTypes.RBRACKET
             }
           // fall through
           136 -> break
@@ -1241,47 +1242,47 @@ companion object {
           // fall through
           137 -> break
           29 -> {
-            return KtTokens.LBRACE
+            return KotlinSyntaxElementTypes.LBRACE
             }
           // fall through
           138 -> break
           30 -> {
-            return KtTokens.OR
+            return KotlinSyntaxElementTypes.OR
             }
           // fall through
           139 -> break
           31 -> {
-            return KtTokens.RBRACE
+            return KotlinSyntaxElementTypes.RBRACE
             }
           // fall through
           140 -> break
           32 -> {
             yybegin(STRING)
-            return KtTokens.OPEN_QUOTE
+            return KotlinSyntaxElementTypes.OPEN_QUOTE
             }
           // fall through
           141 -> break
           33 -> {
-            return KtTokens.REGULAR_STRING_PART
+            return KotlinSyntaxElementTypes.REGULAR_STRING_PART
             }
           // fall through
           142 -> break
           34 -> {
             popState()
             yypushback(1)
-            return KtTokens.DANGLING_NEWLINE
+            return KotlinSyntaxElementTypes.DANGLING_NEWLINE
             }
           // fall through
           143 -> break
           35 -> {
             popState()
-            return KtTokens.CLOSING_QUOTE
+            return KotlinSyntaxElementTypes.CLOSING_QUOTE
             }
           // fall through
           144 -> break
           36 -> {
             popState()
-            return KtTokens.IDENTIFIER
+            return KotlinSyntaxElementTypes.IDENTIFIER
             }
           // fall through
           145 -> break
@@ -1292,88 +1293,88 @@ companion object {
           146 -> break
           38 -> {
             lBraceCount++
-            return KtTokens.LBRACE
+            return KotlinSyntaxElementTypes.LBRACE
             }
           // fall through
           147 -> break
           39 -> {
             if (lBraceCount == 0) {
                 popState()
-                return KtTokens.LONG_TEMPLATE_ENTRY_END
+                return KotlinSyntaxElementTypes.LONG_TEMPLATE_ENTRY_END
             }
             lBraceCount--
-            return KtTokens.RBRACE
+            return KotlinSyntaxElementTypes.RBRACE
             }
           // fall through
           148 -> break
           40 -> {
-            return KtTokens.EXCLEQ
+            return KotlinSyntaxElementTypes.EXCLEQ
             }
           // fall through
           149 -> break
           41 -> {
             if (zzCurrentPos == 0) {
-                return KtTokens.SHEBANG_COMMENT
+                return KotlinSyntaxElementTypes.SHEBANG_COMMENT
             }
             else {
                 yypushback(yylength() - 1)
-                return KtTokens.HASH
+                return KotlinSyntaxElementTypes.HASH
             }
             }
           // fall through
           150 -> break
           42 -> {
-            return KtTokens.FIELD_IDENTIFIER
+            return KotlinSyntaxElementTypes.FIELD_IDENTIFIER
             }
           // fall through
           151 -> break
           43 -> {
-            return KtTokens.PERCEQ
+            return KotlinSyntaxElementTypes.PERCEQ
             }
           // fall through
           152 -> break
           44 -> {
-            return KtTokens.ANDAND
+            return KotlinSyntaxElementTypes.ANDAND
             }
           // fall through
           153 -> break
           45 -> {
-            return KtTokens.MULTEQ
+            return KotlinSyntaxElementTypes.MULTEQ
             }
           // fall through
           154 -> break
           46 -> {
-            return KtTokens.PLUSPLUS
+            return KotlinSyntaxElementTypes.PLUSPLUS
             }
           // fall through
           155 -> break
           47 -> {
-            return KtTokens.PLUSEQ
+            return KotlinSyntaxElementTypes.PLUSEQ
             }
           // fall through
           156 -> break
           48 -> {
-            return KtTokens.MINUSMINUS
+            return KotlinSyntaxElementTypes.MINUSMINUS
             }
           // fall through
           157 -> break
           49 -> {
-            return KtTokens.MINUSEQ
+            return KotlinSyntaxElementTypes.MINUSEQ
             }
           // fall through
           158 -> break
           50 -> {
-            return KtTokens.ARROW
+            return KotlinSyntaxElementTypes.ARROW
             }
           // fall through
           159 -> break
           51 -> {
-            return KtTokens.RANGE
+            return KotlinSyntaxElementTypes.RANGE
             }
           // fall through
           160 -> break
           52 -> {
-            return KtTokens.FLOAT_LITERAL
+            return KotlinSyntaxElementTypes.FLOAT_LITERAL
             }
           // fall through
           161 -> break
@@ -1385,72 +1386,72 @@ companion object {
           // fall through
           162 -> break
           54 -> {
-            return KtTokens.EOL_COMMENT
+            return KotlinSyntaxElementTypes.EOL_COMMENT
             }
           // fall through
           163 -> break
           55 -> {
-            return KtTokens.DIVEQ
+            return KotlinSyntaxElementTypes.DIVEQ
             }
           // fall through
           164 -> break
           56 -> {
-            return KtTokens.COLONCOLON
+            return KotlinSyntaxElementTypes.COLONCOLON
             }
           // fall through
           165 -> break
           57 -> {
-            return KtTokens.DOUBLE_SEMICOLON
+            return KotlinSyntaxElementTypes.DOUBLE_SEMICOLON
             }
           // fall through
           166 -> break
           58 -> {
-            return KtTokens.LTEQ
+            return KotlinSyntaxElementTypes.LTEQ
             }
           // fall through
           167 -> break
           59 -> {
-            return KtTokens.EQEQ
+            return KotlinSyntaxElementTypes.EQEQ
             }
           // fall through
           168 -> break
           60 -> {
-            return KtTokens.DOUBLE_ARROW
+            return KotlinSyntaxElementTypes.DOUBLE_ARROW
             }
           // fall through
           169 -> break
           61 -> {
-            return KtTokens.GTEQ
+            return KotlinSyntaxElementTypes.GTEQ
             }
           // fall through
           170 -> break
           62 -> {
-            return KtTokens.AS_KEYWORD
+            return KotlinSyntaxElementTypes.AS_KEYWORD
             }
           // fall through
           171 -> break
           63 -> {
-            return KtTokens.DO_KEYWORD
+            return KotlinSyntaxElementTypes.DO_KEYWORD
             }
           // fall through
           172 -> break
           64 -> {
-            return KtTokens.IF_KEYWORD
+            return KotlinSyntaxElementTypes.IF_KEYWORD
             }
           // fall through
           173 -> break
           65 -> {
-            return KtTokens.IN_MODIFIER
+            return KotlinSyntaxElementTypes.IN_MODIFIER
             }
           // fall through
           174 -> break
           66 -> {
-            return KtTokens.IS_KEYWORD
+            return KotlinSyntaxElementTypes.IS_KEYWORD
             }
           // fall through
           175 -> break
           67 -> {
-            return KtTokens.OROR
+            return KotlinSyntaxElementTypes.OROR
             }
           // fall through
           176 -> break
@@ -1469,13 +1470,13 @@ companion object {
             if (interpolationPrefix == requiredInterpolationPrefix) {
                 pushState(SHORT_TEMPLATE_ENTRY)
                 yypushback(rest)
-                return KtTokens.SHORT_TEMPLATE_ENTRY_START
+                return KotlinSyntaxElementTypes.SHORT_TEMPLATE_ENTRY_START
             } else if (interpolationPrefix < requiredInterpolationPrefix) {
                 yypushback(rest)
-                return KtTokens.REGULAR_STRING_PART
+                return KotlinSyntaxElementTypes.REGULAR_STRING_PART
             } else {
                 yypushback(requiredInterpolationPrefix + rest)
-                return KtTokens.REGULAR_STRING_PART
+                return KotlinSyntaxElementTypes.REGULAR_STRING_PART
             }
             }
           // fall through
@@ -1484,19 +1485,19 @@ companion object {
             val interpolationPrefix = yylength() - 1
             if (interpolationPrefix == requiredInterpolationPrefix) {
                 pushState(LONG_TEMPLATE_ENTRY)
-                return KtTokens.LONG_TEMPLATE_ENTRY_START
+                return KotlinSyntaxElementTypes.LONG_TEMPLATE_ENTRY_START
             } else if (interpolationPrefix < requiredInterpolationPrefix) {
                 yypushback(1)
-                return KtTokens.REGULAR_STRING_PART
+                return KotlinSyntaxElementTypes.REGULAR_STRING_PART
             } else {
                 yypushback(requiredInterpolationPrefix + 1)
-                return KtTokens.REGULAR_STRING_PART
+                return KotlinSyntaxElementTypes.REGULAR_STRING_PART
             }
             }
           // fall through
           178 -> break
           70 -> {
-            return KtTokens.ESCAPE_SEQUENCE
+            return KotlinSyntaxElementTypes.ESCAPE_SEQUENCE
             }
           // fall through
           179 -> break
@@ -1519,27 +1520,27 @@ companion object {
           // fall through
           181 -> break
           73 -> {
-            return KtTokens.EXCLEQEQEQ
+            return KotlinSyntaxElementTypes.EXCLEQEQEQ
             }
           // fall through
           182 -> break
           74 -> {
-            return KtTokens.NOT_IN
+            return KotlinSyntaxElementTypes.NOT_IN
             }
           // fall through
           183 -> break
           75 -> {
-            return KtTokens.NOT_IS
+            return KotlinSyntaxElementTypes.NOT_IS
             }
           // fall through
           184 -> break
           76 -> {
-            return KtTokens.RESERVED
+            return KotlinSyntaxElementTypes.RESERVED
             }
           // fall through
           185 -> break
           77 -> {
-            return KtTokens.RANGE_UNTIL
+            return KotlinSyntaxElementTypes.RANGE_UNTIL
             }
           // fall through
           186 -> break
@@ -1552,48 +1553,48 @@ companion object {
           187 -> break
           79 -> {
             yypushback(2)
-            return KtTokens.INTEGER_LITERAL
+            return KotlinSyntaxElementTypes.INTEGER_LITERAL
             }
           // fall through
           188 -> break
           80 -> {
-            return KtTokens.EQEQEQ
+            return KotlinSyntaxElementTypes.EQEQEQ
             }
           // fall through
           189 -> break
           81 -> {
-            return KtTokens.AS_SAFE
+            return KotlinSyntaxElementTypes.AS_SAFE
             }
           // fall through
           190 -> break
           82 -> {
-            return KtTokens.FOR_KEYWORD
+            return KotlinSyntaxElementTypes.FOR_KEYWORD
             }
           // fall through
           191 -> break
           83 -> {
-            return KtTokens.FUN_MODIFIER
+            return KotlinSyntaxElementTypes.FUN_MODIFIER
             }
           // fall through
           192 -> break
           84 -> {
-            return KtTokens.TRY_KEYWORD
+            return KotlinSyntaxElementTypes.TRY_KEYWORD
             }
           // fall through
           193 -> break
           85 -> {
-            return KtTokens.VAL_KEYWORD
+            return KotlinSyntaxElementTypes.VAL_KEYWORD
             }
           // fall through
           194 -> break
           86 -> {
-            return KtTokens.VAR_KEYWORD
+            return KotlinSyntaxElementTypes.VAR_KEYWORD
             }
           // fall through
           195 -> break
           87 -> {
             yybegin(RAW_STRING)
-            return KtTokens.OPEN_QUOTE
+            return KotlinSyntaxElementTypes.OPEN_QUOTE
             }
           // fall through
           196 -> break
@@ -1601,118 +1602,118 @@ companion object {
             val length = yytext().length
             if (length <= 3) { // closing """
                 popState()
-                return KtTokens.CLOSING_QUOTE
+                return KotlinSyntaxElementTypes.CLOSING_QUOTE
             } else { // some quotes at the end of a string, e.g. """ "foo""""
                 yypushback(3) // return the closing quotes (""") to the stream
-                return KtTokens.REGULAR_STRING_PART
+                return KotlinSyntaxElementTypes.REGULAR_STRING_PART
             }
             }
           // fall through
           197 -> break
           89 -> {
             yypushback(3)
-            return KtTokens.EXCL
+            return KotlinSyntaxElementTypes.EXCL
             }
           // fall through
           198 -> break
           90 -> {
-            return KtTokens.BLOCK_COMMENT
+            return KotlinSyntaxElementTypes.BLOCK_COMMENT
             }
           // fall through
           199 -> break
           91 -> {
-            return KtTokens.ELSE_KEYWORD
+            return KotlinSyntaxElementTypes.ELSE_KEYWORD
             }
           // fall through
           200 -> break
           92 -> {
-            return KtTokens.NULL_KEYWORD
+            return KotlinSyntaxElementTypes.NULL_KEYWORD
             }
           // fall through
           201 -> break
           93 -> {
-            return KtTokens.THIS_KEYWORD
+            return KotlinSyntaxElementTypes.THIS_KEYWORD
             }
           // fall through
           202 -> break
           94 -> {
-            return KtTokens.TRUE_KEYWORD
+            return KotlinSyntaxElementTypes.TRUE_KEYWORD
             }
           // fall through
           203 -> break
           95 -> {
-            return KtTokens.WHEN_KEYWORD
+            return KotlinSyntaxElementTypes.WHEN_KEYWORD
             }
           // fall through
           204 -> break
           96 -> {
             popState()
-            return KtTokens.THIS_KEYWORD
+            return KotlinSyntaxElementTypes.THIS_KEYWORD
             }
           // fall through
           205 -> break
           97 -> {
-            return KtTokens.BREAK_KEYWORD
+            return KotlinSyntaxElementTypes.BREAK_KEYWORD
             }
           // fall through
           206 -> break
           98 -> {
-            return KtTokens.CLASS_KEYWORD
+            return KotlinSyntaxElementTypes.CLASS_KEYWORD
             }
           // fall through
           207 -> break
           99 -> {
-            return KtTokens.FALSE_KEYWORD
+            return KotlinSyntaxElementTypes.FALSE_KEYWORD
             }
           // fall through
           208 -> break
           100 -> {
-            return KtTokens.SUPER_KEYWORD
+            return KotlinSyntaxElementTypes.SUPER_KEYWORD
             }
           // fall through
           209 -> break
           101 -> {
-            return KtTokens.THROW_KEYWORD
+            return KotlinSyntaxElementTypes.THROW_KEYWORD
             }
           // fall through
           210 -> break
           102 -> {
-            return KtTokens.WHILE_KEYWORD
+            return KotlinSyntaxElementTypes.WHILE_KEYWORD
             }
           // fall through
           211 -> break
           103 -> {
-            return KtTokens.OBJECT_KEYWORD
+            return KotlinSyntaxElementTypes.OBJECT_KEYWORD
             }
           // fall through
           212 -> break
           104 -> {
-            return KtTokens.RETURN_KEYWORD
+            return KotlinSyntaxElementTypes.RETURN_KEYWORD
             }
           // fall through
           213 -> break
           105 -> {
-            return KtTokens.TYPEOF_KEYWORD
+            return KotlinSyntaxElementTypes.TYPEOF_KEYWORD
             }
           // fall through
           214 -> break
           106 -> {
-            return KtTokens.PACKAGE_KEYWORD
+            return KotlinSyntaxElementTypes.PACKAGE_KEYWORD
             }
           // fall through
           215 -> break
           107 -> {
-            return KtTokens.CONTINUE_KEYWORD
+            return KotlinSyntaxElementTypes.CONTINUE_KEYWORD
             }
           // fall through
           216 -> break
           108 -> {
-            return KtTokens.INTERFACE_KEYWORD
+            return KotlinSyntaxElementTypes.INTERFACE_KEYWORD
             }
           // fall through
           217 -> break
           109 -> {
-            return KtTokens.TYPE_ALIAS_KEYWORD
+            return KotlinSyntaxElementTypes.TYPE_ALIAS_KEYWORD
             }
           // fall through
           218 -> break

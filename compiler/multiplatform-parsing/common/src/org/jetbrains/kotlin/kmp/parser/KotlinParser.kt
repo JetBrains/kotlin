@@ -10,20 +10,20 @@ import com.intellij.platform.syntax.element.SyntaxTokenTypes
 import com.intellij.platform.syntax.parser.SyntaxTreeBuilder
 import com.intellij.platform.syntax.parser.WhitespaceOrCommentBindingPolicy
 import org.jetbrains.annotations.ApiStatus
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.parser.utils.KotlinParsing
 import org.jetbrains.kotlin.kmp.parser.utils.SemanticWhitespaceAwareSyntaxBuilderImpl
 
 @ApiStatus.Experimental
 class KotlinParser(val isScript: Boolean, val isLazy: Boolean) : AbstractParser() {
-    override val whitespaces: Set<SyntaxElementType> = KtTokens.WHITESPACES
-    override val comments: Set<SyntaxElementType> = KtTokens.COMMENTS
+    override val whitespaces: Set<SyntaxElementType> = KotlinSyntaxElementTypes.WHITESPACES
+    override val comments: Set<SyntaxElementType> = KotlinSyntaxElementTypes.COMMENTS
 
     override val whitespaceOrCommentBindingPolicy: WhitespaceOrCommentBindingPolicy = object : WhitespaceOrCommentBindingPolicy {
         override fun isLeftBound(elementType: SyntaxElementType): Boolean {
             return elementType == SyntaxTokenTypes.ERROR_ELEMENT ||
-                    elementType == KtNodeTypes.CONSTRUCTOR_DELEGATION_CALL ||
-                    elementType == KtNodeTypes.CONSTRUCTOR_DELEGATION_REFERENCE
+                    elementType == KotlinSyntaxElementTypes.CONSTRUCTOR_DELEGATION_CALL ||
+                    elementType == KotlinSyntaxElementTypes.CONSTRUCTOR_DELEGATION_REFERENCE
         }
     }
 

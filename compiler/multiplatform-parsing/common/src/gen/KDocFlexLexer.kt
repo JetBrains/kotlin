@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.kmp.lexer
 
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.element.SyntaxTokenTypes
 import com.intellij.platform.syntax.util.lexer.FlexLexer
@@ -892,7 +893,7 @@ companion object {
           2 -> {
             lastBlockType = BlockType.Paragraph
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.TEXT
+            return KotlinSyntaxElementTypes.KDOC_TEXT
             }
           // fall through
           32 -> break
@@ -910,20 +911,20 @@ companion object {
           5 -> {
             lastBlockType = BlockType.Paragraph
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.KDOC_LPAR
+            return KotlinSyntaxElementTypes.KDOC_LPAR
             }
           // fall through
           35 -> break
           6 -> {
             lastBlockType = BlockType.Paragraph
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.KDOC_RPAR
+            return KotlinSyntaxElementTypes.KDOC_RPAR
             }
           // fall through
           36 -> break
           7 -> {
             yybegin(CONTENTS_BEGINNING)
-            return KDocTokens.LEADING_ASTERISK
+            return KotlinSyntaxElementTypes.KDOC_LEADING_ASTERISK
             }
           // fall through
           37 -> break
@@ -942,12 +943,12 @@ companion object {
             ) {
                 yybegin(INDENTED_CODE_BLOCK)
                 lastBlockType = BlockType.Code
-                return KDocTokens.CODE_BLOCK_TEXT
+                return KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT
             }
 
             yybegin(if (yystate() == CONTENTS_BEGINNING) CONTENTS_BEGINNING else CONTENTS)
 
-            return KDocTokens.TEXT  // internal white space
+            return KotlinSyntaxElementTypes.KDOC_TEXT  // internal white space
             }
           // fall through
           38 -> break
@@ -957,13 +958,13 @@ companion object {
             if (hasMatchingCloseFence(codeFenceChar, codeFenceLength)) {
                 yybeginAndUpdate(CODE_SPAN_CONTENTS)
             }
-            return KDocTokens.TEXT
+            return KotlinSyntaxElementTypes.KDOC_TEXT
             }
           // fall through
           39 -> break
           10 -> {
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.TEXT
+            return KotlinSyntaxElementTypes.KDOC_TEXT
             }
           // fall through
           40 -> break
@@ -976,18 +977,18 @@ companion object {
           41 -> break
           12 -> {
             yybeginAndUpdate(TAG_TEXT_BEGINNING)
-            return KDocTokens.MARKDOWN_LINK
+            return KotlinSyntaxElementTypes.KDOC_MARKDOWN_LINK
             }
           // fall through
           42 -> break
           13 -> {
             yybeginAndUpdate(if (yystate() == INDENTED_CODE_BLOCK) INDENTED_CODE_BLOCK else CODE_BLOCK)
-            return KDocTokens.CODE_BLOCK_TEXT
+            return KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT
             }
           // fall through
           43 -> break
           14 -> {
-            return KDocTokens.CODE_BLOCK_TEXT
+            return KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT
             }
           // fall through
           44 -> break
@@ -999,12 +1000,12 @@ companion object {
           45 -> break
           16 -> {
             yybegin(CODE_BLOCK_CONTENTS_BEGINNING)
-            return KDocTokens.LEADING_ASTERISK
+            return KotlinSyntaxElementTypes.KDOC_LEADING_ASTERISK
             }
           // fall through
           46 -> break
           17 -> {
-            return KDocTokens.CODE_SPAN_TEXT
+            return KotlinSyntaxElementTypes.KDOC_CODE_SPAN_TEXT
             }
           // fall through
           47 -> break
@@ -1022,28 +1023,28 @@ companion object {
                 codeFenceLength = -1
                 codeFenceChar = 0.toChar()
                 yybeginAndUpdate(CONTENTS)
-                return KDocTokens.TEXT
+                return KotlinSyntaxElementTypes.KDOC_TEXT
             } else {
-                return KDocTokens.CODE_SPAN_TEXT
+                return KotlinSyntaxElementTypes.KDOC_CODE_SPAN_TEXT
             }
             }
           // fall through
           49 -> break
           20 -> {
             yybeginAndUpdate(CODE_SPAN_CONTENTS)
-            return KDocTokens.LEADING_ASTERISK
+            return KotlinSyntaxElementTypes.KDOC_LEADING_ASTERISK
             }
           // fall through
           50 -> break
           21 -> {
-            return if (isLastToken) KDocTokens.END else KDocTokens.TEXT
+            return if (isLastToken) KotlinSyntaxElementTypes.KDOC_END else KotlinSyntaxElementTypes.KDOC_TEXT
             }
           // fall through
           51 -> break
           22 -> {
             lastBlockType = BlockType.Paragraph
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.MARKDOWN_ESCAPED_CHAR
+            return KotlinSyntaxElementTypes.KDOC_MARKDOWN_ESCAPED_CHAR
             }
           // fall through
           52 -> break
@@ -1051,12 +1052,12 @@ companion object {
             lastBlockType = BlockType.Paragraph
             val tag = KDocKnownTag.findByTagName(zzBuffer.subSequence(zzStartRead, zzMarkedPos))
             yybeginAndUpdate(if (tag != null && tag.isReferenceRequired) TAG_BEGINNING else TAG_TEXT_BEGINNING)
-            return KDocTokens.TAG_NAME
+            return KotlinSyntaxElementTypes.KDOC_TAG_NAME
             }
           // fall through
           53 -> break
           24 -> {
-            return if (isLastToken) KDocTokens.END else KDocTokens.CODE_BLOCK_TEXT
+            return if (isLastToken) KotlinSyntaxElementTypes.KDOC_END else KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT
             }
           // fall through
           54 -> break
@@ -1070,27 +1071,27 @@ companion object {
                 codeFenceChar = 0.toChar()
                 codeFenceLength = -1
                 yybeginAndUpdate(CONTENTS)
-                return KDocTokens.TEXT
+                return KotlinSyntaxElementTypes.KDOC_TEXT
             } else {
-                return KDocTokens.CODE_BLOCK_TEXT
+                return KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT
             }
             }
           // fall through
           55 -> break
           26 -> {
-            return if (isLastToken) KDocTokens.END else KDocTokens.CODE_SPAN_TEXT
+            return if (isLastToken) KotlinSyntaxElementTypes.KDOC_END else KotlinSyntaxElementTypes.KDOC_CODE_SPAN_TEXT
             }
           // fall through
           56 -> break
           27 -> {
             yybeginAndUpdate(CONTENTS_BEGINNING)
-            return KDocTokens.START
+            return KotlinSyntaxElementTypes.KDOC_START
             }
           // fall through
           57 -> break
           28 -> {
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.MARKDOWN_LINK
+            return KotlinSyntaxElementTypes.KDOC_MARKDOWN_LINK
             }
           // fall through
           58 -> break
@@ -1099,7 +1100,7 @@ companion object {
             zzMarkedPos = zzBufferL.offsetByCodePoints(zzMarkedPos, -1)
             lastBlockType = BlockType.Paragraph
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.MARKDOWN_LINK
+            return KotlinSyntaxElementTypes.KDOC_MARKDOWN_LINK
             }
           // fall through
           59 -> break
@@ -1110,7 +1111,7 @@ companion object {
             codeFenceChar = zzBuffer[zzStartRead]
             codeFenceLength = countRepeating(codeFenceChar)
             yybeginAndUpdate(CODE_BLOCK_LINE_BEGINNING)
-            return KDocTokens.TEXT
+            return KotlinSyntaxElementTypes.KDOC_TEXT
             }
           // fall through
           60 -> break

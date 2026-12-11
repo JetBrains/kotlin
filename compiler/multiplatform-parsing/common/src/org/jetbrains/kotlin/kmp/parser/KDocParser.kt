@@ -12,8 +12,7 @@ import com.intellij.platform.syntax.parser.SyntaxTreeBuilder
 import com.intellij.platform.syntax.syntaxElementTypeSetOf
 import org.jetbrains.annotations.ApiStatus
 import org.jetbrains.kotlin.kmp.lexer.KDocKnownTag
-import org.jetbrains.kotlin.kmp.lexer.KDocTokens
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 
 @ApiStatus.Experimental
 object KDocParser : AbstractParser() {
@@ -23,7 +22,7 @@ object KDocParser : AbstractParser() {
     override fun parse(builder: SyntaxTreeBuilder) {
         val rootMarker = builder.mark()
 
-        if (builder.tokenType === KDocTokens.START) {
+        if (builder.tokenType === KotlinSyntaxElementTypes.KDOC_START) {
             builder.advanceLexer()
         }
         var currentSectionMarker: SyntaxTreeBuilder.Marker? = builder.mark()
@@ -31,12 +30,12 @@ object KDocParser : AbstractParser() {
         // todo: parse KDoc tags, markdown, etc...
         while (!builder.eof()) {
             when {
-                builder.tokenType === KDocTokens.TAG_NAME -> {
+                builder.tokenType === KotlinSyntaxElementTypes.KDOC_TAG_NAME -> {
                     currentSectionMarker = parseTag(builder, currentSectionMarker!!)
                 }
-                builder.tokenType === KDocTokens.END -> {
+                builder.tokenType === KotlinSyntaxElementTypes.KDOC_END -> {
                     if (currentSectionMarker != null) {
-                        currentSectionMarker.done(KDocParseNodes.KDOC_SECTION)
+                        currentSectionMarker.done(KotlinSyntaxElementTypes.KDOC_SECTION)
                         currentSectionMarker = null
                     }
                     builder.advanceLexer()
@@ -47,8 +46,8 @@ object KDocParser : AbstractParser() {
             }
         }
 
-        currentSectionMarker?.done(KDocParseNodes.KDOC_SECTION)
-        rootMarker.done(KtTokens.DOC_COMMENT)
+        currentSectionMarker?.done(KotlinSyntaxElementTypes.KDOC_SECTION)
+        rootMarker.done(KotlinSyntaxElementTypes.DOC_COMMENT)
     }
 
     private fun parseTag(builder: SyntaxTreeBuilder, currentSectionMarker: SyntaxTreeBuilder.Marker): SyntaxTreeBuilder.Marker {
@@ -56,7 +55,7 @@ object KDocParser : AbstractParser() {
         val tagName = builder.tokenText
         val knownTag = KDocKnownTag.findByTagName(tagName!!)
         if (knownTag != null && knownTag.isSectionStart) {
-            currentSectionMarker.done(KDocParseNodes.KDOC_SECTION)
+            currentSectionMarker.done(KotlinSyntaxElementTypes.KDOC_SECTION)
             currentSectionMarker = builder.mark()
         }
         val tagStart = builder.mark()
@@ -65,20 +64,20 @@ object KDocParser : AbstractParser() {
         while (!builder.eof() && !isAtEndOfTag(builder)) {
             builder.advanceLexer()
         }
-        tagStart.done(KDocParseNodes.KDOC_TAG)
+        tagStart.done(KotlinSyntaxElementTypes.KDOC_TAG)
         return currentSectionMarker
     }
 
     private fun isAtEndOfTag(builder: SyntaxTreeBuilder): Boolean {
-        if (builder.tokenType === KDocTokens.END) {
+        if (builder.tokenType === KotlinSyntaxElementTypes.KDOC_END) {
             return true
         }
-        if (builder.tokenType === KDocTokens.LEADING_ASTERISK) {
+        if (builder.tokenType === KotlinSyntaxElementTypes.KDOC_LEADING_ASTERISK) {
             var lookAheadCount = 1
-            if (builder.lookAhead(1) === KDocTokens.TEXT) {
+            if (builder.lookAhead(1) === KotlinSyntaxElementTypes.KDOC_TEXT) {
                 lookAheadCount++
             }
-            if (builder.lookAhead(lookAheadCount) === KDocTokens.TAG_NAME) {
+            if (builder.lookAhead(lookAheadCount) === KotlinSyntaxElementTypes.KDOC_TAG_NAME) {
                 return true
             }
         }

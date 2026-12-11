@@ -6,3 +6,9 @@
 package org.jetbrains.kotlin.syntax
 
 public typealias SyntaxId = Int
+
+/**
+ * The number of all syntax IDs, including [BasicSyntaxElementTypeIds.NO_ID]: every ID is less than it.
+ * Remember to update it after adding new IDs after [KDocSyntaxNodeTypeIds.KDOC_NAME].
+ */
+public const val SYNTAX_IDS_COUNT: Int = KDocSyntaxNodeTypeIds.KDOC_NAME + 1

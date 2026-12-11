@@ -2,6 +2,7 @@
 
 package org.jetbrains.kotlin.kmp.lexer
 
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.element.SyntaxTokenTypes
 import com.intellij.platform.syntax.util.lexer.FlexLexer
@@ -140,23 +141,23 @@ KDOC_END = "*"+ "/"
 
 <YYINITIAL> "/**"                         {
             yybeginAndUpdate(CONTENTS_BEGINNING)
-            return KDocTokens.START
+            return KotlinSyntaxElementTypes.KDOC_START
 }
 
 <CODE_SPAN_CONTENTS> {
     {KDOC_END} {
-            return if (isLastToken) KDocTokens.END else KDocTokens.CODE_SPAN_TEXT
+            return if (isLastToken) KotlinSyntaxElementTypes.KDOC_END else KotlinSyntaxElementTypes.KDOC_CODE_SPAN_TEXT
     }
 }
 
 <INDENTED_CODE_BLOCK, CODE_BLOCK_CONTENTS_BEGINNING, CODE_BLOCK> {
     {KDOC_END} {
-            return if (isLastToken) KDocTokens.END else KDocTokens.CODE_BLOCK_TEXT
+            return if (isLastToken) KotlinSyntaxElementTypes.KDOC_END else KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT
     }
 }
 
 {KDOC_END} {
-            return if (isLastToken) KDocTokens.END else KDocTokens.TEXT
+            return if (isLastToken) KotlinSyntaxElementTypes.KDOC_END else KotlinSyntaxElementTypes.KDOC_TEXT
 }
 
 <LINE_BEGINNING> {
@@ -165,7 +166,7 @@ KDOC_END = "*"+ "/"
     }
     "*"+ {
             yybegin(CONTENTS_BEGINNING)
-            return KDocTokens.LEADING_ASTERISK
+            return KotlinSyntaxElementTypes.KDOC_LEADING_ASTERISK
     }
 }
 
@@ -173,7 +174,7 @@ KDOC_END = "*"+ "/"
             lastBlockType = BlockType.Paragraph
             val tag = KDocKnownTag.findByTagName(zzBuffer.subSequence(zzStartRead, zzMarkedPos))
             yybeginAndUpdate(if (tag != null && tag.isReferenceRequired) TAG_BEGINNING else TAG_TEXT_BEGINNING)
-            return KDocTokens.TAG_NAME
+            return KotlinSyntaxElementTypes.KDOC_TAG_NAME
 }
 
 <TAG_BEGINNING> {
@@ -192,7 +193,7 @@ KDOC_END = "*"+ "/"
     */
     {CODE_LINK} {
             yybeginAndUpdate(TAG_TEXT_BEGINNING)
-            return KDocTokens.MARKDOWN_LINK
+            return KotlinSyntaxElementTypes.KDOC_MARKDOWN_LINK
     }
 
     /* Example: @param aaa The value of aaa
@@ -200,12 +201,12 @@ KDOC_END = "*"+ "/"
     */
     {QUALIFIED_NAME} {
             yybeginAndUpdate(TAG_TEXT_BEGINNING)
-            return KDocTokens.MARKDOWN_LINK
+            return KotlinSyntaxElementTypes.KDOC_MARKDOWN_LINK
     }
 
     [^] {
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.TEXT
+            return KotlinSyntaxElementTypes.KDOC_TEXT
     }
 }
 
@@ -224,7 +225,7 @@ KDOC_END = "*"+ "/"
     */
     {CODE_LINK} {
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.MARKDOWN_LINK
+            return KotlinSyntaxElementTypes.KDOC_MARKDOWN_LINK
     }
 
     {BACKTICK_STRING} {
@@ -233,12 +234,12 @@ KDOC_END = "*"+ "/"
             if (hasMatchingCloseFence(codeFenceChar, codeFenceLength)) {
                 yybeginAndUpdate(CODE_SPAN_CONTENTS)
             }
-            return KDocTokens.TEXT
+            return KotlinSyntaxElementTypes.KDOC_TEXT
       }
 
     [^] {
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.TEXT
+            return KotlinSyntaxElementTypes.KDOC_TEXT
     }
 }
 
@@ -248,7 +249,7 @@ KDOC_END = "*"+ "/"
             codeFenceChar = zzBuffer[zzStartRead]
             codeFenceLength = countRepeating(codeFenceChar)
             yybeginAndUpdate(CODE_BLOCK_LINE_BEGINNING)
-            return KDocTokens.TEXT
+            return KotlinSyntaxElementTypes.KDOC_TEXT
     }
 }
 
@@ -259,7 +260,7 @@ KDOC_END = "*"+ "/"
             if (hasMatchingCloseFence(codeFenceChar, codeFenceLength)) {
                 yybeginAndUpdate(CODE_SPAN_CONTENTS)
             }
-            return KDocTokens.TEXT
+            return KotlinSyntaxElementTypes.KDOC_TEXT
       }
 }
 
@@ -277,14 +278,14 @@ KDOC_END = "*"+ "/"
                 codeFenceLength = -1
                 codeFenceChar = 0.toChar()
                 yybeginAndUpdate(CONTENTS)
-                return KDocTokens.TEXT
+                return KotlinSyntaxElementTypes.KDOC_TEXT
             } else {
-                return KDocTokens.CODE_SPAN_TEXT
+                return KotlinSyntaxElementTypes.KDOC_CODE_SPAN_TEXT
             }
     }
 
     [^] {
-            return KDocTokens.CODE_SPAN_TEXT
+            return KotlinSyntaxElementTypes.KDOC_CODE_SPAN_TEXT
     }
 }
 
@@ -295,7 +296,7 @@ KDOC_END = "*"+ "/"
 
     "*"+ {
             yybeginAndUpdate(CODE_SPAN_CONTENTS)
-            return KDocTokens.LEADING_ASTERISK
+            return KotlinSyntaxElementTypes.KDOC_LEADING_ASTERISK
     }
 
 }
@@ -321,30 +322,30 @@ KDOC_END = "*"+ "/"
             ) {
                 yybegin(INDENTED_CODE_BLOCK)
                 lastBlockType = BlockType.Code
-                return KDocTokens.CODE_BLOCK_TEXT
+                return KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT
             }
 
             yybegin(if (yystate() == CONTENTS_BEGINNING) CONTENTS_BEGINNING else CONTENTS)
 
-            return KDocTokens.TEXT  // internal white space
+            return KotlinSyntaxElementTypes.KDOC_TEXT  // internal white space
     }
 
     {ESCAPED_CHARS} {
             lastBlockType = BlockType.Paragraph
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.MARKDOWN_ESCAPED_CHAR
+            return KotlinSyntaxElementTypes.KDOC_MARKDOWN_ESCAPED_CHAR
     }
 
     "(" {
             lastBlockType = BlockType.Paragraph
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.KDOC_LPAR
+            return KotlinSyntaxElementTypes.KDOC_LPAR
     }
 
     ")" {
             lastBlockType = BlockType.Paragraph
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.KDOC_RPAR
+            return KotlinSyntaxElementTypes.KDOC_RPAR
     }
 
     /* We're only interested in parsing links that can become code references,
@@ -355,13 +356,13 @@ KDOC_END = "*"+ "/"
     {CODE_LINK} / [^\(\[] {
             lastBlockType = BlockType.Paragraph
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.MARKDOWN_LINK
+            return KotlinSyntaxElementTypes.KDOC_MARKDOWN_LINK
     }
 
     [^] {
             lastBlockType = BlockType.Paragraph
             yybeginAndUpdate(CONTENTS)
-            return KDocTokens.TEXT
+            return KotlinSyntaxElementTypes.KDOC_TEXT
     }
 }
 
@@ -372,7 +373,7 @@ KDOC_END = "*"+ "/"
 
     "*"+ {
             yybegin(CODE_BLOCK_CONTENTS_BEGINNING)
-            return KDocTokens.LEADING_ASTERISK
+            return KotlinSyntaxElementTypes.KDOC_LEADING_ASTERISK
     }
 }
 
@@ -385,9 +386,9 @@ KDOC_END = "*"+ "/"
                 codeFenceChar = 0.toChar()
                 codeFenceLength = -1
                 yybeginAndUpdate(CONTENTS)
-                return KDocTokens.TEXT
+                return KotlinSyntaxElementTypes.KDOC_TEXT
             } else {
-                return KDocTokens.CODE_BLOCK_TEXT
+                return KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT
             }
     }
 }
@@ -399,12 +400,12 @@ KDOC_END = "*"+ "/"
     }
 
     {WHITE_SPACE_CHAR}+ {
-            return KDocTokens.CODE_BLOCK_TEXT
+            return KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT
     }
 
     [^] {
             yybeginAndUpdate(if (yystate() == INDENTED_CODE_BLOCK) INDENTED_CODE_BLOCK else CODE_BLOCK)
-            return KDocTokens.CODE_BLOCK_TEXT
+            return KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT
     }
 }
 

@@ -311,6 +311,10 @@ public final class org/jetbrains/kotlin/syntax/KotlinSyntaxTokenIds {
 	public static final field WHILE_KEYWORD I
 }
 
+public final class org/jetbrains/kotlin/syntax/SyntaxIdKt {
+	public static final field SYNTAX_IDS_COUNT I
+}
+
 public final class org/jetbrains/kotlin/syntax/SyntaxIdUtilsKt {
 	public static final fun isExpression (I)Z
 }

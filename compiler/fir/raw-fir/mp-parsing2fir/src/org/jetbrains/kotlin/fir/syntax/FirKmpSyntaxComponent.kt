@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.fir.syntax
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.KtSourceElementKind
 import org.jetbrains.kotlin.fir.NoMutableState
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.syntax.KmpParseTreeKind
 import org.jetbrains.kotlin.syntax.ParseTreeKind
@@ -26,9 +27,7 @@ object FirKmpSyntaxComponent : FirSyntaxComponent<Any>() {
     }
 
     override val SyntaxId.name: String
-        get() {
-            notYetImplemented()
-        }
+        get() = KotlinSyntaxElementTypes.getElementType(this).toString()
 
     override fun KtSourceElement.forEachChildMatching(
         depth: Int,

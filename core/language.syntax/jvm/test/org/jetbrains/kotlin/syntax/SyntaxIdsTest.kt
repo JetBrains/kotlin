@@ -37,6 +37,12 @@ class SyntaxIdsTest {
 
         val sortedIds = ids.values.sorted()
         assertEquals((BasicSyntaxElementTypeIds.NO_ID..sortedIds.last()).toList(), sortedIds, "IDs must form a contiguous range starting from NO_ID")
+
+        @Suppress("KotlinMisorderedAssertEqualsArguments")
+        assertEquals(
+            sortedIds.last() + 1, SYNTAX_IDS_COUNT,
+            "SYNTAX_IDS_COUNT must be greater than the last ID by one. Update it after adding new IDs."
+        )
     }
 
     /**

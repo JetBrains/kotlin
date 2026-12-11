@@ -8,32 +8,31 @@ package org.jetbrains.kotlin.kmp.parser
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.parser.SyntaxTreeBuilder
 import org.jetbrains.annotations.ApiStatus
-import org.jetbrains.kotlin.kmp.lexer.KDocTokens
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 
 /**
  * Parses the contents of a Markdown link in KDoc. Uses the standard Kotlin lexer.
  */
 @ApiStatus.Experimental
 object KDocLinkParser : AbstractParser() {
-    override val whitespaces: Set<SyntaxElementType> = KtTokens.WHITESPACES
-    override val comments: Set<SyntaxElementType> = KtTokens.COMMENTS
+    override val whitespaces: Set<SyntaxElementType> = KotlinSyntaxElementTypes.WHITESPACES
+    override val comments: Set<SyntaxElementType> = KotlinSyntaxElementTypes.COMMENTS
 
     override fun parse(builder: SyntaxTreeBuilder) {
         val rootMarker = builder.mark()
-        val hasLBracket = builder.tokenType == KtTokens.LBRACKET
+        val hasLBracket = builder.tokenType == KotlinSyntaxElementTypes.LBRACKET
         if (hasLBracket) {
             builder.advanceLexer()
         }
         parseQualifiedName(builder)
         if (hasLBracket) {
-            if (!builder.eof() && builder.tokenType != KtTokens.RBRACKET) {
+            if (!builder.eof() && builder.tokenType != KotlinSyntaxElementTypes.RBRACKET) {
                 builder.error("Closing bracket expected")
-                while (!builder.eof() && builder.tokenType != KtTokens.RBRACKET) {
+                while (!builder.eof() && builder.tokenType != KotlinSyntaxElementTypes.RBRACKET) {
                     builder.advanceLexer()
                 }
             }
-            if (builder.tokenType == KtTokens.RBRACKET) {
+            if (builder.tokenType == KotlinSyntaxElementTypes.RBRACKET) {
                 builder.advanceLexer()
             }
         } else {
@@ -44,7 +43,7 @@ object KDocLinkParser : AbstractParser() {
                 }
             }
         }
-        rootMarker.done(KDocTokens.MARKDOWN_LINK)
+        rootMarker.done(KotlinSyntaxElementTypes.KDOC_MARKDOWN_LINK)
     }
 
     private fun parseQualifiedName(builder: SyntaxTreeBuilder) {
@@ -57,8 +56,8 @@ object KDocLinkParser : AbstractParser() {
                 break
             }
             builder.advanceLexer()
-            marker.done(KDocParseNodes.KDOC_NAME)
-            if (builder.tokenType != KtTokens.DOT) {
+            marker.done(KotlinSyntaxElementTypes.KDOC_NAME)
+            if (builder.tokenType != KotlinSyntaxElementTypes.DOT) {
                 break
             }
             marker = marker.precede()
@@ -67,6 +66,6 @@ object KDocLinkParser : AbstractParser() {
     }
 
     private fun isName(tokenType: SyntaxElementType?): Boolean {
-        return tokenType == KtTokens.IDENTIFIER || tokenType in KtTokens.HARD_KEYWORDS_AND_MODIFIERS
+        return tokenType == KotlinSyntaxElementTypes.IDENTIFIER || tokenType in KotlinSyntaxElementTypes.HARD_KEYWORDS_AND_MODIFIERS
     }
 }
