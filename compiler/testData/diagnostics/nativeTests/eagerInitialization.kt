@@ -2,6 +2,7 @@
 // IGNORE_FIR_DIAGNOSTICS
 // ALLOW_KOTLIN_PACKAGE
 // ISSUE: KT-89476
+// LANGUAGE: -ForbidNonTopLevelEagerInitialization
 // FILE: annotation.kt
 package kotlin.native
 

@@ -67,6 +67,12 @@ public class LLReversedNativeDiagnosticsTestGenerated extends AbstractLLReversed
   }
 
   @Test
+  @TestMetadata("eagerInitializationError.kt")
+  public void testEagerInitializationError() {
+    run("eagerInitializationError.kt");
+  }
+
+  @Test
   @TestMetadata("errorProneAtomicArrayArguments.kt")
   public void testErrorProneAtomicArrayArguments() {
     run("errorProneAtomicArrayArguments.kt");
