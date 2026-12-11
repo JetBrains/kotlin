@@ -12,6 +12,9 @@ import org.junit.jupiter.api.DisplayName
 import java.io.File
 import kotlin.io.path.writeText
 
+/** A published kotlinx.serialization version; decoupled from the Kotlin version. */
+private const val KOTLINX_SERIALIZATION_JSON_VERSION = "1.9.0"
+
 @DisplayName("Compiler plugins")
 class CompilerPluginsIT : KotlinMavenTestBase() {
 
@@ -98,6 +101,137 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
                 assertBuildLogContains("plugin:org.jetbrains.kotlin.dataframe:disableTopLevelExtensionProperties=true")
                 assertBuildLogContains("plugin:org.jetbrains.kotlin.dataframe:schemasPath=")
                 assertTestsPassed(1)
+            }
+        }
+    }
+
+    private fun MavenTestProject.requestJsonFormat() {
+        addKotlinPluginLevelConfiguration(
+            """
+            <serialization>
+                <formats>
+                    <format>
+                        <name>json</name>
+                    </format>
+                </formats>
+            </serialization>
+            """.trimIndent()
+        )
+    }
+
+    @MavenTest
+    @DisplayName("A serialization format with an explicit artifactVersion is added to the project dependencies")
+    fun testSerializationFormatWithExplicitVersion(mavenVersion: TestVersions.Maven) {
+        testProject("test-serialization-formats", mavenVersion) {
+            requestJsonFormat()
+            modifyPomXml {
+                findKotlinPlugin().getOrCreateChild("configuration")
+                    .getOrCreateChild("serialization").getOrCreateChild("formats").getOrCreateChild("format")
+                    .getOrCreateChild("artifactVersion").textContent = KOTLINX_SERIALIZATION_JSON_VERSION
+            }
+            build("package") {
+                assertPluginApplied("kotlinx-serialization")
+                assertBuildLogContains("Added org.jetbrains.kotlinx:kotlinx-serialization-json, version $KOTLINX_SERIALIZATION_JSON_VERSION")
+                assertTestsPassed(1)
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("An unknown serialization format artifact version fails the build")
+    fun testUnknownSerializationArtifactFormatVersionFailsBuild(mavenVersion: TestVersions.Maven) {
+        testProject("test-serialization-formats", mavenVersion) {
+            requestJsonFormat()
+            modifyPomXml {
+                findKotlinPlugin().getOrCreateChild("configuration")
+                    .getOrCreateChild("serialization").getOrCreateChild("formats").getOrCreateChild("format")
+                    .getOrCreateChild("artifactVersion").textContent = "no-such-version"
+            }
+            build("package", expectedToFail = true) {
+                assertBuildLogContains("org.jetbrains.kotlinx:kotlinx-serialization-json:jar:no-such-version")
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("A declared serialization format dependency is not added a second time")
+    fun testSerializationFormatAlreadyDeclared(mavenVersion: TestVersions.Maven) {
+        testProject("test-serialization-formats", mavenVersion) {
+            requestJsonFormat()
+            modifyPomXml {
+                documentElement.getOrCreateChild("dependencies").appendXmlFragment(
+                    """
+                    <dependency>
+                        <groupId>org.jetbrains.kotlinx</groupId>
+                        <artifactId>kotlinx-serialization-json</artifactId>
+                        <version>$KOTLINX_SERIALIZATION_JSON_VERSION</version>
+                    </dependency>
+                    """.trimIndent()
+                )
+            }
+            build("package") {
+                assertBuildLogDoesNotContain("Added org.jetbrains.kotlinx:kotlinx-serialization-json")
+                assertBuildLogDoesNotContain("No version for the kotlinx.serialization")
+                assertTestsPassed(1)
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("A serialization format without an artifactVersion is added versionless when the BOM manages it")
+    fun testSerializationFormatVersionFromBom(mavenVersion: TestVersions.Maven) {
+        testProject("test-serialization-formats", mavenVersion) {
+            requestJsonFormat()
+            modifyPomXml {
+                documentElement.getOrCreateChild("dependencyManagement").appendXmlFragment(
+                    """
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.jetbrains.kotlinx</groupId>
+                            <artifactId>kotlinx-serialization-bom</artifactId>
+                            <version>$KOTLINX_SERIALIZATION_JSON_VERSION</version>
+                            <type>pom</type>
+                            <scope>import</scope>
+                        </dependency>
+                    </dependencies>
+                    """.trimIndent()
+                )
+            }
+            build("package") {
+                assertBuildLogContains("Added org.jetbrains.kotlinx:kotlinx-serialization-json, version $KOTLINX_SERIALIZATION_JSON_VERSION (from <dependencyManagement>)")
+                assertTestsPassed(1)
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("A serialization format without any version source reports a warning")
+    fun testSerializationFormatWithoutVersionWarns(mavenVersion: TestVersions.Maven) {
+        testProject("test-serialization-formats", mavenVersion) {
+            requestJsonFormat()
+            build("package", expectedToFail = true) {
+                assertBuildLogContains("No version for the kotlinx.serialization 'json' format")
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("An unknown serialization format name reports a warning")
+    fun testUnknownSerializationFormatWarns(mavenVersion: TestVersions.Maven) {
+        testProject("test-serialization-formats", mavenVersion) {
+            addKotlinPluginLevelConfiguration(
+                """
+                <serialization>
+                    <formats>
+                        <format>
+                            <name>yaml</name>
+                        </format>
+                    </formats>
+                </serialization>
+                """.trimIndent()
+            )
+            build("package", expectedToFail = true) {
+                assertBuildLogContains("Unknown kotlinx.serialization format 'yaml'")
             }
         }
     }
