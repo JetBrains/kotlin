@@ -10,6 +10,7 @@ import com.intellij.lang.WhitespacesBinders;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.psi.tree.IElementType;
 import com.intellij.psi.tree.TokenSet;
+import com.intellij.util.ArrayUtil;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -586,7 +587,7 @@ public class KotlinParsing extends AbstractKotlinParsing {
         doParseModifierList(null, TYPE_ARGUMENT_MODIFIER_KEYWORDS, NO_ANNOTATIONS_NO_CONTEXT, COMMA_COLON_GT_SET, /* localDeclaration = */false);
     }
 
-    private ModifierListContent doParseModifierListBody(
+    private boolean doParseModifierListBody(
             @Nullable Consumer<IElementType> tokenConsumer,
             @NotNull TokenSet modifierKeywords,
             @NotNull AnnotationParsingMode annotationParsingMode,
@@ -594,7 +595,7 @@ public class KotlinParsing extends AbstractKotlinParsing {
             boolean localDeclaration,
             boolean contextParameterListsAreErrors
     ) {
-        ModifierListContent content = ModifierListContent.EMPTY;
+        boolean empty = true;
         PsiBuilder.Marker beforeAnnotationMarker;
         while (!eof()) {
             if (at(AT) && annotationParsingMode.allowAnnotations) {
@@ -608,40 +609,48 @@ public class KotlinParsing extends AbstractKotlinParsing {
                     AnnotationParsingMode newMode = annotationParsingMode.allowContextList
                                                  ? WITH_SIGNIFICANT_WHITESPACE_BEFORE_ARGUMENTS
                                                  : WITH_SIGNIFICANT_WHITESPACE_BEFORE_ARGUMENTS_NO_CONTEXT;
-                    ModifierListContent restContent = doParseModifierListBody(
+                    doParseModifierListBody(
                             tokenConsumer, modifierKeywords, newMode, noModifiersBefore, localDeclaration, contextParameterListsAreErrors
                     );
-                    return content == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST ||
-                           restContent == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST
-                           ? ModifierListContent.WITH_CONTEXT_PARAMETER_LIST
-                           : ModifierListContent.WITHOUT_CONTEXT_PARAMETER_LIST;
+                    empty = false;
+                    break;
                 } else {
                     beforeAnnotationMarker.drop();
                 }
             }
             else if (at(CONTEXT_KEYWORD) && annotationParsingMode.allowContextList && lookahead(1) == LPAR) {
+                ModifierDetector modifierDetector = tokenConsumer instanceof ModifierDetector ? (ModifierDetector) tokenConsumer : null;
+                int startOffset = myBuilder.getCurrentOffset();
                 PsiBuilder.Marker contextMarker = mark();
-                if (!parseContextParameterList(false) && localDeclaration) {
-                    // Rollback the entire context declaration to make it possible to prevent parsing of potential local declarations
-                    // that in fact are not declarations (we are trying to parse declarations at first and statements as second).
-                    contextMarker.rollbackTo();
-                    break;
+                // The second parse of a modifier list takes the end of the list from the first parse. It parses the list only if
+                // the first parse had no list at this offset, which a token remapped by the first parse can cause.
+                int endOffset = contextParameterListsAreErrors && modifierDetector != null
+                                ? modifierDetector.getContextParameterListEndOffset(startOffset)
+                                : -1;
+                if (endOffset < 0) {
+                    if (!parseContextParameterList(false) && localDeclaration) {
+                        // Rollback the entire context declaration to make it possible to prevent parsing of potential local declarations
+                        // that in fact are not declarations (we are trying to parse declarations at first and statements as second).
+                        contextMarker.rollbackTo();
+                        break;
+                    }
+                    endOffset = myBuilder.getCurrentOffset();
                 }
-                else if (contextParameterListsAreErrors) {
+                if (contextParameterListsAreErrors) {
                     // Keep the tokens of the list, but not its context parameters, which have no meaning in this position
-                    int finishOffset = myBuilder.getCurrentOffset();
                     contextMarker.rollbackTo();
                     contextMarker = mark();
-                    while (!eof() && myBuilder.getCurrentOffset() < finishOffset) {
+                    while (!eof() && myBuilder.getCurrentOffset() < endOffset) {
                         advance();
                     }
                     contextMarker.error("Context parameters on classes are unsupported");
                 }
                 else {
                     contextMarker.drop();
+                    if (modifierDetector != null) {
+                        modifierDetector.contextParameterListParsed(startOffset, endOffset);
+                    }
                 }
-                content = ModifierListContent.WITH_CONTEXT_PARAMETER_LIST;
-                continue;
             }
             else if (tryParseModifier(tokenConsumer, noModifiersBefore, modifierKeywords)) {
                 // modifier advanced
@@ -649,12 +658,10 @@ public class KotlinParsing extends AbstractKotlinParsing {
             else {
                 break;
             }
-            if (content == ModifierListContent.EMPTY) {
-                content = ModifierListContent.WITHOUT_CONTEXT_PARAMETER_LIST;
-            }
+            empty = false;
         }
 
-        return content;
+        return empty;
     }
 
     private boolean doParseModifierList(
@@ -666,7 +673,7 @@ public class KotlinParsing extends AbstractKotlinParsing {
     ) {
         PsiBuilder.Marker list = mark();
 
-        ModifierListContent content = doParseModifierListBody(
+        boolean empty = doParseModifierListBody(
                 tokenConsumer,
                 modifierKeywords,
                 annotationParsingMode,
@@ -678,13 +685,13 @@ public class KotlinParsing extends AbstractKotlinParsing {
         // Context parameters on classes, interfaces and objects are unsupported, so their context parameter lists are syntax errors.
         // Only the token after the modifier list tells whether the list belongs to one of them, so parse the modifier list again.
         // Only the modifier lists of top-level, member and local declarations have a `ModifierDetector`.
-        if (content == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST &&
-            tokenConsumer instanceof ModifierDetector &&
+        if (tokenConsumer instanceof ModifierDetector &&
+            ((ModifierDetector) tokenConsumer).hasContextParameterList() &&
             atClassAfterModifierList((ModifierDetector) tokenConsumer, localDeclaration)
         ) {
             list.rollbackTo();
             list = mark();
-            content = doParseModifierListBody(
+            empty = doParseModifierListBody(
                     tokenConsumer,
                     modifierKeywords,
                     annotationParsingMode,
@@ -694,13 +701,13 @@ public class KotlinParsing extends AbstractKotlinParsing {
             );
         }
 
-        if (content == ModifierListContent.EMPTY) {
+        if (empty) {
             list.drop();
         }
         else {
             list.done(MODIFIER_LIST);
         }
-        return content != ModifierListContent.EMPTY;
+        return !empty;
     }
 
     /**
@@ -1517,12 +1524,6 @@ public class KotlinParsing extends AbstractKotlinParsing {
         consumeIf(SEMICOLON);
 
         return TYPEALIAS;
-    }
-
-    private enum ModifierListContent {
-        EMPTY,
-        WITHOUT_CONTEXT_PARAMETER_LIST,
-        WITH_CONTEXT_PARAMETER_LIST
     }
 
     enum DeclarationParsingMode {
@@ -2854,6 +2855,7 @@ public class KotlinParsing extends AbstractKotlinParsing {
     /*package*/ static class ModifierDetector implements Consumer<IElementType> {
         private boolean enumDetected = false;
         private boolean companionDetected = false;
+        private int[] contextParameterListOffsets = ArrayUtil.EMPTY_INT_ARRAY;
 
         @Override
         public void consume(IElementType item) {
@@ -2871,6 +2873,27 @@ public class KotlinParsing extends AbstractKotlinParsing {
 
         public boolean isCompanionDetected() {
             return companionDetected;
+        }
+
+        public boolean hasContextParameterList() {
+            return contextParameterListOffsets.length > 0;
+        }
+
+        /**
+         * Records the start and end offsets of a parsed context parameter list of the modifier list.
+         */
+        public void contextParameterListParsed(int startOffset, int endOffset) {
+            contextParameterListOffsets = ArrayUtil.mergeArrays(contextParameterListOffsets, new int[]{startOffset, endOffset});
+        }
+
+        /**
+         * Returns the recorded end offset of the context parameter list that starts at {@code startOffset}, or -1 if there is none.
+         */
+        public int getContextParameterListEndOffset(int startOffset) {
+            for (int index = 0; index < contextParameterListOffsets.length; index += 2) {
+                if (contextParameterListOffsets[index] == startOffset) return contextParameterListOffsets[index + 1];
+            }
+            return -1;
         }
     }
 
