@@ -26,7 +26,6 @@ package sample
  *     indented continuation
  *
  * @param
- * @throws
  * @sample sample.plain
  * @customTag custom content
  */

@@ -10,11 +10,6 @@ fun codeBlocks(p: Int): Unit [sample//codeBlocks/#kotlin.Int/PointingToDeclarati
 [
   {
     "kind": "tag",
-    "name": "throws",
-    "subject": null
-  },
-  {
-    "kind": "tag",
     "name": "sample",
     "subject": {
       "kind": "element",
