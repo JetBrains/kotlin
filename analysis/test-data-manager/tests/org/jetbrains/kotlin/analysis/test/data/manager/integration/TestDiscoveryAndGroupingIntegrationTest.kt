@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.test.data.manager.integration
 
+import org.example.testdatamanager.fakes.FakeOutsideKotlinPackageTestGenerated
 import org.jetbrains.kotlin.analysis.test.data.manager.GroupingResult
 import org.jetbrains.kotlin.analysis.test.data.manager.VariantChainConflict
 import org.jetbrains.kotlin.analysis.test.data.manager.TestDataManagerRunner
@@ -16,9 +17,14 @@ import org.jetbrains.kotlin.analysis.test.data.manager.fakes.conflicts.FakeConfl
 import org.jetbrains.kotlin.analysis.test.data.manager.fakes.conflicts.FakeConflictingTestXBGenerated
 import org.jetbrains.kotlin.analysis.test.data.manager.fakes.conflicts.FakeNonConflictingTestXYGenerated
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.platform.engine.Filter
+import org.junit.platform.engine.discovery.DiscoverySelectors
 import org.junit.platform.engine.discovery.PackageNameFilter
+import java.io.File
+import kotlin.io.path.Path
+import kotlin.io.path.toPath
 
 /**
  * Integration tests for the discovery and grouping workflow.
@@ -491,11 +497,11 @@ internal class TestDiscoveryAndGroupingIntegrationTest : AbstractFakeTestIntegra
     }
 
     @Test
-    fun `discovery in the given test packages`() {
+    fun `discovery in the given selectors`() {
         val request = TestDataManagerRunner.buildDiscoveryRequest(
-            testPackages = listOf(
-                FakeFirTestGenerated::class.java.`package`.name,
-                FakeNonConflictingTestXYGenerated::class.java.`package`.name,
+            selectors = listOf(
+                DiscoverySelectors.selectPackage(FakeFirTestGenerated::class.java.`package`.name),
+                DiscoverySelectors.selectPackage(FakeNonConflictingTestXYGenerated::class.java.`package`.name),
             ),
         )
 
@@ -524,10 +530,32 @@ internal class TestDiscoveryAndGroupingIntegrationTest : AbstractFakeTestIntegra
     }
 
     @Test
-    fun `test packages option`() {
-        assertEquals(listOf(TestDataManagerRunner.DEFAULT_TEST_PACKAGE), TestDataManagerRunner.parseTestPackages(null))
-        assertEquals(listOf(TestDataManagerRunner.DEFAULT_TEST_PACKAGE), TestDataManagerRunner.parseTestPackages(" , "))
-        assertEquals(listOf("a.b", "c"), TestDataManagerRunner.parseTestPackages("a.b, c,"))
+    fun `discovery in a test classes directory finds the tests in any package`() {
+        val testClass = FakeOutsideKotlinPackageTestGenerated::class.java
+        val testClassesDir = testClass.protectionDomain.codeSource.location.toURI().toPath()
+        val request = TestDataManagerRunner.buildDiscoveryRequest(
+            selectors = DiscoverySelectors.selectClasspathRoots(setOf(testClassesDir)),
+            additionalFilters = arrayOf(PackageNameFilter.includePackageNames(testClass.`package`.name)),
+        )
+
+        val tests = TestDataManagerRunner.discoverTests(discoverFakeTestPlan(request))
+        assertEquals(
+            """
+                === Group 0 (golden) ===
+                FakeOutsideKotlinPackageTestGenerated.test() -> []
+            """.trimIndent(),
+            formatResult(TestDataManagerRunner.groupByVariantDepth(tests)),
+        )
+    }
+
+    @Test
+    fun `test classes directories option`() {
+        assertNull(TestDataManagerRunner.parseTestClassesDirs(null))
+        assertNull(TestDataManagerRunner.parseTestClassesDirs(File.pathSeparator))
+        assertEquals(
+            listOf(Path("a"), Path("b/c")),
+            TestDataManagerRunner.parseTestClassesDirs(listOf("a", "", "b/c").joinToString(File.pathSeparator)),
+        )
     }
 
     private companion object {

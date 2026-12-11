@@ -49,17 +49,6 @@ import org.jetbrains.kotlin.testFederation.*
  *     mustRunAfterProjects.add(":analysis:analysis-api-fir")
  * }
  * ```
- *
- * ## Test packages
- *
- * [TestDataManagerExtension.testPackages] declares the packages of the module's managed tests outside `org.jetbrains.kotlin`,
- * the default:
- *
- * ```kotlin
- * testDataManager {
- *     testPackages.add("org.jetbrains.kotlinx.serialization")
- * }
- * ```
  */
 
 val testDataManager = extensions.create<TestDataManagerExtension>("testDataManager")
@@ -107,7 +96,6 @@ private fun AbstractTestDataModuleTask.wireOptions(extension: TestDataManagerExt
     runId.convention(project.providers.gradleProperty(TestDataManagerOption.RUN_ID))
     rerunId.convention(project.providers.gradleProperty(TestDataManagerOption.RERUN_ID))
     output.convention(project.providers.gradleProperty(TestDataManagerOption.OUTPUT))
-    testPackages.convention(extension.testPackages)
 
     /**
      * The `Test` task configured exactly like the module's `test`, but never executed (see `createGeneralTestTask`).
@@ -134,6 +122,9 @@ private fun AbstractTestDataModuleTask.wireOptions(extension: TestDataManagerExt
     // Includes both compiled test classes AND dependencies.
     // `Test.classpath` is a plain `FileCollection` that may be replaced later, so a provider of it is used.
     classpath(carrier.map { it.classpath })
+
+    // Where `test` finds its tests
+    testClassesDirs.from(carrier.map { it.testClassesDirs })
 
     // `JavaExec` parses `-ea`, `-Xms`, `-Xmx` and `-D` from `jvmArguments` back into the corresponding options
     // at execution time, so this is equivalent to copying them one by one, but lazy.

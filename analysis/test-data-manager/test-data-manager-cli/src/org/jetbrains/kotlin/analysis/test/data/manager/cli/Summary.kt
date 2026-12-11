@@ -47,7 +47,6 @@ internal data class Summary(
         val status: ModuleStatus,
         val tests: TestCounts?,
         val report: String?,
-        val buildFile: String?,
     )
 }
 
@@ -58,7 +57,6 @@ internal data class Summary(
  * @property gradle how the last build of the run ended, if one was started and waited for
  * @property gradleOutput the text of [gradleLog]
  * @property reports the module reports of the run, by project
- * @property buildFiles the repository-relative build files of the modules that ran and of the skipped ones, by project
  */
 internal class RunResult(
     val mode: TestDataManagerMode,
@@ -69,7 +67,6 @@ internal class RunResult(
     val gradleOutput: String,
     val interrupted: Boolean,
     val reports: Map<String, LoadedReport>,
-    val buildFiles: Map<String, String>,
     val gradleLog: Path,
     val summaryFile: Path,
 ) {
@@ -83,9 +80,6 @@ private val COMPILER_ERROR = Regex("""^(?:e: .*|.*\.java:\d+: error: .*)$""", Re
 /** The most compiler errors in the summary; the rest is in the Gradle log. */
 private const val MAX_COMPILER_ERRORS = 20
 
-/** How many build files the error for filters matching no test names, see [noMatchError]. */
-internal const val MAX_NAMED_BUILD_FILES = 3
-
 /** The compiler errors in [gradleOutput], the first [MAX_COMPILER_ERRORS] of them. */
 internal fun compilerErrors(gradleOutput: String): List<String> {
     val errors = COMPILER_ERROR.findAll(gradleOutput).map { it.value }.toList()
@@ -93,19 +87,8 @@ internal fun compilerErrors(gradleOutput: String): List<String> {
     return errors.take(MAX_COMPILER_ERRORS) + "... ${errors.size - MAX_COMPILER_ERRORS} more compiler errors"
 }
 
-/**
- * The error for filters that match no managed test in any module. A module finds its managed tests only in the packages it
- * declares, so the error names the [buildFiles] of the modules that ran, up to [MAX_NAMED_BUILD_FILES] of them; otherwise
- * it points to the summary, which has the build file of each module.
- */
-internal fun noMatchError(buildFiles: List<String>): String {
-    val error = "No managed test in any module matches the filters"
-    if (buildFiles.isEmpty()) return error
-    val where = if (buildFiles.size <= MAX_NAMED_BUILD_FILES) buildFiles.joinToString(", ")
-    else "the build file of each module that ran (`buildFile` of the modules in the summary)"
-    return "$error. A module finds its managed tests only in the packages of `testDataManager { testPackages }` " +
-            "(`org.jetbrains.kotlin` by default): if the tests exist, check their packages there, in $where"
-}
+/** The error for filters that match no managed test in any module. */
+internal const val NO_MATCH_ERROR = "No managed test in any module matches the filters"
 
 /**
  * The error for the `testDataPath` entry [entry] that no test of the modules that ran is in or under. A module runs for any
@@ -137,7 +120,6 @@ internal fun summarize(run: RunResult): Summary {
         status = status,
         tests = report?.content?.tests,
         report = report?.file,
-        buildFile = run.buildFiles[module],
     )
 
     return Summary(
@@ -210,7 +192,7 @@ private fun runErrors(run: RunResult, tests: TestCounts, gradleFailed: Boolean, 
         errors += unmatched.map(::unmatchedPathError)
     }
 
-    if (noMatch) errors += noMatchError(modules.mapNotNull { run.buildFiles[it] })
+    if (noMatch) errors += NO_MATCH_ERROR
     if (gradleFailed && errors.isEmpty() && run.merged.problems.isEmpty() && run.merged.testErrors.isEmpty()) {
         errors += "Gradle failed without a failing report, see the Gradle log"
     }

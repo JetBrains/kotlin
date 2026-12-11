@@ -72,10 +72,6 @@ runtimeJar()
 sourcesJar()
 javadocJar()
 
-testDataManager {
-    testPackages.add("org.jetbrains.kotlinx.jspo.runners")
-}
-
 projectTests {
     testTask {
         testFederation {

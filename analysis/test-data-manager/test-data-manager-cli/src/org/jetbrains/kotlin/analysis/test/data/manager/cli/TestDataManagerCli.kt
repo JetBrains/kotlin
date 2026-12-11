@@ -95,7 +95,6 @@ internal class TestDataManagerCli(
             gradleOutput = gradleOutput,
             interrupted = interrupted,
             reports = execution.testsCommandLine?.let { reportsOfTests(gradleOutput, it, runId) }.orEmpty(),
-            buildFiles = (plan.modules + plan.skipped).associateWith(execution.repository::buildFile),
             gradleLog = gradleLog,
             summaryFile = directory.summaryFile(runId),
         )
