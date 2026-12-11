@@ -88,7 +88,8 @@ class DifferentVersionsTest {
         val path = "META-INF/kotlin-stdlib.kotlin_module"
         val resource = DifferentVersionsTest::class.java.classLoader.getResource(path) ?: error("No resource found named '$path'.")
         val md = KotlinModuleMetadata.readStrict(resource.readBytes())
-        md.version = JvmMetadataVersion(md.version.major, md.version.minor + 2, md.version.patch)
+        val latestStableSupported = JvmMetadataVersion.LATEST_STABLE_SUPPORTED
+        md.version = JvmMetadataVersion(latestStableSupported.major, latestStableSupported.minor + 2, latestStableSupported.patch)
         val futureVersion = md.writeImpl()
 
         assertFailsWith<IllegalArgumentException> { KotlinModuleMetadata.readStrict(futureVersion) }
