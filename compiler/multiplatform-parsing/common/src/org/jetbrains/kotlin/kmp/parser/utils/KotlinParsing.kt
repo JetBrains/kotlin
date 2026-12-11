@@ -843,8 +843,12 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         )
 
         // Context parameters on classes, interfaces and objects are unsupported, so their context parameter lists are syntax errors.
-        // Only the declaration keyword tells that, so parse the modifier list again.
-        if (content == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST && atClassAfterModifierList(modifierDetector)) {
+        // Only the token after the modifier list tells whether the list belongs to one of them, so parse the modifier list again.
+        // Only the modifier lists of top-level, member and local declarations have a `ModifierDetector`.
+        if (content == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST &&
+            modifierDetector != null &&
+            atClassAfterModifierList(modifierDetector)
+        ) {
             list.rollbackTo()
             list = mark()
             content = doParseModifierListBody(
@@ -866,11 +870,11 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     }
 
     /**
-     * Returns whether a class, interface or object follows the parsed modifier list, including an enum class without
-     * the `class` keyword, which [parseCommonDeclaration] parses as a class with an error.
+     * Returns whether a class, interface or object follows the parsed modifier list of a declaration, including an enum class
+     * without the `class` keyword, which [parseCommonDeclaration] parses as a class with an error.
      */
-    private fun atClassAfterModifierList(modifierDetector: ModifierDetector?): Boolean =
-        atSet(CLASS_INTERFACE_OBJECT_SET) || modifierDetector?.isEnumDetected == true && tokenId == KotlinSyntaxTokenIds.IDENTIFIER
+    private fun atClassAfterModifierList(modifierDetector: ModifierDetector): Boolean =
+        atSet(CLASS_INTERFACE_OBJECT_SET) || modifierDetector.isEnumDetected && tokenId == KotlinSyntaxTokenIds.IDENTIFIER
 
     private fun tryParseModifier(
         modifierDetector: ModifierDetector?,

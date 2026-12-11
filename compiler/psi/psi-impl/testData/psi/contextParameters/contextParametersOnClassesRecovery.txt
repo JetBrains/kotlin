@@ -380,13 +380,17 @@ KtFile: contextParametersOnClassesRecovery.kt
       PsiElement(LPAR)('(')
       VALUE_PARAMETER
         MODIFIER_LIST
-          PsiErrorElement:Context parameters on classes are unsupported
+          CONTEXT_PARAMETER_LIST
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            PsiElement(IDENTIFIER)('a')
-            PsiElement(COLON)(':')
-            PsiWhiteSpace(' ')
-            PsiElement(IDENTIFIER)('A')
+            VALUE_PARAMETER
+              PsiElement(IDENTIFIER)('a')
+              PsiElement(COLON)(':')
+              PsiWhiteSpace(' ')
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION
+                    PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiErrorElement:Parameter name expected
@@ -405,13 +409,17 @@ KtFile: contextParametersOnClassesRecovery.kt
       PsiElement(LT)('<')
       TYPE_PARAMETER
         MODIFIER_LIST
-          PsiErrorElement:Context parameters on classes are unsupported
+          CONTEXT_PARAMETER_LIST
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            PsiElement(IDENTIFIER)('a')
-            PsiElement(COLON)(':')
-            PsiWhiteSpace(' ')
-            PsiElement(IDENTIFIER)('A')
+            VALUE_PARAMETER
+              PsiElement(IDENTIFIER)('a')
+              PsiElement(COLON)(':')
+              PsiWhiteSpace(' ')
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION
+                    PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiErrorElement:Type parameter name expected

@@ -676,8 +676,12 @@ public class KotlinParsing extends AbstractKotlinParsing {
         );
 
         // Context parameters on classes, interfaces and objects are unsupported, so their context parameter lists are syntax errors.
-        // Only the declaration keyword tells that, so parse the modifier list again.
-        if (content == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST && atClassAfterModifierList(tokenConsumer)) {
+        // Only the token after the modifier list tells whether the list belongs to one of them, so parse the modifier list again.
+        // Only the modifier lists of top-level, member and local declarations have a `ModifierDetector`.
+        if (content == ModifierListContent.WITH_CONTEXT_PARAMETER_LIST &&
+            tokenConsumer instanceof ModifierDetector &&
+            atClassAfterModifierList((ModifierDetector) tokenConsumer)
+        ) {
             list.rollbackTo();
             list = mark();
             content = doParseModifierListBody(
@@ -700,13 +704,12 @@ public class KotlinParsing extends AbstractKotlinParsing {
     }
 
     /**
-     * Returns whether a class, interface or object follows the parsed modifier list, including an enum class without
-     * the `class` keyword, which {@link #parseCommonDeclaration} parses as a class with an error.
+     * Returns whether a class, interface or object follows the parsed modifier list of a declaration, including an enum class
+     * without the `class` keyword, which {@link #parseCommonDeclaration} parses as a class with an error.
      */
-    private boolean atClassAfterModifierList(@Nullable Consumer<IElementType> tokenConsumer) {
+    private boolean atClassAfterModifierList(@NotNull ModifierDetector modifierDetector) {
         if (atSet(CLASS_INTERFACE_OBJECT_SET)) return true;
-        return tokenConsumer instanceof ModifierDetector && ((ModifierDetector) tokenConsumer).isEnumDetected() &&
-               getTokenId() == IDENTIFIER_Id;
+        return modifierDetector.isEnumDetected() && getTokenId() == IDENTIFIER_Id;
     }
 
     private boolean tryParseModifier(
