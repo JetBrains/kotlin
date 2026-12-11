@@ -1849,8 +1849,4 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
     override fun KtSourceElement.isChildInParentheses(): Boolean {
         return with(rootBuilder) { isChildInParentheses()}
     }
-
-    override fun Node.getChildrenAsArray(): Array<out Node?> {
-        return with(rootBuilder) { getChildrenAsArray() }
-    }
 }

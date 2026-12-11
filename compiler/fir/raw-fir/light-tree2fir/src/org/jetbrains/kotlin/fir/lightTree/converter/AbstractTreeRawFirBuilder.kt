@@ -120,26 +120,19 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
 
     abstract fun KtSourceElement.toNode(): Node
 
+    /** Returns the children of the node. The result is not copied if the tree allows that, so it must not be modified. */
     abstract fun Node.getChildren(): List<Node>
-    abstract fun Node.getChildrenAsArray(): Array<out Node?>
 
     inline fun Node.forEachChildren(f: (Node) -> Unit) {
-        val kidsArray = getChildrenAsArray()
-        for (kid in kidsArray) {
-            if (kid == null) break
-            f(kid)
+        val children = getChildren()
+        for (index in children.indices) {
+            f(children[index])
         }
     }
 
     inline fun <T> Node.forEachChildrenReturnList(f: (Node, MutableList<T>) -> Unit): MutableList<T> {
-        val kidsArray = getChildrenAsArray()
-
         val container = mutableListOf<T>()
-        for (kid in kidsArray) {
-            if (kid == null) break
-            f(kid, container)
-        }
-
+        forEachChildren { f(it, container) }
         return container
     }
 
@@ -206,7 +199,10 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
         get() = getFirstChildExpression()
 
     fun Node.getChildNodeByTokenId(tokenId: SyntaxId): Node? {
-        return getChildrenAsArray().firstOrNull { it?.toTokenId() == tokenId }
+        forEachChildren {
+            if (it.toTokenId() == tokenId) return it
+        }
+        return null
     }
 
     fun Node?.getChildNodesByTokenId(tokenId: SyntaxId): List<Node> {

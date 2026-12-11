@@ -3231,10 +3231,6 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         return with(rootBuilder) { isChildInParentheses()}
     }
 
-    override fun Node.getChildrenAsArray(): Array<out Node?> {
-        return with(rootBuilder) { getChildrenAsArray() }
-    }
-
     private fun Node.isExpression(): Boolean = toTokenId().isExpression()
 
     private val scriptDeclarationTokensId = SyntaxIdSet.of(

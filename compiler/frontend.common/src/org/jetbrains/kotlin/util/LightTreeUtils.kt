@@ -9,11 +9,16 @@ import com.intellij.lang.LighterASTNode
 import com.intellij.openapi.util.Ref
 import com.intellij.util.diff.FlyweightCapableTreeStructure
 
+/**
+ * Returns the children of the node. The result is a view over the array filled by the [tree], so the children are not copied.
+ */
 fun LighterASTNode.getChildren(tree: FlyweightCapableTreeStructure<LighterASTNode>): List<LighterASTNode> {
     val children = Ref<Array<LighterASTNode?>>()
     val count = tree.getChildren(this, children)
+    if (count <= 0) return emptyList()
+    // The first `count` elements of the array are not null, the rest is unused
     @Suppress("UNCHECKED_CAST")
-    return if (count > 0) children.get().take(count) as List<LighterASTNode> else emptyList()
+    return (children.get().asList() as List<LighterASTNode>).subList(0, count)
 }
 
 fun LighterASTNode.getSingleChildOrNull(tree: FlyweightCapableTreeStructure<LighterASTNode>): LighterASTNode? {

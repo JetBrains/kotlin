@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.fir.lightTree.converter
 
 import com.intellij.lang.LighterASTNode
-import com.intellij.openapi.util.Ref
 import com.intellij.psi.tree.IElementType
 import com.intellij.util.diff.FlyweightCapableTreeStructure
 import org.jetbrains.kotlin.*
@@ -57,11 +56,5 @@ abstract class AbstractLightTreeRawFirBuilder(
 
     override fun LighterASTNode.getParent(): LighterASTNode? {
         return tree.getParent(this)
-    }
-
-    override fun LighterASTNode.getChildrenAsArray(): Array<out LighterASTNode?> {
-        val kidsRef = Ref<Array<LighterASTNode?>>()
-        tree.getChildren(this, kidsRef)
-        return kidsRef.get()
     }
 }

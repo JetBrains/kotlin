@@ -49,8 +49,4 @@ abstract class AbstractMultiplatformParsingRawFirBuilder(
     override fun LightNode.getChildren(): List<LightNode> {
         return tree.getChildren(this)
     }
-
-    override fun LightNode.getChildrenAsArray(): Array<out LightNode?> {
-        return getChildren().toTypedArray()
-    }
 }
