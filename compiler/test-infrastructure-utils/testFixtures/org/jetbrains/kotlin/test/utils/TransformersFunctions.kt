@@ -17,9 +17,6 @@ object TransformersFunctions {
     @JvmStatic
     val replaceOptionalJvmInlineAnnotationWithInlineModifier = ReplacingSourceTransformer("OPTIONAL_JVM_INLINE_ANNOTATION", "inline")
 
-    @JvmStatic
-    val replaceOptionalJvmInlineAnnotationWithInlineModifier = ReplacingSourceTransformer("OPTIONAL_JVM_INLINE_ANNOTATION", "inline")
-
     object Android {
         val forAll: List<(String) -> String> = listOf(
             replaceOptionalJvmInlineAnnotationWithReal,
