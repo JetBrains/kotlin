@@ -6,4 +6,4 @@ FIR element: FirNamedFunctionImpl
 
 FIR element rendered:
 context([ResolvedTo(BODY_RESOLVE)] <unused var>: R|kotlin/String|)
-public final [ResolvedTo(BODY_RESOLVE)] fun functionWithUnnamedContextParameterAndUnderscoreValueParameter([ResolvedTo(BODY_RESOLVE)] <unused var>: R|kotlin/Int|): R|kotlin/Unit|
+public final [ResolvedTo(BODY_RESOLVE)] fun functionWithUnnamedContextParameterAndUnderscoreValueParameter([ResolvedTo(BODY_RESOLVE)] _: R|kotlin/Int|): R|kotlin/Unit|

@@ -4,4 +4,4 @@ public fun functionWithUnderscoreValueParameter(_: kotlin.Int): kotlin.Unit { /*
 FIR element: FirNamedFunctionImpl
 
 FIR element rendered:
-public final [ResolvedTo(BODY_RESOLVE)] fun functionWithUnderscoreValueParameter([ResolvedTo(BODY_RESOLVE)] <unused var>: R|kotlin/Int|): R|kotlin/Unit|
+public final [ResolvedTo(BODY_RESOLVE)] fun functionWithUnderscoreValueParameter([ResolvedTo(BODY_RESOLVE)] _: R|kotlin/Int|): R|kotlin/Unit|

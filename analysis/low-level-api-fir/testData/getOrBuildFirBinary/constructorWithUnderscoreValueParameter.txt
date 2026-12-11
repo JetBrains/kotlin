@@ -4,4 +4,4 @@ public constructor(_: kotlin.Int)
 FIR element: FirPrimaryConstructor
 
 FIR element rendered:
-public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=ConstructorWithUnderscoreValueParameter] constructor([ResolvedTo(BODY_RESOLVE)] <unused var>: R|kotlin/Int|): R|ConstructorWithUnderscoreValueParameter|
+public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=ConstructorWithUnderscoreValueParameter] constructor([ResolvedTo(BODY_RESOLVE)] _: R|kotlin/Int|): R|ConstructorWithUnderscoreValueParameter|
