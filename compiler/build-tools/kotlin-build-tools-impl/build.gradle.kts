@@ -57,6 +57,7 @@ dependencies {
         compileOnly(project(":native:cli-native"))
         runtimeOnly(project(":kotlin-native:prepare:kotlin-native-compiler-embeddable"))
         runtimeOnly(project(":kotlin-daemon-embeddable"))
+        testImplementation(intellijCore())
     } else {
         runtimeOnly(project(":kotlin-compiler-embeddable"))
         // when K/N is not available, depend on the required for compilation CLI part from bootstrap K/N distribution
