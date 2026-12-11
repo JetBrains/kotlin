@@ -163,6 +163,8 @@ open class LocalDeclarationsLowering(
 
     open fun getReplacementSymbolForCaptured(container: IrDeclaration, symbol: IrValueSymbol): IrValueSymbol = symbol
 
+    protected open fun processLocalClass(declaration: IrClass, inPublicInlineScope: Boolean) {}
+
     protected open fun IrClass.getConstructorsThatCouldCaptureParamsWithoutFieldCreating(): Iterable<IrConstructor> =
         listOfNotNull(primaryConstructor)
 
@@ -747,6 +749,7 @@ open class LocalDeclarationsLowering(
             localClasses.values.forEach {
                 it.declaration.isOriginallyLocalDeclaration = true
                 it.declaration.visibility = visibilityPolicy.forClass(it.declaration, it.inPublicInlineScope)
+                processLocalClass(it.declaration, it.inPublicInlineScope)
                 it.closure.capturedValues.associateTo(it.capturedValueToField) { capturedValue ->
                     capturedValue.owner to PotentiallyUnusedField()
                 }
