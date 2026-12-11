@@ -5,10 +5,11 @@
 
 package org.jetbrains.kotlin.syntax
 
-import java.util.BitSet
+import kotlin.jvm.JvmExposeBoxed
+import kotlin.jvm.JvmInline
 
 /**
- * An immutable wrapper around [java.util.BitSet] for efficient syntax ID management (fast `contains` operations).
+ * An immutable wrapper around [BitSet] for efficient syntax ID management (fast `contains` operations).
  *
  * Analogue of `com.intellij.platform.syntax.SyntaxElementTypeSet` and `com.intellij.psi.tree.TokenSet`
  * but without dependency on specific nodes.
@@ -22,24 +23,39 @@ import java.util.BitSet
  * Iteration is not intended for hot paths: the set is boxed when used as an [Iterable],
  * and each ID is boxed by the [Iterator]. Use [contains] for fast checks.
  */
+@OptIn(ExperimentalStdlibApi::class)
 @JvmInline
-value class SyntaxIdSet private constructor(private val bits: BitSet) : Iterable<SyntaxId> {
-    operator fun contains(id: SyntaxId): Boolean =
+@JvmExposeBoxed
+public value class SyntaxIdSet private constructor(private val bits: BitSet) : Iterable<SyntaxId> {
+    public operator fun contains(id: SyntaxId): Boolean =
         id > BasicSyntaxElementTypeIds.NO_ID && bits.get(id)
 
-    operator fun plus(id: SyntaxId): SyntaxIdSet {
+    public operator fun plus(id: SyntaxId): SyntaxIdSet {
         require(id > BasicSyntaxElementTypeIds.NO_ID)
         if (id in this) return this
 
-        val copy = bits.clone() as BitSet
+        val copy = BitSet()
+        copy.or(bits)
         copy.set(id)
         return SyntaxIdSet(copy)
     }
 
-    override fun iterator(): Iterator<SyntaxId> = bits.stream().iterator()
+    override fun iterator(): Iterator<SyntaxId> = object : Iterator<SyntaxId> {
+        private var nextId = bits.nextSetBit(0)
 
-    companion object {
-        fun of(vararg ids: SyntaxId): SyntaxIdSet {
+        override fun hasNext(): Boolean = nextId >= 0
+
+        override fun next(): SyntaxId {
+            val id = nextId
+            if (id < 0) throw NoSuchElementException()
+            nextId = bits.nextSetBit(id + 1)
+            return id
+        }
+    }
+
+    @JvmExposeBoxed
+    public companion object {
+        public fun of(vararg ids: SyntaxId): SyntaxIdSet {
             val bits = BitSet()
             for (id in ids) {
                 require(id > BasicSyntaxElementTypeIds.NO_ID)
