@@ -29,7 +29,7 @@ class MultiplatformParsing2Fir(
     private val diagnosticsReporter: DiagnosticReporter? = null,
 ) : AbstractTree2Fir() {
     override fun buildFirFile(code: CharSequence, sourceFile: KtSourceFile, linesMapping: KtSourceFileLinesMapping): FirFile {
-        val parser = KotlinParser(isScript = sourceFile.extension == "kts", isLazy = false)
+        val parser = KotlinParser(isScript = sourceFile.isScript(), isLazy = false)
         val lightTree = buildLightTree(code, KotlinLexer(), parser)
         diagnosticsReporter?.reportSyntaxErrors(lightTree, sourceFile, session.languageVersionSettings)
         return buildFirFile(lightTree, sourceFile, linesMapping)

@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.scripting.test.cli
 import com.intellij.openapi.util.SystemInfo
 import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.ExitCode
+import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.cliArgument
 import org.jetbrains.kotlin.cli.common.environment.setIdeaIoUseFallback
@@ -365,6 +366,75 @@ class ScriptingWithCliCompilerTest {
         )
     }
 
+    @Test
+    fun testScriptErrorsWithKmpParser() {
+        withTempDir { tempDir ->
+            // The locations check that the diagnostics are positioned by the KMP parse tree and mapped to the script file
+            val typeMismatch = File(tempDir, "typeMismatch.kts").apply { writeText("val x = 1\nval y: String = x\n") }
+            runWithK2JVMCompiler(
+                typeMismatch.path,
+                expectedExitCode = 1,
+                expectedSomeErrPatterns = listOf(".*typeMismatch\\.kts:2:17: error: initializer type mismatch.*"),
+                additionalArgs = listOf(USE_KMP_PARSER),
+            )
+            val syntaxError = File(tempDir, "syntaxError.kts").apply { writeText("val x = 1\nfun a() {\n") }
+            runWithK2JVMCompiler(
+                syntaxError.path,
+                expectedExitCode = 1,
+                expectedSomeErrPatterns = listOf(".*syntaxError\\.kts:2:10: error: syntax error: Expecting '}'.*"),
+                additionalArgs = listOf(USE_KMP_PARSER),
+            )
+        }
+    }
+
+    @Test
+    fun testScriptAsMainKtsWithKmpParser() {
+        // The file annotation is resolved during the refinement, which converts the script to FIR in a separate session.
+        // The file has no extension to check that it's parsed as a script anyway.
+        val scriptFile = Files.createTempFile("someScript", "").toFile()
+        val additionalArgs = listOf(USE_KMP_PARSER, K2JVMCompilerArguments::defaultScriptExtension.cliArgument(".main.kts"))
+        scriptFile.writeText("@file:CompilerOptions(\"-abracadabra\")\n42")
+        runWithK2JVMCompiler(
+            scriptFile.path,
+            expectedExitCode = 1,
+            expectedSomeErrPatterns = listOf("error: invalid argument: '-abracadabra'."),
+            classpath = getMainKtsClassPath(),
+            additionalArgs = additionalArgs,
+        )
+        scriptFile.writeText("@file:CompilerOptions(\"-Xrender-internal-diagnostic-names\")\n42")
+        runWithK2JVMCompiler(scriptFile.path, listOf("42"), classpath = getMainKtsClassPath(), additionalArgs = additionalArgs)
+    }
+
+    @Test
+    fun testAccessRegularSourceFromScriptWithKmpParser() {
+        withTempDir { tmpdir ->
+            val scriptPath = "$TEST_DATA_DIR/compiler/mixedCompilation/scriptAccessingNonScript.main.kts"
+            val [_, err, ret] = captureOutErrRet {
+                CLICompiler.doMainNoExit(
+                    K2JVMCompiler(),
+                    arrayOf(
+                        USE_KMP_PARSER,
+                        "-P", "plugin:kotlin.scripting:disable-script-definitions-autoloading=true",
+                        K2JVMCompilerArguments::classpath.cliArgument, (getMainKtsClassPath() + runtimeJarForTests()).joinToString(File.pathSeparator),
+                        K2JVMCompilerArguments::destination.cliArgument, tmpdir.path,
+                        K2JVMCompilerArguments::allowAnyScriptsInSourceRoots.cliArgument,
+                        K2JVMCompilerArguments::noStdlib.cliArgument,
+                        "$TEST_DATA_DIR/compiler/mixedCompilation/nonScript.kt",
+                        scriptPath,
+                    )
+                )
+            }
+            assertEquals(ExitCode.OK.code, ret.code, "Expecting successful compilation, got:\n$err")
+            val [out, _, _] = captureOutErrRet {
+                val cl = URLClassLoader((getMainKtsClassPath() + tmpdir).map { it.toURI().toURL() }.toTypedArray())
+                val klass = cl.loadClass("ScriptAccessingNonScript_main")
+                val ctor = klass.constructors.single()
+                ctor.newInstance(arrayOf<String>(), File(scriptPath))
+            }
+            assertEquals("OK", out.trim())
+        }
+    }
+
     private fun getMainKtsClassPath(): List<File> {
         return listOf(
             ForTestCompileRuntime.mainKtsJar()
@@ -373,5 +443,7 @@ class ScriptingWithCliCompilerTest {
 }
 
 private const val SCRIPT_TEST_BASE_COMPILER_ARGUMENTS_PROPERTY = "kotlin.script.test.base.compiler.arguments"
+
+private val USE_KMP_PARSER: String = CommonCompilerArguments::useKmpParser.cliArgument
 
 private fun String.linesSplitTrim(): List<String> = lines().map(String::trim).filter(String::isNotEmpty)
