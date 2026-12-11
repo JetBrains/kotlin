@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
+import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.IrBlockBodyBuilder
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
@@ -54,7 +55,8 @@ class IrBodyBuilderVisitor(private val context: IrPluginContext) : IrVisitorVoid
         val generatorKey = (declaration.origin as? GeneratedByPlugin)?.pluginKey
         val bodyBuilder = generatorKey?.let { bodyBuilders[it::class] }
 
-        if (bodyBuilder != null) {
+        // An abstract function never has a body.
+        if (bodyBuilder != null && declaration.modality != Modality.ABSTRACT) {
             declaration.body = DeclarationIrBuilder(context, declaration.symbol).irBlockBody {
                 when (bodyBuilder) {
                     is ToStringBodyBuilder -> {

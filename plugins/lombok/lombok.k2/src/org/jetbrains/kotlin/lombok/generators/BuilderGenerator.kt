@@ -6,7 +6,10 @@
 package org.jetbrains.kotlin.lombok.generators
 
 import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.descriptors.Visibilities
+import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.caches.getValue
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.builder.FirRegularClassBuilder
 import org.jetbrains.kotlin.fir.declarations.utils.isSuspend
@@ -15,6 +18,7 @@ import org.jetbrains.kotlin.fir.extensions.NestedClassGenerationContext
 import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnsupported
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
@@ -52,6 +56,16 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
         register(PREDICATE)
     }
 
+    override fun FirClassSymbol<*>.getDescriptionsOfBuilderClass(): List<BuilderDescription<Builder>> {
+        // The containing class is always the entity, never its companion — `createEmptyBuilderClass` always
+        // nests the builder under the entity — so this covers companion-declared `@Builder` functions too.
+        val entitySymbol = getContainingClassSymbol() as? FirClassSymbol<*> ?: return emptyList()
+        val builderClassName = name.asString()
+        return builderDescriptionsCache.getValue(entitySymbol).orEmpty().filter { (builder, ownerDeclarationSymbol) ->
+            builder.getBuilderClassShortName(ownerDeclarationSymbol) == builderClassName
+        }
+    }
+
     /**
      * For `@Builder` annotation we always consider builder class modality as OPEN.
      *
@@ -79,6 +93,16 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
     override fun List<FirValueParameterSymbol>.toBuilderVariables(): List<FirVariableSymbol<*>> {
         return this
     }
+
+    override fun FirClassSymbol<*>.separateBuilderImplClassNeeded(): Boolean {
+        return false
+    }
+
+    override val builderItemFieldVisibility: Visibility
+        get() = Visibilities.Private
+
+    override val builderBaseClassModality: Modality
+        get() = Modality.OPEN
 
     override fun MutableMap<Name, MutableList<FirNamedFunctionSymbol>>.addSpecialBuilderMethods(
         builder: Builder,
@@ -136,6 +160,7 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
         builderSymbol: FirClassSymbol<*>,
         builder: Builder,
         context: NestedClassGenerationContext,
+        isImplementation: Boolean,
     ) {
         superTypeRefs += listOf(session.builtinTypes.anyType)
     }
