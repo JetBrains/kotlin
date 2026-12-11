@@ -1,4 +1,5 @@
 // METADATA_TARGET_PLATFORMS: JS, WasmJs
+// LANGUAGE: -ProhibitVarInJsModuleFile
 // OPT_IN: kotlin.js.ExperimentalWasmJsInterop
 // ISSUE: KT-88343
 
