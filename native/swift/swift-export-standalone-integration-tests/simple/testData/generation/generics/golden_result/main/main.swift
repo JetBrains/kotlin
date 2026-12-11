@@ -6,6 +6,10 @@ import KotlinStdlib
 public typealias BFun = (any main.B) -> Swift.Void
 public typealias BoxFun = () -> main.Box
 public typealias BoxFunIn = (main.Box) -> Swift.Int32
+public typealias ComparableAlias = any ExportedKotlinPackages.kotlin.Comparable
+public typealias ListAlias = [(any KotlinRuntimeSupport._KotlinBridgeable)?]
+public typealias RetList = () -> [(any KotlinRuntimeSupport._KotlinBridgeable)?]
+public typealias TakeList = ([(any KotlinRuntimeSupport._KotlinBridgeable)?]) -> Swift.Void
 public protocol A: KotlinRuntime.KotlinBase, main._A {
     var foo: (any KotlinRuntimeSupport._KotlinBridgeable)? {
         get
@@ -18,6 +22,9 @@ public protocol B: KotlinRuntime.KotlinBase, main._B {
     var foo: (any KotlinRuntimeSupport._KotlinBridgeable)? {
         get
     }
+}
+public protocol BoxSource: KotlinRuntime.KotlinBase, main._BoxSource {
+    func box() -> main.Box
 }
 public protocol Consumer: KotlinRuntime.KotlinBase, main._Consumer {
     func consume(
@@ -36,6 +43,15 @@ public protocol Processor: KotlinRuntime.KotlinBase, main._Processor {
 public protocol Producer: KotlinRuntime.KotlinBase, main._Producer {
     func produce() -> (any KotlinRuntimeSupport._KotlinBridgeable)?
 }
+public protocol Registry: KotlinRuntime.KotlinBase, main._Registry {
+    var callbackUpperBound: (main.Box) -> Swift.Void {
+        get
+        set
+    }
+    func registerUpperBound(
+        callback: @escaping (main.Box) -> Swift.Void
+    ) -> Swift.Void
+}
 @objc(_main_A)
 public protocol _A {
 }
@@ -44,6 +60,9 @@ public protocol _AFactory {
 }
 @objc(_main_B)
 public protocol _B {
+}
+@objc(_main_BoxSource)
+public protocol _BoxSource {
 }
 @objc(_main_Consumer)
 public protocol _Consumer {
@@ -60,11 +79,16 @@ public protocol _Processor {
 @objc(_main_Producer)
 public protocol _Producer {
 }
+@objc(_main_Registry)
+public protocol _Registry {
+}
 public protocol __A: KotlinRuntimeSupport._KotlinBridgeable {
 }
 public protocol __AFactory: KotlinRuntimeSupport._KotlinBridgeable {
 }
 public protocol __B: KotlinRuntimeSupport._KotlinBridgeable {
+}
+public protocol __BoxSource: KotlinRuntimeSupport._KotlinBridgeable {
 }
 public protocol __Consumer: KotlinRuntimeSupport._KotlinBridgeable {
 }
@@ -75,6 +99,8 @@ public protocol __Foo: KotlinRuntimeSupport._KotlinBridgeable {
 public protocol __Processor: KotlinRuntimeSupport._KotlinBridgeable {
 }
 public protocol __Producer: KotlinRuntimeSupport._KotlinBridgeable {
+}
+public protocol __Registry: KotlinRuntimeSupport._KotlinBridgeable {
 }
 public final class AnyConsumer: KotlinRuntime.KotlinBase {
     public override init() {
@@ -217,13 +243,6 @@ public final class GenericWithComparableUpperBound: KotlinRuntime.KotlinBase {
             return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: GenericWithComparableUpperBound_t_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.Comparable.Type.self) as! any ExportedKotlinPackages.kotlin.Comparable
         }
     }
-    public init(
-        t: any ExportedKotlinPackages.kotlin.Comparable
-    ) {
-        let __kt = __root___GenericWithComparableUpperBound_init_allocate()
-        super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
-        { __root___GenericWithComparableUpperBound_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20ExportedKotlinPackages_kotlin_Comparable__(__kt, t.__externalRCRef()); return () }()
-    }
     package override init(
         __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
@@ -285,6 +304,29 @@ public final class IdentityProcessor: KotlinRuntime.KotlinBase {
         return { switch IdentityProcessor_process__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), input.map { it in it.__externalRCRef() } ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
     }
 }
+open class OpenRegistry: KotlinRuntime.KotlinBase {
+    public override init() {
+         let __kt: Swift.UnsafeMutableRawPointer!
+         if Self.self == main.OpenRegistry.self {
+             __kt = __root___OpenRegistry_init_allocate()
+         } else {
+             __kt = _kotlinAllocInstanceForSwiftSubclass(Self.self)
+         }
+        super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
+        { __root___OpenRegistry_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt); return () }()
+    }
+    package override init(
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+        options: KotlinRuntime.KotlinBaseConstructionOptions
+    ) {
+        super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+    }
+    public final func registerFinal(
+        callback: @escaping (main.Box) -> Swift.Void
+    ) -> Swift.Void {
+        return { OpenRegistry_registerFinal__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((callback as (main.Box) -> Swift.Void) as AnyObject).toOpaque()); return () }()
+    }
+}
 public final class Pair: KotlinRuntime.KotlinBase {
     public var first: (any KotlinRuntimeSupport._KotlinBridgeable)? {
         get {
@@ -309,6 +351,19 @@ public final class Pair: KotlinRuntime.KotlinBase {
         let __kt = __root___Pair_init_allocate()
         super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
         { __root___Pair_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt, first.map { it in it.__externalRCRef() } ?? nil, second.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+}
+public final class SimpleClass: KotlinRuntime.KotlinBase {
+    public override init() {
+        let __kt = __root___SimpleClass_init_allocate()
+        super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
+        { __root___SimpleClass_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt); return () }()
+    }
+    package override init(
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+        options: KotlinRuntime.KotlinBaseConstructionOptions
+    ) {
+        super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
 }
 open class StringProducer: KotlinRuntime.KotlinBase {
@@ -385,6 +440,11 @@ public func foo(
 ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
     return { switch __root___foo__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(param1.map { it in it.__externalRCRef() } ?? nil, param2.map { it in it.__externalRCRef() } ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
 }
+public func produceBox(
+    box: @escaping (main.Box) -> Swift.Void
+) -> Swift.Void {
+    return { __root___produceBox__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(Unmanaged.passRetained((box as (main.Box) -> Swift.Void) as AnyObject).toOpaque()); return () }()
+}
 public func produceBoxStar(
     box: @escaping (main.Box) -> Swift.Void
 ) -> Swift.Void {
@@ -394,6 +454,16 @@ public func produceBoxUpperBound(
     box: @escaping (main.Box) -> Swift.Void
 ) -> Swift.Void {
     return { __root___produceBoxUpperBound__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(Unmanaged.passRetained((box as (main.Box) -> Swift.Void) as AnyObject).toOpaque()); return () }()
+}
+public func produceCtxBox(
+    box: @escaping (main.Box) -> Swift.Void
+) -> Swift.Void {
+    return { __root___produceCtxBox__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(Unmanaged.passRetained((box as (main.Box) -> Swift.Void) as AnyObject).toOpaque()); return () }()
+}
+public func produceExtBox(
+    box: @escaping (main.Box) -> Swift.Void
+) -> Swift.Void {
+    return { __root___produceExtBox__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(Unmanaged.passRetained((box as (main.Box) -> Swift.Void) as AnyObject).toOpaque()); return () }()
 }
 public func returnBFun() -> main.BFun {
     return {
@@ -413,10 +483,34 @@ public func returnGenericConstraintToGeneric(
 ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
     return { switch __root___returnGenericConstraintToGeneric__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(arg1.map { it in it.__externalRCRef() } ?? nil, arg2.map { it in it.__externalRCRef() } ?? nil) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
 }
+public func returnListAlias() -> main.ListAlias {
+    return __root___returnListAlias() as! Swift.Array<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>
+}
+public func returnMutableList() -> any ExportedKotlinPackages.kotlin.collections.MutableList {
+    return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___returnMutableList(), conformsTo: ExportedKotlinPackages.kotlin.collections.MutableList.Type.self) as! any ExportedKotlinPackages.kotlin.collections.MutableList
+}
+public func returnProduceBoxToCallback() -> (@escaping (main.Box) -> Swift.Void) -> Swift.Void {
+    return {
+        let pointerToBlock = KotlinRuntime.KotlinBase(__externalRCRefUnsafe: __root___returnProduceBoxToCallback(), options: .asBestFittingWrapper)
+        return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_U28main_BoxU29202D_U20Swift_Void__(pointerToBlock.__externalRCRef(), Unmanaged.passRetained((_1 as (main.Box) -> Swift.Void) as AnyObject).toOpaque()); return () }() }
+    }()
+}
+public func returnRetListAlias() -> main.RetList {
+    return {
+        let pointerToBlock = KotlinRuntime.KotlinBase(__externalRCRefUnsafe: __root___returnRetListAlias(), options: .asBestFittingWrapper)
+        return { return main_internal_functional_type_caller_SwiftU2EArrayU3CSwiftU2EOptionalU3CanyU20KotlinRuntimeSupportU2E_KotlinBridgeableU3E3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__(pointerToBlock.__externalRCRef()) as! Swift.Array<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>> }
+    }()
+}
 public func returnSomeBoxForArg(
     arg: (any KotlinRuntimeSupport._KotlinBridgeable)?
 ) -> main.Box {
     return main.Box.__createClassWrapper(externalRCRef: __root___returnSomeBoxForArg__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(arg.map { it in it.__externalRCRef() } ?? nil))
+}
+public func returnTakeList() -> ([Swift.String]) -> Swift.Void {
+    return {
+        let pointerToBlock = KotlinRuntime.KotlinBase(__externalRCRefUnsafe: __root___returnTakeList(), options: .asBestFittingWrapper)
+        return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Array_Swift_String___(pointerToBlock.__externalRCRef(), _1); return () }() }
+    }()
 }
 public func takeBoxStarProjection(
     box: main.Box
@@ -432,6 +526,41 @@ public func takeBoxUpperBoundClosure(
     box: @escaping () -> main.Box
 ) -> Swift.Void {
     return { __root___takeBoxUpperBoundClosure__TypesOfArguments__U2829202D_U20main_Box__(Unmanaged.passRetained((box as () -> main.Box) as AnyObject).toOpaque()); return () }()
+}
+public func takeConsumerUpperBound(
+    consumer: any main.Consumer
+) -> Swift.Void {
+    return { __root___takeConsumerUpperBound__TypesOfArguments__anyU20main_Consumer__(consumer.__externalRCRef()); return () }()
+}
+public func takeListAliasUpperBound(
+    list: main.ListAlias
+) -> Swift.Void {
+    return { __root___takeListAliasUpperBound__TypesOfArguments__Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____(list.map { it in it as! NSObject? ?? NSNull() }); return () }()
+}
+public func takeListOfStrings(
+    list: [Swift.String]
+) -> Swift.Void {
+    return { __root___takeListOfStrings__TypesOfArguments__Swift_Array_Swift_String___(list); return () }()
+}
+public func takeMutableListStarProjection(
+    list: any ExportedKotlinPackages.kotlin.collections.MutableList
+) -> Swift.Void {
+    return { __root___takeMutableListStarProjection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList__(list.__externalRCRef()); return () }()
+}
+public func takeMutableListUpperBound(
+    list: any ExportedKotlinPackages.kotlin.collections.MutableList
+) -> Swift.Void {
+    return { __root___takeMutableListUpperBound__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList__(list.__externalRCRef()); return () }()
+}
+public func takeRetList(
+    f: @escaping () -> [Swift.String]
+) -> Swift.Void {
+    return { __root___takeRetList__TypesOfArguments__U2829202D_U20Swift_Array_Swift_String___(Unmanaged.passRetained((f as () -> Swift.Array<Swift.String>) as AnyObject).toOpaque()); return () }()
+}
+public func takeTakeListAlias(
+    f: @escaping main.TakeList
+) -> Swift.Void {
+    return { __root___takeTakeListAlias__TypesOfArguments__U28Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U29202D_U20Swift_Void__(Unmanaged.passRetained((f as (Swift.Array<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>) -> Swift.Void) as AnyObject).toOpaque()); return () }()
 }
 @_documentation(visibility: internal)
 extension main.A where Self : main.__A {
@@ -468,6 +597,14 @@ extension main.B where Self : main.__B {
     }
 }
 extension main.B {
+}
+@_documentation(visibility: internal)
+extension main.BoxSource where Self : main.__BoxSource {
+    public func box() -> main.Box {
+        return main.Box.__createClassWrapper(externalRCRef: BoxSource_box(self.__externalRCRef()))
+    }
+}
+extension main.BoxSource {
 }
 @_documentation(visibility: internal)
 extension main.Consumer where Self : main.__Consumer {
@@ -508,6 +645,27 @@ extension main.Producer where Self : main.__Producer {
 extension main.Producer {
 }
 @_documentation(visibility: internal)
+extension main.Registry where Self : main.__Registry {
+    public var callbackUpperBound: (main.Box) -> Swift.Void {
+        get {
+            return {
+                let pointerToBlock = KotlinRuntime.KotlinBase(__externalRCRefUnsafe: Registry_callbackUpperBound_get(self.__externalRCRef()), options: .asBestFittingWrapper)
+                return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(pointerToBlock.__externalRCRef(), _1.__externalRCRef()); return () }() }
+            }()
+        }
+        set {
+            return { Registry_callbackUpperBound_set__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((newValue as (main.Box) -> Swift.Void) as AnyObject).toOpaque()); return () }()
+        }
+    }
+    public func registerUpperBound(
+        callback: @escaping (main.Box) -> Swift.Void
+    ) -> Swift.Void {
+        return { Registry_registerUpperBound__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((callback as (main.Box) -> Swift.Void) as AnyObject).toOpaque()); return () }()
+    }
+}
+extension main.Registry {
+}
+@_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistential: main.Producer, main.__Producer where Wrapped : main._Producer {
 }
 @_documentation(visibility: internal)
@@ -530,6 +688,12 @@ extension KotlinRuntimeSupport._KotlinExistential: main.AFactory, main.__AFactor
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistential: main.Foo, main.__Foo where Wrapped : main._Foo {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistential: main.Registry, main.__Registry where Wrapped : main._Registry {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistential: main.BoxSource, main.__BoxSource where Wrapped : main._BoxSource {
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: main._Producer {
@@ -555,6 +719,12 @@ extension KotlinRuntimeSupport._KotlinExistentialPenBox: main._AFactory {
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: main._Foo {
 }
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistentialPenBox: main._Registry {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistentialPenBox: main._BoxSource {
+}
 @_cdecl("AFactory_create__reverse_swift")
 package func AFactory_create__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -> Swift.UnsafeMutableRawPointer {
     let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: main.AFactory.Type.self) as! any main.AFactory
@@ -574,6 +744,13 @@ package func B_foo_get__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -
     let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: main.B.Type.self) as! any main.B
     let _result: Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable> = _self.foo
     return _result.map { it in it.__externalRCRef() } ?? nil
+}
+
+@_cdecl("BoxSource_box__reverse_swift")
+package func BoxSource_box__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -> Swift.UnsafeMutableRawPointer {
+    let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: main.BoxSource.Type.self) as! any main.BoxSource
+    let _result: main.Box = _self.box()
+    return _result.__externalRCRef()
 }
 
 @_cdecl("Consumer_consume__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable_____reverse_swift")
@@ -597,10 +774,43 @@ package func Producer_produce__reverse_swift(_ `self`: Swift.UnsafeMutableRawPoi
     return _result.map { it in it.__externalRCRef() } ?? nil
 }
 
+@_cdecl("Registry_callbackUpperBound_get__reverse_swift")
+package func Registry_callbackUpperBound_get__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -> Swift.UnsafeMutableRawPointer {
+    let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: main.Registry.Type.self) as! any main.Registry
+    let _result: (main.Box) -> Swift.Void = _self.callbackUpperBound
+    return Unmanaged.passRetained((_result as (main.Box) -> Swift.Void) as AnyObject).toOpaque()
+}
+
+@_cdecl("Registry_callbackUpperBound_set__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse_swift")
+package func Registry_callbackUpperBound_set__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer, _ newValue: Swift.UnsafeMutableRawPointer) -> Swift.Bool {
+    let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: main.Registry.Type.self) as! any main.Registry
+    let _result: Swift.Void = { _self.callbackUpperBound = {
+    let pointerToBlock = KotlinRuntime.KotlinBase(__externalRCRefUnsafe: newValue, options: .asBestFittingWrapper)
+    return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(pointerToBlock.__externalRCRef(), _1.__externalRCRef()); return () }() }
+}() }()
+    return { _result; return true }()
+}
+
+@_cdecl("Registry_registerUpperBound__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse_swift")
+package func Registry_registerUpperBound__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer, _ callback: Swift.UnsafeMutableRawPointer) -> Swift.Bool {
+    let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: main.Registry.Type.self) as! any main.Registry
+    let _result: Swift.Void = _self.registerUpperBound(callback: {
+    let pointerToBlock = KotlinRuntime.KotlinBase(__externalRCRefUnsafe: callback, options: .asBestFittingWrapper)
+    return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(pointerToBlock.__externalRCRef(), _1.__externalRCRef()); return () }() }
+}())
+    return { _result; return true }()
+}
+
 @_cdecl("StringProducer_produce__reverse_swift")
 package func StringProducer_produce__reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer) -> Swift.String {
     let _self = main.StringProducer.__createClassWrapper(externalRCRef: `self`)
     let _result: Swift.String = _self.produce()
+    return _result
+}
+
+@_cdecl("main_internal_functional_type_callee_SwiftU2EArrayU3CSwiftU2EStringU3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
+package func main_internal_functional_type_callee_SwiftU2EArrayU3CSwiftU2EStringU3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__(_ pointerToClosure: Swift.UnsafeMutableRawPointer) -> Any {
+    let _result: Swift.Array<Swift.String> = (Unmanaged<AnyObject>.fromOpaque(pointerToClosure).takeUnretainedValue() as! () -> Swift.Array<Swift.String>)()
     return _result
 }
 
@@ -610,9 +820,21 @@ package func main_internal_functional_type_callee_SwiftU2EBool__TypesOfArguments
     return _result
 }
 
+@_cdecl("main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____")
+package func main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____(_ pointerToClosure: Swift.UnsafeMutableRawPointer, _ _1: Any) -> Swift.Bool {
+    let _result: Swift.Void = (Unmanaged<AnyObject>.fromOpaque(pointerToClosure).takeUnretainedValue() as! (Swift.Array<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>) -> Swift.Void)(_1 as! Swift.Array<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>)
+    return { _result; return true }()
+}
+
 @_cdecl("main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__")
 package func main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(_ pointerToClosure: Swift.UnsafeMutableRawPointer, _ _1: Swift.UnsafeMutableRawPointer) -> Swift.Bool {
     let _result: Swift.Void = (Unmanaged<AnyObject>.fromOpaque(pointerToClosure).takeUnretainedValue() as! (main.Box) -> Swift.Void)(main.Box.__createClassWrapper(externalRCRef: _1))
+    return { _result; return true }()
+}
+
+@_cdecl("main_internal_functional_type_callee_context1_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__")
+package func main_internal_functional_type_callee_context1_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(_ pointerToClosure: Swift.UnsafeMutableRawPointer, _ ctx0: Swift.UnsafeMutableRawPointer) -> Swift.Bool {
+    let _result: Swift.Void = (Unmanaged<AnyObject>.fromOpaque(pointerToClosure).takeUnretainedValue() as! (main.Box) -> Swift.Void)((main.Box.__createClassWrapper(externalRCRef: ctx0)))
     return { _result; return true }()
 }
 

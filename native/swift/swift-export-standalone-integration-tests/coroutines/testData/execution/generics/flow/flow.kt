@@ -28,3 +28,17 @@ private val state = MutableStateFlow("init")
 fun stateFlow(): StateFlow<String> = state
 fun setState(value: String) { state.value = value }
 fun stateNothing(): StateFlow<Nothing?> = MutableStateFlow(null)
+
+// FILE: UnitFlowParameter.kt
+// `Flow<Unit>` parameters are exported, as `KotlinTypedFlow<any _KotlinBridgeable>`.
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.count
+import kotlinx.coroutines.flow.flowOf
+
+fun flowOfUnits(): Flow<Unit> = flowOf(Unit, Unit)
+fun stateFlowOfUnit(): StateFlow<Unit> = MutableStateFlow(Unit)
+
+suspend fun countUnits(flow: Flow<Unit>): Int = flow.count()
+fun holdsUnit(flow: StateFlow<Unit>): Boolean = flow.value == Unit

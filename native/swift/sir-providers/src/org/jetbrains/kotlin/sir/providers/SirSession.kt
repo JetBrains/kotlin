@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.KaUsualClassType
@@ -101,6 +102,10 @@ public interface SirSession :
             )
         }
 
+    context(ka: KaSession)
+    override fun KaClassType.typeParametersKeptInSwift(): Set<KaTypeParameterSymbol> =
+        with(typeProvider) { this@typeParametersKeptInSwift.typeParametersKeptInSwift() }
+
     @Deprecated("Use this.sirAvailability instead", ReplaceWith("this.sirAvailability(ktAnalysisSession)"))
     @Suppress("DEPRECATION")
     override fun KaDeclarationSymbol.sirVisibility(ktAnalysisSession: KaSession): SirVisibility? =
@@ -116,8 +121,6 @@ public interface SirSession :
         with(customTypeTranslator) { isFqNameSupported(fqName) }
 
     public fun isClassIdSupported(classId: ClassId): Boolean = isFqNameSupported(classId.asSingleFqName())
-
-    public fun isTypeSupported(type: KaType): Boolean = type is KaClassType && isClassIdSupported(type.classId)
 
     context(kaSession: KaSession)
     override fun KaUsualClassType.toSirTypeBridge(ctx: TypeTranslationCtx): SirCustomTypeTranslator.BridgeWrapper? =
@@ -414,6 +417,17 @@ public interface SirTypeProvider {
         processTypeImports: (List<SirImport>) -> Unit,
         requiresHashableAsAny: Boolean = false,
     ): SirType
+
+    /**
+     * Returns the type parameters whose arguments [translateType] keeps in the Swift type of this type,
+     * so that a value coming from Swift proves them. Swift erases the arguments of all other type parameters:
+     * ```kotlin
+     * List<String>         // Swift: [String], so `E` is kept
+     * Box<String>          // Swift: Box, so a Box from Swift can hold anything
+     * ```
+     */
+    context(ka: KaSession)
+    public fun KaClassType.typeParametersKeptInSwift(): Set<KaTypeParameterSymbol>
 }
 
 context(ka: KaSession, sir: SirSession)
@@ -423,6 +437,9 @@ public fun KaType.translateType(
     reportUnsupportedType: () -> Nothing,
     processTypeImports: (List<SirImport>) -> Unit,
 ): SirType = with(sir) { translateType(position, reportErrorType, reportUnsupportedType, processTypeImports) }
+
+context(ka: KaSession, sir: SirSession)
+public fun KaClassType.typeParametersKeptInSwift(): Set<KaTypeParameterSymbol> = with(sir) { typeParametersKeptInSwift() }
 
 context(kaSession: KaSession, sir: SirSession)
 public fun KaUsualClassType.toSirTypeBridge(ctx: TypeTranslationCtx): SirCustomTypeTranslator.BridgeWrapper? =

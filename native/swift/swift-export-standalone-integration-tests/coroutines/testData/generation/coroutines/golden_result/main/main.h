@@ -33,7 +33,13 @@ _Bool main_internal_functional_type_callee_async_SwiftU2EInt32__TypesOfArguments
 
 _Bool main_internal_functional_type_callee_async_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * pointerToClosure, void * continuation, void * exception, void * cancellation);
 
+void * _Nullable Box_t_get(void * self);
+
 _Bool FunctionalInterfaceWithSuspendFunction_emit(void * self, void * continuation, void * exception, void * cancellation);
+
+void * __root___Box_init_allocate();
+
+_Bool __root___Box_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(void * __kt, void * _Nullable t);
 
 void * __root___Foo_init_allocate();
 
@@ -49,6 +55,12 @@ _Bool __root___closure_returning_flow__TypesOfArguments__U28anyU20KotlinCoroutin
 
 _Bool __root___consume_flow__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_main_Foo___(void * flow);
 
+_Bool __root___consume_flow_of_unit__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_anyU20KotlinRuntimeSupport__KotlinBridgeable___(void * flow);
+
+_Bool __root___consume_flow_of_upper_bound_boxes__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_main_Box___(void * flow);
+
+_Bool __root___consume_state_flow_of_unit__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedStateFlow_anyU20KotlinRuntimeSupport__KotlinBridgeable___(void * flow);
+
 void * __root___demo();
 
 void * __root___flowFoo_get();
@@ -60,6 +72,8 @@ void * __root___flowOfUnit();
 void * __root___mutableStateFlowOfUnit();
 
 void * __root___produce_flow();
+
+void * __root___produce_flow_of_unsupported_type();
 
 void * __root___produce_function();
 

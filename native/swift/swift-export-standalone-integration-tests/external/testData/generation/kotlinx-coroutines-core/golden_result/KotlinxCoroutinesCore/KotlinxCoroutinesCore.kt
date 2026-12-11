@@ -651,17 +651,6 @@ public fun kotlinx_coroutines_Delay_invokeOnTimeout__TypesOfArguments__Swift_Int
     return kotlin.native.internal.ref.dereferenceExternalRCRef(_result) as kotlinx.coroutines.DisposableHandle
 }
 
-@ImportedBridge("kotlinx_coroutines_Delay_scheduleResumeAfterDelay__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_CancellableContinuation____reverse_swift")
-internal external fun kotlinx_coroutines_Delay_scheduleResumeAfterDelay__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_CancellableContinuation____reverse_swift(self: kotlin.native.internal.NativePtr, timeMillis: Long, continuation: kotlin.native.internal.NativePtr): Boolean
-
-@BindReverseBridgeToMethod(kotlinx.coroutines.Delay::class, "scheduleResumeAfterDelay")
-public fun kotlinx_coroutines_Delay_scheduleResumeAfterDelay__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_CancellableContinuation____reverse(self: kotlinx.coroutines.Delay, timeMillis: Long, continuation: kotlinx.coroutines.CancellableContinuation<kotlin.Any?>): Unit {
-    val __self = kotlin.native.internal.ref.createRetainedExternalRCRef(self)
-    val __continuation = kotlin.native.internal.ref.createRetainedExternalRCRef(continuation)
-    val _result = kotlinx_coroutines_Delay_scheduleResumeAfterDelay__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_CancellableContinuation____reverse_swift(__self, timeMillis, __continuation)
-    return run<Unit> { _result }
-}
-
 @ImportedBridge("kotlinx_coroutines_DisposableHandle_dispose__reverse_swift")
 internal external fun kotlinx_coroutines_DisposableHandle_dispose__reverse_swift(self: kotlin.native.internal.NativePtr): Boolean
 
@@ -2388,16 +2377,6 @@ public fun kotlinx_coroutines_Delay_invokeOnTimeout__TypesOfArguments__Swift_Int
     val __context = kotlin.native.internal.ref.dereferenceExternalRCRef(context) as kotlin.coroutines.CoroutineContext
     val _result = __self.invokeOnTimeout(__timeMillis, __block, __context)
     return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
-}
-
-@ExportedBridge("kotlinx_coroutines_Delay_scheduleResumeAfterDelay__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_CancellableContinuation__")
-@OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
-public fun kotlinx_coroutines_Delay_scheduleResumeAfterDelay__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_CancellableContinuation__(self: kotlin.native.internal.NativePtr, timeMillis: Long, continuation: kotlin.native.internal.NativePtr): Boolean {
-    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as kotlinx.coroutines.Delay
-    val __timeMillis = timeMillis
-    val __continuation = kotlin.native.internal.ref.dereferenceExternalRCRef(continuation) as kotlinx.coroutines.CancellableContinuation<kotlin.Any?>
-    __self.scheduleResumeAfterDelay(__timeMillis, __continuation)
-    return true
 }
 
 @ExportedBridge("kotlinx_coroutines_Dispatchers_Default_get")
