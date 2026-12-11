@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.diagnostics
 /** A registry of the implementations of [PositioningStrategyKind]s for a concrete parse tree. */
 abstract class PositioningStrategyRegistry<S : PositioningStrategy> {
     val kindToStrategy: Map<PositioningStrategyKind, S>
-        field: MutableMap<PositioningStrategyKind, S> = mutableMapOf()
+        field: LinkedHashMap<PositioningStrategyKind, S> = linkedMapOf()
 
     operator fun get(kind: PositioningStrategyKind): S =
         kindToStrategy[kind] ?: error("No strategy is registered in ${this::class.simpleName} for ${kind::class.simpleName}")
