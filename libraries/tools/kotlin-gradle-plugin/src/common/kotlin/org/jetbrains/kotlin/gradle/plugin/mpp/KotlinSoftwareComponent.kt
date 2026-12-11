@@ -32,8 +32,6 @@ abstract class KotlinSoftwareComponent(
 
     override fun getName(): String = name
 
-
-    internal val uklibUsages: CompletableFuture<List<DefaultKotlinUsageContext>> = CompletableFuture()
     internal val referencedSoftwareComponents: CompletableFuture<List<SoftwareComponent>> = CompletableFuture()
     internal val embeddedSoftwareComponents: CompletableFuture<List<SoftwareComponent>> = CompletableFuture()
 
@@ -59,7 +57,6 @@ abstract class KotlinSoftwareComponent(
             for (component in embeddedSoftwareComponents.getOrThrow()) {
                 addAll((component as SoftwareComponentInternal).usages)
             }
-            addAll(uklibUsages.getOrThrow())
         }.also {
             it.suppressPomMetadataWarningsIfNecessary()
         }

@@ -7,9 +7,7 @@ package org.jetbrains.kotlin.gradle.plugin.mpp
 
 import org.gradle.api.artifacts.component.ComponentSelector
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
-import org.gradle.api.attributes.Attribute
 import org.jetbrains.kotlin.gradle.cache.KotlinGradleTaskExecutionCache
-import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.utils.LazyResolvedConfigurationComponent
 import org.jetbrains.kotlin.gradle.utils.LazyResolvedConfigurationWithArtifacts
 import org.jetbrains.kotlin.gradle.utils.dependencyArtifactsOrNull
@@ -36,7 +34,6 @@ internal data class SourceSetVisibilityResult(
 
 internal class SourceSetVisibilityProvider(
     private val projectId: String,
-    private val resolveWithLenientPSMResolutionScheme: Boolean,
     private val allowMatchingByRequestedCoordinates: Boolean,
     private val cache: KotlinGradleTaskExecutionCache,
 ) {
@@ -86,24 +83,6 @@ internal class SourceSetVisibilityProvider(
                     .orEmpty()
                     .let(::addAll)
             }
-        }.filter {
-            // Pre lenient resolve logic
-            if (!resolveWithLenientPSMResolutionScheme) return@filter true
-            /**
-             * Detect that platform compilation's resolvedDependenciesConfiguration resolved metadata variant as a fallback
-             *
-             * This likely means that the dependency is missing the target of the platform compilation and we must therefore not
-             * see this dependency in the resulting list.
-             *
-             * @see [UklibResolutionTestsWithMockComponents] and [KmpResolutionIT]
-             */
-            val platformCompilationResolvedToMetadataJarVariant = it.resolvedVariant.attributes.getAttribute(
-                KotlinPlatformType.attribute
-            ) == KotlinPlatformType.common || it.resolvedVariant.attributes.getAttribute(
-                Attribute.of(KotlinPlatformType.attribute.name, String::class.java)
-            ) == KotlinPlatformType.common.name
-
-            return@filter !platformCompilationResolvedToMetadataJarVariant
         }.ifEmpty { return null }
 
         return resolvedPlatformDependencies.map { resolvedPlatformDependency ->

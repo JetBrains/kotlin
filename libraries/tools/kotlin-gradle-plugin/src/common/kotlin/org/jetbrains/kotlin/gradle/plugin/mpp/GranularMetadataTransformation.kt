@@ -20,10 +20,6 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
 import org.jetbrains.kotlin.gradle.cache.KotlinGradleTaskExecutionCache
 import org.jetbrains.kotlin.gradle.cache.kotlinGradleTaskExecutionCache
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.metadataFragmentAttributes
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.serialization.deserializeUklibFromDirectory
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.consumption.isFromUklib
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.consumption.resolveCompilationClasspathForConsumer
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtensionOrNull
@@ -37,7 +33,6 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.archive.KarLayout
 import org.jetbrains.kotlin.gradle.plugin.mpp.internal.projectStructureMetadataResolvedConfiguration
 import org.jetbrains.kotlin.gradle.plugin.mpp.publishing.KotlinProjectCoordinatesData
 import org.jetbrains.kotlin.gradle.plugin.mpp.publishing.consumeRootModuleCoordinates
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.consumption.KmpResolutionStrategy
 import org.jetbrains.kotlin.gradle.plugin.sources.internal
 import org.jetbrains.kotlin.gradle.utils.*
 import java.util.*
@@ -157,16 +152,10 @@ internal class GranularMetadataTransformation(
         val transformProjectDependenciesWithSourceSetMetadataOutputs: Boolean,
 
         @get:Input
-        val uklibFragmentAttributes: Set<String>,
-
-        @get:Input
         val computeTransformedLibraryChecksum: Boolean,
 
         @get:Input
         val computeTransformedLibraryVersionChecksum: Boolean,
-
-        @get:Input
-        val kmpResolutionStrategy: KmpResolutionStrategy,
 
         @get:Input
         val allowMatchingByRequestedCoordinates: Boolean,
@@ -189,10 +178,8 @@ internal class GranularMetadataTransformation(
             sourceSetMetadataLocationsOfProjectDependencies = project.kotlinSecondaryVariantsDataSharing
                 .consumeCommonSourceSetMetadataLocations(kotlinSourceSet.internal.resolvableMetadataConfiguration),
             transformProjectDependenciesWithSourceSetMetadataOutputs = transformProjectDependenciesWithSourceSetMetadataOutputs,
-            uklibFragmentAttributes = kotlinSourceSet.metadataFragmentAttributes.map { it.convertToStringForConsumption() }.toSet(),
             computeTransformedLibraryChecksum = project.kotlinPropertiesProvider.computeTransformedLibraryChecksum,
             computeTransformedLibraryVersionChecksum = project.kotlinPropertiesProvider.computeTransformedLibraryVersionChecksum,
-            kmpResolutionStrategy = project.kotlinPropertiesProvider.kmpResolutionStrategy,
             allowMatchingByRequestedCoordinates = project.kotlinPropertiesProvider.allowMatchingByRequestedCoordinatesInGMDT.get(),
             cache = project.kotlinGradleTaskExecutionCache
         )
@@ -208,7 +195,6 @@ internal class GranularMetadataTransformation(
 
     private val sourceSetVisibilityProvider = SourceSetVisibilityProvider(
         projectId = params.projectId,
-        resolveWithLenientPSMResolutionScheme = params.kmpResolutionStrategy == KmpResolutionStrategy.InterlibraryUklibAndPSMResolution_PreferUklibs,
         allowMatchingByRequestedCoordinates = params.allowMatchingByRequestedCoordinates,
         cache = params.cache.get()
     )
@@ -316,85 +302,17 @@ internal class GranularMetadataTransformation(
         // when a source set is a leaf, then we might get multiple artifacts in such a case we must return KeepOriginal
 
         // Make sure that resolved metadata artifact is actually Multiplatform one
-        if (artifact.variant.attributes.containsCompositeMetadataJarAttributes) {
-            return processPSMDependency(
+        return if (artifact.variant.attributes.containsCompositeMetadataJarAttributes) {
+            processPSMDependency(
                 artifact,
                 dependency,
                 module,
                 moduleId,
                 sourceSetsVisibleInParents
             )
-        } else if (artifact.isFromUklib) {
-            return processUklibDependency(
-                artifact,
-                dependency,
-                sourceSetsVisibleInParents,
-                params.uklibFragmentAttributes,
-            )
         } else {
-            return MetadataDependencyResolution.KeepOriginalDependency(module)
+            MetadataDependencyResolution.KeepOriginalDependency(module)
         }
-    }
-
-    private fun processUklibDependency(
-        unpackedUklibDirectory: ResolvedArtifactResult,
-        dependency: ResolvedDependencyResult,
-        sourceSetsVisibleInParents: Set<String>,
-        uklibFragmentAttributes: Set<String>,
-    ): MetadataDependencyResolution {
-        if (uklibFragmentAttributes.size < 2) error(
-            "Source set ${params.sourceSetName} with attributes ${uklibFragmentAttributes} is expected to have at least two attributes for proper visibility inference"
-        )
-
-        val uklibDependency = deserializeUklibFromDirectory(unpackedUklibDirectory.file)
-
-        val allVisibleFragments = uklibDependency.module.resolveCompilationClasspathForConsumer(
-            attributes = uklibFragmentAttributes,
-        )
-        val fragmentsVisibleByThisSourceSet = allVisibleFragments.filterNot {
-            it.identifier in sourceSetsVisibleInParents
-        }
-
-        val moduleVersion = dependency.selected.moduleVersion
-        val isProjectDependency = dependency.selected.id is ProjectComponentIdentifier
-        val metadataProvider: MetadataDependencyResolution.ChooseVisibleSourceSets.MetadataProvider
-        if (isProjectDependency) {
-            metadataProvider = ProjectMetadataProvider(
-                uklibDependency.module.fragments.associate {
-                    it.identifier to SourceSetMetadataOutputs(
-                        params.objects.fileCollection().from(
-                            it.files
-                        )
-                    )
-                }
-            )
-        } else {
-            metadataProvider = ArtifactMetadataProvider(
-                UklibCompositeMetadataArtifact(
-                    UklibCompositeMetadataArtifact.ModuleId(
-                        moduleVersion?.group ?: "unspecified",
-                        moduleVersion?.name ?: "unspecified",
-                        moduleVersion?.version ?: "unspecified",
-                    ),
-                    uklibDependency.module.fragments.toList(),
-                    params.computeTransformedLibraryChecksum,
-                    params.computeTransformedLibraryVersionChecksum,
-                )
-            )
-        }
-
-        return MetadataDependencyResolution.ChooseVisibleSourceSets(
-            dependency = dependency.selected,
-            projectStructureMetadata = null,
-            allVisibleSourceSetNames = allVisibleFragments.map {
-                it.identifier
-            }.toSet(),
-            visibleSourceSetNamesExcludingDependsOn = fragmentsVisibleByThisSourceSet.map {
-                it.identifier
-            }.toSet(),
-            visibleTransitiveDependencies = dependency.selected.dependencies.filterIsInstance<ResolvedDependencyResult>().toSet(),
-            metadataProvider = metadataProvider,
-        )
     }
 
     private fun processPSMDependency(
@@ -442,8 +360,6 @@ internal class GranularMetadataTransformation(
             .filterIsInstance<ResolvedDependencyResult>()
             .filterTo(mutableSetOf()) {
                 it.toModuleDependencyIdentifier() in requestedTransitiveDependencies
-                        // Don't filter dependencies in PSM with the lenient resolution model. This is slightly incorrect, but means we see transitive dependencies as in interlibrary dependencies
-                        || params.kmpResolutionStrategy == KmpResolutionStrategy.InterlibraryUklibAndPSMResolution_PreferUklibs
             }
 
         if (params.sourceSetName in params.platformCompilationSourceSets && !isResolvedToProject)

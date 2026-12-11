@@ -19,7 +19,6 @@ import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.consumption.KmpResolutionStrategy
 import org.jetbrains.kotlin.gradle.plugin.sources.internal
 import org.jetbrains.kotlin.gradle.tasks.dependsOn
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
@@ -113,20 +112,13 @@ abstract class MetadataDependencyTransformationTask
         flatMap { resolution ->
             when (resolution) {
                 is MetadataDependencyResolution.ChooseVisibleSourceSets -> resolution.toTransformedLibrariesRecords()
-                is MetadataDependencyResolution.KeepOriginalDependency -> when (transformationParameters.kmpResolutionStrategy) {
-                    /**
-                     * We probably actually want:
-                     * is MetadataDependencyResolution.KeepOriginalDependency -> emptyList()
-                     *
-                     * in both cases
-                     *
-                     * This used to resolve pre-HMPP metadata jar, but now it just leaks files to metadata compilation classpath
-                     *
-                     * This is especially problematic for lenient resolution
-                     */
-                    KmpResolutionStrategy.InterlibraryUklibAndPSMResolution_PreferUklibs -> emptyList()
-                    KmpResolutionStrategy.StandardKMPResolution -> resolution.toTransformedLibrariesRecords()
-                }
+                /**
+                 * We probably actually want:
+                 * is MetadataDependencyResolution.KeepOriginalDependency -> emptyList()
+                 *
+                 * This used to resolve pre-HMPP metadata jar, but now it just leaks files to metadata compilation classpath
+                 */
+                is MetadataDependencyResolution.KeepOriginalDependency -> resolution.toTransformedLibrariesRecords()
                 is MetadataDependencyResolution.Exclude -> emptyList()
             }
         }
