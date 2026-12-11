@@ -13,6 +13,7 @@ import kotlin.test.assertTrue
 class Randoms {
     @Sample
     fun defaultRandom() {
+        // When Random used as an object, it's a shortcut to Random.Default.
         val randomValues = List(10) { Random.nextInt(0, 100) }
         // prints new sequence every time
         println(randomValues)

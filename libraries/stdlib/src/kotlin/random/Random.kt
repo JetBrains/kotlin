@@ -14,13 +14,18 @@ import kotlin.math.nextDown
  *
  * The companion object [Random.Default] is the default instance of [Random].
  *
- * To get a seeded instance of random generator use [Random] function.
+ * To get a seeded instance of random generator use `Random` functions accepting an `Int` or a `Long` seed.
  *
  * @sample samples.random.Randoms.defaultRandom
  */
 @SinceKotlin("1.3")
-public abstract class Random {
-
+public abstract class Random
+/**
+ * The companion object [Random.Default] is the default instance of [Random].
+ *
+ * To get a seeded instance of random generator use `Random` functions accepting an `Int` or a `Long` seed.
+ */
+public constructor() {
     /**
      * Gets the next random [bitCount] number of bits.
      *
@@ -269,7 +274,20 @@ public abstract class Random {
     /**
      * The default random number generator.
      *
-     * This generator is thread-safe, its methods can be invoked from multiple threads.
+     * The algorithm, period, and entropy source are not a part of the API contract and may differ between Kotlin versions and platforms.
+     *
+     * **Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
+     * properties is required.**
+     *
+     * For security-sensitive purposes, use a cryptographic random number generator provided by the target platform.
+     * When particular statistical properties are required, use a PRNG implementation that explicitly documents those properties.
+     *
+     * **This generator is thread-safe**, its methods can be invoked from multiple threads. The thread safety is achieved by:
+     * - JVM: thread local storage
+     * - Native: thread local storage
+     * - JS and Wasm: not applicable
+     * Note that the way thread safety is achieved may change at any moment. If a certain thread safety approach is desirable (or not
+     * desirable), use a PRNG implementation that explicitly documents its thread safety approach.
      *
      * @sample samples.random.Randoms.defaultRandom
      */
@@ -312,12 +330,18 @@ public abstract class Random {
 /**
  * Returns a repeatable random number generator seeded with the given [seed] `Int` value.
  *
+ * The algorithm and period of the returned generator are not part of the API contract.
+ *
  * Two generators with the same seed produce the same sequence of values within the same version of Kotlin runtime.
+ * Future versions of Kotlin may change the implementation and therefore produce a different sequence for the same seed.
  *
- * *Note:* Future versions of Kotlin may change the algorithm of this seeded number generator so that it will return
- * a sequence of values different from the current one for a given seed.
+ * **Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
+ * properties is required.**
  *
- * The returned generator is NOT thread-safe. Do not invoke it from multiple threads without proper synchronization.
+ * For security-sensitive purposes, use a cryptographic random number generator provided by the target platform.
+ * When particular statistical properties are required, use a PRNG implementation that explicitly documents those properties.
+ *
+ * **The returned generator is NOT thread-safe**. Do not invoke it from multiple threads without proper synchronization.
  *
  * @sample samples.random.Randoms.seededRandom
  */
@@ -327,12 +351,20 @@ public fun Random(seed: Int): Random = XorWowRandom(seed, seed.shr(31))
 /**
  * Returns a repeatable random number generator seeded with the given [seed] `Long` value.
  *
+ * The algorithm and period of the returned generator are not part of the API contract.
+ *
  * Two generators with the same seed produce the same sequence of values within the same version of Kotlin runtime.
+ * For [seed] values within `Int.MIN_VALUE..Int.MAX_VALUE`, the returned generator is equivalent to the one returned by the `Int` seed
+ * overload.
+ * Future versions of Kotlin may change the implementation and therefore produce a different sequence for the same seed.
  *
- * *Note:* Future versions of Kotlin may change the algorithm of this seeded number generator so that it will return
- * a sequence of values different from the current one for a given seed.
+ * **Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
+ * properties is required.**
  *
- * The returned generator is NOT thread-safe. Do not invoke it from multiple threads without proper synchronization.
+ * For security-sensitive purposes, use a cryptographic random number generator provided by the target platform.
+ * When particular statistical properties are required, use a PRNG implementation that explicitly documents those properties.
+ *
+ * **The returned generator is NOT thread-safe**. Do not invoke it from multiple threads without proper synchronization.
  *
  * @sample samples.random.Randoms.seededRandom
  */
