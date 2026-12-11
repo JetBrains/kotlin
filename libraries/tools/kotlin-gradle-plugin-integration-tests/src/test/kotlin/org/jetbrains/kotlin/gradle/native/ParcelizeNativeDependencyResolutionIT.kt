@@ -41,14 +41,6 @@ class ParcelizeNativeDependencyResolutionIT : KGPBaseTest() {
             buildScriptInjection {
                 kotlinMultiplatform.apply {
                     iosX64()
-                    @Suppress("DEPRECATION")
-                    androidNativeArm32()
-                    @Suppress("DEPRECATION")
-                    androidNativeArm64()
-                    @Suppress("DEPRECATION")
-                    androidNativeX86()
-                    @Suppress("DEPRECATION")
-                    androidNativeX64()
                 }
 
                 val runtimeArtifacts = project.files(kotlinMultiplatform.targets.filterIsInstance<KotlinNativeTarget>().map { target ->
@@ -73,9 +65,7 @@ class ParcelizeNativeDependencyResolutionIT : KGPBaseTest() {
             build("resolveParcelizeRuntime")
 
             assertEquals(
-                listOf("iosX64", "androidNativeArm32", "androidNativeArm64", "androidNativeX86", "androidNativeX64")
-                    .map { target -> "parcelize-runtime-${target}Main-$KOTLIN_VERSION.klib" }
-                    .sorted(),
+                listOf("parcelize-runtime-iosX64Main-$KOTLIN_VERSION.klib"),
                 projectPath.resolve("build/parcelize-runtime-artifacts.txt").readLines(),
             )
         }
