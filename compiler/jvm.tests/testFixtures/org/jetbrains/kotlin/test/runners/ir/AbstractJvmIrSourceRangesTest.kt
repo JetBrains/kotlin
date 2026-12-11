@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_KT_IR
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_SOURCE_RANGES_IR
+import org.jetbrains.kotlin.test.runners.codegen.FirKmpTreeCodegenTest
 
 abstract class AbstractJvmIrSourceRangesTest(parser: FirParser) : AbstractJvmIrTextTest(parser) {
     override fun configure(builder: TestConfigurationBuilder) {
@@ -24,4 +25,6 @@ abstract class AbstractJvmIrSourceRangesTest(parser: FirParser) : AbstractJvmIrT
     }
 }
 
+@FirKmpTreeCodegenTest
+open class AbstractFirKmpTreeJvmIrSourceRangesTest : AbstractJvmIrSourceRangesTest(FirParser.KmpTree)
 open class AbstractFirLightTreeJvmIrSourceRangesTest : AbstractJvmIrSourceRangesTest(FirParser.LightTree)

@@ -39,4 +39,6 @@ abstract class AbstractLocalVariableTestBase(val parser: FirParser) : AbstractKo
     }
 }
 
+@FirKmpTreeCodegenTest
+open class AbstractFirKmpTreeLocalVariableTest : AbstractLocalVariableTestBase(FirParser.KmpTree)
 open class AbstractFirLightTreeLocalVariableTest : AbstractLocalVariableTestBase(FirParser.LightTree)

@@ -77,3 +77,10 @@ open class AbstractFirLightTreeBlackBoxCodegenTest : AbstractJvmBlackBoxCodegenT
  */
 @FirPsiCodegenTest
 open class AbstractFirPsiBlackBoxCodegenTest : AbstractJvmBlackBoxCodegenTestBase(FirParser.Psi)
+
+/**
+ * Checks that the code built from the KMP parse tree behaves the same as the code built from the light tree.
+ * The suite is as large as the LightTree one, so it's run only nightly.
+ */
+@FirKmpTreeCodegenTest
+open class AbstractFirKmpTreeBlackBoxCodegenTest : AbstractJvmBlackBoxCodegenTestBase(FirParser.KmpTree)
