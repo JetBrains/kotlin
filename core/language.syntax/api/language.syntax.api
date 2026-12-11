@@ -28,6 +28,15 @@ public final class org/jetbrains/kotlin/syntax/KDocSyntaxTokenIds {
 	public static final field TEXT I
 }
 
+public final class org/jetbrains/kotlin/syntax/KotlinSyntaxIdSets {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/syntax/KotlinSyntaxIdSets;
+	public final fun getMODALITY_MODIFIERS-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getUNWRAPPABLE_TOKEN_TYPES-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getVAL_VAR-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getVISIBILITY_MODIFIERS-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getWHITE_SPACE_OR_COMMENT_BIT_SET-HaaH9gk ()Ljava/util/BitSet;
+}
+
 public final class org/jetbrains/kotlin/syntax/KotlinSyntaxNodeTypeIds {
 	public static final field ANNOTATED_EXPRESSION I
 	public static final field ANNOTATION I
@@ -313,6 +322,30 @@ public final class org/jetbrains/kotlin/syntax/KotlinSyntaxTokenIds {
 
 public final class org/jetbrains/kotlin/syntax/SyntaxIdKt {
 	public static final field SYNTAX_IDS_COUNT I
+}
+
+public final class org/jetbrains/kotlin/syntax/SyntaxIdSet : java/lang/Iterable, kotlin/jvm/internal/markers/KMappedMarker {
+	public static final field Companion Lorg/jetbrains/kotlin/syntax/SyntaxIdSet$Companion;
+	public static final synthetic fun box-impl (Ljava/util/BitSet;)Lorg/jetbrains/kotlin/syntax/SyntaxIdSet;
+	public final fun contains (I)Z
+	public static final fun contains-impl (Ljava/util/BitSet;I)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/util/BitSet;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/util/BitSet;Ljava/util/BitSet;)Z
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/util/BitSet;)I
+	public fun iterator ()Ljava/util/Iterator;
+	public static fun iterator-impl (Ljava/util/BitSet;)Ljava/util/Iterator;
+	public final fun plus (I)Lorg/jetbrains/kotlin/syntax/SyntaxIdSet;
+	public static final fun plus-ugksro4 (Ljava/util/BitSet;I)Ljava/util/BitSet;
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/util/BitSet;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/util/BitSet;
+}
+
+public final class org/jetbrains/kotlin/syntax/SyntaxIdSet$Companion {
+	public final fun of ([I)Lorg/jetbrains/kotlin/syntax/SyntaxIdSet;
+	public final fun of-ugksro4 ([I)Ljava/util/BitSet;
 }
 
 public final class org/jetbrains/kotlin/syntax/SyntaxIdUtilsKt {

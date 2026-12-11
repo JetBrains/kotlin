@@ -16,6 +16,11 @@ plugins {
 kotlin {
     explicitApi()
 
+    compilerOptions {
+        // `BitSet` is an `expect` class
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     @OptIn(ExperimentalAbiValidation::class)
     abiValidation()
 
@@ -37,6 +42,24 @@ kotlin {
             }
             kotlin {
                 srcDir("common/src")
+            }
+        }
+        getByName("commonTest") {
+            dependencies {
+                implementation(kotlinTest())
+            }
+            kotlin {
+                srcDir("common/test")
+            }
+        }
+        getByName("jvmMain") {
+            kotlin {
+                srcDir("jvm/src")
+            }
+        }
+        getByName("wasmJsMain") {
+            kotlin {
+                srcDir("wasmJs/src")
             }
         }
         getByName("jvmTest") {
