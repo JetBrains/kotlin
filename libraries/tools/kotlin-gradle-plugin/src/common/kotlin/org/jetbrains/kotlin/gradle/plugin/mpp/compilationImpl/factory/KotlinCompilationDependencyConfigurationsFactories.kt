@@ -7,6 +7,9 @@ package org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.factory
 
 import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.Usage
+import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
+import org.jetbrains.kotlin.gradle.internal.alignCompilerPluginClasspathVersionsIfEnabled
+import org.jetbrains.kotlin.gradle.internal.properties.nativeProperties
 import org.jetbrains.kotlin.gradle.plugin.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaTarget
@@ -35,6 +38,17 @@ internal sealed class DefaultKotlinCompilationDependencyConfigurationsFactory :
     object WithoutRuntime : DefaultKotlinCompilationDependencyConfigurationsFactory() {
         override fun create(target: KotlinTarget, compilationName: String): KotlinCompilationConfigurationsContainer {
             return KotlinCompilationDependencyConfigurationsContainer(target, compilationName, withRuntime = false)
+        }
+    }
+
+    object SharedNative : DefaultKotlinCompilationDependencyConfigurationsFactory() {
+        override fun create(target: KotlinTarget, compilationName: String): KotlinCompilationConfigurationsContainer {
+            return KotlinCompilationDependencyConfigurationsContainer(
+                target,
+                compilationName,
+                withRuntime = false,
+                compiledByNativeCompiler = true,
+            )
         }
     }
 }
@@ -115,6 +129,7 @@ private fun KotlinCompilationDependencyConfigurationsContainer(
         target.disambiguationClassifier,
         compilationName
     ),
+    compiledByNativeCompiler: Boolean = target.platformType == KotlinPlatformType.native,
 ): KotlinCompilationConfigurationsContainer {
     val compilationCoordinates =
         target.disambiguationClassifier?.let { "${it}/$compilationName" } ?: compilationName
@@ -219,6 +234,11 @@ private fun KotlinCompilationDependencyConfigurationsContainer(
             extendsFrom(target.project.configurations.getByName(NATIVE_COMPILER_PLUGIN_CLASSPATH_CONFIGURATION_NAME))
         } else {
             extendsFrom(target.project.commonKotlinPluginClasspath)
+        }
+        if (compiledByNativeCompiler) {
+            alignCompilerPluginClasspathVersionsIfEnabled(target.project, target.project.nativeProperties.kotlinNativeVersion)
+        } else {
+            alignCompilerPluginClasspathVersionsIfEnabled(target.project, target.project.kotlinExtension.compilerVersion)
         }
         description = "Kotlin compiler plugins for $compilation"
     }
