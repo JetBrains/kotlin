@@ -33,8 +33,8 @@ class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
         val lazyKlibSnapshot = lazyKlibSnapshot(currentEntrySnapshots = listOf(firstKlib, secondKlib))
 
         assertEquals(
-            (firstKlib.klibFileSnapshots + secondKlib.klibFileSnapshots).associate { it.sourceFilePath to it.contentHash },
-            lazyKlibSnapshot.getCurrentKlibSnapshot(OnClasspathDiffComputation).associate { it.sourceFilePath to it.contentHash },
+            (firstKlib.klibFileSnapshots + secondKlib.klibFileSnapshots).associate { it.sourceFilePath to it.contentHashes },
+            lazyKlibSnapshot.getCurrentKlibSnapshot(OnClasspathDiffComputation).associate { it.sourceFilePath to it.contentHashes },
         )
     }
 

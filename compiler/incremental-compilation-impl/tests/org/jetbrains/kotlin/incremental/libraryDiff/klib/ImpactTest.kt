@@ -19,8 +19,8 @@ class ImpactTest {
     private val any = ClassId.fromString("kotlin/Any")
 
     private val snapshots = listOf(
-        snapshot(KlibClassInfo(base, listOf(any))),
-        snapshot(KlibClassInfo(sub, listOf(base, any)), KlibClassInfo(subSub, listOf(sub))),
+        snapshot(KlibClassSnapshot(base, contentHash = 0, listOf(any))),
+        snapshot(KlibClassSnapshot(sub, contentHash = 0, listOf(base, any)), KlibClassSnapshot(subSub, contentHash = 0, listOf(sub))),
     )
 
     @Test
@@ -52,12 +52,10 @@ class ImpactTest {
         assertEquals(emptySet(), reverseResolver.getImpactingClasses(base))
     }
 
-    private fun snapshot(vararg classInfos: KlibClassInfo): KlibFileSnapshot =
+    private fun snapshot(vararg classSnapshots: KlibClassSnapshot): KlibFileSnapshot =
         KlibFileSnapshot(
             packageName = FqName("com.example"),
-            contentHash = 0,
-            classInfos = classInfos.toList(),
-            packageMemberNames = emptySet(),
-            classMemberLevelSnapshot = null,
+            classSnapshots = classSnapshots.toList(),
+            packageSnapshot = KlibPackageSnapshot(FqName("com.example"), contentHash = 0, packageMemberNames = emptySet()),
         )
 }

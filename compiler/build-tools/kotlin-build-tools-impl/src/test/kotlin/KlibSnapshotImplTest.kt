@@ -7,6 +7,7 @@ import org.jetbrains.kotlin.buildtools.internal.klib.KlibFileSnapshotImpl
 import org.jetbrains.kotlin.buildtools.internal.klib.KlibSnapshotImpl
 import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibEntrySnapshot
 import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibFileSnapshot
+import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibPackageSnapshot
 import org.jetbrains.kotlin.name.FqName
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -126,10 +127,8 @@ class KlibSnapshotImplTest {
         val fileSnapshots = files.map {
             KlibFileSnapshot(
                 packageName = FqName(it.first),
-                contentHash = it.second,
-                classInfos = emptyList(),
-                packageMemberNames = emptySet(),
-                classMemberLevelSnapshot = null,
+                classSnapshots = emptyList(),
+                packageSnapshot = KlibPackageSnapshot(FqName(it.first), contentHash = it.second, packageMemberNames = emptySet()),
             )
         }
         return KlibSnapshotImpl(KlibEntrySnapshot(fileSnapshots))
