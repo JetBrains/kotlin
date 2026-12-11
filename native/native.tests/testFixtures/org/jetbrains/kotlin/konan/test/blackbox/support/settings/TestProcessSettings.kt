@@ -220,6 +220,12 @@ sealed class CacheMode {
     abstract val useHeaders: Boolean
     abstract val alias: Alias
 
+    /**
+     * The directories with external libraries (the Gradle dependency caches): with [useIncrementalCompilation]
+     * the libraries located there get monolithic caches instead of the per-file incremental ones.
+     */
+    open val externalLibrariesRoots: Set<File> get() = emptySet()
+
     object WithoutCache : CacheMode() {
         override val useStaticCacheForDistributionLibraries: Boolean = false
         override val useStaticCacheForUserLibraries: Boolean = false
@@ -228,7 +234,7 @@ sealed class CacheMode {
         override val alias = Alias.NO
     }
 
-    object WithIncrementalCache : CacheMode() {
+    class WithIncrementalCache(override val externalLibrariesRoots: Set<File>) : CacheMode() {
         override val useStaticCacheForDistributionLibraries: Boolean = true
         override val useStaticCacheForUserLibraries: Boolean = false
         override val useIncrementalCompilation: Boolean = true
