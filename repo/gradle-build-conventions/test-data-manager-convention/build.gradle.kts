@@ -23,6 +23,7 @@ kotlin {
 
 dependencies {
     implementation(project(":java-flight-recorder"))
+    implementation(project(":project-tests-convention"))
     implementation(project(":test-federation-convention")) {
         isTransitive = false
     }

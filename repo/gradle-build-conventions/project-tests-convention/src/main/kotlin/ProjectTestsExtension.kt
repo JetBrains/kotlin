@@ -144,6 +144,11 @@ abstract class ProjectTestsExtension(val project: Project) {
     // -------------------- testData configuration --------------------
 
     internal abstract val testDataFiles: ListProperty<Directory>
+
+    /** The test data directories declared with [testData]: the tests of the module read no other test data. */
+    val declaredTestData: Provider<List<Directory>>
+        get() = testDataFiles
+
     internal val testDataMap: MutableMap<String, String> = mutableMapOf()
 
     fun testData(isolatedProject: IsolatedProject, relativePath: String) {
