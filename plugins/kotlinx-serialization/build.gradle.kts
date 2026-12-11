@@ -58,6 +58,8 @@ val jsonNativeRuntimeForTests = configurations.create("jsonNativeRuntimeForTests
 
 val serializationPluginForTests = configurations.create("serializationPluginForTests")
 
+val serializationRuntimeVersion = libs.versions.kotlinx.serialization.asProvider().get()
+
 fun DependencyHandlerScope.implicitKotlinApiDependency(notation: String) {
     implicitDependencies(notation) {
         attributes {
@@ -89,13 +91,13 @@ dependencies {
     testFixturesApi(project(":kotlinx-serialization-compiler-plugin.backend"))
     testFixturesApi(project(":kotlinx-serialization-compiler-plugin.cli"))
 
-    testFixturesApi("org.jetbrains.kotlinx:kotlinx-serialization-core:1.9.0")
-    testFixturesApi("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    testFixturesApi("org.jetbrains.kotlinx:kotlinx-serialization-core:$serializationRuntimeVersion")
+    testFixturesApi("org.jetbrains.kotlinx:kotlinx-serialization-json:$serializationRuntimeVersion")
 
-    coreJsIrRuntimeForTests("org.jetbrains.kotlinx:kotlinx-serialization-core:1.9.0") { isTransitive = false }
-    jsonJsIrRuntimeForTests("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0") { isTransitive = false }
-    coreNativeRuntimeForTests("org.jetbrains.kotlinx:kotlinx-serialization-core:1.9.0") { isTransitive = false }
-    jsonNativeRuntimeForTests("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0") { isTransitive = false }
+    coreJsIrRuntimeForTests("org.jetbrains.kotlinx:kotlinx-serialization-core:$serializationRuntimeVersion") { isTransitive = false }
+    jsonJsIrRuntimeForTests("org.jetbrains.kotlinx:kotlinx-serialization-json:$serializationRuntimeVersion") { isTransitive = false }
+    coreNativeRuntimeForTests("org.jetbrains.kotlinx:kotlinx-serialization-core:$serializationRuntimeVersion") { isTransitive = false }
+    jsonNativeRuntimeForTests("org.jetbrains.kotlinx:kotlinx-serialization-json:$serializationRuntimeVersion") { isTransitive = false }
     serializationPluginForTests(project(":kotlinx-serialization-compiler-plugin"))
 
     testRuntimeOnly(intellijCore())
@@ -112,8 +114,8 @@ dependencies {
         "iossimulatorarm64",
         "mingwx64"
     ).forEach {
-        implicitKotlinApiDependency("org.jetbrains.kotlinx:kotlinx-serialization-core-$it:1.9.0")
-        implicitKotlinApiDependency("org.jetbrains.kotlinx:kotlinx-serialization-json-$it:1.9.0")
+        implicitKotlinApiDependency("org.jetbrains.kotlinx:kotlinx-serialization-core-$it:$serializationRuntimeVersion")
+        implicitKotlinApiDependency("org.jetbrains.kotlinx:kotlinx-serialization-json-$it:$serializationRuntimeVersion")
     }
 }
 
