@@ -99,7 +99,7 @@ class GenerateMockRepositoryTest {
 
     private val directMavenComponent = MavenComponent(
         directGradleComponent.group, directGradleComponent.module, directGradleComponent.version,
-        packaging = "uklib",
+        packaging = "jar",
         dependencies = listOf(
             MavenComponent.Dependency(
                 groupId = "foo",
