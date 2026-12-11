@@ -10,19 +10,26 @@ import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain.Companion.js
 import org.jetbrains.kotlin.buildtools.api.klib.KlibSnapshotGranularity
 import org.jetbrains.kotlin.buildtools.api.klib.operations.KlibSnapshottingOperation
+import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain.Companion.wasm
 import org.jetbrains.kotlin.buildtools.tests.compilation.util.btaClassloader
 import org.jetbrains.kotlin.buildtools.tests.defaults.BuildOperationDefaultsTest.Companion.DEFAULT_METRICS_COLLECTOR
-import org.jetbrains.kotlin.testFederation.MustRunOnChangesInJs
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.io.path.Path
 
-@MustRunOnChangesInJs
 class KlibSnapshottingOperationDefaultsTest {
     @Test
     fun testJsDefaultOptions() {
         val kotlinToolchains = KotlinToolchains.loadImplementation(btaClassloader)
         val operation = kotlinToolchains.js.jsKlibSnapshottingOperationBuilder(Path("main.klib")).build()
+        assertEquals(DEFAULT_METRICS_COLLECTOR, operation[BuildOperation.METRICS_COLLECTOR])
+        assertEquals(KlibSnapshotGranularity.FILE_MEMBER_LEVEL, operation[KlibSnapshottingOperation.GRANULARITY])
+    }
+
+    @Test
+    fun testWasmDefaultOptions() {
+        val kotlinToolchains = KotlinToolchains.loadImplementation(btaClassloader)
+        val operation = kotlinToolchains.wasm.wasmKlibSnapshottingOperationBuilder(Path("main.klib")).build()
         assertEquals(DEFAULT_METRICS_COLLECTOR, operation[BuildOperation.METRICS_COLLECTOR])
         assertEquals(KlibSnapshotGranularity.FILE_MEMBER_LEVEL, operation[KlibSnapshottingOperation.GRANULARITY])
     }

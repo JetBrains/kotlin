@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.buildtools.api.wasm
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.getToolchain
+import org.jetbrains.kotlin.buildtools.api.klib.operations.KlibSnapshottingOperation
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmLinkingOperation
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmKlibCompilationOperation
 import java.nio.file.Path
@@ -42,6 +43,19 @@ public interface WasmPlatformToolchain : KotlinToolchains.Toolchain {
      *
      */
     public fun wasmKlibCompilationOperationBuilder(sources: List<Path>, destination: Path): WasmKlibCompilationOperation.Builder
+
+    /**
+     * Creates a build operation for calculating klib snapshots used for detecting changes in incremental compilation.
+     *
+     * Creating klib snapshots is only required in multi-module projects.
+     * Using klib snapshots allows skipping unnecessary recompilation when ABI
+     * changes in dependent modules have no effect on the current module.
+     *
+     * @param klib path to an existing klib
+     * @see org.jetbrains.kotlin.buildtools.api.KotlinToolchains.BuildSession.executeOperation
+     * @since 2.5.20
+     */
+    public fun wasmKlibSnapshottingOperationBuilder(klib: Path): KlibSnapshottingOperation.Builder
 
     public companion object {
         /**
@@ -91,4 +105,23 @@ public inline fun WasmPlatformToolchain.wasmKlibCompilationOperation(
         callsInPlace(builderAction, InvocationKind.EXACTLY_ONCE)
     }
     return wasmKlibCompilationOperationBuilder(sources, destinationKlib).apply(builderAction).build()
+}
+
+/**
+ * Convenience function for creating a [KlibSnapshottingOperation] with options configured by [builderAction].
+ *
+ * @return an immutable `KlibSnapshottingOperation`.
+ * @see WasmPlatformToolchain.wasmKlibSnapshottingOperationBuilder
+ * @since 2.5.20
+ */
+@OptIn(ExperimentalContracts::class)
+@ExperimentalBuildToolsApi
+public inline fun WasmPlatformToolchain.wasmKlibSnapshottingOperation(
+    klib: Path,
+    builderAction: KlibSnapshottingOperation.Builder.() -> Unit = {},
+): KlibSnapshottingOperation {
+    contract {
+        callsInPlace(builderAction, InvocationKind.EXACTLY_ONCE)
+    }
+    return wasmKlibSnapshottingOperationBuilder(klib).apply(builderAction).build()
 }
