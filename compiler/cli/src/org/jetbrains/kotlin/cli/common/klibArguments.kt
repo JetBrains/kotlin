@@ -123,7 +123,8 @@ fun <A : CommonCompilerArguments> A.getZipFileSystemAccessor(
         return null
     }
     return if (cacheLimit > 0) {
-        DisposableZipFileSystemAccessor(cacheLimit).also { Disposer.register(rootDisposable, it) }
+        val clampedLimit = ZipFileSystemCacheableAccessor.clampToOpenFileDescriptorBudget(cacheLimit)
+        DisposableZipFileSystemAccessor(clampedLimit).also { Disposer.register(rootDisposable, it) }
     } else {
         ZipFileSystemInPlaceAccessor
     }
