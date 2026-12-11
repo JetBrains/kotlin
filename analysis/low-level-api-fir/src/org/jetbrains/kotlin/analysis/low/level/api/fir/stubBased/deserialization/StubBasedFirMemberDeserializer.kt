@@ -914,7 +914,9 @@ internal class StubBasedFirMemberDeserializer(
         }
 
         val name = parameter.name
-        this.name = if (name == "_") {
+        // Unnamed context parameters are serialized as `<unused var>`, which stubs show as `_`;
+        // a regular parameter `_` keeps its name, as in `FirMemberDeserializer`
+        this.name = if (kind == FirValueParameterKind.ContextParameter && name == "_") {
             SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
         } else {
             KtPsiUtil.safeName(name)
