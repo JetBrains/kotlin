@@ -7,7 +7,7 @@ class A {
 }
 
 fun test(a: A | MyError, nullable: A?) {
-    a|.suspend { }
+    a|.<!MODIFIER_FORM_FOR_NON_BUILT_IN_SUSPEND!>suspend<!> { }
     nullable?.<!MODIFIER_FORM_FOR_NON_BUILT_IN_SUSPEND!>suspend<!> { }
 }
 

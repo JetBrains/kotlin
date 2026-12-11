@@ -69,7 +69,7 @@ abstract class AbstractLightTreeRawFirBuilder(
             var candidate: LighterASTNode? = null
             forEachChildren {
                 when (it.tokenType) {
-                    DOT, SAFE_ACCESS -> return if (candidate?.elementType != TokenType.ERROR_ELEMENT) candidate else null
+                    DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> return if (candidate?.elementType != TokenType.ERROR_ELEMENT) candidate else null
                     else -> candidate = it
                 }
             }
@@ -81,7 +81,7 @@ abstract class AbstractLightTreeRawFirBuilder(
             var isSelector = false
             forEachChildren {
                 when (it.tokenType) {
-                    DOT, SAFE_ACCESS -> isSelector = true
+                    DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> isSelector = true
                     else -> if (isSelector) {
                         return if (it.elementType != TokenType.ERROR_ELEMENT) it else null
                     }

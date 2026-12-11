@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.lightTree.converter.AbstractTreeRawFirBuilder
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.DOT
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.SAFE_ACCESS
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.kmp.tree.LightNode
@@ -58,7 +59,7 @@ abstract class AbstractMultiplatformParsingRawFirBuilder(
             var candidate: LightNode? = null
             forEachChildren {
                 when (it.tokenType) {
-                    DOT, SAFE_ACCESS -> return if (candidate?.tokenType != ERROR_ELEMENT) candidate else null
+                    DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> return if (candidate?.tokenType != ERROR_ELEMENT) candidate else null
                     else -> candidate = it
                 }
             }
@@ -70,7 +71,7 @@ abstract class AbstractMultiplatformParsingRawFirBuilder(
             var isSelector = false
             forEachChildren {
                 when (it.tokenType) {
-                    DOT, SAFE_ACCESS -> isSelector = true
+                    DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> isSelector = true
                     else -> if (isSelector) {
                         return if (it.tokenType != ERROR_ELEMENT) it else null
                     }

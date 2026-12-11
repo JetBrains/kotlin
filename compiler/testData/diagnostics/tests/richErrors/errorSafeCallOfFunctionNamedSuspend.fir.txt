@@ -16,7 +16,10 @@ FILE: errorSafeCallOfFunctionNamedSuspend.kt
 
     }
     public final fun test(a: R|union(primary=A, errors=MyError)|, nullable: R|A?|): R|kotlin/Unit| {
-        ERROR_EXPR(Qualified expression without selector)
+        R|<local>/a||.{ $subj$.R|/A.suspend|(<L> = suspend@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@suspend Unit
+        }
+        ) }
         R|<local>/nullable|?.{ $subj$.R|/A.suspend|(<L> = suspend@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
             ^@suspend Unit
         }
