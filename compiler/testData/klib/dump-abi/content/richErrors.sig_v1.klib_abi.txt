@@ -1,0 +1,16 @@
+// Rendering settings:
+// - Signature version: 1
+// - Show manifest properties: false
+// - Show declarations: true
+
+// Library unique name: <rich_errors_library>
+final class rich_errors.test/Err : kotlin/RichError { // rich_errors.test/Err|null[0]
+    constructor <init>() // rich_errors.test/Err.<init>|-5645683436151566731[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // rich_errors.test/Err.equals|4638265728071529943[0]
+    final fun hashCode(): kotlin/Int // rich_errors.test/Err.hashCode|3409210261493131192[0]
+    final fun toString(): kotlin/String // rich_errors.test/Err.toString|-1522858123163872138[0]
+}
+final fun <#A: kotlin/Any, #B: kotlin/RichError> rich_errors.test/consumeGenericUnion((#A | #B)): #A // rich_errors.test/consumeGenericUnion|1781535840015271417[0]
+final fun rich_errors.test/consumeUnion((kotlin/Int | rich_errors.test/Err)): kotlin/Int // rich_errors.test/consumeUnion|-9141510711900412408[0]
+final fun rich_errors.test/mapInt(kotlin/Int): (kotlin/Int | rich_errors.test/Err) // rich_errors.test/mapInt|-20689412727388409[0]
+final fun <#A: kotlin/Any, #B: kotlin/RichError> rich_errors.test/produceGenericUnion(#A, #B, kotlin/Boolean): (#A | #B) // rich_errors.test/produceGenericUnion|4716791836244300807[0]

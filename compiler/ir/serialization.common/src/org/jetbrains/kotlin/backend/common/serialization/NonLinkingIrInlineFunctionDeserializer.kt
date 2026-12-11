@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.ir.SourceRangeInfo
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.impl.IrFileImpl
 import org.jetbrains.kotlin.ir.overrides.isEffectivelyPrivate
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrFileSymbolImpl
 import org.jetbrains.kotlin.ir.types.IrType
@@ -87,6 +88,7 @@ class NonLinkingIrInlineFunctionDeserializer(
                     irInterner = irInterner,
                     irFactory = irBuiltIns.irFactory,
                     anyNType = irBuiltIns.anyNType,
+                    anyClass = irBuiltIns.anyClass,
                     unitType = irBuiltIns.unitType,
                     nothingType = irBuiltIns.nothingType,
                     symbolResolver = symbolResolver,
@@ -111,6 +113,7 @@ class NonLinkingIrInlineFunctionDeserializer(
         irFactory: IrFactory,
         anyNType: IrType,
         unitType: IrType,
+        anyClass: IrClassSymbol,
         nothingType: IrType,
         symbolResolver: ((IdSignature, BinarySymbolData.SymbolKind) -> IrSymbol?)? = null,
     ) {
@@ -132,6 +135,7 @@ class NonLinkingIrInlineFunctionDeserializer(
                     irFactory = irFactory,
                     anyNType = anyNType,
                     unitType = unitType,
+                    anyClass = anyClass,
                     nothingType = nothingType,
                     symbolResolver = symbolResolver,
                 )
@@ -182,6 +186,7 @@ class NonLinkingIrInlineFunctionDeserializer(
         irFactory: IrFactory,
         anyNType: IrType,
         unitType: IrType,
+        anyClass: IrClassSymbol,
         nothingType: IrType,
         symbolResolver: ((IdSignature, BinarySymbolData.SymbolKind) -> IrSymbol?)?,
     ) {
@@ -220,6 +225,7 @@ class NonLinkingIrInlineFunctionDeserializer(
         private val declarationDeserializer = IrDeclarationDeserializer(
             unitType = unitType,
             nothingType = nothingType,
+            anyClass = anyClass,
             symbolTable = detachedSymbolTable,
             irFactory = irFactory,
             libraryFile = fileReader,

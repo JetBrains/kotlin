@@ -183,6 +183,7 @@ class FileDeserializationState(
     val declarationDeserializer = IrDeclarationDeserializer(
         linker.unitClass.defaultTypeWithoutArguments,
         linker.nothingClass.defaultTypeWithoutArguments,
+        linker.anyClass,
         linker.symbolTable,
         linker.symbolTable.irFactory,
         fileReader,

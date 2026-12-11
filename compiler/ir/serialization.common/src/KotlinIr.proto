@@ -130,6 +130,11 @@ message IrDefinitelyNotNullType {
   repeated int32 types = 1 [packed=true];
 }
 
+message IrUnionType {
+  repeated IrAnnotation annotation = 1;
+  repeated int32 type = 2 [packed=true];
+}
+
 message IrErrorType {
   repeated IrAnnotation annotation = 1;
 }
@@ -141,6 +146,7 @@ message IrType {
     IrErrorType error = 3;
     IrDefinitelyNotNullType dnn = 4;
     IrSimpleType simple = 5;
+    IrUnionType union = 6;
   }
 }
 

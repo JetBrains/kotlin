@@ -213,6 +213,12 @@ internal class AbiRendererImpl(
                             }
                         }
                     }
+                    is AbiType.Union -> {
+                        type.types.joinTo(this, separator = " | ", prefix = "(", postfix = ")") {
+                            appendType(it)
+                            ""
+                        }
+                    }
                     is AbiType.Dynamic -> append("dynamic")
                     is AbiType.Error -> append("error")
                 }
