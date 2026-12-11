@@ -24,7 +24,8 @@ Example: `kotlin.enableKmpCInteropCommonization`
     - `kotlin.wasm.*`
     - `kotlin.android.*`
 
-Other existing namespaces will be kept for backward compatibility, but no new properties should be added into them.
+Other sub-namespaces, such as `kotlin.web.*` or `kotlin.mpp.*`, are kept for backward compatibility,
+but no new properties should be added to them.
 
 ### Generic naming guidelines
 
