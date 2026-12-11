@@ -14,6 +14,7 @@ import com.intellij.openapi.vfs.isFile
 import com.intellij.psi.PsiManager
 import com.intellij.util.containers.CollectionFactory
 import org.jetbrains.kotlin.K1Deprecation
+import org.jetbrains.kotlin.KtIoFileSourceFile
 import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.KtVirtualFileSourceFile
@@ -69,27 +70,45 @@ private val ktSourceFileComparator = Comparator<KtSourceFile> { o1, o2 ->
 /**
  * Collects the Kotlin sources of the compilation from the source roots in [compilerConfiguration].
  *
- * The kind of the sources depends on [CompilerConfiguration.parserMode], so that they match the raw FIR builder:
- * [KtPsiSourceFile]s for [ParserMode.Psi], and [KtVirtualFileSourceFile]s, which the raw FIR builder parses itself,
- * for the tree-based parser modes.
+ * The kind of the sources depends on [CompilerConfiguration.parseTreeKind], so that they match the raw FIR builder:
+ * [KtPsiSourceFile]s for the PSI parse kind, and [KtIoFileSourceFile]s, which the raw FIR builder parses itself, for the tree-based
+ * parse kinds. The tree-based kinds find the files without the VFS and decide by extension which non-`.kt` files are Kotlin sources
+ * (see [KotlinSourceFileExtensionsProvider]). The paths of the sources are absolute, normalized and system-independent in both cases.
+ *
+ * [projectEnvironment] is used by the PSI parse kind and passed to [CollectAdditionalSourceFilesExtension]s.
  */
 fun collectSources(
     compilerConfiguration: CompilerConfiguration,
     projectEnvironment: VfsBasedProjectEnvironment
 ): GroupedKtSources {
-    fun createSet(): MutableSet<KtSourceFile> = if (compilerConfiguration.dontSortSourceFiles) {
-        mutableSetOf()
-    } else {
-        TreeSet(ktSourceFileComparator)
+    fun findVirtualFile(file: File): VirtualFile? =
+        projectEnvironment.knownFileSystems.findFileByPath(file.absoluteFile.normalize().path, StandardFileSystems.FILE_PROTOCOL)
+
+    fun applyExtensions(sources: List<KtSourceFile>): Iterable<KtSourceFile> =
+        applyFirProcessSourcesExtension(projectEnvironment, compilerConfiguration, ::findVirtualFile, sources) ?: sources
+
+    if (!compilerConfiguration.parseTreeKind.isPsi) {
+        val kotlinFileExtensions by lazy {
+            CollectionFactory.createFilePathSet().apply {
+                add(KotlinFileType.EXTENSION)
+                add(KotlinFileType.SCRIPT_EXTENSION)
+                for (provider in compilerConfiguration.getCompilerExtensions(KotlinSourceFileExtensionsProvider)) {
+                    addAll(provider.getKotlinSourceFileExtensions())
+                }
+            }
+        }
+        return compilerConfiguration.collectSourceFiles(
+            findFile = { file -> file.absoluteFile.normalize().takeIf { it.exists() } },
+            extension = { it.extension },
+            isFile = { it.isFile },
+            path = { FileUtilRt.toSystemIndependentName(it.path) },
+            isKotlinFile = { FileUtilRt.getExtension(it.name) in kotlinFileExtensions },
+            createSourceFile = ::KtIoFileSourceFile,
+            applyExtensions = ::applyExtensions,
+        )
     }
 
-    val platformSources = createSet()
-    val commonSources = createSet()
-    val sourcesByModuleName = mutableMapOf<String, MutableSet<KtSourceFile>>()
-
-    val isPsi = compilerConfiguration.parseTreeKind.isPsi
-
-    // PSI files are created by file type, so the PSI mode needs the file types registered by the plugins
+    // PSI files are created by file type, so the PSI parse kind needs the file types registered by the plugins
     var pluginsConfigured = false
     fun ensurePluginsConfigured() {
         if (!pluginsConfigured) {
@@ -101,43 +120,52 @@ fun collectSources(
         }
     }
 
-    val kotlinFileExtensions by lazy {
-        CollectionFactory.createFilePathSet().apply {
-            add(KotlinFileType.EXTENSION)
-            add(KotlinFileType.SCRIPT_EXTENSION)
-            for (provider in compilerConfiguration.getCompilerExtensions(KotlinSourceFileExtensionsProvider)) {
-                addAll(provider.getKotlinSourceFileExtensions())
-            }
-        }
+    return compilerConfiguration.collectSourceFiles(
+        findFile = ::findVirtualFile,
+        extension = { it.extension },
+        isFile = { it.isFile },
+        path = { it.path },
+        isKotlinFile = {
+            ensurePluginsConfigured()
+            it.fileType == KotlinFileType.INSTANCE
+        },
+        createSourceFile = ::KtVirtualFileSourceFile,
+        applyExtensions = ::applyExtensions,
+    ).toPsiSources(projectEnvironment.project)
+}
+
+private fun <F> CompilerConfiguration.collectSourceFiles(
+    findFile: (File) -> F?,
+    extension: (F) -> String?,
+    isFile: (F) -> Boolean,
+    path: (F) -> String,
+    isKotlinFile: (F) -> Boolean,
+    createSourceFile: (F) -> KtSourceFile,
+    applyExtensions: (List<KtSourceFile>) -> Iterable<KtSourceFile>,
+): GroupedKtSources {
+    fun createSet(): MutableSet<KtSourceFile> = if (dontSortSourceFiles) {
+        mutableSetOf()
+    } else {
+        TreeSet(ktSourceFileComparator)
     }
 
-    fun isKotlinFile(virtualFile: VirtualFile): Boolean =
-        if (isPsi) {
-            ensurePluginsConfigured()
-            virtualFile.fileType == KotlinFileType.INSTANCE
-        } else {
-            FileUtilRt.getExtension(virtualFile.name) in kotlinFileExtensions
-        }
+    val platformSources = createSet()
+    val commonSources = createSet()
+    val sourcesByModuleName = mutableMapOf<String, MutableSet<KtSourceFile>>()
 
-    fun findVirtualFile(file: File): VirtualFile? =
-        projectEnvironment.knownFileSystems.findFileByPath(file.normalize().path, StandardFileSystems.FILE_PROTOCOL)
-
-    getSourceRootsCheckingForDuplicates(compilerConfiguration)
+    getSourceRootsCheckingForDuplicates(this)
         .allSourceFilesSequence(
-            compilerConfiguration,
-            findVirtualFile = ::findVirtualFile,
-            filter = { virtualFile, isExplicit ->
-                when (virtualFile.extension) {
+            this,
+            findVirtualFile = findFile,
+            filter = { file, isExplicit ->
+                when (extension(file)) {
                     JavaFileType.DEFAULT_EXTENSION -> false
                     KotlinFileType.EXTENSION -> true
                     else -> {
-                        if (virtualFile.isFile) {
-                            val isKotlin = isKotlinFile(virtualFile)
+                        if (isFile(file)) {
+                            val isKotlin = isKotlinFile(file)
                             if (isExplicit && !isKotlin) {
-                                compilerConfiguration.report(
-                                    CliDiagnostics.ROOTS_RESOLUTION_ERROR,
-                                    "Source entry is not a Kotlin file: ${virtualFile.path}"
-                                )
+                                report(CliDiagnostics.ROOTS_RESOLUTION_ERROR, "Source entry is not a Kotlin file: ${path(file)}")
                             }
                             isKotlin
                         } else false
@@ -145,11 +173,11 @@ fun collectSources(
                 }
             },
             convertToSourceFiles = {
-                val sources = listOf(KtVirtualFileSourceFile(it))
-                if (it.extension == KotlinFileType.EXTENSION) sources
+                val sources = listOf(createSourceFile(it))
+                if (extension(it) == KotlinFileType.EXTENSION) sources
                 else {
                     // currently applying the extension only to non-kt files, e.g. scripts
-                    applyFirProcessSourcesExtension(projectEnvironment, compilerConfiguration, ::findVirtualFile, sources) ?: sources
+                    applyExtensions(sources)
                 }
             }
         ).forEach { fileInfo ->
@@ -163,11 +191,7 @@ fun collectSources(
             }
         }
 
-    val sources = GroupedKtSources(platformSources, commonSources, sourcesByModuleName)
-    return when (isPsi) {
-        true -> sources.toPsiSources(projectEnvironment.project)
-        false -> sources
-    }
+    return GroupedKtSources(platformSources, commonSources, sourcesByModuleName)
 }
 
 private fun GroupedKtSources.toPsiSources(project: Project): GroupedKtSources {
