@@ -1,7 +1,7 @@
 package lib
 
-import base.target
+import base.Target
 
-inline fun callTarget(): Int = target()
+inline fun callTarget(): Int = Target.target()
 
 fun plain(): Int = 7

@@ -151,14 +151,26 @@ class CacheBuilder(
     private val KotlinLibrary.isCachedPerFile: Boolean
         get() = isSubjectOfIC && !isCInteropLibrary()
 
-    // Only monolithically cached non-distribution dependencies (auto-cached external libraries and IC'ed cinterop libraries)
-    // contribute to the fingerprint: changes in the per-file cached dependencies are tracked by the dirty-file analysis,
-    // and the distribution libraries only change together with the compiler fingerprint (they live in compiler's dist directory).
+    /**
+     * Computes dependencies fingerprint used for declaring a cache stale.
+     * * Only monolithically cached non-distribution dependencies (auto-cached external libraries and IC'ed cinterop libraries)
+     *  contribute to the fingerprint: changes in the per-file cached dependencies are tracked by the dirty-file analysis,
+     *  and the distribution libraries only change together with the compiler fingerprint (they live in compiler's dist directory).
+     * * The fingerprint of a per-file cached library also covers unresolved declarations - the declarations which are used by the
+     *  libraries being linked, but declared by none of them: the code referencing such a declaration depends on whether it is there,
+     *  and there is no file for the dirty-file analysis to track that by. It is not known here which caches reference these declarations,
+     *  so, conservatively, every one of them is considered affected. A cinterop library however, which is cached monolithically,
+     *  doesn't need that: whatever it references is declared by other monolithically cached libraries, and those contribute to
+     *  the fingerprint with all their contents.
+     */
     private fun computeDependenciesFingerprint(library: KotlinLibrary): FingerprintHash {
         val monolithicallyCachedDependencies = config.klibDag.getAllDependencies(library).filter {
             !it.isCachedPerFile && !it.isImplicitlyLoadedFromKotlinNativeDistribution && !it.isNativeStdlib
         }
-        return CachedLibraries.computeDependenciesFingerprint(monolithicallyCachedDependencies)
+        return CachedLibraries.computeDependenciesFingerprint(
+                monolithicallyCachedDependencies,
+                unresolvedSignatures = if (library.isCachedPerFile) config.klibDag.unresolvedSignatures else emptySet()
+        )
     }
 
     private val currentCompilerFingerprint by lazy { config.distribution.compilerFingerprint }
@@ -180,7 +192,7 @@ class CacheBuilder(
             metadata.compilerFingerprint != currentCompilerFingerprint ->
                 "was produced by a different compiler version"
             metadata.dependenciesFingerprint != computeDependenciesFingerprint(library) ->
-                "was produced against different dependencies"
+                "was produced against different dependencies or with a different set of missing declarations"
             metadata.newCompanionInitialization != library.newCompanionInitializationEnabled ->
                 "was produced with a different companion initialization order"
             cache is CachedLibraries.Cache.Monolithic
@@ -269,6 +281,10 @@ class CacheBuilder(
         // This happens when a dependency is changed to an already-cached version, e.g. rolled back to the version it had before
         // an update (KT-87194). Each cache records the fingerprint of such dependencies, so force a full rebuild whenever
         // it doesn't match the current dependencies.
+        // The dirty-file check doesn't notice either a declaration which was missing at the moment a cache was built appearing
+        // in a file the cached one has no dependency on, e.g., in a library added to the compilation (KT-87402), while the cached
+        // code has a linkage error in place of the reference to it. The same fingerprint covers the declarations missing in
+        // the libraries being linked, so whenever a declaration comes or goes, all the per-file caches are rebuilt.
         // The dirty-file check doesn't cover the monolithically cached cinterop libraries either: their caches are looked up
         // by the library name, so a changed library would silently reuse the stale cache (KT-87273). Each cache records
         // the fingerprint of its library, so force a rebuild whenever it doesn't match the current library.
@@ -380,6 +396,8 @@ class CacheBuilder(
         icedLibraries.filter { caches[it] == null }.forEach { configuration.reportLog("        ${it.path}") }
         configuration.reportLog("    FULL REBUILD:")
         icedLibraries.filter { it in needFullRebuild }.forEach { configuration.reportLog("        ${it.path}") }
+        configuration.reportLog("    MISSING DECLARATIONS:")
+        config.klibDag.unresolvedSignatures.sorted().forEach { configuration.reportLog("        $it") }
         configuration.reportLog("    ADDED FILES:")
         addedFiles.forEach { configuration.reportLog("        $it") }
         configuration.reportLog("    REMOVED FILES:")

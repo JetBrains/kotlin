@@ -8,7 +8,8 @@
 // and the detected issue is stored in the cache. This step links with partial linkage warnings allowed.
 //
 // STEP 1 adds lib2 to the link, lib1 is not recompiled. Nothing leads from the files of lib2
-// to foo.kt, but its cache must be rebuilt nevertheless: it remembers that bar() was missing.
+// to foo.kt, but its cache must be rebuilt nevertheless: bar() is not among the missing declarations
+// anymore, and a change of those makes all the caches obsolete.
 // Otherwise the obsolete issue would be replayed as an error, while the clean link of the same klibs succeeds.
 
 MODULES: lib2, lib1, main

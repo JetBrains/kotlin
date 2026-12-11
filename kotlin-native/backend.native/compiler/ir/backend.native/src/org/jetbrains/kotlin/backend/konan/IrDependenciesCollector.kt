@@ -79,7 +79,8 @@ private class IrDependenciesCollector(linker: KonanIrLinker) {
      * it is the one of the first library to declare it,
      * see [org.jetbrains.kotlin.backend.common.serialization.KotlinIrLinker.findAndEnqueueSymbolOrUnbound].
      *
-     * There is no such file if the declaration is missing, or if whoever declares it is not tracked, see [toReference].
+     * There is no such file if the declaration is missing, see [org.jetbrains.kotlin.backend.common.KlibDAG.unresolvedSignatures].
+     * For what happens to the caches when it appears, or if whoever declares it is not tracked, see [toReference].
      */
     private fun findDeclaringFile(topLevelSignatureAndKind: SignatureAndKind): IrDependencies.FileReference? {
         if (topLevelSignatureAndKind in declaringFiles)

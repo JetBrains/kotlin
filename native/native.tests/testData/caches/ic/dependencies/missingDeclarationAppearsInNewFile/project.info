@@ -10,8 +10,9 @@
 // linkage warnings allowed.
 //
 // STEP 2 brings Target back in a new file. Nothing leads from that file to probe.kt, but its cache
-// must be rebuilt nevertheless: it remembers that Target was missing. Otherwise the obsolete issue
-// would be replayed as an error, while the clean link of the same klibs succeeds.
+// must be rebuilt nevertheless: Target is not among the missing declarations anymore, and a change
+// of those makes all the caches obsolete. Otherwise the obsolete issue would be replayed as an error,
+// while the clean link of the same klibs succeeds.
 
 MODULES: base, user, main
 

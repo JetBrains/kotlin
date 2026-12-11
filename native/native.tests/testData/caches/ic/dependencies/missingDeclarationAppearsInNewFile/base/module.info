@@ -4,16 +4,16 @@ STEP 0:
         U : target.kt -> target.kt
     added cache: other.kt, target.kt
 
-// Target is removed along with its file
+// Target is removed along with its file. The set of missing declarations changes, so all the caches are rebuilt
 STEP 1:
     modifications:
         D : target.kt
     removed cache: target.kt
-    unchanged cache: other.kt
+    modified cache: other.kt
 
-// Target is back, but in another file
+// Target is back, but in another file. The set of missing declarations changes again
 STEP 2:
     modifications:
         U : target.kt -> newTarget.kt
     added cache: newTarget.kt
-    unchanged cache: other.kt
+    modified cache: other.kt
