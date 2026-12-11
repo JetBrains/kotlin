@@ -12,13 +12,13 @@
 // string literal kinds: single-line, multi-line
 fun emptyInterpolation() {
     "${<!SYNTAX!><!>}"
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"${<!SYNTAX!><!>}"<!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"${<!SYNTAX!><!>}"<!>
     $$"$${<!SYNTAX!><!>}"
     $$$$"$$$${<!SYNTAX!><!>}"
     $$$$$$$$"$$$$$$$${<!SYNTAX!><!>}"
 
     """${<!SYNTAX!><!>}"""
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"""${<!SYNTAX!><!>}"""<!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"""${<!SYNTAX!><!>}"""<!>
     $$"""$${<!SYNTAX!><!>}"""
     $$$$"""$$$${<!SYNTAX!><!>}"""
     $$$$$$$$"""$$$$$$$${<!SYNTAX!><!>}"""
@@ -29,13 +29,13 @@ fun emptyInterpolation() {
 // string literal kinds: single-line, multi-line
 fun blankInterpolation() {
     "${<!SYNTAX!><!>    }"
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"${<!SYNTAX!><!>    }"<!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"${<!SYNTAX!><!>    }"<!>
     $$"$${<!SYNTAX!><!>    }"
     $$$$"$$$${<!SYNTAX!><!>    }"
     $$$$$$$$"$$$$$$$${<!SYNTAX!><!>    }"
 
     """${<!SYNTAX!><!>    }"""
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"""${<!SYNTAX!><!>    }"""<!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"""${<!SYNTAX!><!>    }"""<!>
     $$"""$${<!SYNTAX!><!>    }"""
     $$$$"""$$$${<!SYNTAX!><!>    }"""
     $$$$$$$$"""$$$$$$$${<!SYNTAX!><!>    }"""
@@ -47,7 +47,7 @@ fun blankInterpolation() {
 fun linebreakInterpolation() {
     "${<!SYNTAX!><!>
     }"
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"${<!SYNTAX!><!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"${<!SYNTAX!><!>
     }"<!>
     $$"$${<!SYNTAX!><!>
     }"
@@ -58,7 +58,7 @@ fun linebreakInterpolation() {
 
     """${<!SYNTAX!><!>
     }"""
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"""${<!SYNTAX!><!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"""${<!SYNTAX!><!>
     }"""<!>
     $$"""$${<!SYNTAX!><!>
     }"""
@@ -121,7 +121,7 @@ fun interpolationOfMisplacedDollar() {
     $$$$$$$$"$$$$$$$$<!UNRESOLVED_REFERENCE!>`$`<!>"
 
     "${<!SYNTAX!><!>$<!SYNTAX!><!>}"
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"${<!SYNTAX!><!>$<!SYNTAX!><!>}"<!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"${<!SYNTAX!><!>$<!SYNTAX!><!>}"<!>
     $$"$${<!SYNTAX!><!>$<!SYNTAX!><!>}"
     $$$$"$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"
     $$$$$$$$"$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"
@@ -134,7 +134,7 @@ fun interpolationOfMisplacedDollar() {
     $$$$$$$$"""$$$$$$$$<!UNRESOLVED_REFERENCE!>`$`<!>"""
 
     """${<!SYNTAX!><!>$<!SYNTAX!><!>}"""
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"""${<!SYNTAX!><!>$<!SYNTAX!><!>}"""<!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"""${<!SYNTAX!><!>$<!SYNTAX!><!>}"""<!>
     $$"""$${<!SYNTAX!><!>$<!SYNTAX!><!>}"""
     $$$$"""$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"""
     $$$$$$$$"""$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>}"""
@@ -151,7 +151,7 @@ fun interpolationOfMisplacedInterpolation() {
     $$$$$$$$"$$$$$$$$<!UNRESOLVED_REFERENCE!>`$$$$$$$$value`<!>"
 
     "${<!SYNTAX!><!>$value<!SYNTAX!><!>}"
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"${<!SYNTAX!><!>$value<!SYNTAX!><!>}"<!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"${<!SYNTAX!><!>$value<!SYNTAX!><!>}"<!>
     $$"$${<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"
     $$$$"$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"
     $$$$$$$$"$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"
@@ -164,7 +164,7 @@ fun interpolationOfMisplacedInterpolation() {
     $$$$$$$$"""$$$$$$$$<!UNRESOLVED_REFERENCE!>`$$$$$$$$value`<!>"""
 
     """${<!SYNTAX!><!>$value<!SYNTAX!><!>}"""
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"""${<!SYNTAX!><!>$value<!SYNTAX!><!>}"""<!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"""${<!SYNTAX!><!>$value<!SYNTAX!><!>}"""<!>
     $$"""$${<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"""
     $$$$"""$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"""
     $$$$$$$$"""$$$$$$$${<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$<!SYNTAX!><!>$value<!SYNTAX!><!>}"""
@@ -175,13 +175,13 @@ fun interpolationOfMisplacedInterpolation() {
 // string literal kinds: single-line, multi-line
 fun interpolationOfIncorrectExpression() {
     "${42 +<!SYNTAX!><!>}"
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"${42 +<!SYNTAX!><!>}"<!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"${42 +<!SYNTAX!><!>}"<!>
     $$"$${42 +<!SYNTAX!><!>}"
     $$$$"$$$${42 +<!SYNTAX!><!>}"
     $$$$$$$$"$$$$$$$${42 +<!SYNTAX!><!>}"
 
     """${42 +<!SYNTAX!><!>}"""
-    <!REDUNDANT_INTERPOLATION_PREFIX{LT}!>$"""${42 +<!SYNTAX!><!>}"""<!>
+    <!REDUNDANT_INTERPOLATION_PREFIX{LT;KMP}!>$"""${42 +<!SYNTAX!><!>}"""<!>
     $$"""$${42 +<!SYNTAX!><!>}"""
     $$$$"""$$$${42 +<!SYNTAX!><!>}"""
     $$$$$$$$"""$$$$$$$${42 +<!SYNTAX!><!>}"""
