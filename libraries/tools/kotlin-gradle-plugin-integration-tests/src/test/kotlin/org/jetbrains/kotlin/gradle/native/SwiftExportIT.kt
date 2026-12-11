@@ -717,16 +717,8 @@ class SwiftExportIT : KGPBaseTest() {
                             pathComponents = listOf("TypedList", "size")
                         ),
                         SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.TypedListImpl",
-                            pathComponents = listOf("TypedListImpl")
-                        ),
-                        SwiftSymbol(
                             demangledId = "KotlinRuntimeSupport.TypedMutableList",
                             pathComponents = listOf("TypedMutableList")
-                        ),
-                        SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.TypedMutableListImpl",
-                            pathComponents = listOf("TypedMutableListImpl")
                         )
                     )
                 )
