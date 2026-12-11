@@ -1,0 +1,7 @@
+# sha256, release asset, file in the plugin directory (from the release's kosabi-SHA256SUMS; built from meta/buck2 d717059f8c9b)
+19e03c3ba388a7b2d6f19627476fd05edfadfcd9327ac93706d8ae2f61af14e1 kosabi-k2-jvm-abi-gen-2.5.20-dev-6103.jar k2-jvm-abi-gen.jar
+ef3f41ad47d6d92dbf270e3aebb8678da794d573a388e738d7cf0d20b6a24b79 kosabi-stubsgen-k2-2.5.20-dev-6103.jar stubsgen_k2.jar
+05c15ee3347c5d1bd0f6fdfc2f2480e5f42d65a4e18dc78b2348373dfab62fc2 kosabi-k2-jvm-abi-gen-2.4.20.jar 2.4/k2-jvm-abi-gen.jar
+b859c1f6f259cc11d73f1ea9cae9faa1a375879aae63a0660a930d78b7c9a4c7 kosabi-stubsgen-k2-2.4.20.jar 2.4/stubsgen_k2.jar
+3d7689cf03deb42f71637523270d5fe7e2d127ed5a539cc2e90608a8d668eaec kosabi-gradle-plugin.jar kosabi-gradle-plugin.jar
+5e00cb46919bf4fe9b4aff6641bed874749e94c83133d1d22ff7cc9b997d3487 kosabi-gradle-settings-plugin.jar kosabi-gradle-settings-plugin.jar
