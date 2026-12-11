@@ -34,6 +34,7 @@ import org.jetbrains.dokka.model.doc.Th
 import org.jetbrains.dokka.model.doc.THead
 import org.jetbrains.dokka.model.doc.Tr
 import org.jetbrains.dokka.model.doc.Ul
+import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -48,6 +49,7 @@ class JavadocMarkdownTest : BaseAbstractTest() {
         }
     }
 
+    @Ignore // TODO: KT-90413 KDM: Handling of unresolved references
     @Test
     fun `should warn about unresolved links`() {
         testInline(

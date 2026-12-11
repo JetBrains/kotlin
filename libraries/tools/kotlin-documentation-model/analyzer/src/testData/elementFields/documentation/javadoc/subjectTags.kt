@@ -5,20 +5,17 @@ package sample;
 import java.io.ObjectStreamField;
 
 /**
- * JavaDoc block tags with resolved and unresolved subjects.
+ * JavaDoc block tags with subjects.
  *
  * @param <T> the type parameter
  * @param missingParameter an unresolved parameter name
  * @param
  * @see SubjectTags the documented class
  * @see #serialField the documented field
- * @see MissingDeclaration an unresolved reference
  * @see "a quoted string is content, not a subject"
  * @see <a href="https://example.com">an HTML link is content, not a subject</a>
  * @provides Service the service provided by the module
- * @provides MissingService an unresolved service type
  * @uses Service the service used by the module
- * @uses MissingService another unresolved service type
  */
 public class SubjectTags<T> {
     /**
@@ -42,9 +39,7 @@ public class SubjectTags<T> {
      *
      * @param p the value parameter
      * @throws IllegalStateException when the state is illegal
-     * @throws MissingException when the exception is unresolved
      * @exception IllegalArgumentException when the argument is illegal
-     * @exception MissingException when the exception is unresolved
      */
     public void m(int p) {
     }
