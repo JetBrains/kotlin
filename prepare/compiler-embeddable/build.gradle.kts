@@ -27,7 +27,7 @@ dependencies {
     }
     api(project(":compiler:build-tools:kotlin-build-tools-api"))
     runtimeOnly(kotlinStdlib())
-    runtimeOnly(project(":kotlin-reflect")) { isTransitive = false }
+    runtimeOnly(project(":kotlin-reflect"))
     runtimeOnly(project(":kotlin-daemon-embeddable"))
     runtimeOnly(libs.kotlinx.coroutines.core) { isTransitive = false }
     testImplementation(platform(libs.junit.bom))
