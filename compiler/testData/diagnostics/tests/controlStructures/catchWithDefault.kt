@@ -4,7 +4,7 @@
 
 fun test() {
     try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = Exception()<!>) { }
-    try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = unresolved()<!>) { }
+    try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = <!UNRESOLVED_REFERENCE!>unresolved<!>()<!>) { }
 }
 
 private fun makeException(message: String): Exception = Exception(message)
@@ -37,7 +37,7 @@ fun capturedVar(input: String?) {
     var text: String? = input
     val change = { text = null }
     if (text != null) {
-        try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = makeException(text)<!>) { }
+        try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = makeException(<!SMARTCAST_IMPOSSIBLE!>text<!>)<!>) { }
         <!SMARTCAST_IMPOSSIBLE!>text<!>.length
     }
     change()
@@ -51,7 +51,7 @@ fun defaultValueDoesNotCapture(input: String?) {
     if (text != null) {
         try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = run {
             later { text = null }
-            makeException(text)
+            makeException(<!SMARTCAST_IMPOSSIBLE!>text<!>)
         }<!>) {
             text.length
         }
@@ -110,7 +110,7 @@ fun defaultInCall(b: Boolean) {
 }
 
 fun defaultReturningLambda() = run outer@{
-    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = return@outer { missing() }<!>) {}
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = return@outer { <!UNRESOLVED_REFERENCE!>missing<!>() }<!>) {}
     "ok"
 }
 

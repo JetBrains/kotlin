@@ -1528,6 +1528,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
                         isLocal = true
                         this.name = parameter.name
                         symbol = FirLocalPropertySymbol()
+                        initializer = parameter.defaultValue
                         annotations += parameter.annotations
                     }.also {
                         it.isCatchParameter = true

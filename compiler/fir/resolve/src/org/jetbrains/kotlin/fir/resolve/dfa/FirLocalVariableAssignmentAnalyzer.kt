@@ -40,7 +40,7 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
     private var assignedLocalVariablesByDeclaration: Map<Any /* FirBasedSymbol<*> | FirLoop */, Fork>?,
     private var variableAssignments: Map<FirProperty, List<Assignment>>?,
 
-    private val scopes: Stack<Pair<Fork?, VariableAssignments>>,
+    private var scopes: Stack<Pair<Fork?, VariableAssignments>>,
 
     // Example of control-flow-postponed lambdas: callBoth({ a.x }, { a = null })
     // Lambdas are called in an unknown order, so control flow edges to both of them go from before the call.
@@ -53,7 +53,7 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
     // from the result of `run` to the result of `genericFunction` so smart casts should be prohibited in `a.x`.
     //
     // This mirrors `ControlFlowGraphBuilder.postponedLambdaExits`.
-    private val postponedLambdas: Stack<MutableMap<Fork, Boolean /* data-flow only */>>
+    private var postponedLambdas: Stack<MutableMap<Fork, Boolean /* data-flow only */>>
 ) {
     constructor() : this(
         rootSymbol = null,
@@ -107,6 +107,23 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
         val copies = IdentityHashMap<Assignment, Assignment>()
         return { assignment ->
             copies.getOrPut(assignment) { Assignment(assignment.operatorAssignment, assignment.type.takeIf { withTypes }) }
+        }
+    }
+
+    // Assignment records are filled in traversal order, including in the default. Isolate only
+    // the mutable scopes so that captures and postponed calls cannot escape the initializer.
+    internal fun withIsolatedScopes(action: () -> Unit) {
+        val outerScopes = scopes
+        val outerLambdas = postponedLambdas
+        scopes = outerScopes.createSnapshot { [fork, assignments] ->
+            fork to VariableAssignments().apply { merge(assignments) }
+        }
+        postponedLambdas = outerLambdas.createSnapshot { it.toMutableMap() }
+        try {
+            action()
+        } finally {
+            scopes = outerScopes
+            postponedLambdas = outerLambdas
         }
     }
 
@@ -574,6 +591,15 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
                 data.flow
             }.join()
             tryExpression.finallyBlock?.accept(this, data)
+        }
+
+        override fun visitCatch(catch: FirCatch, data: MiniCfgData) {
+            val outerFlow = data.flow
+            // Walk the initializer for its own nested declarations, without propagating writes to earlier lambdas.
+            if (catch.parameter.initializer != null) data.flow = MiniFlow.start()
+            catch.parameter.accept(this, data)
+            data.flow = outerFlow
+            catch.block.accept(this, data)
         }
 
         private fun Set<MiniFlow>.join(): MiniFlow =
