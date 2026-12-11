@@ -117,10 +117,10 @@ class StaticNameTakenByExtensionOnly(val x: Int) {
 
 const val myStaticName: String = "make"
 
-@NoArgsConstructor(staticName = myStaticName) // TODO: KT-86816
+@NoArgsConstructor(staticName = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>myStaticName<!>)
 class K(var k: Int)
 
-@NoArgsConstructor(staticName = "!@#$%^&*()") // TODO: KT-86816
+@NoArgsConstructor(staticName = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER!>"!@#$%^&*()"<!>)
 class L(var l: Int)
 
 @NoArgsConstructor(
