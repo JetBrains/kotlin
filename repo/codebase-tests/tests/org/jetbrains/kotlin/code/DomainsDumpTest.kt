@@ -8,12 +8,11 @@ package org.jetbrains.kotlin.code
 import org.jetbrains.kotlin.repoTestFixtures.isTestFederationIgnored
 import org.jetbrains.kotlin.test.isTeamCityBuild
 import org.jetbrains.kotlin.testFederation.allDomainInfos
-import org.jetbrains.kotlin.testFederation.isTestFederationIgnored
+import org.jetbrains.kotlin.testFederation.globPathMatcher
 import org.jetbrains.kotlin.tooling.core.withClosure
 import org.opentest4j.AssertionFailedError
 import org.opentest4j.FileInfo
 import java.io.File
-import java.nio.file.FileSystems
 import kotlin.io.path.Path
 import kotlin.test.Test
 
@@ -41,7 +40,7 @@ class DomainsDumpTest {
         /* Check if any 'include' or 'exclude' rules are orphan (not matching anything) */
 
         fun globMatchesAnyNode(glob: String): Boolean {
-            val matcher = FileSystems.getDefault().getPathMatcher("glob:$glob")
+            val matcher = globPathMatcher(glob)
             return tree.withClosure { it.children }.any { node ->
                 matcher.matches(node.path.value)
             }

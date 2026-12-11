@@ -7,10 +7,12 @@ package org.jetbrains.kotlin.testFederation
 
 import org.gradle.api.Project
 import org.jetbrains.kotlin.tooling.core.withLinearClosure
+import java.net.URI
 import java.nio.file.FileSystems
 import java.nio.file.Path
 import java.nio.file.PathMatcher
 import kotlin.collections.plus
+import kotlin.io.path.invariantSeparatorsPathString
 
 sealed interface DomainInfo {
 
@@ -197,12 +199,24 @@ internal operator fun PathInclusionRule.not(): PathInclusionRule {
 }
 
 private class PathMatcherInclusionRule(glob: String) : PathInclusionRule {
-    private val matcher: PathMatcher = FileSystems.getDefault().getPathMatcher("glob:$glob")
+    private val matcher: PathMatcher = globPathMatcher(glob)
 
     override fun includes(path: RepositoryPath): Boolean? {
         return if (matcher.matches(path.value)) true else null
     }
 }
+
+/**
+ * Creates a [PathMatcher] for the given [glob] which behaves the same on all platforms (case-sensitive, '/' as separator).
+ * The default file system can't be used, as its glob matching is case-insensitive on Windows.
+ * The 'jrt' file system uses the Unix glob semantics on all platforms.
+ */
+fun globPathMatcher(glob: String): PathMatcher {
+    val matcher = jrtFileSystem.getPathMatcher("glob:$glob")
+    return PathMatcher { path -> matcher.matches(jrtFileSystem.getPath(path.invariantSeparatorsPathString)) }
+}
+
+private val jrtFileSystem by lazy { FileSystems.getFileSystem(URI.create("jrt:/")) }
 
 private class CompositePathInclusionRule(val rules: List<PathInclusionRule>) : PathInclusionRule {
     override fun includes(path: RepositoryPath): Boolean? {
