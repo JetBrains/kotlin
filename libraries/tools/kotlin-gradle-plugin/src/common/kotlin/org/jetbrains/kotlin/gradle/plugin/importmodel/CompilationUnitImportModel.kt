@@ -10,7 +10,9 @@ import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.plugins.jvm.JvmTestSuite
 import org.gradle.testing.base.TestingExtension
 import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.DATA_PATH
+import org.jetbrains.kotlin.gradle.dsl.kotlinExtensionOrNull
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
+import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaCompilation
 import org.jetbrains.kotlin.gradle.plugin.mpp.isMain
 import org.jetbrains.kotlin.gradle.plugin.mpp.isTest
@@ -25,6 +27,7 @@ import org.jetbrains.kotlin.importmodels.proto.SourceRoot
 import org.jetbrains.kotlin.importmodels.proto.compilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.sourceRoot
 import java.io.File
+import java.nio.file.Path
 
 internal fun Project.compilationUnitImportModel(
     parameters: CompilationUnitModel.Parameters,
@@ -35,26 +38,13 @@ internal fun Project.compilationUnitImportModel(
         id = KotlinImportModelIds.COMPILATION_UNIT
         this.parameters = parameters
         name = unit.compilation.name
-        platform = unit.compilation.target.toImportModelTarget().platform
-        // The plain JVM target's name is empty, so only a named target sets the field
-        unit.compilation.target.targetName.takeIf { it.isNotEmpty() }?.let { targetName = it }
+        val targetView = unit.compilation.target.toImportModelTarget()
+        platform = targetView.platform
+        targetName = targetView.key
         purpose = unit.compilation.importModelPurpose(this@compilationUnitImportModel)
         sourceRoots += unit.compilation.importModelSourceRoots(this@compilationUnitImportModel)
         outputs += importModelOutputs(this@compilationUnitImportModel, compileTask)
-        // The task carries the effective compiler version, the Build Tools API's when it substitutes one;
-        // reading the property evaluates the build-tools classpath resolution KotlinCompileConfig wires,
-        // so a failed resolution degrades to no version rather than failing the import
-        val taskCompilerVersion = try {
-            compileTask.kotlinCompilerVersion.orNull.also { version ->
-                if (version == null) {
-                    logger.debug("Task '{}' resolved no compiler version for its Kotlin compilation", compileTask.path)
-                }
-            }
-        } catch (failure: Exception) { // Errors (OOM, StackOverflowError) propagate by design
-            logger.debug("Failed to read the compiler version of the Kotlin compilation of task '{}'", compileTask.path, failure)
-            null
-        }
-        taskCompilerVersion?.let { compilerVersion = it.toImportModelVersion() }
+        compileTask.kotlinCompilerVersion.orNull?.let { compilerVersion = it.toImportModelVersion() }
     }
 }
 
@@ -68,30 +58,44 @@ private fun KotlinCompilation<*>.importModelPurpose(project: Project): Compilati
     isMain() -> CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN
     isTest() -> CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST
     isJvmTestSuite(project) -> CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST
-    // The fixtures purpose belongs to the compilation the java-test-fixtures plugin creates
-    isTestFixtures() && project.plugins.hasPlugin(JAVA_TEST_FIXTURES_PLUGIN_ID) ->
+    project.plugins.hasPlugin(JAVA_TEST_FIXTURES_PLUGIN_ID) && isTestFixtures() ->
         CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST_FIXTURES
     else -> CompilationUnitModel.Purpose.COMPILATION_PURPOSE_UNSPECIFIED
 }
 
-// A registered JVM test suite owns this compilation's name
-private fun KotlinCompilation<*>.isJvmTestSuite(project: Project): Boolean =
-    project.extensions.findByType(TestingExtension::class.java)
-        ?.suites?.withType(JvmTestSuite::class.java)?.names?.contains(name) == true
+private fun Path.overlaps(other: Path): Boolean = startsWith(other) || other.startsWith(this)
+
+private val KotlinCompilation<*>.importModelJavaRootDirs: Set<File>
+    get() = (this as? KotlinWithJavaCompilation<*, *>)?.javaSourceSet?.java?.srcDirs.orEmpty()
+
+private val KotlinSourceSet.importModelKotlinRootDirs: Set<File>
+    get() = kotlin.srcDirs + generatedKotlin.srcDirs
+
+private fun KotlinCompilation<*>.isJvmTestSuite(project: Project): Boolean {
+    val sourceRoots = (defaultSourceSet.importModelKotlinRootDirs + importModelJavaRootDirs)
+        .map(File::toPath).toSet()
+    return project.extensions.findByType(TestingExtension::class.java)
+        ?.suites?.withType(JvmTestSuite::class.java)
+        ?.any { suite ->
+            val suiteKotlinSourceSet = project.kotlinExtensionOrNull?.sourceSets?.findByName(suite.sources.name)
+            val suiteRoots = (suite.sources.java.srcDirs + suiteKotlinSourceSet?.importModelKotlinRootDirs.orEmpty())
+                .map(File::toPath)
+            suiteRoots.any { root -> sourceRoots.any { it.overlaps(root) } }
+        } == true
+}
 
 private fun KotlinCompilation<*>.importModelSourceRoots(project: Project): List<SourceRoot> {
     // One Java source set per Kotlin/JVM compilation; absent on other targets this file does not serve
-    val javaRootPaths = (this as? KotlinWithJavaCompilation<*, *>)
-        ?.javaSourceSet?.java?.srcDirs?.map(File::toPath)?.toSet() ?: emptySet()
+    val javaRootPaths = importModelJavaRootDirs.map(File::toPath).toSet()
 
-    fun SourceDirectorySet.rootsAs(kind: SourceRoot.Kind): List<SourceRoot> = srcDirs.map { dir ->
+    fun SourceDirectorySet.rootsAs(kind: SourceRoot.Kind, checkIfRootContainsOnlyKotlinSources: Boolean): List<SourceRoot> = srcDirs.map { dir ->
         val path = dir.toPath()
         sourceRoot {
             this.path = project.importModelRelativePath(path)
             this.kind = kind
-            // A root whose tree meets the Java sources of the compilation is not pure Kotlin
-            isPureKotlin = kind != SourceRoot.Kind.SOURCE_ROOT_KIND_RESOURCE &&
-                    javaRootPaths.none { javaRoot -> path.startsWith(javaRoot) || javaRoot.startsWith(path) }
+            if (checkIfRootContainsOnlyKotlinSources) {
+                isPureKotlin = javaRootPaths.none { javaRoot -> path.overlaps(javaRoot) }
+            }
         }
     }
 
@@ -99,9 +103,9 @@ private fun KotlinCompilation<*>.importModelSourceRoots(project: Project): List<
     // sets arrive with the later tickets
     val sourceSet = defaultSourceSet
     return buildList {
-        addAll(sourceSet.kotlin.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE))
-        addAll(sourceSet.generatedKotlin.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_GENERATED))
-        addAll(sourceSet.resources.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_RESOURCE))
+        addAll(sourceSet.kotlin.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE, checkIfRootContainsOnlyKotlinSources = true))
+        addAll(sourceSet.generatedKotlin.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_GENERATED, checkIfRootContainsOnlyKotlinSources = true))
+        addAll(sourceSet.resources.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_RESOURCE, checkIfRootContainsOnlyKotlinSources = false))
     }
         // A path several kinds share keeps one root, the generated kind first
         .groupBy(SourceRoot::getPath)

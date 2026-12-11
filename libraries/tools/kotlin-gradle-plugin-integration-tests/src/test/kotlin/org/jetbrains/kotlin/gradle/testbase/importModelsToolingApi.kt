@@ -114,7 +114,7 @@ fun GradleProject.exposeKotlinImportModelRequests() = buildScriptInjection {
  * directories: the generated-source shape the import models goldens cover.
  */
 @OptIn(ExperimentalKotlinGradlePluginApi::class)
-fun GradleProject.generateImportModelsSources() = buildScriptInjection {
+fun GradleProject.addKotlinGeneratedSources() = buildScriptInjection {
     val generatorTask = project.tasks.register("generateKotlin") { task ->
         val outputDirectory = task.project.layout.buildDirectory.dir("generated/kotlin")
         task.outputs.dir(outputDirectory)

@@ -90,7 +90,7 @@ message SourceRoot {
   // Relative to the project, slash-separated
   string path = 1;
   Kind kind = 2;
-  // True when the root's tree overlaps no Java source root of the compilation; a resource root is never pure
+  // True when the root contains and could compile only Kotlin source files; a resource root is never pure
   bool is_pure_kotlin = 3;
 }
 
@@ -142,9 +142,9 @@ message CompilationUnitModel {
   Purpose purpose = 5;
   repeated Output outputs = 6;
   repeated SourceRoot source_roots = 7;
-  // The compiler version the compilation runs with, absent when the lookup fails
+  // The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+  // absent when its lookup yields none
   Version compiler_version = 8;
-  // The Gradle name of the target owning the compilation, absent when it has none;
-  // the plain Kotlin/JVM target's name is empty
+  // The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
   string target_name = 9;
 }

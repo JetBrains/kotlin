@@ -2119,7 +2119,8 @@ private static final long serialVersionUID = 0L;
   private org.jetbrains.kotlin.importmodels.proto.Version compilerVersion_;
   /**
    * <pre>
-   * The compiler version the compilation runs with, absent when the lookup fails
+   * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+   * absent when its lookup yields none
    * </pre>
    *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -2131,7 +2132,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * The compiler version the compilation runs with, absent when the lookup fails
+   * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+   * absent when its lookup yields none
    * </pre>
    *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -2143,7 +2145,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * The compiler version the compilation runs with, absent when the lookup fails
+   * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+   * absent when its lookup yields none
    * </pre>
    *
    * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -2158,8 +2161,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object targetName_ = "";
   /**
    * <pre>
-   * The Gradle name of the target owning the compilation, absent when it has none;
-   * the plain Kotlin/JVM target's name is empty
+   * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
    * </pre>
    *
    * <code>string target_name = 9;</code>
@@ -2171,8 +2173,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * The Gradle name of the target owning the compilation, absent when it has none;
-   * the plain Kotlin/JVM target's name is empty
+   * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
    * </pre>
    *
    * <code>string target_name = 9;</code>
@@ -2193,8 +2194,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * The Gradle name of the target owning the compilation, absent when it has none;
-   * the plain Kotlin/JVM target's name is empty
+   * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
    * </pre>
    *
    * <code>string target_name = 9;</code>
@@ -3804,7 +3804,8 @@ private static final long serialVersionUID = 0L;
         org.jetbrains.kotlin.importmodels.proto.Version, org.jetbrains.kotlin.importmodels.proto.Version.Builder, org.jetbrains.kotlin.importmodels.proto.VersionOrBuilder> compilerVersionBuilder_;
     /**
      * <pre>
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * </pre>
      *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -3815,7 +3816,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * </pre>
      *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -3830,7 +3832,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * </pre>
      *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -3850,7 +3853,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * </pre>
      *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -3868,7 +3872,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * </pre>
      *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -3893,7 +3898,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * </pre>
      *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -3910,7 +3916,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * </pre>
      *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -3922,7 +3929,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * </pre>
      *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -3937,7 +3945,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The compiler version the compilation runs with, absent when the lookup fails
+     * The compiler version the compilation runs with, the Build Tools API's when it substitutes one;
+     * absent when its lookup yields none
      * </pre>
      *
      * <code>.org.jetbrains.kotlin.importmodels.proto.Version compiler_version = 8;</code>
@@ -3959,8 +3968,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object targetName_ = "";
     /**
      * <pre>
-     * The Gradle name of the target owning the compilation, absent when it has none;
-     * the plain Kotlin/JVM target's name is empty
+     * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
      * </pre>
      *
      * <code>string target_name = 9;</code>
@@ -3971,8 +3979,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The Gradle name of the target owning the compilation, absent when it has none;
-     * the plain Kotlin/JVM target's name is empty
+     * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
      * </pre>
      *
      * <code>string target_name = 9;</code>
@@ -3992,8 +3999,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The Gradle name of the target owning the compilation, absent when it has none;
-     * the plain Kotlin/JVM target's name is empty
+     * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
      * </pre>
      *
      * <code>string target_name = 9;</code>
@@ -4014,8 +4020,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The Gradle name of the target owning the compilation, absent when it has none;
-     * the plain Kotlin/JVM target's name is empty
+     * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
      * </pre>
      *
      * <code>string target_name = 9;</code>
@@ -4032,8 +4037,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The Gradle name of the target owning the compilation, absent when it has none;
-     * the plain Kotlin/JVM target's name is empty
+     * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
      * </pre>
      *
      * <code>string target_name = 9;</code>
@@ -4047,8 +4051,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * The Gradle name of the target owning the compilation, absent when it has none;
-     * the plain Kotlin/JVM target's name is empty
+     * The Gradle name of the target owning the compilation; an unnamed target answers "jvm"
      * </pre>
      *
      * <code>string target_name = 9;</code>

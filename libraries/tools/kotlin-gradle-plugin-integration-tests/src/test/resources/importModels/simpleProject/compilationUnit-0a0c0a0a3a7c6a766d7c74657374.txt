@@ -26,10 +26,10 @@ model {
     source_roots {
       path: "src/test/resources"
       kind: SOURCE_ROOT_KIND_RESOURCE
-      is_pure_kotlin: false
     }
     compiler_version {
       classifier: "COMPILER_VERSION"
     }
+    target_name: "jvm"
   }
 }
