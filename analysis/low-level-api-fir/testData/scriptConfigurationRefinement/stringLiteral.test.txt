@@ -8,3 +8,7 @@ defaultImports: [org.jetbrains.kotlin.scripting.test.definition.AddTestImport, o
 -- refinement in the script session --
 status: success
 defaultImports: [org.jetbrains.kotlin.scripting.test.definition.AddTestImport, org.jetbrains.kotlin.scripting.test.definition.TestRefinementMarker, foo.bar.Baz]
+
+-- refinement of a non-PSI source in the script session --
+status: success
+defaultImports: [org.jetbrains.kotlin.scripting.test.definition.AddTestImport, org.jetbrains.kotlin.scripting.test.definition.TestRefinementMarker, foo.bar.Baz]
