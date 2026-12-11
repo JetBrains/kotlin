@@ -88,6 +88,12 @@ internal val FirRegularClassSymbol.isBuilderCapableClass: Boolean
     get() = classKind == ClassKind.CLASS && visibility != Visibilities.Local && !isInner
             && modality != Modality.SEALED && modality != Modality.ABSTRACT
 
+internal val FirRegularClass.isSuperBuilderCapableClass: Boolean
+    get() = symbol.isSuperBuilderCapableClass
+
+internal val FirRegularClassSymbol.isSuperBuilderCapableClass: Boolean
+    get() = classKind == ClassKind.CLASS && visibility != Visibilities.Local && !isInner
+
 /**
  * The Guava immutable class `lombok.singular.useGuava` builds a `@Singular` field declared with [classId] as, the
  * same mapping as `BuilderBodyBuilder` uses, or `null` for a field declared with a Guava type already.
