@@ -22,5 +22,5 @@ public actual fun <T> MutableList<T>.replaceAll(transformation: (T) -> T) {
 
 internal fun <T> iteratorToMutableList(first: T, rest: Iterator<T>, sizeHint: Int): MutableList<T> {
     @Suppress("UNCHECKED_CAST")
-    return ArrayList.fromArray(iteratorToArray(first, rest, sizeHint) as Array<T>)
+    return ArrayList.fromArrayConsuming(iteratorToArray(first, rest, sizeHint) as Array<T>)
 }
