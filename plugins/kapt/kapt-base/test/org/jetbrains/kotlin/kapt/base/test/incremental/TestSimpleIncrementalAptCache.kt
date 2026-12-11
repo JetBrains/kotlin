@@ -73,6 +73,49 @@ class TestSimpleIncrementalAptCache {
         assertTrue(dirtyFiles is SourcesToReprocess.FullRebuild)
     }
 
+    @Test
+    fun testIncrementalAfterNonIncremental() {
+        runProcessor(SimpleProcessor().toNonIncremental())
+        val fullRebuild =
+            cache.invalidateAndGetDirtyFiles(listOf(TEST_DATA_DIR.resolve("User.java").absoluteFile), emptyList(), compiledSources)
+        assertTrue(fullRebuild is SourcesToReprocess.FullRebuild)
+
+        runProcessor(SimpleProcessor().toIsolating())
+
+        val dirtyFiles = cache.invalidateAndGetDirtyFiles(
+            listOf(TEST_DATA_DIR.resolve("User.java").absoluteFile),
+            emptyList(),
+            compiledSources
+        )
+        assertTrue(dirtyFiles is SourcesToReprocess.Incremental, "Expected incremental run, got $dirtyFiles")
+        assertEquals(
+            listOf(TEST_DATA_DIR.resolve("User.java").absoluteFile),
+            (dirtyFiles as SourcesToReprocess.Incremental).toReprocess
+        )
+    }
+
+    @Test
+    fun testIncrementalAfterNonIncrementalWithCacheReload() {
+        cache = JavaClassCacheManager(cache.file, null)
+        runProcessor(SimpleProcessor().toNonIncremental())
+        cache.close()
+
+        cache = JavaClassCacheManager(cache.file, null)
+        val fullRebuild =
+            cache.invalidateAndGetDirtyFiles(listOf(TEST_DATA_DIR.resolve("User.java").absoluteFile), emptyList(), compiledSources)
+        assertTrue(fullRebuild is SourcesToReprocess.FullRebuild)
+        runProcessor(SimpleProcessor().toIsolating())
+        cache.close()
+
+        cache = JavaClassCacheManager(cache.file, null)
+        val dirtyFiles = cache.invalidateAndGetDirtyFiles(
+            listOf(TEST_DATA_DIR.resolve("User.java").absoluteFile),
+            emptyList(),
+            compiledSources
+        )
+        assertTrue(dirtyFiles is SourcesToReprocess.Incremental, "Expected incremental run, got $dirtyFiles")
+    }
+
     private fun runProcessor(processor: IncrementalProcessor) {
         val srcFiles = listOf("User.java", "Address.java", "Observable.java").map { File(TEST_DATA_DIR, it) }
         runAnnotationProcessing(

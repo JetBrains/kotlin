@@ -39,6 +39,8 @@ class IncrementalAptCache : Serializable {
             return false
         }
 
+        isIncremental = true
+
         aggregatingGenerated.clear()
         aggregating.forEach {
             aggregatingGenerated.addAll(it.getGeneratedToSources().keys)
