@@ -108,7 +108,6 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
         val container = mutableListOf<T>()
         for (kid in kidsArray) {
             if (kid == null) break
-            if (isIgnoredToken(kid.toTokenId())) continue
             f(kid, container)
         }
 
