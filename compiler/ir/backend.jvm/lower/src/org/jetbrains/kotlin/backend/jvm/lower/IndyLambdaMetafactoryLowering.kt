@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.backend.common.push
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
 import org.jetbrains.kotlin.backend.jvm.JvmSymbols
+import org.jetbrains.kotlin.backend.jvm.errorUnionManglingApplied
 import org.jetbrains.kotlin.backend.jvm.ir.*
 import org.jetbrains.kotlin.backend.jvm.isIndyImplementationMethod
 import org.jetbrains.kotlin.backend.jvm.lower.indy.*
@@ -449,9 +450,10 @@ class IndyLambdaMetafactoryLowering(val backendContext: JvmBackendContext) : Fil
 
         val irDynamicCallTarget = backendContext.irFactory.buildFun {
             origin = JvmLoweredDeclarationOrigin.INVOKEDYNAMIC_CALL_TARGET
-            name = samMethod.name
+            name = Name.identifier(backendContext.defaultMethodSignatureMapper.mapFunctionName(samMethod))
             returnType = erasedSamType
         }.apply {
+            errorUnionManglingApplied = true
             parent = backendContext.symbols.kotlinJvmInternalInvokeDynamicPackage
 
             val targetFun = targetRef.invokeFunction

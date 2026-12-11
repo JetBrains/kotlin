@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
 import org.jetbrains.kotlin.ir.symbols.*
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
+import org.jetbrains.kotlin.ir.types.impl.irRichErrorType
 import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
@@ -119,6 +120,14 @@ fun IrType.substitute(substitutionMap: Map<IrTypeParameterSymbol, IrType>): IrTy
     if (this !is IrSimpleType || substitutionMap.isEmpty()) return this
 
     val newAnnotations = annotations.memoryOptimizedMap { it.deepCopyWithSymbols() }
+
+    if (errorUnionElements.isNotEmpty()) {
+        return irRichErrorType(
+            anyClassifier = classifier,
+            annotations = newAnnotations,
+            errorUnionElements = errorUnionElements.memoryOptimizedMap { it.substitute(substitutionMap) as IrSimpleType }
+        )
+    }
 
     substitutionMap[classifier]?.let { substitutedType ->
         // Add nullability and annotations from original type
