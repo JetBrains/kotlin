@@ -143,7 +143,8 @@ private fun Array<PsiDocTag>.paramTagContent(
 /**
  * JavaDoc block tags whose first non-whitespace data element is a *subject*: the name or reference
  * the tag is about, as opposed to its free-text description. The subject is removed from the tag
- * content; [KdDocumentationElement.Tag.subject] contains its resolved target.
+ * content; [KdDocumentationElement.Tag.subject] contains its resolved target. A missing or unresolved
+ * subject fails, see [throwUnresolvedDocumentationLink].
  *
  * Per the [JavaDoc spec](https://docs.oracle.com/en/java/javase/27/docs/specs/javadoc/doc-comment-spec.html):
  * - `@param parameter-name description`: the value-parameter name.
@@ -170,13 +171,17 @@ private val tagsWithSubject = setOf("param", "throws", "exception", "see", "prov
  * For `@see`, only a program-element reference is a subject. The `@see "string"` and
  * `@see <a href=...>` forms are plain text: they have no subject, so their content is kept intact.
  */
-private fun PsiDocTag.kdSubjectElement(): PsiElement? {
-    val firstDataElement = dataElements.firstOrNull() ?: return null
-    if (name !in tagsWithSubject) return null
-    if (name == "see" && firstDataElement !is PsiMarkdownReferenceLink && !firstDataElement.isJavaDocReference()) {
-        return null
-    }
-    return firstDataElement
+private fun PsiDocTag.kdSubjectElement(): PsiElement? =
+    if (hasKdSubject()) dataElements.firstOrNull() else null
+
+/**
+ * Whether this block tag takes a subject: it is one of [tagsWithSubject] and, for `@see`,
+ * not the plain-text `@see "string"` or `@see <a href=...>` form.
+ */
+private fun PsiDocTag.hasKdSubject(): Boolean {
+    if (name !in tagsWithSubject) return false
+    val firstDataElement = dataElements.firstOrNull() ?: return true
+    return name != "see" || firstDataElement is PsiMarkdownReferenceLink || firstDataElement.isJavaDocReference()
 }
 
 private fun PsiElement?.isJavaDocReference(): Boolean =
@@ -185,9 +190,15 @@ private fun PsiElement?.isJavaDocReference(): Boolean =
 
 private fun PsiDocTag.toKdDocumentationTag(isMarkdownComment: Boolean): KdDocumentationElement.Tag {
     val subjectElement = kdSubjectWithText()
+    val subject = when {
+        subjectElement != null -> resolveKdSubjectTarget(subjectElement)
+        // a tag that takes a subject but has none, e.g. a bare `@throws`
+        hasKdSubject() -> throwUnresolvedDocumentationLink("@$name")
+        else -> null
+    }
     return KdDocumentationElement.Tag(
         name = name,
-        subject = subjectElement?.let(::resolveKdSubjectTarget),
+        subject = subject,
         content = toKdDocumentationContent(isMarkdownComment),
     )
 }

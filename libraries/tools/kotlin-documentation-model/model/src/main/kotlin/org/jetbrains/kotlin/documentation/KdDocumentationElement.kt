@@ -54,7 +54,7 @@ sealed class KdDocumentationElement {
      *
      * @property name the tag name without its `@` or `{@...}` syntax.
      * @property subject the target of the API element or one of its parts the tag is about, or `null` when the
-     *   tag has no subject.
+     *   tag does not take a subject (e.g. `@return` or `@see "string"`).
      * @property content the structured body of the tag.
      */
     @Serializable
