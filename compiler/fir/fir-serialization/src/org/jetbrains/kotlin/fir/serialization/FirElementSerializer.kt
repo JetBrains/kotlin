@@ -127,8 +127,8 @@ class FirElementSerializer private constructor(
         onUnsupportedDeclaration: (FirDeclaration) -> Unit,
     ) {
         if (declaration is FirMemberDeclaration) {
-            if (!declaration.isNotExpectOrShouldBeSerialized(actualizedExpectDeclarations)) return
-            if (!declaration.isNotPrivateOrShouldBeSerialized(produceHeaderKlib)) return
+            if (declaration.isExpectAndShouldNotBeSerialized(actualizedExpectDeclarations)) return
+            if (declaration.isPrivateAndOrShouldNotBeSerialized(produceHeaderKlib)) return
             when (declaration) {
                 is FirProperty -> propertyProto(declaration)?.let { this.addProperty(it) }
                 is FirNamedFunction -> functionProto(declaration)?.let { this.addFunction(it) }
@@ -207,7 +207,7 @@ class FirElementSerializer private constructor(
          */
         if (regularClass != null && regularClass.classKind != ClassKind.ENUM_ENTRY) {
             for (constructor in regularClass.constructors()) {
-                if (!constructor.isNotPrivateOrShouldBeSerialized(produceHeaderKlib)) continue
+                if (constructor.isPrivateAndOrShouldNotBeSerialized(produceHeaderKlib)) continue
                 builder.addConstructor(constructorProto(constructor))
             }
 
@@ -233,7 +233,7 @@ class FirElementSerializer private constructor(
 
         for (declaration in callableMembers) {
             if (declaration.isGeneratedStaticEnumMember(klass)) continue // ??? Miss values() & valueOf()
-            if (!declaration.isNotPrivateOrShouldBeSerialized(produceHeaderKlib)) continue
+            if (declaration.isPrivateAndOrShouldNotBeSerialized(produceHeaderKlib)) continue
             // We have such declarations when compiling stdlib, but we don't need them as serialized bultins metadata
             if (declaration.origin is FirDeclarationOrigin.Enhancement
                 || declaration.origin == FirDeclarationOrigin.Synthetic.FakeHiddenInPreparationForNewJdk) {
