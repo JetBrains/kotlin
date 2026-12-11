@@ -57,7 +57,7 @@ internal val SEPARATE_PASS_DUMP = System.getProperty("fir.bench.dump.separate_pa
 private val APPEND_ERROR_REPORTS = System.getProperty("fir.bench.report.errors.append", "false").toBooleanLenient()!!
 private val RUN_CHECKERS = System.getProperty("fir.bench.run.checkers", "false").toBooleanLenient()!!
 
-private const val PARSER_PROPERTY = "fir.bench.parser"
+internal const val PARSER_PROPERTY = "fir.bench.parser"
 
 /**
  * The parser that builds raw FIR. It's selected by the [PARSER_PROPERTY] property (`psi`, `light-tree` or `kmp`)
@@ -66,7 +66,7 @@ private const val PARSER_PROPERTY = "fir.bench.parser"
  * It's lazy to report an unsupported value on every access instead of failing the initialization of the file class,
  * which hides the message behind `NoClassDefFoundError`.
  */
-private val PARSE_TREE_KIND: ParseTreeKind by lazy {
+internal val PARSE_TREE_KIND: ParseTreeKind by lazy {
     val parseTreeKeyToKindMap = mapOf(
         "psi" to PsiParseTreeKind,
         "light-tree" to LightTreeParseTreeKind,
@@ -84,6 +84,12 @@ private val PARSE_TREE_KIND: ParseTreeKind by lazy {
 
     parseTreeKeyToKindMap[parserValue]
         ?: error("Unknown value of '$PARSER_PROPERTY': '$parserValue'. The supported values are $supportedValues")
+}
+
+/** Makes it visible in the log which parser is benchmarked, e.g., when the property is mistyped and the default is used. */
+internal fun printSelectedParser() {
+    val parserOrigin = if (System.getProperty(PARSER_PROPERTY) != null) "set by `$PARSER_PROPERTY`" else "default"
+    println("Parser: ${PARSE_TREE_KIND::class.simpleName} ($parserOrigin)")
 }
 
 private val DUMP_MEMORY = System.getProperty("fir.bench.dump.memory", "false").toBooleanLenient()!!
@@ -242,9 +248,7 @@ class FirResolveModularizedTotalKotlinTestPure(config: ModularizedTestConfig) : 
 
         beforeAllPasses()
 
-        // Makes it visible in the log which parser is benchmarked, e.g., when the property is mistyped and the default is used
-        val parserOrigin = if (System.getProperty(PARSER_PROPERTY) != null) "set by `$PARSER_PROPERTY`" else "default"
-        println("Parser: ${PARSE_TREE_KIND::class.simpleName} ($parserOrigin)")
+        printSelectedParser()
 
         for (i in 0 until PASSES) {
             println("Pass $i")
