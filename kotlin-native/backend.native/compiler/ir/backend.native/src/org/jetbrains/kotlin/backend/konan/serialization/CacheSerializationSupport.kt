@@ -128,7 +128,6 @@ internal class InlineFunctionDeserializer(
     }
 
     fun deserializeInlineFunction(function: IrSimpleFunction) {
-        val packageFragment = function.getPackageFragment()
         if (function.parents.any { (it as? IrFunction)?.isInline == true }) {
             // Already deserialized by the top-most inline function.
             return
@@ -136,14 +135,10 @@ internal class InlineFunctionDeserializer(
 
         val signature = function.symbol.signature
                 ?: error("No signature for ${function.render()}")
-        val inlineFunctionReference = inlineFunctionReferences[signature]
-                ?: error("No inline function reference for ${function.render()}, sig = ${signature.render()}")
-        val fileDeserializationState = with(deserializer) { inlineFunctionReference.file.deserializationState }
+        val library = function.moduleFragment.kotlinLibrary!!
+        val deserializer = linker.findKonanModuleDeserializer(library)!!
+        val fileDeserializationState = deserializer.getFileDeserializationState(signature.topLevelSignature())
         val declarationDeserializer = fileDeserializationState.declarationDeserializer
-
-        check(packageFragment !is IrExternalPackageFragment) {
-            "No external package fragment is expected: ${function.render()}"
-        }
 
         with(declarationDeserializer) {
             function.withDeserializeBodies {
@@ -158,8 +153,7 @@ internal class InlineFunctionDeserializer(
                 }
             }
         }
-        if (packageFragment is IrFile)
-            linker.deserializeAllReachableTopLevels()
+        linker.deserializeAllReachableTopLevels()
 
         linker.partialLinkageSupport.exploreClassifiers(linker.fakeOverrideBuilder)
         linker.partialLinkageSupport.exploreClassifiersInInlineLazyIrFunction(function)
