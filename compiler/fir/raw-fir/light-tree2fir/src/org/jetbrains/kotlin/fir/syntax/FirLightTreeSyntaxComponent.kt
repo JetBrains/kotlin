@@ -253,7 +253,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         when (tokenType) {
             KtNodeTypes.REFERENCE_EXPRESSION, KtTokens.IDENTIFIER -> toString()
             KtNodeTypes.TYPE_PROJECTION -> getChildren(tree).last().toString()
-            KtNodeTypes.DOT_QUALIFIED_EXPRESSION, KtTokens.SAFE_ACCESS, KtTokens.ERROR_SAFE_ACCESS ->
+            KtNodeTypes.DOT_QUALIFIED_EXPRESSION, KtNodeTypes.SAFE_ACCESS_EXPRESSION, KtNodeTypes.ERROR_SAFE_ACCESS_EXPRESSION ->
                 getChildren(tree).last().getRawIdentifier(tree)
             else -> null
         }
