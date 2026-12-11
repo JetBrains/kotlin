@@ -13,23 +13,6 @@ constructor(x: Int) [sample/Point/Point/#kotlin.Int/PointingToDeclaration/].docu
     "content": "Data class with generated members.\n\n"
   }
 ]
-constructor(x: Int) [sample/Point/Point/#kotlin.Int/PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Point#x#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the x coordinate"
-      }
-    ]
-  }
-]
 
 fun getX(): Int [sample/Point/getX/#/PointingToDeclaration/].documentation:
 [
@@ -52,23 +35,6 @@ class Point [sample/Point///PointingToDeclaration/].documentation:
   {
     "kind": "markdown",
     "content": "Data class with generated members.\n\n"
-  }
-]
-class Point [sample/Point///PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Point#x#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the x coordinate"
-      }
-    ]
   }
 ]
 

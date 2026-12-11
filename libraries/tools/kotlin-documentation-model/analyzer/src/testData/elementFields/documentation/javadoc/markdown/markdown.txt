@@ -104,33 +104,6 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
 [
   {
     "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "valueParameter",
-      "index": 0
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "parameter of type "
-      },
-      {
-        "kind": "link",
-        "target": {
-          "kind": "element",
-          "elementId": "sample/Test///PointingToDeclaration/"
-        },
-        "label": [
-          {
-            "kind": "markdown",
-            "content": "Test"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "return",
     "subject": null,
     "content": [

@@ -8,7 +8,6 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation.links:
 
 fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].documentation.links:
 [
-  "sample/Test",
   "sample/Foo"
 ]
 

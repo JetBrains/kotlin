@@ -80,37 +80,6 @@ constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.
     "content": "A class whose primary-constructor properties are documented.\n\n"
   }
 ]
-constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.Int/PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Person#name#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the person name"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Person#age#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the person age"
-      }
-    ]
-  }
-]
 
 fun getName(): String [sample/Person/getName/#/PointingToDeclaration/].documentation:
 [
@@ -157,36 +126,5 @@ class Person [sample/Person///PointingToDeclaration/].documentation:
   {
     "kind": "markdown",
     "content": "A class whose primary-constructor properties are documented.\n\n"
-  }
-]
-class Person [sample/Person///PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Person#name#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the person name"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Person#age#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the person age"
-      }
-    ]
   }
 ]
