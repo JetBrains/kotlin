@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.gradle.plugin
 
 import org.gradle.api.Action
 import org.gradle.api.Named
-import org.gradle.api.file.FileCollection
 import org.gradle.api.file.SourceDirectorySet
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.tooling.core.HasMutableExtras
@@ -182,7 +181,10 @@ interface KotlinSourceSet : Named, HasProject, HasMutableExtras, HasKotlinDepend
     /**
      * Represents a combined set of Kotlin source files that are included in [kotlin] and [generatedKotlin][generatedKotlin]
      * [SourceDirectorySets][SourceDirectorySet].
+     *
+     * This is a read-only view: modifying this [SourceDirectorySet] (for example, adding source directories or filters) does not affect
+     * the sources compiled for this [KotlinSourceSet]. To add sources, configure [kotlin] or [generatedKotlin] instead.
      */
     @ExperimentalKotlinGradlePluginApi
-    val allKotlinSources: FileCollection
+    val allKotlinSources: SourceDirectorySet
 }

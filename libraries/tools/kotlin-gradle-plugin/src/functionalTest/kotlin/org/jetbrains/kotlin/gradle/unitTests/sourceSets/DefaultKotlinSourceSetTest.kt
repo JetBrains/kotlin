@@ -390,6 +390,36 @@ class DefaultKotlinSourceSetTest {
     }
 
     @Test
+    fun allKotlinSourcesContainsKotlinAndGeneratedKotlinSrcDirs() {
+        val jvmProject = buildProjectWithJvm {
+            kotlinJvmExtension.sourceSets.getByName("main").generatedKotlin
+                .srcDir(layout.projectDirectory.dir("src/main/kotlinGen"))
+        }
+
+        val mainSourceSet = jvmProject.mainKotlinSourceSet
+        assertEquals(
+            jvmProject.expectedDefaultMainJvmSources + jvmProject.layout.projectDirectory.dir("src/main/kotlinGen").asFile,
+            mainSourceSet.allKotlinSources.srcDirs,
+            "allKotlinSources should contain both kotlin and generatedKotlin source directories",
+        )
+    }
+
+    @Test
+    fun allKotlinSourcesModificationsDoNotAffectCompiledSources() {
+        val jvmProject = buildProjectWithJvm {
+            kotlinJvmExtension.sourceSets.getByName("main").allKotlinSources
+                .srcDir(layout.projectDirectory.dir("src/main/extra"))
+        }
+
+        val mainSourceSet = jvmProject.mainKotlinSourceSet
+        assertEquals(
+            jvmProject.expectedDefaultMainJvmSources,
+            mainSourceSet.allKotlin.srcDirs,
+            "Modifications of allKotlinSources should not leak into compiled sources",
+        )
+    }
+
+    @Test
     fun sourceDirectorySetUniqueNames() {
         val jvmProject = buildProjectWithJvm {
             kotlinJvmExtension.sourceSets.register("custom")
