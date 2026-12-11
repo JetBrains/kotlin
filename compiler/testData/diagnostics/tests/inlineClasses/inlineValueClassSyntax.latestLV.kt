@@ -1,6 +1,6 @@
 // LATEST_LV_DIFFERENCE
 // RUN_PIPELINE_TILL: FRONTEND
-// COMPARE_WITH_LIGHT_TREE
+// COMPARE_PARSE_TREES
 // LANGUAGE_FEATURE_TOGGLED: ExplicitInlineValueClassesSyntax
 
 inline value class A(val x: Int)

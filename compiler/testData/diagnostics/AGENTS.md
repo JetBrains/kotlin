@@ -22,6 +22,7 @@ Comment lines at the top of the file control test behavior:
 | `// FILE: Name.kt` / `// FILE: Name.java`                 | Multi-file test (splits single `.kt` file into virtual files)                                                                |
 | `// LATEST_LV_DIFFERENCE`                                 | The test has a `.latestLV.kt`; in the `.kt` file and all its variants exactly then, see [Variant runners](#variant-runners)   |
 | `// LANGUAGE_FEATURE_TOGGLED: FeatureName`                | Enables the feature, and the test also runs with it disabled, see [Variant runners](#variant-runners)                        |
+| `// COMPARE_PARSE_TREES`                                  | The parse trees (PSI, LightTree, KMP) may report different diagnostics, see [Inline Diagnostic Markers](#inline-diagnostic-markers) |
 | `// LL_FIR_DIVERGENCE`                                    | Opens and closes the comment at the top of an `.ll.kt` (`.ll.wasmJs.kt`, …) explaining why LL FIR reports other diagnostics  |
 
 stdlib is not available by default: functions like `println` produce `UNRESOLVED_REFERENCE` without `// WITH_STDLIB`.
@@ -33,6 +34,11 @@ Diagnostic assertions are placed inline around the code that should produce them
 - `<!DIAGNOSTIC_NAME!>code<!>` — asserts `code` produces that diagnostic
 - `<!DIAGNOSTIC_NAME("arg1; arg2")!>code<!>` — with diagnostic arguments (needs `RENDER_DIAGNOSTIC_ARGUMENTS`)
 - `<!DIAG1, DIAG2!>code<!>` — multiple diagnostics on same code span
+- `<!DIAGNOSTIC_NAME{LT}!>code<!>`, `<!DIAGNOSTIC_NAME{PSI;KMP}!>code<!>` — with parse tree attributes: the diagnostic is reported only
+  for these parse trees (`PSI`, `LT` for LightTree, `KMP`). A marker without them is reported for all the parse trees. The attributes
+  appear only in a test with `COMPARE_PARSE_TREES`, which is added by hand; without it, a difference between the parse trees fails the
+  test. The tests write the attributes, don't write or edit them. The compiler tests run with LightTree and KMP, the LL tests with PSI.
+  An attribute repeated N times stands for N identical diagnostics on the code span: `{PSI;PSI}` is two of them for PSI
 
 ### Debug Info Markers
 
