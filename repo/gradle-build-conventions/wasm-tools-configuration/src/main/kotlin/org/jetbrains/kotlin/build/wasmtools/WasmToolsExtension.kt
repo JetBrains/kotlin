@@ -7,10 +7,9 @@ package org.jetbrains.kotlin.build.wasmtools
 
 import SystemPropertyClasspathProvider
 import org.gradle.api.Project
-import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.provider.Property
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.testing.Test
-import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.newInstance
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.toolchain.wasmtools.WasmToolsRequest
@@ -20,12 +19,8 @@ import org.jetbrains.kotlin.gradle.dsl.toolchain.wasmtools.WasmToolsVersion
  * Provisions [wasm-tools](https://github.com/bytecodealliance/wasm-tools) through the wasm-tools toolchain service of KGP
  * and passes it to tests as the `wasm.tools.path` system property.
  */
-abstract class WasmToolsExtension(private val project: Project) {
-    val wasmToolsVersion: String
-        get() = project.extensions.getByType<VersionCatalogsExtension>()
-            .named("libs")
-            .findVersion("wasmTools")
-            .get().requiredVersion
+abstract class WasmToolsExtension(project: Project) {
+    abstract val wasmToolsVersion: Property<String>
 
     @OptIn(ExperimentalWasmDsl::class)
     val provisionerTask: TaskProvider<WasmToolsServiceProvisioner> =
@@ -37,7 +32,7 @@ abstract class WasmToolsExtension(private val project: Project) {
                     "See https://youtrack.jetbrains.com/issue/KT-91863 for more details."
 
             val wasmToolsRequest = project.objects.newInstance<WasmToolsRequest>().also {
-                it.version.convention(WasmToolsVersion(wasmToolsVersion))
+                it.version.convention(wasmToolsVersion.map(::WasmToolsVersion))
                 it.platform.convention(project.providers.detectWasmToolsPlatform())
             }
 
