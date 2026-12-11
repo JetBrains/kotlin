@@ -97,6 +97,7 @@
 /build-tools/ "Kotlin Build Tools"
 
 /compiler/AGENTS.md "Kotlin Compiler"
+/compiler/code-rules.md "Kotlin Compiler"
 /compiler/arguments.common/ "Kotlin Frontend" "Kotlin Build Tools" "Build Tools API"
 /compiler/arguments/ "Kotlin Frontend" "Kotlin Build Tools" "Build Tools API"
 /compiler/arguments/src/org/jetbrains/kotlin/arguments/description/WasmCompilerArguments.kt "Kotlin Wasm"
@@ -459,6 +460,7 @@
 /native/swift/ artem.olkov@jetbrains.com gleb.lukianets@jetbrains.com anton.bannykh@jetbrains.com aleksei.glushko@jetbrains.com rick.clephas.external@jetbrains.com
 /native/targets/api/kotlin-konan-targets-api.foreign "Kotlin Analysis API"
 
+/plugins/code-rules.md "Kotlin Frontend"
 /plugins/allopen/ "Kotlin Frontend"
 /plugins/assign-plugin/ "Kotlin Frontend"
 /plugins/atomicfu/ vsevolod.tolstopyatov@jetbrains.com filipp.zhinkin@jetbrains.com "Kotlin Frontend"
