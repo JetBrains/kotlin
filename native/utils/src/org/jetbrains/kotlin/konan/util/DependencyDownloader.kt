@@ -30,8 +30,9 @@ class DependencyDownloader(
     var maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
     var attemptIntervalMs: Long = DEFAULT_ATTEMPT_INTERVAL_MS,
     private val progressCallback: ProgressCallback,
-) {
-    val executor = ExecutorCompletionService<Unit>(Executors.newSingleThreadExecutor { r ->
+    private val log: (String) -> Unit = ::println,
+): AutoCloseable {
+    private val executorService = ExecutorCompletionService<Unit>(Executors.newSingleThreadExecutor { r ->
         val thread = Thread(r)
         thread.name = "konan-dependency-downloader"
         thread.isDaemon = true
@@ -82,7 +83,7 @@ class DependencyDownloader(
         val progress = DownloadingProgress(currentBytes)
 
         // TODO: Implement multi-thread downloading.
-        executor.submit {
+        executorService.submit {
             connection.getInputStream().use { from ->
                 FileOutputStream(tmpFile, append).use { to ->
                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
@@ -105,7 +106,7 @@ class DependencyDownloader(
         var result: Future<Unit>?
         do {
             progressCallback(originalUrl.toString(), progress.currentBytes, totalBytes)
-            result = executor.poll(1, TimeUnit.SECONDS)
+            result = executorService.poll(1, TimeUnit.SECONDS)
         } while(result == null)
         progressCallback(originalUrl.toString(), progress.currentBytes, totalBytes)
 
@@ -176,7 +177,7 @@ class DependencyDownloader(
             "The destination file is a directory: ${destination.canonicalPath}. Remove it and try again."
         }
 
-        println("Downloading dependency $source to $destination")
+        log("Downloading dependency $source to $destination")
 
         var attempt = 1
         var waitTime = 0L
@@ -186,7 +187,7 @@ class DependencyDownloader(
             }
             attempt++
             waitTime += attemptIntervalMs
-            println("Cannot download a dependency $source: $e\n" +
+            log("Cannot download a dependency $source: $e\n" +
                     "Waiting ${waitTime.toDouble() / 1000} sec and trying again (attempt: $attempt/$maxAttempts).")
             // TODO: Wait better
             Thread.sleep(waitTime)
@@ -209,8 +210,12 @@ class DependencyDownloader(
         }
 
         Files.move(tmpFile.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        println("Done.")
+        log("Done.")
         return destination
+    }
+
+    override fun close() {
+//        executorService
     }
 
     companion object {
