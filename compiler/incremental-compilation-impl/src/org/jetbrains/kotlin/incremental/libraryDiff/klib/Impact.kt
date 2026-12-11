@@ -48,15 +48,11 @@ internal object AllImpacts : Impact {
     }
 }
 
-/**
- * If a superclass/interface has changed, its subclasses/sub-interfaces are impacted. Supertypes come from
- * [KlibClassInfo.supertypes].
- */
+/** If a superclass/interface has changed, its subclasses/sub-interfaces are impacted. */
 private object SupertypesInheritorsImpact : Impact {
 
     override fun getResolver(allSnapshots: Iterable<KlibFileSnapshot>): ImpactedSymbolsResolver {
-        val classIdToSubclasses =
-            getClassIdToSubclassesMap(allSnapshots.flatMap { it.classInfos })
+        val classIdToSubclasses = getClassIdToSubclassesMap(allSnapshots.flatMap { it.classSnapshots })
 
         return object : ImpactedSymbolsResolver {
             override fun getImpactedClasses(classId: ClassId): Set<ClassId> =
@@ -71,8 +67,7 @@ private object SupertypesInheritorsImpact : Impact {
     }
 
     override fun getReverseResolver(allSnapshots: Iterable<KlibFileSnapshot>): ImpactingClassesResolver {
-        val classIdToSupertypes =
-            getClassIdToSupertypesMap(allSnapshots.flatMap { it.classInfos })
+        val classIdToSupertypes = getClassIdToSupertypesMap(allSnapshots.flatMap { it.classSnapshots })
 
         return object : ImpactingClassesResolver {
             override fun getImpactingClasses(classId: ClassId): Set<ClassId> =
@@ -80,10 +75,10 @@ private object SupertypesInheritorsImpact : Impact {
         }
     }
 
-    private fun getClassIdToSubclassesMap(allClassInfos: Iterable<KlibClassInfo>): Map<ClassId, Set<ClassId>> {
+    private fun getClassIdToSubclassesMap(allClassSnapshots: Iterable<KlibClassSnapshot>): Map<ClassId, Set<ClassId>> {
         val classIdToSubclasses = mutableMapOf<ClassId, MutableSet<ClassId>>()
 
-        getClassIdToSupertypesMap(allClassInfos).forEach { [classId, supertypes] ->
+        getClassIdToSupertypesMap(allClassSnapshots).forEach { [classId, supertypes] ->
             supertypes.forEach { supertype ->
                 classIdToSubclasses.getOrPut(supertype) { mutableSetOf() }.add(classId)
             }
@@ -92,14 +87,14 @@ private object SupertypesInheritorsImpact : Impact {
         return classIdToSubclasses
     }
 
-    private fun getClassIdToSupertypesMap(allClassInfos: Iterable<KlibClassInfo>): Map<ClassId, Set<ClassId>> {
-        val allClassIds = allClassInfos.mapTo(mutableSetOf()) { it.classId }
+    private fun getClassIdToSupertypesMap(allClassSnapshots: Iterable<KlibClassSnapshot>): Map<ClassId, Set<ClassId>> {
+        val allClassIds = allClassSnapshots.mapTo(mutableSetOf()) { it.classId }
 
         return buildMap {
-            allClassInfos.forEach { classInfo ->
-                val supertypes = classInfo.supertypes.filterTo(mutableSetOf()) { it in allClassIds }
+            allClassSnapshots.forEach { classSnapshot ->
+                val supertypes = classSnapshot.supertypes.filterTo(mutableSetOf()) { it in allClassIds }
                 if (supertypes.isNotEmpty()) {
-                    put(classInfo.classId, supertypes)
+                    put(classSnapshot.classId, supertypes)
                 }
             }
         }

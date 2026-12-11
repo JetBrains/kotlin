@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.incremental.classpathDiff.ClasspathSnapshotBuildRepo
 import org.jetbrains.kotlin.incremental.snapshots.LazySnapshotLoadingMetrics
 import org.jetbrains.kotlin.incremental.storage.ListExternalizer
 import org.jetbrains.kotlin.incremental.storage.loadFromFile
+import org.jetbrains.kotlin.name.ClassId
 import java.io.File
 import java.lang.ref.WeakReference
 
@@ -18,12 +19,12 @@ import java.lang.ref.WeakReference
  * Loads and caches the klib snapshots needed before and after compilation, so that the current snapshot is loaded and shrunk only
  * once per build.
  *
- * @param currentSnapshotFiles files with the current [KlibEntrySnapshot]s, one per klib
  * @param shrunkPreviousSnapshotFile file with the shrunk snapshot saved by the previous build
+ * @param currentSnapshotFiles files with the current [KlibEntrySnapshot]s, one per klib
  */
 internal class LazyKlibSnapshot(
-    private val currentSnapshotFiles: List<File>,
     private val shrunkPreviousSnapshotFile: File,
+    private val currentSnapshotFiles: List<File>,
     // TODO(KT-92165): Use a klib reporter and klib metrics instead of the classpath tags of `LazySnapshotLoadingMetrics`
     private val reporter: ClasspathSnapshotBuildReporter,
 ) {
@@ -35,7 +36,10 @@ internal class LazyKlibSnapshot(
         currentSnapshot?.let { return it }
 
         return reporter.measure(metricToReportIfComputing.loadClasspathSnapshotTag) {
-            currentSnapshotFiles.flatMap { KlibEntrySnapshotExternalizer.loadFromFile(it).klibFileSnapshots }
+            val snapshots = currentSnapshotFiles.flatMap { KlibEntrySnapshotExternalizer.loadFromFile(it).klibFileSnapshots }
+            reporter.measure(metricToReportIfComputing.removeDuplicateClassesTag) {
+                removeDuplicateClasses(snapshots)
+            }
         }.also { currentSnapshot = it }
     }
 
@@ -60,5 +64,27 @@ internal class LazyKlibSnapshot(
         return reporter.measure(metricToReportIfComputing.loadShrunkClasspathTag) {
             ListExternalizer(KlibSnapshotExternalizer).loadFromFile(shrunkPreviousSnapshotFile)
         }.also { savedShrunkSnapshot = it }
+    }
+}
+
+// TODO(KT-92304): Verify how duplicates are handled in klibs
+/**
+ * Keeps only the first copy of each class, assumed to be the one the compiler uses, like `removeDuplicateAndInaccessibleClasses` on the
+ * JVM. [snapshots] must be in classpath order. Unlike on the JVM, inaccessible classes are already left out by the snapshotter.
+ */
+internal fun removeDuplicateClasses(snapshots: List<KlibFileSnapshot>): List<KlibFileSnapshot> {
+    val seenClassIds = HashSet<ClassId>()
+
+    return snapshots.mapNotNull { snapshot ->
+        val usedClassSnapshots = snapshot.classSnapshots.filter { seenClassIds.add(it.classId) }
+        when {
+            usedClassSnapshots.isEmpty() && snapshot.packageSnapshot.packageMemberNames.isEmpty() -> null
+            usedClassSnapshots.size == snapshot.classSnapshots.size -> snapshot
+            else -> KlibFileSnapshot(
+                packageName = snapshot.packageName,
+                classSnapshots = usedClassSnapshots,
+                packageSnapshot = snapshot.packageSnapshot,
+            )
+        }
     }
 }

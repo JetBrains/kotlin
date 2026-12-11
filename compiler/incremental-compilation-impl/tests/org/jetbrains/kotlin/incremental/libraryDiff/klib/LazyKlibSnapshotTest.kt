@@ -33,19 +33,24 @@ class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
         val lazyKlibSnapshot = lazyKlibSnapshot(currentEntrySnapshots = listOf(firstKlib, secondKlib))
 
         assertEquals(
-            (firstKlib.klibFileSnapshots + secondKlib.klibFileSnapshots).associate { it.sourceFilePath to it.contentHash },
-            lazyKlibSnapshot.getCurrentKlibSnapshot(OnClasspathDiffComputation).associate { it.sourceFilePath to it.contentHash },
+            (firstKlib.klibFileSnapshots + secondKlib.klibFileSnapshots).associate { it.sourceFilePath to it.contentHashes },
+            lazyKlibSnapshot.getCurrentKlibSnapshot(OnClasspathDiffComputation).associate { it.sourceFilePath to it.contentHashes },
         )
     }
 
+    /** Duplicate classes are removed on load: the second klib keeps only its fragments with package members, without classes. */
     @Test
     fun testDuplicateSnapshotsAcrossKlibs() {
         val lazyKlibSnapshot = lazyKlibSnapshot(currentEntrySnapshots = listOf(firstKlib, firstKlib))
+        val fragments = lazyKlibSnapshot.getCurrentKlibSnapshot(OnClasspathDiffComputation)
+        val firstKlibSize = firstKlib.klibFileSnapshots.size
 
         assertEquals(
-            (firstKlib.klibFileSnapshots + firstKlib.klibFileSnapshots).map { it.sourceFilePath },
-            lazyKlibSnapshot.getCurrentKlibSnapshot(OnClasspathDiffComputation).map { it.sourceFilePath },
+            firstKlib.klibFileSnapshots.map { it.sourceFilePath } +
+                    firstKlib.klibFileSnapshots.filter { it.packageSnapshot.packageMemberNames.isNotEmpty() }.map { it.sourceFilePath },
+            fragments.map { it.sourceFilePath },
         )
+        assertEquals(emptyList(), fragments.drop(firstKlibSize).flatMap { it.classSnapshots })
     }
 
     @Test
@@ -55,7 +60,8 @@ class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
 
         assertEquals(
             listOf("com/example/Base.kt"),
-            lazyKlibSnapshot.getSavedShrunkKlibSnapshotAgainstPreviousLookups(OnClasspathDiffComputation).map { it.sourceFilePath },
+            lazyKlibSnapshot.getSavedShrunkKlibSnapshotAgainstPreviousLookups(OnClasspathDiffComputation)
+                .map { it.sourceFilePath },
         )
     }
 
@@ -64,7 +70,7 @@ class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
         val currentSnapshotFile = File(tmpDir, "current.bin").also { KlibEntrySnapshotExternalizer.saveToFile(it, firstKlib) }
         val shrunkPreviousSnapshotFile =
             File(tmpDir, "shrunk.bin").also { ListExternalizer(KlibSnapshotExternalizer).saveToFile(it, emptyList()) }
-        val lazyKlibSnapshot = LazyKlibSnapshot(listOf(currentSnapshotFile), shrunkPreviousSnapshotFile, reporter)
+        val lazyKlibSnapshot = LazyKlibSnapshot(shrunkPreviousSnapshotFile, listOf(currentSnapshotFile), reporter)
 
         val current = lazyKlibSnapshot.getCurrentKlibSnapshot(OnClasspathDiffComputation)
         val savedShrunk = lazyKlibSnapshot.getSavedShrunkKlibSnapshotAgainstPreviousLookups(OnClasspathDiffComputation)
@@ -90,29 +96,63 @@ class LazyKlibSnapshotTest : KlibSnapshotTestCommon() {
             lookupStorage.addAll(lookups, setOf("/src/Usage.kt"))
 
             shrinkAndSaveKlibSnapshot(
-                classpathChanges, lookupStorage, LazyKlibSnapshot(listOf(currentSnapshotFile), shrunkSnapshotFile, reporter), reporter
+                classpathChanges, lookupStorage, LazyKlibSnapshot(shrunkSnapshotFile, listOf(currentSnapshotFile), reporter), reporter
             )
         }
 
         assertEquals(
             setOf("com/example/Sub.kt", "com/example/Base.kt"),
-            LazyKlibSnapshot(emptyList(), shrunkSnapshotFile, reporter)
-                .getSavedShrunkKlibSnapshotAgainstPreviousLookups(OnClasspathDiffComputation).mapTo(mutableSetOf()) { it.sourceFilePath },
+            LazyKlibSnapshot(shrunkSnapshotFile, emptyList(), reporter)
+                .getSavedShrunkKlibSnapshotAgainstPreviousLookups(OnClasspathDiffComputation)
+                .mapTo(mutableSetOf()) { it.sourceFilePath },
         )
+    }
+
+    /**
+     * The first copy of `Sub` is shrunk away, while a fragment with a later copy is retained for its top-level function. The saved
+     * snapshot must not bring back that later copy.
+     */
+    @Test
+    fun testShrinkAndSaveKlibSnapshotWithShadowedClassInRetainedFragment() {
+        val dir = File(klibTestDataDir, "LazyKlibSnapshotTest/shadowedClassInRetainedFragment")
+        val currentSnapshotFiles = listOf("klib", "otherKlib").map { name ->
+            File(tmpDir, "$name.bin").also { KlibEntrySnapshotExternalizer.saveToFile(it, snapshotKlib(File(dir, name))) }
+        }
+        val classpathChanges = ToBeComputedByIncrementalCompiler(ClasspathSnapshotFiles(currentSnapshotFiles, tmpDir))
+        val shrunkSnapshotFile = classpathChanges.classpathSnapshotFiles.shrunkPreviousClasspathSnapshotFile
+
+        val icContext = IncrementalCompilationContext(
+            storeFullFqNamesInLookupCache = true,
+            transaction = NonRecoverableCompilationTransaction(),
+        )
+        LookupStorage(File(tmpDir, "lookups"), icContext).use { lookupStorage ->
+            val lookups = smartSetMultiMapOf<LookupSymbol, String>()
+                .apply { put(LookupSymbol("topLevelFunction", "com.example"), "/src/Usage.kt") }
+            lookupStorage.addAll(lookups, setOf("/src/Usage.kt"))
+
+            shrinkAndSaveKlibSnapshot(
+                classpathChanges, lookupStorage, LazyKlibSnapshot(shrunkSnapshotFile, currentSnapshotFiles, reporter), reporter
+            )
+        }
+
+        val savedShrunk = LazyKlibSnapshot(shrunkSnapshotFile, emptyList(), reporter)
+            .getSavedShrunkKlibSnapshotAgainstPreviousLookups(OnClasspathDiffComputation)
+        assertEquals(listOf("com/example/OtherSubAndTopLevel.kt"), savedShrunk.map { it.sourceFilePath })
+        assertEquals(listOf("com.example.Other"), savedShrunk.flatMap { it.classSnapshots }.map { it.classId.asFqNameString() })
     }
 
     private val reporter = ClasspathSnapshotBuildReporter(DoNothingBuildReporter)
 
     private fun lazyKlibSnapshot(
-        currentEntrySnapshots: List<KlibEntrySnapshot> = emptyList(),
         shrunkPreviousSnapshot: List<KlibFileSnapshot> = emptyList(),
+        currentEntrySnapshots: List<KlibEntrySnapshot> = emptyList(),
     ): LazyKlibSnapshot {
+        val shrunkPreviousSnapshotFile =
+            File(tmpDir, "shrunk-previous.bin").also { ListExternalizer(KlibSnapshotExternalizer).saveToFile(it, shrunkPreviousSnapshot) }
         val currentSnapshotFiles = currentEntrySnapshots.mapIndexed { index, entrySnapshot ->
             File(tmpDir, "current-$index.bin").also { KlibEntrySnapshotExternalizer.saveToFile(it, entrySnapshot) }
         }
-        val shrunkPreviousSnapshotFile =
-            File(tmpDir, "shrunk-previous.bin").also { ListExternalizer(KlibSnapshotExternalizer).saveToFile(it, shrunkPreviousSnapshot) }
 
-        return LazyKlibSnapshot(currentSnapshotFiles, shrunkPreviousSnapshotFile, reporter)
+        return LazyKlibSnapshot(shrunkPreviousSnapshotFile, currentSnapshotFiles, reporter)
     }
 }

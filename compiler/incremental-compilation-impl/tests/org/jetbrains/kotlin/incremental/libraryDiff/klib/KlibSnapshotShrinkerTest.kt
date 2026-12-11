@@ -49,6 +49,21 @@ class KlibSnapshotShrinkerTest : KlibSnapshotTestCommon() {
         )
     }
 
+    /** The supertypes come from the copy of `Sub` that the compiler uses (the first one), and later copies are not retained. */
+    @Test
+    fun testSupertypesOfFirstCopyOfDuplicateClassAreRetained() {
+        val dir = File(klibTestDataDir, "KlibSnapshotShrinkerTest/shadowedSubclass")
+        val snapshots = removeDuplicateClasses(
+            snapshotKlib(File(dir, "klib")).klibFileSnapshots + snapshotKlib(File(dir, "otherKlib")).klibFileSnapshots
+        )
+
+        assertEquals(
+            setOf("com/example/Sub.kt", "com/example/Base.kt"),
+            KlibSnapshotShrinker.shrink(snapshots, listOf(LookupSymbolKey(name = "changedFunction", scope = "com.example.Sub")))
+                .mapTo(mutableSetOf()) { it.sourceFilePath },
+        )
+    }
+
     @Test
     fun testNothingIsRetainedWithoutLookups() {
         assertEquals(emptySet(), shrink())
