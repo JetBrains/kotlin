@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInNative
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import java.net.URI
@@ -37,6 +38,7 @@ internal class KotlinNativeDisableCacheIT : KGPBaseTest() {
         val isMac = HostManager.hostIsMac
         setupNativeCacheTest(
             gradleVersion,
+            pinKotlinNativeVersion = true,
             targetProvider = { if (isMac) macosArm64() else linuxX64() }
         ) {
             val taskName = getDebugStaticTaskName(if (isMac) "macosArm64" else "linuxX64")
@@ -216,10 +218,21 @@ private val latestDisableCacheInKotlinVersionName: String
 @OptIn(KotlinNativeCacheApi::class)
 private fun KGPBaseTest.setupNativeCacheTest(
     gradleVersion: GradleVersion,
+    pinKotlinNativeVersion: Boolean = false,
     targetProvider: KotlinMultiplatformExtension.() -> KotlinNativeTarget,
     testBlock: TestProject.() -> Unit
 ) {
-    project("empty", gradleVersion) {
+    val disableCacheVersion = disableCacheVersionForKotlinNativeUnderTest(pinKotlinNativeVersion)
+    // Only the constant may be captured by the injected build script: the injection framework
+    // serializes the captured references, and DisableCacheVersionChoice is not Serializable.
+    val disableCacheConstant = disableCacheVersion.constant
+    project(
+        "empty",
+        gradleVersion,
+        buildOptions = defaultBuildOptions.copy(
+            nativeOptions = disableCacheVersion.nativeOptions ?: defaultBuildOptions.nativeOptions
+        )
+    ) {
         plugins {
             kotlin("multiplatform")
         }
@@ -229,7 +242,7 @@ private fun KGPBaseTest.setupNativeCacheTest(
 
                 target.binaries.staticLib {
                     disableNativeCache(
-                        latestDisableCacheInKotlinVersion(),
+                        disableCacheConstant,
                         "Disabled for integration testing",
                         URI("https://kotlinlang.org")
                     )
@@ -240,3 +253,58 @@ private fun KGPBaseTest.setupNativeCacheTest(
         testBlock()
     }
 }
+
+@OptIn(KotlinNativeCacheApi::class)
+private data class DisableCacheVersionChoice(
+    val constant: DisableCacheInKotlinVersion,
+    val nativeOptions: BuildOptions.NativeOptions?,
+)
+
+/**
+ * Picks a [DisableCacheInKotlinVersion] constant that disables the cache for the Kotlin/Native version
+ * the test build runs with, so that [KotlinToolingDiagnostics.NativeCacheDisabledDiagnostic] is reported.
+ *
+ * A constant covers only its release and the bug-fix releases of it, e.g. `2_5_0` covers 2.5.0..2.5.19
+ * (see `DisableNativeCacheSettings.appliesTo`), and constants exist only for released versions. The K/N
+ * version the test suite runs with may not be covered by any constant, e.g. an unreleased `2.5.20-dev`
+ * snapshot between the `2_5_0` and `2_6_0` constants. When [pinKotlinNativeVersion] is set and no
+ * constant covers the suite's version, the test build is pinned to the newest released K/N version
+ * that a constant covers, which the regular K/N distribution repositories provide.
+ */
+@OptIn(KotlinNativeCacheApi::class)
+private fun disableCacheVersionForKotlinNativeUnderTest(pinKotlinNativeVersion: Boolean): DisableCacheVersionChoice {
+    val constants = DisableCacheInKotlinVersion::class.java.declaredClasses
+        .mapNotNull { nested -> nested.fields.singleOrNull { it.name == "INSTANCE" }?.get(null) }
+        .filterIsInstance<DisableCacheInKotlinVersion>()
+    val newestConstant = constants.maxOrNull() ?: error("No DisableCacheInKotlinVersion constants found")
+
+    val kotlinNativeVersion = System.getProperty("kotlinNativeVersion")?.let(::KotlinToolingVersion)
+    if (kotlinNativeVersion != null) {
+        constants.filter { it.covers(kotlinNativeVersion) }.maxOrNull()?.let {
+            return DisableCacheVersionChoice(it, null)
+        }
+
+        constants.filter { it.toKotlinToolingVersion() <= kotlinNativeVersion }.maxOrNull()?.let {
+            return DisableCacheVersionChoice(
+                it,
+                if (pinKotlinNativeVersion) {
+                    BuildOptions.NativeOptions(version = "${it.major}.${it.minor}.${it.patch}")
+                } else {
+                    null
+                },
+            )
+        }
+    }
+
+    // The K/N version of the test build is unknown here; as before, rely on it matching the newest constant.
+    return DisableCacheVersionChoice(newestConstant, null)
+}
+
+@OptIn(KotlinNativeCacheApi::class)
+private fun DisableCacheInKotlinVersion.toKotlinToolingVersion(): KotlinToolingVersion =
+    KotlinToolingVersion(major, minor, patch, null)
+
+/** Same matching as `DisableNativeCacheSettings.appliesTo`, which is internal to the plugin. */
+@OptIn(KotlinNativeCacheApi::class)
+private fun DisableCacheInKotlinVersion.covers(version: KotlinToolingVersion): Boolean =
+    major == version.major && minor == version.minor && patch / 20 == version.patch / 20
