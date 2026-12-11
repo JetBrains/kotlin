@@ -241,6 +241,13 @@ object KotlinSyntaxElementTypes {
 
     val SOFT_KEYWORDS_AND_MODIFIERS: SyntaxElementTypeSet = softKeywordsAndModifiers.asSyntaxElementTypeSet()
     val HARD_KEYWORDS_AND_MODIFIERS: SyntaxElementTypeSet = hardKeywordsAndModifiers.asSyntaxElementTypeSet()
+
+    /**
+     * All the hard and soft keywords and modifiers, including the compound tokens `as?`, `!in` and `!is`.
+     * A soft keyword has such a type only where it's parsed as a keyword, otherwise it's an identifier.
+     */
+    val KEYWORDS_AND_MODIFIERS: SyntaxElementTypeSet = (hardKeywordsAndModifiers + softKeywordsAndModifiers).asSyntaxElementTypeSet()
+
     val MODIFIERS: SyntaxElementTypeSet = allModifiers.asSyntaxElementTypeSet()
 
     val HARD_KEYWORDS_AND_MODIFIERS_MAP: Map<String, SyntaxElementType> = HARD_KEYWORDS_AND_MODIFIERS.associateBy { it.toString() }
