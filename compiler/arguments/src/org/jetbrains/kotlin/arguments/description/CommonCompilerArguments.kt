@@ -1398,4 +1398,17 @@ Warning: this flag is not intended for production use. If you want to configure 
             introducedVersion = KotlinReleaseVersion.v2_5_20
         )
     }
+
+    compilerArgument {
+        name = "Xuse-kmp-parser"
+        description = """
+            Parse Kotlin sources with the experimental platform-independent parser
+            and build the frontend representation directly from its syntax tree.
+        """.trimIndent().asReleaseDependent()
+        valueType = BooleanType.defaultFalse
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20
+        )
+    }
 }
