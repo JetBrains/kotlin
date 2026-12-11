@@ -149,8 +149,8 @@ object FirParcelizePropertyChecker : FirPropertyChecker(MppCheckerKind.Platform)
     private class UnsubstitutedTypeWithOrigin(val type: ConeKotlinType, val origin: DataClassExpansion?) {
         // Replaces a type parameter of the origin data class with its type argument
         fun resolve(): UnsubstitutedTypeWithOrigin {
-            val typeParameter = (type as? ConeTypeParameterType)?.lookupTag?.typeParameterSymbol ?: return this
-            return origin?.typeArguments?.get(typeParameter)?.resolve() ?: this
+            val typeParameterType = type.unwrapToSimpleTypeUsingLowerBound() as? ConeTypeParameterType ?: return this
+            return origin?.typeArguments?.get(typeParameterType.lookupTag.typeParameterSymbol)?.resolve() ?: this
         }
     }
 
@@ -316,6 +316,9 @@ object FirParcelizePropertyChecker : FirPropertyChecker(MppCheckerKind.Platform)
                 } ?: bounds.first()
                 representativeBound.coneType.getErasedUpperBound(session)
             }
+
+            is ConeDefinitelyNotNullType ->
+                original.getErasedUpperBound(session)
 
             else ->
                 null
