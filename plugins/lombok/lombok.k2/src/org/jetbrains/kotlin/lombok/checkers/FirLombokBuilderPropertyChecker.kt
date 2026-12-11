@@ -42,7 +42,7 @@ object FirLombokBuilderPropertyChecker : FirPropertyChecker(MppCheckerKind.Platf
 
         // Don't check properties from non-builder classes.
         val containingClassSymbol = declaration.getContainingClassSymbol() as? FirRegularClassSymbol ?: return
-        if (!containingClassSymbol.isBuilderCapableClass) return
+        if (!containingClassSymbol.isSuperBuilderCapableClass) return
 
         if (declaration.isVal) {
             // `@Builder.Default` and `@Singular` shape a builder field,
