@@ -18,12 +18,12 @@ import java.lang.ref.WeakReference
  * Loads and caches the klib snapshots needed before and after compilation, so that the current snapshot is loaded and shrunk only
  * once per build.
  *
- * @param currentSnapshotFiles files with the current [KlibEntrySnapshot]s, one per klib
  * @param shrunkPreviousSnapshotFile file with the shrunk snapshot saved by the previous build
+ * @param currentSnapshotFiles files with the current [KlibEntrySnapshot]s, one per klib
  */
 internal class LazyKlibSnapshot(
-    private val currentSnapshotFiles: List<File>,
     private val shrunkPreviousSnapshotFile: File,
+    private val currentSnapshotFiles: List<File>,
     // TODO(KT-92165): Use a klib reporter and klib metrics instead of the classpath tags of `LazySnapshotLoadingMetrics`
     private val reporter: ClasspathSnapshotBuildReporter,
 ) {
