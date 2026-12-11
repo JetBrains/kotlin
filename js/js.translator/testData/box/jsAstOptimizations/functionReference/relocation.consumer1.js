@@ -7,3 +7,4 @@ function consumer1() {
     return 'fail: Foo.bar is not equal to itself';
   return 'OK';
 }
+
