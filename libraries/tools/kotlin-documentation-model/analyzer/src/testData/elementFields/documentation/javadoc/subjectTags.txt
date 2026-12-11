@@ -10,40 +10,6 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
 [
   {
     "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "typeParameter",
-      "index": 0,
-      "containerElementId": "sample/SubjectTags///PointingToDeclaration/"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "the type parameter"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "unresolved",
-      "link": "missingParameter"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "an unresolved parameter name"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": null
-  },
-  {
-    "kind": "tag",
     "name": "see",
     "subject": {
       "kind": "element",
@@ -182,20 +148,6 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
 [
   {
     "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "valueParameter",
-      "index": 0
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "the value parameter"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "throws",
     "subject": {
       "kind": "element",
@@ -309,40 +261,6 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].documentation:
 ]
 class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
 [
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "typeParameter",
-      "index": 0,
-      "containerElementId": "sample/SubjectTags///PointingToDeclaration/"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "the type parameter"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "unresolved",
-      "link": "missingParameter"
-    },
-    "content": [
-      {
-        "kind": "html",
-        "content": "an unresolved parameter name"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": null
-  },
   {
     "kind": "tag",
     "name": "see",

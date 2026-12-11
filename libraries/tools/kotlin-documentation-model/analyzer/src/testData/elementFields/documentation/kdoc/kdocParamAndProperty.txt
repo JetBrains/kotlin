@@ -17,40 +17,11 @@ constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToD
 [
   {
     "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "typeParameter",
-      "index": 0,
-      "containerElementId": "sample/Parametrized"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the element type"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "see",
     "subject": {
       "kind": "element",
       "elementId": "sample/Parametrized"
     }
-  },
-  {
-    "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Parametrized#size#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the number of elements"
-      }
-    ]
   },
   {
     "kind": "tag",
@@ -118,40 +89,11 @@ class Parametrized [sample/Parametrized///PointingToDeclaration/].tags:
 [
   {
     "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "typeParameter",
-      "index": 0,
-      "containerElementId": "sample/Parametrized"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the element type"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "see",
     "subject": {
       "kind": "element",
       "elementId": "sample/Parametrized"
     }
-  },
-  {
-    "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Parametrized#size#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the number of elements"
-      }
-    ]
   },
   {
     "kind": "tag",
@@ -181,40 +123,11 @@ constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingT
 [
   {
     "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Parametrized2#size#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the number of elements"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "see",
     "subject": {
       "kind": "element",
       "elementId": "kotlin/Int"
     }
-  },
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "typeParameter",
-      "index": 0,
-      "containerElementId": "sample/Parametrized2"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the element type"
-      }
-    ]
   },
   {
     "kind": "tag",
@@ -245,21 +158,6 @@ fun getSize(): Int [sample/Parametrized2/getSize/#/PointingToDeclaration/].tags:
   },
   {
     "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "typeParameter",
-      "index": 0,
-      "containerElementId": "sample/Parametrized2"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the element type"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "see",
     "subject": {
       "kind": "element",
@@ -284,21 +182,6 @@ val size: Int [sample/Parametrized2/size/#/PointingToDeclaration/].tags:
       "kind": "element",
       "elementId": "kotlin/Int"
     }
-  },
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "typeParameter",
-      "index": 0,
-      "containerElementId": "sample/Parametrized2"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the element type"
-      }
-    ]
   },
   {
     "kind": "tag",
@@ -328,40 +211,11 @@ class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].tags:
 [
   {
     "kind": "tag",
-    "name": "property",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Parametrized2#size#ctE8McQtNZQ"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the number of elements"
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "see",
     "subject": {
       "kind": "element",
       "elementId": "kotlin/Int"
     }
-  },
-  {
-    "kind": "tag",
-    "name": "param",
-    "subject": {
-      "kind": "typeParameter",
-      "index": 0,
-      "containerElementId": "sample/Parametrized2"
-    },
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the element type"
-      }
-    ]
   },
   {
     "kind": "tag",

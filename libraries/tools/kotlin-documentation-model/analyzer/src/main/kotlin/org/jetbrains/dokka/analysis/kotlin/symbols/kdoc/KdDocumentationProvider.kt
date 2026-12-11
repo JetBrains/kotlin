@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
 import org.jetbrains.kotlin.documentation.KdDocumentationElement
 import org.jetbrains.kotlin.kdoc.lexer.KDocTokens
+import org.jetbrains.kotlin.kdoc.parser.KDocKnownTag
 import org.jetbrains.kotlin.kdoc.parser.KDocElementTypes
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocLink
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocSection
@@ -102,9 +103,17 @@ internal fun buildKdDocumentationFromSections(mainTag: KDocTag, sections: List<K
 
     return KdParsedDocumentation(
         content = mainTag.buildKdDocumentationContent(),
-        tags = blockTags.filterNot { it === primaryContentTag }.mapNotNull { it.toKdDocumentationTag() },
+        tags = blockTags
+            .filterNot { it === primaryContentTag || it.knownTag in tagsDocumentingOtherElements }
+            .mapNotNull { it.toKdDocumentationTag() },
     )
 }
+
+/**
+ * Tags that document another element (a parameter or a property) rather than the commented
+ * declaration itself; their content is exposed on that element, so they are not block tags.
+ */
+private val tagsDocumentingOtherElements = setOf(KDocKnownTag.PARAM, KDocKnownTag.PROPERTY)
 
 /**
  * Collects the KDoc block tags ([KDOC_TAG][org.jetbrains.kotlin.kdoc.parser.KDocElementTypes.KDOC_TAG]

@@ -121,7 +121,8 @@ internal fun PsiDocComment.toKdDocumentation(documentedElement: PsiNamedElement?
     }
     return KdParsedDocumentation(
         content = descriptionElements.toList().toKdDocumentationContent(isMarkdownComment),
-        tags = tags.map { it.toKdDocumentationTag(isMarkdownComment) },
+        // `@param` tags document a value or type parameter, whose documentation exposes their content
+        tags = tags.filter { it.name != "param" }.map { it.toKdDocumentationTag(isMarkdownComment) },
     )
 }
 
