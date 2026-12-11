@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.analysis.decompiled.light.classes.KtLightClassForDec
 import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.LLSourceLikeTestConfigurator
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiExecutionTest
 import org.jetbrains.kotlin.asJava.elements.KtLightElementBase
+import org.jetbrains.kotlin.asJava.finder.JavaElementFinder
 import org.jetbrains.kotlin.asJava.renderClass
 import org.jetbrains.kotlin.light.classes.symbol.classes.SymbolLightClassForEnumEntry
 import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightMethodForMappedJavaCollectionStubMethod
@@ -285,7 +286,8 @@ class SymbolLightClassesCustomTest : AbstractAnalysisApiExecutionTest(testDirPat
         val project = file.project
 
         fun findCommonClassMethod(): PsiMethod {
-            val lightClass = JavaPsiFacade.getInstance(project).findClass("test.pkg.CommonClass", GlobalSearchScope.allScope(project))
+            // `JavaPsiFacade` caches found classes regardless of the multiplatform mode, so the finder is queried directly
+            val lightClass = JavaElementFinder.getInstance(project).findClass("test.pkg.CommonClass", GlobalSearchScope.allScope(project))
                 ?: error("Light class for 'test.pkg.CommonClass' was not found")
             return lightClass.findMethodsByName("common", false).single()
         }
