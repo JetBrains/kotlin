@@ -1,0 +1,13 @@
+Diagnostics from file:
+  for PSI element of type KtValueArgument at (17,25-32)
+    NAMED_PARAMETER_NOT_FOUND      text ranges: [(111,114)]
+      PSI: KtValueArgument at (17,25-32)
+  for PSI element of type KtValueArgument at (18,25-32)
+    NAMED_PARAMETER_NOT_FOUND      text ranges: [(144,147)]
+      PSI: KtValueArgument at (18,25-32)
+  for PSI element of type KtCallExpression at (17,5-33)
+    NO_VALUE_FOR_PARAMETER      text ranges: [(91,110)]
+      PSI: KtCallExpression at (17,5-33)
+  for PSI element of type KtCallExpression at (18,5-33)
+    NO_VALUE_FOR_PARAMETER      text ranges: [(124,143)]
+      PSI: KtCallExpression at (18,5-33)
