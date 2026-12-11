@@ -18,19 +18,26 @@ package org.jetbrains.kotlin.gradle.tasks
 
 import org.gradle.api.Project
 import org.gradle.api.Task
+import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskCollection
 import org.gradle.api.tasks.TaskContainer
 import org.gradle.api.tasks.TaskProvider
-import org.jetbrains.kotlin.gradle.dsl.*
-import org.jetbrains.kotlin.gradle.tasks.configuration.*
+import org.jetbrains.kotlin.gradle.dsl.KotlinJsCompilerOptions
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformCommonCompilerOptions
+import org.jetbrains.kotlin.gradle.tasks.configuration.Kotlin2JsCompileConfig
+import org.jetbrains.kotlin.gradle.tasks.configuration.KotlinCompileCommonConfig
+import org.jetbrains.kotlin.gradle.tasks.configuration.KotlinCompileConfig
 import org.jetbrains.kotlin.gradle.utils.named
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.reflect.KClass
 
 
 internal inline fun <reified T : Task> Project.registerTask(
     name: String,
     args: List<Any> = emptyList(),
-    noinline body: ((T) -> (Unit))? = null
+    noinline body: ((T) -> (Unit))? = null,
 ): TaskProvider<T> =
     this@registerTask.registerTask(name, T::class.java, args, body)
 
@@ -38,7 +45,7 @@ internal fun <T : Task> Project.registerTask(
     name: String,
     type: Class<T>,
     constructorArgs: List<Any> = emptyList(),
-    body: ((T) -> (Unit))? = null
+    body: ((T) -> (Unit))? = null,
 ): TaskProvider<T> {
     val resultProvider = project.tasks.register(name, type, *constructorArgs.toTypedArray())
     if (body != null) {
@@ -84,18 +91,58 @@ internal inline fun <reified T : Task> TaskContainer.configureByName(name: Strin
 }
 
 /**
- * Locates a task by [name] and [type], without triggering its creation or configuration.
+ * Locates a task by [name] and [type][T], without triggering its creation or configuration.
  */
 internal inline fun <reified T : Task> Project.locateTask(name: String): TaskProvider<T>? = tasks.locateTask(name)
 
 /**
- * Locates a task by [name] and [type], without triggering its creation or configuration.
+ * Locates a task by [name] and [type][T], without triggering its creation or configuration.
  */
-internal inline fun <reified T : Task> TaskContainer.locateTask(name: String): TaskProvider<T>? =
-    if (names.contains(name)) named(name, T::class.java) else null
+internal inline fun <reified T : Task> TaskContainer.locateTask(name: String): TaskProvider<T>? {
+    val extensions = (this as? ExtensionAware)?.extensions
+        ?: error("TaskContainer $this does not implement ExtensionAware")
+
+    val locateTaskCache = synchronized(extensions) {
+        extensions.findByType(LocateTaskCache::class.java)
+            ?: LocateTaskCache(this).also { extensions.add("kotlin.internal.LocateTaskCache", it) }
+    }
+    return locateTaskCache.locateTask(name)
+}
+
+@PublishedApi
+internal class LocateTaskCache(
+    @PublishedApi
+    internal val tasks: TaskContainer,
+) {
+    @PublishedApi
+    internal val cache = ConcurrentHashMap<String, Entry>()
+
+    @PublishedApi
+    internal data class Entry(
+        val taskType: KClass<out Task>,
+        val taskProvider: TaskProvider<out Task>,
+    )
+
+    inline fun <reified T : Task> locateTask(name: String): TaskProvider<T>? {
+        val result = cache[name]
+            ?: (if (tasks.names.contains(name)) {
+                Entry(T::class, tasks.named(name, T::class.java))
+            } else {
+                return null
+            })
+                .also { cache[name] = it }
+        // `named` checked the type only against `result.taskType`, so check it again for an incompatible `T`
+        return if (!T::class.java.isAssignableFrom(result.taskType.java)) {
+            tasks.named(name, T::class.java)
+        } else {
+            @Suppress("UNCHECKED_CAST")
+            result.taskProvider as TaskProvider<T>
+        }
+    }
+}
 
 /**
- * Locates a task by [name] and [type], without triggering its creation or configuration or registers new task
+ * Locates a task by [name] and [type][T], without triggering its creation or configuration or registers new task
  * with [name], type [T] and initialization script [body]
  */
 internal inline fun <reified T : Task> Project.locateOrRegisterTask(name: String, noinline body: (T) -> (Unit)): TaskProvider<T> {
@@ -106,7 +153,7 @@ internal inline fun <reified T : Task> Project.locateOrRegisterTask(
     name: String,
     args: List<Any> = emptyList(),
     invokeWhenRegistered: (TaskProvider<T>.() -> Unit) = {},
-    noinline configureTask: (T.() -> Unit)? = null
+    noinline configureTask: (T.() -> Unit)? = null,
 ): TaskProvider<T> {
     locateTask<T>(name)?.let { return it }
     return registerTask(name, args, configureTask).also(invokeWhenRegistered)
@@ -117,7 +164,7 @@ internal open class KotlinTasksProvider {
         project: Project,
         taskName: String,
         compilerOptions: KotlinJvmCompilerOptions,
-        configuration: KotlinCompileConfig
+        configuration: KotlinCompileConfig,
     ): TaskProvider<out KotlinCompile> {
         return project.registerTask(taskName, KotlinCompile::class.java, constructorArgs = listOf(compilerOptions)).also {
             configuration.execute(it)
@@ -128,7 +175,7 @@ internal open class KotlinTasksProvider {
         project: Project,
         taskName: String,
         compilerOptions: KotlinJsCompilerOptions,
-        configuration: Kotlin2JsCompileConfig
+        configuration: Kotlin2JsCompileConfig,
     ): TaskProvider<out Kotlin2JsCompile> {
         return project.registerTask(
             taskName,
@@ -143,7 +190,7 @@ internal open class KotlinTasksProvider {
         project: Project,
         taskName: String,
         compilerOptions: KotlinMultiplatformCommonCompilerOptions,
-        configuration: KotlinCompileCommonConfig
+        configuration: KotlinCompileCommonConfig,
     ): TaskProvider<out KotlinCompileCommon> {
         return project.registerTask(
             taskName,
