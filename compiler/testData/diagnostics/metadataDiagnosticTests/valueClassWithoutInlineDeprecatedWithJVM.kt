@@ -1,5 +1,6 @@
 // METADATA_TARGET_PLATFORMS: JS, JVM
 // LANGUAGE: +AllowExpectValueClassesWithNoPrimaryConstructor
+// LANGUAGE: -ExplicitInlineValueClassesSyntaxRequiredOnAllPlatforms
 
 import kotlin.jvm.JvmInline
 
