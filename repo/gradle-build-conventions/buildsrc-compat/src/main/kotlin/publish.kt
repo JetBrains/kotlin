@@ -4,6 +4,7 @@ import org.gradle.api.NamedDomainObjectProvider
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.Dependency
 import org.gradle.api.artifacts.ExternalModuleDependency
+import org.gradle.api.artifacts.ModuleDependency
 import org.gradle.api.artifacts.dsl.DependencyHandler
 import org.gradle.kotlin.dsl.accessors.runtime.addDependencyTo
 
@@ -16,6 +17,14 @@ val NamedDomainObjectContainer<Configuration>.publishedRuntime: NamedDomainObjec
 
 fun DependencyHandler.publishedRuntime(dependencyNotation: Any): Dependency? =
     add("publishedRuntime", dependencyNotation)
+
+fun <T : ModuleDependency> DependencyHandler.publishedRuntime(
+    dependency: T,
+    dependencyConfiguration: T.() -> Unit
+): T = dependency.apply {
+    dependencyConfiguration()
+    add("publishedRuntime", this)
+}
 
 fun DependencyHandler.publishedRuntime(
     dependencyNotation: String,
@@ -34,4 +43,3 @@ fun DependencyHandler.publishedCompile(
     dependencyConfiguration: Action<ExternalModuleDependency>
 ): ExternalModuleDependency =
     addDependencyTo(this, "publishedCompile", dependencyNotation, dependencyConfiguration)
-
