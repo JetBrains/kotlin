@@ -23,7 +23,7 @@ interface TestVersions {
         G_9_6("9.6.1"),
         G_9_7("9.7.0"),
         G_9_8("9.8.1"),
-        G_9_9("9.9.3"),
+        G_9_9("9.9.4"),
 
         // These aliases are enum entries so they can be used in annotation arguments.
 
