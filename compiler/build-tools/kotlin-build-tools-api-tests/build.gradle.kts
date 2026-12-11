@@ -238,20 +238,33 @@ val businessLogicTestSuits = setOf(
     "testBuildSession",
     "testLint",
     "testIcEvents",
+    "testLegacyDaemon",
     "testNative", // smoke tests for Native running even when kotlin.native.enabled == false
 )
 
-val buildToolsImplConfigurationsCache = mutableMapOf<String, Configuration>()
-fun JvmTestSuite.addSpecificBuildToolsImpl(version: String = "", extraCompilerClasspath: FileCollection? = null) {
-    val compilerClasspath = buildToolsImplConfigurationsCache.computeIfAbsent(version) {
+data class VersionAndJpsKey(val version: String, val withJps: Boolean)
+
+val buildToolsImplConfigurationsCache = mutableMapOf<VersionAndJpsKey, Configuration>()
+fun JvmTestSuite.addSpecificBuildToolsImpl(version: String = "", withJps: Boolean = false, extraCompilerClasspath: FileCollection? = null) {
+    val compilerClasspath = buildToolsImplConfigurationsCache.computeIfAbsent(VersionAndJpsKey(version, withJps)) {
         configurations.detachedConfiguration(
             project.dependencies.project(":compiler:build-tools:kotlin-build-tools-compat"),
             if (version.isEmpty()) {
-                dependencies.project(":compiler:build-tools:kotlin-build-tools-impl")
+                project.dependencies.project(":compiler:build-tools:kotlin-build-tools-impl")
             } else {
                 project.dependencies.create("org.jetbrains.kotlin:kotlin-build-tools-impl:${version}")
             }
-        )
+        ).apply {
+            if (withJps) {
+                dependencies.add(
+                    if (version.isEmpty()) {
+                        project.dependencies.project(":compiler:build-tools:kotlin-build-tools-api-jps")
+                    } else {
+                        project.dependencies.create("org.jetbrains.kotlin:kotlin-build-tools-api-jps:${version}")
+                    }
+                )
+            }
+        }
     }
 
     targets.all {
@@ -313,7 +326,7 @@ testing {
                 implementation(project(":kotlin-tooling-core"))
                 implementation(project(":compiler:build-tools:kotlin-build-tools-api"))
                 implementation(project(":compiler:arguments"))
-                if (isRegular) {
+                if (isRegular && this@configureSuite.name != "testJps") {
                     if (this@configureSuite.name == "testNative") {
                         addSpecificBuildToolsImpl(extraCompilerClasspath = nativeCompilerClasspath)
                     } else {
@@ -362,6 +375,14 @@ testing {
             }
         }
 
+        named<JvmTestSuite>("testLegacyDaemon") {
+            targets.all {
+                testTask.configure {
+                    systemProperty("kotlin.buildtools.daemon.legacy.mode", "true")
+                }
+            }
+        }
+
         named<JvmTestSuite>("testEscapableCharacters") {
             configurations.named(sources.runtimeClasspathConfigurationName) {
                 testSymlinkTransformation.resolveAgainstSymlinkedArtifacts(this)
@@ -403,6 +424,7 @@ testing {
             dependencies {
                 implementation(project(":compiler:build-tools:kotlin-build-tools-api-jps"))
             }
+            addSpecificBuildToolsImpl(withJps = true)
             targets.all {
                 testTask.configure {
                     addClasspathProperty(pluginSandbox, "PLUGIN_SANDBOX")

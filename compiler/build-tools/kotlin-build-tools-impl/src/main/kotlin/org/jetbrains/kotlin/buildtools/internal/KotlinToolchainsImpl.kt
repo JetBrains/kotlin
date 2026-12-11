@@ -21,13 +21,17 @@ import org.jetbrains.kotlin.buildtools.internal.js.JsPlatformToolchainImpl
 import org.jetbrains.kotlin.buildtools.internal.jvm.JvmPlatformToolchainImpl
 import org.jetbrains.kotlin.buildtools.internal.konan.NativePlatformToolchainImpl
 import org.jetbrains.kotlin.buildtools.internal.metadata.KotlinMetadataPlatformToolchainImpl
+import org.jetbrains.kotlin.daemon.common.serialization.SerializationFormat
 import org.jetbrains.kotlin.buildtools.internal.wasm.WasmPlatformToolchainImpl
 import org.jetbrains.kotlin.config.KotlinCompilerVersion
+import org.jetbrains.kotlin.daemon.common.serialization.SupportsNewDaemonMode
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
+import java.util.ServiceLoader
 import java.util.concurrent.*
 
 private const val DEFAULT_CLASSLOADERS_CACHE_SIZE = 10
 private const val PROPERTY_CLASSLOADERS_CACHE_SIZE = "kotlin.buildtools.classloaders.cache.size"
+private const val PROPERTY_DAEMON_LEGACY_MODE = "kotlin.buildtools.daemon.legacy.mode"
 
 internal class KotlinToolchainsImpl : KotlinToolchains {
     val toolchains: ConcurrentHashMap<Class<*>, KotlinToolchains.Toolchain> = ConcurrentHashMap()
@@ -35,6 +39,9 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
         System.getProperty(PROPERTY_CLASSLOADERS_CACHE_SIZE)?.toIntOrNull() ?: DEFAULT_CLASSLOADERS_CACHE_SIZE,
         this::class.java.classLoader
     )
+    private val daemonLegacyMode = System.getProperty(PROPERTY_DAEMON_LEGACY_MODE)?.toBoolean() ?: false
+
+    var executor: ExecutorService? = null
 
     override fun <T : KotlinToolchains.Toolchain> getToolchain(type: Class<T>): T {
         @Suppress("UNCHECKED_CAST")
@@ -76,20 +83,27 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
     override fun getCompilerVersion(): String = KotlinCompilerVersion.VERSION
 
     override fun createBuildSession(): KotlinToolchains.BuildSession {
-        return BuildSessionImpl(this, RandomProjectUUID(), classloadersCache)
+        return BuildSessionImpl(this, RandomProjectUUID(), classloadersCache, executor)
+    }
+
+    override fun setExecutorService(executor: ExecutorService) {
+        this.executor = executor
     }
 
     private class BuildSessionImpl(
         override val kotlinToolchains: KotlinToolchainsImpl,
         override val projectId: ProjectId,
         val classloadersCache: LruClassLoadersCache,
+        executor: ExecutorService? = null
     ) : KotlinToolchains.BuildSession {
         private val closeableGuard = CloseableGuard(this)
         private val sessionIsAliveFlagFile = lazy { createSessionIsAliveFlagFile() }
-        private val executorDelegate = lazy {
+        private val defaultExecutorDelegate = lazy {
             Executors.newCachedThreadPool()
         }
-        private val executor by executorDelegate
+        private val executor by lazy {
+            executor ?: defaultExecutorDelegate.value
+        }
         private val daemonConnectionRegistry = DaemonConnectionRegistry(sessionIsAliveFlagFile)
 
         /**
@@ -113,16 +127,19 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
             executionPolicy: ExecutionPolicy,
             logger: KotlinLogger?,
         ): R {
+            val logger = logger ?: DefaultKotlinLogger
             closeableGuard.requireNotClosed()
             check(operation is BuildOperationImpl<R>) { "Unknown operation type: ${operation::class.qualifiedName}" }
+            val classloadersCacheWithLogger =
+                classloadersCache.takeIf { operation.enableClassloaderCache }?.withLogger(logger)
+            val executionContext = ExecutionContext(classloadersCacheWithLogger, daemonConnectionRegistry)
+
             val operationBody: Callable<R> = {
-                val classloadersCacheWithLogger =
-                    classloadersCache.takeIf { operation.enableClassloaderCache }?.withLogger(logger)
                 operation.execute(
                     projectId,
                     executionPolicy,
                     logger,
-                    ExecutionContext(classloadersCacheWithLogger, daemonConnectionRegistry)
+                    executionContext
                 )
             }
             return if (executionPolicy is ExecutionPolicy.InProcess) {
@@ -133,7 +150,12 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
                 }
                 unwrapExecutionException(executor.submit(operationBody))
             } else {
-                operationBody.call()
+                require(executionPolicy is DaemonExecutionPolicyImpl)
+                if (operation is SupportsNewDaemonMode<*> && !kotlinToolchains.daemonLegacyMode) {
+                    operation.executeInDaemon(projectId, executionPolicy, logger, executionContext)
+                } else {
+                    operationBody.call()
+                }
             }
         }
 
@@ -154,8 +176,8 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
                 if (applicationEnvironmentPin.isInitialized()) {
                     applicationEnvironmentPin.value.close()
                 }
-                if (executorDelegate.isInitialized()) {
-                    executor.shutdown()
+                if (defaultExecutorDelegate.isInitialized()) {
+                    defaultExecutorDelegate.value.shutdown()
                 }
                 if (sessionIsAliveFlagFile.isInitialized()) {
                     sessionIsAliveFlagFile.value.delete()
@@ -171,6 +193,11 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
         } catch (_: NoSuchMethodError) {
             BtaApiVersion.Before2_4_20
         }
+
+        val serializer: SerializationFormat by lazy {
+            ServiceLoader.load(SerializationFormat::class.java, KotlinToolchainsImpl::class.java.classLoader).singleOrNull()
+                ?: error("The classpath contains zero or more than one implementation of SerializationFormat.")
+        }
     }
 }
 
@@ -181,5 +208,5 @@ internal sealed interface BtaApiVersion {
 
 internal class ExecutionContext(
     val classloadersCache: LruClassLoadersCache?,
-    val daemonConnectionRegistry: DaemonConnectionRegistry
+    val daemonConnectionRegistry: DaemonConnectionRegistry,
 )

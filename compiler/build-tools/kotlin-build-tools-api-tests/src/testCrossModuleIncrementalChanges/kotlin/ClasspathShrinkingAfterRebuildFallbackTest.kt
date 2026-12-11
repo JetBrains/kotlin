@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogCon
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertNoCompiledSources
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.expectedLogLevelForRebuildReason
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.DefaultStrategyAgnosticCompilationTest
+import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.ScenarioModule
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.jvmScenario
 import org.jetbrains.kotlin.test.TestMetadata
 import org.junit.jupiter.api.DisplayName
@@ -38,7 +39,7 @@ class ClasspathShrinkingAfterRebuildFallbackTest : BaseCompilationTest() {
             app.deleteFile("JavaClass.java")
             app.compile {
                 assertLogContainsLines(
-                    expectedLogLevelForRebuildReason(strategyConfig),
+                    contextOf<ScenarioModule>().expectedLogLevelForRebuildReason(strategyConfig),
                     "Non-incremental compilation will be performed: Untracked Java file is removed"
                 )
             }

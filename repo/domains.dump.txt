@@ -332,6 +332,7 @@ Unknown:
  - prepare/compiler-plugin-api
  - prepare/jklib-compiler
  - prepare/kotlin-compiler-internal-test-framework
+ - prepare/kotlin-daemon-client-embeddable
  - prepare/kotlin-daemon-embeddable
  - prepare/kotlin-jps-plugin
  - prepare/parcelize-compiler-gradle

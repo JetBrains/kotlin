@@ -68,7 +68,7 @@ fun BaseCompilationTest.nativeProject(
     strategyConfig: ExecutionPolicy,
     action: NativeProject.() -> Unit,
 ) {
-    NativeProject(kotlinToolchain, strategyConfig, workingDirectory).use { project ->
+    NativeProject(kotlinToolchain, strategyConfig, getWorkingDirectoryForPolicy(strategyConfig)).use { project ->
         project.action()
     }
 }

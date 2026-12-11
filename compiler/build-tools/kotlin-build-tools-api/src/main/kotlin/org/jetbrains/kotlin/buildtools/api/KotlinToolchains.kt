@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.buildtools.api.konan.NativePlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain
 import java.net.URLClassLoader
 import java.nio.file.Path
+import java.util.concurrent.ExecutorService
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
@@ -105,6 +106,18 @@ public interface KotlinToolchains {
      * Remember to call [BuildSession.close] when all build operations are finished.
      */
     public fun createBuildSession(): BuildSession
+
+    /**
+     * Set an executor that [KotlinToolchains] will use for running in-process build operations and other related tasks.
+     *
+     * `KotlinToolchains` will not shut down the provided executor. It is the caller's responsibility to ensure that the provided executor
+     * is closed after this `KotlinToolchains` instance is no longer needed.
+     *
+     * When not provided, `KotlinToolchains` will create and use an unbounded thread pool for each [BuildSession].
+     *
+     * @since 2.5.20
+     */
+    public fun setExecutorService(executor: ExecutorService)
 
     /**
      * Represents a build session that can execute (see [executeOperation])

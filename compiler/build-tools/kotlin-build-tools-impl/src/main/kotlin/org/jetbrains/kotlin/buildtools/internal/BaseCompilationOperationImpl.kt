@@ -19,14 +19,14 @@ import org.jetbrains.kotlin.buildtools.internal.arguments.*
 import org.jetbrains.kotlin.buildtools.internal.cri.CompilerRefIndexConfigurationImpl
 import org.jetbrains.kotlin.buildtools.internal.cri.CompilerReferenceIndexCollector
 import org.jetbrains.kotlin.buildtools.internal.cri.CompilerReferenceIndexCollectorProvider
-import org.jetbrains.kotlin.buildtools.internal.serializability.CompilerMessageVisitor
-import org.jetbrains.kotlin.buildtools.internal.serializability.IcEventVisitor
-import org.jetbrains.kotlin.buildtools.internal.serializability.LookupMessageVisitor
-import org.jetbrains.kotlin.buildtools.internal.serializability.Message
-import org.jetbrains.kotlin.buildtools.internal.serializability.MessageReportingMessageCollectorWithDiagnosticId
-import org.jetbrains.kotlin.buildtools.internal.serializability.MessageVisitor
-import org.jetbrains.kotlin.buildtools.internal.serializability.cast
-import org.jetbrains.kotlin.buildtools.internal.serializability.throwPropertyNotFound
+import org.jetbrains.kotlin.buildtools.internal.daemon.CompilerMessageVisitor
+import org.jetbrains.kotlin.buildtools.internal.daemon.IcEventVisitor
+import org.jetbrains.kotlin.buildtools.internal.daemon.LookupMessageVisitor
+import org.jetbrains.kotlin.daemon.common.serialization.Message
+import org.jetbrains.kotlin.buildtools.internal.daemon.MessageReportingMessageCollectorWithDiagnosticId
+import org.jetbrains.kotlin.daemon.common.serialization.MessageVisitor
+import org.jetbrains.kotlin.buildtools.internal.daemon.cast
+import org.jetbrains.kotlin.buildtools.internal.daemon.throwPropertyNotFound
 import org.jetbrains.kotlin.buildtools.internal.trackers.LookupTrackerAdapter
 import org.jetbrains.kotlin.buildtools.internal.trackers.getMetricsReporter
 import org.jetbrains.kotlin.cli.common.CLICompiler
@@ -39,6 +39,11 @@ import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.Services
 import org.jetbrains.kotlin.daemon.client.BasicCompilerServicesWithResultsFacadeServer
 import org.jetbrains.kotlin.daemon.common.*
+import org.jetbrains.kotlin.daemon.common.serialization.DeduplicatingMessageReportingLookupTracker
+import org.jetbrains.kotlin.daemon.common.serialization.HasSerializationHooks
+import org.jetbrains.kotlin.daemon.common.serialization.SupportsNewDaemonMode
+import org.jetbrains.kotlin.daemon.common.serialization.deserialize
+import org.jetbrains.kotlin.daemon.common.serialization.serialize
 import org.jetbrains.kotlin.incremental.components.LookupInfo
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
@@ -51,7 +56,8 @@ import java.nio.file.Path
 
 @kotlinx.serialization.Serializable
 internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCompilerArgumentsImpl, CompilerArgs : CommonCompilerArguments> :
-    CancellableBuildOperationImpl<CompilationResult>, BaseCompilationOperation, BaseCompilationOperation.Builder {
+    CancellableBuildOperationImpl<CompilationResult>, BaseCompilationOperation, BaseCompilationOperation.Builder,
+    HasSerializationHooks, SupportsNewDaemonMode<CompilationResult> {
 
     protected constructor() : super()
     protected constructor(other: BaseCompilationOperationImpl<BtaCompilerArgs, CompilerArgs>) : super(other) {
@@ -59,16 +65,25 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
         compilerArgumentsLogLevel = other.compilerArgumentsLogLevel
         compilerMessageRenderer = other.compilerMessageRenderer
         generateCompilerRefIndex = other.generateCompilerRefIndex
-        compilerRefIndexConfiguration = other.compilerRefIndexConfiguration
+        compilerRefIndexConfiguration = other.compilerRefIndexConfiguration?.deepCopy()
         icEventCollector = other.icEventCollector
     }
 
     abstract override val compilerArguments: BtaCompilerArgs
 
-    override fun afterDeserialization(messageReporter: (Message) -> Unit, compilerFacade: CompilerServicesFacadeBase?) {
-        super.afterDeserialization(messageReporter, compilerFacade)
+    override fun afterDeserialization(
+        messageReporter: (Message) -> Unit,
+        compilerFacade: CompilerServicesFacadeBase?,
+        onCompilationFinished: (action: () -> Unit) -> Unit,
+    ) {
+        super.afterDeserialization(messageReporter, compilerFacade, onCompilationFinished)
         if (hasLookupTracker) {
-            lookupTracker = MessageReportingCompilerLookupTracker(messageReporter)
+            lookupTracker =
+                DeduplicatingMessageReportingLookupTracker(MessageReportingCompilerLookupTracker(messageReporter)).also { deduplicatingTracker ->
+                    onCompilationFinished {
+                        deduplicatingTracker.flush()
+                    }
+                }
         }
         if (hasIcEventCollector) {
             icEventCollector = MessageReportingIcEventCollector(messageReporter)
@@ -91,6 +106,14 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
         )
     }
 
+    override fun deserializeResult(serializedData: SerializedDataContainer): CompilationResult {
+        return KotlinToolchainsImpl.serializer.deserialize(serializedData)
+    }
+
+    override fun serializeResult(result: CompilationResult): SerializedDataContainer {
+        return KotlinToolchainsImpl.serializer.serialize(result)
+    }
+
     @Transient
     var lookupTracker: CompilerLookupTracker? = null
         set(value) {
@@ -98,7 +121,7 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
             field = value
         }
 
-    private var hasLookupTracker: Boolean = false
+    protected var hasLookupTracker: Boolean = false
 
     internal var compilerArgumentsLogLevel: CompilerArgumentsLogLevel = DEBUG
 
@@ -107,8 +130,7 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
 
     internal var generateCompilerRefIndex: Boolean = false
 
-    @Transient
-    internal var compilerRefIndexConfiguration: CompilerRefIndexConfiguration? = null
+    internal var compilerRefIndexConfiguration: CompilerRefIndexConfigurationImpl? = null
 
     @Transient
     var icEventCollector: IcEventCollector? = null
@@ -170,6 +192,31 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
         compilerRefIndexConfiguration?.outputDirectory?.toAbsolutePath()
             ?: icWorkingDirectory.resolve(CriToolchain.DATA_PATH).takeIf { generateCompilerRefIndex }
 
+
+    override fun executeInDaemon(
+        projectId: ProjectId,
+        executionPolicy: DaemonExecutionPolicyImpl,
+        logger: KotlinLogger,
+        executionContext: ExecutionContext,
+    ): CompilationResult {
+        val messageCollector = createMessageCollector(logger)
+        if (reportArgumentWarningsAndErrors(logger, messageCollector)) return COMPILATION_ERROR
+        val hasArgumentParsingErrors = messageCollector.hasErrors()
+        val result = try {
+            super.executeInDaemon(projectId, executionPolicy, logger, executionContext)
+        } catch (e: IllegalStateException) {
+            if (e.message == UNABLE_TO_GET_DAEMON) {
+                return ExitCode.INTERNAL_ERROR.asCompilationResult
+            } else {
+                throw e
+            }
+        }
+        return if (hasArgumentParsingErrors && result == COMPILATION_SUCCESS) {
+            COMPILATION_ERROR
+        } else {
+            result
+        }
+    }
 
     override fun executeCancellableImpl(
         projectId: ProjectId,
@@ -245,9 +292,9 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
 
         val requestedCompilationResults = listOfNotNull(
             CompilationResultCategory.IC_COMPILE_ITERATION.code,
-            CompilationResultCategory.BUILD_METRICS.code.takeIf { metricsCollector != null || kgpMetricsCollector },
+            CompilationResultCategory.BUILD_METRICS.code.takeIf { metricsCollector != null || performKgpMetricsCollection },
             // Daemon would report log lines only if debug logging is enabled or metrics are requested
-            CompilationResultCategory.VERBOSE_BUILD_REPORT_LINES.code.takeIf { metricsCollector != null || kgpMetricsCollector || isDebugLoggingEnabled },
+            CompilationResultCategory.VERBOSE_BUILD_REPORT_LINES.code.takeIf { metricsCollector != null || performKgpMetricsCollection || isDebugLoggingEnabled },
             CompilationResultCategory.IC_EVENT.code.takeIf { icEventCollector != null },
         ).toTypedArray()
 
@@ -337,10 +384,12 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
         BaseCompilerServicesWithResultsFacade(messageCollector, lookupTracker)
 
     protected fun populateMetricsCollector(metricsReporter: BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>) {
-        if (kgpMetricsCollector && metricsReporter is BuildMetricsReporterImpl) {
+        if (performKgpMetricsCollection && metricsReporter is BuildMetricsReporterImpl) {
             kgpMetricsCollectorOut = ByteArrayOutputStream().apply {
                 ObjectOutputStream(this).writeObject(metricsReporter)
-            }.toByteArray()
+            }.toByteArray().also {
+                kgpMetricsCollectorReporter?.populateMetrics(it)
+            }
         }
     }
 
