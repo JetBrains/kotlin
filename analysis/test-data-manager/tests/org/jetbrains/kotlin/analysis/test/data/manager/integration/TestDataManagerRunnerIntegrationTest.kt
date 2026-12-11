@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.analysis.test.data.manager.integration
 import org.jetbrains.kotlin.analysis.test.data.manager.*
 import org.jetbrains.kotlin.analysis.test.data.manager.fakes.conflicts.FakeConflictingTestABGenerated
 import org.jetbrains.kotlin.analysis.test.data.manager.fakes.runner.FakeRunnerScenario
+import org.jetbrains.kotlin.analysis.test.data.manager.report.TestDataManagerReport
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -33,6 +34,8 @@ internal class TestDataManagerRunnerIntegrationTest {
 
     private val testDataDirectory: Path get() = tempDir.resolve("runner")
 
+    private val reportDirectory: Path get() = tempDir.resolve("reports")
+
     @BeforeEach
     fun setUp() {
         FakeRunnerScenario.reset(tempDir)
@@ -54,24 +57,50 @@ internal class TestDataManagerRunnerIntegrationTest {
         }
     }
 
-    /** Runs the fake suites in [mode] and renders the outcome and the expected files afterwards. */
+    /**
+     * Runs the fake suites in [mode] and renders the outcome and the expected files afterwards. With [runId], it writes the
+     * report of the run into [reportDirectory], where a run with [rerunId] reads the report of that run.
+     */
     private fun run(
         mode: TestDataManagerMode,
         testDataPath: String? = null,
+        testClassPattern: String? = null,
         incremental: Boolean = false,
+        runId: String? = null,
+        rerunId: String? = null,
     ): String {
         System.setProperty(TEST_DATA_MANAGER_OPTIONS_MODE, mode.name.lowercase())
         val config = LauncherConfig.builder().enablePostDiscoveryFilterAutoRegistration(false).build()
         val outcome = LauncherFactory.openSession(config).use { session ->
             TestDataManagerRunner.discoverAndRunTests(
-                testClassPattern = null,
+                testClassPattern = testClassPattern,
                 testDataPath = testDataPath,
                 goldenOnly = false,
                 incremental = incremental,
                 selectors = listOf(DiscoverySelectors.selectPackage(FakeRunnerScenario::class.java.`package`.name)),
                 rootDir = tempDir,
+                rerunId = rerunId,
+                reportDirectory = reportDirectory,
                 launcherSession = session,
             )
+        }
+
+        if (runId != null) {
+            val report = TestDataManagerReport(
+                runId = runId,
+                project = null,
+                mode = mode,
+                options = TestDataManagerReport.Options(
+                    testDataPaths = null,
+                    testClassPattern = testClassPattern,
+                    goldenOnly = false,
+                    incremental = incremental,
+                ),
+            )
+            report.runErrors += outcome.runErrors
+            report.problems += outcome.problems
+            report.testErrors += outcome.errors
+            report.write(reportDirectory, tempDir)
         }
 
         return buildList {
@@ -364,6 +393,104 @@ internal class TestDataManagerRunnerIntegrationTest {
             add("... and 70 more, see the report")
         }
         assertEquals(expected.joinToString("\n"), output.toString().trim().lines().joinToString("\n"))
+    }
+
+    @Test
+    fun `rerun runs the test data files of the tests that failed in an earlier run`() {
+        setupFiles("first.txt" to "expected")
+        FakeRunnerScenario.outputs["first"] = "actual"
+        FakeRunnerScenario.flakyFailures.set(1)
+        run(TestDataManagerMode.CHECK, runId = "first")
+
+        // All the variants of `first.kt` run, and `flaky.kt` of the test error
+        assertEquals(
+            """
+                tests: 4, passed: 4, failed: 0, skipped: 0
+                executions: 4, successful: true
+                UPDATED runner/first.txt
+                first.txt: actual
+            """.trimIndent(),
+            run(TestDataManagerMode.UPDATE, rerunId = "first"),
+        )
+    }
+
+    @Test
+    fun `rerun of a run without failures runs nothing`() {
+        assertEquals("tests: 7, passed: 7, failed: 0, skipped: 0", run(TestDataManagerMode.CHECK, runId = "first").lines().first())
+
+        assertEquals(
+            """
+                tests: 0, passed: 0, failed: 0, skipped: 0
+                executions: 0, successful: true
+            """.trimIndent(),
+            run(TestDataManagerMode.UPDATE, rerunId = "first"),
+        )
+    }
+
+    @Test
+    fun `rerun with test data paths runs these paths`() {
+        setupFiles("first.txt" to "expected")
+        FakeRunnerScenario.outputs["first"] = "actual"
+        run(TestDataManagerMode.CHECK, runId = "first")
+
+        // As the wrapper runs the paths of the failed tests: the run being rerun only keeps its report
+        assertEquals(
+            """
+                tests: 2, passed: 2, failed: 0, skipped: 0
+                executions: 2, successful: true
+                first.txt: expected
+            """.trimIndent(),
+            run(TestDataManagerMode.CHECK, testDataPath = "runner/second.kt", rerunId = "first"),
+        )
+    }
+
+    @Test
+    fun `rerun fails on the failures it can't rerun`() {
+        setupFiles("first.txt" to "expected", "noMetadata.txt" to "expected")
+        FakeRunnerScenario.outputs["first"] = "actual"
+        FakeRunnerScenario.outputs["noMetadata"] = "actual"
+        run(TestDataManagerMode.CHECK, runId = "first")
+
+        // The test data files of the other failures still run
+        assertEquals(
+            """
+                tests: 3, passed: 0, failed: 3, skipped: 0
+                executions: 3, successful: false
+                run error: FakeRunnerNoMetadataTestGenerated.testWithoutMetadata failed without a test data path, so it can't be rerun
+                MISMATCH runner/first.js.txt (FakeRunnerJsTestGenerated.testFirst)
+                MISMATCH runner/first.js.txt (FakeRunnerKnmJsTestGenerated.testFirst)
+                MISMATCH runner/first.txt (FakeRunnerGoldenTestGenerated.testFirst)
+                first.txt: expected
+                noMetadata.txt: expected
+            """.trimIndent(),
+            run(TestDataManagerMode.CHECK, rerunId = "first"),
+        )
+
+        assertEquals(
+            """
+                tests: 0, passed: 0, failed: 0, skipped: 0
+                executions: 0, successful: false
+                run error: FakeRunnerNoMetadataTestGenerated.testWithoutMetadata failed without a test data path, so it can't be rerun
+                run error: testDataPath 'runner/first.kt' of a test that failed in the run 'first' matches no managed test of this module the other options select, so it can't be rerun
+                first.txt: expected
+                noMetadata.txt: expected
+            """.trimIndent(),
+            run(TestDataManagerMode.CHECK, testClassPattern = ".*NoMetadata.*", rerunId = "first"),
+        )
+
+        reportDirectory.resolve("first.json").copyTo(reportDirectory.resolve("other.json"))
+        assertEquals(
+            listOf(
+                "run error: No report of the run 'nope' to rerun in this module: <root>/reports/nope.json; the module didn't " +
+                        "run then, its run didn't finish, or the report is older than the 5 most recent ones",
+                "run error: rerunId '../first' must consist of letters, digits, '.', '_' and '-', and not be '.' or '..'",
+                "run error: rerunId '' must consist of letters, digits, '.', '_' and '-', and not be '.' or '..'",
+                "run error: The report <root>/reports/other.json to rerun is of the run 'first', not of 'other'",
+            ),
+            listOf("nope", "../first", "", "other").flatMap { rerunId ->
+                run(TestDataManagerMode.CHECK, rerunId = rerunId).lines().filter { it.startsWith("run error: ") }
+            },
+        )
     }
 
     @Test

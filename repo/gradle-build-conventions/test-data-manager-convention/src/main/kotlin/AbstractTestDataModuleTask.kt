@@ -57,7 +57,7 @@ import java.io.File
  * | `org.jetbrains.kotlin.testDataManager.options.goldenOnly`       | Run only golden tests (empty variant chain)                       |
  * | `org.jetbrains.kotlin.testDataManager.options.incremental`      | Only run variant tests for changed golden paths                   |
  * | `org.jetbrains.kotlin.testDataManager.options.runId`            | Id of the run, names the report (generated if not set)            |
- * | `org.jetbrains.kotlin.testDataManager.options.rerunId`          | Id of the run this one reruns; its report is kept                 |
+ * | `org.jetbrains.kotlin.testDataManager.options.rerunId`          | Id of the run to rerun: without `testDataPath`, its failed tests  |
  * | `org.jetbrains.kotlin.testDataManager.options.output`           | `verbose` prints every group, pass and timing                     |
  *
  * @see CheckTestDataModuleTask
@@ -102,7 +102,10 @@ abstract class AbstractTestDataModuleTask : JavaExec() {
     @get:[Input Optional]
     abstract val runId: Property<String>
 
-    /** Id of the earlier run this one reruns: its report survives the rotation of old reports. */
+    /**
+     * Id of the earlier run this one reruns: its report survives the rotation of old reports. Without [testDataPath], the run
+     * takes the test data paths of the tests that failed in that run in this module, with all their variants.
+     */
     @get:[Input Optional]
     abstract val rerunId: Property<String>
 
