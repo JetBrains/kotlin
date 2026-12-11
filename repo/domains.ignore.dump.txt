@@ -23,6 +23,7 @@ ignored:
  - build-common/src/org/jetbrains/kotlin/incremental/impl/README.md
  - build-tools/libraries/README.md
  - compiler/android-tests/ReadMe.md
+ - compiler/arguments/Readme.md
  - compiler/backend.common.jvm/ReadMe.md
  - compiler/backend/ReadMe.md
  - compiler/build-tools/README.md
@@ -39,6 +40,7 @@ ignored:
  - compiler/cli/cli-native-klib/README.md
  - compiler/fir/ReadMe.md
  - compiler/fir/analysis-tests/ReadMe.md
+ - compiler/fir/tree/tree-generator/Readme.md
  - compiler/ir/ReadMe.md
  - compiler/ir/backend.common/ReadMe.md
  - compiler/ir/backend.js/ReadMe.md
@@ -62,6 +64,7 @@ ignored:
  - compiler/testData/cli/js/lib/ReadMe.md
  - compiler/testData/cli/wasm/lib/ReadMe.md
  - compiler/testData/codegen/box/ir/serializationRegressions/README.md
+ - compiler/testData/codegen/box/multiplatform/Readme.md
  - compiler/testData/debug/localVariables/inlineScopes/newFormatToOld/README.md
  - compiler/testData/diagnostics/ReadMe.md
  - compiler/testData/diagnostics/nativeTests/specialBackendChecks/README.md
@@ -132,15 +135,22 @@ ignored:
  - libraries/tools/abi-validation/kgp-integration-tests/README.md
  - libraries/tools/analysis-api-based-klib-reader/ReadMe.md
  - libraries/tools/binary-compatibility-validator/ReadMe.md
+ - libraries/tools/gradle/android-test-fixes/Readme.md
+ - libraries/tools/gradle/documentation/Readme.md
  - libraries/tools/gradle/fus-statistics-gradle-plugin/ReadMe.md
+ - libraries/tools/gradle/gradle-warnings-detector/Readme.md
+ - libraries/tools/gradle/kotlin-compiler-args-properties/Readme.md
+ - libraries/tools/gradle/kotlin-gradle-ecosystem-plugin/Readme.md
  - libraries/tools/ide-plugin-dependencies-validator/README.md
  - libraries/tools/jdk-api-validator/ReadMe.md
+ - libraries/tools/kotlin-build-tools-enum-compat/Readme.md
  - libraries/tools/kotlin-documentation-model/analyzer/README.md
  - libraries/tools/kotlin-gradle-plugin-annotations/ReadMe.md
  - libraries/tools/kotlin-gradle-plugin-api/ReadMe.md
  - libraries/tools/kotlin-gradle-plugin-api/dokka-template/ReadMe.md
  - libraries/tools/kotlin-gradle-plugin-idea-browser-debug/ReadMe.md
  - libraries/tools/kotlin-gradle-plugin-idea/ReadMe.md
+ - libraries/tools/kotlin-gradle-plugin-integration-tests/Readme.md
  - libraries/tools/kotlin-gradle-plugin-test-coverage/README.md
  - libraries/tools/kotlin-gradle-plugin/ReadMe.md
  - libraries/tools/kotlin-gradle-plugin/kotlin-npm-tooling/README.md
@@ -167,6 +177,7 @@ ignored:
  - native/swift/sir-printer/README.md
  - native/swift/sir-providers/README.md
  - native/swift/sir/README.md
+ - native/swift/sir/tree-generator/Readme.md
  - native/swift/swift-export-standalone-integration-tests/README.md
  - native/swift/swift-export-standalone/README.md
  - native/targets/README.md
@@ -179,6 +190,7 @@ ignored:
  - prepare/compiler-native-image/README.md
  - repo/artifacts-tests/README.md
  - repo/auto-code-review/README.md
+ - repo/gradle-build-conventions/Readme.md
  - repo/gradle-build-conventions/asm-deprecating-transformer/README.md
  - repo/gradle-build-conventions/binary-compatibility-extended/README.md
  - repo/gradle-build-conventions/file-leak-detector-downloader/README.md
@@ -188,9 +200,11 @@ ignored:
  - repo/gradle-build-conventions/kgp-jacoco-plugins/README.md
  - repo/gradle-build-conventions/kgp-npm-tooling-helper/README.md
  - repo/gradle-build-conventions/kotlin-build-tools-library/README.md
+ - repo/gradle-build-conventions/project-tests-convention/Readme.md
  - repo/gradle-build-conventions/test-data-manager-convention/README.md
  - repo/gradle-build-conventions/test-inputs-check/README.md
  - repo/gradle-settings-conventions/README.md
+ - repo/scripts/Readme.md
  - repo/test-runtime/ReadMe.md
  - spec-docs/ReadMe.md
  - test-instrumenter/README.md
