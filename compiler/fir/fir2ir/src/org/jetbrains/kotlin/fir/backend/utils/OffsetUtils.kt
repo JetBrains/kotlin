@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.backend.utils
 
 import com.intellij.psi.PsiCompiledElement
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.KtLightSourceElement
 import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.FirElement
@@ -21,7 +20,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularPropertySymbol
 import org.jetbrains.kotlin.fir.syntax.SyntaxIdPredicate
 import org.jetbrains.kotlin.fir.syntax.getChild
 import org.jetbrains.kotlin.fir.syntax.withSyntax
-import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.psi.KtFile
@@ -170,13 +168,7 @@ internal inline fun <T : IrElement> FirStatement.convertWithOffsets(
  * So they must not be called for other sources, which get `UNDEFINED_OFFSET` instead.
  */
 private fun KtSourceElement.isKotlinSource(): Boolean {
-    if (this is KtLightSourceElement && treeStructure.root.tokenType.language != KotlinLanguage.INSTANCE) {
-        // The light tree of java-direct is recognized by the language of its nodes: this module can't depend on java-direct,
-        // which is absent in the Analysis API.
-        // TODO: KT-92378 Replace with an `isJava` check of the source's tree
-        //  instead of checking the parse-tree-specific `KtLightSourceElement`
-        return false
-    }
+    if (!isKotlin) return false
 
     val psi = (this as? KtPsiSourceElement)?.psi ?: return true
 

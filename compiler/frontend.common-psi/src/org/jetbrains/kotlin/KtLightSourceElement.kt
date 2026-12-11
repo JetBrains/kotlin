@@ -7,6 +7,7 @@ package org.jetbrains.kotlin
 
 import com.intellij.lang.LighterASTNode
 import com.intellij.util.diff.FlyweightCapableTreeStructure
+import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.syntax.SyntaxId
 import org.jetbrains.kotlin.syntax.syntaxId
@@ -87,6 +88,9 @@ class KtLightSourceElement(
 
     override val text: CharSequence
         get() = treeStructure.toString(lighterASTNode)
+
+    override val isKotlin: Boolean
+        get() = treeStructure.root.tokenType.language == KotlinLanguage.INSTANCE
 }
 
 @Suppress("NOTHING_TO_INLINE")

@@ -77,19 +77,10 @@ class LightSyntaxTree(
      */
     private val errorMessages: Array<String?>?,
     /**
-     * Builder of tree structure like `JavaLightTreeStructure`
+     * `true` if this is a tree of Kotlin code, and `false` if it's a tree of another language, for example, Java.
      */
-    buildLanguageSpecificTreeStructure: (LightSyntaxTree) -> Any
+    val isKotlin: Boolean,
 ) {
-    /**
-     * Memoized language-specific structure adapter over this tree, used to build
-     * `KtLightSourceElement`s for java-direct FIR declarations. One instance per tree, so all source
-     * elements from the same file share a single tree structure (stable identity/equality).
-     */
-    val lightSourceTreeStructure: Any by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        buildLanguageSpecificTreeStructure(this)
-    }
-
     fun getRoot(): LightNode = LightNode(rootIndex)
 
     private fun isSyntheticRoot(node: LightNode): Boolean = node.index == rootIndex
@@ -213,8 +204,8 @@ private class ChildrenList(private val indices: IntArray) : AbstractList<LightNo
 fun buildLanguageSpecificLightTree(
     builder: SyntaxTreeBuilder,
     source: CharSequence,
-    buildLanguageSpecificTreeStructure: (LightSyntaxTree) -> Any,
     isComment: (SyntaxElementType) -> Boolean,
+    isKotlin: Boolean,
 ): LightSyntaxTree {
     val productionMarkers = prepareProduction(builder).productionMarkers
     val tokens = builder.tokens
@@ -290,7 +281,7 @@ fun buildLanguageSpecificLightTree(
         compositeEndOffsets = compositeEndOffsets,
         compositeStartOffsets = compositeStartOffsets,
         errorMessages = errorMessages,
-        buildLanguageSpecificTreeStructure = buildLanguageSpecificTreeStructure,
+        isKotlin = isKotlin,
     )
 }
 

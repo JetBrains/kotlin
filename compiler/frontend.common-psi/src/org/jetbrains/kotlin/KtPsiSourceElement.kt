@@ -8,6 +8,7 @@
 package org.jetbrains.kotlin
 
 import com.intellij.psi.PsiElement
+import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
 import org.jetbrains.kotlin.syntax.SyntaxId
@@ -71,6 +72,9 @@ sealed class KtPsiSourceElement(val psi: PsiElement) : KtSourceElement() {
 
     override val text: CharSequence
         get() = psi.text
+
+    override val isKotlin: Boolean
+        get() = psi.language == KotlinLanguage.INSTANCE
 }
 
 class KtRealPsiSourceElement(psi: PsiElement) : KtPsiSourceElement(psi) {

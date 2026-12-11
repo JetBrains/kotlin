@@ -5,14 +5,12 @@
 
 package org.jetbrains.kotlin
 
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
 import org.jetbrains.kotlin.syntax.SyntaxId
-import org.jetbrains.kotlin.util.OperatorNameConventions
 
-sealed class AbstractKtSourceElement {
-    abstract val startOffset: Int
-    abstract val endOffset: Int
+public sealed class AbstractKtSourceElement {
+    public abstract val startOffset: Int
+    public abstract val endOffset: Int
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is AbstractKtSourceElement) return false
@@ -30,12 +28,12 @@ sealed class AbstractKtSourceElement {
     }
 }
 
-class KtOffsetsOnlySourceElement(
+public class KtOffsetsOnlySourceElement(
     override val startOffset: Int,
     override val endOffset: Int,
 ) : AbstractKtSourceElement()
 
-object KtMissingSourceElement : AbstractKtSourceElement() {
+public object KtMissingSourceElement : AbstractKtSourceElement() {
     override val startOffset: Int
         get() = -1
     override val endOffset: Int
@@ -89,30 +87,37 @@ object KtMissingSourceElement : AbstractKtSourceElement() {
  * source elements. See the KDoc of `FirFunctionCallRefinementExtension` for more information.
  */
 // TODO: consider renaming to something like AstBasedSourceElement
-abstract class KtSourceElement : AbstractKtSourceElement() {
+public abstract class KtSourceElement : AbstractKtSourceElement() {
     /**
      * The syntax ID of the underlying AST node, or [BasicSyntaxElementTypeIds.NO_ID] if there's no AST node.
      * Non-nullable to avoid boxing on hot paths that compare it with constants.
      */
-    abstract val syntaxId: SyntaxId
-    abstract val kind: KtSourceElementKind
+    public abstract val syntaxId: SyntaxId
+    public abstract val kind: KtSourceElementKind
 
-    abstract fun getElementTextInContextForDebug(): String
+    public abstract fun getElementTextInContextForDebug(): String
 
     /** Implementation must compute the hashcode from the source element. */
-    abstract override fun hashCode(): Int
+    public abstract override fun hashCode(): Int
 
     /** Elements of the same source should be considered equal. */
-    abstract override fun equals(other: Any?): Boolean
+    public abstract override fun equals(other: Any?): Boolean
 
-    abstract fun fakeElement(
+    public abstract fun fakeElement(
         newKind: KtFakeSourceElementKind,
         offsetStrategy: KtSourceElementOffsetStrategy = KtSourceElementOffsetStrategy.Default,
     ): KtSourceElement
 
-    abstract fun realElement(): KtSourceElement
+    public abstract fun realElement(): KtSourceElement
 
-    abstract val text: CharSequence
+    public abstract val text: CharSequence
+
+    /**
+     * `true` if the underlying parse tree is a tree of Kotlin code, and `false` if it's a tree of another language, for example, Java.
+     *
+     * Syntax services that rely on Kotlin tokens and Kotlin-specific syntax must not be used for a source that is not Kotlin.
+     */
+    public abstract val isKotlin: Boolean
 }
 
 /**
@@ -121,21 +126,7 @@ abstract class KtSourceElement : AbstractKtSourceElement() {
  * To check for a fake source regardless of source type, check if [KtSourceElement.kind] is a [KtFakeSourceElementKind].
  */
 @RequiresOptIn
-annotation class SuspiciousFakeSourceCheck
+public annotation class SuspiciousFakeSourceCheck
 
-val KtSourceElement?.text: CharSequence?
+public val KtSourceElement?.text: CharSequence?
     get() = this?.text
-
-fun sourceKindForIncOrDec(operation: Name, isPrefix: Boolean) = when (operation) {
-    OperatorNameConventions.INC -> if (isPrefix) {
-        KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PrefixInc()
-    } else {
-        KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PostfixInc()
-    }
-    OperatorNameConventions.DEC -> if (isPrefix) {
-        KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PrefixDec()
-    } else {
-        KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PostfixDec()
-    }
-    else -> error("Unexpected operator: ${operation.identifier}")
-}

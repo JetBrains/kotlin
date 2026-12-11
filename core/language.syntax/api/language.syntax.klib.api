@@ -6,6 +6,42 @@
 // - Show declarations: true
 
 // Library unique name: <org.jetbrains.kotlin:language.syntax>
+open annotation class org.jetbrains.kotlin.util/ArrayLiteralResolution : kotlin/Annotation { // org.jetbrains.kotlin.util/ArrayLiteralResolution|null[0]
+    constructor <init>() // org.jetbrains.kotlin.util/ArrayLiteralResolution.<init>|<init>(){}[0]
+}
+
+open annotation class org.jetbrains.kotlin/SuspiciousFakeSourceCheck : kotlin/Annotation { // org.jetbrains.kotlin/SuspiciousFakeSourceCheck|null[0]
+    constructor <init>() // org.jetbrains.kotlin/SuspiciousFakeSourceCheck.<init>|<init>(){}[0]
+}
+
+abstract class org.jetbrains.kotlin/KtSourceElement : org.jetbrains.kotlin/AbstractKtSourceElement { // org.jetbrains.kotlin/KtSourceElement|null[0]
+    constructor <init>() // org.jetbrains.kotlin/KtSourceElement.<init>|<init>(){}[0]
+
+    abstract val isKotlin // org.jetbrains.kotlin/KtSourceElement.isKotlin|{}isKotlin[0]
+        abstract fun <get-isKotlin>(): kotlin/Boolean // org.jetbrains.kotlin/KtSourceElement.isKotlin.<get-isKotlin>|<get-isKotlin>(){}[0]
+    abstract val kind // org.jetbrains.kotlin/KtSourceElement.kind|{}kind[0]
+        abstract fun <get-kind>(): org.jetbrains.kotlin/KtSourceElementKind // org.jetbrains.kotlin/KtSourceElement.kind.<get-kind>|<get-kind>(){}[0]
+    abstract val syntaxId // org.jetbrains.kotlin/KtSourceElement.syntaxId|{}syntaxId[0]
+        abstract fun <get-syntaxId>(): kotlin/Int // org.jetbrains.kotlin/KtSourceElement.syntaxId.<get-syntaxId>|<get-syntaxId>(){}[0]
+    abstract val text // org.jetbrains.kotlin/KtSourceElement.text|{}text[0]
+        abstract fun <get-text>(): kotlin/CharSequence // org.jetbrains.kotlin/KtSourceElement.text.<get-text>|<get-text>(){}[0]
+
+    abstract fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtSourceElement.equals|equals(kotlin.Any?){}[0]
+    abstract fun fakeElement(org.jetbrains.kotlin/KtFakeSourceElementKind, org.jetbrains.kotlin/KtSourceElementOffsetStrategy = ...): org.jetbrains.kotlin/KtSourceElement // org.jetbrains.kotlin/KtSourceElement.fakeElement|fakeElement(org.jetbrains.kotlin.KtFakeSourceElementKind;org.jetbrains.kotlin.KtSourceElementOffsetStrategy){}[0]
+    abstract fun getElementTextInContextForDebug(): kotlin/String // org.jetbrains.kotlin/KtSourceElement.getElementTextInContextForDebug|getElementTextInContextForDebug(){}[0]
+    abstract fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtSourceElement.hashCode|hashCode(){}[0]
+    abstract fun realElement(): org.jetbrains.kotlin/KtSourceElement // org.jetbrains.kotlin/KtSourceElement.realElement|realElement(){}[0]
+}
+
+final class org.jetbrains.kotlin/KtOffsetsOnlySourceElement : org.jetbrains.kotlin/AbstractKtSourceElement { // org.jetbrains.kotlin/KtOffsetsOnlySourceElement|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int) // org.jetbrains.kotlin/KtOffsetsOnlySourceElement.<init>|<init>(kotlin.Int;kotlin.Int){}[0]
+
+    final val endOffset // org.jetbrains.kotlin/KtOffsetsOnlySourceElement.endOffset|{}endOffset[0]
+        final fun <get-endOffset>(): kotlin/Int // org.jetbrains.kotlin/KtOffsetsOnlySourceElement.endOffset.<get-endOffset>|<get-endOffset>(){}[0]
+    final val startOffset // org.jetbrains.kotlin/KtOffsetsOnlySourceElement.startOffset|{}startOffset[0]
+        final fun <get-startOffset>(): kotlin/Int // org.jetbrains.kotlin/KtOffsetsOnlySourceElement.startOffset.<get-startOffset>|<get-startOffset>(){}[0]
+}
+
 final value class org.jetbrains.kotlin.syntax/SyntaxIdSet : kotlin.collections/Iterable<kotlin/Int> { // org.jetbrains.kotlin.syntax/SyntaxIdSet|null[0]
     final fun contains(kotlin/Int): kotlin/Boolean // org.jetbrains.kotlin.syntax/SyntaxIdSet.contains|contains(kotlin.Int){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin.syntax/SyntaxIdSet.equals|equals(kotlin.Any?){}[0]
@@ -17,6 +53,455 @@ final value class org.jetbrains.kotlin.syntax/SyntaxIdSet : kotlin.collections/I
 
     final object Companion { // org.jetbrains.kotlin.syntax/SyntaxIdSet.Companion|null[0]
         final fun of(kotlin/IntArray...): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/SyntaxIdSet.Companion.of|of(kotlin.IntArray...){}[0]
+    }
+}
+
+sealed class org.jetbrains.kotlin/AbstractKtSourceElement { // org.jetbrains.kotlin/AbstractKtSourceElement|null[0]
+    abstract val endOffset // org.jetbrains.kotlin/AbstractKtSourceElement.endOffset|{}endOffset[0]
+        abstract fun <get-endOffset>(): kotlin/Int // org.jetbrains.kotlin/AbstractKtSourceElement.endOffset.<get-endOffset>|<get-endOffset>(){}[0]
+    abstract val startOffset // org.jetbrains.kotlin/AbstractKtSourceElement.startOffset|{}startOffset[0]
+        abstract fun <get-startOffset>(): kotlin/Int // org.jetbrains.kotlin/AbstractKtSourceElement.startOffset.<get-startOffset>|<get-startOffset>(){}[0]
+
+    open fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/AbstractKtSourceElement.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // org.jetbrains.kotlin/AbstractKtSourceElement.hashCode|hashCode(){}[0]
+}
+
+sealed class org.jetbrains.kotlin/KtFakeSourceElementKind : org.jetbrains.kotlin/KtSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind|null[0]
+    final val shouldSkipErrorTypeReporting // org.jetbrains.kotlin/KtFakeSourceElementKind.shouldSkipErrorTypeReporting|{}shouldSkipErrorTypeReporting[0]
+        final fun <get-shouldSkipErrorTypeReporting>(): kotlin/Boolean // org.jetbrains.kotlin/KtFakeSourceElementKind.shouldSkipErrorTypeReporting.<get-shouldSkipErrorTypeReporting>|<get-shouldSkipErrorTypeReporting>(){}[0]
+
+    open fun toString(): kotlin/String // org.jetbrains.kotlin/KtFakeSourceElementKind.toString|toString(){}[0]
+
+    final class LambdaContextParameter : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.LambdaContextParameter|null[0]
+        constructor <init>(kotlin/Int) // org.jetbrains.kotlin/KtFakeSourceElementKind.LambdaContextParameter.<init>|<init>(kotlin.Int){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtFakeSourceElementKind.LambdaContextParameter.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtFakeSourceElementKind.LambdaContextParameter.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // org.jetbrains.kotlin/KtFakeSourceElementKind.LambdaContextParameter.toString|toString(){}[0]
+    }
+
+    sealed class CodeFragment : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment|null[0]
+        sealed class TypeCodeFragment : org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment { // org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment.TypeCodeFragment|null[0]
+            final object AnonymousFunction : org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment.TypeCodeFragment { // org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment.TypeCodeFragment.AnonymousFunction|null[0]
+                final object Parameter : org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment.TypeCodeFragment // org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment.TypeCodeFragment.AnonymousFunction.Parameter|null[0]
+            }
+
+            final object AnonymousFunctionExpression : org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment.TypeCodeFragment // org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment.TypeCodeFragment.AnonymousFunctionExpression|null[0]
+
+            final object Block : org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment.TypeCodeFragment // org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment.TypeCodeFragment.Block|null[0]
+        }
+
+        final object CodeFragmentDeclaration : org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment // org.jetbrains.kotlin/KtFakeSourceElementKind.CodeFragment.CodeFragmentDeclaration|null[0]
+    }
+
+    sealed class DataClassGeneratedMembers : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers|null[0]
+        final object ComponentFunction : org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers // org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers.ComponentFunction|null[0]
+
+        final object CopyFunction : org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers { // org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers.CopyFunction|null[0]
+            final object Parameter : org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers // org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers.CopyFunction.Parameter|null[0]
+        }
+
+        final object EqualsFunction : org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers { // org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers.EqualsFunction|null[0]
+            final object Parameter : org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers // org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers.EqualsFunction.Parameter|null[0]
+        }
+
+        final object HashCodeFunction : org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers // org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers.HashCodeFunction|null[0]
+
+        final object ToStringFunction : org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers // org.jetbrains.kotlin/KtFakeSourceElementKind.DataClassGeneratedMembers.ToStringFunction|null[0]
+    }
+
+    sealed class DefaultAccessor : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.DefaultAccessor|null[0]
+        final object BackingField : org.jetbrains.kotlin/KtFakeSourceElementKind.DefaultAccessor // org.jetbrains.kotlin/KtFakeSourceElementKind.DefaultAccessor.BackingField|null[0]
+
+        final object Getter : org.jetbrains.kotlin/KtFakeSourceElementKind.DefaultAccessor // org.jetbrains.kotlin/KtFakeSourceElementKind.DefaultAccessor.Getter|null[0]
+
+        final object Setter : org.jetbrains.kotlin/KtFakeSourceElementKind.DefaultAccessor { // org.jetbrains.kotlin/KtFakeSourceElementKind.DefaultAccessor.Setter|null[0]
+            final object ValueParameter : org.jetbrains.kotlin/KtFakeSourceElementKind.DefaultAccessor // org.jetbrains.kotlin/KtFakeSourceElementKind.DefaultAccessor.Setter.ValueParameter|null[0]
+        }
+    }
+
+    sealed class DelegatedPropertyAccessor : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.DelegatedPropertyAccessor|null[0]
+        final object DelegateExpression : org.jetbrains.kotlin/KtFakeSourceElementKind.DelegatedPropertyAccessor // org.jetbrains.kotlin/KtFakeSourceElementKind.DelegatedPropertyAccessor.DelegateExpression|null[0]
+
+        final object Getter : org.jetbrains.kotlin/KtFakeSourceElementKind.DelegatedPropertyAccessor // org.jetbrains.kotlin/KtFakeSourceElementKind.DelegatedPropertyAccessor.Getter|null[0]
+
+        final object Setter : org.jetbrains.kotlin/KtFakeSourceElementKind.DelegatedPropertyAccessor { // org.jetbrains.kotlin/KtFakeSourceElementKind.DelegatedPropertyAccessor.Setter|null[0]
+            final object ValueParameter : org.jetbrains.kotlin/KtFakeSourceElementKind.DelegatedPropertyAccessor // org.jetbrains.kotlin/KtFakeSourceElementKind.DelegatedPropertyAccessor.Setter.ValueParameter|null[0]
+        }
+    }
+
+    sealed class DestructuringInitializer : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DestructuringInitializer|null[0]
+
+    sealed class DesugaredAugmentedAssign : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredAugmentedAssign|null[0]
+
+    sealed class DesugaredIncrementOrDecrement : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement|null[0]
+        final val forPrimaryReceiver // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.forPrimaryReceiver|{}forPrimaryReceiver[0]
+            final fun <get-forPrimaryReceiver>(): org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.forPrimaryReceiver.<get-forPrimaryReceiver>|<get-forPrimaryReceiver>(){}[0]
+        final val forReceiverVariable // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.forReceiverVariable|{}forReceiverVariable[0]
+            final fun <get-forReceiverVariable>(): org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.forReceiverVariable.<get-forReceiverVariable>|<get-forReceiverVariable>(){}[0]
+        final val forSecondGetReference // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.forSecondGetReference|{}forSecondGetReference[0]
+            final fun <get-forSecondGetReference>(): org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.forSecondGetReference.<get-forSecondGetReference>|<get-forSecondGetReference>(){}[0]
+        final val forUnaryVariable // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.forUnaryVariable|{}forUnaryVariable[0]
+            final fun <get-forUnaryVariable>(): org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.forUnaryVariable.<get-forUnaryVariable>|<get-forUnaryVariable>(){}[0]
+        final val generatedElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.generatedElementKind|{}generatedElementKind[0]
+            final fun <get-generatedElementKind>(): org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.generatedElementKind.<get-generatedElementKind>|<get-generatedElementKind>(){}[0]
+        final val isSecondGetReference // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.isSecondGetReference|{}isSecondGetReference[0]
+            final fun <get-isSecondGetReference>(): kotlin/Boolean // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.isSecondGetReference.<get-isSecondGetReference>|<get-isSecondGetReference>(){}[0]
+
+        abstract fun withGeneratedElementKind(org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind): org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.withGeneratedElementKind|withGeneratedElementKind(org.jetbrains.kotlin.KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind){}[0]
+        open fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.equals|equals(kotlin.Any?){}[0]
+        open fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.hashCode|hashCode(){}[0]
+        open fun toString(): kotlin/String // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.toString|toString(){}[0]
+
+        final enum class GeneratedElementKind : kotlin/Enum<org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind> { // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind|null[0]
+            enum entry DesugaredExpression // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind.DesugaredExpression|null[0]
+            enum entry PrimaryReceiver // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind.PrimaryReceiver|null[0]
+            enum entry ReceiverVariable // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind.ReceiverVariable|null[0]
+            enum entry SecondGetReference // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind.SecondGetReference|null[0]
+            enum entry UnaryVariable // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind.UnaryVariable|null[0]
+
+            final val entries // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind.entries|#static{}entries[0]
+                final fun <get-entries>(): kotlin.enums/EnumEntries<org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind> // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+            final fun valueOf(kotlin/String): org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind.valueOf|valueOf#static(kotlin.String){}[0]
+            final fun values(): kotlin/Array<org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind> // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.GeneratedElementKind.values|values#static(){}[0]
+        }
+
+        final class PostfixDec : org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement { // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PostfixDec|null[0]
+            constructor <init>() // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PostfixDec.<init>|<init>(){}[0]
+        }
+
+        final class PostfixInc : org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement { // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PostfixInc|null[0]
+            constructor <init>() // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PostfixInc.<init>|<init>(){}[0]
+        }
+
+        final class PrefixDec : org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement { // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PrefixDec|null[0]
+            constructor <init>() // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PrefixDec.<init>|<init>(){}[0]
+        }
+
+        final class PrefixInc : org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement { // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PrefixInc|null[0]
+            constructor <init>() // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PrefixInc.<init>|<init>(){}[0]
+        }
+    }
+
+    sealed class EnumGeneratedDeclaration : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration|null[0]
+        final object CloneFunction : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.CloneFunction|null[0]
+
+        final object EntriesProperty : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration { // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.EntriesProperty|null[0]
+            final object Getter : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration { // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.EntriesProperty.Getter|null[0]
+                final object ReturnType : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.EntriesProperty.Getter.ReturnType|null[0]
+            }
+
+            final object ReturnType : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.EntriesProperty.ReturnType|null[0]
+        }
+
+        final object ValueOfFunction : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration { // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.ValueOfFunction|null[0]
+            final object Parameter : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.ValueOfFunction.Parameter|null[0]
+
+            final object ParameterType : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.ValueOfFunction.ParameterType|null[0]
+
+            final object ReturnType : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.ValueOfFunction.ReturnType|null[0]
+        }
+
+        final object ValuesFunction : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration { // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.ValuesFunction|null[0]
+            final object ReturnType : org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumGeneratedDeclaration.ValuesFunction.ReturnType|null[0]
+        }
+    }
+
+    sealed class ImplicitReturn : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitReturn|null[0]
+        final object FromExpressionBody : org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitReturn // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitReturn.FromExpressionBody|null[0]
+
+        final object FromLastStatement : org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitReturn // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitReturn.FromLastStatement|null[0]
+    }
+
+    sealed class ImplicitUnit : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitUnit|null[0]
+        final object ForEmptyLambda : org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitUnit // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitUnit.ForEmptyLambda|null[0]
+
+        final object IndexedAssignmentCoercion : org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitUnit // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitUnit.IndexedAssignmentCoercion|null[0]
+
+        final object Return : org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitUnit // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitUnit.Return|null[0]
+    }
+
+    sealed class PluginGenerated : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated|null[0]
+        final class Custom : org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated { // org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated.Custom|null[0]
+            constructor <init>(kotlin/Any) // org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated.Custom.<init>|<init>(kotlin.Any){}[0]
+
+            final val marker // org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated.Custom.marker|{}marker[0]
+                final fun <get-marker>(): kotlin/Any // org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated.Custom.marker.<get-marker>|<get-marker>(){}[0]
+
+            final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated.Custom.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated.Custom.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated.Custom.toString|toString(){}[0]
+        }
+
+        final object Default : org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated // org.jetbrains.kotlin/KtFakeSourceElementKind.PluginGenerated.Default|null[0]
+    }
+
+    sealed class ScriptParameter : org.jetbrains.kotlin/KtFakeSourceElementKind { // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter|null[0]
+        final class BaseClassConstructorParameter : org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter { // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.BaseClassConstructorParameter|null[0]
+            constructor <init>(kotlin/Int) // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.BaseClassConstructorParameter.<init>|<init>(kotlin.Int){}[0]
+
+            final val index // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.BaseClassConstructorParameter.index|{}index[0]
+                final fun <get-index>(): kotlin/Int // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.BaseClassConstructorParameter.index.<get-index>|<get-index>(){}[0]
+
+            final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.BaseClassConstructorParameter.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.BaseClassConstructorParameter.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.BaseClassConstructorParameter.toString|toString(){}[0]
+        }
+
+        final class ImplicitReceiver : org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter { // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ImplicitReceiver|null[0]
+            constructor <init>(kotlin/Int) // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ImplicitReceiver.<init>|<init>(kotlin.Int){}[0]
+
+            final val index // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ImplicitReceiver.index|{}index[0]
+                final fun <get-index>(): kotlin/Int // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ImplicitReceiver.index.<get-index>|<get-index>(){}[0]
+
+            final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ImplicitReceiver.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ImplicitReceiver.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ImplicitReceiver.toString|toString(){}[0]
+        }
+
+        final class ProvidedProperty : org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter { // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ProvidedProperty|null[0]
+            constructor <init>(kotlin/Int) // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ProvidedProperty.<init>|<init>(kotlin.Int){}[0]
+
+            final val index // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ProvidedProperty.index|{}index[0]
+                final fun <get-index>(): kotlin/Int // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ProvidedProperty.index.<get-index>|<get-index>(){}[0]
+
+            final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ProvidedProperty.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ProvidedProperty.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ProvidedProperty.toString|toString(){}[0]
+        }
+
+        final object ExplainField : org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptParameter.ExplainField|null[0]
+    }
+
+    final object AnnotationCopyFromConstructorParameter : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.AnnotationCopyFromConstructorParameter|null[0]
+
+    final object ArrayAccessNameReference : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ArrayAccessNameReference|null[0]
+
+    final object ArrayIndexExpressionReference : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ArrayIndexExpressionReference|null[0]
+
+    final object ArrayTypeFromVarargParameter : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ArrayTypeFromVarargParameter|null[0]
+
+    final object AssignmentLValueError : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.AssignmentLValueError|null[0]
+
+    final object AssignmentPluginAltered : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.AssignmentPluginAltered|null[0]
+
+    final object CalleeReferenceForOperatorOfCall : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.CalleeReferenceForOperatorOfCall|null[0]
+
+    final object CastToAnyForStubTypes : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.CastToAnyForStubTypes|null[0]
+
+    final object CheckedSafeCallSubject : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.CheckedSafeCallSubject|null[0]
+
+    final object ClassDelegationField : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ClassDelegationField|null[0]
+
+    final object ClassSelfTypeRef : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ClassSelfTypeRef|null[0]
+
+    final object ConstructorTypeParameter : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ConstructorTypeParameter|null[0]
+
+    final object ContextParameterDefaultValue : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ContextParameterDefaultValue|null[0]
+
+    final object ContextSensitiveAlternative : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ContextSensitiveAlternative|null[0]
+
+    final object ContractBlock : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ContractBlock|null[0]
+
+    final object DanglingModifierList : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DanglingModifierList|null[0]
+
+    final object DanglingTypeParameter : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DanglingTypeParameter|null[0]
+
+    final object DelegatingConstructorCall : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DelegatingConstructorCall|null[0]
+
+    final object DestructuringBlock : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DestructuringBlock|null[0]
+
+    final object DesugaredAssignmentLValueSourceIsNull : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredAssignmentLValueSourceIsNull|null[0]
+
+    final object DesugaredComponentFunctionCall : org.jetbrains.kotlin/KtFakeSourceElementKind.DestructuringInitializer // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredComponentFunctionCall|null[0]
+
+    final object DesugaredDivAssign : org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredAugmentedAssign // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredDivAssign|null[0]
+
+    final object DesugaredForLoop : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredForLoop|null[0]
+
+    final object DesugaredInvertedContains : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredInvertedContains|null[0]
+
+    final object DesugaredMinusAssign : org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredAugmentedAssign // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredMinusAssign|null[0]
+
+    final object DesugaredNameBasedDestructuring : org.jetbrains.kotlin/KtFakeSourceElementKind.DestructuringInitializer // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredNameBasedDestructuring|null[0]
+
+    final object DesugaredPlusAssign : org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredAugmentedAssign // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredPlusAssign|null[0]
+
+    final object DesugaredReceiverForOperatorOfCall : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredReceiverForOperatorOfCall|null[0]
+
+    final object DesugaredRemAssign : org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredAugmentedAssign // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredRemAssign|null[0]
+
+    final object DesugaredSafeCallExpression : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredSafeCallExpression|null[0]
+
+    final object DesugaredTimesAssign : org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredAugmentedAssign // org.jetbrains.kotlin/KtFakeSourceElementKind.DesugaredTimesAssign|null[0]
+
+    final object Enhancement : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.Enhancement|null[0]
+
+    final object EnumInitializer : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumInitializer|null[0]
+
+    final object EnumSuperTypeRef : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.EnumSuperTypeRef|null[0]
+
+    final object ErroneousTypealiasExpansion : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ErroneousTypealiasExpansion|null[0]
+
+    final object ErrorExpression : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ErrorExpression|null[0]
+
+    final object ErrorExpressionForTopLevelCollectionLiteral : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ErrorExpressionForTopLevelCollectionLiteral|null[0]
+
+    final object ErrorExpressionForTopLevelLambda : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ErrorExpressionForTopLevelLambda|null[0]
+
+    final object ErrorExpressionForTransformedArrayOf : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ErrorExpressionForTransformedArrayOf|null[0]
+
+    final object ErrorTypeRef : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ErrorTypeRef|null[0]
+
+    final object FromUseSiteTarget : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.FromUseSiteTarget|null[0]
+
+    final object FunctionTypeConversion : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.FunctionTypeConversion|null[0]
+
+    final object GeneratedComparisonExpression : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.GeneratedComparisonExpression|null[0]
+
+    final object GeneratedLambdaLabel : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.GeneratedLambdaLabel|null[0]
+
+    final object ImplicitAnnotationAnnotationConstructorParameter : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitAnnotationAnnotationConstructorParameter|null[0]
+
+    final object ImplicitConstructor : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitConstructor|null[0]
+
+    final object ImplicitContextParameterArgument : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitContextParameterArgument|null[0]
+
+    final object ImplicitFunctionReturnType : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitFunctionReturnType|null[0]
+
+    final object ImplicitImport : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitImport|null[0]
+
+    final object ImplicitInvokeCall : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitInvokeCall|null[0]
+
+    final object ImplicitJavaAnnotationConstructor : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitJavaAnnotationConstructor|null[0]
+
+    final object ImplicitJavaRecordConstructor : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitJavaRecordConstructor|null[0]
+
+    final object ImplicitReceiver : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitReceiver|null[0]
+
+    final object ImplicitRecordConstructorParameter : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitRecordConstructorParameter|null[0]
+
+    final object ImplicitReturnTypeOfLambdaValueParameter : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitReturnTypeOfLambdaValueParameter|null[0]
+
+    final object ImplicitThisReceiverExpression : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitThisReceiverExpression|null[0]
+
+    final object ImplicitTypeArgument : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitTypeArgument|null[0]
+
+    final object ImplicitTypeRef : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ImplicitTypeRef|null[0]
+
+    final object IncompleteFunctionType : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.IncompleteFunctionType|null[0]
+
+    final object IndexedAssignmentCoercionBlock : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.IndexedAssignmentCoercionBlock|null[0]
+
+    final object IntToLongConversion : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.IntToLongConversion|null[0]
+
+    final object ItLambdaParameter : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ItLambdaParameter|null[0]
+
+    final object JavaRecordComponentField : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.JavaRecordComponentField|null[0]
+
+    final object JavaRecordComponentFunction : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.JavaRecordComponentFunction|null[0]
+
+    final object LambdaDestructuringBlock : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.LambdaDestructuringBlock|null[0]
+
+    final object LambdaReceiver : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.LambdaReceiver|null[0]
+
+    final object MembersImplementedByDelegation : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.MembersImplementedByDelegation|null[0]
+
+    final object NumericClassConversion : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.NumericClassConversion|null[0]
+
+    final object ParameterNameAnnotationCall : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ParameterNameAnnotationCall|null[0]
+
+    final object PropertyFromParameter : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.PropertyFromParameter|null[0]
+
+    final object PropertyTypeFromGetterReturnType : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.PropertyTypeFromGetterReturnType|null[0]
+
+    final object QualifierForContextSensitiveResolution : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.QualifierForContextSensitiveResolution|null[0]
+
+    final object ReceiverFromType : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ReceiverFromType|null[0]
+
+    final object RecordSuperTypeRef : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.RecordSuperTypeRef|null[0]
+
+    final object ReferenceForContextSensitiveAlternative : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ReferenceForContextSensitiveAlternative|null[0]
+
+    final object ReferenceInAtomicQualifiedAccess : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ReferenceInAtomicQualifiedAccess|null[0]
+
+    final object ReplBaseClass : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ReplBaseClass|null[0]
+
+    final object ReplEvalFunction : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ReplEvalFunction|null[0]
+
+    final object SamConstructor : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.SamConstructor|null[0]
+
+    final object SamConversion : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.SamConversion|null[0]
+
+    final object ScriptBaseClass : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.ScriptBaseClass|null[0]
+
+    final object SingleExpressionBlock : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.SingleExpressionBlock|null[0]
+
+    final object SmartCastExpression : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.SmartCastExpression|null[0]
+
+    final object SmartCastedTypeRef : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.SmartCastedTypeRef|null[0]
+
+    final object SuperCallImplicitType : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.SuperCallImplicitType|null[0]
+
+    final object SyntheticCall : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.SyntheticCall|null[0]
+
+    final object UnresolvedWhenConditionSubject : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.UnresolvedWhenConditionSubject|null[0]
+
+    final object VarargArgument : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.VarargArgument|null[0]
+
+    final object WhenCondition : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.WhenCondition|null[0]
+
+    final object WhenGeneratedSubject : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.WhenGeneratedSubject|null[0]
+
+    final object WrappedDelegate : org.jetbrains.kotlin/KtFakeSourceElementKind // org.jetbrains.kotlin/KtFakeSourceElementKind.WrappedDelegate|null[0]
+}
+
+sealed class org.jetbrains.kotlin/KtSourceElementKind { // org.jetbrains.kotlin/KtSourceElementKind|null[0]
+    abstract val shouldSkipErrorTypeReporting // org.jetbrains.kotlin/KtSourceElementKind.shouldSkipErrorTypeReporting|{}shouldSkipErrorTypeReporting[0]
+        abstract fun <get-shouldSkipErrorTypeReporting>(): kotlin/Boolean // org.jetbrains.kotlin/KtSourceElementKind.shouldSkipErrorTypeReporting.<get-shouldSkipErrorTypeReporting>|<get-shouldSkipErrorTypeReporting>(){}[0]
+}
+
+sealed class org.jetbrains.kotlin/KtSourceElementOffsetStrategy { // org.jetbrains.kotlin/KtSourceElementOffsetStrategy|null[0]
+    sealed class Custom : org.jetbrains.kotlin/KtSourceElementOffsetStrategy { // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom|null[0]
+        abstract val endOffset // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.endOffset|{}endOffset[0]
+            abstract fun <get-endOffset>(): kotlin/Int // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.endOffset.<get-endOffset>|<get-endOffset>(){}[0]
+        abstract val startOffset // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.startOffset|{}startOffset[0]
+            abstract fun <get-startOffset>(): kotlin/Int // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.startOffset.<get-startOffset>|<get-startOffset>(){}[0]
+
+        final class Delegated : org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom { // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated|null[0]
+            constructor <init>(org.jetbrains.kotlin/KtSourceElement, org.jetbrains.kotlin/KtSourceElement) // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.<init>|<init>(org.jetbrains.kotlin.KtSourceElement;org.jetbrains.kotlin.KtSourceElement){}[0]
+
+            final val endOffset // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.endOffset|{}endOffset[0]
+                final fun <get-endOffset>(): kotlin/Int // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.endOffset.<get-endOffset>|<get-endOffset>(){}[0]
+            final val endOffsetAnchor // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.endOffsetAnchor|{}endOffsetAnchor[0]
+                final fun <get-endOffsetAnchor>(): org.jetbrains.kotlin/KtSourceElement // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.endOffsetAnchor.<get-endOffsetAnchor>|<get-endOffsetAnchor>(){}[0]
+            final val startOffset // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.startOffset|{}startOffset[0]
+                final fun <get-startOffset>(): kotlin/Int // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.startOffset.<get-startOffset>|<get-startOffset>(){}[0]
+            final val startOffsetAnchor // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.startOffsetAnchor|{}startOffsetAnchor[0]
+                final fun <get-startOffsetAnchor>(): org.jetbrains.kotlin/KtSourceElement // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.startOffsetAnchor.<get-startOffsetAnchor>|<get-startOffsetAnchor>(){}[0]
+
+            final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Delegated.hashCode|hashCode(){}[0]
+        }
+
+        final class Initialized : org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom { // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Initialized|null[0]
+            constructor <init>(kotlin/Int, kotlin/Int) // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Initialized.<init>|<init>(kotlin.Int;kotlin.Int){}[0]
+
+            final val endOffset // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Initialized.endOffset|{}endOffset[0]
+                final fun <get-endOffset>(): kotlin/Int // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Initialized.endOffset.<get-endOffset>|<get-endOffset>(){}[0]
+            final val startOffset // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Initialized.startOffset|{}startOffset[0]
+                final fun <get-startOffset>(): kotlin/Int // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Initialized.startOffset.<get-startOffset>|<get-startOffset>(){}[0]
+
+            final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Initialized.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Custom.Initialized.hashCode|hashCode(){}[0]
+        }
+    }
+
+    final object Default : org.jetbrains.kotlin/KtSourceElementOffsetStrategy { // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Default|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Default.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Default.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // org.jetbrains.kotlin/KtSourceElementOffsetStrategy.Default.toString|toString(){}[0]
     }
 }
 
@@ -652,7 +1137,26 @@ final object org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds { // org.jetbrains
         final fun <get-WHILE_KEYWORD>(): kotlin/Int // org.jetbrains.kotlin.syntax/KotlinSyntaxTokenIds.WHILE_KEYWORD.<get-WHILE_KEYWORD>|<get-WHILE_KEYWORD>(){}[0]
 }
 
+final object org.jetbrains.kotlin/KtMissingSourceElement : org.jetbrains.kotlin/AbstractKtSourceElement { // org.jetbrains.kotlin/KtMissingSourceElement|null[0]
+    final val endOffset // org.jetbrains.kotlin/KtMissingSourceElement.endOffset|{}endOffset[0]
+        final fun <get-endOffset>(): kotlin/Int // org.jetbrains.kotlin/KtMissingSourceElement.endOffset.<get-endOffset>|<get-endOffset>(){}[0]
+    final val startOffset // org.jetbrains.kotlin/KtMissingSourceElement.startOffset|{}startOffset[0]
+        final fun <get-startOffset>(): kotlin/Int // org.jetbrains.kotlin/KtMissingSourceElement.startOffset.<get-startOffset>|<get-startOffset>(){}[0]
+}
+
+final object org.jetbrains.kotlin/KtRealSourceElementKind : org.jetbrains.kotlin/KtSourceElementKind { // org.jetbrains.kotlin/KtRealSourceElementKind|null[0]
+    final val shouldSkipErrorTypeReporting // org.jetbrains.kotlin/KtRealSourceElementKind.shouldSkipErrorTypeReporting|{}shouldSkipErrorTypeReporting[0]
+        final fun <get-shouldSkipErrorTypeReporting>(): kotlin/Boolean // org.jetbrains.kotlin/KtRealSourceElementKind.shouldSkipErrorTypeReporting.<get-shouldSkipErrorTypeReporting>|<get-shouldSkipErrorTypeReporting>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin/KtRealSourceElementKind.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.jetbrains.kotlin/KtRealSourceElementKind.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.jetbrains.kotlin/KtRealSourceElementKind.toString|toString(){}[0]
+}
+
 final const val org.jetbrains.kotlin.syntax/SYNTAX_IDS_COUNT // org.jetbrains.kotlin.syntax/SYNTAX_IDS_COUNT|{}SYNTAX_IDS_COUNT[0]
     final fun <get-SYNTAX_IDS_COUNT>(): kotlin/Int // org.jetbrains.kotlin.syntax/SYNTAX_IDS_COUNT.<get-SYNTAX_IDS_COUNT>|<get-SYNTAX_IDS_COUNT>(){}[0]
+
+final val org.jetbrains.kotlin/text // org.jetbrains.kotlin/text|@org.jetbrains.kotlin.KtSourceElement?{}text[0]
+    final fun (org.jetbrains.kotlin/KtSourceElement?).<get-text>(): kotlin/CharSequence? // org.jetbrains.kotlin/text.<get-text>|<get-text>@org.jetbrains.kotlin.KtSourceElement?(){}[0]
 
 final fun (kotlin/Int).org.jetbrains.kotlin.syntax/isExpression(): kotlin/Boolean // org.jetbrains.kotlin.syntax/isExpression|isExpression@kotlin.Int(){}[0]

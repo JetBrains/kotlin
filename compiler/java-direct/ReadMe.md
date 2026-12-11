@@ -35,7 +35,7 @@ and very little interop in this direction, the implementation is made as lazy as
 for the directory-based roots we consider that the directory structure should correspond to the package structure and only access
 files when the corresponding package is requested. For the file-based roots the files are scanned without parsing to extract the
 package name and top-level classes and then parsed only if later requested from FIR.
-Parsing is done eagerly into a light-tree structure (see below), but further extraction of the Java Model is also done lazily with some
+Parsing is done eagerly into a `LightSyntaxTree` (see below), but further extraction of the Java Model is also done lazily with some
 caching on top.
 
 ### Parser
@@ -44,8 +44,12 @@ The module uses lightweight KMP parsers infrastructure being developed in the In
 parts of the platform with it. The libraries (`org.jetbrains:syntax-api` and `org.jetbrains:java-syntax`) are extracted and published
 independently by the Fleet team.
 
-The parsing produces a light-tree structure similar to the Kotlin light-tree parser, but without any use of the IntelliJ platform-specific  
-infrastructure.
+The parsing produces a `LightSyntaxTree` from the `:compiler:multiplatform-parsing` module, the same tree that the Kotlin KMP parser
+produces. It is a compact, read-only tree over arrays, without PSI and without the `LighterASTNode`-based light tree of the IntelliJ
+platform. `LightSyntaxTree.isKotlin` is `false` for a Java tree.
+
+The source of a FIR declaration built from the Java model is a `KmpSourceElement`, which refers to the tree and its node directly
+(see `JavaElementOverAst.toKtSourceElement`). So the module doesn't depend on `:compiler:frontend.common-psi`.
 
 ### Java model entry point
 
