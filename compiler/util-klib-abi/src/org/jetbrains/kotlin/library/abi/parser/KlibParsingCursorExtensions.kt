@@ -154,22 +154,29 @@ internal fun Cursor.parsePackageName(peek: Boolean = false) = parseSymbol(anythi
 
 internal fun Cursor.parseAbiType(peek: Boolean = false): AbiType? {
     val cursor = subCursor(peek)
-    // A type will either be a qualified name (kotlin/Array), a type reference (#A) or union type (A | B | C)
+    // A type will either be a qualified name (kotlin/Array), or a type reference (#A)
     // try to parse a qualified name and a type reference if it doesn't exist
     cursor.parseTypeReference()?.let {
-        return it
-    }
-    cursor.parseUnionType()?.let {
         return it
     }
     val abiQualifiedName = cursor.parseAbiQualifiedName() ?: return null
     val typeArgs = cursor.parseTypeArgs() ?: emptyList()
     val nullability = cursor.parseNullability(assumeNotNull = true)
-    return SimpleTypeImpl(
+    val type = SimpleTypeImpl(
         ClassReferenceImpl(abiQualifiedName),
         arguments = typeArgs,
         nullability = nullability,
     )
+    if (cursor.parseSymbol("|") != null) {
+        return UnionTypeImpl(buildList {
+            add(type)
+            while (true) {
+                add(cursor.parseAbiType() ?: return null)
+                if (cursor.parseSymbol("|") == null) break
+            }
+        })
+    }
+    return type
 }
 
 internal fun Cursor.parseTypeArgs(): List<AbiTypeArgument>? {
@@ -208,18 +215,6 @@ internal fun Cursor.parseTypeReference(): AbiType? {
         arguments = typeArgs,
         nullability = nullability,
     )
-}
-
-internal fun Cursor.parseUnionType(): AbiType? {
-    parseSymbol("(") ?: return null
-    val types = buildList {
-        while (true) {
-            add(parseAbiType() ?: return null)
-            if (parseSymbol("|") == null) break
-        }
-    }
-    parseSymbol(")") ?: return null
-    return UnionTypeImpl(types)
 }
 
 internal fun Cursor.parseTag() = parseSymbol(tagRegex)?.removePrefix("#")
