@@ -1324,7 +1324,7 @@
                         "null"
                     ]
                 },
-                "documentation": {
+                "message": {
                     "type": "array",
                     "items": {
                         "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocumentationElement"
@@ -1830,18 +1830,6 @@
                 },
                 "originalId": {
                     "type": "string"
-                },
-                "documentation": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocumentationElement"
-                    }
-                },
-                "tags": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/tag"
-                    }
                 }
             },
             "required": [
@@ -2110,18 +2098,6 @@
                 },
                 "fragmentName": {
                     "type": "string"
-                },
-                "documentation": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocumentationElement"
-                    }
-                },
-                "tags": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/tag"
-                    }
                 }
             },
             "required": [
