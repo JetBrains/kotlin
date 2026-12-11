@@ -4,6 +4,12 @@ KtFile: inlineClassOldSyntax.kt
   IMPORT_LIST
     <empty list>
   CLASS
+    PsiComment(EOL_COMMENT)('// ALLOW_DANGEROUS_LANGUAGE_VERSION_TESTING')
+    PsiWhiteSpace('\n')
+    PsiComment(EOL_COMMENT)('// LANGUAGE_VERSION: 2.5')
+    PsiWhiteSpace('\n')
+    PsiComment(EOL_COMMENT)('// API_VERSION: 2.5')
+    PsiWhiteSpace('\n')
     MODIFIER_LIST
       PsiElement(inline)('inline')
     PsiWhiteSpace(' ')

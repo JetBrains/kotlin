@@ -1,1 +1,4 @@
+// ALLOW_DANGEROUS_LANGUAGE_VERSION_TESTING
+// LANGUAGE_VERSION: 2.5
+// API_VERSION: 2.5
 inline class PublicValue(val value: String)
