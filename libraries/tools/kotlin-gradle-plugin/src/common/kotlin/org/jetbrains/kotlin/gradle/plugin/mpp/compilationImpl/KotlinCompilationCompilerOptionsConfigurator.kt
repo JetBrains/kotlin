@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.dsl.KotlinNativeCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.internal.targetCompilerOptions
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
+import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.factory.KotlinCompilationImplFactory
 import org.jetbrains.kotlin.gradle.plugin.mpp.moduleNameForCompilation
 import org.jetbrains.kotlin.gradle.utils.jvmModuleName
@@ -89,6 +90,10 @@ internal object KotlinCompilationCompilerOptionsFromTargetConfigurator : KotlinC
     /** Empty on KGP's or unknown level, then compiler uses its LATEST_STABLE, see [org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArgumentsConfigurator]. */
     private fun Project.compilerVersionLanguageLevel(): Provider<KotlinVersion> =
         kotlinExtension.compilerVersion.mapOrNull(providers) { compilerVersion ->
+            // The plugin's own version defaults to the bundled compiler, whose default language level is its LATEST_STABLE.
+            // Pinning the level of this version would wrongly override a compiler whose LATEST_STABLE is already higher,
+            // e.g. a 2.5.20-dev compiler with LATEST_STABLE bumped to 2.6.
+            if (compilerVersion == getKotlinPluginVersion()) return@mapOrNull null
             KotlinVersion.entries
                 .firstOrNull { compilerVersion.startsWith("${it.version}.") }
                 ?.takeIf { it != KotlinVersion.DEFAULT }
