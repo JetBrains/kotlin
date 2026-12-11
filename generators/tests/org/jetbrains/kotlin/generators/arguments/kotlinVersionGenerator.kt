@@ -25,7 +25,9 @@ internal fun generateKotlinVersion(
     filePrinter(fileFromFqName(apiDir, kotlinVersionFqName)) {
         generateDeclaration(
             modifiers = "@Deprecated(\"Use '$BTA_KOTLIN_VERSION' instead, " +
-                    "for example 'V$latestStableSuffix' instead of 'KOTLIN_$latestStableSuffix'. $REMOVAL_NOTICE\")\nenum class",
+                    "for example 'V$latestStableSuffix' instead of 'KOTLIN_$latestStableSuffix'. " +
+                    "In Kotlin code outside of a 'compilerOptions {}' block, also import 'org.jetbrains.kotlin.gradle.dsl.assign' for '=' " +
+                    "or 'org.jetbrains.kotlin.gradle.dsl.set' for 'set()'. $REMOVAL_NOTICE\")\nenum class",
             type = kotlinVersionFqName,
             afterType = "(val version: String)",
             declarationKDoc = "@param version",

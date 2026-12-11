@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.gradle.dsl
 /**
  * @param version
  */
-@Deprecated("Use 'org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion' instead, for example 'V2_5' instead of 'KOTLIN_2_5'. Scheduled for removal in Kotlin 2.7.")
+@Deprecated("Use 'org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion' instead, for example 'V2_5' instead of 'KOTLIN_2_5'. In Kotlin code outside of a 'compilerOptions {}' block, also import 'org.jetbrains.kotlin.gradle.dsl.assign' for '=' or 'org.jetbrains.kotlin.gradle.dsl.set' for 'set()'. Scheduled for removal in Kotlin 2.7.")
 enum class KotlinVersion(val version: String) {
     /***/
     @Deprecated("Unsupported by the default compiler 2.5. Requires a 'kotlin.compilerVersion' that supports it.") KOTLIN_1_0("1.0"),
