@@ -34,6 +34,7 @@ class PerTargetIncrementalCompilationOfCommonSourcesIT : KGPBaseTest() {
         get() = super.defaultBuildOptions
             .copy(buildReport = listOf(BuildReportType.FILE))
             .disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+            .disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     @GradleTest
     @DisplayName("Enabling it for JVM only keeps the whole-module rebuild for JS")

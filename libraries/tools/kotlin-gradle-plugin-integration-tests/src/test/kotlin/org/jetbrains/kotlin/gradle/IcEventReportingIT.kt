@@ -28,6 +28,8 @@ import kotlin.test.assertTrue
 @MustRunOnChangesInBuildToolsApi
 @OptIn(ExperimentalBuildToolsApi::class)
 class IcEventReportingIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
     private val GradleProject.icEventsFile: Path
         get() = projectPath.getSingleFileInDir(IC_EVENTS_DIR)
 

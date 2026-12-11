@@ -355,7 +355,7 @@ class MppCompositeBuildIT : KGPBaseTest() {
 
         project(
             "mpp-composite-build/sample4-KT-37051-withCInterop/consumerBuild", gradleVersion,
-            buildOptions = defaultBuildOptions.copy(warningMode = WarningMode.Fail)
+            buildOptions = defaultBuildOptions.copy(warningMode = WarningMode.Fail).disableBuildCache(TEST_READS_TASK_OUTPUT)
         ) {
             replaceIncludedBuildPath("producer_path", producer)
 

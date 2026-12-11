@@ -836,16 +836,18 @@ class CocoaPodsIT : KGPBaseTest() {
                 )
             )
 
-            buildWithCocoapodsWrapper(":linkPodDebugFrameworkIosArm64") {
-                assertTasksExecuted(":podBuildBase64Ios")
-                assertTasksExecuted(":podBuildSDWebImageIos")
-                assertTasksExecuted(":podBuildSSZipArchiveIos")
+            buildWithCocoapodsWrapperUsing { buildOptions ->
+                build(":linkPodDebugFrameworkIosArm64", buildOptions = buildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
+                    assertTasksExecuted(":podBuildBase64Ios")
+                    assertTasksExecuted(":podBuildSDWebImageIos")
+                    assertTasksExecuted(":podBuildSSZipArchiveIos")
 
-                assertTasksExecuted(":cinteropSDWebImageIosArm64")
+                    assertTasksExecuted(":cinteropSDWebImageIosArm64")
 
-                extractNativeTasksCommandLineArgumentsFromOutput(":linkPodDebugFrameworkIosArm64") {
-                    assertCommandLineArgumentsContainSequentially("-linker-option", "-framework", "-linker-option", "Base64")
-                    assertCommandLineArgumentsContainSequentially("-linker-option", "-framework", "-linker-option", "SSZipArchive")
+                    extractNativeTasksCommandLineArgumentsFromOutput(":linkPodDebugFrameworkIosArm64") {
+                        assertCommandLineArgumentsContainSequentially("-linker-option", "-framework", "-linker-option", "Base64")
+                        assertCommandLineArgumentsContainSequentially("-linker-option", "-framework", "-linker-option", "SSZipArchive")
+                    }
                 }
             }
         }

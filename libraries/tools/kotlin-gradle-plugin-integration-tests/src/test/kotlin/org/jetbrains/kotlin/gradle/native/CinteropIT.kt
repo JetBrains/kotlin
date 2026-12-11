@@ -28,6 +28,8 @@ import kotlin.test.assertEquals
 @NativeGradlePluginTests
 @MustRunOnChangesInGradle
 class CinteropIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @TestMetadata("cinterop-kt-53191")
     @GradleTest

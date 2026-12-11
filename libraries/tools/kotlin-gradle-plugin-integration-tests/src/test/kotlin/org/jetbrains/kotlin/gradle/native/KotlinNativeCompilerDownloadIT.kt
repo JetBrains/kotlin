@@ -211,7 +211,7 @@ class KotlinNativeCompilerDownloadIT : KGPBaseTest() {
 
             val buildOptions = defaultBuildOptions.copy(
                 konanDataDir = null,
-            )
+            ).disableBuildCache(TEST_READS_TASK_OUTPUT)
 
             build("assemble", buildOptions = buildOptions) {
 

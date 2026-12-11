@@ -38,6 +38,8 @@ import kotlin.test.assertTrue
 @NativeGradlePluginTests
 @MustRunOnChangesInGradle
 class GeneralNativeIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     private val nativeHostTargetName = MPPNativeTargets.current
 

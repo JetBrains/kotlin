@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle.testbase
 
 import org.gradle.api.logging.LogLevel
 import org.gradle.testkit.runner.BuildResult
+import org.gradle.testkit.runner.TaskOutcome
 import org.intellij.lang.annotations.Language
 
 @Language("RegExp")
@@ -41,10 +42,25 @@ private fun taskOutputRegexForInfoLog(
  *
  * @return The output produced by the specified task during the build.
  *
- * @throws IllegalStateException if the specified task path does not match any tasks in the build.
+ * @throws IllegalStateException if the specified task path does not match any tasks in the build,
+ * or if the task was loaded from the build cache, so it did not run and printed nothing.
  */
-fun BuildResult.getOutputForTask(taskPath: String, logLevel: LogLevel = LogLevel.DEBUG): String =
-    getOutputForTask(taskPath, output, logLevel)
+fun BuildResult.getOutputForTask(taskPath: String, logLevel: LogLevel = LogLevel.DEBUG): String {
+    checkTaskNotLoadedFromCache(taskPath)
+    return getOutputForTask(taskPath, output, logLevel)
+}
+
+/**
+ * Fails if [taskPath] was loaded from the build cache: such a task did not run and printed nothing, so its output can't be checked.
+ */
+internal fun BuildResult.checkTaskNotLoadedFromCache(taskPath: String) {
+    check(task(taskPath)?.outcome != TaskOutcome.FROM_CACHE) {
+        """
+        Task $taskPath was loaded from the build cache, so it did not run and has no output to check.
+        Disable the build cache for this test with `BuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)`.
+        """.trimIndent()
+    }
+}
 
 /**
  * Gets the output produced by a specific task during a Gradle build.

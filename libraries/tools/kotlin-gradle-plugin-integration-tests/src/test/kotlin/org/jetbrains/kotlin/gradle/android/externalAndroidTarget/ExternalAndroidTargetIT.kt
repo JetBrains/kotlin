@@ -204,7 +204,8 @@ class ExternalAndroidTargetIT : KGPBaseTest() {
             gradleVersion,
             buildOptions = defaultBuildOptions
                 .copy(androidVersion = androidVersion)
-                .copy(compilerArgumentsLogLevel = "warning"),
+                .copy(compilerArgumentsLogLevel = "warning")
+                .disableBuildCache(TEST_READS_TASK_OUTPUT),
             buildJdk = jdkVersion.location,
         ) {
             build("assemble") {

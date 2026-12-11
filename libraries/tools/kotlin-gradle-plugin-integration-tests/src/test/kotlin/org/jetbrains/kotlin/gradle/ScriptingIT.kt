@@ -27,6 +27,8 @@ import kotlin.io.path.relativeTo
 @MustRunOnChangesInGradle
 @OtherGradlePluginTests
 class ScriptingIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @TestMetadata("scripting")
     @DisplayName("basic script is working")

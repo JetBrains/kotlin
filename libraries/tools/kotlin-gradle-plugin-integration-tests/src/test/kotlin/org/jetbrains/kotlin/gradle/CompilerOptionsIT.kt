@@ -23,6 +23,8 @@ import kotlin.test.fail
 @MustRunOnChangesInGradle
 @MustRunOnChangesInCompilerInfrastructure
 internal class CompilerOptionsIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @TestMetadata("simpleProject")
     @DisplayName("Allow to suppress kotlinOptions.freeCompilerArgs on task execution modification warning")

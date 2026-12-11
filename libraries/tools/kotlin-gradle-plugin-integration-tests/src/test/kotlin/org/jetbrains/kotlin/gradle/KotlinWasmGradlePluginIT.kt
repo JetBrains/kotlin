@@ -1283,7 +1283,8 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
                 }
             }
 
-            build("wasmJsBrowserProductionWebpack") {
+            // The test reads output printed by a `doLast` action, which doesn't run for a task loaded from the build cache
+            build("wasmJsBrowserProductionWebpack", buildOptions = buildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
                 assertTasksExecuted(":wasmJsBrowserProductionWebpack")
 
                 assertOutputContains("File output name: check.js")

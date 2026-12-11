@@ -20,6 +20,10 @@ import kotlin.test.assertNotEquals
 @JvmGradlePluginTests
 @MustRunOnChangesInGradle
 class FusPluginIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(
+            "FUS metrics of compilation are not collected for tasks loaded from the build cache"
+        )
     private val reportRelativePath = "reports"
 
     @TestMetadata("simpleProject")

@@ -47,7 +47,7 @@ class BuildReportsIT : KGPBaseTest() {
     override val defaultBuildOptions: BuildOptions
         get() = super.defaultBuildOptions.copy(
             buildReport = listOf(BuildReportType.FILE)
-        )
+        ).disableBuildCache("Build reports have no compilation metrics for tasks loaded from the build cache")
 
     private val GradleProject.reportFile: Path
         get() = projectPath.getSingleFileInDir("build/reports/kotlin-build")

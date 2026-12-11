@@ -26,6 +26,7 @@ class KotlinJsIncrementalGradlePluginIT : KGPBaseTest() {
         super.defaultBuildOptions.copy(
             jsOptions = defaultJsOptions,
         ).disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+            .disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     @TestMetadata("kotlin2JsICProject")
     @DisplayName("incremental compilation for js works")

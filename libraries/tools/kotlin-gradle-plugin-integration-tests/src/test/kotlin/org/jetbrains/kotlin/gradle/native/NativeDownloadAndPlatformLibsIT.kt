@@ -94,7 +94,8 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
             environmentVariables = EnvironmentalVariables(Pair("KONAN_DATA_DIR", anotherKonanDataDir.absolutePathString()))
         ) {
             build(
-                "linkDebugExecutableNative"
+                "linkDebugExecutableNative",
+                buildOptions = buildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT),
             ) {
                 assertOutputDoesNotContain("w: Failed to build cache")
                 assertTasksExecuted(":linkDebugExecutableNative")
@@ -220,7 +221,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
                 """.trimMargin()
             )
 
-            build("linkDebugSharedLinuxX64") {
+            build("linkDebugSharedLinuxX64", buildOptions = buildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
                 assertTasksExecuted(
                     ":compileKotlinLinuxX64",
                     ":linkDebugSharedLinuxX64"

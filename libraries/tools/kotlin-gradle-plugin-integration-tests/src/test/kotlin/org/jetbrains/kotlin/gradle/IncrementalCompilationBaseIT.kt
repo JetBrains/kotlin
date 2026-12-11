@@ -8,8 +8,10 @@ package org.jetbrains.kotlin.gradle
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.report.BuildReportType
 import org.jetbrains.kotlin.gradle.testbase.BuildOptions
+import org.jetbrains.kotlin.gradle.testbase.INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE
 import org.jetbrains.kotlin.gradle.testbase.KGPBaseTest
 import org.jetbrains.kotlin.gradle.testbase.TestProject
+import org.jetbrains.kotlin.gradle.testbase.disableBuildCache
 import org.jetbrains.kotlin.gradle.testbase.project
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInBuildToolsApi
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
@@ -47,5 +49,5 @@ abstract class IncrementalCompilationBaseIT : KGPBaseTest() {
     override val defaultBuildOptions = super.defaultBuildOptions.copy(
         incremental = true,
         buildReport = listOf(BuildReportType.FILE),
-    )
+    ).disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 }

@@ -30,7 +30,7 @@ class ExpectActualIncrementalCompilationIT : KGPBaseTest() {
             enableJsIncrementalCompilationOfCommonSources = true,
             enableWasmIncrementalCompilationOfCommonSources = true,
             buildReport = listOf(BuildReportType.FILE),
-        )
+        ).disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     @DisplayName("File with actual declaration needs recompiling")
     @GradleTest

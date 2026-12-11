@@ -50,36 +50,58 @@ fun BuildResult.findTasksByPattern(pattern: Regex): Set<String> {
 }
 
 /**
- * Asserts given [taskPaths] have [TaskOutcome.SUCCESS] execution state.
+ * Outcomes of a task that produced its outputs in this build: it either ran, or Gradle loaded its outputs from the build cache.
+ */
+private val EXECUTED_OUTCOMES = setOf(TaskOutcome.SUCCESS, TaskOutcome.FROM_CACHE)
+
+/**
+ * Asserts given [taskPaths] produced their outputs in this build:
+ * they have [TaskOutcome.SUCCESS] or [TaskOutcome.FROM_CACHE] execution state.
+ *
+ * Use [assertTasksExecutedNotFromCache] if the test needs the task to actually run.
  */
 fun BuildResult.assertTasksExecuted(vararg taskPaths: String) {
-    assertTasksHaveOutcome(TaskOutcome.SUCCESS, taskPaths.asList())
+    assertTasksHaveOutcomeIn(EXECUTED_OUTCOMES, taskPaths.asList())
 }
 
 /**
- * Asserts any of [taskPaths] has [TaskOutcome.SUCCESS] execution state.
+ * Asserts any of [taskPaths] produced its outputs in this build:
+ * it has [TaskOutcome.SUCCESS] or [TaskOutcome.FROM_CACHE] execution state.
  */
 fun BuildResult.assertAnyTaskHasBeenExecuted(taskPaths: Set<String>) {
     val taskOutcomes = taskPaths.associateWith { taskPath -> task(taskPath)?.outcome }
 
     assert(
-        taskOutcomes.values.any { it == TaskOutcome.SUCCESS }
+        taskOutcomes.values.any { it in EXECUTED_OUTCOMES }
     ) {
         printBuildOutput()
-        "Expected at least one Task of $taskPaths had outcome 'SUCCESS', but none did. Actual outcomes: $taskOutcomes"
+        "Expected at least one Task of $taskPaths had outcome in $EXECUTED_OUTCOMES, but none did. Actual outcomes: $taskOutcomes"
     }
 }
 
 /**
- * Asserts given [taskPaths] have [TaskOutcome.SUCCESS] execution state.
+ * Asserts given [taskPaths] produced their outputs in this build:
+ * they have [TaskOutcome.SUCCESS] or [TaskOutcome.FROM_CACHE] execution state.
+ *
+ * Use [assertTasksExecutedNotFromCache] if the test needs the task to actually run.
  */
 fun BuildResult.assertTasksExecuted(taskPaths: Collection<String>) {
     assertTasksExecuted(*taskPaths.toTypedArray())
 }
 
 /**
- * Asserts exactly the given [taskPaths] have [TaskOutcome.SUCCESS] execution state
- * and no other tasks were executed.
+ * Asserts given [taskPaths] actually ran: they have [TaskOutcome.SUCCESS] execution state.
+ *
+ * Unlike [assertTasksExecuted], this fails for tasks loaded from the build cache.
+ * Use it in tests about the build cache, where a cache hit is a different result than running the task.
+ */
+fun BuildResult.assertTasksExecutedNotFromCache(vararg taskPaths: String) {
+    assertTasksHaveOutcomeIn(setOf(TaskOutcome.SUCCESS), taskPaths.asList())
+}
+
+/**
+ * Asserts exactly the given [taskPaths] are in the task graph, whatever their outcome,
+ * and no other tasks are.
  */
 fun BuildResult.assertExactTasksInGraph(vararg taskPaths: String) {
     val missingTasks = taskPaths.toSet() - tasks.map { it.path }.toSet()
@@ -101,8 +123,8 @@ fun BuildResult.assertExactTasksInGraph(vararg taskPaths: String) {
 }
 
 /**
- * Asserts exactly the given [taskPaths] have [TaskOutcome.SUCCESS] execution state
- * and no other tasks were executed.
+ * Asserts exactly the given [taskPaths] are in the task graph, whatever their outcome,
+ * and no other tasks are.
  */
 fun BuildResult.assertExactTasksInGraph(taskPaths: Collection<String>) {
     assertExactTasksInGraph(*taskPaths.toTypedArray())
@@ -168,12 +190,20 @@ fun BuildResult.assertTasksNoSource(vararg taskPaths: String) {
  * Asserts given [taskPaths] have [expected] execution state.
  */
 private fun BuildResult.assertTasksHaveOutcome(expected: TaskOutcome, taskPaths: Collection<String>) {
+    assertTasksHaveOutcomeIn(setOf(expected), taskPaths)
+}
+
+/**
+ * Asserts given [taskPaths] have one of the [expected] execution states.
+ */
+private fun BuildResult.assertTasksHaveOutcomeIn(expected: Set<TaskOutcome>, taskPaths: Collection<String>) {
+    val expectedDescription = expected.singleOrNull()?.toString() ?: expected.joinToString(" or ")
     taskPaths.forEach { taskPath ->
         val task = task(taskPath)
-        assert(task?.outcome == expected) {
+        assert(task?.outcome in expected) {
             printBuildOutput()
             """
-            |Expected Task $taskPath had state:${expected}, but was ${task?.outcome ?: "not executed"}
+            |Expected Task $taskPath had state:$expectedDescription, but was ${task?.outcome ?: "not executed"}
             |
             |Actual task states:
             |${getActualTasksAsString()}

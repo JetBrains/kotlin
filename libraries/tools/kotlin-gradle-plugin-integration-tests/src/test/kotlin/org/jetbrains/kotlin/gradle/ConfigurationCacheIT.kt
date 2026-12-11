@@ -353,6 +353,7 @@ class ConfigurationCacheIT : AbstractConfigurationCacheIT() {
     fun testBuildScanReportSmokeTestForConfigurationCache(gradleVersion: GradleVersion) {
         project("simpleProject", gradleVersion) {
             val buildOptions = defaultBuildOptions.copy(buildReport = listOf(BuildReportType.BUILD_SCAN), logLevel = LogLevel.DEBUG)
+                .disableBuildCache("Build scan custom values are only added for tasks that run")
             build("clean", "assemble", "-Pkotlin.build.report.build_scan.custom_values_limit=0", "--scan", buildOptions = buildOptions) {
                 assertOutputContains("Can't add any more custom values into build scan")
             }

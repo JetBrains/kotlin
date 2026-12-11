@@ -329,6 +329,7 @@ private fun TestProject.buildWithAction(
                 gradleRunnerForBuild.action()
             }
             if (enableBuildScan) buildResult.printBuildScanUrl()
+            recordTaskOutcomes(buildResult, buildOptions)
             assertions(buildResult)
         }
     }

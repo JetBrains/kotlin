@@ -31,7 +31,7 @@ class NativeIncrementalCompilationIT : KGPBaseTest() {
         nativeOptions = BuildOptions.NativeOptions(
             incremental = true
         )
-    )
+    ).disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     @TestMetadata("native-incremental-simple")
     @DisplayName("KT-63742: Check that kotlinNativeLink task passes all required args for cache orchestration and ic")
