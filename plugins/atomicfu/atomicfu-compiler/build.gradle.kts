@@ -1,4 +1,3 @@
-import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
 import org.jetbrains.kotlin.gradle.targets.js.KotlinJsCompilerAttribute
@@ -10,7 +9,6 @@ import org.jetbrains.kotlin.testFederation.Domain.Native
 import org.jetbrains.kotlin.testFederation.testFederation
 
 description = "Atomicfu Compiler Plugin"
-val buildFeatures = serviceOf<BuildFeatures>()
 
 plugins {
     id("common-configuration")

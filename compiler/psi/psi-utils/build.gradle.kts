@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.build.foreign.registerForeignClassUsageTasks
 
 plugins {
     id("common-configuration")
+    id("ide-plugin-dependency-validation-convention")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
     id("kotlin-git.gradle-build-conventions.foreign-class-usage-checker")

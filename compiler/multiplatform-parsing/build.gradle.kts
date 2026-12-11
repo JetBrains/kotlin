@@ -1,8 +1,8 @@
-import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     id("common-configuration")
+    id("ide-plugin-dependency-validation-convention")
     id("com.autonomousapps.dependency-analysis")
     kotlin("multiplatform")
     id("generated-sources")
@@ -14,14 +14,11 @@ plugins {
 kotlin {
     jvm()
 
-    val buildFeatures = serviceOf<BuildFeatures>()
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            browser()
-            nodejs()
-            d8()
-        }
+        browser()
+        nodejs()
+        d8()
     }
 
     sourceSets {

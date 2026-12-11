@@ -2,6 +2,7 @@ description = "Kotlin JavaScript Plain Objects Compiler Plugin (CLI)"
 
 plugins {
     id("common-configuration")
+    id("ide-plugin-dependency-validation-convention")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
 }

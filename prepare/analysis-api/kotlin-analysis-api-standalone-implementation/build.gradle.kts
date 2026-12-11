@@ -1,5 +1,6 @@
 plugins {
     id("common-configuration")
+    id("ide-plugin-dependency-validation-convention")
     id("com.autonomousapps.dependency-analysis")
     `java-library`
     id("analysis-api-artifact")

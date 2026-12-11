@@ -1,7 +1,6 @@
 @file:Suppress("UNUSED_VARIABLE")
 
 import com.google.gson.GsonBuilder
-import org.gradle.kotlin.dsl.support.serviceOf
 import com.google.gson.JsonObject
 import org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestFramework
 import org.gradle.api.publish.internal.PublicationInternal
@@ -32,7 +31,6 @@ plugins {
 
 description = "Kotlin Test Library"
 base.archivesName = "kotlin-test"
-val buildFeatures = serviceOf<BuildFeatures>()
 
 jvmToolchains {
     targetBytecodeVersion = JdkMajorVersion.JDK_1_8
@@ -122,12 +120,10 @@ kotlin {
     }
 
     js {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            if (!kotlinBuildProperties.isTeamcityBuild.get()) {
-                browser {}
-            }
-            nodejs {}
+        if (!kotlinBuildProperties.isTeamcityBuild.get()) {
+            browser {}
         }
+        nodejs {}
         compilations["main"].compileTaskProvider.configure {
             compilerOptions.freeCompilerArgs.addAll(
                 "-Xir-module-name=$KOTLINTEST_MODULE_NAME",
@@ -138,9 +134,7 @@ kotlin {
 
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            nodejs()
-        }
+        nodejs()
         compilerOptions {
             sourceMap = false
             sourceMapEmbedSources.unsetConvention()
@@ -152,9 +146,7 @@ kotlin {
     }
     @OptIn(ExperimentalWasmDsl::class)
     wasmWasi {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            wasmtime()
-        }
+        wasmtime()
         // cast is necessary because of KT-85971
         // update after bootstrap
         (this as KotlinJsTargetDsl).compilerOptions {

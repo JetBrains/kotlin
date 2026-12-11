@@ -2,6 +2,7 @@ description = "Kotlin NoArg Compiler Plugin (Common)"
 
 plugins {
     id("common-configuration")
+    id("ide-plugin-dependency-validation-convention")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
 }

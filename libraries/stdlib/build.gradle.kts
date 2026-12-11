@@ -1,3 +1,4 @@
+import org.gradle.api.attributes.Usage
 import org.gradle.jvm.tasks.Jar
 import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
@@ -44,7 +45,16 @@ plugins {
 }
 
 description = "Kotlin Standard Library"
-val buildFeatures = serviceOf<BuildFeatures>()
+
+// The IDE plugin dependencies validator (`:tools:ide-plugin-dependencies-validator`) resolves this configuration to
+// get the Kotlin stdlib project directory: its `run` task scans the directory to check that the list of
+// experimental stdlib annotations (`ExperimentalAnnotations.txt`) is up to date.
+val kotlinStdlibDirElements = configurations.consumable("kotlinStdlibDirElements") {
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class, "kotlin-stdlib-dir"))
+    }
+}
+artifacts.add(kotlinStdlibDirElements.name, projectDir)
 
 fun KotlinCommonCompilerOptions.mainCompilationOptions() {
     // Use this to override language and API versions for stdlib compared to the version used to build the whole Kotlin
@@ -304,30 +314,28 @@ kotlin {
 
         val jsAllTestTask = tasks.named("jsTest")
 
-        if(!buildFeatures.isolatedProjects.active.get()) {
-            if (!kotlinBuildProperties.isTeamcityBuild.get()) {
-                browser {
-                    val latestJsRun = latestTargetRunRegistering()
-                    jsAllTestTask {
-                        dependsOn(latestJsRun.executionTask)
-                    }
-                    testTask {
-                        useMocha {
-                            timeout = "10s"
-                        }
-                    }
-                }
-            }
-            nodejs {
+        if (!kotlinBuildProperties.isTeamcityBuild.get()) {
+            browser {
                 val latestJsRun = latestTargetRunRegistering()
                 jsAllTestTask {
                     dependsOn(latestJsRun.executionTask)
                 }
-
                 testTask {
                     useMocha {
                         timeout = "10s"
                     }
+                }
+            }
+        }
+        nodejs {
+            val latestJsRun = latestTargetRunRegistering()
+            jsAllTestTask {
+                dependsOn(latestJsRun.executionTask)
+            }
+
+            testTask {
+                useMocha {
+                    timeout = "10s"
                 }
             }
         }
@@ -351,9 +359,7 @@ kotlin {
         // KT-85971
         this as KotlinJsTargetDsl
         if (this.wasmTargetType == KotlinWasmTargetType.JS) {
-            if(!buildFeatures.isolatedProjects.active.get()) {
-                nodejs()
-            }
+            nodejs()
         } else {
             this as KotlinWasmWasiTargetDsl
             @OptIn(ExperimentalWasmDsl::class)
@@ -914,14 +920,12 @@ tasks {
             exclude("generated/minmax/*")
             exclude("collections/MapTest.kt")
         }
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            named("compileTestDevelopmentExecutableKotlinWasm$wasmTarget", KotlinJsIrLink::class) {
-                compilerOptions.freeCompilerArgs.add("-Xwasm-enable-array-range-checks")
-                compilerOptions.freeCompilerArgs.add("-Xwasm-enable-asserts")
-            }
-            named("compileTestProductionExecutableKotlinWasm$wasmTarget", KotlinJsIrLink::class) {
-                enabled = false  // Causes out-of-memory in CI: KTI-2150
-            }
+        named("compileTestDevelopmentExecutableKotlinWasm$wasmTarget", KotlinJsIrLink::class) {
+            compilerOptions.freeCompilerArgs.add("-Xwasm-enable-array-range-checks")
+            compilerOptions.freeCompilerArgs.add("-Xwasm-enable-asserts")
+        }
+        named("compileTestProductionExecutableKotlinWasm$wasmTarget", KotlinJsIrLink::class) {
+            enabled = false  // Causes out-of-memory in CI: KTI-2150
         }
     }
 

@@ -1,4 +1,3 @@
-import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
@@ -8,7 +7,6 @@ plugins {
     id("nodejs-configuration")
 }
 
-val buildFeatures = serviceOf<BuildFeatures>()
 val jsIrMainSources = configurations.create("jsIrMainSources")
 
 dependencies {
@@ -17,9 +15,7 @@ dependencies {
 
 kotlin {
     js {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            nodejs()
-        }
+        nodejs()
     }
 }
 val commonMainFullSources = tasks.register<Sync>("commonMainFullSources") {
