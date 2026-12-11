@@ -50,11 +50,14 @@ flowchart TD
     BuildDir["Inside build dir?"]
     KlibCache["Dynamically created klib cache?"]
     DeclaredInGradle["Is declared in Gradle?"]
+    ObservedAbsent["Observed as non-existent earlier?"]
+    RecordAbsent["Remember as observed non-existent"]
     AllowedInput["Allowed input"]
     UndeclaredInput["Undeclared input"]
     
     FileRead --> RootDir
-    FileExists -->|false| AllowedInput
+    FileExists -->|false| RecordAbsent
+    RecordAbsent --> AllowedInput
     FileExists -->|true| RootDir
     
     RootDir -->|yes| AllowedInput
@@ -67,7 +70,10 @@ flowchart TD
     KlibCache -->|no| DeclaredInGradle
     
     DeclaredInGradle -->|yes| AllowedInput
-    DeclaredInGradle -->|no| UndeclaredInput
+    DeclaredInGradle -->|no| ObservedAbsent
+
+    ObservedAbsent -->|yes| AllowedInput
+    ObservedAbsent -->|no| UndeclaredInput
 ```
 
 ### Allowing files outside the root project directory
@@ -179,6 +185,30 @@ We accept this risk as a trade-off, because:
 - even if it occurs, the over-cached test will self-heal as soon as any other input is changed
 - we still execute all the tests on `master`, so we have a safety net to catch this kind of issues
 
+### Allowing files created after their absence was observed
+
+Some tests create a file inside a `testData` directory and read it back during the same run. Typically, the test initially checks 
+whether such file exists, and only creates it if it doesn't.
+
+For example, diagnostic tests with `// LANGUAGE_FEATURE_TOGGLED` or `// LATEST_LV_DIFFERENCE` copy `foo.kt` to `foo.disabled.kt` 
+if it doesn't exist yet, and then run the test against the copy. The copy is not listed in `declared-inputs.txt`, because that list 
+is written when the `Test` task starts, before the file is created. Without special handling, the first run would fail with an 
+undeclared input and the second one would pass, as the file would already be covered by the declared test data directory.
+
+To support such cases, we remember the "absence observation" for a given path. If that file is accessed later on, it means that
+file was generated dynamically, and we consider it an "allowed input".
+
+Why is it safe? A file which didn't exist when the test started is not an input (see 
+[Reason 2](#reason-2-observation-of-a-file-absence-cant-be-an-input)). Its content is 
+produced by the test itself from other files, and reading those files is checked as usual.
+
+Additional notes:
+
+- The observation is kept per JVM. If the file is created in one test JVM fork and read in another, the undeclared input is still reported.
+- Files that survive to the next run must be covered by declared inputs (or by one of the other rules), because the next run won't
+  observe their absence. This is expected, because for the second run they become normal inputs. This is also the reason why we can't use
+  this approach for dynamically created klib caches and replace their special handling.
+
 ## How does it work?
 
 Every `Test` task created via `project-tests-convention` is instrumented as shown on the following diagram:
@@ -233,6 +263,8 @@ It provides the following JVM options:
 - Both of the advices delegate execution to `TestInputsChecker`
 - The `TestInputsChecker` takes a file path as argument and checks whether it's not found in `declared-inputs.txt` (among other checks)
 - In that case, it emits `UndeclaredInputEvent` (visible to JFR as `jetbrains.UndeclaredInput`)
+- When `File.exists()` returns `false`, `InputCheckingFileExistsAdvice` doesn't check the path, but asks `TestInputsChecker` to remember
+  it as observed non-existent (see [Allowing files created after their absence was observed](#allowing-files-created-after-their-absence-was-observed))
 - At the end of test execution, all JFR events are dumped to `test.jfr` (the name of this file depends on the test task, so for
   `functionalTest` it would be `functionalTest.jfr`)
 
@@ -250,4 +282,3 @@ The `CheckTestInputs` task takes `test.jfr` snapshot, reads its contents via bui
 least one undeclared input.
 
 In any case, it produces the `undeclared-inputs-for-{taskName}.txt` file (can be empty), so the `CheckTestInputs` task  can be cached.
-
