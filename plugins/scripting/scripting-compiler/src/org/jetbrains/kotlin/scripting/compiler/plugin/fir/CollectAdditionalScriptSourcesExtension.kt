@@ -6,11 +6,13 @@
 package org.jetbrains.kotlin.scripting.compiler.plugin.fir
 
 import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.KtIoFileSourceFile
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.KtVirtualFileSourceFile
 import org.jetbrains.kotlin.backend.common.pop
 import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -101,9 +103,15 @@ class CollectAdditionalScriptSourcesExtension : CollectAdditionalSourceFilesExte
             return refinedScriptCompilationConfiguration?.get(ScriptCompilationConfiguration.importScripts)?.takeIf { it.isNotEmpty() }
         }
 
-        fun toSourceFile(import: SourceCode): KtVirtualFileSourceFile? =
+        // the same kind of source files as the source collection creates for the parse tree kind
+        val isPsi = configuration.parseTreeKind.isPsi
+        fun findSourceFile(file: File): KtSourceFile? =
+            if (isPsi) findVirtualFile(file)?.let(::KtVirtualFileSourceFile)
+            else file.normalize().takeIf { it.isFile }?.let(::KtIoFileSourceFile)
+
+        fun toSourceFile(import: SourceCode): KtSourceFile? =
             if (import is FileBasedScriptSource)
-                findVirtualFile(import.file.absoluteFile)?.let { virtualFile -> KtVirtualFileSourceFile(virtualFile) } ?: run {
+                findSourceFile(import.file.absoluteFile) ?: run {
                     configuration.report(
                         CliDiagnostics.SCRIPTING_ERROR,
                         "Unable to find imported script ${import.file}"
@@ -140,9 +148,10 @@ class CollectAdditionalScriptSourcesExtension : CollectAdditionalSourceFilesExte
             return acceptsAnyValid || scriptDefinition[ScriptCompilationConfiguration.isStandalone] == false
         }
 
+        // filtered before the map is built, since hashing a file-based source reads its text
         val sourcesToFiles = sources
-            .associateBy(KtSourceFile::toSourceCode)
-            .filterTo(mutableMapOf()) { it.key.isAcceptedOrReport() }
+            .mapNotNull { file -> file.toSourceCode().takeIf { it.isAcceptedOrReport() }?.let { it to file } }
+            .toMap(mutableMapOf())
 
         val remainingSources = ArrayList<SourceCode>().also { it.addAll(sourcesToFiles.keys) }
         val knownSources = sourcesToFiles.keys.mapTo(mutableSetOf()) { it.locationId?.toSystemIndependentScriptPath() }

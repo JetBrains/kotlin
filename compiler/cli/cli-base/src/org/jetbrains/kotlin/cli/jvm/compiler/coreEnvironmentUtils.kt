@@ -88,7 +88,9 @@ fun <VirtualFile, Source> List<KotlinSourceRoot>.allSourceFilesSequence(
 
     for ((val sourceRootPath = path, val isCommon, val hmppModuleName) in this@allSourceFilesSequence) {
         val sourceRoot = File(sourceRootPath)
-        val vFile = findVirtualFile(sourceRoot)
+        // An empty root would resolve to the working directory (via `absoluteFile`, and since JDK 25 also via `File("")` itself,
+        // see JDK-8024695); report it as not found, as before
+        val vFile = if (sourceRootPath.isEmpty()) null else findVirtualFile(sourceRoot)
         if (vFile == null) {
             val message = "Source file or directory not found: $sourceRootPath"
             configuration.report(ROOTS_RESOLUTION_ERROR, message, location = null)

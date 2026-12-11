@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.scripting.test.other
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
+import org.jetbrains.kotlin.KtIoFileSourceFile
+import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.cli.common.allFiles
 import org.jetbrains.kotlin.cli.common.collectSources
 import org.jetbrains.kotlin.cli.common.config.addKotlinSourceRoot
@@ -15,6 +17,7 @@ import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoots
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
 import org.jetbrains.kotlin.script.loadScriptingPlugin
@@ -23,12 +26,15 @@ import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import org.jetbrains.kotlin.scripting.test.TestDisposable
 import org.jetbrains.kotlin.scripting.test.updateWithBaseCompilerArguments
+import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
+import org.jetbrains.kotlin.syntax.ParseTreeKind
 import org.jetbrains.kotlin.test.ConfigurationKind
 import org.jetbrains.kotlin.test.KotlinTestUtils
 import org.jetbrains.kotlin.test.TestJdkKind
 import org.jetbrains.kotlin.test.testFramework.RunAll
 import org.jetbrains.kotlin.utils.PathUtil
 import java.io.File
+import kotlin.io.path.createTempDirectory
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.dependencies
 import kotlin.script.experimental.host.ScriptingHostConfiguration
@@ -60,6 +66,23 @@ class CollectScriptCompilationDependenciesTest {
     @Test
     fun testCascadeImportWithClassLoaderDependency() {
         runTest("imp_imp_leaf.req1.kts", listOf("imp_leaf.req1.kts", "leaf.req1.kts"), useClassLoaderDependency = true)
+    }
+
+    @Test
+    fun testImportOutsideOfSourceRootIsCollectedByPathForTreeBasedParseKinds() {
+        val tempDir = createTempDirectory("importOutsideOfSourceRoot").toFile()
+        try {
+            val srcDir = File(tempDir, "src").apply { mkdirs() }
+            File(srcDir, "main.req1.kts").writeText("@file:Import(\"../lib/leaf.req1.kts\")\n")
+            File(tempDir, "lib").apply { mkdirs() }.resolve("leaf.req1.kts").writeText("// nothing\n")
+
+            // The tree-based parse kinds collect the sources by path, without VirtualFiles; imported scripts must follow
+            val sources = collectScriptSources(srcDir.path, parseTreeKind = LightTreeParseTreeKind)
+            assertContentEquals(listOf("leaf.req1.kts", "main.req1.kts"), sources.map { it.name }.sorted())
+            assertTrue(sources.all { it is KtIoFileSourceFile }, "expected KtIoFileSourceFile sources, got $sources")
+        } finally {
+            tempDir.deleteRecursively()
+        }
     }
 
     @Test
@@ -97,6 +120,26 @@ class CollectScriptCompilationDependenciesTest {
         classPath: List<File> = emptyList(),
         useClassLoaderDependency: Boolean = false,
     ) {
+        val updatedClasspath = mutableListOf<File>()
+        val sourceRoot = ForTestCompileRuntime.transformTestDataPath(testDataPath + File.separator + scriptFile).path
+        val sources = collectScriptSources(sourceRoot, useClassLoaderDependency, updatedClasspath = updatedClasspath)
+
+        val expectedSources = (expectedDependencies + scriptFile).sorted()
+        val actualSources = sources.map { it.name }.sorted()
+
+        assertContentEquals(expectedSources, actualSources)
+
+        if (classPath.isNotEmpty()) {
+            assertTrue(updatedClasspath.containsAll(classPath), "expect that $updatedClasspath contains $classPath")
+        }
+    }
+
+    private fun collectScriptSources(
+        sourceRoot: String,
+        useClassLoaderDependency: Boolean = false,
+        parseTreeKind: ParseTreeKind? = null,
+        updatedClasspath: MutableList<File> = mutableListOf(),
+    ): List<KtSourceFile> {
         val configuration = KotlinTestUtils.newConfiguration(ConfigurationKind.NO_KOTLIN_REFLECT, TestJdkKind.MOCK_JDK).apply {
             updateWithBaseCompilerArguments()
             add(
@@ -105,8 +148,9 @@ class CollectScriptCompilationDependenciesTest {
             )
 
             addJvmClasspathRoots(listOf(PathUtil.getResourcePathForClass(TestScriptWithRequire::class.java)))
-            addKotlinSourceRoot(ForTestCompileRuntime.transformTestDataPath(testDataPath + File.separator + scriptFile).path)
+            addKotlinSourceRoot(sourceRoot)
             put(CommonConfigurationKeys.ALLOW_ANY_SCRIPTS_IN_SOURCE_ROOTS, true)
+            parseTreeKind?.let { this.parseTreeKind = it }
 
             loadScriptingPlugin(this, testRootDisposable)
         }
@@ -114,7 +158,6 @@ class CollectScriptCompilationDependenciesTest {
         @OptIn(CoreEnvironmentDeprecation::class)
         val environment = KotlinCoreEnvironment.create(testRootDisposable, configuration)
 
-        val updatedClasspath = mutableListOf<File>()
         val baseProjectEnvironment = environment.toVfsBasedProjectEnvironment()
         val projectEnvironment = object : VfsBasedProjectEnvironment(
             environment.project, baseProjectEnvironment.knownFileSystems, { environment.createPackagePartProvider(it) }
@@ -124,14 +167,7 @@ class CollectScriptCompilationDependenciesTest {
             }
         }
 
-        val expectedSources = (expectedDependencies + scriptFile).sorted()
-        val actualSources = collectSources(configuration, projectEnvironment).allFiles.map { it.name }.sorted()
-
-        assertContentEquals(expectedSources, actualSources)
-
-        if (classPath.isNotEmpty()) {
-            assertTrue(updatedClasspath.containsAll(classPath), "expect that $updatedClasspath contains $classPath")
-        }
+        return collectSources(configuration, projectEnvironment).allFiles
     }
 
     private fun createScriptDefinition(useClassLoaderDependency: Boolean): ScriptDefinition {
