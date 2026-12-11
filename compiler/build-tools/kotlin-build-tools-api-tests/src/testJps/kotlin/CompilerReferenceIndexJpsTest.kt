@@ -7,6 +7,7 @@
 package org.jetbrains.kotlin.buildtools.tests.compilation.jps
 
 import org.jetbrains.kotlin.buildtools.api.BaseCompilationOperation
+import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments.Companion.LANGUAGE_VERSION
@@ -19,7 +20,6 @@ import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.cri
 import org.jetbrains.kotlin.buildtools.api.jps.InternalBuildToolsApi
 import org.jetbrains.kotlin.buildtools.api.jps.jvm.JvmJpsManagedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation
-import org.jetbrains.kotlin.buildtools.tests.CompilerExecutionStrategyConfiguration
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.BtaV2StrategyAgnosticCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.jvmProject
 import org.jetbrains.kotlin.test.TestMetadata
@@ -76,9 +76,9 @@ class CompilerReferenceIndexJpsTest : BaseJpsTest() {
     @DisplayName("The JPS trackers still receive everything when the index is collected")
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata(FIXTURE)
-    fun jpsTrackersStillReceiveEverything(strategyConfig: CompilerExecutionStrategyConfiguration) {
+    fun jpsTrackersStillReceiveEverything(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
         val toolchain = toolchain
-        jvmProject(strategyConfig) {
+        jvmProject(kotlinToolchain, executionPolicy) {
             val module = module(FIXTURE)
             val criDirectory = module.buildDirectory.resolve("cri")
             val lookupTracker = RecordingLookupTracker()

@@ -11,13 +11,13 @@ import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfigurati
 import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.TRACK_CONFIGURATION_INPUTS
 import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.UNSAFE_INCREMENTAL_COMPILATION_FOR_MULTIPLATFORM
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
+import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments
 import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.JvmTarget
-import org.jetbrains.kotlin.buildtools.tests.CompilerExecutionStrategyConfiguration
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogContainsPatterns
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogDoesNotContainPatterns
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.AbstractProject
@@ -78,8 +78,8 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Adding a tracked compiler arg triggers rebuild")
     @TestMetadata("basic-multimodule-project/module-1")
-    fun testCompilerArgsAdditionTriggersNonIncrementalRebuild(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmProject(strategyConfig) {
+    fun testCompilerArgsAdditionTriggersNonIncrementalRebuild(kotlinToolchains: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmProject(kotlinToolchains, executionPolicy) {
             val module = module("basic-multimodule-project/module-1")
             module.compileIncrementally(
                 SourcesChanges.ToBeCalculated,
@@ -101,8 +101,8 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Changing a tracked compiler arg value triggers rebuild")
     @TestMetadata("basic-multimodule-project/module-1")
-    fun testCompilerArgsChangeTriggersNonIncrementalRebuild(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmProject(strategyConfig) {
+    fun testCompilerArgsChangeTriggersNonIncrementalRebuild(kotlinToolchains: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmProject(kotlinToolchains, executionPolicy) {
             val module = module("basic-multimodule-project/module-1")
             module.compileIncrementally(
                 SourcesChanges.ToBeCalculated,
@@ -126,9 +126,9 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Changing the value of -Xadd-reads triggers rebuild")
     @TestMetadata("basic-multimodule-project/module-1")
-    fun testAddReadsChangeTriggersNonIncrementalRebuild(strategyConfig: CompilerExecutionStrategyConfiguration) {
+    fun testAddReadsChangeTriggersNonIncrementalRebuild(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
         assertJavaModuleOptionChangeTriggersRebuild(
-            strategyConfig, JvmCompilerArguments.X_ADD_READS, "java.base=ALL-UNNAMED", "java.sql=ALL-UNNAMED",
+            kotlinToolchain, executionPolicy, JvmCompilerArguments.X_ADD_READS, "java.base=ALL-UNNAMED", "java.sql=ALL-UNNAMED",
         )
     }
 
@@ -136,9 +136,9 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Changing the value of -Xadd-exports triggers rebuild")
     @TestMetadata("basic-multimodule-project/module-1")
-    fun testAddExportsChangeTriggersNonIncrementalRebuild(strategyConfig: CompilerExecutionStrategyConfiguration) {
+    fun testAddExportsChangeTriggersNonIncrementalRebuild(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
         assertJavaModuleOptionChangeTriggersRebuild(
-            strategyConfig, JvmCompilerArguments.X_ADD_EXPORTS, "java.base/sun.nio.ch=ALL-UNNAMED", "java.base/sun.net.www=ALL-UNNAMED",
+            kotlinToolchain, executionPolicy, JvmCompilerArguments.X_ADD_EXPORTS, "java.base/sun.nio.ch=ALL-UNNAMED", "java.base/sun.net.www=ALL-UNNAMED",
         )
     }
 
@@ -146,19 +146,19 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Changing the value of -Xpatch-module triggers rebuild")
     @TestMetadata("basic-multimodule-project/module-1")
-    fun testPatchModuleChangeTriggersNonIncrementalRebuild(strategyConfig: CompilerExecutionStrategyConfiguration) {
+    fun testPatchModuleChangeTriggersNonIncrementalRebuild(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
         assertJavaModuleOptionChangeTriggersRebuild(
-            strategyConfig, JvmCompilerArguments.X_PATCH_MODULE, "java.sql=first", "java.sql=second",
+            kotlinToolchain, executionPolicy, JvmCompilerArguments.X_PATCH_MODULE, "java.sql=first", "java.sql=second",
         )
     }
 
     private fun assertJavaModuleOptionChangeTriggersRebuild(
-        strategyConfig: CompilerExecutionStrategyConfiguration,
+        kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy,
         argument: JvmCompilerArguments.JvmCompilerArgument<List<String>>,
         value: String,
         changedValue: String,
     ) {
-        jvmProject(strategyConfig) {
+        jvmProject(kotlinToolchain, executionPolicy) {
             val module = module("basic-multimodule-project/module-1")
             module.compileIncrementally(
                 SourcesChanges.ToBeCalculated,
@@ -450,8 +450,8 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Changing both IC config and compiler args reports the 1st found rebuild reason")
     @TestMetadata("basic-multimodule-project/module-1")
-    fun testBothIcConfigAndCompilerArgChangeReportsOneReason(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmProject(strategyConfig) {
+    fun testBothIcConfigAndCompilerArgChangeReportsOneReason(kotlinToolchains: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmProject(kotlinToolchains, executionPolicy) {
             val module = module("basic-multimodule-project/module-1")
             module.compileIncrementally(
                 SourcesChanges.ToBeCalculated,

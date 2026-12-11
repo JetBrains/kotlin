@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.buildtools.tests
 
 import org.jetbrains.kotlin.buildtools.api.BuildOperation.Companion.METRICS_COLLECTOR
+import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
+import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain.Companion.js
 import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.BtaV2StrategyAgnosticCompilationTest
@@ -18,8 +20,7 @@ import org.junit.jupiter.api.DisplayName
 class SmokeKlibSnapshottingMetricsTest : BaseCompilationTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Basic klib snapshotting metrics test")
-    fun smokeTestKlibSnapshottingMetrics(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        val [kotlinToolchain, executionPolicy] = strategyConfig
+    fun smokeTestKlibSnapshottingMetrics(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
         kotlinToolchain.assumeJsIsSupported()
         kotlinToolchain.assumeKlibSnapshottingIsSupported()
 

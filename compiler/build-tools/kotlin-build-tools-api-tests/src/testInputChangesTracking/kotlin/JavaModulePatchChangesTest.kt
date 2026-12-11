@@ -7,11 +7,12 @@ package org.jetbrains.kotlin.buildtools.tests.compilation
 
 import org.jetbrains.kotlin.build.report.metrics.BuildAttribute
 import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.TRACK_CONFIGURATION_INPUTS
+import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
+import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmSnapshotBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation
-import org.jetbrains.kotlin.buildtools.tests.CompilerExecutionStrategyConfiguration
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertCompiledSources
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogContainsPatterns
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogDoesNotContainPatterns
@@ -35,110 +36,110 @@ class JavaModulePatchChangesTest : BaseCompilationTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Editing a Kotlin source in the patch path is compiled incrementally (internally tracked)")
     @TestMetadata("ic-scenarios/patch-module")
-    fun testEditInPatchPathIsIncrementalInternallyTracked(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmScenario(strategyConfig) {
+    fun testEditInPatchPathIsIncrementalInternallyTracked(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmScenario(kotlinToolchain, executionPolicy) {
             val moduleName = "ic-scenarios/patch-module"
             trackedModule(
                 moduleName = moduleName,
                 dependencies = listOf(module(LIB_MODULE_NAME)),
                 compilationConfigAction = patchModuleConfigAction(moduleName),
                 icOptionsConfigAction = trackConfigurationInputs,
-            ).editInPatchPathAndAssertIncrementalCompilation(strategyConfig)
+            ).editInPatchPathAndAssertIncrementalCompilation(kotlinToolchain, executionPolicy)
         }
     }
 
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Editing a Kotlin source in the patch path is compiled incrementally (externally tracked)")
     @TestMetadata("ic-scenarios/patch-module")
-    fun testEditInPatchPathIsIncrementalExternallyTracked(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmScenario(strategyConfig) {
+    fun testEditInPatchPathIsIncrementalExternallyTracked(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmScenario(kotlinToolchain, executionPolicy) {
             val moduleName = "ic-scenarios/patch-module"
             module(
                 moduleName = moduleName,
                 dependencies = listOf(module(LIB_MODULE_NAME)),
                 compilationConfigAction = patchModuleConfigAction(moduleName),
                 icOptionsConfigAction = trackConfigurationInputs,
-            ).editInPatchPathAndAssertIncrementalCompilation(strategyConfig)
+            ).editInPatchPathAndAssertIncrementalCompilation(kotlinToolchain, executionPolicy)
         }
     }
 
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Removing the last Kotlin source in the patch path rebuilds and fails the source outside it (internally tracked)")
     @TestMetadata("ic-scenarios/patch-module-last-source-removed")
-    fun testRemovingLastPatchedSourceRebuildsInternallyTracked(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmScenario(strategyConfig) {
+    fun testRemovingLastPatchedSourceRebuildsInternallyTracked(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmScenario(kotlinToolchain, executionPolicy) {
             val moduleName = "ic-scenarios/patch-module-last-source-removed"
             trackedModule(
                 moduleName = moduleName,
                 dependencies = listOf(module(LIB_MODULE_NAME)),
                 compilationConfigAction = patchModuleConfigAction(moduleName),
                 icOptionsConfigAction = trackConfigurationInputs,
-            ).removeLastPatchedSourceAndAssertRebuildFails(strategyConfig)
+            ).removeLastPatchedSourceAndAssertRebuildFails(kotlinToolchain, executionPolicy)
         }
     }
 
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Removing the last Kotlin source in the patch path rebuilds and fails the source outside it (externally tracked)")
     @TestMetadata("ic-scenarios/patch-module-last-source-removed")
-    fun testRemovingLastPatchedSourceRebuildsExternallyTracked(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmScenario(strategyConfig) {
+    fun testRemovingLastPatchedSourceRebuildsExternallyTracked(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmScenario(kotlinToolchain, executionPolicy) {
             val moduleName = "ic-scenarios/patch-module-last-source-removed"
             module(
                 moduleName = moduleName,
                 dependencies = listOf(module(LIB_MODULE_NAME)),
                 compilationConfigAction = patchModuleConfigAction(moduleName),
                 icOptionsConfigAction = trackConfigurationInputs,
-            ).removeLastPatchedSourceAndAssertRebuildFails(strategyConfig)
+            ).removeLastPatchedSourceAndAssertRebuildFails(kotlinToolchain, executionPolicy)
         }
     }
 
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Adding a Kotlin source outside the patch path recompiles all Kotlin sources (internally tracked)")
     @TestMetadata("ic-scenarios/patch-module")
-    fun testAddingSourceOutsidePatchPathRebuildsInternallyTracked(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmScenario(strategyConfig) {
+    fun testAddingSourceOutsidePatchPathRebuildsInternallyTracked(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmScenario(kotlinToolchain, executionPolicy) {
             val moduleName = "ic-scenarios/patch-module"
             trackedModule(
                 moduleName = moduleName,
                 dependencies = listOf(module(LIB_MODULE_NAME)),
                 compilationConfigAction = patchModuleConfigAction(moduleName),
                 icOptionsConfigAction = trackConfigurationInputs,
-            ).addSourceOutsidePatchPathAndAssertRebuild(strategyConfig)
+            ).addSourceOutsidePatchPathAndAssertRebuild(kotlinToolchain, executionPolicy)
         }
     }
 
     @BtaV2StrategyAgnosticCompilationTest
     @DisplayName("Adding a Kotlin source outside the patch path recompiles all Kotlin sources (externally tracked)")
     @TestMetadata("ic-scenarios/patch-module")
-    fun testAddingSourceOutsidePatchPathRebuildsExternallyTracked(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jvmScenario(strategyConfig) {
+    fun testAddingSourceOutsidePatchPathRebuildsExternallyTracked(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
+        jvmScenario(kotlinToolchain, executionPolicy) {
             val moduleName = "ic-scenarios/patch-module"
             module(
                 moduleName = moduleName,
                 dependencies = listOf(module(LIB_MODULE_NAME)),
                 compilationConfigAction = patchModuleConfigAction(moduleName),
                 icOptionsConfigAction = trackConfigurationInputs,
-            ).addSourceOutsidePatchPathAndAssertRebuild(strategyConfig)
+            ).addSourceOutsidePatchPathAndAssertRebuild(kotlinToolchain, executionPolicy)
         }
     }
 
-    private fun ScenarioModule.editInPatchPathAndAssertIncrementalCompilation(strategyConfig: CompilerExecutionStrategyConfiguration) {
+    private fun ScenarioModule.editInPatchPathAndAssertIncrementalCompilation(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
         replaceFileWithVersion("patch/lib/internal/A.kt", "modified")
         compile {
             assertLogDoesNotContainPatterns(
-                expectedLogLevelForRebuildReason(strategyConfig),
+                expectedLogLevelForRebuildReason(kotlinToolchain, executionPolicy),
                 ".*Non-incremental compilation will be performed.*".toRegex(),
             )
             assertCompiledSources("patch/lib/internal/A.kt")
         }
     }
 
-    private fun ScenarioModule.removeLastPatchedSourceAndAssertRebuildFails(strategyConfig: CompilerExecutionStrategyConfiguration) {
+    private fun ScenarioModule.removeLastPatchedSourceAndAssertRebuildFails(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
         deleteFile("patch/lib/internal/A.kt")
         compile {
             expectFail()
             assertLogContainsPatterns(
-                expectedLogLevelForRebuildReason(strategyConfig),
+                expectedLogLevelForRebuildReason(kotlinToolchain, executionPolicy),
                 ".*Non-incremental compilation will be performed: ${BuildAttribute.JAVA_MODULE_PATCH_CHANGED.readableString}".toRegex(),
             )
             // C.kt is compiled in the unnamed module, as in a clean build.
@@ -150,12 +151,12 @@ class JavaModulePatchChangesTest : BaseCompilationTest() {
         }
     }
 
-    private fun ScenarioModule.addSourceOutsidePatchPathAndAssertRebuild(strategyConfig: CompilerExecutionStrategyConfiguration) {
+    private fun ScenarioModule.addSourceOutsidePatchPathAndAssertRebuild(kotlinToolchain: KotlinToolchains, executionPolicy: ExecutionPolicy) {
         createPredefinedFile("other/C.kt", "add")
         compile {
             val reason = BuildAttribute.JAVA_MODULE_PATCH_WITH_SOURCES_OUTSIDE.readableString
             assertLogContainsPatterns(
-                expectedLogLevelForRebuildReason(strategyConfig),
+                expectedLogLevelForRebuildReason(kotlinToolchain, executionPolicy),
                 ".*Non-incremental compilation will be performed: $reason".toRegex(),
             )
             // C.kt uses lib.internal, which only the members of lib can access.
