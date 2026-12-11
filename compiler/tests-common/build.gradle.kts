@@ -40,6 +40,7 @@ dependencies {
     testFixturesApi(project(":kotlin-preloader"))
     testFixturesApi(project(":daemon-common"))
     testFixturesApi(project(":native:frontend.native"))
+    testFixturesApi(project(":compiler:frontend.common-psi"))
 
     testFixturesImplementation(project(":compiler:config.jvm"))
     testFixturesImplementation(project(":native:native.config"))
