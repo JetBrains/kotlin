@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.AdditionalMetaInfoProcessor
 import org.jetbrains.kotlin.test.services.TestServices
 
-abstract class AbstractTwoAttributesMetaInfoProcessor(testServices: TestServices) : AdditionalMetaInfoProcessor(testServices) {
+abstract class AbstractModeAttributesMetaInfoProcessor(testServices: TestServices) : AdditionalMetaInfoProcessor(testServices) {
     protected abstract val firstAttribute: String
     protected abstract val secondAttribute: String
 
