@@ -11,10 +11,13 @@ import org.jetbrains.kotlin.analysis.test.data.manager.TestDataManagerRunner.ver
 import org.jetbrains.kotlin.analysis.test.data.manager.filters.*
 import org.jetbrains.kotlin.analysis.test.data.manager.listeners.FileUpdateTrackingListener
 import org.jetbrains.kotlin.analysis.test.data.manager.listeners.IjLogTestListener
+import org.jetbrains.kotlin.analysis.test.data.manager.report.FailedTests
 import org.jetbrains.kotlin.analysis.test.data.manager.report.ModuleReport
 import org.jetbrains.kotlin.analysis.test.data.manager.report.RunStatus
 import org.jetbrains.kotlin.analysis.test.data.manager.report.TestDataManagerReport
 import org.jetbrains.kotlin.analysis.test.data.manager.report.displayPath
+import org.jetbrains.kotlin.analysis.test.data.manager.report.failedTests
+import org.jetbrains.kotlin.analysis.test.data.manager.report.readModuleReport
 import org.junit.platform.engine.DiscoverySelector
 import org.junit.platform.engine.Filter
 import org.junit.platform.engine.discovery.ClassNameFilter
@@ -86,7 +89,9 @@ internal fun validateConflicts(tests: List<DiscoveredTest>): List<VariantChainCo
  * - `goldenOnly` - run only golden tests (optional)
  * - `incremental` - run variant tests only for the golden paths that changed (optional, update mode only)
  * - `runId` - the id of the run, naming its report `<runId>.json` (optional, a UUIDv7 by default)
- * - `rerunId` - the id of the earlier run this one reruns; the rotation of old reports keeps its report (optional)
+ * - `rerunId` - the id of the earlier run this one reruns; the rotation of old reports keeps its report. Without
+ *   `testDataPath`, the run takes the test data paths of the tests that failed in that run in this module, see
+ *   [failedTestsOfRun] (optional)
  * - `output` - `verbose` for the progress of every group and pass (optional, compact by default)
  * - `testClassesDirs` - the directories of the module's test classes, separated by [File.pathSeparator], where the managed tests are
  *   discovered
@@ -132,6 +137,9 @@ internal object TestDataManagerRunner {
         val requestedRunId = System.getProperty(TEST_DATA_MANAGER_OPTIONS_RUN_ID)?.takeIf(String::isNotBlank)
         val runIdProblem = requestedRunId?.let(::runIdError)
         val runId = requestedRunId?.takeIf { runIdProblem == null } ?: Uuid.generateV7().toString()
+        // Not dropped when blank: without `testDataPath`, a blank `rerunId` would run all tests instead of failing
+        val rerunId = System.getProperty(TEST_DATA_MANAGER_OPTIONS_RERUN_ID)
+        val reportDirectory = System.getProperty(TEST_DATA_MANAGER_OPTIONS_REPORT_DIR)?.let(::Path)
         val mode = TestDataManagerMode.currentModeOrNull
         // Set by the Gradle tasks; without them (a direct launch) the paths are used as given and no report is written
         val rootDir = System.getProperty(TEST_DATA_MANAGER_OPTIONS_ROOT_DIR)?.let(::Path)
@@ -148,6 +156,7 @@ internal object TestDataManagerRunner {
             if (verbose) {
                 println("Starting test data manager...")
                 println("  runId: $runId")
+                println("  rerunId: ${rerunId ?: "NOT SET"}")
                 println("  mode: ${mode ?: "NOT SET"}")
                 println("  testDataPath: ${testDataPath ?: "NOT SET"}")
                 println("  testClassPattern: ${testClassPattern ?: "NOT SET"}")
@@ -188,6 +197,8 @@ internal object TestDataManagerRunner {
                             DiscoverySelectors.selectClasspathRoots(testClassesDirs.toSet()),
                             rootDir = rootDir,
                             projectDir = projectDir,
+                            rerunId = rerunId,
+                            reportDirectory = reportDirectory,
                             launcherSession = launcherSession,
                         )
                     }
@@ -203,7 +214,12 @@ internal object TestDataManagerRunner {
         }
 
         detail("Total time: $totalTime")
-        writeReport(report, rootDir)
+        writeReport(
+            report = report,
+            rootDir = rootDir,
+            reportDirectory = reportDirectory,
+            rerunId = rerunId,
+        )
 
         // The explicit exit is required to ensure the process terminates after completion
         exitProcess(if (report.status == RunStatus.PASSED) 0 else 1)
@@ -223,14 +239,13 @@ internal object TestDataManagerRunner {
     }
 
     /**
-     * Writes [report] into the module's report directory passed by Gradle, if any, and prints its path.
-     * A failure to write it doesn't hide the result of the run itself.
+     * Writes [report] into the module's [reportDirectory] passed by Gradle, if any, keeping the report of the run [rerunId],
+     * and prints its path. A failure to write it doesn't hide the result of the run itself.
      */
-    private fun writeReport(report: TestDataManagerReport, rootDir: Path?) {
-        val reportDirectory = System.getProperty(TEST_DATA_MANAGER_OPTIONS_REPORT_DIR)?.let(::Path) ?: return
+    private fun writeReport(report: TestDataManagerReport, rootDir: Path?, reportDirectory: Path?, rerunId: String?) {
+        if (reportDirectory == null) return
         try {
-            val rerunId = System.getProperty(TEST_DATA_MANAGER_OPTIONS_RERUN_ID)?.takeIf(String::isNotBlank)
-            val reportFile = report.write(reportDirectory, rootDir, keptRunId = rerunId)
+            val reportFile = report.write(reportDirectory, rootDir, keptRunId = rerunId?.takeIf(String::isNotBlank))
             println(ModuleReport.PATH_PREFIX + reportFile.toAbsolutePath())
         } catch (e: Exception) {
             System.err.println("WARNING: failed to write the test data manager report into $reportDirectory: $e")
@@ -296,11 +311,12 @@ internal object TestDataManagerRunner {
     /**
      * Discovers the managed tests matching the filters and runs them group by group.
      *
-     * @param testDataPath the comma-separated `testDataPath` option, resolved against [rootDir] if it is set:
-     *                     a path that doesn't exist fails the run, see [resolveTestDataPaths]
-     * @param selectors what to discover the tests in, see [buildDiscoveryRequest]
-     * @param projectDir the module directory, to suggest the repository-relative form of a module-relative path
-     * @param additionalFilters discovery filters on top of the options, e.g., to exclude some packages in tests
+     * With [rerunId] and without [testDataPath], it runs only the tests of the test data paths of the tests that failed in
+     * the run [rerunId] in this module, with all their variants, see [failedTestsOfRun]; nothing if none failed there. The
+     * failures it can't rerun fail the run, and so do the paths that no longer have a test.
+     *
+     * @param testDataPath the comma-separated `testDataPath` option, see [discoverAndRunFilteredTests]
+     * @param reportDirectory where the report of the run [rerunId] is
      */
     context(launcherSession: LauncherSession)
     internal fun discoverAndRunTests(
@@ -312,6 +328,102 @@ internal object TestDataManagerRunner {
         vararg additionalFilters: Filter<*>,
         rootDir: Path? = null,
         projectDir: Path? = null,
+        rerunId: String? = null,
+        reportDirectory: Path? = null,
+    ): RunOutcome {
+        if (rerunId == null || testDataPath != null) {
+            return discoverAndRunFilteredTests(
+                testClassPattern = testClassPattern,
+                testDataPath = testDataPath,
+                goldenOnly = goldenOnly,
+                incremental = incremental,
+                selectors = selectors,
+                additionalFilters = additionalFilters,
+                rootDir = rootDir,
+                projectDir = projectDir,
+            )
+        }
+
+        val failed = failedTestsOfRun(rerunId, reportDirectory)
+        failed.errors.forEach { System.err.println("ERROR: $it") }
+        val count = failed.testDataPaths.size
+        if (count == 0) {
+            if (failed.errors.isEmpty()) {
+                println("No test failed in the run $rerunId in this module, nothing to rerun")
+            }
+
+            return RunOutcome.EMPTY.withRunErrors(failed.errors)
+        }
+
+        println("Rerunning $count test data file${if (count == 1) "" else "s"} of the run $rerunId")
+        val outcome = discoverAndRunFilteredTests(
+            testClassPattern = testClassPattern,
+            testDataPath = failed.testDataPaths.joinToString(","),
+            goldenOnly = goldenOnly,
+            incremental = incremental,
+            selectors = selectors,
+            additionalFilters = additionalFilters,
+            rootDir = rootDir,
+            projectDir = projectDir,
+        )
+
+        val unmatched = outcome.unmatchedTestDataPaths.map { path ->
+            "testDataPath '$path' of a test that failed in the run '$rerunId' matches no managed test of this module " +
+                    "the other options select, so it can't be rerun"
+        }
+        unmatched.forEach { System.err.println("ERROR: $it") }
+        return outcome.withRunErrors(outcome.runErrors + failed.errors + unmatched)
+    }
+
+    /**
+     * The tests of this module that failed in the run [rerunId], from its report in [reportDirectory]. Without the report,
+     * the failures are unknown, which is an error: the module may have failed in that run without writing one.
+     */
+    internal fun failedTestsOfRun(rerunId: String, reportDirectory: Path?): FailedTests {
+        runIdError(rerunId, option = "rerunId")?.let { return unknownFailedTests(it) }
+        if (reportDirectory == null) {
+            return unknownFailedTests(
+                "The report directory is not set, so the run '$rerunId' can't be rerun: " +
+                        "run the test data manager with `checkTestData` or `updateTestData`"
+            )
+        }
+
+        val reportFile = reportDirectory.resolve("$rerunId.json")
+        val report = readModuleReport(reportFile) ?: return unknownFailedTests(
+            "No report of the run '$rerunId' to rerun in this module: ${reportFile.toAbsolutePath()}; the module didn't run " +
+                    "then, its run didn't finish, or the report is older than the " +
+                    "${TestDataManagerReport.DEFAULT_KEPT_RUNS} most recent ones"
+        )
+
+        // On a case-insensitive file system, the report of another spelling of the id has the same file
+        if (report.runId != rerunId) {
+            return unknownFailedTests("The report $reportFile to rerun is of the run '${report.runId}', not of '$rerunId'")
+        }
+
+        return report.failedTests()
+    }
+
+    private fun unknownFailedTests(error: String): FailedTests = FailedTests(testDataPaths = emptyList(), errors = listOf(error))
+
+    /**
+     * Discovers the managed tests matching the filters and runs them group by group.
+     *
+     * @param testDataPath the comma-separated `testDataPath` option, resolved against [rootDir] if it is set:
+     *                     a path that doesn't exist fails the run, see [resolveTestDataPaths]
+     * @param selectors what to discover the tests in, see [buildDiscoveryRequest]
+     * @param projectDir the module directory, to suggest the repository-relative form of a module-relative path
+     * @param additionalFilters discovery filters on top of the options, e.g., to exclude some packages in tests
+     */
+    context(launcherSession: LauncherSession)
+    private fun discoverAndRunFilteredTests(
+        testClassPattern: String?,
+        testDataPath: String?,
+        goldenOnly: Boolean,
+        incremental: Boolean,
+        selectors: List<DiscoverySelector>,
+        additionalFilters: Array<out Filter<*>>,
+        rootDir: Path?,
+        projectDir: Path?,
     ): RunOutcome {
         val testDataPaths = testDataPath?.let { option ->
             val root = rootDir ?: return@let unresolvedTestDataPaths(option)

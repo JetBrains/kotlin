@@ -3,6 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import org.gradle.testkit.runner.GradleRunner
 import java.io.File
@@ -80,6 +81,61 @@ class TestDataManagerFunctionalTest {
     }
 
     @Test
+    fun `checkTestData reruns the tests of a module that failed in an earlier run`() {
+        val firstRunId = UUID.randomUUID().toString()
+        runPsiImplTask("checkTestData", runId = firstRunId)
+
+        // One of the two test data files failed in the earlier run, as a check reports a mismatch
+        val firstReportFile = File("compiler/psi/psi-impl/build/test-data-manager/$firstRunId.json")
+        val firstReport = (JsonSlurper().parse(firstReportFile) as Map<*, *>).toMutableMap()
+        firstReport["status"] = "FAILED"
+        firstReport["problems"] = listOf(
+            mapOf(
+                "kind" to "MISMATCH",
+                "file" to psiImplTestData.first().replace(".kt", ".txt"),
+                "comparedFile" to null,
+                "actualFile" to null,
+                "test" to "FailedTest.testFailed",
+                "testDataPath" to psiImplTestData.first(),
+                "variantChain" to emptyList<String>(),
+            )
+        )
+        firstReportFile.writeText(JsonOutput.toJson(firstReport))
+
+        val rerunId = UUID.randomUUID().toString()
+        assertEquals(
+            """
+                mode: CHECK
+                status: PASSED
+                tests: discovered 1, passed 1, failed 0, skipped 0
+            """.trimIndent(),
+            runPsiImplRerun(runId = rerunId, rerunId = firstRunId),
+        )
+
+        // Nothing failed in the rerun, so its rerun runs nothing
+        assertEquals(
+            """
+                mode: CHECK
+                status: PASSED
+                tests: discovered 0, passed 0, failed 0, skipped 0
+            """.trimIndent(),
+            runPsiImplRerun(runId = UUID.randomUUID().toString(), rerunId = rerunId),
+        )
+
+        // A blank id is invalid, not absent: it doesn't run all the tests of the module
+        assertEquals(
+            """
+                mode: CHECK
+                status: ERROR
+                tests: discovered 0, passed 0, failed 0, skipped 0
+                run errors:
+                  rerunId '' must consist of letters, digits, '.', '_' and '-', and not be '.' or '..'
+            """.trimIndent(),
+            runPsiImplRerun(runId = UUID.randomUUID().toString(), rerunId = "", expectFailure = true),
+        )
+    }
+
+    @Test
     fun `the wrapper checks the managed tests of the modules with the test data paths`() {
         assertEquals(
             """
@@ -123,34 +179,50 @@ private val environmentProjectProperties: Map<String, String> = System.getenv()
     .filterKeys { it.startsWith(PROJECT_PROPERTY_VARIABLE_PREFIX) }
     .mapKeys { (name, _) -> name.removePrefix(PROJECT_PROPERTY_VARIABLE_PREFIX) }
 
-private fun runPsiImplTask(taskName: String): String = runTestDataManagerTask(
+private fun runPsiImplTask(taskName: String, runId: String = UUID.randomUUID().toString()): String = runTestDataManagerTask(
     taskPath = ":compiler:psi:psi-impl:$taskName",
     projectDirectory = "compiler/psi/psi-impl",
     testDataPath = psiImplTestData.joinToString(","),
+    runId = runId,
+)
+
+/** Runs `checkTestData` of the module of [psiImplTestData] as a rerun of the run [rerunId], without a `testDataPath`. */
+private fun runPsiImplRerun(runId: String, rerunId: String, expectFailure: Boolean = false): String = runTestDataManagerTask(
+    taskPath = ":compiler:psi:psi-impl:checkTestData",
+    projectDirectory = "compiler/psi/psi-impl",
+    testDataPath = null,
+    runId = runId,
+    rerunId = rerunId,
+    expectFailure = expectFailure,
 )
 
 /**
- * Runs the test data manager task [taskPath] on [testDataPath] and returns the report of its module in a readable form.
+ * Runs the test data manager task [taskPath] on [testDataPath], as the run [runId] rerunning the run [rerunId] if it is set,
+ * and returns the report of its module in a readable form.
  *
  * @param expectFailure whether the task is expected to fail, as it does when the check finds problems
  */
 private fun runTestDataManagerTask(
     taskPath: String,
     projectDirectory: String,
-    testDataPath: String,
+    testDataPath: String?,
+    runId: String = UUID.randomUUID().toString(),
+    rerunId: String? = null,
     expectFailure: Boolean = false,
 ): String {
-    val runId = UUID.randomUUID().toString()
     val gradleUserHome = System.getenv("GRADLE_USER_HOME") ?: error("Missing 'GRADLE_USER_HOME' environment variable")
     val runner = GradleRunner.create()
         .withProjectDir(File("").absoluteFile)
         .withTestKitDir(File(gradleUserHome))
         .withEnvironment(testEnvironment)
         .withArguments(
-            taskPath,
-            "-Porg.jetbrains.kotlin.testDataManager.options.testDataPath=$testDataPath",
-            "-Porg.jetbrains.kotlin.testDataManager.options.runId=$runId",
-            daemonIdleTimeoutArgument,
+            listOfNotNull(
+                taskPath,
+                testDataPath?.let { "-Porg.jetbrains.kotlin.testDataManager.options.testDataPath=$it" },
+                "-Porg.jetbrains.kotlin.testDataManager.options.runId=$runId",
+                rerunId?.let { "-Porg.jetbrains.kotlin.testDataManager.options.rerunId=$it" },
+                daemonIdleTimeoutArgument,
+            )
         )
         .forwardOutput()
 

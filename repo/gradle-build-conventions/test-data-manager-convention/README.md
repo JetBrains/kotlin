@@ -112,7 +112,7 @@ system properties at execution time.
 | `org.jetbrains.kotlin.testDataManager.options.goldenOnly`       | Run only golden tests (empty variant chain)                                |
 | `org.jetbrains.kotlin.testDataManager.options.incremental`      | Only run variant tests for changed golden paths (effective in update mode) |
 | `org.jetbrains.kotlin.testDataManager.options.runId`            | Id of the run, names the report (a UUIDv7 is generated if not set)         |
-| `org.jetbrains.kotlin.testDataManager.options.rerunId`          | Id of the run this one reruns; its report survives the rotation            |
+| `org.jetbrains.kotlin.testDataManager.options.rerunId`          | Id of the run this one reruns: without `testDataPath`, its failed tests    |
 | `org.jetbrains.kotlin.testDataManager.options.output`           | `verbose` prints every group, pass and the timings (default: compact)      |
 
 `testDataPath` entries are relative to the repository root, as in `@TestMetadata`, or absolute paths inside the
@@ -144,6 +144,25 @@ Paths inside the repository are relative to its root, others are absolute. `runI
 `_` and `-`; without it, each module generates its own UUIDv7, which sorts by time. Pass one `runId` to several modules
 to find all their reports of one run. The 5 most recent reports of a module are
 kept. Since `runId` is resolved lazily like the other options, changing it doesn't invalidate the configuration cache.
+
+## Rerunning the Failed Tests
+
+`rerunId` names an earlier run of the task. Without `testDataPath`, each module reruns the test data files of the tests
+that failed in that run in this module, with a problem or a test error, with all their variants; a module where no test
+failed then runs nothing and passes. The rerun is a run of its own, so pass it a new `runId`; the report of the run it
+reruns survives the rotation. The other options apply as given.
+
+```bash
+./gradlew :analysis:analysis-api-fir:checkTestData -Porg.jetbrains.kotlin.testDataManager.options.runId=first
+./gradlew :analysis:analysis-api-fir:updateTestData -Porg.jetbrains.kotlin.testDataManager.options.runId=second \
+    -Porg.jetbrains.kotlin.testDataManager.options.rerunId=first
+```
+
+The failures a module can't rerun fail the run with run errors: it has no report of that run (the module didn't run then,
+its run didn't finish, or the report was rotated), that run failed there with run errors, a test failed without a test
+data path, or a failed test data file has no test the other options select anymore. With `testDataPath`, the run takes
+these paths and only keeps the report of `rerunId`: that is how the wrapper's `--rerun` passes the paths of the failed
+tests of all modules.
 
 ## Configuration Cache
 
