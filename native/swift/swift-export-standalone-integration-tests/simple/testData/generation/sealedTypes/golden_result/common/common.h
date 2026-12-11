@@ -43,6 +43,10 @@ void * org_kotlin_foo_ExportedContainedInheritor_init_allocate();
 
 _Bool org_kotlin_foo_ExportedContainedInheritor_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * __kt);
 
+void * org_kotlin_foo_InterfaceWithNestedSealedA_Child_X_get();
+
+void * org_kotlin_foo_InterfaceWithNestedSealedB_Child_Y_get();
+
 void * org_kotlin_foo_MyClassA_init_allocate();
 
 _Bool org_kotlin_foo_MyClassA_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * __kt);
@@ -70,6 +74,10 @@ _Bool org_kotlin_foo_NonSealedNonOptInClassB_init_initialize__TypesOfArguments__
 void * org_kotlin_foo_NonSealedOptInClass_init_allocate();
 
 _Bool org_kotlin_foo_NonSealedOptInClass_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * __kt);
+
+void * org_kotlin_foo_ObjCNamedSealedClass_Inheritor_init_allocate();
+
+_Bool org_kotlin_foo_ObjCNamedSealedClass_Inheritor_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * __kt);
 
 void * org_kotlin_foo_QueryResult_AsyncValue_init_allocate();
 
