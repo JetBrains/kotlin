@@ -18,9 +18,7 @@ import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.JsStandardClassIds
 import org.jetbrains.kotlin.platform.isJs
 import org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey
 import kotlin.collections.plus
@@ -30,9 +28,7 @@ class GeneratedCompanionJsExportIgnoreTransformer(
 ) : IrVisitorVoid() {
 
     private val jsExportIgnoreClass: IrClassSymbol? by lazy {
-        val jsExportClassId = ClassId(FqName("kotlin.js"), Name.identifier("JsExport"))
-        val jsExportIgnoreClassId = jsExportClassId.createNestedClassId(Name.identifier("Ignore"))
-        pluginContext.finderForBuiltins().findClass(jsExportIgnoreClassId)
+        pluginContext.finderForBuiltins().findClass(JsStandardClassIds.Annotations.JsExportIgnore)
     }
 
     override fun visitElement(element: IrElement) {
