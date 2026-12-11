@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin
 
-import com.intellij.openapi.editor.Document
-import com.intellij.psi.PsiFile
 import java.io.InputStreamReader
 
 interface KtSourceFileLinesMapping {
@@ -16,29 +14,6 @@ interface KtSourceFileLinesMapping {
 
     val lastOffset: Int
     val linesCount: Int
-}
-
-class KtPsiSourceFileLinesMapping(val psiFile: PsiFile) : KtSourceFileLinesMapping {
-    private val document: Document? by lazy { psiFile.viewProvider.document }
-
-    override fun getLineStartOffset(line: Int): Int =
-        document?.getLineStartOffset(line) ?: -1
-
-    override fun getLineAndColumnByOffset(offset: Int): Pair<Int, Int> =
-        document?.let {
-            val lineNumber = it.getLineNumber(offset)
-            val lineStartOffset = it.getLineStartOffset(lineNumber)
-            lineNumber to offset - lineStartOffset
-        } ?: (-1 to -1)
-
-    override fun getLineByOffset(offset: Int): Int =
-        document?.getLineNumber(offset) ?: -1
-
-    override val lastOffset: Int
-        get() = document?.textLength ?: -1
-
-    override val linesCount: Int
-        get() = document?.lineCount ?: 0
 }
 
 open class KtSourceFileLinesMappingFromLineStartOffsets(

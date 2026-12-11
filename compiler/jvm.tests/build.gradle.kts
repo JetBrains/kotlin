@@ -20,6 +20,7 @@ dependencies {
     testFixturesApi(project(":compiler:config.jvm"))
     testFixturesApi(project(":core:language.targets.jvm"))
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
+    testFixturesImplementation(project(":compiler:frontend.common-psi"))
     testFixturesImplementation(project(":compiler:fir:fir2ir"))
     testFixturesImplementation(project(":compiler:backend.jvm.entrypoint"))
     testFixturesImplementation(project(":compiler:backend.jvm.lower"))

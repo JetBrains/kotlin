@@ -25,6 +25,7 @@ dependencies {
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
     testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
     testFixturesApi(project(":compiler:fir:tree"))
+    testFixturesImplementation(project(":compiler:frontend.common-psi"))
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
 
     testImplementation(project(":plugins:scripting:scripting-tests:runtime"))
