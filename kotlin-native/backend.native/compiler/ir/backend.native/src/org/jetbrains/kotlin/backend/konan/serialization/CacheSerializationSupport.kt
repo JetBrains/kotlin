@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.backend.konan.serialization
 
-import org.jetbrains.kotlin.backend.common.linkage.issues.checkNoUnboundSymbols
-import org.jetbrains.kotlin.ir.util.parents
 import org.jetbrains.kotlin.backend.common.serialization.*
 import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.backend.common.serialization.proto.IdSignature as ProtoIdSignature
@@ -14,15 +12,12 @@ import org.jetbrains.kotlin.backend.konan.*
 import org.jetbrains.kotlin.backend.konan.ir.ClassLayoutBuilder
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.declarations.*
-import org.jetbrains.kotlin.ir.expressions.IrBody
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrFieldSymbolImpl
-import org.jetbrains.kotlin.ir.types.IrTypeSystemContextImpl
 import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.types.getPublicSignature
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.ir.util.getPackageFragment
-import org.jetbrains.kotlin.ir.util.moduleFragment
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.library.KotlinLibrary
@@ -37,50 +32,6 @@ import java.util.Properties
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrDeclaration as ProtoDeclaration
 
 private const val INVALID_INDEX = -1
-
-internal class InlineFunctionDeserializer(
-        private val irBuiltIns: IrBuiltIns,
-        private val linker: KonanIrLinker,
-) {
-    fun deserializeInlineFunction(function: IrSimpleFunction) {
-        if (function.parents.any { (it as? IrFunction)?.isInline == true }) {
-            // Already deserialized by the top-most inline function.
-            return
-        }
-
-        val signature = function.symbol.signature
-                ?: error("No signature for ${function.render()}")
-        val library = function.moduleFragment.kotlinLibrary!!
-        val deserializer = linker.findKonanModuleDeserializer(library)!!
-        val fileDeserializationState = deserializer.getFileDeserializationState(signature.topLevelSignature())
-        val declarationDeserializer = fileDeserializationState.declarationDeserializer
-
-        with(declarationDeserializer) {
-            function.withDeserializeBodies {
-                body = deserializeStatementBody(function.inlineFunctionProtoBodyIndex!!, function.startOffset) as IrBody
-                function.inlineFunctionProtoBodyIndex = null
-
-                for (parameter in parameters) {
-                    parameter.inlineFunctionParameterProtoBodyIndex?.let { bodyIndex ->
-                        parameter.defaultValue = deserializeExpressionBody(bodyIndex, parameter.startOffset)
-                        parameter.inlineFunctionParameterProtoBodyIndex = null
-                    }
-                }
-            }
-        }
-        linker.deserializeAllReachableTopLevels()
-
-        linker.partialLinkageSupport.exploreClassifiers(linker.fakeOverrideBuilder)
-        linker.partialLinkageSupport.exploreClassifiersInInlineLazyIrFunction(function)
-
-        linker.fakeOverrideBuilder.provideFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))
-
-        linker.partialLinkageSupport.enqueueDeclaration(function)
-        linker.partialLinkageSupport.generateStubsAndPatchUsages(irBuiltIns, linker.symbolTable)
-
-        linker.checkNoUnboundSymbols("after deserializing lazy-IR function ${function.name.asString()} in inline functions lowering")
-    }
-}
 
 internal class CachedEagerInitializedFiles(
         private val cachedLibraries: CachedLibraries,

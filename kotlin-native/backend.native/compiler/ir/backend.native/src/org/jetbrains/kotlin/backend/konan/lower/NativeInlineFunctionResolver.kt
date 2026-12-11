@@ -45,7 +45,6 @@ internal class NativeInlineFunctionResolver(
             return function
         }
 
-        generationState.context.getInlineFunctionDeserializer(function).deserializeInlineFunction(function as IrSimpleFunction)
         lower(function)
         function.wasLowered = true
 
