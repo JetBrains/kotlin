@@ -1,5 +1,6 @@
 // TARGET_BACKEND: JVM
 // WITH_STDLIB
+// FULL_JDK
 
 // FILE: util.kt
 
@@ -11,6 +12,13 @@ inline fun fooInline(): Class<*> {
     val callableReferenceInInline = ::foo
     return callableReferenceInInline::class.java
 }
+
+private inline fun escapedPrivateFooInline(): Class<*> {
+    val callableReference = ::foo
+    return callableReference::class.java
+}
+
+internal inline fun internalFooInline(): Class<*> = escapedPrivateFooInline()
 
 // FILE: test.kt
 
@@ -67,6 +75,17 @@ fun box(): String {
         return "Fail: expected non-escaped (private inline function) callable reference to NOT be public ABI"
     }
 
+    val escapedCallableReferenceClass = internalFooInline()
+    if (!java.lang.reflect.Modifier.isPublic(escapedCallableReferenceClass.modifiers)) {
+        return "Fail: expected escaped private inline callable reference class to have public JVM access"
+    }
+    visibility = syntheticClassVisibility(escapedCallableReferenceClass)
+    if (visibility != PUBLIC_VISIBILITY) {
+        return "Fail: expected PUBLIC visibility (3) for escaped private inline callable reference, got $visibility"
+    }
+    if (!isPublicAbi(escapedCallableReferenceClass)) {
+        return "Fail: expected escaped private inline callable reference to be public ABI, extraInt=${metadataExtraInt(escapedCallableReferenceClass)}"
+    }
 
     return callableReference()
 }

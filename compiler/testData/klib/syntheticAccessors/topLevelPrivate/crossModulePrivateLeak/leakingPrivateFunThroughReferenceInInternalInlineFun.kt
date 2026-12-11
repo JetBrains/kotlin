@@ -1,6 +1,5 @@
-// IGNORE_BACKEND: ANY
+// IGNORE_BACKEND: JS_IR, JS_IR_ES6, NATIVE, WASM_JS, WASM_WASI
 // IGNORE_KLIB_SYNTHETIC_ACCESSORS_CHECKS: JS_IR, WASM, NATIVE
-// The test should be unmuted for JVM when KT-77870 issue is fixed.
 // MODULE: lib
 // FILE: A.kt
 private fun privateFun(s: String) = s

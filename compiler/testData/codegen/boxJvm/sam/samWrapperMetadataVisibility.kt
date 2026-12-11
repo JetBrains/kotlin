@@ -1,6 +1,7 @@
 // TARGET_BACKEND: JVM
 // WITH_STDLIB
 // SAM_CONVERSIONS: CLASS
+// ISSUE: KT-92657
 
 // FILE: util.kt
 
@@ -10,6 +11,13 @@ inline fun samWrapperInline(noinline job: () -> Unit): Class<*> {
     val samWrapper = Runnable(job)
     return samWrapper::class.java
 }
+
+private inline fun escapingPrivateSamWrapper(): java.util.concurrent.Callable<String> {
+    val job: () -> String = { "OK" }
+    return java.util.concurrent.Callable(job)
+}
+
+internal inline fun samWrapperFromPrivateInline(): java.util.concurrent.Callable<String> = escapingPrivateSamWrapper()
 
 // FILE: test.kt
 
@@ -55,6 +63,18 @@ fun box(): String {
     }
     if (!isPublicAbi(samWrapperInInlineClass)) {
         return "Fail: expected escaped SAM wrapper to be public ABI"
+    }
+
+    val samWrapperFromPrivateInline = samWrapperFromPrivateInline()
+    if (samWrapperFromPrivateInline.call() != "OK") {
+        return "Fail: SAM wrapper result from escaped private inline function"
+    }
+    visibility = syntheticClassVisibility(samWrapperFromPrivateInline.javaClass)
+    if (visibility != PUBLIC_VISIBILITY) {
+        return "Fail: expected PUBLIC visibility (3) for SAM wrapper from escaped private inline function, got $visibility"
+    }
+    if (!isPublicAbi(samWrapperFromPrivateInline.javaClass)) {
+        return "Fail: expected SAM wrapper from escaped private inline function to be public ABI"
     }
 
     return result

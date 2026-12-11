@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.utils.filterIsInstanceAnd
 @PhasePrerequisites(
     // FunctionReferenceLowering produces optimized SAM wrappers.
     FunctionReferenceLowering::class,
+    MarkEscapingPrivateInlineFunctions::class,
 )
 internal class JvmSingleAbstractMethodLowering(context: JvmBackendContext) : SingleAbstractMethodLowering(context) {
     private val isJavaSamConversionWithEqualsHashCode =
