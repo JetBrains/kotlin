@@ -183,10 +183,21 @@ private fun createOtherScopesForNestedClassesOrCompanion(
     supertypeSupplier: SupertypeSupplier,
     withCompanionScopes: Boolean,
     forStaticNestedClass: Boolean,
+    forNestedTypeAlias: Boolean,
 ): Collection<FirScope> {
+    // We keep the substitution when the owner is an object: a supertype `Inner()` of a static nested class
+    // of `object O : A<String>()` gets `O` as its outer receiver, so its outer arguments are known (`A<String>`).
+    // BODY_RESOLVE does the same (see BodyResolveContext, `isSingleton`), but the TYPES phase doesn't yet
+    // (see FirTypeResolveTransformer.withClassScopes), so type references in the same position are reported, see KT-92505.
     val wrapWithoutSubstitution = forStaticNestedClass &&
             klass.classKind != OBJECT &&
             session.languageVersionSettings.supportsFeature(ImprovedTypeParameterCapturing)
+    // The expansion of a nested type alias sees the classifiers inherited from the supertypes of its owner with their
+    // substitution: `typealias TA = Inner` in `class C : A<String>()` expands to `A<String>.Inner`.
+    // A type parameter of the owner that the substitution brings in (`class D<R> : A<R>()`) is captured by the expansion,
+    // which FirAnyTypeAliasChecker reports as TYPEALIAS_EXPANSION_CAPTURES_OUTER_TYPE_PARAMETERS.
+    // The type parameters of the owner aren't in scope, and its own nested classifiers are still seen without substitution.
+    val wrapSuperTypesWithoutSubstitution = wrapWithoutSubstitution && !forNestedTypeAlias
     return mutableListOf<FirScope>().apply {
         // Note: from higher priority to lower priority
         // See also: BodyResolveContext.withScopesForClass
@@ -203,7 +214,7 @@ private fun createOtherScopesForNestedClassesOrCompanion(
             supertypeSupplier = supertypeSupplier
         ).mapNotNullTo(this) {
             val superTypeNestedClassifierScope = it.lookupTag.getNestedClassifierScope(session, scopeSession)
-            if (wrapWithoutSubstitution) {
+            if (wrapSuperTypesWithoutSubstitution) {
                 superTypeNestedClassifierScope?.wrapNestedClassifierScopeWithoutSubstitution()
             } else {
                 superTypeNestedClassifierScope?.wrapNestedClassifierScopeWithSubstitutionForSuperType(it, session)
@@ -604,8 +615,13 @@ internal abstract class FirSupertypeScopeProvider(
             }
             classId.isNestedClass -> {
                 val outerClassFir = classModuleSession.firProvider.getContainingClass(classLikeDeclaration.symbol)?.fir as? FirRegularClass
+                    ?: return persistentListOf()
                 val isStatic = !classLikeDeclaration.isInner
-                prepareScopeForNestedClasses(outerClassFir ?: return persistentListOf(), isStatic || forStaticNestedClass)
+                if (classLikeDeclaration is FirTypeAlias && isStatic && !forStaticNestedClass) {
+                    prepareScopeForNestedTypeAliases(outerClassFir)
+                } else {
+                    prepareScopeForNestedClasses(outerClassFir, isStatic || forStaticNestedClass)
+                }
             }
             replSnippet(classLikeDeclaration) != null -> prepareReplScopes(replSnippet(classLikeDeclaration)!!)
             else -> getFirClassifierContainerFileIfAny(classLikeDeclaration.symbol)?.let(::prepareFileScopes) ?: persistentListOf()
@@ -650,6 +666,16 @@ internal abstract class FirSupertypeScopeProvider(
         }
     }
 
+    /**
+     * Like [prepareScopeForNestedClasses] with `forStaticNestedClass = true`, but the classifiers inherited from the supertypes
+     * of [klass] keep their substitution, see [createOtherScopesForNestedClassesOrCompanion].
+     */
+    private fun prepareScopeForNestedTypeAliases(klass: FirClass): ScopePersistentList {
+        return supertypeComputationSession.getOrPutScopeForNestedTypeAliases(klass) {
+            calculateScopes(klass, withCompanionScopes = true, forStaticNestedClass = true, forNestedTypeAlias = true)
+        }
+    }
+
     private fun prepareFileScopes(file: FirFile): ScopePersistentList {
         return supertypeComputationSession.getOrPutFileScope(file) {
             createImportingScopes(file, session, scopeSession).asReversed().toPersistentList()
@@ -660,6 +686,7 @@ internal abstract class FirSupertypeScopeProvider(
         outerClass: FirClass,
         withCompanionScopes: Boolean,
         forStaticNestedClass: Boolean,
+        forNestedTypeAlias: Boolean = false,
     ): PersistentList<FirScope> {
         resolveAllSupertypesForOuterClass(outerClass)
         return prepareOuterScopes(outerClass, forStaticNestedClass).pushingAll(
@@ -670,6 +697,7 @@ internal abstract class FirSupertypeScopeProvider(
                 supertypeSupplier = supertypeSupplier,
                 withCompanionScopes = withCompanionScopes,
                 forStaticNestedClass = forStaticNestedClass,
+                forNestedTypeAlias = forNestedTypeAlias,
             )
         )
     }
@@ -691,6 +719,7 @@ open class SupertypeComputationSession {
     private val fileScopesMap = hashMapOf<FirFile, ScopePersistentList>()
     private val scopesForNestedClassesMap = hashMapOf<FirClass, ScopePersistentList>()
     private val scopesForStaticNestedClassesMap = hashMapOf<FirClass, ScopePersistentList>()
+    private val scopesForNestedTypeAliasesMap = hashMapOf<FirClass, ScopePersistentList>()
     private val scopesForCompanionMap = hashMapOf<FirClass, ScopePersistentList>()
     private val supertypeStatusMap = linkedMapOf<FirClassLikeDeclaration, SupertypeComputationStatus>()
 
@@ -723,6 +752,9 @@ open class SupertypeComputationSession {
 
     fun getOrPutScopeForStaticNestedClasses(klass: FirClass, scope: () -> ScopePersistentList): ScopePersistentList =
         scopesForStaticNestedClassesMap.getOrPut(klass) { scope() }
+
+    fun getOrPutScopeForNestedTypeAliases(klass: FirClass, scope: () -> ScopePersistentList): ScopePersistentList =
+        scopesForNestedTypeAliasesMap.getOrPut(klass) { scope() }
 
     fun getOrPutScopeForCompanion(klass: FirClass, scope: () -> ScopePersistentList): ScopePersistentList =
         scopesForCompanionMap.getOrPut(klass) { scope() }
@@ -1045,6 +1077,11 @@ fun SupertypeComputationSession?.getOrPutScopeForStaticNestedClasses(
     klass: FirClass,
     scope: () -> ScopePersistentList,
 ): ScopePersistentList = this?.getOrPutScopeForStaticNestedClasses(klass, scope) ?: scope()
+
+fun SupertypeComputationSession?.getOrPutScopeForNestedTypeAliases(
+    klass: FirClass,
+    scope: () -> ScopePersistentList,
+): ScopePersistentList = this?.getOrPutScopeForNestedTypeAliases(klass, scope) ?: scope()
 
 fun SupertypeComputationSession?.getOrPutScopeForCompanion(
     klass: FirClass,

@@ -599,6 +599,8 @@ open class FirTypeResolveTransformer(
 
         val scopesToAdd = mutableListOf<FirScope>()
         // Only needed with ImprovedTypeParameterCapturing, otherwise static scopes are computed by addScopes
+        // TODO(KT-92505) Unlike SUPER_TYPES (see createOtherScopesForNestedClassesOrCompanion) and BODY_RESOLVE,
+        //  objects aren't treated specially here
         val staticScopesToAdd = if (LanguageFeature.ImprovedTypeParameterCapturing.isEnabled()) mutableListOf<FirScope>() else null
 
         for (superType in superTypes) {
