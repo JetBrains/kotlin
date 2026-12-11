@@ -1,5 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// COMPARE_WITH_LIGHT_TREE
+// COMPARE_PARSE_TREES
 // LANGUAGE: +ForbidParenthesizedLhsInAssignments
 
 fun List<String>.modify() {

@@ -1,6 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // LANGUAGE: +CompanionBlocks +CompanionExtensions, -ForbidUselessTypeArgumentsIn26
-// COMPARE_WITH_LIGHT_TREE
+// COMPARE_PARSE_TREES
 // FILE: C.kt
 class C {
     companion {
