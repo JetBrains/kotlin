@@ -25,7 +25,6 @@ KtPrefixExpression(24,26): '+1'
 KtOperationReferenceExpression(24,25): '+'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryPlus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -43,7 +42,6 @@ KtPrefixExpression(31,33): '-2'
 KtOperationReferenceExpression(31,32): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryMinus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -61,7 +59,6 @@ KtPrefixExpression(38,41): '+3L'
 KtOperationReferenceExpression(38,39): '+'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Long.unaryPlus(<dispatch receiver>: kotlin.Long): kotlin.Long
@@ -79,7 +76,6 @@ KtPrefixExpression(46,49): '-4L'
 KtOperationReferenceExpression(46,47): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Long.unaryMinus(<dispatch receiver>: kotlin.Long): kotlin.Long
@@ -105,7 +101,6 @@ KtPrefixExpression(72,76): '+"5"'
 KtOperationReferenceExpression(72,73): '+'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionError:
     candidateSymbols = []
     diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'unaryPlus' for operator '+' on receiver of type 'String'.>
@@ -124,7 +119,6 @@ KtPrefixExpression(81,85): '-"6"'
 KtOperationReferenceExpression(81,82): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionError:
     candidateSymbols = []
     diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'unaryMinus' for operator '-' on receiver of type 'String'.>
@@ -177,7 +171,6 @@ KtPrefixExpression(132,134): '-1'
 KtOperationReferenceExpression(132,133): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Byte.unaryMinus(<dispatch receiver>: kotlin.Byte): kotlin.Int
@@ -219,7 +212,6 @@ KtPrefixExpression(154,156): '-1'
 KtOperationReferenceExpression(154,155): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Short.unaryMinus(<dispatch receiver>: kotlin.Short): kotlin.Int
@@ -261,7 +253,6 @@ KtPrefixExpression(175,177): '-1'
 KtOperationReferenceExpression(175,176): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Long.unaryMinus(<dispatch receiver>: kotlin.Long): kotlin.Long
@@ -288,7 +279,6 @@ KtPrefixExpression(203,214): '-2147483648'
 KtOperationReferenceExpression(203,204): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Long.unaryMinus(<dispatch receiver>: kotlin.Long): kotlin.Long
@@ -330,7 +320,6 @@ KtPrefixExpression(233,237): '-128'
 KtOperationReferenceExpression(233,234): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryMinus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -357,7 +346,6 @@ KtPrefixExpression(265,269): '- -1'
 KtOperationReferenceExpression(265,266): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryMinus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -372,7 +360,6 @@ KtPrefixExpression(267,269): '-1'
 KtOperationReferenceExpression(267,268): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryMinus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -390,7 +377,6 @@ KtPrefixExpression(274,277): '+-1'
 KtOperationReferenceExpression(274,275): '+'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryPlus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -405,7 +391,6 @@ KtPrefixExpression(275,277): '-1'
 KtOperationReferenceExpression(275,276): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryMinus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -447,7 +432,6 @@ KtPrefixExpression(296,300): '- -1'
 KtOperationReferenceExpression(296,297): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Long.unaryMinus(<dispatch receiver>: kotlin.Long): kotlin.Long
@@ -462,7 +446,6 @@ KtPrefixExpression(298,300): '-1'
 KtOperationReferenceExpression(298,299): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Long.unaryMinus(<dispatch receiver>: kotlin.Long): kotlin.Long
@@ -489,7 +472,6 @@ KtPrefixExpression(332,340): '-(+(-1))'
 KtOperationReferenceExpression(332,333): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryMinus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -507,7 +489,6 @@ KtPrefixExpression(334,339): '+(-1)'
 KtOperationReferenceExpression(334,335): '+'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryPlus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -525,7 +506,6 @@ KtPrefixExpression(336,338): '-1'
 KtOperationReferenceExpression(336,337): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryMinus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -543,7 +523,6 @@ KtPrefixExpression(345,359): '-(+2147483648)'
 KtOperationReferenceExpression(345,346): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Long.unaryMinus(<dispatch receiver>: kotlin.Long): kotlin.Long
@@ -561,7 +540,6 @@ KtPrefixExpression(347,358): '+2147483648'
 KtOperationReferenceExpression(347,348): '+'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Long.unaryPlus(<dispatch receiver>: kotlin.Long): kotlin.Long
@@ -603,7 +581,6 @@ KtPrefixExpression(379,387): '-(32768)'
 KtOperationReferenceExpression(379,380): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryMinus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -648,7 +625,6 @@ KtPrefixExpression(406,421): '-(l@ (@Anno 1))'
 KtOperationReferenceExpression(406,407): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Byte.unaryMinus(<dispatch receiver>: kotlin.Byte): kotlin.Int
@@ -666,7 +642,6 @@ KtContainerNode(408,410): 'l@'
 KtLabelReferenceExpression(408,410): 'l@'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   null
 
 KtParenthesizedExpression(411,420): '(@Anno 1)'
@@ -729,7 +704,6 @@ KtPrefixExpression(441,448): '-(+128)'
 KtOperationReferenceExpression(441,442): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryMinus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -747,7 +721,6 @@ KtPrefixExpression(443,447): '+128'
 KtOperationReferenceExpression(443,444): '+'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryPlus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -765,7 +738,6 @@ KtPrefixExpression(453,467): '+(-2147483648)'
 KtOperationReferenceExpression(453,454): '+'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Int.unaryPlus(<dispatch receiver>: kotlin.Int): kotlin.Int
@@ -783,7 +755,6 @@ KtPrefixExpression(455,466): '-2147483648'
 KtOperationReferenceExpression(455,456): '-'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Long.unaryMinus(<dispatch receiver>: kotlin.Long): kotlin.Long
