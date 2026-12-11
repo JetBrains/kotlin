@@ -14,7 +14,7 @@ fun <F : String?> bar(x: F) {
     foo1<<!UPPER_BOUND_VIOLATED!>F<!>>(x)
 
     x<!UNSAFE_CALL!>.<!>foo2()
-    x.<!UNRESOLVED_REFERENCE_WRONG_RECEIVER!>foo2<!><F>()
+    x.foo2<<!UPPER_BOUND_VIOLATED!>F<!>>()
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, dnnType, funWithExtensionReceiver, functionDeclaration, nullableType,

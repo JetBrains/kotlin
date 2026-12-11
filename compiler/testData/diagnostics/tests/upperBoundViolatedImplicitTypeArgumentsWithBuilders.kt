@@ -33,7 +33,7 @@ fun test1(shape: OperationShape) {
 
 fun test2(shape: OperationShape) {
     // The type the diagnostic in `test1` suggests
-    shape.<!UNRESOLVED_REFERENCE_WRONG_RECEIVER!>removeTraitIfPresent<!><OperationShape, AbstractShapeBuilder<SmithyBuilder<OperationShape>, OperationShape>>()
+    shape.removeTraitIfPresent<OperationShape, <!UPPER_BOUND_VIOLATED!>AbstractShapeBuilder<<!UPPER_BOUND_VIOLATED!>SmithyBuilder<OperationShape><!>, OperationShape><!>>()
 }
 
 fun test3(shape: OperationShape) {
