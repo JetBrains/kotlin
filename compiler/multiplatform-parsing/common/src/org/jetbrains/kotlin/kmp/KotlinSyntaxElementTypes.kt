@@ -18,10 +18,12 @@ import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
 import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds.NO_ID
 import org.jetbrains.kotlin.syntax.KDocSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.KDocSyntaxTokenIds
+import org.jetbrains.kotlin.syntax.KotlinSyntaxIdSets
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.syntax.SYNTAX_IDS_COUNT
 import org.jetbrains.kotlin.syntax.SyntaxId
+import org.jetbrains.kotlin.syntax.SyntaxIdSet
 
 /**
  * All syntax element types of the KMP parse tree: the basic ones provided by the platform, Kotlin tokens and node types,
@@ -253,16 +255,16 @@ object KotlinSyntaxElementTypes {
     val TYPE_ARGUMENT_MODIFIER_KEYWORDS: SyntaxElementTypeSet = syntaxElementTypeSetOf(IN_MODIFIER, OUT_MODIFIER)
     val RESERVED_VALUE_PARAMETER_MODIFIER_KEYWORDS: SyntaxElementTypeSet = syntaxElementTypeSetOf(OUT_MODIFIER, VARARG_MODIFIER)
 
-    val WHITESPACES: SyntaxElementTypeSet = syntaxElementTypeSetOf(SyntaxTokenTypes.WHITE_SPACE)
+    val WHITESPACES: SyntaxElementTypeSet = KotlinSyntaxIdSets.WHITESPACES.toSyntaxElementTypeSet()
 
     /**
      * Don't add KDoc tokens (`KDOC_*`) to the set: the parsers pass it to the syntax tree builder as their comment tokens,
      * so all its tokens are skipped by the builder.
      */
-    val COMMENTS: SyntaxElementTypeSet = syntaxElementTypeSetOf(EOL_COMMENT, BLOCK_COMMENT, DOC_COMMENT, SHEBANG_COMMENT)
-    val WHITE_SPACE_OR_COMMENT_BIT_SET: SyntaxElementTypeSet = COMMENTS + WHITESPACES
+    val COMMENTS: SyntaxElementTypeSet = KotlinSyntaxIdSets.COMMENTS.toSyntaxElementTypeSet()
+    val WHITE_SPACE_OR_COMMENT_BIT_SET: SyntaxElementTypeSet = KotlinSyntaxIdSets.WHITE_SPACE_OR_COMMENT_BIT_SET.toSyntaxElementTypeSet()
 
-    val VAL_VAR: SyntaxElementTypeSet = syntaxElementTypeSetOf(VAL_KEYWORD, VAR_KEYWORD)
+    val VAL_VAR: SyntaxElementTypeSet = KotlinSyntaxIdSets.VAL_VAR.toSyntaxElementTypeSet()
 
     // endregion
 
@@ -505,6 +507,12 @@ object KotlinSyntaxElementTypes {
      * or `null` if there is no such element type (e.g., for [NO_ID]).
      */
     fun getElementType(id: SyntaxId): SyntaxElementType? = idToElementType.getOrNull(id)
+
+    /** The element types must be registered before the call, i.e., declared above the set in [KotlinSyntaxElementTypes] */
+    private fun SyntaxIdSet.toSyntaxElementTypeSet(): SyntaxElementTypeSet {
+        return map { id -> requireNotNull(getElementType(id)) { "No element type is registered with the syntax ID $id yet" } }
+            .asSyntaxElementTypeSet()
+    }
 
     /**
      * Registers a keyword or modifier token and adds it to the corresponding sets

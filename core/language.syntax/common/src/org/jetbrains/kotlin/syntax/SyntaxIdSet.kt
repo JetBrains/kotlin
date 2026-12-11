@@ -40,6 +40,13 @@ public value class SyntaxIdSet private constructor(private val bits: BitSet) : I
         return SyntaxIdSet(copy)
     }
 
+    public operator fun plus(other: SyntaxIdSet): SyntaxIdSet {
+        val union = BitSet()
+        union.or(bits)
+        union.or(other.bits)
+        return SyntaxIdSet(union)
+    }
+
     override fun iterator(): Iterator<SyntaxId> = object : Iterator<SyntaxId> {
         private var nextId = bits.nextSetBit(0)
 
