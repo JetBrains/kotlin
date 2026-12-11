@@ -101,7 +101,7 @@ internal class StandaloneJavaModuleResolver(
         }
 
         return checkAccessibility(
-            fileFromOurModule,
+            fileFromOurModule != null,
             ourModule,
             referencedModule,
             referencedPackage,

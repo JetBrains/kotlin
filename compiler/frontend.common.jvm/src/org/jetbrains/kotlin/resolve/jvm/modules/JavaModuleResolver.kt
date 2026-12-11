@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.resolve.jvm.modules
 
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.load.java.JavaModuleAnnotationsProvider
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
@@ -19,6 +20,15 @@ interface JavaModuleResolver : JavaModuleAnnotationsProvider {
     fun checkAccessibility(
         fileFromOurModule: VirtualFile?, referencedClassFile: BinaryClassFileHandle, referencedPackage: FqName?,
     ): AccessError?
+
+    /** [sourceFileFromOurModule] is the system-independent path of a source file being compiled. */
+    fun checkAccessibility(sourceFileFromOurModule: String, referencedFile: VirtualFile, referencedPackage: FqName?): AccessError? =
+        checkAccessibility(StandardFileSystems.local().findFileByPath(sourceFileFromOurModule), referencedFile, referencedPackage)
+
+    fun checkAccessibility(
+        sourceFileFromOurModule: String, referencedClassFile: BinaryClassFileHandle, referencedPackage: FqName?,
+    ): AccessError? =
+        checkAccessibility(StandardFileSystems.local().findFileByPath(sourceFileFromOurModule), referencedClassFile, referencedPackage)
 
     sealed class AccessError {
         object ModuleDoesNotReadUnnamedModule : AccessError()
