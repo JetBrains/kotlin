@@ -1,6 +1,7 @@
 import org.jetbrains.kotlin.build.wasmtools.WasmToolsExtension
 
-val wasmToolsExtension = extensions.create<WasmToolsExtension>(
-    "wasmToolsKotlinBuild",
-    project,
-)
+extensions.create<WasmToolsExtension>("wasmToolsKotlinBuild").apply {
+    wasmToolsVersion.convention(
+        versionCatalogs.named("libs").findVersion("wasmTools").get().requiredVersion
+    )
+}

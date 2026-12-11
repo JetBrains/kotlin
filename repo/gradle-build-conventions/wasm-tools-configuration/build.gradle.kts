@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.plugin.PLUGIN_CLASSPATH_CONFIGURATION_NAME
 
 plugins {
     `kotlin-dsl`
@@ -29,7 +30,7 @@ dependencies {
 }
 
 listOf(
-    org.jetbrains.kotlin.gradle.plugin.PLUGIN_CLASSPATH_CONFIGURATION_NAME + "Main",
+    PLUGIN_CLASSPATH_CONFIGURATION_NAME + "Main",
     "compilePluginsBlocksPluginClasspathElements",
 ).forEach { confName ->
     project.configurations.named(confName) {
