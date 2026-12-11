@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.common.lower.inline.LocalClassesInInlineLamb
 import org.jetbrains.kotlin.backend.konan.NativeGenerationState
 import org.jetbrains.kotlin.backend.konan.NativeLoweringContext
 import org.jetbrains.kotlin.ir.declarations.IrFunction
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrBody
 import org.jetbrains.kotlin.ir.inline.InlineFunctionResolverReplacingCoroutineIntrinsics
 import org.jetbrains.kotlin.ir.inline.InlineMode
@@ -44,7 +45,7 @@ internal class NativeInlineFunctionResolver(
             return function
         }
 
-        generationState.context.getInlineFunctionDeserializer(function).deserializeInlineFunction(function)
+        generationState.context.getInlineFunctionDeserializer(function).deserializeInlineFunction(function as IrSimpleFunction)
         lower(function)
         function.wasLowered = true
 

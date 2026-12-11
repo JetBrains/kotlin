@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.types.getPublicSignature
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.ir.util.getPackageFragment
+import org.jetbrains.kotlin.ir.util.moduleFragment
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.library.KotlinLibrary
@@ -126,7 +127,7 @@ internal class InlineFunctionDeserializer(
         }
     }
 
-    fun deserializeInlineFunction(function: IrFunction) {
+    fun deserializeInlineFunction(function: IrSimpleFunction) {
         val packageFragment = function.getPackageFragment()
         if (function.parents.any { (it as? IrFunction)?.isInline == true }) {
             // Already deserialized by the top-most inline function.
@@ -146,11 +147,14 @@ internal class InlineFunctionDeserializer(
 
         with(declarationDeserializer) {
             function.withDeserializeBodies {
-                body = (deserializeStatementBody(inlineFunctionReference.body, inlineFunctionReference.startOffset) as IrBody)
-                parameters.filter { it.kind == IrParameterKind.Regular }.forEachIndexed { index, parameter ->
-                    val defaultValueIndex = inlineFunctionReference.defaultValues[index]
-                    if (defaultValueIndex != INVALID_INDEX)
-                        parameter.defaultValue = deserializeExpressionBody(defaultValueIndex, parameter.startOffset)
+                body = deserializeStatementBody(function.inlineFunctionProtoBodyIndex!!, function.startOffset) as IrBody
+                function.inlineFunctionProtoBodyIndex = null
+
+                for (parameter in parameters) {
+                    parameter.inlineFunctionParameterProtoBodyIndex?.let { bodyIndex ->
+                        parameter.defaultValue = deserializeExpressionBody(bodyIndex, parameter.startOffset)
+                        parameter.inlineFunctionParameterProtoBodyIndex = null
+                    }
                 }
             }
         }
