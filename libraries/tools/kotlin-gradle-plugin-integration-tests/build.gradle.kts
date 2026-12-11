@@ -216,7 +216,7 @@ val parcelizeRuntimeKmpPublication =
     ":plugins:parcelize:parcelize-runtime:publishKotlinMultiplatformPublicationToMavenLocal"
 
 val parcelizeRuntimeNativePublications = listOf(
-    "IosX64", "AndroidNativeArm32", "AndroidNativeArm64", "AndroidNativeX86", "AndroidNativeX64",
+    "IosX64",
 ).map { ":plugins:parcelize:parcelize-runtime:publish${it}PublicationToMavenLocal" }
 
 val cleanUserHomeKonanDir = tasks.register("cleanUserHomeKonanDir", Delete::class) {
