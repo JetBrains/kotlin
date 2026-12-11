@@ -287,7 +287,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                     val valueParameterSymbols = primaryConstructor?.symbol?.valueParameterSymbols.orEmpty()
                     val parameterNames = valueParameterSymbols.mapTo(mutableSetOf()) { it.name }
 
-                    valueParameterSymbols + declarations.mapNotNull { declaration ->
+                    valueParameterSymbols.toBuilderVariables() + declarations.mapNotNull { declaration ->
                         (declaration as? FirProperty)?.takeIf {
                             it.symbol.whyNotIncludedInBuilder(parameterNames, resolveInProcess = true) == null
                         }?.symbol
@@ -299,6 +299,8 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             else -> emptyList()
         }
     }
+
+    protected abstract fun List<FirValueParameterSymbol>.toBuilderVariables(): List<FirVariableSymbol<*>>
 
     protected fun calculateBuilderItems(
         entityClass: FirRegularClass,
