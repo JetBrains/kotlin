@@ -98,50 +98,81 @@ class ConcurrentModificationTest {
         /**
          * Some operations should register a modification by contract, but java ArrayList,
          * whose implementation we can't change, do not register.
+         *
+         * One of the Java-specific quirks is the lack of an exception from the iterator on `sublist().addAll(emptyList())`
+         * for some of the collections, [isSublistEmptyAddAllThrows] controls how it is asserted.
+         *
          * @param isJavaArrayListBehavior specifies whether to test java ArrayList behavior or the behavior by contract.
+         * @param isSublistEmptyAddAllThrows specifies whether the sublist().addAll(emptyList()) causes a CME or now.
          */
-        fun operations(isJavaArrayListBehavior: Boolean) = listOf<CollectionOperation<MutableList<String>>>(
-            CollectionOperation("set()", throwsCME = false) { set(2, "e") },
+        fun operations(
+            isJavaArrayListBehavior: Boolean,
+            isSublistEmptyAddAllThrows: Boolean
+        ): List<CollectionOperation<MutableList<String>>> {
+            val regularOps = listOf<CollectionOperation<MutableList<String>>>(
+                CollectionOperation("set()", throwsCME = false) { set(2, "e") },
 
-            CollectionOperation("add()") { add("e") },
-            CollectionOperation("add(index)") { add(2, "e") },
+                CollectionOperation("add()") { add("e") },
+                CollectionOperation("add(index)") { add(2, "e") },
 
-            CollectionOperation("remove(non-existing)", throwsCME = false) { remove("e") },
-            CollectionOperation("remove(existing)") { remove("d") },
-            CollectionOperation("removeAt()") { removeAt(2) },
+                CollectionOperation("remove(non-existing)", throwsCME = false) { remove("e") },
+                CollectionOperation("remove(existing)") { remove("d") },
+                CollectionOperation("removeAt()") { removeAt(2) },
 
-            CollectionOperation("addAll()") { addAll(listOf("e", "f")) },
-            CollectionOperation("addAll(emptyList())", throwsCME = isJavaArrayListBehavior) { addAll(emptyList()) },
-            CollectionOperation("addAll(index)") { addAll(2, listOf("e", "f")) },
-            CollectionOperation("addAll(index, emptyList())", throwsCME = isJavaArrayListBehavior) { addAll(2, emptyList()) },
+                CollectionOperation("addAll()") { addAll(listOf("e", "f")) },
+                CollectionOperation("addAll(index)") { addAll(2, listOf("e", "f")) },
 
-            CollectionOperation("removeAll(non-existing)", throwsCME = false) { removeAll(listOf("e", "f")) },
-            CollectionOperation("removeAll(some exist)") { removeAll(listOf("d", "e")) },
-            CollectionOperation("removeAll(emptyList())", throwsCME = false) { removeAll(emptyList()) },
+                CollectionOperation("removeAll(non-existing)", throwsCME = false) { removeAll(listOf("e", "f")) },
+                CollectionOperation("removeAll(some exist)") { removeAll(listOf("d", "e")) },
+                CollectionOperation("removeAll(emptyList())", throwsCME = false) { removeAll(emptyList()) },
 
-            CollectionOperation("retainAll(this.toMutableList())", throwsCME = false) { retainAll(this.toMutableList()) },
-            CollectionOperation("retainAll(non-existing)") { retainAll(listOf("e", "f")) },
-            CollectionOperation("retainAll(some exist)") { retainAll(listOf("d", "e")) },
-            CollectionOperation("retainAll(emptyList())") { retainAll(emptyList()) },
+                CollectionOperation("retainAll(this.toMutableList())", throwsCME = false) { retainAll(this.toMutableList()) },
+                CollectionOperation("retainAll(non-existing)") { retainAll(listOf("e", "f")) },
+                CollectionOperation("retainAll(some exist)") { retainAll(listOf("d", "e")) },
+                CollectionOperation("retainAll(emptyList())") { retainAll(emptyList()) },
 
-            CollectionOperation("clear()") { clear() },
-            CollectionOperation("iterator.remove()") { iterator().apply { val _ = next(); remove() } },
-        ).also { ops ->
-            // TODO(KT-89006): change .also to .let
-            val _ = ops + ops.map {
-                CollectionOperation("subList(1, size)." + it.description, it.throwsCME) { it.function.invoke(subList(1, size)) }
+                CollectionOperation("clear()") { clear() },
+                CollectionOperation("iterator.remove()") { iterator().apply { val _ = next(); remove() } },
+            )
+
+            // On JVM, sublists behavior diverges for these two particular operations for some collections,
+            // so they are handles separately from everything else.
+            val operationsDivergingForJavaArrayList = listOf<CollectionOperation<MutableList<String>>>(
+                CollectionOperation("addAll(emptyList())", throwsCME = isJavaArrayListBehavior) { addAll(emptyList()) },
+                CollectionOperation("addAll(index, emptyList())", throwsCME = isJavaArrayListBehavior) { addAll(2, emptyList()) },
+            )
+
+            return buildList {
+                addAll(regularOps)
+                regularOps.mapTo(this) {
+                    CollectionOperation("subList(1, size)." + it.description, it.throwsCME) {
+                        it.function.invoke(subList(1, size))
+                    }
+                }
+                addAll(operationsDivergingForJavaArrayList)
+                operationsDivergingForJavaArrayList.mapTo(this) {
+                    CollectionOperation("subList(1, size)." + it.description, it.throwsCME && isSublistEmptyAddAllThrows) {
+                        it.function.invoke(subList(1, size))
+                    }
+                }
             }
         }
 
-        fun testThrowsCME(isJavaArrayListBehavior: Boolean = true, withMutableList: WithCollection<MutableList<String>>) {
-            testIteratorThrowsCME(withMutableList, operations(isJavaArrayListBehavior))
+        fun testThrowsCME(
+            isJavaArrayListBehavior: Boolean = true,
+            isSublistEmptyAddAllThrows: Boolean = true,
+            withMutableList: WithCollection<MutableList<String>>
+        ) {
+            testIteratorThrowsCME(withMutableList, operations(isJavaArrayListBehavior, isSublistEmptyAddAllThrows))
         }
 
+        val onJvm = TestPlatform.current == Jvm
+
         // size == capacity
-        testThrowsCME { action ->
+        testThrowsCME(isSublistEmptyAddAllThrows = !onJvm) { action ->
             MutableList(4) { ('a' + it).toString() }.also(action)
         }
-        testThrowsCME { action ->
+        testThrowsCME(isSublistEmptyAddAllThrows = !onJvm) { action ->
             mutableListOf("a", "b", "c", "d").also(action)
         }
 
@@ -152,18 +183,18 @@ class ConcurrentModificationTest {
             }
         }
 
-        testThrowsCME(isJavaArrayListBehavior = false) { action ->
+        testThrowsCME(isJavaArrayListBehavior = false, isSublistEmptyAddAllThrows = !onJvm) { action ->
             ArrayDeque<String>(4).apply {
                 addAll(listOf("a", "b", "c", "d"))
                 action(this)
             }
         }
-        testThrowsCME(isJavaArrayListBehavior = false) { action ->
+        testThrowsCME(isJavaArrayListBehavior = false, isSublistEmptyAddAllThrows = !onJvm) { action ->
             ArrayDeque(listOf("a", "b", "c", "d")).also(action)
         }
 
         // size < capacity
-        testThrowsCME { action ->
+        testThrowsCME(isSublistEmptyAddAllThrows = !onJvm) { action ->
             ArrayList<String>(10).apply {
                 addAll(listOf("a", "b", "c", "d"))
                 action(this)
@@ -177,7 +208,7 @@ class ConcurrentModificationTest {
             }
         }
 
-        testThrowsCME(isJavaArrayListBehavior = false) { action ->
+        testThrowsCME(isJavaArrayListBehavior = false, isSublistEmptyAddAllThrows = !onJvm) { action ->
             ArrayDeque<String>(10).apply {
                 addAll(listOf("a", "b", "c", "d"))
                 action(this)
