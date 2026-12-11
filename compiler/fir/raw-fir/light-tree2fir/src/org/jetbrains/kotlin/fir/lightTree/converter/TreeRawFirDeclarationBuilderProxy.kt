@@ -322,11 +322,10 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun ModifierList<Node>.consume(modifierList: Node, isInClass: Boolean = false) {
         modifierList.forEachChildren {
             when (it.toTokenId()) {
-                KotlinSyntaxNodeTypeIds.ANNOTATION -> annotations += it
+                KotlinSyntaxNodeTypeIds.ANNOTATION,
                 KotlinSyntaxNodeTypeIds.ANNOTATION_ENTRY -> annotations += it
                 KotlinSyntaxNodeTypeIds.CONTEXT_PARAMETER_LIST -> contextLists += it
-                KotlinSyntaxTokenIds.IN_MODIFIER, KotlinSyntaxTokenIds.FUN_MODIFIER, KotlinSyntaxTokenIds.ERROR_MODIFIER -> addModifier(it.toTokenId(), isInClass)
-                in KotlinSyntaxTokenIds.ABSTRACT_MODIFIER..KotlinSyntaxTokenIds.ACTUAL_MODIFIER -> addModifier(it.toTokenId(), isInClass)
+                in KotlinSyntaxIdSets.MODIFIERS -> addModifier(it.toTokenId(), isInClass)
             }
         }
     }
