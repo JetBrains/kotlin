@@ -44,7 +44,7 @@ expect fun acceptLong(num: Long)
 var sum: Long = 0L
 
 @kotlin.NumericClass(UInt::class)
-expect value class SizeT {
+expect inline value class SizeT {
     fun toByte(): Byte
     fun toShort(): Short
     fun toInt(): Int

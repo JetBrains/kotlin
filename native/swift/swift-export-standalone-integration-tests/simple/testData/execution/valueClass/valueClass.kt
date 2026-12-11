@@ -4,4 +4,4 @@
 // FILE: ValueClass.kt
 
 class Foo(val x: Int)
-value class Bar(val foo: Foo)
+inline value class Bar(val foo: Foo)

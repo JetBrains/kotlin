@@ -104,8 +104,8 @@ class CC3 {
     companion object DD3
 }
 
-inline class EE1(val value: String)
-inline class EE2(val value: String)
+inline value class EE1(val value: String)
+inline value class EE2(val value: String)
 
 external class FF1(val property1: String) {
     val property2: String

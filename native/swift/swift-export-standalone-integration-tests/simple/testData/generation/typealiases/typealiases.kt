@@ -106,10 +106,10 @@ typealias dataClass = DATA_CLASS
 data class DATA_CLASS_WITH_REF(val o: Any)
 typealias dataClassWithRef = DATA_CLASS_WITH_REF
 
-inline class INLINE_CLASS(val a: Int)
+inline value class INLINE_CLASS(val a: Int)
 typealias inlineClass = INLINE_CLASS
 
-inline class INLINE_CLASS_WITH_REF(val i: DATA_CLASS_WITH_REF)
+inline value class INLINE_CLASS_WITH_REF(val i: DATA_CLASS_WITH_REF)
 typealias inlineClassWithRef = INLINE_CLASS_WITH_REF
 
 sealed class SEALED {

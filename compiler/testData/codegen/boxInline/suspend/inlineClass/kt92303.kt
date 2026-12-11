@@ -15,7 +15,7 @@ suspend fun suspendHere() {
     }
 }
 
-inline class IC(val value: Any?)
+inline value class IC(val value: Any?)
 
 suspend fun <T> result(value: T): Result<T> {
     suspendHere()

@@ -19,7 +19,7 @@ enum class InheritanceMode {
     swiftMode,
 }
 
-value class InlinePayload(val value: Int)
+inline value class InlinePayload(val value: Int)
 
 open class TypeRichBase {
     open fun mapData(value: DataPayload): DataPayload =

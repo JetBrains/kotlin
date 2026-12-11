@@ -49,7 +49,7 @@ expect class CC1() {
 expect class CC2()
 expect class CC3()
 
-expect inline class EE1(val value: String)
+expect inline value class EE1(val value: String)
 
 expect class FF1(property1: String) {
     val property1: String

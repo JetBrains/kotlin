@@ -887,7 +887,7 @@ fun test39(a: Any): Int {
     return a.x
 }
 
-inline class IntWrapper(val x: Int)
+inline value class IntWrapper(val x: Int)
 
 fun test40(o: IntWrapper?): Int {
     return o?.x ?: -1
