@@ -14,13 +14,11 @@ import kotlinx.serialization.Serializable
  * Documentation is represented as a tree of these nodes rather than as a fully parsed Markdown or HTML AST:
  * ordinary text is preserved in the markup language used by the source comment, and only constructs with API-model
  * semantics - links, tags, and samples - are represented structurally.
- *
- * Polymorphic (de)serialization uses the shared `kind` discriminator, see [KdJson].
  */
 @Serializable
 sealed class KdDocumentationElement {
     /**
-     * A plain, verbatim text run.
+     * A fragment of verbatim plain text.
      *
      * Unlike [Markdown] and [Html], the content is not interpreted as document markup. It is used, for example, for
      * the body of JavaDoc inline tags such as `{@code ...}` and `{@literal ...}`.
@@ -30,20 +28,18 @@ sealed class KdDocumentationElement {
     class Text(val content: String) : KdDocumentationElement()
 
     /**
-     * A raw Markdown text run.
+     * A fragment of raw Markdown.
      *
-     * The content is preserved as written in the source comment and may contain embedded HTML blocks. Parsing the
-     * Markdown, including embedded HTML, is the responsibility of the consumer.
+     * The content is preserved as written in the source comment and may contain embedded HTML blocks.
      */
     @Serializable
     @SerialName("markdown")
     class Markdown(val content: String) : KdDocumentationElement()
 
     /**
-     * A raw HTML text run.
+     * A fragment of raw HTML.
      *
-     * The content is preserved as written in a plain JavaDoc comment. Parsing the HTML is the responsibility of the
-     * consumer.
+     * The content is preserved as written in a plain JavaDoc comment.
      */
     @Serializable
     @SerialName("html")

@@ -22,7 +22,6 @@ data class KdTypeParameter(
     val upperBounds: List<KdType>,
     val variance: KdTypeVariance,
     val annotations: List<KdAnnotation>,
-    /** The documentation content of the type parameter, without block tags. */
     val documentation: List<KdDocumentationElement> = emptyList(),
 )
 
@@ -34,7 +33,6 @@ data class KdTypeParameter(
 data class KdExtensionReceiver(
     val type: KdType,
     val annotations: List<KdAnnotation>,
-    /** The documentation content of the extension receiver, without block tags. */
     val documentation: List<KdDocumentationElement> = emptyList(),
 )
 
@@ -44,7 +42,6 @@ data class KdContextParameter(
     val name: String?,
     val type: KdType,
     val annotations: List<KdAnnotation>,
-    /** The documentation content of the context parameter, without block tags. */
     val documentation: List<KdDocumentationElement> = emptyList(),
 )
 
@@ -60,7 +57,6 @@ data class KdValueParameter(
     /** The version this parameter was introduced at, from `@IntroducedAt`. */
     val since: String?,
     val annotations: List<KdAnnotation>,
-    /** The documentation content of the value parameter, without block tags. */
     val documentation: List<KdDocumentationElement> = emptyList(),
 )
 
