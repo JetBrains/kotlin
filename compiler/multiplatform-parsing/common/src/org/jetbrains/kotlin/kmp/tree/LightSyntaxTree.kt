@@ -122,6 +122,8 @@ class LightSyntaxTree(
         return tokens.getTokenEnd(tokenIdx)
     }
 
+    fun getTextLength(node: LightNode): Int = getEndOffset(node) - getStartOffset(node)
+
     /**
      * Returns the message of the syntax error if [node] is an error node, or `null` otherwise.
      */
@@ -167,10 +169,14 @@ class LightSyntaxTree(
     }
 
     fun findChildByType(node: LightNode, type: SyntaxElementType): LightNode? {
+        return findChild(node) { it == type }
+    }
+
+    inline fun findChild(node: LightNode, typePredicate: (SyntaxElementType) -> Boolean): LightNode? {
         val children = getChildren(node)
         for (i in children.indices) {
             val child = children[i]
-            if (getType(child) == type) return child
+            if (typePredicate(getType(child))) return child
         }
         return null
     }
