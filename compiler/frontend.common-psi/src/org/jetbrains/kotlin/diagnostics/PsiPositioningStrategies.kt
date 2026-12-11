@@ -1209,12 +1209,8 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
     }.registerAs(PositioningStrategyKinds.UNREACHABLE_CODE)
 
     val ACTUAL_DECLARATION_NAME = object : PsiPositioningStrategy<PsiElement>() {
-        override fun markDiagnostic(diagnostic: KtDiagnosticWithSource): List<TextRange> {
-            val element = (diagnostic.element as KtPsiSourceElement).psi
-            (element as? KtNamedDeclaration)?.nameIdentifier?.let { nameIdentifier ->
-                return mark(nameIdentifier)
-            }
-            return mark(element)
+        override fun mark(element: PsiElement): List<TextRange> {
+            return markElement((element as? KtNamedDeclaration)?.nameIdentifier ?: element)
         }
     }.registerAs(PositioningStrategyKinds.ACTUAL_DECLARATION_NAME)
 }
