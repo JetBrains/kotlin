@@ -74,7 +74,15 @@ public actual constructor(initialCapacity: Int) : MutableList<E>, RandomAccess, 
                 addAll(elements)
             }
 
-        internal fun <E> fromArray(elements: Array<E>): ArrayList<E> =
+        /**
+         * Creates an [ArrayList], adopting the given array as its backing array.
+         * The size of the array is treated as the number of elements in the list, therefore
+         * there must not be any extra capacity.
+         *
+         * The array is not expected to be used by the caller or any other code to prevent
+         * aliasing issues.
+         */
+        internal fun <E> fromArrayConsuming(elements: Array<E>): ArrayList<E> =
             ArrayList<E>(initialCapacity = 0).apply {
                 backing = elements
                 length = elements.size
