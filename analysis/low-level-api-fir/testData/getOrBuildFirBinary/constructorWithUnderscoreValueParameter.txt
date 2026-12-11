@@ -1,0 +1,7 @@
+KT element: KtPrimaryConstructor
+KT element text:
+public constructor(_: kotlin.Int)
+FIR element: FirPrimaryConstructor
+
+FIR element rendered:
+public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=ConstructorWithUnderscoreValueParameter] constructor([ResolvedTo(BODY_RESOLVE)] <unused var>: R|kotlin/Int|): R|ConstructorWithUnderscoreValueParameter|
