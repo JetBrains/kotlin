@@ -13,20 +13,8 @@ import org.jetbrains.kotlin.importmodels.internal.ModelParametersDecodingExcepti
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.Error
 
-/**
- * Serves the import models of one Gradle project, with no transport of its own:
- * [enumerateRequests] lists the requests this project serves and [serveRequest] answers one,
- * the model id and parameter bytes in, the serialized `Result` out.
- * An unanswerable request becomes an error `Result`, never a thrown exception;
- * the JVM's Errors, such as OOM, propagate by design.
- */
 internal class KotlinImportModelProducer(private val project: Project) {
 
-    /**
-     * The requests this project serves. A parameterized model contributes one request per
-     * servable parameter tuple; the compilation-unit requests cover the same unit ids
-     * [projectImportModel] lists, so a consumer walks the list without per-model knowledge.
-     */
     fun enumerateRequests(): List<Request> = buildList {
         add(Request(KotlinImportModelIds.BASE))
         add(Request(KotlinImportModelIds.PROJECT_INFORMATION))
@@ -35,13 +23,6 @@ internal class KotlinImportModelProducer(private val project: Project) {
         }
     }
 
-    /**
-     * Answers one request with the serialized `Result` bytes: [modelId] selects the model and
-     * [parameters] carries the request's parameter bytes, null when the request has none;
-     * zero-length bytes count as parameters.
-     * Every unanswerable request answers its typed `Error`, as `Error.Type`'s schema comments
-     * define it; a failure inside production answers INTERNAL_ERROR with its message.
-     */
     fun serveRequest(modelId: String?, parameters: ByteArray?): ByteArray = try {
         KotlinImportModelSerialization.modelResult(
             when (modelId) {
@@ -66,14 +47,13 @@ internal class KotlinImportModelProducer(private val project: Project) {
         )
     } catch (failure: UnservableImportModelRequest) {
         errorResult(failure.errorType, failure.message ?: failure.toString())
-    } catch (failure: Exception) { // Errors (OOM, StackOverflowError) propagate by design
+    } catch (failure: Exception) {
         errorResult(
             Error.Type.ERROR_TYPE_INTERNAL_ERROR,
             "Failed to produce Kotlin import model '$modelId': ${failure.message ?: failure.toString()}",
         )
     }
 
-    // Answers UNSUPPORTED_MODEL_PARAMS when a parameterless model receives any parameters
     private fun requireNoParameters(modelId: String, parameters: ByteArray?) {
         if (parameters != null) unservableRequest(
             Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
@@ -81,9 +61,6 @@ internal class KotlinImportModelProducer(private val project: Project) {
         )
     }
 
-    /**
-     * Decodes the parameters of one per-unit request and resolves the unit they name.
-     */
     private fun compilationUnitRequest(
         modelId: String,
         parameters: ByteArray?,
@@ -99,13 +76,9 @@ internal class KotlinImportModelProducer(private val project: Project) {
         return parsed to unit
     }
 
-    /**
-     * One request the producer serves: the model id and, for parameterized models, its serialized parameters.
-     */
     class Request(val modelId: String, val parameters: ByteArray? = null)
 }
 
-// The parameters of one request, or the typed failure: absent, empty or undecodable bytes answer UNKNOWN_MODEL_PARAMS.
 // The serialization decodes, so the bundled runtime's exception types stay out of this module
 internal fun <T> parseModelParameters(modelId: String, parameters: ByteArray?, parse: (ByteArray) -> T): T {
     if (parameters == null || parameters.isEmpty()) unservableRequest(
@@ -122,7 +95,6 @@ internal fun <T> parseModelParameters(modelId: String, parameters: ByteArray?, p
     }
 }
 
-// A required value of valid parameters, or the typed failure: a missing value answers WRONG_MODEL_PARAMS
 internal fun requiredModelParam(modelId: String, name: String, value: String?): String {
     if (value.isNullOrEmpty()) unservableRequest(
         Error.Type.ERROR_TYPE_WRONG_MODEL_PARAMS,
@@ -131,14 +103,9 @@ internal fun requiredModelParam(modelId: String, name: String, value: String?): 
     return value
 }
 
-// Throws the typed failure one request answers with; serveRequest's catch turns it into the error Result
 private fun unservableRequest(errorType: Error.Type, message: String): Nothing =
     throw UnservableImportModelRequest(errorType, message)
 
-/**
- * One typed request failure, carrying the error type it answers with; serveRequest turns it
- * into the error `Result` instead of INTERNAL_ERROR.
- */
 internal class UnservableImportModelRequest(
     val errorType: Error.Type,
     message: String,

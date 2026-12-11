@@ -48,12 +48,9 @@ internal fun Project.compilationUnitImportModel(
     }
 }
 
-/** The serialized parameters of the compilationUnit request for [unit]. */
 internal fun compilationUnitRequestParameters(unit: ImportModelUnit): ByteArray =
     parameters { compilationUnitId = unit.id }.toByteArray()
 
-// The purpose comes from the build's structure, never the compilation's name alone; an unknown
-// compilation answers UNSPECIFIED, and consumers must not infer a purpose from the name
 private fun KotlinCompilation<*>.importModelPurpose(project: Project): CompilationUnitModel.Purpose = when {
     isMain() -> CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN
     isTest() -> CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST
@@ -85,7 +82,6 @@ private fun KotlinCompilation<*>.isJvmTestSuite(project: Project): Boolean {
 }
 
 private fun KotlinCompilation<*>.importModelSourceRoots(project: Project): List<SourceRoot> {
-    // One Java source set per Kotlin/JVM compilation; absent on other targets this file does not serve
     val javaRootPaths = importModelJavaRootDirs.map(File::toPath).toSet()
 
     fun SourceDirectorySet.rootsAs(kind: SourceRoot.Kind, checkIfRootContainsOnlyKotlinSources: Boolean): List<SourceRoot> = srcDirs.map { dir ->
@@ -99,15 +95,12 @@ private fun KotlinCompilation<*>.importModelSourceRoots(project: Project): List<
         }
     }
 
-    // One source set per compilation: the JVM target's plain one; platform targets' shared source
-    // sets arrive with the later tickets
     val sourceSet = defaultSourceSet
     return buildList {
         addAll(sourceSet.kotlin.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE, checkIfRootContainsOnlyKotlinSources = true))
         addAll(sourceSet.generatedKotlin.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_GENERATED, checkIfRootContainsOnlyKotlinSources = true))
         addAll(sourceSet.resources.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_RESOURCE, checkIfRootContainsOnlyKotlinSources = false))
     }
-        // A path several kinds share keeps one root, the generated kind first
         .groupBy(SourceRoot::getPath)
         .map { (_, rootsAtPath) -> rootsAtPath.minBy { it.kind.dedupPriority } }
         .sortedBy(SourceRoot::getPath)
@@ -127,8 +120,7 @@ private fun importModelOutputs(
 ): List<CompilationUnitModel.Output> {
     val outputs = buildList {
         add(compileTask.destinationDirectory.get().asFile.toPath() to CompilationUnitModel.Output.Kind.OUTPUT_KIND_CLASSES)
-        // Only the incremental compiler writes the CRI directory into the task's cacheable output, so
-        // the output exists only with the Build Tools API, CRI and incremental compilation all enabled
+        // Only the incremental compiler writes the CRI directory into the task's cacheable output
         if (
             compileTask.runViaBuildToolsApi.getOrElse(false) &&
             compileTask.generateCompilerRefIndex.getOrElse(false) &&

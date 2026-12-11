@@ -36,7 +36,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-// The main compilation unit id of a single-project root build
 private const val MAIN_UNIT_ID = ":|jvm|main"
 
 @MustRunOnChangesInGradle

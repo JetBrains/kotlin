@@ -20,7 +20,6 @@ internal fun Project.baseImportModel(): BaseModel = baseModel {
     capabilities += appliedImportModelCapabilities()
 }
 
-// The model capabilities of the applied Kotlin plugins; a project without one serves none
 private fun Project.appliedImportModelCapabilities(): List<BaseModel.Capability> = buildList {
     if (pluginManager.hasPlugin(KOTLIN_JVM_PLUGIN_ID)) add(BaseModel.Capability.CAPABILITY_KOTLIN_JVM)
 }.sorted()

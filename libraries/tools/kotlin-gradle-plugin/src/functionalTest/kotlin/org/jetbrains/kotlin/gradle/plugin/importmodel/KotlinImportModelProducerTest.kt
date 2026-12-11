@@ -368,7 +368,6 @@ class KotlinImportModelProducerTest {
 
     @Test
     fun `serves an unknown purpose as unspecified`() {
-        // A compilation no known purpose value represents answers UNSPECIFIED
         val project = buildProjectWithJvm { kotlinJvmExtension.target.compilations.create("integrationTest") }
         project.evaluate()
         val producer = KotlinImportModelProducer(project)
@@ -393,7 +392,6 @@ class KotlinImportModelProducerTest {
             ),
             model.outputsList.map { it.kind },
         )
-        // The compiler declares both outputs, distinct and lexically ordered
         assertEquals(model.outputsList.map { it.path }.distinct(), model.outputsList.map { it.path })
         assertEquals(model.outputsList.map { it.path }.sorted(), model.outputsList.map { it.path })
     }
@@ -441,7 +439,6 @@ class KotlinImportModelProducerTest {
 
         assertEquals(SourceRoot.Kind.SOURCE_ROOT_KIND_GENERATED, model.kindOf("build/generated/first"))
         assertEquals(SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE, model.kindOf("build/generated/third"))
-        // A path two declarations share keeps one root, the generated kind
         assertEquals(SourceRoot.Kind.SOURCE_ROOT_KIND_GENERATED, model.kindOf("build/generated/shared"))
         assertEquals(SourceRoot.Kind.SOURCE_ROOT_KIND_RESOURCE, model.kindOf("build/generated/resources"))
     }
@@ -509,8 +506,7 @@ class KotlinImportModelProducerTest {
 
     @Test
     fun `serves a unit without the compiler version when its lookup yields none`() {
-        // The build-tools classpath can resolve no version without throwing; the unit still
-        // serves, its version absent
+        // The build-tools classpath can resolve no version without throwing
         val project = buildProjectWithJvm { }
         project.evaluate()
         project.tasks.withType(KotlinCompile::class.java).configureEach { task ->
