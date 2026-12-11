@@ -30,7 +30,7 @@ object GenerateDescriptorRendererOptionsCopy {
 
         p.println("val copy = DescriptorRendererOptionsImpl()")
         val stub = DescriptorRendererOptionsImpl()
-        for (property in DescriptorRendererOptionsImpl::class.memberProperties) {
+        for (property in DescriptorRendererOptionsImpl::class.memberProperties.sortedBy { it.name }) {
             property.isAccessible = true
             if (property.getDelegate(stub) == null) continue
             check(!property.name.startsWith("is")) { "Fields named is* are not supported here yet: $property" }
