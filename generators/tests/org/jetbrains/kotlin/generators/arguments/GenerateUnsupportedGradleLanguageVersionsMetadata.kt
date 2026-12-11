@@ -1,6 +1,7 @@
 package org.jetbrains.kotlin.generators.arguments
 
 import org.jetbrains.kotlin.arguments.dsl.types.KotlinVersion as ArgsKotlinVersion
+import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 
@@ -9,6 +10,12 @@ fun main() {
 }
 
 private const val GRADLE_PLUGIN_SRC_DIR = "libraries/tools/kotlin-gradle-plugin/src/common/kotlin"
+
+/**
+ * Name of the matching Build Tools API `KotlinVersion` entry. Both enums are generated from this one.
+ */
+private val ArgsKotlinVersion.btaEntryName: String
+    get() = name.uppercase()
 
 fun generateUnsupportedGradleLanguageVersionsMetadata(withPrinterToFile: (targetFile: File, Printer.() -> Unit) -> Unit) {
     val targetFile = File(
@@ -22,17 +29,19 @@ fun generateUnsupportedGradleLanguageVersionsMetadata(withPrinterToFile: (target
         println()
         println("package org.jetbrains.kotlin.gradle.internal")
         println()
-        println("import org.jetbrains.kotlin.gradle.dsl.KotlinVersion")
+        println("import $BTA_KOTLIN_VERSION")
         println("import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion")
         println()
         println("internal object UnsupportedKotlinLanguageVersionsMetadata {")
         withIndent {
             println("internal class UnsupportedKotlinLanguageVersionMetadata(val deprecationVersion: KotlinToolingVersion, val removalVersion: KotlinToolingVersion?)")
             println()
+            val defaultLanguageVersion = ArgsKotlinVersion.entries.first { it.versionName == LanguageVersion.LATEST_STABLE.versionString }
+            println("internal val defaultLanguageVersion: KotlinVersion = KotlinVersion.${defaultLanguageVersion.btaEntryName}")
+            println()
             println("internal val unsupportedPerVersion: Map<KotlinVersion, UnsupportedKotlinLanguageVersionMetadata> = mapOf(")
             withIndent {
                 for (version in ArgsKotlinVersion.entries) {
-                    val gradleEnumName = "KOTLIN_" + version.versionName.replace('.', '_')
                     val meta = version.releaseVersionsMetadata
                     val deprecationVersion = meta.deprecatedVersion ?: continue
                     val removalVersion = meta.removedVersion
@@ -40,7 +49,7 @@ fun generateUnsupportedGradleLanguageVersionsMetadata(withPrinterToFile: (target
                     val removalVersionString =
                         removalVersion?.let { "KotlinToolingVersion(${removalVersion.major}, ${removalVersion.minor}, ${removalVersion.patch}, $lowestPossibleClassifier)" }
                     println(
-                        "KotlinVersion.$gradleEnumName to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(${deprecationVersion.major}, ${deprecationVersion.minor}, ${deprecationVersion.patch}, $lowestPossibleClassifier), $removalVersionString),"
+                        "KotlinVersion.${version.btaEntryName} to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(${deprecationVersion.major}, ${deprecationVersion.minor}, ${deprecationVersion.patch}, $lowestPossibleClassifier), $removalVersionString),"
                     )
                 }
             }

@@ -6,8 +6,22 @@
 package org.jetbrains.kotlin.gradle.dsl
 
 import org.gradle.api.provider.Provider
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
+import org.jetbrains.kotlin.gradle.utils.defaultKotlinVersion
+
+/**
+ * [KotlinCommonCompilerOptions.languageVersion] as the Build Tools API [KotlinVersion].
+ */
+internal val KotlinCommonCompilerOptions.btaLanguageVersion: Provider<KotlinVersion>
+    get() = languageVersion.map { it.toBtaKotlinVersion() }
+
+/**
+ * [KotlinCommonCompilerOptions.apiVersion] as the Build Tools API [KotlinVersion].
+ */
+internal val KotlinCommonCompilerOptions.btaApiVersion: Provider<KotlinVersion>
+    get() = apiVersion.map { it.toBtaKotlinVersion() }
 
 internal val KotlinCommonCompilerOptions.usesK2: Provider<Boolean>
-    get() = this.languageVersion
-        .orElse(KotlinVersion.DEFAULT)
-        .map { version -> version >= @Suppress("DEPRECATION") KotlinVersion.KOTLIN_2_0 }
+    get() = btaLanguageVersion
+        .map { version -> version >= KotlinVersion.V2_0 }
+        .orElse(defaultKotlinVersion >= KotlinVersion.V2_0)

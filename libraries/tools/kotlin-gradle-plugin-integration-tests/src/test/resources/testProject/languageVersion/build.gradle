@@ -1,4 +1,4 @@
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 
 plugins {
     id "org.jetbrains.kotlin.jvm"
@@ -11,7 +11,7 @@ repositories {
 
 compileKotlin {
     compilerOptions {
-        languageVersion = KotlinVersion.KOTLIN_2_4 // Latest stable minus 1.
-        apiVersion = KotlinVersion.KOTLIN_2_4 // Latest stable minus 1.
+        languageVersion = KotlinVersion.V2_4 // Latest stable minus 1.
+        apiVersion = KotlinVersion.V2_4 // Latest stable minus 1.
     }
 }

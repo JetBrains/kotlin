@@ -279,6 +279,108 @@ internal class CompilerOptionsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("sourceSetsKotlinDsl")
+    @DisplayName("KT-92076: Kotlin build scripts accept the Build Tools API KotlinVersion")
+    @JvmGradlePluginTests
+    @GradleTest
+    fun btaKotlinVersionInKotlinScript(gradleVersion: GradleVersion) {
+        project("sourceSetsKotlinDsl", gradleVersion) {
+            buildGradleKts.appendText(
+                //language=kotlin
+                """
+                |
+                |kotlin {
+                |    compilerOptions {
+                |        languageVersion = org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion.V2_4
+                |        apiVersion.set(provider { org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion.V2_3 })
+                |    }
+                |}
+                """.trimMargin()
+            )
+
+            build("compileKotlin") {
+                assertCompilerArguments(":compileKotlin", "-language-version 2.4", "-api-version 2.3")
+            }
+        }
+    }
+
+    @TestMetadata("simpleProject")
+    @DisplayName("KT-92076: Groovy build scripts still accept the deprecated KotlinVersion and its providers")
+    @JvmGradlePluginTests
+    @GradleTest
+    fun deprecatedKotlinVersionInGroovyScript(gradleVersion: GradleVersion) {
+        project("simpleProject", gradleVersion) {
+            buildGradle.appendText(
+                //language=Groovy
+                """
+                |
+                |kotlin {
+                |    compilerOptions {
+                |        languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
+                |        apiVersion = provider { org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3 }
+                |    }
+                |}
+                """.trimMargin()
+            )
+
+            build("compileKotlin") {
+                assertCompilerArguments(":compileKotlin", "-language-version 2.4", "-api-version 2.3")
+            }
+        }
+    }
+
+    @TestMetadata("sourceSetsKotlinDsl")
+    @DisplayName("KT-92076: Kotlin build scripts accept the Build Tools API KotlinVersion outside of the 'compilerOptions' block")
+    @JvmGradlePluginTests
+    @GradleTest
+    fun btaKotlinVersionInKotlinScriptOutsideOfBlock(gradleVersion: GradleVersion) {
+        project("sourceSetsKotlinDsl", gradleVersion) {
+            buildGradleKts.modify {
+                //language=kotlin
+                """
+                |import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
+                |import org.jetbrains.kotlin.gradle.dsl.assign
+                |import org.jetbrains.kotlin.gradle.dsl.set
+                |
+                |$it
+                |
+                |kotlin.compilerOptions.languageVersion = KotlinVersion.V2_4
+                |kotlin.compilerOptions.apiVersion.set(KotlinVersion.V2_3)
+                |kotlin.compilerOptions.progressiveMode = false
+                """.trimMargin()
+            }
+
+            build("compileKotlin") {
+                assertCompilerArguments(":compileKotlin", "-language-version 2.4", "-api-version 2.3")
+            }
+        }
+    }
+
+    @TestMetadata("simpleProject")
+    @DisplayName("KT-92076: Groovy build scripts accept the Build Tools API KotlinVersion")
+    @JvmGradlePluginTests
+    @GradleTest
+    fun btaKotlinVersionInGroovyScript(gradleVersion: GradleVersion) {
+        project("simpleProject", gradleVersion) {
+            buildGradle.appendText(
+                //language=Groovy
+                """
+                |
+                |kotlin {
+                |    compilerOptions {
+                |        languageVersion = org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion.V2_4
+                |        apiVersion = org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion.V2_3
+                |    }
+                |}
+                """.trimMargin()
+            )
+
+            build("compileKotlin") {
+                assertCompilerArguments(":compileKotlin", "-language-version 2.4", "-api-version 2.3")
+            }
+        }
+    }
+
     @TestMetadata("native-link-simple")
     @DisplayName("Should pass -progressive from compiler options DSL in native project")
     @NativeGradlePluginTests

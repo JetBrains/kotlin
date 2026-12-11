@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.gradle.experimental
 import org.gradle.api.logging.LogLevel
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.cli.common.arguments.*
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.util.parseCompilerArgumentsFromBuildOutput
@@ -258,19 +258,19 @@ class TryNextIT : KGPBaseTest() {
             gradleVersion,
         ) {
             enableTryNext()
-            val version = KotlinVersion.firstNonDeprecated
+            val version = LanguageVersion.FIRST_NON_DEPRECATED.toBtaKotlinVersion()
 
             buildGradle.appendText(
                 """
                 |
-                |kotlin.compilerOptions.languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.${version.name})
+                |kotlin.compilerOptions.languageVersion = org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion.${version.name}
                 """.trimMargin()
             )
 
             build("compileKotlin") {
                 assertTasksExecuted(":compileKotlin")
 
-                assertCompilerArgument(":compileKotlin", "-language-version ${version.version}")
+                assertCompilerArgument(":compileKotlin", "-language-version ${version.stringValue}")
             }
         }
     }
@@ -371,5 +371,5 @@ class TryNextIT : KGPBaseTest() {
         """.trimMargin()
     )
 
-    private val nextKotlinLanguageVersion = KotlinVersion.entries.first { it > KotlinVersion.DEFAULT }.version
+    private val nextKotlinLanguageVersion = LanguageVersion.entries.first { it > LanguageVersion.LATEST_STABLE }.versionString
 }

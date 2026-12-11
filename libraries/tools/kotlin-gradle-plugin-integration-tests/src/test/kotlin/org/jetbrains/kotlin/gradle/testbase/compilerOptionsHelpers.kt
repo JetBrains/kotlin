@@ -5,30 +5,16 @@
 
 package org.jetbrains.kotlin.gradle.testbase
 
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
-
-private val KotlinVersion.deprecationAnnotation: Deprecated?
-    get() = KotlinVersion::class.java
-        .getField(name)
-        .declaredAnnotations
-        .firstIsInstanceOrNull<Deprecated>()
-
-private val KotlinVersion.isSupported: Boolean
-    get() = deprecationAnnotation?.message?.startsWith("Unsupported") != true
-
-val KotlinVersion.Companion.firstSupported: KotlinVersion
-    get() = KotlinVersion.entries.first { it.isSupported }
-
-private val KotlinVersion.isDeprecated
-    get() = deprecationAnnotation != null
-
-val KotlinVersion.Companion.firstNonDeprecated: KotlinVersion
-    get() = KotlinVersion.entries.first { !it.isDeprecated }
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
+import org.jetbrains.kotlin.config.LanguageVersion
+import org.jetbrains.kotlin.gradle.utils.parseKotlinVersion
 
 /**
- * Retrieves the first Kotlin version that is both marked as deprecated and still supported.
+ * The first language version that is deprecated but still supported.
  */
-val KotlinVersion.Companion.firstDeprecatedSupported: KotlinVersion
-    get() = KotlinVersion.entries.firstOrNull { it.isSupported && it.isDeprecated }
-        ?: error("No deprecated-but-supported KotlinVersion exists")
+val LanguageVersion.Companion.firstDeprecatedSupported: LanguageVersion
+    get() = LanguageVersion.entries.firstOrNull { it.isDeprecated && !it.isUnsupported }
+        ?: error("No deprecated-but-supported language version exists")
+
+fun LanguageVersion.toBtaKotlinVersion(): KotlinVersion =
+    parseKotlinVersion(versionString)

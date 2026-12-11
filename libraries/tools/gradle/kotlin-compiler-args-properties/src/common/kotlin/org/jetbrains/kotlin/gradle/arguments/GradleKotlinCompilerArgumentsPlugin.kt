@@ -7,9 +7,9 @@ package org.jetbrains.kotlin.gradle.arguments
 
 import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionContainer
-import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.plugin.KotlinBasePlugin
@@ -75,11 +75,11 @@ class GradleKotlinCompilerArgumentsPlugin @Inject constructor(
     }
 
     private fun Project.projectLevelLanguageVersion(): Provider<KotlinVersion> {
-        return extensions.projectCompilerOptions()?.languageVersion ?: providers.provider { null }
+        return extensions.projectCompilerOptions()?.languageVersion?.map { it.toBtaKotlinVersion() } ?: providers.provider { null }
     }
 
     private fun Project.projectLevelApiVersion(): Provider<KotlinVersion> {
-        return extensions.projectCompilerOptions()?.apiVersion ?: providers.provider { null }
+        return extensions.projectCompilerOptions()?.apiVersion?.map { it.toBtaKotlinVersion() } ?: providers.provider { null }
     }
 
     private fun Project.configureKotlinOptions(
@@ -88,26 +88,18 @@ class GradleKotlinCompilerArgumentsPlugin @Inject constructor(
         shouldSetValue: Boolean = false,
         ignoreExtensionValue: Boolean = false,
     ) {
-        taskOptions.languageVersion.configureValue(
-            properties.kotlinLanguageVersion.run {
-                if (!ignoreExtensionValue) orElse(projectLevelLanguageVersion()) else this
-            },
-            shouldSetValue
-        )
-        taskOptions.apiVersion.configureValue(
-            properties.kotlinApiVersion.run {
-                if (!ignoreExtensionValue) orElse(projectLevelApiVersion()) else this
-            },
-            shouldSetValue
-        )
-    }
-
-    private fun <T : Any> Property<T>.configureValue(
-        source: Provider<T>,
-        shouldSetValue: Boolean
-    ): Property<T> = if (shouldSetValue) {
-        value(source)
-    } else {
-        convention(source)
+        val languageVersion = properties.kotlinLanguageVersion.run {
+            if (!ignoreExtensionValue) orElse(projectLevelLanguageVersion()) else this
+        }
+        val apiVersion = properties.kotlinApiVersion.run {
+            if (!ignoreExtensionValue) orElse(projectLevelApiVersion()) else this
+        }
+        if (shouldSetValue) {
+            taskOptions.languageVersion.set(languageVersion)
+            taskOptions.apiVersion.set(apiVersion)
+        } else {
+            taskOptions.languageVersion.convention(languageVersion)
+            taskOptions.apiVersion.convention(apiVersion)
+        }
     }
 }

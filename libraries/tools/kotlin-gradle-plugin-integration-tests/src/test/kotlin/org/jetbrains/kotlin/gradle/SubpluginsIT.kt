@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.gradle
 
 import org.gradle.util.GradleVersion
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.util.checkBytecodeContains
 import org.jetbrains.kotlin.test.TestMetadata
@@ -272,7 +272,7 @@ class SubpluginsIT : KGPBaseTest() {
     @DisplayName("KT-51378: Using 'kotlin-dsl' with latest plugin version in buildSrc module")
     @GradleWithCompilerVersionTest
     fun testBuildSrcKotlinDSL(gradleVersion: GradleVersion, compilerVersion: String) {
-        val languageVersionForBuildSrc = KotlinVersion.firstNonDeprecated.name
+        val languageVersionForBuildSrc = LanguageVersion.FIRST_NON_DEPRECATED.toBtaKotlinVersion().name
         project("buildSrcUsingKotlinCompilationAndKotlinPlugin", gradleVersion, compilerVersion = compilerVersion) {
             subProject("buildSrc").buildGradleKts.modify {
                 //language=kts
@@ -295,8 +295,10 @@ class SubpluginsIT : KGPBaseTest() {
                     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
                         // aligned with embedded Kotlin compiler: https://docs.gradle.org/current/userguide/compatibility.html#kotlin
                         // the hardcoded values are fine as this block (and the test) are checking some old Gradle functionality
-                        compilerOptions.apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.$languageVersionForBuildSrc)
-                        compilerOptions.languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.$languageVersionForBuildSrc)
+                        compilerOptions {
+                            apiVersion.set(org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion.$languageVersionForBuildSrc)
+                            languageVersion.set(org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion.$languageVersionForBuildSrc)
+                        }
                     }
                 }
                 

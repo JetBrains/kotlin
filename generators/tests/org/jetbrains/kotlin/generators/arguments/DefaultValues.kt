@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.gradle.dsl.JsMainFunctionExecutionMode
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
 import org.jetbrains.kotlin.gradle.dsl.JsSourceMapEmbedMode
 import org.jetbrains.kotlin.gradle.dsl.JsSourceMapNamesPolicy
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion as KotlinVersionDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode as JvmDefaultModeDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget as JvmTargetDsl
 import kotlin.reflect.KType
@@ -50,31 +49,33 @@ open class DefaultValues(
         toArgumentConverter = ".toTypedArray()"
     )
 
+    @Suppress("DEPRECATION") // Still the type of 'apiVersion' and 'languageVersion'
     object LanguageVersions : DefaultValues(
         "null",
-        typeOf<KotlinVersionDsl?>(),
+        typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion?>(),
         typeOf<String?>(),
         possibleValues = LanguageVersion.entries
             .filterNot { it.isUnsupported }
             .map { "\"${it.description}\"" },
         fromKotlinOptionConverterProp = """
-        if (this != null) ${typeOf<KotlinVersionDsl>()}.fromVersion(this) else null
+        if (this != null) ${typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion>()}.fromVersion(this) else null
         """.trimIndent(),
         toKotlinOptionConverterProp = """
         this?.version
         """.trimIndent()
     )
 
+    @Suppress("DEPRECATION") // Still the type of 'apiVersion' and 'languageVersion'
     object ApiVersions : DefaultValues(
         "null",
-        typeOf<KotlinVersionDsl?>(),
+        typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion?>(),
         typeOf<String?>(),
         possibleValues = LanguageVersion.entries
             .map(ApiVersion.Companion::createByLanguageVersion)
             .filterNot { it.isUnsupported }
             .map { "\"${it.description}\"" },
         fromKotlinOptionConverterProp = """
-        if (this != null) ${typeOf<KotlinVersionDsl>()}.fromVersion(this) else null
+        if (this != null) ${typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion>()}.fromVersion(this) else null
         """.trimIndent(),
         toKotlinOptionConverterProp = """
         this?.version

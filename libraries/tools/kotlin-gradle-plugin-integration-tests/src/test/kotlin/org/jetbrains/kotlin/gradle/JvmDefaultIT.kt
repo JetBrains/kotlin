@@ -10,10 +10,10 @@ import org.gradle.kotlin.dsl.kotlin
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.applyJvm
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -212,8 +212,8 @@ internal class JvmDefaultIT : KGPBaseTest() {
                 project.afterEvaluate {
                     project.tasks.named("compileKotlin", KotlinJvmCompile::class.java) {
                         it.compilerOptions {
-                            languageVersion.set(KotlinVersion.KOTLIN_2_3)
-                            apiVersion.set(KotlinVersion.KOTLIN_2_3)
+                            languageVersion.set(KotlinVersion.V2_3)
+                            apiVersion.set(KotlinVersion.V2_3)
                         }
                     }
                 }

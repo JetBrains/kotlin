@@ -12,8 +12,18 @@ internal abstract class KotlinCommonCompilerOptionsDefault @javax.inject.Inject 
     override val apiVersion: org.gradle.api.provider.Property<org.jetbrains.kotlin.gradle.dsl.KotlinVersion> =
         objectFactory.property(org.jetbrains.kotlin.gradle.dsl.KotlinVersion::class.java)
 
+    @Suppress("unused") // Used by Groovy build scripts
+    fun setApiVersion(version: org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion) {
+        apiVersion.set(version)
+    }
+
     override val languageVersion: org.gradle.api.provider.Property<org.jetbrains.kotlin.gradle.dsl.KotlinVersion> =
         objectFactory.property(org.jetbrains.kotlin.gradle.dsl.KotlinVersion::class.java)
+
+    @Suppress("unused") // Used by Groovy build scripts
+    fun setLanguageVersion(version: org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion) {
+        languageVersion.set(version)
+    }
 
     override val optIn: org.gradle.api.provider.ListProperty<kotlin.String> =
         objectFactory.listProperty(kotlin.String::class.java).convention(emptyList<String>())

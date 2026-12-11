@@ -10,6 +10,8 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 
+private const val REMOVAL_NOTICE = "Scheduled for removal in Kotlin 2.7."
+
 /**
  * ApiVersion and LanguageVersion are almost the same in the compiler api, so Gradle DSL options
  * exposes KotlinVersion that covers both of them.
@@ -19,12 +21,14 @@ internal fun generateKotlinVersion(
     filePrinter: (targetFile: File, Printer.() -> Unit) -> Unit
 ) {
     val kotlinVersionFqName = FqName("org.jetbrains.kotlin.gradle.dsl.KotlinVersion")
+    val latestStableSuffix = "${LanguageVersion.LATEST_STABLE.major}_${LanguageVersion.LATEST_STABLE.minor}"
     filePrinter(fileFromFqName(apiDir, kotlinVersionFqName)) {
         generateDeclaration(
-            modifiers = "enum class",
+            modifiers = "@Deprecated(\"Use '$BTA_KOTLIN_VERSION' instead, " +
+                    "for example 'V$latestStableSuffix' instead of 'KOTLIN_$latestStableSuffix'. $REMOVAL_NOTICE\")\nenum class",
             type = kotlinVersionFqName,
             afterType = "(val version: String)",
-            declarationKDoc = "@param version"
+            declarationKDoc = "@param version",
         ) {
             for (languageVersion in LanguageVersion.entries) {
                 val prefix = when {
@@ -43,6 +47,7 @@ internal fun generateKotlinVersion(
             println("companion object {")
             withIndent {
                 println("/***/")
+                println("@Deprecated(\"Find the '$BTA_KOTLIN_VERSION' entry with the same 'stringValue' instead. $REMOVAL_NOTICE\")")
                 println("@JvmStatic")
                 println("fun fromVersion(version: String): KotlinVersion =")
                 println("    KotlinVersion.values().firstOrNull { it.version == version }")
@@ -52,8 +57,9 @@ internal fun generateKotlinVersion(
                 println("        )")
                 println()
                 println("/***/")
+                println("@Deprecated(\"Leave 'apiVersion' and 'languageVersion' unset to use the compiler's default version. $REMOVAL_NOTICE\")")
                 println("@JvmStatic")
-                println("val DEFAULT = KOTLIN_${LanguageVersion.LATEST_STABLE.major}_${LanguageVersion.LATEST_STABLE.minor}")
+                println("val DEFAULT = KOTLIN_$latestStableSuffix")
             }
             println("}")
         }

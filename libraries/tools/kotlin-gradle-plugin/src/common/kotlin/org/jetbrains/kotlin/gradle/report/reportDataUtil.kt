@@ -12,7 +12,7 @@ import org.gradle.tooling.events.task.TaskSuccessResult
 import org.jetbrains.kotlin.build.report.metrics.*
 import org.jetbrains.kotlin.build.report.statistics.StatTag
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.report.data.BuildOperationRecord
 import org.jetbrains.kotlin.gradle.report.data.GradleCompileStatisticsData
 import java.util.concurrent.TimeUnit
@@ -91,7 +91,7 @@ internal fun prepareData(
         nonIncrementalAttributes = buildAttributes,
         hostName = BuildReportsService.hostName,
         kotlinVersion = kotlinVersion,
-        kotlinLanguageVersion = kotlinLanguageVersion?.version,
+        kotlinLanguageVersion = kotlinLanguageVersion?.stringValue,
         buildUuid = uuid,
         compilerArguments = collectCompilerArguments(buildOperationRecord),
         gcCountMetrics = buildMetrics.gcMetrics.asGcCountMap(),
@@ -195,7 +195,7 @@ private fun collectTaskRecordTags(
 
 private fun getLanguageVersionTag(languageVersion: KotlinVersion): StatTag {
     return when {
-        languageVersion < @Suppress("DEPRECATION") KotlinVersion.KOTLIN_2_0 -> StatTag.KOTLIN_1
+        languageVersion < KotlinVersion.V2_0 -> StatTag.KOTLIN_1
         else -> StatTag.KOTLIN_2
     }
 }

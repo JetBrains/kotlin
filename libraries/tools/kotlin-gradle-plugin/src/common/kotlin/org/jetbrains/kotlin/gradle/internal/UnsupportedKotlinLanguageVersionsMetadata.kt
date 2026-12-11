@@ -4,25 +4,27 @@
 
 package org.jetbrains.kotlin.gradle.internal
 
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 
 internal object UnsupportedKotlinLanguageVersionsMetadata {
     internal class UnsupportedKotlinLanguageVersionMetadata(val deprecationVersion: KotlinToolingVersion, val removalVersion: KotlinToolingVersion?)
 
+    internal val defaultLanguageVersion: KotlinVersion = KotlinVersion.V2_5
+
     internal val unsupportedPerVersion: Map<KotlinVersion, UnsupportedKotlinLanguageVersionMetadata> = mapOf(
-        KotlinVersion.KOTLIN_1_0 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 3, 0, "snapshot"), KotlinToolingVersion(1, 4, 0, "snapshot")),
-        KotlinVersion.KOTLIN_1_1 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 3, 0, "snapshot"), KotlinToolingVersion(1, 4, 0, "snapshot")),
-        KotlinVersion.KOTLIN_1_2 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 4, 0, "snapshot"), KotlinToolingVersion(1, 5, 0, "snapshot")),
-        KotlinVersion.KOTLIN_1_3 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 5, 0, "snapshot"), KotlinToolingVersion(1, 9, 0, "snapshot")),
-        KotlinVersion.KOTLIN_1_4 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 6, 0, "snapshot"), KotlinToolingVersion(2, 1, 0, "snapshot")),
-        KotlinVersion.KOTLIN_1_5 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 9, 0, "snapshot"), KotlinToolingVersion(2, 1, 0, "snapshot")),
-        KotlinVersion.KOTLIN_1_6 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 3, 0, "snapshot"), KotlinToolingVersion(2, 1, 0, "snapshot")),
-        KotlinVersion.KOTLIN_1_7 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 3, 0, "snapshot"), KotlinToolingVersion(2, 2, 0, "snapshot")),
-        KotlinVersion.KOTLIN_1_8 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(2, 2, 0, "snapshot"), KotlinToolingVersion(2, 3, 0, "snapshot")),
-        KotlinVersion.KOTLIN_1_9 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(2, 2, 0, "snapshot"), KotlinToolingVersion(2, 4, 0, "snapshot")),
-        KotlinVersion.KOTLIN_2_0 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(2, 3, 0, "snapshot"), KotlinToolingVersion(2, 5, 0, "snapshot")),
-        KotlinVersion.KOTLIN_2_1 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(2, 4, 0, "snapshot"), KotlinToolingVersion(2, 5, 0, "snapshot")),
-        KotlinVersion.KOTLIN_2_2 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(2, 5, 0, "snapshot"), null),
+        KotlinVersion.V1_0 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 3, 0, "snapshot"), KotlinToolingVersion(1, 4, 0, "snapshot")),
+        KotlinVersion.V1_1 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 3, 0, "snapshot"), KotlinToolingVersion(1, 4, 0, "snapshot")),
+        KotlinVersion.V1_2 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 4, 0, "snapshot"), KotlinToolingVersion(1, 5, 0, "snapshot")),
+        KotlinVersion.V1_3 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 5, 0, "snapshot"), KotlinToolingVersion(1, 9, 0, "snapshot")),
+        KotlinVersion.V1_4 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 6, 0, "snapshot"), KotlinToolingVersion(2, 1, 0, "snapshot")),
+        KotlinVersion.V1_5 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 9, 0, "snapshot"), KotlinToolingVersion(2, 1, 0, "snapshot")),
+        KotlinVersion.V1_6 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 3, 0, "snapshot"), KotlinToolingVersion(2, 1, 0, "snapshot")),
+        KotlinVersion.V1_7 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(1, 3, 0, "snapshot"), KotlinToolingVersion(2, 2, 0, "snapshot")),
+        KotlinVersion.V1_8 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(2, 2, 0, "snapshot"), KotlinToolingVersion(2, 3, 0, "snapshot")),
+        KotlinVersion.V1_9 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(2, 2, 0, "snapshot"), KotlinToolingVersion(2, 4, 0, "snapshot")),
+        KotlinVersion.V2_0 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(2, 3, 0, "snapshot"), KotlinToolingVersion(2, 5, 0, "snapshot")),
+        KotlinVersion.V2_1 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(2, 4, 0, "snapshot"), KotlinToolingVersion(2, 5, 0, "snapshot")),
+        KotlinVersion.V2_2 to UnsupportedKotlinLanguageVersionMetadata(KotlinToolingVersion(2, 5, 0, "snapshot"), null),
     )
 }

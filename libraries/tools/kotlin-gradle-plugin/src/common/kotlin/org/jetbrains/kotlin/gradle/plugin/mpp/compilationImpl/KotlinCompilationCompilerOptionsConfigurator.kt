@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl
 
 import org.gradle.api.Project
 import org.gradle.api.provider.Provider
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.dsl.KotlinNativeCompilerOptionsHelper
@@ -14,6 +15,7 @@ import org.jetbrains.kotlin.gradle.internal.targetCompilerOptions
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.factory.KotlinCompilationImplFactory
 import org.jetbrains.kotlin.gradle.plugin.mpp.moduleNameForCompilation
+import org.jetbrains.kotlin.gradle.utils.defaultKotlinVersion
 import org.jetbrains.kotlin.gradle.utils.jvmModuleName
 import org.jetbrains.kotlin.gradle.utils.mapOrNull
 import org.jetbrains.kotlin.gradle.utils.moduleName
@@ -73,11 +75,11 @@ internal object KotlinCompilationCompilerOptionsFromTargetConfigurator : KotlinC
     ) {
         val compilerLanguageLevel = project.compilerVersionLanguageLevel()
         compilerOptions.languageVersion.convention(
-            targetCompilerOptions.languageVersion.orElse(compilerLanguageLevel)
+            targetCompilerOptions.btaLanguageVersion.orElse(compilerLanguageLevel)
         )
         compilerOptions.apiVersion.convention(
-            targetCompilerOptions.apiVersion.orElse(
-                compilerLanguageLevel.zip(compilerOptions.languageVersion, ::defaultApiLevel)
+            targetCompilerOptions.btaApiVersion.orElse(
+                compilerLanguageLevel.zip(compilerOptions.btaLanguageVersion, ::defaultApiLevel)
             )
         )
     }
@@ -90,8 +92,8 @@ internal object KotlinCompilationCompilerOptionsFromTargetConfigurator : KotlinC
     private fun Project.compilerVersionLanguageLevel(): Provider<KotlinVersion> =
         kotlinExtension.compilerVersion.mapOrNull(providers) { compilerVersion ->
             KotlinVersion.entries
-                .firstOrNull { compilerVersion.startsWith("${it.version}.") }
-                ?.takeIf { it != KotlinVersion.DEFAULT }
+                .firstOrNull { compilerVersion.startsWith("${it.stringValue}.") }
+                ?.takeIf { it != defaultKotlinVersion }
         }
 
     private fun DecoratedKotlinCompilation<*>.useTargetJsCompilerOptionsAsConvention(
