@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.fir.types.toRegularClassSymbol
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.callableIdForConstructor
 import org.jetbrains.kotlin.types.Variance
@@ -184,7 +185,8 @@ private fun FirConstructor.tryPopulatingNoArgDelegatingConstructorCall(session: 
 public fun FirClassSymbol<*>.tryGeneratingNoArgDelegatingConstructorCall(session: FirSession): FirDelegatedConstructorCall? {
     return buildDelegatedConstructorCall {
         val superClassSymbol = getSuperClassSymbolOrAny(session) ?: return null
-        constructedTypeRef = superClassSymbol.defaultType().toFirResolvedTypeRef()
+        constructedTypeRef = resolvedSuperTypeRefs.firstOrNull { it.toRegularClassSymbol(session) == superClassSymbol }
+            ?: session.builtinTypes.anyType
         val superConstructorSymbol = superClassSymbol.declaredMemberScope(session, memberRequiredPhase = null)
             .getDeclaredConstructors()
             .firstOrNull { it.valueParameterSymbols.isEmpty() } ?: return null
