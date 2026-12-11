@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.test.testFramework.disposeRootDisposable
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeFalse
@@ -115,6 +116,35 @@ class NioRootEntriesLifecycleTest {
             disposeRootDisposable(disposable)
         }
         assertFalse(archives.isOpen(jar), "disposing the last environment releases the archive")
+    }
+
+    @Test
+    fun disposingPipelineEnvironmentKeepsArchivesOfOtherEnvironments() {
+        val jar = jarWithClass()
+        val disposable = Disposer.newDisposable()
+        val otherDisposable = Disposer.newDisposable()
+        try {
+            val configuration = configuration(jar).apply { testEnvironment = true }
+            val projectEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+            val otherEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(
+                configuration(jar).apply { testEnvironment = true },
+                otherDisposable,
+            )
+
+            val classpathEnvironment = checkNotNull(projectEnvironment.classpathEnvironment)
+            assertSame(
+                classpathEnvironment.kotlinClassFinderFactory,
+                projectEnvironment.project.getService(VirtualFileFinderFactory::class.java),
+            )
+            readClass(jar, projectEnvironment.project)
+
+            Disposer.dispose(disposable)
+            assertTrue(applicationArchives.isOpen(jar), "disposing one of the environments keeps the shared archive open")
+            readClass(jar, otherEnvironment.project)
+        } finally {
+            disposeRootDisposable(disposable)
+            disposeRootDisposable(otherDisposable)
+        }
     }
 
     @Test
