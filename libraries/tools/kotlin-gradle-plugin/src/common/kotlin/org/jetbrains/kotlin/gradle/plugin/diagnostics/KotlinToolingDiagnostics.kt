@@ -2165,11 +2165,11 @@ internal object KotlinToolingDiagnostics {
         ) = build {
             title("FIR based incremental compilation Kotlin version 1.x compatibility")
                 .description {
-                    "FIR based incremental compilation is enabled for '$taskPath'" +
-                            " alongside with '${languageVersion.version}' Kotlin language version."
+                    "FIR based incremental compilation is enabled for '$taskPath'," +
+                            " but 'compilerOptions.languageVersion' is set to '${languageVersion.version}'."
                 }
                 .solution {
-                    "Please update Kotlin language version in your build scripts at least to 2.0"
+                    "Set 'compilerOptions.languageVersion' to 2.0 or higher."
                 }
         }
     }
@@ -2445,12 +2445,13 @@ internal object KotlinToolingDiagnostics {
 
         operator fun invoke(versionMetadata: List<VersionMetadata>, nonDeprecatedVersion: KotlinVersion?): ToolingDiagnostic {
             val level = versionMetadata.maxOfOrNull { it.languageVersionUnsupportedLevel }
+            val accessors = versionMetadata.joinToString(" and ") { "`compilerOptions.${it.accessor}`" }
             return build(severity = level) {
                 title("Unsupported Kotlin plugin version")
                     .description {
                         val isPlural = versionMetadata.size > 1
                         val entries = versionMetadata.joinToString("\n") { meta ->
-                            "|- ${meta.type} version: ${meta.version.version}"
+                            "|- ${meta.type} version: ${meta.version.version} (set via `compilerOptions.${meta.accessor}`)"
                         }
 
                         val overrideHint = nonDeprecatedVersion?.let { version ->
@@ -2469,7 +2470,7 @@ internal object KotlinToolingDiagnostics {
                                 """.trimMargin()
 
                             "\n\n" + """
-                                |You can configure your module to use ${version.version} or higher overriding `kotlin-dsl` behavior using a following snippet:
+                                |You can set $accessors to ${version.version} or higher, overriding `kotlin-dsl` behavior, with the following snippet:
                                 |$configureSnippet
                                 |Note that this may lead to some hard to predict behavior and in general should be avoided, see documentation for more information.
                             """.trimMargin()
@@ -2492,7 +2493,7 @@ internal object KotlinToolingDiagnostics {
                         listOfNotNull(
                             "Do not use `kotlin(jvm)` explicitly in this module and allow `kotlin-dsl` to auto-provide a compatible version on its own. If you prefer staying explicit, consider using the `embeddedKotlinVersion` constant.",
                             "Do not use `kotlin-dsl` in this module.",
-                            nonDeprecatedVersion?.let { "Configure your module to use ${it.version} or higher overriding `kotlin-dsl` behavior (unrecommended)." },
+                            nonDeprecatedVersion?.let { "Set $accessors to ${it.version} or higher to override `kotlin-dsl` behavior (not recommended)." },
                         )
                     }
                     .documentationLink(URI("https://kotl.in/gradle/kotlin-dsl-version-compatibility"))
