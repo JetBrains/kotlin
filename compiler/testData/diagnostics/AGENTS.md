@@ -47,7 +47,7 @@ Diagnostic assertions are placed inline around the code that should produce them
 
 Find this out first: it decides how the test data is updated.
 
-**Managed tests** are updated and checked only with the [wrapper script](../../../analysis/AGENTS.md#working-with-test-data) of the
+**Managed tests** are updated and checked only with the [wrapper](../../../analysis/AGENTS.md#working-with-test-data) of the
 [test data manager](../../../analysis/test-data-manager/README.md): `update` writes their test data, `check` only compares it. `--path`
 picks the modules, so one run covers the compiler and the LL tests of a file:
 
@@ -103,7 +103,7 @@ writes the file it read even where a managed test reads it too, e.g., a `.kt` fi
 3. **Run `update`** on the new file, in [the order of the runs](#which-tests-read-a-test-data-file) (if only unmanaged suites read it, run
    them instead and skip to step 7):
    ```bash
-   python3 analysis/test-data-manager/test-data-manager.py update --path compiler/testData/diagnostics/tests/resolve/problems/myTest.kt
+   analysis/test-data-manager/test-data-manager update --path compiler/testData/diagnostics/tests/resolve/problems/myTest.kt
    ```
    It writes the diagnostic markers into the `.kt` file, and creates the variants and dumps whose output differs. The phased compiler
    tests also write the `GENERATED_FIR_TAGS` footer and `RUN_PIPELINE_TILL`, see [Phases](#phases).

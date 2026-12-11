@@ -82,7 +82,7 @@ If you're not sure about the area, ask the user.
 
 Managed test data (most of `analysis/`, `compiler/psi/psi-impl`, and the diagnostic test data of the compiler and its
 plugins) is checked and updated only with
-`python3 analysis/test-data-manager/test-data-manager.py check|update --path <dir-or-file>`, never with the commands below;
+`analysis/test-data-manager/test-data-manager check|update --path <dir-or-file>`, never with the commands below;
 see [Working with Test Data](../analysis/AGENTS.md#working-with-test-data).
 
 Use `-q` (quiet) flag to reduce output noise. Example of commands for areas WITHOUT specialized tooling:
