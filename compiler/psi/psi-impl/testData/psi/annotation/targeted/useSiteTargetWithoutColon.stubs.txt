@@ -14,12 +14,24 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=UseSiteTargetWithoutColonKt]
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=Foo]
   CLASS[classId=/WithoutBody, fqName=WithoutBody, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=WithoutBody, superNames=[]]
-  MODIFIER_LIST[]
   CLASS[classId=/AfterClassWithoutBody, fqName=AfterClassWithoutBody, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AfterClassWithoutBody, superNames=[]]
+    MODIFIER_LIST[]
+      ANNOTATION_ENTRY[hasValueArguments=false, shortName=Foo]
+        ANNOTATION_TARGET[useSiteTarget=FIELD]
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Foo]
   PROPERTY[fqName=topLevelProperty, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=false, isExtension=false, isTopLevel=true, isVar=false, name=topLevelProperty]
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
-  MODIFIER_LIST[]
   FUNCTION[fqName=afterTopLevelProperty, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=afterTopLevelProperty]
+    MODIFIER_LIST[]
+      ANNOTATION_ENTRY[hasValueArguments=false, shortName=Foo]
+        ANNOTATION_TARGET[useSiteTarget=PROPERTY_GETTER]
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Foo]
     VALUE_PARAMETER_LIST
   CLASS[classId=/Members, fqName=Members, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Members, superNames=[]]
     CLASS_BODY
@@ -35,8 +47,14 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=UseSiteTargetWithoutColonKt]
                   REFERENCE_EXPRESSION[referencedName=Foo]
       PROPERTY[fqName=Members.memberProperty, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=false, isExtension=false, isTopLevel=false, isVar=false, name=memberProperty]
         INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
-      MODIFIER_LIST[]
       FUNCTION[fqName=Members.afterMemberProperty, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=afterMemberProperty]
+        MODIFIER_LIST[]
+          ANNOTATION_ENTRY[hasValueArguments=false, shortName=Foo]
+            ANNOTATION_TARGET[useSiteTarget=PROPERTY_SETTER]
+            CONSTRUCTOR_CALLEE
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=Foo]
         VALUE_PARAMETER_LIST
   FUNCTION[fqName=local, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=local]
     VALUE_PARAMETER_LIST

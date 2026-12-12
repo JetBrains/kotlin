@@ -1,2 +1,0 @@
-Type text mismatch: PSI: Ann<@get, stub-based: Ann<get>
-Type text mismatch: PSI: Ann<@get, stub-based: Ann<get>
