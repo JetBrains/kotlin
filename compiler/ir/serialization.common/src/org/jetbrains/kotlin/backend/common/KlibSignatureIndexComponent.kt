@@ -16,9 +16,7 @@ import org.jetbrains.kotlin.library.writer.KlibWriter
 import org.jetbrains.kotlin.library.writer.KlibWriterSpec
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
-import kotlin.io.path.exists
 import kotlin.io.path.outputStream
-import kotlin.io.path.readBytes
 
 /**
  * A special component that provides access to the IR signature index.
@@ -42,7 +40,7 @@ interface KlibSignatureIndexComponent : KlibComponent {
          * Therefore, no data availability check is performed in this method and the component is always created unconditionally.
          */
         override fun createComponentIfDataInKlibIsAvailable(layoutReader: KlibLayoutReader<KlibSignatureIndexComponentLayout>): KlibSignatureIndexComponent? =
-            if (layoutReader.readInPlaceOrFallback(false) { it.signatureIndexFile.exists() }) KlibSignatureIndexComponentImpl(layoutReader) else null
+            if (layoutReader.hasEntry { signatureIndexFile }) KlibSignatureIndexComponentImpl(layoutReader) else null
     }
 }
 
@@ -118,7 +116,7 @@ private class KlibSignatureIndexComponentImpl(
 ) : KlibSignatureIndexComponent {
 
     private val signatures: Pair<Set<IdSignature>, Set<IdSignature>> by lazy {
-        layoutReader.readInPlace { deserializeSignaturesIndex(it.signatureIndexFile.readBytes()) }
+        deserializeSignaturesIndex(layoutReader.readEntryBytes { signatureIndexFile })
     }
 
     override val exportedTopLevelSignatures: Set<IdSignature>

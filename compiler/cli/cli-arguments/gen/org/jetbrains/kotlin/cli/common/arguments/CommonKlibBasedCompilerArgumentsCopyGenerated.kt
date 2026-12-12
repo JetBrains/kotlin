@@ -19,6 +19,7 @@ fun copyCommonKlibBasedCompilerArguments(from: CommonKlibBasedCompilerArguments,
     to.partialLinkageMode = from.partialLinkageMode
     to.relativePathBases = from.relativePathBases.copyOf()
     to.skipLibrarySpecialCompatibilityChecks = from.skipLibrarySpecialCompatibilityChecks
+    to.useFastKlibFileSystem = from.useFastKlibFileSystem
 
     return to
 }

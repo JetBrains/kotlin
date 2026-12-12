@@ -407,6 +407,30 @@ class ZipFileSystemCacheableAccessorTest {
         assertThrows<IllegalArgumentException> { ZipFileSystemCacheableAccessor(cacheLimit = -1) }
     }
 
+    @Test
+    fun `unbounded cache limit uses bounded initial capacity and reads cleanly`() {
+        val zip = createZip("unbounded", mapOf(ENTRY to "content"))
+        val unbounded = ZipFileSystemCacheableAccessor(cacheLimit = Int.MAX_VALUE)
+        try {
+            unbounded.withZipFileSystem(zip) { fs ->
+                assertEquals("content", fs.getPath(ENTRY).readText())
+            }
+        } finally {
+            unbounded.reset()
+        }
+    }
+
+    @Test
+    fun `clampToOpenFileDescriptorBudget enforces headroom and fallback`() {
+        assertEquals(0, ZipFileSystemCacheableAccessor.clampToOpenFileDescriptorBudget(0, maxOpenFileDescriptors = 1024L))
+        assertEquals(500, ZipFileSystemCacheableAccessor.clampToOpenFileDescriptorBudget(8192, maxOpenFileDescriptors = null))
+        assertEquals(200, ZipFileSystemCacheableAccessor.clampToOpenFileDescriptorBudget(200, maxOpenFileDescriptors = null))
+        assertEquals(768, ZipFileSystemCacheableAccessor.clampToOpenFileDescriptorBudget(8192, maxOpenFileDescriptors = 1024L))
+        assertEquals(128, ZipFileSystemCacheableAccessor.clampToOpenFileDescriptorBudget(8192, maxOpenFileDescriptors = 256L))
+        assertEquals(1, ZipFileSystemCacheableAccessor.clampToOpenFileDescriptorBudget(8192, maxOpenFileDescriptors = 64L))
+        assertEquals(8192, ZipFileSystemCacheableAccessor.clampToOpenFileDescriptorBudget(8192, maxOpenFileDescriptors = Long.MAX_VALUE))
+    }
+
     private fun createZipInOwnDirectory(name: String): Path =
         createZip(tempDir.resolve("$name-archive").createDirectories().resolve("$name.zip"), mapOf(ENTRY to "content"))
 

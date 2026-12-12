@@ -152,13 +152,31 @@ The only observable effect is that a custom ABI version is written to KLIB manif
 
     compilerArgument {
         name = "Xklib-zip-file-accessor-cache-limit"
-        description = "Maximum number of klibs that can be cached during compilation. Default is 64.".asReleaseDependent()
+        description = ReleaseDependent(
+            current = "Maximum number of klibs that can be cached during compilation. Default is unbounded.",
+            KotlinReleaseVersion.v2_3_0..KotlinReleaseVersion.v2_5_0 to
+                "Maximum number of klibs that can be cached during compilation. Default is 64."
+        )
         valueType = IntType(
-            defaultValue = 64.asReleaseDependent()
+            defaultValue = ReleaseDependent(
+                current = Int.MAX_VALUE,
+                KotlinReleaseVersion.v2_3_0..KotlinReleaseVersion.v2_5_0 to 64,
+            )
         )
 
         lifecycle(
             introducedVersion = KotlinReleaseVersion.v2_3_0
+        )
+    }
+
+    compilerArgument {
+        name = "Xuse-fast-klib-file-system"
+        compilerName = "useFastKlibFileSystem"
+        description = "Use fast memory-mapped KLIB file system accessor for reading KLIB archives. Enabled by default.".asReleaseDependent()
+        valueType = BooleanType.defaultTrue
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20,
         )
     }
 

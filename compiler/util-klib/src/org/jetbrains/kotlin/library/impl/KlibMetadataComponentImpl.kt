@@ -11,12 +11,6 @@ import org.jetbrains.kotlin.library.components.KlibMetadataComponentLayout
 import org.jetbrains.kotlin.library.components.KlibMetadataConstants.KLIB_METADATA_FILE_EXTENSION_WITH_DOT
 import org.jetbrains.kotlin.library.components.KlibMetadataConstants.KLIB_NONROOT_PACKAGE_FRAGMENT_FOLDER_PREFIX
 import org.jetbrains.kotlin.library.components.KlibMetadataConstants.KLIB_ROOT_PACKAGE_FRAGMENT_FOLDER_NAME
-import kotlin.io.path.Path
-import kotlin.io.path.exists
-import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.name
-import kotlin.io.path.pathString
-import kotlin.io.path.readBytes
 
 /**
  * The default implementation of [KlibMetadataComponent].
@@ -26,40 +20,38 @@ internal class KlibMetadataComponentImpl(
 ) : KlibMetadataComponent {
 
     override val moduleHeaderData: ByteArray?
-        get() = layoutReader.readInPlace {
-            it.moduleHeaderFile.takeIf { file -> file.exists() }?.readBytes()
-        }
+        get() = if (layoutReader.hasEntry { moduleHeaderFile }) layoutReader.readEntryBytes { moduleHeaderFile } else null
 
-    override fun getPackageFragmentNames(packageFqName: String) = layoutReader.readInPlace { layout ->
-        val fileList: List<String> = layout.getPackageFragmentsDir(packageFqName).listDirectoryEntries().mapNotNull { file ->
-            file.name
+    override fun getPackageFragmentNames(packageFqName: String): Set<String> {
+        val entryNames = layoutReader.listEntryNames { getPackageFragmentsDir(packageFqName) }
+        val fileList: List<String> = entryNames.mapNotNull { name ->
+            name
                 .substringBeforeLast(KLIB_METADATA_FILE_EXTENSION_WITH_DOT, missingDelimiterValue = "")
                 .takeIf { it.isNotEmpty() }
         }
 
-        fileList.toSortedSet().also { fileSet ->
+        return fileList.toSortedSet().also { fileSet ->
             check(fileSet.size == fileList.size) {
                 "Duplicated names: ${fileList.groupingBy { it }.eachCount().filter { (_, count) -> count > 1 }}"
             }
         }
     }
 
-    override fun getPackageFragment(packageFqName: String, fragmentName: String) = layoutReader.readInPlace {
-        it.getPackageFragmentFile(packageFqName, fragmentName).readBytes()
-    }
+    override fun getPackageFragment(packageFqName: String, fragmentName: String): ByteArray =
+        layoutReader.readEntryBytes {
+            getPackageFragmentFile(packageFqName, fragmentName)
+        }
 
     override fun getPackageNames(): Set<String> {
-        return layoutReader.readInPlace { layout ->
-            layout.metadataDir.listDirectoryEntries()
-                .mapNotNullTo(mutableSetOf()) {
-                    when {
-                        it.name.startsWith(KLIB_ROOT_PACKAGE_FRAGMENT_FOLDER_NAME) -> ""
-                        it.name.startsWith(KLIB_NONROOT_PACKAGE_FRAGMENT_FOLDER_PREFIX) -> {
-                            it.name.removePrefix(KLIB_NONROOT_PACKAGE_FRAGMENT_FOLDER_PREFIX).trimEnd('/')
-                        }
-                        else -> null
+        return layoutReader.listEntryNames { metadataDir }
+            .mapNotNullTo(mutableSetOf()) { entryName ->
+                when {
+                    entryName.startsWith(KLIB_ROOT_PACKAGE_FRAGMENT_FOLDER_NAME) -> ""
+                    entryName.startsWith(KLIB_NONROOT_PACKAGE_FRAGMENT_FOLDER_PREFIX) -> {
+                        entryName.removePrefix(KLIB_NONROOT_PACKAGE_FRAGMENT_FOLDER_PREFIX).trimEnd('/')
                     }
+                    else -> null
                 }
-        }
+            }
     }
 }

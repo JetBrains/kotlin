@@ -12147,8 +12147,14 @@
                                 "shortName": null,
                                 "deprecatedName": null,
                                 "description": {
-                                    "current": "Maximum number of klibs that can be cached during compilation. Default is 64.",
-                                    "valueInVersions": []
+                                    "current": "Maximum number of klibs that can be cached during compilation. Default is unbounded.",
+                                    "valueInVersions": [
+                                        {
+                                            "minReleaseVersion": "2.3.0",
+                                            "maxReleaseVersion": "2.5.0",
+                                            "value": "Maximum number of klibs that can be cached during compilation. Default is 64."
+                                        }
+                                    ]
                                 },
                                 "delimiter": null,
                                 "affectsCompilationOutcome": true,
@@ -12160,8 +12166,14 @@
                                         "valueInVersions": []
                                     },
                                     "defaultValue": {
-                                        "current": 64,
-                                        "valueInVersions": []
+                                        "current": 2147483647,
+                                        "valueInVersions": [
+                                            {
+                                                "minReleaseVersion": "2.3.0",
+                                                "maxReleaseVersion": "2.5.0",
+                                                "value": 64
+                                            }
+                                        ]
                                     }
                                 },
                                 "valueDescription": {
@@ -12181,8 +12193,14 @@
                                         "valueInVersions": []
                                     },
                                     "defaultValue": {
-                                        "current": 64,
-                                        "valueInVersions": []
+                                        "current": 2147483647,
+                                        "valueInVersions": [
+                                            {
+                                                "minReleaseVersion": "2.3.0",
+                                                "maxReleaseVersion": "2.5.0",
+                                                "value": 64
+                                            }
+                                        ]
                                     }
                                 },
                                 "deprecatedMessage": null
@@ -12334,6 +12352,51 @@
                                     },
                                     "defaultValue": {
                                         "current": false,
+                                        "valueInVersions": []
+                                    }
+                                },
+                                "deprecatedMessage": null
+                            },
+                            {
+                                "name": "Xuse-fast-klib-file-system",
+                                "shortName": null,
+                                "deprecatedName": null,
+                                "description": {
+                                    "current": "Use fast memory-mapped KLIB file system accessor for reading KLIB archives. Enabled by default.",
+                                    "valueInVersions": []
+                                },
+                                "delimiter": null,
+                                "affectsCompilationOutcome": true,
+                                "restrictedToCompilerPhase": null,
+                                "valueType": {
+                                    "type": "org.jetbrains.kotlin.arguments.dsl.types.BooleanType",
+                                    "isNullable": {
+                                        "current": false,
+                                        "valueInVersions": []
+                                    },
+                                    "defaultValue": {
+                                        "current": true,
+                                        "valueInVersions": []
+                                    }
+                                },
+                                "valueDescription": {
+                                    "current": null,
+                                    "valueInVersions": []
+                                },
+                                "releaseVersionsMetadata": {
+                                    "introducedVersion": "2.5.20",
+                                    "stabilizedVersion": null,
+                                    "deprecatedVersion": null,
+                                    "removedVersion": null
+                                },
+                                "argumentType": {
+                                    "type": "org.jetbrains.kotlin.arguments.dsl.types.BooleanType",
+                                    "isNullable": {
+                                        "current": false,
+                                        "valueInVersions": []
+                                    },
+                                    "defaultValue": {
+                                        "current": true,
                                         "valueInVersions": []
                                     }
                                 },
