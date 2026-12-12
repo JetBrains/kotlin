@@ -1,0 +1,27 @@
+KaType
+KaUsualClassType:
+  abbreviation: null
+  annotations: [
+    MyAnno3()
+      psi: null
+    MyAnno2()
+      psi: null
+    MyAnno1()
+      psi: null
+  ]
+  classId: A
+  qualifiers: [
+    KaResolvedClassTypeQualifier:
+      name: A
+      symbol: KaNamedClassSymbol(A)
+      typeArguments: []
+  ]
+  symbol: KaNamedClassSymbol(A)
+  typeArguments: []
+  isMarkedNullable: false
+  isNullable: false
+  hasFlexibleNullability: false
+  isRaw: false
+
+Rendered type:
+@MyAnno3 @MyAnno2 @MyAnno1 A
