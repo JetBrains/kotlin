@@ -2010,6 +2010,18 @@ public class CompiledJvmStubsTestGenerated extends AbstractCompiledJvmStubsTest 
         run("onAll.kt");
       }
 
+      @Test
+      @TestMetadata("useSiteTargetWithoutColon.kt")
+      public void testUseSiteTargetWithoutColon() {
+        run("useSiteTargetWithoutColon.kt");
+      }
+
+      @Test
+      @TestMetadata("useSiteTargetWithoutColonAtFileStart.kt")
+      public void testUseSiteTargetWithoutColonAtFileStart() {
+        run("useSiteTargetWithoutColonAtFileStart.kt");
+      }
+
       @Nested
       @TestMetadata("compiler/psi/psi-impl/testData/psi/annotation/targeted/onField")
       @TestDataPath("$PROJECT_ROOT")
