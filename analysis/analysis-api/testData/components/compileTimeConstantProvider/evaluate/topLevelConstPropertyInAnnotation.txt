@@ -1,0 +1,11 @@
+expression: VALUE
+
+constant: 5
+constantValueKind: IntValue
+constantValueSource: REFERENCE_EXPRESSION
+constantValueSourceText: VALUE
+
+annotationValue: 5
+annotationValueKind: ConstantValue
+annotationValueSource: REFERENCE_EXPRESSION
+annotationValueSourceText: VALUE

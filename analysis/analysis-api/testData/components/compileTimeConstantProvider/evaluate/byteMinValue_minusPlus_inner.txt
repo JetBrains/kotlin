@@ -1,5 +1,11 @@
 expression: +128
+
 constant: 128
 constantValueKind: IntValue
 constantValueSource: PREFIX_EXPRESSION
 constantValueSourceText: +128
+
+annotationValue: 128
+annotationValueKind: ConstantValue
+annotationValueSource: PREFIX_EXPRESSION
+annotationValueSourceText: +128

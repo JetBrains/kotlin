@@ -1,5 +1,11 @@
 expression: 9.5 + 1.5 == 11.0
+
 constant: true
 constantValueKind: BooleanValue
 constantValueSource: BINARY_EXPRESSION
 constantValueSourceText: 9.5 + 1.5 == 11.0
+
+annotationValue: true
+annotationValueKind: ConstantValue
+annotationValueSource: BINARY_EXPRESSION
+annotationValueSourceText: 9.5 + 1.5 == 11.0

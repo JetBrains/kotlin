@@ -29,7 +29,7 @@ public fun getApiKClassOf(value: Any): KClass<*> {
     val matchingClassesRanking = matchingClasses
         .associateWith { matchingClassSet.intersect(it.allSuperclassesNoReflect).size }
 
-    // Find supertypes with the highest number of frontend-independent supertypes
+    // Find supertypes with the highest number of API supertypes
     // It means more specific classes will be selected (such as KaClassSymbol instead of KaSymbol)
     val minSupertypeCount = matchingClassesRanking.maxOf { it.value }
 

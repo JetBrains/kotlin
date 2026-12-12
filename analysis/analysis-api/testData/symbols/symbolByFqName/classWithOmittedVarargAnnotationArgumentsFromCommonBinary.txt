@@ -1,0 +1,41 @@
+KaNamedClassSymbol:
+  anchorPsi: KtClass
+  annotations: [
+    lib/KtVararg(value = [])
+      psi: null
+    lib/KtVarargWithDefault()
+      psi: null
+    lib/Outer(inner = lib/KtVararg(value = [], ))
+      psi: null
+  ]
+  classId: lib/Foo
+  classKind: CLASS
+  companionObject: null
+  contextReceivers: []
+  isActual: false
+  isData: false
+  isExpect: false
+  isExternal: false
+  isFun: false
+  isInline: false
+  isInner: false
+  isValue: false
+  location: TOP_LEVEL
+  modality: FINAL
+  name: Foo
+  origin: LIBRARY
+  psi: KtClass
+  realPsi: KtClass
+  superTypes: [
+    KaUsualClassType:
+      annotations: []
+      typeArguments: []
+      type: kotlin/Any
+  ]
+  typeParameters: []
+  visibility: PUBLIC
+  getContainingFileSymbol: null
+  getContainingModule: KaLibraryModule "Library lib"
+  applicableAnnotationTargets: null
+  deprecation: null
+  importableFqName: lib.Foo

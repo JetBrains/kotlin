@@ -63,6 +63,18 @@ public class FirIdeDependentAnalysisSourceLikeModuleCompileTimeConstantEvaluator
   }
 
   @Test
+  @TestMetadata("arrayLiteralInAnnotationParameterDefaultValue.kt")
+  public void testArrayLiteralInAnnotationParameterDefaultValue() {
+    run("arrayLiteralInAnnotationParameterDefaultValue.kt");
+  }
+
+  @Test
+  @TestMetadata("arrayOfCallInAnnotation.kt")
+  public void testArrayOfCallInAnnotation() {
+    run("arrayOfCallInAnnotation.kt");
+  }
+
+  @Test
   @TestMetadata("arrayWithInc.kt")
   public void testArrayWithInc() {
     run("arrayWithInc.kt");
@@ -72,6 +84,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleCompileTimeConstantEvaluator
   @TestMetadata("backingFieldAccessInPropertySetter.kt")
   public void testBackingFieldAccessInPropertySetter() {
     run("backingFieldAccessInPropertySetter.kt");
+  }
+
+  @Test
+  @TestMetadata("binaryExpressionInAnnotation.kt")
+  public void testBinaryExpressionInAnnotation() {
+    run("binaryExpressionInAnnotation.kt");
   }
 
   @Test
@@ -222,6 +240,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleCompileTimeConstantEvaluator
   @TestMetadata("doubleLiteralsPlusAndEqual.kt")
   public void testDoubleLiteralsPlusAndEqual() {
     run("doubleLiteralsPlusAndEqual.kt");
+  }
+
+  @Test
+  @TestMetadata("enumEntryInAnnotation.kt")
+  public void testEnumEntryInAnnotation() {
+    run("enumEntryInAnnotation.kt");
   }
 
   @Test
@@ -537,6 +561,18 @@ public class FirIdeDependentAnalysisSourceLikeModuleCompileTimeConstantEvaluator
   }
 
   @Test
+  @TestMetadata("nestedAnnotationWithOmittedVarargArgument.kt")
+  public void testNestedAnnotationWithOmittedVarargArgument() {
+    run("nestedAnnotationWithOmittedVarargArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("nestedAnnotationWithOmittedVarargArgumentInDefaultValue.kt")
+  public void testNestedAnnotationWithOmittedVarargArgumentInDefaultValue() {
+    run("nestedAnnotationWithOmittedVarargArgumentInDefaultValue.kt");
+  }
+
+  @Test
   @TestMetadata("nonConstLiteralPropertyAccess.kt")
   public void testNonConstLiteralPropertyAccess() {
     run("nonConstLiteralPropertyAccess.kt");
@@ -654,6 +690,24 @@ public class FirIdeDependentAnalysisSourceLikeModuleCompileTimeConstantEvaluator
   @TestMetadata("propertyInit_UInt.kt")
   public void testPropertyInit_UInt() {
     run("propertyInit_UInt.kt");
+  }
+
+  @Test
+  @TestMetadata("propertyInit_intArrayOf.kt")
+  public void testPropertyInit_intArrayOf() {
+    run("propertyInit_intArrayOf.kt");
+  }
+
+  @Test
+  @TestMetadata("propertyInit_intArrayOf_empty.kt")
+  public void testPropertyInit_intArrayOf_empty() {
+    run("propertyInit_intArrayOf_empty.kt");
+  }
+
+  @Test
+  @TestMetadata("propertyInit_nonConstantCall.kt")
+  public void testPropertyInit_nonConstantCall() {
+    run("propertyInit_nonConstantCall.kt");
   }
 
   @Test
@@ -810,6 +864,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleCompileTimeConstantEvaluator
   @TestMetadata("thisReference.kt")
   public void testThisReference() {
     run("thisReference.kt");
+  }
+
+  @Test
+  @TestMetadata("topLevelConstPropertyInAnnotation.kt")
+  public void testTopLevelConstPropertyInAnnotation() {
+    run("topLevelConstPropertyInAnnotation.kt");
   }
 
   @Test
@@ -1183,6 +1243,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleCompileTimeConstantEvaluator
     @TestMetadata("ulongLiteral_withoutStdlib.kt")
     public void testUlongLiteral_withoutStdlib() {
       run("ulongLiteral_withoutStdlib.kt");
+    }
+
+    @Test
+    @TestMetadata("unresolvedClassLiteral.kt")
+    public void testUnresolvedClassLiteral() {
+      run("unresolvedClassLiteral.kt");
     }
   }
 }

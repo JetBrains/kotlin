@@ -1,6 +1,13 @@
 expression: '\n'
+
 constant: `
 `
 constantValueKind: CharValue
 constantValueSource: CHARACTER_CONSTANT
 constantValueSourceText: '\n'
+
+annotationValue: `
+`
+annotationValueKind: ConstantValue
+annotationValueSource: CHARACTER_CONSTANT
+annotationValueSourceText: '\n'

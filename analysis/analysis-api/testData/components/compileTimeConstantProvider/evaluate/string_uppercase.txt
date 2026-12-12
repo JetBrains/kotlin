@@ -1,5 +1,11 @@
 expression: "hello".uppercase()
+
 constant: "HELLO"
 constantValueKind: StringValue
 constantValueSource: DOT_QUALIFIED_EXPRESSION
 constantValueSourceText: "hello".uppercase()
+
+annotationValue: "HELLO"
+annotationValueKind: ConstantValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: "hello".uppercase()

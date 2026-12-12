@@ -1,5 +1,11 @@
 expression: $$"a$b"
+
 constant: "a$b"
 constantValueKind: StringValue
 constantValueSource: STRING_TEMPLATE
 constantValueSourceText: $$"a$b"
+
+annotationValue: "a$b"
+annotationValueKind: ConstantValue
+annotationValueSource: STRING_TEMPLATE
+annotationValueSourceText: $$"a$b"

@@ -99,30 +99,25 @@ private fun computeTargetAnnotationArguments(
     annotationParameterName: Name,
     nameMapper: (String) -> String?,
 ): List<KaNamedAnnotationValue> {
-    val rawValues = annotation.findFromArgumentMapping(expectedEnumClass = expectedEnumClassId, nameMapper)
+    val argument = annotation.argumentMapping.mapping[annotationParameterName] ?: return emptyList()
+    val rawValues = argument.findEnumEntryNames(expectedEnumClass = expectedEnumClassId, nameMapper)
+    val token = analysisSession.token
+    val value = KaFirNamedAnnotationValue(
+        annotationParameterName,
+        KaArrayAnnotationValueImpl(
+            values = rawValues.map {
+                KaEnumEntryAnnotationValueImpl(
+                    callableId = CallableId(classId = expectedEnumClassId, callableName = Name.identifier(it)),
+                    sourcePsi = null,
+                    token
+                )
+            },
+            sourcePsi = null,
+            token
+        ),
+    )
 
-    if (rawValues.isNotEmpty()) {
-        val token = analysisSession.token
-
-        val value = KaFirNamedAnnotationValue(
-            annotationParameterName,
-            KaArrayAnnotationValueImpl(
-                values = rawValues.map {
-                    KaEnumEntryAnnotationValueImpl(
-                        callableId = CallableId(classId = expectedEnumClassId, callableName = Name.identifier(it)),
-                        sourcePsi = null,
-                        token
-                    )
-                },
-                sourcePsi = null,
-                token
-            ),
-        )
-
-        return listOf(value)
-    }
-
-    return emptyList()
+    return listOf(value)
 }
 
 context(analysisSession: KaFirSession)
@@ -141,7 +136,7 @@ private fun computeJavaTargetAnnotationArguments(annotation: FirAnnotation): Lis
     }
 }
 
-private fun <T> FirAnnotation.findFromArgumentMapping(expectedEnumClass: ClassId, transformer: (String) -> T?): Set<T> = buildSet {
+private fun <T> FirExpression.findEnumEntryNames(expectedEnumClass: ClassId, transformer: (String) -> T?): List<T> = buildList {
     fun addIfMatching(arg: FirExpression) {
         if (arg !is FirQualifiedAccessExpression) return
         val callableSymbol = arg.calleeReference.toResolvedCallableSymbol() ?: return
@@ -150,9 +145,7 @@ private fun <T> FirAnnotation.findFromArgumentMapping(expectedEnumClass: ClassId
         transformer(identifier)?.let(::add)
     }
 
-    for (arg in argumentMapping.mapping.values) {
-        arg.unwrapAndFlattenArgument(flattenArrays = true).forEach(::addIfMatching)
-    }
+    unwrapAndFlattenArgument(flattenArrays = true).forEach(::addIfMatching)
 }
 
 context(analysisSession: KaFirSession)

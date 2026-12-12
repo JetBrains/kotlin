@@ -1,5 +1,11 @@
 expression: ::referencedFunction.name
+
 constant: "referencedFunction"
 constantValueKind: StringValue
 constantValueSource: DOT_QUALIFIED_EXPRESSION
 constantValueSourceText: ::referencedFunction.name
+
+annotationValue: "referencedFunction"
+annotationValueKind: ConstantValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: ::referencedFunction.name

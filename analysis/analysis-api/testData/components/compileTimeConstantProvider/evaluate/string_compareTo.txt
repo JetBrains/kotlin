@@ -1,5 +1,11 @@
 expression: "a".compareTo("b")
+
 constant: -1
 constantValueKind: IntValue
 constantValueSource: DOT_QUALIFIED_EXPRESSION
 constantValueSourceText: "a".compareTo("b")
+
+annotationValue: -1
+annotationValueKind: ConstantValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: "a".compareTo("b")

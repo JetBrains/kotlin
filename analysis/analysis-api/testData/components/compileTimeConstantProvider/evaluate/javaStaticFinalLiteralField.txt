@@ -1,5 +1,11 @@
 expression: Build.VERSION_CODES.CUPCAKE
+
 constant: 3
 constantValueKind: IntValue
 constantValueSource: DOT_QUALIFIED_EXPRESSION
 constantValueSourceText: Build.VERSION_CODES.CUPCAKE
+
+annotationValue: 3
+annotationValueKind: ConstantValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: Build.VERSION_CODES.CUPCAKE
