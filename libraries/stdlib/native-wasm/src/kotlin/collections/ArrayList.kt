@@ -64,8 +64,23 @@ public actual constructor(initialCapacity: Int) : MutableList<E>, RandomAccess, 
     private var backing = arrayOfUninitializedElements<E>(initialCapacity)
     private var length = 0
     private var isReadOnly = false
-    private companion object {
+
+    companion {
         private val Empty = ArrayList<Nothing>(0).also { it.isReadOnly = true }
+
+        /**
+         * Creates an [ArrayList], adopting the given array as its backing array.
+         * The size of the array is treated as the number of elements in the list, therefore
+         * there must not be any extra capacity.
+         *
+         * The array is not expected to be used by the caller or any other code to prevent
+         * aliasing issues.
+         */
+        internal fun <E> fromArrayConsuming(elements: Array<E>): ArrayList<E> =
+            ArrayList<E>(initialCapacity = 0).apply {
+                backing = elements
+                length = elements.size
+            }
     }
 
     /**
@@ -78,8 +93,20 @@ public actual constructor(initialCapacity: Int) : MutableList<E>, RandomAccess, 
      *
      * The iteration order of elements in the created list is the same as in the specified collection.
      */
-    public actual constructor(elements: Collection<E>) : this(elements.size) {
-        addAll(elements)
+    public actual constructor(elements: Collection<E>) : this(ArrayListCollectionConstructorSupport.initialCapacity(elements)) {
+        // On Native, this constructor has to work when fed a concurrent collection,
+        // but using the same implementation on Wasm hurts performance. The solution is
+        // to branch on a result of the expect function and let respective compiler backends
+        // do their job optimizing the branch away: the Native arrayListBackingArrayOrNull
+        // always returns something, while the Wasm one unconditionally returns null.
+        val backingArray = ArrayListCollectionConstructorSupport.newBackingArrayOrNull(elements)
+
+        if (backingArray != null) {
+            backing = backingArray
+            length = backingArray.size
+        } else {
+            addAll(elements)
+        }
     }
 
     @PublishedApi
@@ -732,4 +759,23 @@ private fun <T> Array<T>.subarrayContentEquals(offset: Int, length: Int, other: 
         i++
     }
     return true
+}
+
+internal expect object ArrayListCollectionConstructorSupport {
+    /**
+     * Platform-dependent helper for the [ArrayList] constructor accepting a [Collection].
+     * DO NOT USE IT ELSEWHERE.
+     *
+     * Returns the capacity to pass to the [ArrayList] constructor before copying [collection]
+     */
+    inline fun initialCapacity(collection: Collection<*>): Int
+
+    /**
+     * Platform-dependent helper for the [ArrayList] constructor accepting a [Collection].
+     * DO NOT USE IT ELSEWHERE.
+     *
+     * Returns a backing array that can be adopted directly by a new [ArrayList], or `null` if the constructor should fall back to
+     * [ArrayList.addAll].
+     */
+    inline fun <E> newBackingArrayOrNull(collection: Collection<E>): Array<E>?
 }
