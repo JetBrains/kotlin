@@ -89,12 +89,17 @@ internal fun createAnalysisSession(
         val sourcesModuleBySourceSetId = mutableMapOf<DokkaSourceSetID, KaSourceModule>()
 
         buildKtModuleProvider {
+            // Library and SDK modules are registered via `addModule`, not only added as dependencies:
+            // the standalone `KotlinProjectStructureProvider.getModule` looks up a PSI element's module only among
+            // registered modules. Otherwise, a decompiled class (e.g. a JDK class referenced from Javadoc) falls into
+            // a "not under content root" module, which is outside the use-site module's analysis scope,
+            // so `namedClassSymbol`/`callableSymbol` throw for it.
             val jdkModule = getJdkHomeFromSystemProperty(logger)?.let { jdkHome ->
                 buildKtSdkModule {
                     this.platform = Platform.jvm.toTargetPlatform()
                     addBinaryRootsFromJdkHome(jdkHome.toPath(), isJre = true)
                     libraryName = "JDK"
-                }
+                }.also { addModule(it) }
             }
 
             fun KtModuleBuilder.addModuleDependencies(sourceSet: DokkaConfiguration.DokkaSourceSet) {
@@ -104,7 +109,7 @@ internal fun createAnalysisSession(
                         this.platform = targetPlatform
                         addBinaryRoots(sourceSet.classpath.map { it.toPath() })
                         libraryName = "Library for ${sourceSet.displayName}"
-                    }
+                    }.also { addModule(it) }
                 )
                 if (sourceSet.analysisPlatform == Platform.jvm) {
                     jdkModule?.let { addRegularDependency(it) }
