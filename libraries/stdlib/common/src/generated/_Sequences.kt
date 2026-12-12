@@ -3287,7 +3287,7 @@ public fun <T> Sequence<T>.zipWithNext(): Sequence<Pair<T, T>> {
 
 /**
  * Returns a sequence containing the results of applying the given [transform] function
- * to an each pair of two adjacent elements in this sequence.
+ * to each pair of two adjacent elements in this sequence.
  * 
  * The returned sequence is empty if this sequence contains less than two elements.
  *
