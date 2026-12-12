@@ -2222,7 +2222,7 @@ public final class org/jetbrains/kotlin/buildtools/api/konan/NativePlatformToolc
 public abstract interface class org/jetbrains/kotlin/buildtools/api/konan/operations/NativeKlibCompilationOperation : org/jetbrains/kotlin/buildtools/api/BaseCompilationOperation, org/jetbrains/kotlin/buildtools/api/CancellableBuildOperation {
 	public static final field Companion Lorg/jetbrains/kotlin/buildtools/api/konan/operations/NativeKlibCompilationOperation$Companion;
 	public abstract fun get (Lorg/jetbrains/kotlin/buildtools/api/konan/operations/NativeKlibCompilationOperation$Option;)Ljava/lang/Object;
-	public abstract fun getCompilerArguments ()Lorg/jetbrains/kotlin/buildtools/api/arguments/CommonCompilerArguments;
+	public abstract fun getCompilerArguments ()Lorg/jetbrains/kotlin/buildtools/api/arguments/NativeCompilerKlibArguments;
 	public abstract fun getDestination ()Ljava/nio/file/Path;
 	public abstract fun getSources ()Ljava/util/List;
 	public abstract fun toBuilder ()Lorg/jetbrains/kotlin/buildtools/api/konan/operations/NativeKlibCompilationOperation$Builder;
@@ -2231,7 +2231,7 @@ public abstract interface class org/jetbrains/kotlin/buildtools/api/konan/operat
 public abstract interface class org/jetbrains/kotlin/buildtools/api/konan/operations/NativeKlibCompilationOperation$Builder : org/jetbrains/kotlin/buildtools/api/BaseCompilationOperation$Builder {
 	public abstract fun build ()Lorg/jetbrains/kotlin/buildtools/api/konan/operations/NativeKlibCompilationOperation;
 	public abstract fun get (Lorg/jetbrains/kotlin/buildtools/api/konan/operations/NativeKlibCompilationOperation$Option;)Ljava/lang/Object;
-	public abstract fun getCompilerArguments ()Lorg/jetbrains/kotlin/buildtools/api/arguments/CommonCompilerArguments$Builder;
+	public abstract fun getCompilerArguments ()Lorg/jetbrains/kotlin/buildtools/api/arguments/NativeCompilerKlibArguments$Builder;
 	public abstract fun getDestination ()Ljava/nio/file/Path;
 	public abstract fun getSources ()Ljava/util/List;
 	public abstract fun set (Lorg/jetbrains/kotlin/buildtools/api/konan/operations/NativeKlibCompilationOperation$Option;Ljava/lang/Object;)V

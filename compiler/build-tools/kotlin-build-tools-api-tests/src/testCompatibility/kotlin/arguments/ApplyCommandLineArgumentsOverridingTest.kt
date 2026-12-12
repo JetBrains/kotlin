@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(ExperimentalCompilerArgument::class)
+
 package org.jetbrains.kotlin.buildtools.tests.arguments
 
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
@@ -10,12 +12,15 @@ import org.jetbrains.kotlin.buildtools.api.RemovedCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments
 import org.jetbrains.kotlin.buildtools.api.arguments.CompilerPluginOption
+import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain.Companion.js
 import org.jetbrains.kotlin.buildtools.api.js.jsKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.js.jsLinkingOperation
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmPlatformToolchain.Companion.jvm
 import org.jetbrains.kotlin.buildtools.api.jvm.jvmCompilationOperation
+import org.jetbrains.kotlin.buildtools.api.konan.NativePlatformToolchain.Companion.native
+import org.jetbrains.kotlin.buildtools.api.konan.nativeKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.metadata.KotlinMetadataPlatformToolchain.Companion.metadata
 import org.jetbrains.kotlin.buildtools.api.metadata.metadataKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain.Companion.wasm
@@ -55,6 +60,12 @@ class ApplyCommandLineArgumentsOverridingTest : BaseCompilationTest() {
                 compilerArguments.block()
             }
             kotlinToolchains.metadata.metadataKlibCompilationOperation(emptyList(), Path("")) {
+                compilerArguments.block()
+            }
+        }
+        // Kotlin/Native is supported since 2.5.20
+        if (KotlinToolingVersion(kotlinToolchains.getCompilerVersion()) >= KotlinToolingVersion("2.5.20-snapshot")) {
+            kotlinToolchains.native.nativeKlibCompilationOperation(emptyList(), Path("")) {
                 compilerArguments.block()
             }
         }
