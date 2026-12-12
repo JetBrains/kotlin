@@ -400,6 +400,7 @@ object LightTreePositioningStrategies : PositioningStrategyRegistry<LightTreePos
             KtNodeTypes.CALLABLE_REFERENCE_EXPRESSION -> selector(node)?.let { referenceIfShort(it) }
             KtNodeTypes.DOT_QUALIFIED_EXPRESSION,
             KtNodeTypes.SAFE_ACCESS_EXPRESSION,
+            KtNodeTypes.ERROR_SAFE_ACCESS_EXPRESSION,
                 -> lastChildExpression(node)?.let { referenceIfShort(it) }
             KtNodeTypes.CALL_EXPRESSION -> referenceExpression(node, locateReferencedName = true)
             KtNodeTypes.ARRAY_ACCESS_EXPRESSION -> null
@@ -939,6 +940,7 @@ object LightTreePositioningStrategies : PositioningStrategyRegistry<LightTreePos
                 }
                 node.tokenType != KtNodeTypes.DOT_QUALIFIED_EXPRESSION &&
                         node.tokenType != KtNodeTypes.SAFE_ACCESS_EXPRESSION &&
+                        node.tokenType != KtNodeTypes.ERROR_SAFE_ACCESS_EXPRESSION &&
                         node.tokenType != KtNodeTypes.CALLABLE_REFERENCE_EXPRESSION -> {
                     return super.mark(node, startOffset, endOffset, tree)
                 }

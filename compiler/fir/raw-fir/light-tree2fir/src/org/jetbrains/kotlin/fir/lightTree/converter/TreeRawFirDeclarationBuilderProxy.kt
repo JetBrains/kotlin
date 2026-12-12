@@ -2601,7 +2601,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun convertIntersectionType(typeRefSource: KtSourceElement, intersectionType: Node, isNullable: Boolean): FirTypeRef {
         val children = arrayListOf<FirTypeRef>()
         intersectionType.forEachChildren {
-            if (it.toTokenId() != KotlinSyntaxTokenIds.AND) { //skip in forEachChildren?
+            if (it.toTokenId() == KotlinSyntaxNodeTypeIds.TYPE_REFERENCE) {
                 children.add(convertType(it))
             }
         }
@@ -2624,7 +2624,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun convertUnionType(typeRefSource: KtSourceElement, unionType: Node, isNullable: Boolean): FirTypeRef {
         val children = arrayListOf<FirTypeRef>()
         unionType.forEachChildren {
-            if (it.toTokenId() != KotlinSyntaxTokenIds.OR) {
+            if (it.toTokenId() == KotlinSyntaxNodeTypeIds.TYPE_REFERENCE) {
                 children.add(convertType(it))
             }
         }
@@ -3229,10 +3229,6 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
     override fun KtSourceElement.isChildInParentheses(): Boolean {
         return with(rootBuilder) { isChildInParentheses()}
-    }
-
-    override fun Node.getChildrenAsArray(): Array<out Node?> {
-        return with(rootBuilder) { getChildrenAsArray() }
     }
 
     private fun Node.isExpression(): Boolean = toTokenId().isExpression()

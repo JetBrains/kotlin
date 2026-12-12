@@ -345,6 +345,7 @@ abstract class KmpPositioningStrategy : PositioningStrategy() {
             }
             tokenType != KotlinSyntaxElementTypes.DOT_QUALIFIED_EXPRESSION &&
                     tokenType != KotlinSyntaxElementTypes.SAFE_ACCESS_EXPRESSION &&
+                    tokenType != KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS_EXPRESSION &&
                     tokenType != KotlinSyntaxElementTypes.CALLABLE_REFERENCE_EXPRESSION -> {
                 return markElement(node, startOffset, endOffset)
             }
@@ -462,6 +463,7 @@ abstract class KmpPositioningStrategy : PositioningStrategy() {
             KotlinSyntaxElementTypes.CALLABLE_REFERENCE_EXPRESSION -> selector(node)?.let { referenceIfShort(it) }
             KotlinSyntaxElementTypes.DOT_QUALIFIED_EXPRESSION,
             KotlinSyntaxElementTypes.SAFE_ACCESS_EXPRESSION,
+            KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS_EXPRESSION,
                 -> lastChildExpression(node)?.let { referenceIfShort(it) }
             KotlinSyntaxElementTypes.CALL_EXPRESSION -> referenceExpression(node, locateReferencedName = true)
             KotlinSyntaxElementTypes.ARRAY_ACCESS_EXPRESSION -> null

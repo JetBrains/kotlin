@@ -1,0 +1,27 @@
+FILE: errorSafeCallOfFunctionNamedSuspend.kt
+    public final error class MyError : R|kotlin/RichError| {
+        public constructor(): R|MyError| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class A : R|kotlin/Any| {
+        public constructor(): R|A| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final fun suspend(block: R|() -> kotlin/Unit|): R|kotlin/String| {
+            ^suspend String()
+        }
+
+    }
+    public final fun test(a: R|union(primary=A, errors=MyError)|, nullable: R|A?|): R|kotlin/Unit| {
+        R|<local>/a||.{ $subj$.R|/A.suspend|(<L> = suspend@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@suspend Unit
+        }
+        ) }
+        R|<local>/nullable|?.{ $subj$.R|/A.suspend|(<L> = suspend@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@suspend Unit
+        }
+        ) }
+    }

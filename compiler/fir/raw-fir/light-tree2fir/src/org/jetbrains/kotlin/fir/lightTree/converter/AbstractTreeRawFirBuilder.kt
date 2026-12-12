@@ -1,6 +1,6 @@
 /*
  * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
- * Use of this| source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.fir.lightTree.converter
@@ -13,9 +13,7 @@ import org.jetbrains.kotlin.fir.builder.Context
 import org.jetbrains.kotlin.fir.declarations.FirReplSnippet
 import org.jetbrains.kotlin.fir.declarations.builder.FirReplSnippetBuilder
 import org.jetbrains.kotlin.fir.expressions.builder.FirBlockBuilder
-import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
 import org.jetbrains.kotlin.syntax.SyntaxId
-import org.jetbrains.kotlin.syntax.SyntaxIdSet
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.syntax.isExpression
@@ -38,6 +36,38 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
 
     override val Node.isVararg: Boolean
         get() = getModifierList()?.getVarargKeyword() != null
+
+    override fun KtSourceElement.isChildInParentheses(): Boolean =
+        toNode().getParent()?.toTokenId() == KotlinSyntaxNodeTypeIds.PARENTHESIZED
+
+    override val Node.receiverExpression: Node?
+        get() {
+            var candidate: Node? = null
+            forEachChildren {
+                when (it.toTokenId()) {
+                    KotlinSyntaxTokenIds.DOT, KotlinSyntaxTokenIds.SAFE_ACCESS, KotlinSyntaxTokenIds.ERROR_SAFE_ACCESS -> return candidate
+                    else -> if (it.toTokenId().isExpression()) candidate = it
+                }
+            }
+            return null
+        }
+
+    override val Node.selectorExpression: Node?
+        get() {
+            var isSelector = false
+            forEachChildren {
+                when (it.toTokenId()) {
+                    KotlinSyntaxTokenIds.DOT, KotlinSyntaxTokenIds.SAFE_ACCESS, KotlinSyntaxTokenIds.ERROR_SAFE_ACCESS -> isSelector = true
+                    else -> if (isSelector && it.toTokenId().isExpression()) return it
+                }
+            }
+            return null
+        }
+
+    override val Node.indexExpressions: List<Node>?
+        get() = getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.INDICES)?.forEachChildrenReturnList { node, container ->
+            if (node.toTokenId().isExpression()) container += node
+        }
 
     override fun Node.isArrayAccessExpression(): Boolean = toTokenId() == KotlinSyntaxNodeTypeIds.ARRAY_ACCESS_EXPRESSION
 
@@ -90,28 +120,19 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
 
     abstract fun KtSourceElement.toNode(): Node
 
+    /** Returns the children of the node. The result is not copied if the tree allows that, so it must not be modified. */
     abstract fun Node.getChildren(): List<Node>
-    abstract fun Node.getChildrenAsArray(): Array<out Node?>
 
     inline fun Node.forEachChildren(f: (Node) -> Unit) {
-        val kidsArray = getChildrenAsArray()
-        for (kid in kidsArray) {
-            if (kid == null) break
-            if (isIgnoredToken(kid.toTokenId())) continue
-            f(kid)
+        val children = getChildren()
+        for (index in children.indices) {
+            f(children[index])
         }
     }
 
     inline fun <T> Node.forEachChildrenReturnList(f: (Node, MutableList<T>) -> Unit): MutableList<T> {
-        val kidsArray = getChildrenAsArray()
-
         val container = mutableListOf<T>()
-        for (kid in kidsArray) {
-            if (kid == null) break
-            if (isIgnoredToken(kid.toTokenId())) continue
-            f(kid, container)
-        }
-
+        forEachChildren { f(it, container) }
         return container
     }
 
@@ -178,7 +199,10 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
         get() = getFirstChildExpression()
 
     fun Node.getChildNodeByTokenId(tokenId: SyntaxId): Node? {
-        return getChildrenAsArray().firstOrNull { it?.toTokenId() == tokenId }
+        forEachChildren {
+            if (it.toTokenId() == tokenId) return it
+        }
+        return null
     }
 
     fun Node?.getChildNodesByTokenId(tokenId: SyntaxId): List<Node> {
@@ -198,16 +222,5 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
         statementsSetup: MutableList<FirElement>.() -> Unit,
     ): FirReplSnippet {
         shouldNotBeCalled("REPL snippets are converted by TreeRawFirDeclarationBuilderProxy")
-    }
-
-    companion object {
-        val ignoredTokensId: SyntaxIdSet = SyntaxIdSet.of(
-            KotlinSyntaxTokenIds.EOL_COMMENT, KotlinSyntaxTokenIds.BLOCK_COMMENT, KotlinSyntaxTokenIds.DOC_COMMENT, KotlinSyntaxTokenIds.SHEBANG_COMMENT,
-            BasicSyntaxElementTypeIds.WHITE_SPACE, BasicSyntaxElementTypeIds.BAD_CHARACTER, BasicSyntaxElementTypeIds.ERROR_ELEMENT,
-            KotlinSyntaxTokenIds.SEMICOLON,
-        )
-
-        // TODO: the `NO_ID` check should be removed, KT-91283
-        fun isIgnoredToken(tokenId: SyntaxId): Boolean = tokenId == BasicSyntaxElementTypeIds.NO_ID || tokenId in ignoredTokensId
     }
 }

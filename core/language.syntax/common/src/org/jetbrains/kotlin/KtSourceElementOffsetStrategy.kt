@@ -10,20 +10,20 @@ package org.jetbrains.kotlin
  *
  * @see fakeElement
  */
-sealed class KtSourceElementOffsetStrategy {
+public sealed class KtSourceElementOffsetStrategy {
     /**
      * The default strategy, which uses offsets from the original element.
      */
-    data object Default : KtSourceElementOffsetStrategy()
+    public data object Default : KtSourceElementOffsetStrategy()
 
     /**
      * Represents a strategy with custom [startOffset] and [endOffset]s.
      */
-    sealed class Custom : KtSourceElementOffsetStrategy() {
-        abstract val startOffset: Int
-        abstract val endOffset: Int
+    public sealed class Custom : KtSourceElementOffsetStrategy() {
+        public abstract val startOffset: Int
+        public abstract val endOffset: Int
 
-        class Initialized(override val startOffset: Int, override val endOffset: Int) : Custom() {
+        public class Initialized(override val startOffset: Int, override val endOffset: Int) : Custom() {
             override fun equals(other: Any?): Boolean = this === other ||
                     other is Initialized &&
                     startOffset == other.startOffset &&
@@ -32,7 +32,7 @@ sealed class KtSourceElementOffsetStrategy {
             override fun hashCode(): Int = 31 * startOffset.hashCode() + endOffset.hashCode()
         }
 
-        class Delegated(val startOffsetAnchor: KtSourceElement, val endOffsetAnchor: KtSourceElement) : Custom() {
+        public class Delegated(public val startOffsetAnchor: KtSourceElement, public val endOffsetAnchor: KtSourceElement) : Custom() {
             override val startOffset: Int
                 get() = startOffsetAnchor.startOffset
 

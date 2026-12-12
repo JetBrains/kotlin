@@ -86,4 +86,7 @@ class KmpSourceElement(
 
     override val text: CharSequence
         get() = tree.getText(node)
+
+    override val isKotlin: Boolean
+        get() = tree.isKotlin
 }

@@ -6,22 +6,16 @@
 package org.jetbrains.kotlin.fir.builder
 
 import com.intellij.platform.syntax.SyntaxElementType
-import com.intellij.platform.syntax.element.SyntaxTokenTypes.ERROR_ELEMENT
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.lightTree.converter.AbstractTreeRawFirBuilder
-import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
-import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.DOT
-import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.SAFE_ACCESS
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 import org.jetbrains.kotlin.syntax.KmpSourceElement
-import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.SyntaxId
-import org.jetbrains.kotlin.syntax.isExpression
 
 @Suppress("UnstableApiUsage")
 abstract class AbstractMultiplatformParsingRawFirBuilder(
@@ -33,11 +27,6 @@ abstract class AbstractMultiplatformParsingRawFirBuilder(
         get() = tree.getType(this)
 
     override fun SyntaxElementType.typeToTokenId(): SyntaxId = syntaxId
-
-    override fun KtSourceElement.isChildInParentheses(): Boolean {
-        require(this is KmpSourceElement)
-        return tree.getParent(node)?.let { tree.getType(it) == KotlinSyntaxElementTypes.PARENTHESIZED } ?: false
-    }
 
     override fun LightNode.toFirSourceElement(kind: KtFakeSourceElementKind?): KtSourceElement {
         return KmpSourceElement(this, tree, kind = kind ?: KtRealSourceElementKind)
@@ -53,46 +42,11 @@ abstract class AbstractMultiplatformParsingRawFirBuilder(
     override val LightNode.asText: String
         get() = tree.getText(this).toString()
 
-    override val LightNode.receiverExpression: LightNode?
-        get() {
-            var candidate: LightNode? = null
-            forEachChildren {
-                when (it.tokenType) {
-                    DOT, SAFE_ACCESS -> return if (candidate?.tokenType != ERROR_ELEMENT) candidate else null
-                    else -> candidate = it
-                }
-            }
-            return null
-        }
-
-    override val LightNode.selectorExpression: LightNode?
-        get() {
-            var isSelector = false
-            forEachChildren {
-                when (it.tokenType) {
-                    DOT, SAFE_ACCESS -> isSelector = true
-                    else -> if (isSelector) {
-                        return if (it.tokenType != ERROR_ELEMENT) it else null
-                    }
-                }
-            }
-            return null
-        }
-
-    override val LightNode.indexExpressions: List<LightNode>?
-        get() = getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.INDICES)?.let { indices ->
-            tree.getChildren(indices).filter { it.toTokenId().isExpression() }
-        }
-
     override fun LightNode.getParent(): LightNode? {
         return tree.getParent(this)
     }
 
     override fun LightNode.getChildren(): List<LightNode> {
         return tree.getChildren(this)
-    }
-
-    override fun LightNode.getChildrenAsArray(): Array<out LightNode?> {
-        return getChildren().toTypedArray()
     }
 }

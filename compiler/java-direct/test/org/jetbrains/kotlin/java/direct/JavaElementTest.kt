@@ -10,24 +10,20 @@ package org.jetbrains.kotlin.java.direct
 import com.intellij.java.syntax.element.JavaSyntaxElementType
 import com.intellij.java.syntax.element.JavaSyntaxTokenType
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.KtLightSourceElement
 import org.jetbrains.kotlin.KtRealSourceElementKind
-import org.jetbrains.kotlin.java.direct.parse.JAVA_DIRECT_PLACEHOLDER_TYPE
-import org.jetbrains.kotlin.java.direct.parse.JavaLightAstNode
-import org.jetbrains.kotlin.java.direct.parse.JavaLightTreeStructure
+import org.jetbrains.kotlin.KtSourceElementKind
 import org.jetbrains.kotlin.java.direct.parse.parseJavaToLightTree
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
-import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
+import org.jetbrains.kotlin.syntax.KmpSourceElement
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
 /**
- * Verifies that the [org.jetbrains.kotlin.java.direct.parse.JavaLightTreeStructure] adapter and the
- * [JavaLightAstNode] wrapper produce correct, AST-backed [KtLightSourceElement]s with exact offsets and
- * text, as required for populating `source` on java-direct FIR declarations.
+ * Verifies that a [KmpSourceElement] over a node of the Java [LightSyntaxTree] has exact offsets and text,
+ * as required for populating `source` on java-direct FIR declarations.
  */
-class JavaLightSourceElementTest {
+class JavaElementTest {
 
     private val source = """
         class A {
@@ -42,14 +38,8 @@ class JavaLightSourceElementTest {
     private fun LightSyntaxTree.firstClass(): LightNode =
         getChildrenByType(getRoot(), JavaSyntaxElementType.CLASS).first()
 
-    private fun LightSyntaxTree.sourceElement(node: LightNode, kind: org.jetbrains.kotlin.KtSourceElementKind = KtRealSourceElementKind) =
-        KtLightSourceElement(
-            JavaLightAstNode(this, node),
-            getStartOffset(node),
-            getEndOffset(node),
-            lightSourceTreeStructure as JavaLightTreeStructure,
-            kind,
-        )
+    private fun LightSyntaxTree.sourceElement(node: LightNode, kind: KtSourceElementKind = KtRealSourceElementKind): KmpSourceElement =
+        KmpSourceElement(node, this, kind = kind)
 
     @Test
     fun testClassSourceOffsetsAndText() {
@@ -84,23 +74,21 @@ class JavaLightSourceElementTest {
     }
 
     @Test
-    fun testPlaceholderElementTypeAndTreeStructureNavigation() {
+    fun testTreeNavigation() {
         val tree = parse(source)
         val classNode = tree.firstClass()
         val element = tree.sourceElement(classNode)
 
-        // Element type is the shared placeholder (type fidelity intentionally not required).
-        assertSame(JAVA_DIRECT_PLACEHOLDER_TYPE, element.lighterASTNode.tokenType)
-        assertEquals(BasicSyntaxElementTypeIds.NO_ID, element.syntaxId)
-
-        // The treeStructure can navigate from the wrapped node.
-        val treeStructure = element.treeStructure
-        assertEquals(source, treeStructure.toString(treeStructure.getRoot()).toString())
-        assertNull(treeStructure.getParent(treeStructure.getRoot()))
+        // The element refers to the tree and the node directly, so the tree can be navigated from it.
+        assertSame(tree, element.tree)
+        assertEquals(classNode, element.node)
+        assertEquals(tree.getRoot().index, tree.getParent(element.node)?.index)
+        assertEquals(source, tree.getText(tree.getRoot()).toString())
+        assertNull(tree.getParent(tree.getRoot()))
     }
 
     @Test
-    fun testSharedTreeStructureAndDistinctness() {
+    fun testSharedTreeAndDistinctness() {
         val tree = parse(source)
         val classNode = tree.firstClass()
         val field = tree.getChildrenByType(classNode, JavaSyntaxElementType.FIELD).single()
@@ -108,8 +96,8 @@ class JavaLightSourceElementTest {
         val classElement = tree.sourceElement(classNode)
         val fieldElement = tree.sourceElement(field)
 
-        // All elements from one tree share a single memoized treeStructure instance.
-        assertSame(classElement.treeStructure, fieldElement.treeStructure)
+        // All elements from one file refer to the same tree.
+        assertSame(classElement.tree, fieldElement.tree)
 
         // Distinct nodes -> non-equal source elements.
         assertNotEquals(classElement, fieldElement)
@@ -120,7 +108,7 @@ class JavaLightSourceElementTest {
 
         val fakeKindElement = tree.sourceElement(classNode, KtFakeSourceElementKind.ImplicitConstructor)
         assertNotEquals(classElement, fakeKindElement)
-        assertEquals(classElement.lighterASTNode, fakeKindElement.lighterASTNode)
+        assertEquals(classElement.node, fakeKindElement.node)
     }
 
     @Test
@@ -130,5 +118,13 @@ class JavaLightSourceElementTest {
         val identifier = tree.findChildByType(classNode, JavaSyntaxTokenType.IDENTIFIER)!!
         val element = tree.sourceElement(identifier)
         assertEquals("A", element.text.toString())
+    }
+
+    @Test
+    fun testSourceIsNotKotlin() {
+        val tree = parse(source)
+        assertFalse(tree.isKotlin)
+        assertFalse(tree.sourceElement(tree.firstClass()).isKotlin)
+        assertFalse(tree.sourceElement(tree.firstClass(), KtFakeSourceElementKind.ImplicitConstructor).isKotlin)
     }
 }

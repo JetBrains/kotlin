@@ -12,7 +12,8 @@ plugins {
 dependencies {
     api(project(":core:compiler.common.jvm"))
 
-    compileOnly(intellijCore())
+    compileOnly(intellijJavaSyntax()) { isTransitive = false }
+    compileOnly(libs.org.jetbrains.syntax.api)
     compileOnly(libs.intellij.asm)
     implementation(project(":compiler:frontend.common"))
     implementation(project(":compiler:frontend.common.jvm"))
@@ -20,10 +21,6 @@ dependencies {
     implementation(project(":compiler:fir:resolve"))
     implementation(project(":compiler:fir:fir-jvm"))
     implementation(project(":compiler:multiplatform-parsing"))
-
-    // TODO: Stop using `KtLightSourceElement` as a wrapper (use `KmpSourceElement` and the related classes instead).
-    // See KT-63046 and probably other, more specific issues about java-direct or the KMP parser.
-    implementation(project(":compiler:frontend.common-psi"))
 
     testImplementation(intellijCore())
     testImplementation(platform(libs.junit.bom))
