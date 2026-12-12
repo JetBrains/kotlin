@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.buildtools.api.arguments.enums.PartialLinkageMode
 import org.jetbrains.kotlin.buildtools.tests.CompilerExecutionStrategyConfiguration
 import org.jetbrains.kotlin.buildtools.tests.arguments.model.commonklib.CommonKlibArgumentOperationKind.JS_KLIB
 import org.jetbrains.kotlin.buildtools.tests.arguments.model.commonklib.CommonKlibArgumentOperationKind.JS_LINKING
+import org.jetbrains.kotlin.buildtools.tests.arguments.model.commonklib.CommonKlibArgumentOperationKind.NATIVE_KLIB
 import org.jetbrains.kotlin.buildtools.tests.arguments.model.commonklib.CommonKlibArgumentOperationKind.WASM_KLIB
 import org.jetbrains.kotlin.buildtools.tests.arguments.model.commonklib.CommonKlibArgumentOperationKind.WASM_LINKING
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.BtaV2StrategyAgnosticCompilationTestArgumentProvider
@@ -102,7 +103,7 @@ private val commonKlibCompilerArguments: List<CommonKlibArgumentTestDescriptor<*
         argumentName = "Xklib-relative-path-base",
         argument = X_KLIB_RELATIVE_PATH_BASE,
         availableSinceVersion = X_KLIB_RELATIVE_PATH_BASE.availableSinceVersion,
-        operationKinds = listOf(JS_KLIB, WASM_KLIB),
+        operationKinds = listOf(JS_KLIB, WASM_KLIB, NATIVE_KLIB),
         argumentValues = listOf(
             listOf(
                 testBaseDir.resolve("path/to/project/src/commonMain/kotlin"),
@@ -153,7 +154,7 @@ private val commonKlibCompilerArguments: List<CommonKlibArgumentTestDescriptor<*
         argumentName = "Xklib-duplicated-unique-name-strategy",
         argument = X_KLIB_DUPLICATED_UNIQUE_NAME_STRATEGY,
         availableSinceVersion = X_KLIB_DUPLICATED_UNIQUE_NAME_STRATEGY.availableSinceVersion,
-        operationKinds = listOf(JS_KLIB, WASM_KLIB, JS_LINKING, WASM_LINKING),
+        operationKinds = listOf(JS_KLIB, WASM_KLIB, NATIVE_KLIB, JS_LINKING, WASM_LINKING),
         argumentValues = DuplicatedUniqueNameStrategy.entries.toList(),
         argumentRawValues = DuplicatedUniqueNameStrategy.entries.map { it.stringValue },
         invalidRawValues = listOf("allow-second-with-warning"),
