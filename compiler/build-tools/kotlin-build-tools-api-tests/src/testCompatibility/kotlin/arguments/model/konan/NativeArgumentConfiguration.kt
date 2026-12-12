@@ -3,12 +3,15 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(ExperimentalCompilerArgument::class)
+
 package org.jetbrains.kotlin.buildtools.tests.arguments.model.konan
 
 import org.jetbrains.kotlin.arguments.description.actualNativeArguments
 import org.jetbrains.kotlin.arguments.description.removed.removedNativeArguments
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.konan.NativePlatformToolchain.Companion.native
 import org.jetbrains.kotlin.buildtools.tests.arguments.model.ArgumentConfiguration
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
