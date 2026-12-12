@@ -310,10 +310,12 @@ private class EncodeOutputStream(
     override fun close() {
         if (!isClosed) {
             isClosed = true
-            if (byteBufferLength != 0) {
-                encodeByteBufferIntoOutput()
+            // Close the output even if encoding the trailing bytes throws
+            output.use {
+                if (byteBufferLength != 0) {
+                    encodeByteBufferIntoOutput()
+                }
             }
-            output.close()
         }
     }
 
@@ -331,7 +333,8 @@ private class EncodeOutputStream(
 
     private fun encodeByteBufferIntoOutput() {
         val symbolsEncoded = encodeIntoOutput(byteBuffer, 0, byteBufferLength)
-        check(symbolsEncoded == symbolsPerGroup)
+        // A trailing group of 1 or 2 bytes produces fewer than 4 symbols when padding is omitted
+        check(symbolsEncoded == base64.encodeSize(byteBufferLength))
         byteBufferLength = 0
     }
 
