@@ -555,12 +555,36 @@ private val ANNOTATION_PROCESSOR = "annotationProcessor"
 private val ANNOTATION_PROCESSOR_CAP = ANNOTATION_PROCESSOR.capitalizeAsciiOnly()
 
 internal fun checkAndroidAnnotationProcessorDependencyUsage(project: Project) {
+    checkAnnotationProcessorDependencyUsage(project) { problemDependencies ->
+        val artifactsRendered = problemDependencies.joinToString()
+        val andApplyKapt =
+            if (Kapt3GradleSubplugin.isEnabled(project)) "" else " and apply the kapt plugin: \"apply plugin: 'kotlin-kapt'\""
+
+        "'annotationProcessor' dependencies won't be recognized as kapt annotation processors. " +
+                "Please change the configuration name to 'kapt' for these artifacts: $artifactsRendered$andApplyKapt."
+    }
+}
+
+internal fun checkJvmAnnotationProcessorDependencyUsage(project: Project) {
+    project.whenKaptEnabled {
+        // javac already runs these processors
+        if (project.extensions.getByType(KaptExtension::class.java).keepJavacAnnotationProcessors) return@whenKaptEnabled
+
+        checkAnnotationProcessorDependencyUsage(project) { problemDependencies ->
+            "The kapt plugin currently prevents javac from running annotation processors from 'annotationProcessor' dependencies. " +
+                    "In a future Kotlin release, javac will run them on Java sources. " +
+                    "Please change the configuration name to 'kapt' or remove the dependency for these artifacts: " +
+                    "${problemDependencies.distinct().joinToString()}. " +
+                    "To hide this warning, add 'kapt.dont.warn.annotationProcessor.dependencies=true' to gradle.properties."
+        }
+    }
+}
+
+private fun checkAnnotationProcessorDependencyUsage(project: Project, message: (problemDependencies: List<String>) -> String) {
     project.whenKaptEnabled {
         if (KaptProperties.isKaptDontWarnAnnotationProcessorDependencies(project).get()) {
             return@whenKaptEnabled
         }
-
-        val isKapt3Enabled = Kapt3GradleSubplugin.isEnabled(project)
 
         val apConfigurations = project.configurations
             .filter { it.name == ANNOTATION_PROCESSOR || (it.name.endsWith(ANNOTATION_PROCESSOR_CAP) && !it.name.startsWith("_")) }
@@ -588,14 +612,8 @@ internal fun checkAndroidAnnotationProcessorDependencyUsage(project: Project) {
         }
 
         if (problemDependencies.isNotEmpty()) {
-            val artifactsRendered = problemDependencies.joinToString { "'${it.group}:${it.name}:${it.version}'" }
-            val andApplyKapt = if (isKapt3Enabled) "" else " and apply the kapt plugin: \"apply plugin: 'kotlin-kapt'\""
-
-            project.logger.warn(
-                "${project.name}: " +
-                        "'annotationProcessor' dependencies won't be recognized as kapt annotation processors. " +
-                        "Please change the configuration name to 'kapt' for these artifacts: $artifactsRendered$andApplyKapt."
-            )
+            val artifacts = problemDependencies.map { "'${it.group}:${it.name}:${it.version}'" }
+            project.logger.warn("${project.name}: ${message(artifacts)}")
         }
     }
 }

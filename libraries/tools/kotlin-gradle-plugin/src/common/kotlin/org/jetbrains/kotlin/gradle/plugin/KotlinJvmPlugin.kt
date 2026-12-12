@@ -7,9 +7,11 @@ package org.jetbrains.kotlin.gradle.plugin
 
 import org.gradle.api.*
 import org.jetbrains.kotlin.gradle.dsl.*
+import org.jetbrains.kotlin.gradle.internal.checkJvmAnnotationProcessorDependencyUsage
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.tasks.*
 import org.jetbrains.kotlin.gradle.utils.jvmModuleName
+import org.jetbrains.kotlin.gradle.utils.whenEvaluated
 
 const val KOTLIN_DSL_NAME = "kotlin"
 
@@ -54,5 +56,7 @@ internal open class KotlinJvmPlugin : AbstractKotlinPlugin(KotlinTasksProvider()
             kotlinExtension.compilerOptions,
             target.compilerOptions
         )
+
+        project.whenEvaluated { checkJvmAnnotationProcessorDependencyUsage(project) }
     }
 }
