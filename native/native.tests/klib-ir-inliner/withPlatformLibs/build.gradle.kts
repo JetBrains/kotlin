@@ -74,6 +74,13 @@ projectTests {
         jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED")
 
         systemProperty("user.dir", layout.buildDirectory.asFile.get().absolutePath)
+
+        // See [org.jetbrains.kotlin.konan.test.klib.AbstractFirKlibCrossCompilationIdentityTestBase.FULL_CROSS_DIST_ENABLED_PROPERTY]
+        // See also kotlin-native/build-tools/src/main/kotlin/org/jetbrains/kotlin/nativeFullCrossDist.kt
+        systemProperty(
+            "kotlin.native.internal.fullCrossDistEnabled",
+            kotlinBuildProperties.stringProperty("kotlin.native.pathToDarwinDist").orNull != null
+        )
     }
 
     commonBackendTestTask("test")
