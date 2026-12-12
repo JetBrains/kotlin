@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
  * The system classloader is not always enough on JDK 8. kapt CLI and Gradle workers can load `tools.jar` below it,
  * so javac's own [Context] gives the reliable classloader. [fallback] covers bootstrap-loaded javac.
  */
-internal fun findClassLoaderWithJavac(fallback: ClassLoader = ClassLoader.getSystemClassLoader()): ClassLoader =
+fun findClassLoaderWithJavac(fallback: ClassLoader = ClassLoader.getSystemClassLoader()): ClassLoader =
     Context::class.java.classLoader ?: fallback
 
 /**
