@@ -272,37 +272,11 @@ internal class FunctionReferenceLowering(private val context: JvmBackendContext)
                     add(context.symbols.functionAdapter.defaultType)
                 }
             }
-            if (samInterface != null && origin == JvmLoweredDeclarationOrigin.LAMBDA_IMPL) {
-                // Old back-end generates formal type parameters as in SAM supertype.
-                // Here we create formal type parameters with same names and equivalent upper bounds.
-                // We don't really perform any type substitutions within class body
-                // (it's all fine as soon as we have required generic signatures and don't fail anywhere).
-                // NB this would no longer matter if we generate SAM wrapper classes as synthetic.
-                typeParameters = createFakeFormalTypeParameters(samInterface.typeParameters, this)
-            }
             createThisReceiverParameter()
             copyAttributes(irFunctionReference)
             if (isHeavyweightLambda) {
                 metadata = callee.metadata
             }
-        }
-
-        private fun createFakeFormalTypeParameters(sourceTypeParameters: List<IrTypeParameter>, irClass: IrClass): List<IrTypeParameter> {
-            if (sourceTypeParameters.isEmpty()) return emptyList()
-
-            val fakeTypeParameters = sourceTypeParameters.map {
-                buildTypeParameter(irClass) {
-                    updateFrom(it)
-                    name = it.name
-                }
-            }
-            val typeRemapper = IrTypeParameterRemapper(sourceTypeParameters.associateWith { fakeTypeParameters[it.index] })
-            for (fakeTypeParameter in fakeTypeParameters) {
-                val sourceTypeParameter = sourceTypeParameters[fakeTypeParameter.index]
-                fakeTypeParameter.superTypes = sourceTypeParameter.superTypes.map { typeRemapper.remapType(it) }
-            }
-
-            return fakeTypeParameters
         }
 
         fun build(): IrExpression = context.createJvmIrBuilder(currentScope!!).run {
