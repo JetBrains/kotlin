@@ -117,9 +117,9 @@ class AvailableSinceTest : BaseCompilationTest() {
                         this[INCREMENTAL_COMPILATION] = object : JvmIncrementalCompilationConfiguration {}
                     }
                     trySet(KOTLINSCRIPT_EXTENSIONS.availableSinceVersion) { this[KOTLINSCRIPT_EXTENSIONS] = arrayOf() }
-                    @Suppress("DEPRECATION")
+                    @Suppress("DEPRECATION_ERROR")
                     trySet(JvmCompilationOperation.LOOKUP_TRACKER.availableSinceVersion) {
-                        @Suppress("DEPRECATION")
+                        @Suppress("DEPRECATION_ERROR")
                         this[JvmCompilationOperation.LOOKUP_TRACKER] = object : CompilerLookupTracker {
                             override fun recordLookup(
                                 filePath: String,
@@ -132,14 +132,14 @@ class AvailableSinceTest : BaseCompilationTest() {
                             override fun clear() {}
                         }
                     }
-                    @Suppress("DEPRECATION")
+                    @Suppress("DEPRECATION_ERROR")
                     trySet(JvmCompilationOperation.COMPILER_ARGUMENTS_LOG_LEVEL.availableSinceVersion) {
-                        @Suppress("DEPRECATION")
+                        @Suppress("DEPRECATION_ERROR")
                         this[JvmCompilationOperation.COMPILER_ARGUMENTS_LOG_LEVEL] = JvmCompilationOperation.CompilerArgumentsLogLevel.DEBUG
                     }
-                    @Suppress("DEPRECATION")
+                    @Suppress("DEPRECATION_ERROR")
                     trySet(JvmCompilationOperation.GENERATE_COMPILER_REF_INDEX.availableSinceVersion) {
-                        @Suppress("DEPRECATION")
+                        @Suppress("DEPRECATION_ERROR")
                         this[JvmCompilationOperation.GENERATE_COMPILER_REF_INDEX] = false
                     }
                 }
