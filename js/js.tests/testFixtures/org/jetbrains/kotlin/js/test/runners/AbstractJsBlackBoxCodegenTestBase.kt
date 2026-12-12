@@ -152,7 +152,6 @@ fun <FO : ResultingArtifact.FrontendOutput<FO>> TestConfigurationBuilder.commonC
         JsEnvironmentConfigurationDirectives.TEST_GROUP_OUTPUT_DIR_PREFIX with testGroupOutputDirPrefix
         +JsEnvironmentConfigurationDirectives.GENERATE_NODE_JS_RUNNER
         if (getBoolean("kotlin.js.ir.skipRegularMode")) +JsEnvironmentConfigurationDirectives.SKIP_REGULAR_MODE
-        LANGUAGE with "+JsAllowValueClassesInExternals"
     }
 
     when (val backendFacades = backendFacades) {

@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // DIAGNOSTICS: -DEBUG_INFO_LEAKING_THIS
-// LANGUAGE:+ProhibitOpenValDeferredInitialization
 open class Foo {
     // no getter
     val final_notInitializedInPlace_deferredInit0: Int

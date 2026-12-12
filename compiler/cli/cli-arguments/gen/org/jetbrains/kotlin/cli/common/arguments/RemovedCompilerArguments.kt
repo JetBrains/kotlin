@@ -111,7 +111,6 @@ class RemovedCompilerArguments {
     @Enables(LanguageFeature.NewInference)
     @Enables(LanguageFeature.SamConversionPerArgument)
     @Enables(LanguageFeature.FunctionReferenceWithDefaultValueAsOtherType)
-    @Enables(LanguageFeature.DisableCompatibilityModeForNewInference)
     var newInference: Boolean = false
         set(value) {
             field = value

@@ -485,9 +485,6 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         val INAPPLICABLE_TARGET_ON_PROPERTY by error<KtAnnotationEntry> {
             parameter<String>("useSiteDescription")
         }
-        val INAPPLICABLE_TARGET_ON_PROPERTY_WARNING by warning<KtAnnotationEntry> {
-            parameter<String>("useSiteDescription")
-        }
         val INAPPLICABLE_TARGET_PROPERTY_IMMUTABLE by error<KtAnnotationEntry> {
             parameter<String>("useSiteDescription")
         }
@@ -1690,17 +1687,11 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         val LATEINIT_PROPERTY_WITHOUT_TYPE by error<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
 
         val MUST_BE_INITIALIZED by error<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
-        val MUST_BE_INITIALIZED_WARNING by warning<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
         val MUST_BE_INITIALIZED_OR_BE_FINAL by error<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
-        val MUST_BE_INITIALIZED_OR_BE_FINAL_WARNING by warning<KtProperty>(
-            PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS
-        )
         val MUST_BE_INITIALIZED_OR_BE_ABSTRACT by error<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
-        val MUST_BE_INITIALIZED_OR_BE_ABSTRACT_WARNING by warning<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
         val MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT by error<KtProperty>(
             PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS
         )
-        val MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT_WARNING by warning<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
         val EXPLICIT_FIELD_MUST_BE_INITIALIZED by error<KtBackingField>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
 
         val EXTENSION_PROPERTY_MUST_HAVE_ACCESSORS_OR_BE_ABSTRACT by error<KtProperty>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)

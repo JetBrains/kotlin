@@ -458,8 +458,7 @@ object AbstractExpectActualChecker {
                 expectDeclaration.visibility,
                 expectModality,
                 expectContainingClass?.modality,
-                actualDeclaration.visibility,
-                languageVersionSettings
+                actualDeclaration.visibility
             )
         ) {
             add(ExpectActualIncompatibility.Visibility)
@@ -467,7 +466,7 @@ object AbstractExpectActualChecker {
 
         getTypeParametersVarianceOrReifiedIncompatibility(expectedTypeParameters, actualTypeParameters)?.let { add(it) }
 
-        if (languageVersionSettings.supportsFeature(LanguageFeature.ProhibitDefaultArgumentsInExpectActualizedByFakeOverride) &&
+        if (
             // If expect declaration is a fake-override then default params came from common
             // supertypes of actual class and expect class. It's a valid code.
             !expectDeclaration.isFakeOverride(expectContainingClass) &&
@@ -526,7 +525,7 @@ object AbstractExpectActualChecker {
                 getFunctionsIncompatibility(expectDeclaration, actualDeclaration)?.let { add(it) }
 
             expectDeclaration is PropertySymbolMarker && actualDeclaration is PropertySymbolMarker ->
-                getPropertiesIncompatibility(expectDeclaration, actualDeclaration, expectContainingClass, languageVersionSettings)?.let { add(it) }
+                getPropertiesIncompatibility(expectDeclaration, actualDeclaration, expectContainingClass)?.let { add(it) }
 
             expectDeclaration is EnumEntrySymbolMarker && actualDeclaration is EnumEntrySymbolMarker -> {
                 // do nothing, entries are matched only by name
@@ -590,7 +589,6 @@ object AbstractExpectActualChecker {
         expectModality: Modality?,
         expectContainingClassModality: Modality?,
         actualVisibility: Visibility,
-        languageVersionSettings: LanguageVersionSettings
     ): Boolean {
         // In the case of actualization by a Java declaration such as a field or a method normalize the Java visibility
         // to the closest Kotlin visibility.Example: "protected_and_package" -> "protected".
@@ -599,11 +597,7 @@ object AbstractExpectActualChecker {
 
         val compare = Visibilities.compare(normalizedExpectVisibility, normalizedActualVisibility)
 
-        val effectiveModality =
-            when (languageVersionSettings.supportsFeature(LanguageFeature.SupportEffectivelyFinalInExpectActualVisibilityCheck)) {
-                true -> effectiveModality(expectModality, expectContainingClassModality)
-                false -> expectModality
-            }
+        val effectiveModality = effectiveModality(expectModality, expectContainingClassModality)
         return if (effectiveModality != Modality.FINAL) {
             // For overridable declarations visibility should match precisely, see KT-19664
             compare == 0
@@ -663,13 +657,12 @@ object AbstractExpectActualChecker {
         expected: PropertySymbolMarker,
         actual: PropertySymbolMarker,
         expectContainingClass: RegularClassSymbolMarker?,
-        languageVersionSettings: LanguageVersionSettings,
     ): ExpectActualIncompatibility<*>? {
         return when {
             !equalBy(expected, actual) { p -> p.isVar } -> ExpectActualIncompatibility.PropertyKind
             !equalBy(expected, actual) { p -> p.isLateinit } -> ExpectActualIncompatibility.PropertyLateinitModifier
             expected.isConst && !actual.isConst -> ExpectActualIncompatibility.PropertyConstModifier
-            !arePropertySettersWithCompatibleVisibilities(expected, actual, expectContainingClass, languageVersionSettings) ->
+            !arePropertySettersWithCompatibleVisibilities(expected, actual, expectContainingClass) ->
                 ExpectActualIncompatibility.PropertySetterVisibility
             else -> null
         }
@@ -679,7 +672,6 @@ object AbstractExpectActualChecker {
         expected: PropertySymbolMarker,
         actual: PropertySymbolMarker,
         expectContainingClass: RegularClassSymbolMarker?,
-        languageVersionSettings: LanguageVersionSettings,
     ): Boolean {
         val expectedSetter = expected.setter ?: return true
         val actualSetter = actual.setter ?: return true
@@ -688,7 +680,6 @@ object AbstractExpectActualChecker {
             expectedSetter.modality,
             expectContainingClass?.modality,
             actualSetter.visibility,
-            languageVersionSettings,
         )
     }
 

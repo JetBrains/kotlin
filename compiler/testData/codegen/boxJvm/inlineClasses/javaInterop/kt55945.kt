@@ -1,6 +1,5 @@
 // WITH_STDLIB
 // TARGET_BACKEND: JVM
-// LANGUAGE: +MangleCallsToJavaMethodsWithValueClasses
 
 
 // FILE: KotlinParent.kt

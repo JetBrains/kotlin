@@ -101,7 +101,7 @@ enum class CandidateApplicability {
      * Candidate is successful but uses new features that change resolve.
      * Tower resolve proceeds to next levels.
      */
-    @OnlyForDefaultLanguageFeatureDisabled(LanguageFeature.DisableCompatibilityModeForNewInference, LanguageFeature.EnumEntries)
+    @OnlyForDefaultLanguageFeatureDisabled(LanguageFeature.EnumEntries)
     RESOLVED_NEED_PRESERVE_COMPATIBILITY,
 
     // Everything below has shouldStopResolve = true

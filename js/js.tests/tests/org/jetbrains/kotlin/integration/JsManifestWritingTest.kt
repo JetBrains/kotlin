@@ -114,8 +114,6 @@ class JsManifestWritingTest : TestCaseWithTmpdir() {
         ) {
             val propertyValues = properties.propertyList(propertyName)
             val [positiveValues, negativeValues] = propertyValues.partition { it.startsWith("+") }
-            // The assert checks for conclusion rather than equality due to the presence of an extra feature in testing environment:
-            // JsAllowValueClassesInExternals
             assertContains(
                 positiveValues.map { it.trimStart('+') },
                 expectedPositiveValue,

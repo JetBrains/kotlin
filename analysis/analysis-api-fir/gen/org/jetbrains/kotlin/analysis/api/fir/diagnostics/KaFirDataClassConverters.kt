@@ -844,12 +844,6 @@ private fun KaDiagnosticConverterBuilder.addConversions11() {
             token,
         )
     }
-    add(FirJsErrors.INLINE_CLASS_IN_EXTERNAL_DECLARATION) { firDiagnostic ->
-        InlineClassInExternalDeclarationImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirWasmErrors.EXPORT_DECLARATION_WITH_CONTEXT_PARAMETERS) { firDiagnostic ->
         ExportDeclarationWithContextParametersImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -1949,12 +1943,6 @@ private fun KaDiagnosticConverterBuilder.addConversions36() {
             },
             firDiagnostic.c,
             firDiagnostic.d,
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT_WARNING) { firDiagnostic ->
-        MustBeInitializedOrFinalOrAbstractWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -5806,12 +5794,6 @@ private fun KaDiagnosticConverterBuilder.addConversions116() {
             token,
         )
     }
-    add(FirErrors.MUST_BE_INITIALIZED_OR_BE_ABSTRACT_WARNING) { firDiagnostic ->
-        MustBeInitializedOrBeAbstractWarningImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirJvmErrors.DANGEROUS_CHARACTERS) { firDiagnostic ->
         DangerousCharactersImpl(
             firDiagnostic.a,
@@ -6283,12 +6265,6 @@ private fun KaDiagnosticConverterBuilder.addConversions124() {
             token,
         )
     }
-    add(FirErrors.MUST_BE_INITIALIZED_WARNING) { firDiagnostic ->
-        MustBeInitializedWarningImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.COMPANION_BLOCK_MEMBER_EXTENSION) { firDiagnostic ->
         CompanionBlockMemberExtensionImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -6677,13 +6653,6 @@ private fun KaDiagnosticConverterBuilder.addConversions131() {
             token,
         )
     }
-    add(FirErrors.INAPPLICABLE_TARGET_ON_PROPERTY_WARNING) { firDiagnostic ->
-        InapplicableTargetOnPropertyWarningImpl(
-            firDiagnostic.a,
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.INCOMPATIBLE_MODIFIERS) { firDiagnostic ->
         IncompatibleModifiersImpl(
             firDiagnostic.a,
@@ -6767,12 +6736,6 @@ private fun KaDiagnosticConverterBuilder.addConversions132() {
             firDiagnostic.a,
             firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.b),
             firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.c),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.MUST_BE_INITIALIZED_OR_BE_FINAL_WARNING) { firDiagnostic ->
-        MustBeInitializedOrBeFinalWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

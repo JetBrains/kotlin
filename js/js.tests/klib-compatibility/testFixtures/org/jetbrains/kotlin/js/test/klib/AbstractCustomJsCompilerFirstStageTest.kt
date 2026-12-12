@@ -89,7 +89,6 @@ open class AbstractCustomJsCompilerFirstStageTest(val testDataRoot: String = "co
                 JsEnvironmentConfigurationDirectives.TEST_GROUP_OUTPUT_DIR_PREFIX with
                         this@AbstractCustomJsCompilerFirstStageTest::class.java.simpleName + customJsCompilerSettings.defaultLanguageVersion
                 +JsEnvironmentConfigurationDirectives.GENERATE_NODE_JS_RUNNER
-                LANGUAGE with "+JsAllowValueClassesInExternals"
             }
             setUpDefaultDirectivesForJsBoxTest(parser = /* Does not matter */ FirParser.LightTree)
 

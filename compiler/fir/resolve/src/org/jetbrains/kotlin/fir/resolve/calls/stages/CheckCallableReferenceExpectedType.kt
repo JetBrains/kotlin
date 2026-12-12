@@ -68,11 +68,6 @@ internal object CheckCallableReferenceExpectedType : ResolutionStage() {
         )
 
         if (callableReferenceAdaptation != null) {
-            if (enableCompatibilityModeForNewInference()) {
-                @OptIn(OnlyForDefaultLanguageFeatureDisabled::class) // DisableCompatibilityModeForNewInference
-                sink.reportDiagnostic(LowerPriorityToPreserveCompatibilityDiagnostic)
-            }
-
             if (isExpectedTypeReflectionType) {
                 sink.reportDiagnostic(AdaptedCallableReferenceIsUsedWithReflection)
             }
