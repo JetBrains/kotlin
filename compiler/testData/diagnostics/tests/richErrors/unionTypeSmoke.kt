@@ -17,7 +17,7 @@ fun foo(
     k: <!NON_ERROR_COMPONENT_IN_NESTED_UNION_TYPE!>String | (String | Foo)<!>,
     l: <!NULLABLE_ERROR_COMPONENT_IN_UNION_TYPE!>String | Foo?<!>,
     m: <!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>String | Int<!>,
-    n: <!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>String | <!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>(Foo | Int)<!><!>,
+    n: String | <!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>(Foo | Int)<!>,
     o: String | RichError,
 ){
 }

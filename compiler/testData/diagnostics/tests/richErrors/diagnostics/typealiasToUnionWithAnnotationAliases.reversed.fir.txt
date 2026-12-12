@@ -1,0 +1,27 @@
+FILE: typealiasToUnionWithAnnotationAliases.reversed.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final typealias UV = R|kotlin/UnsafeVariance|
+    public final typealias Ext = R|kotlin/ExtensionFunctionType|
+    public final typealias Sink<T> = R|(@R|UV|()  T) -> union(kotlin/String | E1)|
+    public final typealias PlainSink<T> = R|(@R|UV|()  T) -> kotlin/String|
+    public abstract interface Variance<out T> : R|kotlin/Any| {
+        public abstract fun sink(): R|{Sink<T>=} (@R|UV|()  T) -> union(kotlin/String | E1)|
+
+        public abstract fun plainSink(): R|{PlainSink<T>=} (@R|UV|()  T) -> kotlin/String|
+
+    }
+    public final typealias ExtensionUnion = R|union(kotlin/String.() -> kotlin/Unit | E1)|
+    public final typealias ExtensionPlain = R|@R|Ext|()  (kotlin/String) -> kotlin/Unit|
+    public final typealias UV0 = R|kotlin/UnsafeVariance|
+    public final typealias UV1 = R|{UV0=} kotlin/UnsafeVariance|
+    public final typealias UV2 = R|{UV1=} kotlin/UnsafeVariance|
+    public final typealias ChainSink<T> = R|(@R|UV2|()  T) -> kotlin/String|
+    public abstract interface ChainVariance<out T> : R|kotlin/Any| {
+        public abstract fun sink(): R|{ChainSink<T>=} (@R|UV2|()  T) -> kotlin/String|
+
+    }

@@ -350,24 +350,38 @@ class ConeIntersectionType @DelicateIntersectionConstructor constructor(
     }
 }
 
-@RequiresOptIn("Consider using ConeTypeUnifier")
+@RequiresOptIn("Consider using ConeTypeUnionizer")
 annotation class DelicateUnionConstructor
 
 /**
- * A union type like `String? | MyError | MyOtherError`.
+ * A union type like `String? | MyError | MyOtherError` or `MyError | MyOtherError`.
+ *
  *
  * The contract of the class is
  *
- * - [primaryType] must not be a union type
- * - [richErrorTypes] must not be empty
- * - no entry of [richErrorTypes] can be a union type.
- * - [primaryType] can be nullable, no entry of [richErrorTypes] can be nullable.
+ * - [components] contains at least two entries in their syntactic order.
+ * - no entry of [components] is a union type or a flexible type with union bounds.
+ * - the nullability of the union type is the nullability of the first component.
+ *
+ * Multiple representations of the same type are possible, e.g.
+ * `Nothing | MyError | MyOtherError` and `MyError | MyOtherError` or
+ * `Nothing? | MyError | MyOtherError` and `MyError? | MyOtherError`.
+ * Duplicate components are another such form, e.g. `MyError | MyError | MyOtherError` and `MyError | MyOtherError`.
+ *
+ * Use extensions `nonErrorComponent()` and `errorComponents()` for a representation that is normalized with respect to `Nothing`.
+ * They don't remove duplicate components.
+ *
+ * The well-formedness of the union type (only the first component can be a non-error type or nullable, etc.)
+ * is not guaranteed by this class. It's checked by `FirResolvedUnionTypeRefChecker`.
  */
 class ConeUnionType @DelicateUnionConstructor constructor(
-    val primaryType: ConeKotlinType,
-    val richErrorTypes: List<ConeKotlinType>,
+    val components: List<ConeKotlinType>,
     override val attributes: ConeAttributes,
 ) : ConeSimpleKotlinType(), ConeTypeConstructorMarker {
+    init {
+        require(components.size >= 2) { "Union type must have at least two components: $components" }
+    }
+
     override val typeArguments: Array<out ConeTypeProjection>
         get() = EMPTY_ARRAY
 
@@ -377,15 +391,10 @@ class ConeUnionType @DelicateUnionConstructor constructor(
 
         other as ConeUnionType
 
-        if (primaryType != other.primaryType) return false
-        if (richErrorTypes != other.richErrorTypes) return false
-
-        return true
+        return components == other.components
     }
 
     override fun hashCode(): Int {
-        var result = primaryType.hashCode()
-        result = 31 * result + richErrorTypes.hashCode()
-        return result
+        return components.hashCode()
     }
 }

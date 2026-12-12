@@ -1,6 +1,6 @@
 BEFORE MODIFICATION:
 public final [ResolvedTo(BODY_RESOLVE)] fun x(): R|kotlin/Int| {
-    [ResolvedTo(BODY_RESOLVE)] lval local: R|union(primary=kotlin/String, errors=E)| = String()
+    [ResolvedTo(BODY_RESOLVE)] lval local: R|union(kotlin/String | E)| = String()
     ^x Int(1)
 }
 

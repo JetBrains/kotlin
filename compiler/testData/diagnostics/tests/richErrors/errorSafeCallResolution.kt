@@ -22,7 +22,7 @@ fun <T : C | Foo> test(
     val x4 = c|.toString() // resolves to the extension on Any?
     val x4_ = c|.<!UNRESOLVED_REFERENCE!>hashCode<!>()
     val x5 = ""<!UNNECESSARY_SAFE_CALL!>|.<!>length
-    val x6 = d|.memberFun()
+    val x6 = d<!UNSAFE_CALL!>|.<!>memberFun() // TODO(KT-89099)
     val x7 = d|.<!UNRESOLVED_REFERENCE_WRONG_RECEIVER!>extensionFun<!>() // TODO(KT-89099)
 }
 

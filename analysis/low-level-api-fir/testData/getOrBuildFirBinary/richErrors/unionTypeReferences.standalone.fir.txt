@@ -7,23 +7,27 @@ public interface TypeReferences {
 
     public abstract fun nullableUnion(p: kotlin.String? /* from: test.S? */ | test.Foo): kotlin.Unit
 
-    public abstract fun aliasToUnion(p: (kotlin.Nothing | test.Foo | test.Bar) /* from: test.Errs */, q: (kotlin.collections.List<kotlin.String /* from: test.S */> | test.Foo) /* from: test.Res<kotlin.String /* from: test.S */> */): kotlin.Unit
+    public abstract fun aliasToUnion(p: (test.Foo | test.Bar) /* from: test.Errs */, q: (kotlin.collections.List<kotlin.String /* from: test.S */> | test.Foo) /* from: test.Res<kotlin.String /* from: test.S */> */): kotlin.Unit
 
     public abstract fun <T> typeParameterComponent(p: T | test.Foo): kotlin.collections.Map<kotlin.String /* from: test.S */, T | test.Foo>
+
+    public abstract fun writtenDuplicates(p: test.Foo? | test.Foo | test.Bar): kotlin.Unit
 }
 FIR element: FirRegularClassImpl
 
 FIR element rendered:
 public abstract [ResolvedTo(BODY_RESOLVE)] [IsNewPlaceForBodyGeneration=true] interface TypeReferences : R|kotlin/Any| {
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun components([ResolvedTo(BODY_RESOLVE)] p: R|union(primary={test/S=} kotlin/String, errors=test/Foo)|): R|union(primary=kotlin/String, errors=test/Foo | test/Bar)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun components([ResolvedTo(BODY_RESOLVE)] p: R|union({test/S=} kotlin/String | test/Foo)|): R|union(kotlin/String | test/Foo | test/Bar)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun typeArgumentInComponent([ResolvedTo(BODY_RESOLVE)] p: R|union(primary=kotlin/collections/List<{test/S=} kotlin/String>, errors=test/Foo)|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun typeArgumentInComponent([ResolvedTo(BODY_RESOLVE)] p: R|union(kotlin/collections/List<{test/S=} kotlin/String> | test/Foo)|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableUnion([ResolvedTo(BODY_RESOLVE)] p: R|union(primary={test/S?=} kotlin/String?, errors=test/Foo)|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableUnion([ResolvedTo(BODY_RESOLVE)] p: R|union({test/S?=} kotlin/String? | test/Foo)|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasToUnion([ResolvedTo(BODY_RESOLVE)] p: R|{test/Errs=} union(errors=test/Foo | test/Bar)|, [ResolvedTo(BODY_RESOLVE)] q: R|{test/Res<{test/S=} kotlin/String>=} union(primary=kotlin/collections/List<{test/S=} kotlin/String>, errors=test/Foo)|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasToUnion([ResolvedTo(BODY_RESOLVE)] p: R|{test/Errs=} union(test/Foo | test/Bar)|, [ResolvedTo(BODY_RESOLVE)] q: R|{test/Res<{test/S=} kotlin/String>=} union(kotlin/collections/List<{test/S=} kotlin/String> | test/Foo)|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> typeParameterComponent([ResolvedTo(BODY_RESOLVE)] p: R|union(primary=T, errors=test/Foo)|): R|kotlin/collections/Map<{test/S=} kotlin/String, union(primary=T, errors=test/Foo)>|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> typeParameterComponent([ResolvedTo(BODY_RESOLVE)] p: R|union(T | test/Foo)|): R|kotlin/collections/Map<{test/S=} kotlin/String, union(T | test/Foo)>|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun writtenDuplicates([ResolvedTo(BODY_RESOLVE)] p: R|union(test/Foo? | test/Foo | test/Bar)|): R|kotlin/Unit|
 
 }
 
@@ -44,8 +48,7 @@ kotlin.String? /* from: test.S? */ | test.Foo -> null
 kotlin.String? -> null
 test.Foo -> null
 kotlin.Unit -> null
-(kotlin.Nothing | test.Foo | test.Bar) -> null
-kotlin.Nothing -> null
+(test.Foo | test.Bar) -> null
 test.Foo -> null
 test.Bar -> null
 (kotlin.collections.List<kotlin.String /* from: test.S */> | test.Foo) -> null
@@ -61,3 +64,8 @@ kotlin.String -> null
 T | test.Foo -> null
 T -> null
 test.Foo -> null
+test.Foo? | test.Foo | test.Bar -> null
+test.Foo? -> null
+test.Foo -> null
+test.Bar -> null
+kotlin.Unit -> null

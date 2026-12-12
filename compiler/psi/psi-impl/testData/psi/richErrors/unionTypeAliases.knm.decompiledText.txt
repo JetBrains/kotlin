@@ -3,9 +3,9 @@
 
 package test
 
-public fun errs(): (kotlin.Nothing | test.Foo | test.Bar) /* from: test.Errs */ { /* compiled code */ }
+public fun errs(): (test.Foo | test.Bar) /* from: test.Errs */ { /* compiled code */ }
 
-public fun nullableErrs(): (kotlin.Nothing? | test.Foo | test.Bar) /* from: test.Errs? */ { /* compiled code */ }
+public fun nullableErrs(): (test.Foo? | test.Bar) /* from: test.Errs? */ { /* compiled code */ }
 
 public fun res(r: (kotlin.collections.List<kotlin.String> | test.Foo) /* from: test.Res<kotlin.String> */): (kotlin.collections.List<kotlin.String /* from: test.S */> | test.Foo) /* from: test.Res<kotlin.String /* from: test.S */> */ { /* compiled code */ }
 
@@ -21,11 +21,11 @@ public fun primaryAlias(): kotlin.String /* from: test.S */ | test.Foo { /* comp
 
 public fun aliasOfAliases(): (kotlin.String /* from: test.S */ | test.Foo | test.Bar) /* from: test.SErrs */ { /* compiled code */ }
 
-public fun aliasToAlias(): (kotlin.Nothing | test.Foo | test.Bar) /* from: test.ErrsAlias */ { /* compiled code */ }
+public fun aliasToAlias(): (test.Foo | test.Bar) /* from: test.ErrsAlias */ { /* compiled code */ }
 
 public fun aliasInUnion(): kotlin.String | test.Foo | test.Bar { /* compiled code */ }
 
-public fun nullableAliasInUnion(): kotlin.Nothing? | test.Foo | test.Bar | test.Baz { /* compiled code */ }
+public fun nullableAliasInUnion(): test.Foo? | test.Bar | test.Baz { /* compiled code */ }
 
 public fun nullablePrimaryAlias(): (kotlin.Int? | test.Foo) /* from: test.NullableRes */ { /* compiled code */ }
 
@@ -35,7 +35,7 @@ public fun annotatedAlias(): @test.Ann (@test.Ann kotlin.String | test.Foo) /* f
 
 public fun starSuspendInAliasArgument(l: kotlin.collections.List<kotlin.coroutines.SuspendFunction1<*, kotlin.Unit> /* from: test.Work<*> */> /* from: test.L<kotlin.coroutines.SuspendFunction1<*, kotlin.Unit> /* from: test.Work<*> */> */): kotlin.Unit { /* compiled code */ }
 
-public typealias Errs = kotlin.Nothing | test.Foo | test.Bar
+public typealias Errs = test.Foo | test.Bar
 
 public typealias Res<T> = kotlin.collections.List<T> | test.Foo
 

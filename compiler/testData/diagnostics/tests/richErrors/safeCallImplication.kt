@@ -4,13 +4,13 @@ error class Foo
 fun test(x: String | Foo) {
     val y = x|.length
     if (y is NonError?) {
-        x[0]
+        <!UNSAFE_CALL!>x[0]<!> // TODO(KT-89099)
     }
     if (y is Int) {
-        x[0]
+        <!UNSAFE_CALL!>x[0]<!> // TODO(KT-89099)
     }
     if (y !is RichError) {
-        x[0]
+        <!UNSAFE_CALL!>x[0]<!> // TODO(KT-89099)
     }
     if (y !is Foo) {
         <!UNSAFE_CALL!>x[0]<!>
@@ -26,13 +26,13 @@ fun test(x: String | Foo) {
 fun testCast1(x: String | Foo) {
     val y = x|.length
     y as NonError?
-    x[0]
+    <!UNSAFE_CALL!>x[0]<!> // TODO(KT-89099)
 }
 
 fun testCast2(x: String | Foo) {
     val y = x|.length
     y as Int
-    x[0]
+    <!UNSAFE_CALL!>x[0]<!> // TODO(KT-89099)
 }
 
 fun testCast3(x: String | Foo) {
@@ -50,13 +50,13 @@ fun testCast4(x: String | Foo) {
 fun testSafeCast(x: String | Foo) {
     val y = x|.length
     if ((y as? NonError?) != null) {
-        x[0]
+        <!UNSAFE_CALL!>x[0]<!> // TODO(KT-89099)
     }
     if ((y as? Int) != null) {
-        x[0]
+        <!UNSAFE_CALL!>x[0]<!> // TODO(KT-89099)
     }
     if ((y as? RichError) == null) {
-        x[0]
+        <!UNSAFE_CALL!>x[0]<!> // TODO(KT-89099)
     }
     if ((y as? Foo) == null) {
         <!UNSAFE_CALL!>x[0]<!>

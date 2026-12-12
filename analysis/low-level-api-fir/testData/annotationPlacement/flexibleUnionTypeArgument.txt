@@ -1,3 +1,3 @@
-Box<ft<union(primary=@R|A|()  kotlin/String, errors=E), union(primary=@R|A|()  kotlin/String?, errors=E)>>
+Box<ft<union(@R|A|()  kotlin/String | E), union(@R|A|()  kotlin/String? | E)>>
 
 SmallStack[0, 0, -1] for A

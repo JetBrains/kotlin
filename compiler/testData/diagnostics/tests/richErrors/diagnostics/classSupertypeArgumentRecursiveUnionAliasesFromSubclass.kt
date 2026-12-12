@@ -11,7 +11,7 @@ class Child : C()
 
 open class C : I<E1 | A>
 
-typealias A = B | E2
-typealias B = A | E3
+typealias A = <!RECURSIVE_TYPEALIAS_EXPANSION!>B | E2<!>
+typealias B = <!RECURSIVE_TYPEALIAS_EXPANSION!>A | E3<!>
 
 /* GENERATED_FIR_TAGS: classDeclaration, interfaceDeclaration, nullableType, typeAliasDeclaration, typeParameter */

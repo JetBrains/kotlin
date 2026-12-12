@@ -11,21 +11,27 @@ FILE: unionTypeWithAnnotation.kt
         }
 
     }
-    public final fun foo(): R|@R|Ann|()  union(primary=kotlin/String, errors=Foo)| {
+    public final fun foo(): R|@R|Ann|()  union(kotlin/String | Foo)| {
         ^foo String()
     }
-    public final fun foo2(): R|union(primary=@R|Ann|()  kotlin/String, errors=Foo)| {
+    public final fun foo2(): R|union(@R|Ann|()  kotlin/String | Foo)| {
         ^foo2 String()
     }
-    public final fun foo3(): R|@R|Ann|()  union(primary=@R|Ann|()  kotlin/String, errors=Foo)| {
+    public final fun foo3(): R|@R|Ann|()  union(@R|Ann|()  kotlin/String | Foo)| {
         ^foo3 String()
     }
-    public final fun <T> foo4(t: R|T & Any|): R|@R|Ann|()  union(primary=T & Any, errors=Foo)| {
+    public final fun <T> foo4(t: R|T & Any|): R|@R|Ann|()  union(T & Any | Foo)| {
         ^foo4 R|<local>/t|
     }
-    public final fun foo5(): R|@R|Ann|()  union(primary=@R|Ann|()  suspend () -> kotlin/Unit, errors=Foo)| {
+    public final fun foo5(): R|@R|Ann|()  union(@R|Ann|()  suspend () -> kotlin/Unit | Foo)| {
         ^foo5 suspend fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
             ^ Unit
         }
 
+    }
+    public final fun foo6(): R|union(@R|Ann|()  kotlin/Nothing | Foo)| {
+        ^foo6 R|/Foo.Foo|()
+    }
+    public final fun foo7(): R|union(@R|Ann|()  kotlin/Nothing? | Foo)| {
+        ^foo7 R|/Foo.Foo|()
     }

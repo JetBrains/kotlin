@@ -286,7 +286,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             is ConeFlexibleType -> return lowerBound.renderTypeAsKotlinType()
 
             // A union type is nullable if its primary type is, which is rendered with its own nullability, so the union is returned as is
-            is ConeUnionType -> return renderUnionType((listOf(primaryType) + richErrorTypes).map { it.renderTypeAsKotlinType() })
+            is ConeUnionType -> return renderUnionType(components.map { it.renderTypeAsKotlinType() })
 
             else -> errorWithFirSpecificEntries("Type should not be present in Kotlin declaration", coneType = this)
         }

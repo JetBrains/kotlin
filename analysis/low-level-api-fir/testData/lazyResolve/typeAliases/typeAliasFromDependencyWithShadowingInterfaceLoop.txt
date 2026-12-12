@@ -93,9 +93,9 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<union(p/E | p/A)>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
     }
-    public final? [ResolvedTo(SUPER_TYPES)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    public final? [ResolvedTo(SUPER_TYPES)] interface Entry : R|p/I<union(p/E | p/A)>| {
     }
 
 TYPES:
@@ -113,9 +113,9 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<union(p/E | p/A)>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
     }
-    public final? [ResolvedTo(TYPES)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    public final? [ResolvedTo(TYPES)] interface Entry : R|p/I<union(p/E | p/A)>| {
     }
 
 STATUS:
@@ -133,9 +133,9 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<union(p/E | p/A)>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
     }
-    public abstract [ResolvedTo(STATUS)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    public abstract [ResolvedTo(STATUS)] interface Entry : R|p/I<union(p/E | p/A)>| {
     }
 
 EXPECT_ACTUAL_MATCHING:
@@ -153,9 +153,9 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<union(p/E | p/A)>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
     }
-    public abstract [ResolvedTo(EXPECT_ACTUAL_MATCHING)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    public abstract [ResolvedTo(EXPECT_ACTUAL_MATCHING)] interface Entry : R|p/I<union(p/E | p/A)>| {
     }
 
 CONTRACTS:
@@ -173,9 +173,9 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<union(p/E | p/A)>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
     }
-    public abstract [ResolvedTo(CONTRACTS)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    public abstract [ResolvedTo(CONTRACTS)] interface Entry : R|p/I<union(p/E | p/A)>| {
     }
 
 IMPLICIT_TYPES_BODY_RESOLVE:
@@ -193,9 +193,9 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<union(p/E | p/A)>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
     }
-    public abstract [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    public abstract [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] interface Entry : R|p/I<union(p/E | p/A)>| {
     }
 
 CONSTANT_EVALUATION:
@@ -213,9 +213,9 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<union(p/E | p/A)>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
     }
-    public abstract [ResolvedTo(CONSTANT_EVALUATION)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    public abstract [ResolvedTo(CONSTANT_EVALUATION)] interface Entry : R|p/I<union(p/E | p/A)>| {
     }
 
 ANNOTATION_ARGUMENTS:
@@ -233,9 +233,9 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<union(p/E | p/A)>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
     }
-    public abstract [ResolvedTo(ANNOTATION_ARGUMENTS)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    public abstract [ResolvedTo(ANNOTATION_ARGUMENTS)] interface Entry : R|p/I<union(p/E | p/A)>| {
     }
 
 BODY_RESOLVE:
@@ -253,9 +253,9 @@ FILE: [ResolvedTo(IMPORTS)] main.kt
         }
 
     }
-    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<union(p/E | p/A)>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
     }
-    public abstract [ResolvedTo(BODY_RESOLVE)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface Entry : R|p/I<union(p/E | p/A)>| {
     }
 
 FILE RAW TO BODY:
@@ -266,7 +266,7 @@ FILE: [ResolvedTo(BODY_RESOLVE)] main.kt
         }
 
     }
-    public abstract [ResolvedTo(BODY_RESOLVE)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface C : R|p/I<union(p/E | p/A)>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
     }
-    public abstract [ResolvedTo(BODY_RESOLVE)] interface Entry : R|p/I<ERROR CLASS: Non-error component must appear first>| {
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface Entry : R|p/I<union(p/E | p/A)>| {
     }

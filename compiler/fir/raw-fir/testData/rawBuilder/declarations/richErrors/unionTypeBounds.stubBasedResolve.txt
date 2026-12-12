@@ -7,10 +7,10 @@ FILE: [ResolvedTo(BODY_RESOLVE)] unionTypeBounds.kt
     }
     public abstract [ResolvedTo(BODY_RESOLVE)] interface A : R|kotlin/Any| {
     }
-    public final [ResolvedTo(BODY_RESOLVE)] class C<[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=A, errors=Foo)|> : R|kotlin/Any| {
-        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=C] constructor<[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=A, errors=Foo)|>(): R|C<T>| {
+    public final [ResolvedTo(BODY_RESOLVE)] class C<[ResolvedTo(BODY_RESOLVE)] T : R|union(A | Foo)|> : R|kotlin/Any| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=C] constructor<[ResolvedTo(BODY_RESOLVE)] T : R|union(A | Foo)|>(): R|C<T>| {
             super<R|kotlin/Any|>()
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun <[ResolvedTo(ANNOTATION_ARGUMENTS)] T : R|union(primary=kotlin/CharSequence, errors=Foo)|, [ResolvedTo(ANNOTATION_ARGUMENTS)] S : R|union(primary=A, errors=Foo)|, R|kotlin/Comparable<S>|> foo([ResolvedTo(ANNOTATION_ARGUMENTS)] t: R|T|, [ResolvedTo(ANNOTATION_ARGUMENTS)] s: R|S|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun <[ResolvedTo(ANNOTATION_ARGUMENTS)] T : R|union(kotlin/CharSequence | Foo)|, [ResolvedTo(ANNOTATION_ARGUMENTS)] S : R|union(A | Foo)|, R|kotlin/Comparable<S>|> foo([ResolvedTo(ANNOTATION_ARGUMENTS)] t: R|T|, [ResolvedTo(ANNOTATION_ARGUMENTS)] s: R|S|): R|kotlin/Unit| { LAZY_BLOCK }

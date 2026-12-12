@@ -1,9 +1,9 @@
 KT element: KtClass
 KT element text:
 public interface AliasUsages {
-    public abstract fun errs(): (kotlin.Nothing | test.Foo | test.Bar) /* from: test.Errs */
+    public abstract fun errs(): (test.Foo | test.Bar) /* from: test.Errs */
 
-    public abstract fun nullableErrs(): (kotlin.Nothing? | test.Foo | test.Bar) /* from: test.Errs? */
+    public abstract fun nullableErrs(): (test.Foo? | test.Bar) /* from: test.Errs? */
 
     public abstract fun res(r: (kotlin.collections.List<kotlin.String> | test.Foo) /* from: test.Res<kotlin.String> */): (kotlin.collections.List<kotlin.String /* from: test.S */> | test.Foo) /* from: test.Res<kotlin.String /* from: test.S */> */
 
@@ -47,11 +47,11 @@ public interface AliasUsages {
 
     public abstract fun aliasOfAliases(): (kotlin.String /* from: test.S */ | test.Foo | test.Bar) /* from: test.SErrs */
 
-    public abstract fun aliasToAlias(): (kotlin.Nothing | test.Foo | test.Bar) /* from: test.ErrsAlias */
+    public abstract fun aliasToAlias(): (test.Foo | test.Bar) /* from: test.ErrsAlias */
 
     public abstract fun aliasInUnion(): kotlin.String | test.Foo | test.Bar
 
-    public abstract fun nullableAliasInUnion(): kotlin.Nothing? | test.Foo | test.Bar | test.Baz
+    public abstract fun nullableAliasInUnion(): test.Foo? | test.Bar | test.Baz
 
     public abstract fun nullablePrimaryAlias(): (kotlin.Int? | test.Foo) /* from: test.NullableRes */
 
@@ -65,33 +65,33 @@ FIR element: FirRegularClassImpl
 
 FIR element rendered:
 public abstract [ResolvedTo(BODY_RESOLVE)] [IsNewPlaceForBodyGeneration=true] interface AliasUsages : R|kotlin/Any| {
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun errs(): R|{test/Errs=} union(errors=test/Foo | test/Bar)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun errs(): R|{test/Errs=} union(test/Foo | test/Bar)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableErrs(): R|{test/Errs?=} union(primary=kotlin/Nothing?, errors=test/Foo | test/Bar)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableErrs(): R|{test/Errs?=} union(test/Foo? | test/Bar)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun res([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<kotlin/String>=} union(primary=kotlin/collections/List<kotlin/String>, errors=test/Foo)|): R|{test/Res<{test/S=} kotlin/String>=} union(primary=kotlin/collections/List<{test/S=} kotlin/String>, errors=test/Foo)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun res([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<kotlin/String>=} union(kotlin/collections/List<kotlin/String> | test/Foo)|): R|{test/Res<{test/S=} kotlin/String>=} union(kotlin/collections/List<{test/S=} kotlin/String> | test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableRes([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<kotlin/Int>?=} union(primary=kotlin/collections/List<kotlin/Int>?, errors=test/Foo)|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableRes([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<kotlin/Int>?=} union(kotlin/collections/List<kotlin/Int>? | test/Foo)|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> genericRes([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<T>=} union(primary=kotlin/collections/List<T>, errors=test/Foo)|): R|{test/Res<T>=} union(primary=kotlin/collections/List<T>, errors=test/Foo)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> genericRes([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<T>=} union(kotlin/collections/List<T> | test/Foo)|): R|{test/Res<T>=} union(kotlin/collections/List<T> | test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun nestedRes([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<{test/Res<kotlin/Int>=} union(primary=kotlin/collections/List<kotlin/Int>, errors=test/Foo)>=} union(primary=kotlin/collections/List<{test/Res<kotlin/Int>=} union(primary=kotlin/collections/List<kotlin/Int>, errors=test/Foo)>, errors=test/Foo)|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nestedRes([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<{test/Res<kotlin/Int>=} union(kotlin/collections/List<kotlin/Int> | test/Foo)>=} union(kotlin/collections/List<{test/Res<kotlin/Int>=} union(kotlin/collections/List<kotlin/Int> | test/Foo)> | test/Foo)|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun unionInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(primary=kotlin/String, errors=test/Foo)>=} kotlin/collections/List<union(primary=kotlin/String, errors=test/Foo)>|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun unionInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(kotlin/String | test/Foo)>=} kotlin/collections/List<union(kotlin/String | test/Foo)>|): R|kotlin/Unit|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun suspendInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<suspend () -> kotlin/Unit>=} kotlin/collections/List<suspend () -> kotlin/Unit>|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun suspendUnionInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(primary=suspend () -> kotlin/Unit, errors=test/Foo)>=} kotlin/collections/List<union(primary=suspend () -> kotlin/Unit, errors=test/Foo)>|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun suspendUnionInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(suspend () -> kotlin/Unit | test/Foo)>=} kotlin/collections/List<union(suspend () -> kotlin/Unit | test/Foo)>|): R|kotlin/Unit|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedAlias([ResolvedTo(BODY_RESOLVE)] l: R|{@R|test/Ann|()  test/L<kotlin/String>=} @R|test/Ann|()  kotlin/collections/List<kotlin/String>|): R|kotlin/Unit|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<@R|test/Ann|()  kotlin/String>=} kotlin/collections/List<@R|test/Ann|()  kotlin/String>|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedUnionInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<@R|test/Ann|()  union(primary=kotlin/String, errors=test/Foo)>=} kotlin/collections/List<@R|test/Ann|()  union(primary=kotlin/String, errors=test/Foo)>|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedUnionInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<@R|test/Ann|()  union(kotlin/String | test/Foo)>=} kotlin/collections/List<@R|test/Ann|()  union(kotlin/String | test/Foo)>|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedPrimaryInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(primary=@R|test/Ann|()  kotlin/String, errors=test/Foo)>=} kotlin/collections/List<union(primary=@R|test/Ann|()  kotlin/String, errors=test/Foo)>|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedPrimaryInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(@R|test/Ann|()  kotlin/String | test/Foo)>=} kotlin/collections/List<union(@R|test/Ann|()  kotlin/String | test/Foo)>|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedErrorInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(primary=kotlin/String, errors=@R|test/Ann|()  test/Foo)>=} kotlin/collections/List<union(primary=kotlin/String, errors=@R|test/Ann|()  test/Foo)>|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedErrorInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(kotlin/String | @R|test/Ann|()  test/Foo)>=} kotlin/collections/List<union(kotlin/String | @R|test/Ann|()  test/Foo)>|): R|kotlin/Unit|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun annotationWithArgumentsInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<@R|test/AnnWithArguments|(name = String(name), count = Int(1), level = test/Level.HIGH)  kotlin/String>=} kotlin/collections/List<@R|test/AnnWithArguments|(name = String(name), count = Int(1), level = test/Level.HIGH)  kotlin/String>|): R|kotlin/Unit|
 
@@ -105,23 +105,23 @@ public abstract [ResolvedTo(BODY_RESOLVE)] [IsNewPlaceForBodyGeneration=true] in
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun contextFunctionAlias([ResolvedTo(BODY_RESOLVE)] f: R|{@ContextFunctionTypeParams(1) test/ContextFunction=} context(kotlin/String) () -> kotlin/Unit|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun extensionFunctionUnionAlias(): R|{@ExtensionFunctionType test/ExtensionFunctionRes=} union(primary=kotlin/String.() -> kotlin/Unit, errors=test/Foo)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun extensionFunctionUnionAlias(): R|{@ExtensionFunctionType test/ExtensionFunctionRes=} union(kotlin/String.() -> kotlin/Unit | test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun primaryAlias(): R|union(primary={test/S=} kotlin/String, errors=test/Foo)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun primaryAlias(): R|union({test/S=} kotlin/String | test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasOfAliases(): R|{test/SErrs=} union(primary={test/S=} kotlin/String, errors=test/Foo | test/Bar)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasOfAliases(): R|{test/SErrs=} union({test/S=} kotlin/String | test/Foo | test/Bar)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasToAlias(): R|{test/ErrsAlias=} union(errors=test/Foo | test/Bar)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasToAlias(): R|{test/ErrsAlias=} union(test/Foo | test/Bar)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasInUnion(): R|union(primary=kotlin/String, errors=test/Foo | test/Bar)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasInUnion(): R|union(kotlin/String | test/Foo | test/Bar)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableAliasInUnion(): R|union(primary=kotlin/Nothing?, errors=test/Foo | test/Bar | test/Baz)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableAliasInUnion(): R|union(test/Foo? | test/Bar | test/Baz)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullablePrimaryAlias(): R|{test/NullableRes=} union(primary=kotlin/Int?, errors=test/Foo)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullablePrimaryAlias(): R|{test/NullableRes=} union(kotlin/Int? | test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun functionAlias(): R|{test/FunctionRes=} union(primary=() -> kotlin/Unit, errors=test/Foo)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun functionAlias(): R|{test/FunctionRes=} union(() -> kotlin/Unit | test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedAlias(): R|{@R|test/Ann|()  test/AnnotatedRes=} @R|test/Ann|()  union(primary=@R|test/Ann|()  kotlin/String, errors=test/Foo)|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedAlias(): R|{@R|test/Ann|()  test/AnnotatedRes=} @R|test/Ann|()  union(@R|test/Ann|()  kotlin/String | test/Foo)|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun starSuspendInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<suspend (*) -> kotlin/Unit>=} kotlin/collections/List<suspend (*) -> kotlin/Unit>|): R|kotlin/Unit|
 

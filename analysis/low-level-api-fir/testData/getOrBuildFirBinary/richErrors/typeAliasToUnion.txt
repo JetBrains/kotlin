@@ -1,7 +1,7 @@
 KT element: KtTypeAlias
 KT element text:
-public typealias Errs = kotlin.Nothing | test.Foo | test.Bar
+public typealias Errs = test.Foo | test.Bar
 FIR element: FirTypeAliasImpl
 
 FIR element rendered:
-public final [ResolvedTo(BODY_RESOLVE)] typealias Errs = R|union(errors=test/Foo | test/Bar)|
+public final [ResolvedTo(BODY_RESOLVE)] typealias Errs = R|union(test/Foo | test/Bar)|

@@ -349,7 +349,7 @@ internal object ArgumentCheckingProcessor {
                 val nullableExpectedType = expectedType.withNullability(nullable = true, session.typeContext)
 
                 if (csBuilder.addSubtypeConstraintIfCompatible(
-                        argumentType.fullyExpandedType().primaryTypeIfUnion(),
+                        argumentType.fullyExpandedType().nonErrorComponentIfUnion(),
                         nullableExpectedType,
                         position,
                     )
