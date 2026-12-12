@@ -28,6 +28,14 @@ class PathInclusionRulesTest {
     }
 
     @Test
+    fun `matching is case-sensitive on all platforms`() {
+        val rules = rules("**/README.md")
+        assertEquals(true, rules.includes("foo/README.md"))
+        assertEquals(null, rules.includes("foo/Readme.md"))
+        assertEquals(null, rules.includes("foo/readme.md"))
+    }
+
+    @Test
     fun `negated rule excludes matching path`() {
         val rules = rules("!foo")
         assertEquals(false, rules.includes("foo"))

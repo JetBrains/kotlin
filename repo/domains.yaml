@@ -284,6 +284,7 @@ ignore:
   - "ReadMe.md"
   - "**/ReadMe.md"
   - "**/README.md"
+  - "**/Readme.md"
   - "**/readme.md"
   - "!**/resources/**"
   - "!license"

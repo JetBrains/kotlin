@@ -30,7 +30,7 @@ internal object UpdateDomainsDump {
         ).forEach { [file, actualText] ->
             val expectText = if (file.isFile) file.readText().sanitize() else null
             if (actualText != expectText) {
-                file.writeText(actualText)
+                file.writeText(actualText + "\n")
                 println("Updated: ${file.toURI().toURL()}")
             } else {
                 println("Up to date: ${file.toURI().toURL()}")
@@ -81,7 +81,7 @@ internal fun Node.generateDomainsIgnoreDump(): String {
         appendDumpHeader()
         appendLine("ignored:")
         this@generateDomainsIgnoreDump.withClosure { it.children }
-            .flatMap { it.ignored }.toSet().sortedBy { it.value }.forEach { ignored ->
+            .flatMap { it.ignored }.toSet().sortedBy { it.value.invariantSeparatorsPathString }.forEach { ignored ->
                 appendLine(" - ${ignored.value.invariantSeparatorsPathString}")
             }
     }.sanitize()
@@ -139,7 +139,7 @@ private suspend fun Path.toNode(): AbstractNode? {
             }
         }
 
-        Node(repositoryPath, domains, children.sortedBy { it.path.value }, ignored)
+        Node(repositoryPath, domains, children.sortedBy { it.path.value.invariantSeparatorsPathString }, ignored)
     }
 }
 
