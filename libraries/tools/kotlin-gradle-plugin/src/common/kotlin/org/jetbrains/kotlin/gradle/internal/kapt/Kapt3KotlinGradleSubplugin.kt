@@ -20,7 +20,9 @@ import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.compile.AbstractCompile
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.process.CommandLineArgumentProvider
+import org.jetbrains.kotlin.compilerRunner.btapi.CompilerVersionTrait
 import org.jetbrains.kotlin.gradle.dsl.KaptStubGenerationScheme
+import org.jetbrains.kotlin.gradle.dsl.kotlinExtensionOrNull
 import org.jetbrains.kotlin.gradle.internal.kapt.KaptProperties
 import org.jetbrains.kotlin.gradle.plugin.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinJvmAndroidCompilation
@@ -29,6 +31,7 @@ import org.jetbrains.kotlin.gradle.tasks.*
 import org.jetbrains.kotlin.gradle.tasks.configuration.KaptGenerateStubsConfig
 import org.jetbrains.kotlin.gradle.tasks.configuration.KaptWithoutKotlincConfig
 import org.jetbrains.kotlin.gradle.utils.*
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -445,7 +448,7 @@ internal fun buildKaptSubpluginOptions(
     pluginOptions += SubpluginOption("stripMetadata", "${kaptExtension.stripMetadata}")
     pluginOptions += SubpluginOption("stubGenerationScheme", kaptExtension.stubGenerationScheme.get().optionValue)
     pluginOptions += SubpluginOption("showProcessorStats", "${kaptExtension.showProcessorStats}")
-    pluginOptions += SubpluginOption("detectMemoryLeaks", kaptExtension.detectMemoryLeaks)
+    pluginOptions += SubpluginOption("detectMemoryLeaks", kaptExtension.compilerCompatibleDetectMemoryLeaks(project))
     pluginOptions += SubpluginOption("infoAsWarnings", "${KaptProperties.isInfoAsWarnings(project).get()}")
     pluginOptions += FilesSubpluginOption("stubs", kaptStubsDir)
 
@@ -474,6 +477,12 @@ internal fun buildKaptSubpluginOptions(
     }
 
     return pluginOptions
+}
+
+private fun KaptExtension.compilerCompatibleDetectMemoryLeaks(project: Project): String {
+    val compilerVersion = project.kotlinExtensionOrNull?.compilerVersion?.get() ?: project.getKotlinPluginVersion()
+    val supportsStandard = CompilerVersionTrait.KAPT_SUPPORTS_STANDARD_DETECT_MEMORY_LEAKS.appliesTo(KotlinToolingVersion(compilerVersion))
+    return if (detectMemoryLeaks == "standard" && !supportsStandard) "default" else detectMemoryLeaks
 }
 
 internal fun KaptExtension.applyPropertyConventions(project: Project): KaptExtension = apply {
