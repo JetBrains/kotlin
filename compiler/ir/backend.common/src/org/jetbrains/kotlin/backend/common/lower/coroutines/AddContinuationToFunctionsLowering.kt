@@ -130,8 +130,7 @@ private fun IrSimpleFunction.createSuspendFunctionStub(
         function.copyAnnotationsFrom(this)
         function.copyAttributes(this)
         function.copyTypeParametersFrom(this)
-        val substitutionMap = makeTypeParameterSubstitutionMap(this, function)
-        function.copyParametersFrom(this, substitutionMap)
+        function.copyParametersFrom(this)
 
         function.overriddenSymbols = function.overriddenSymbols memoryOptimizedPlus overriddenSymbols.map {
             factory.stageController.restrictTo(it.owner) {
@@ -144,7 +143,7 @@ private fun IrSimpleFunction.createSuspendFunctionStub(
             endOffset = function.endOffset
             origin = IrDeclarationOrigin.CONTINUATION
             name = Name.identifier("\$completion")
-            type = continuationType(context).substitute(substitutionMap)
+            type = continuationType(context).remapTypeParameters(this@createSuspendFunctionStub, function)
         }
     }
 }

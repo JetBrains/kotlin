@@ -754,7 +754,7 @@ class InteropCallableReferenceLowering(val context: JsIrBackendContext) : BodyLo
         val oldToNewTypeParameterMapping = lambdaInfo.lambdaClass.typeParameters.zip(factoryTypeParameters).toMap()
         val typeRemapper = IrTypeParameterRemapper(oldToNewTypeParameterMapping)
         factoryDeclaration.parameters = constructor.parameters.memoryOptimizedMap {
-            it.copyTo(factoryDeclaration, remapTypeMap = oldToNewTypeParameterMapping)
+            it.copyTo(factoryDeclaration, typeParametersMapping = oldToNewTypeParameterMapping)
         }
         factoryDeclaration.returnType = lambdaInfo.lambdaClass.typeWith(factoryTypeParameters.map { it.defaultType })
 

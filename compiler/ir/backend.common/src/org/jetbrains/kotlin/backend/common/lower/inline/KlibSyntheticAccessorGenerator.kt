@@ -164,11 +164,7 @@ class KlibSyntheticAccessorGenerator(
             visibility = DescriptorVisibilities.PRIVATE
         }.apply {
             parent = innerClass
-            parameters += innerClassThisReceiver.copyTo(
-                this,
-                IrDeclarationOrigin.SYNTHETIC_ACCESSOR,
-                type = innerClassThisReceiver.type // This is the type of the inner class.
-            )
+            parameters += innerClassThisReceiver.copyTo(this, IrDeclarationOrigin.SYNTHETIC_ACCESSOR)
             returnType = expression.type // This is the type of the outer class.
             body = context.irFactory.createBlockBody(
                 startOffset, startOffset,

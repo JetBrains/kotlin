@@ -443,13 +443,12 @@ private fun IrSimpleFunction.setupSuspendFunctionViewParameters(original: IrSimp
     require(isSuspend)
 
     parameters = emptyList()
-    val substitutionMap = makeTypeParameterSubstitutionMap(original, this)
-    copyParametersFrom(original, substitutionMap)
+    copyParametersFrom(original)
 
     val continuationParameter = buildValueParameter(this) {
         kind = IrParameterKind.Regular
         name = Name.identifier(SUSPEND_FUNCTION_COMPLETION_PARAMETER_NAME)
-        type = original.continuationType(context).substitute(substitutionMap)
+        type = original.continuationType(context).remapTypeParameters(original, this@setupSuspendFunctionViewParameters)
         origin = JvmLoweredDeclarationOrigin.CONTINUATION_CLASS
     }
 
