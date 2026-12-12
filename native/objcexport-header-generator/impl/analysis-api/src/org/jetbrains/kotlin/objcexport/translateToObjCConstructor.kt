@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.objcexport
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.export.utilities.getSuperClassSymbolNotAny
 import org.jetbrains.kotlin.analysis.api.export.utilities.hasExportForCompilerAnnotation
-import org.jetbrains.kotlin.analysis.api.export.utilities.isCompanion
 import org.jetbrains.kotlin.analysis.api.scopes.declaredMemberScope
 import org.jetbrains.kotlin.analysis.api.scopes.memberScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
@@ -20,7 +19,6 @@ import org.jetbrains.kotlin.backend.konan.objcexport.ObjCMethod
 import org.jetbrains.kotlin.backend.konan.objcexport.ObjCParameter
 import org.jetbrains.kotlin.backend.konan.objcexport.ObjCRawType
 import org.jetbrains.kotlin.objcexport.analysisApiUtils.isVisibleInObjC
-import org.jetbrains.kotlin.utils.addIfNotNull
 
 fun ObjCExportContext.translateToObjCConstructors(symbol: KaClassSymbol): List<ObjCMethod> {
 
@@ -63,10 +61,6 @@ fun ObjCExportContext.translateToObjCConstructors(symbol: KaClassSymbol): List<O
                 attributes = listOf("unavailable")
             )
         )
-    }
-
-    if (symbol.isCompanion && symbol.classKind != KaClassKind.OBJECT) {
-        result.addIfNotNull(addInitIfNeeded(symbol, result))
     }
 
     // Hide "unimplemented" super constructors:
