@@ -1,4 +1,5 @@
 // TARGET_BACKEND: WASM
+// ISSUE: KT-86965, KT-86967
 
 // Please verify that test has at least one verification of Int boxing, owtherwise we cannot ensure that boxing check is still works
 
@@ -45,6 +46,24 @@
 // WASM_CHECK_NOT_CALLED_IN_FUNCTION: shouldNotBeCalled=getOrBoxChar inFunction=charWithDefault$default
 // A value class over a non-primitive type keeps `null` as the "not passed" value, so its default is still boxed.
 // WASM_CHECK_INSTRUCTION_IN_FUNCTION: instruction=struct.new inFunction=valueClassOverString$default
+
+// A packed Long-backed inline class stays unboxed in its default stub and equality consumer.
+// WASM_CHECK_INSTRUCTION_NOT_IN_FUNCTION: instruction=struct.new inFunction=checkPackedLong$default
+// WASM_CHECK_NOT_CALLED_IN_FUNCTION: shouldNotBeCalled=getOrBoxLong inFunction=checkPackedLong$default
+// WASM_CHECK_CALLED_IN_FUNCTION: shouldBeCalled=packedLongDefaultValue inFunction=checkPackedLong$default count=1
+// WASM_CHECK_INSTRUCTION_NOT_IN_FUNCTION: instruction=struct.new inFunction=packedLongDefaultValue
+// WASM_CHECK_INSTRUCTION_NOT_IN_FUNCTION: instruction=struct.new inFunction=checkPackedLong
+// WASM_CHECK_NOT_CALLED_IN_FUNCTION: shouldNotBeCalled=getOrBoxLong inFunction=checkPackedLong
+// WASM_CHECK_NOT_CALLED_IN_FUNCTION: shouldNotBeCalled=PackedLong.equals inFunction=checkPackedLong
+
+// A folded primitive default must stay unboxed after moving into the default stub.
+// WASM_CHECK_NOT_CALLED_IN_FUNCTION: shouldNotBeCalled=getOrBoxInt inFunction=safeCallDefault$default
+// WASM_CHECK_CALLED_IN_FUNCTION: shouldBeCalled=safeCallDefaultFallback inFunction=safeCallDefault$default count=1
+// Generated outer equality must preserve the custom equality of the wrapped value class.
+// WASM_CHECK_CALLED_IN_FUNCTION: shouldBeCalled=CustomEqualityWrapper.equals inFunction=checkWrappedCustomEquality count=1
+// WASM_CHECK_CALLED_IN_FUNCTION: shouldBeCalled=CustomEquality.equals inFunction="CustomEqualityWrapper$equals-impl" count=1
+
+@file:Suppress("RESERVED_MEMBER_INSIDE_VALUE_CLASS")
 
 value class InlineClass1(val value: Int)
 
@@ -109,6 +128,39 @@ fun charWithDefault(x: Char = 'q'): Char = x
 
 fun valueClassOverString(value: StringClass = StringClass("default")): String = value.value
 
+value class PackedLong(val bits: Long)
+
+var packedLongDefaultCalls = 0
+
+fun packedLongDefaultValue(): PackedLong {
+    packedLongDefaultCalls++
+    return PackedLong(0x1_0000_0001L)
+}
+
+fun checkPackedLong(value: PackedLong = packedLongDefaultValue()): Boolean = value == PackedLong(0x1_0000_0001L)
+
+var safeCallFallbacks = 0
+
+fun safeCallDefaultFallback(): Int {
+    safeCallFallbacks++
+    return -1
+}
+
+fun safeCallDefault(source: String?, value: Int = source?.length?.inc() ?: safeCallDefaultFallback()): Int = value
+
+var customEqualsCalls = 0
+
+value class CustomEquality(val value: Int) {
+    override fun equals(other: Any?): Boolean {
+        customEqualsCalls++
+        return other is CustomEquality && value % 256 == other.value % 256
+    }
+}
+
+value class CustomEqualityWrapper(val value: CustomEquality)
+
+fun checkWrappedCustomEquality(a: CustomEqualityWrapper, b: CustomEqualityWrapper): Boolean = a == b
+
 fun box(): String {
     if (!check1()) return "FAIL1"
     if (!check2()) return "FAIL2"
@@ -144,6 +196,29 @@ fun box(): String {
 
     if (valueClassOverString() != "default") return "FAIL20"
     if (valueClassOverString(StringClass("")) != "") return "FAIL21"
+
+    packedLongDefaultCalls = 0
+    if (!checkPackedLong() || packedLongDefaultCalls != 1) return "FAIL: packed Long default"
+    if (checkPackedLong(PackedLong(0L)) || packedLongDefaultCalls != 1) return "FAIL: packed Long explicit zero"
+    if (checkPackedLong(PackedLong(0x2_0000_0001L)) || packedLongDefaultCalls != 1) return "FAIL: packed Long upper bits"
+    if (!checkPackedLong(PackedLong(0x1_0000_0001L)) || packedLongDefaultCalls != 1) return "FAIL: packed Long explicit equal"
+    if (!checkPackedLong() || packedLongDefaultCalls != 2) return "FAIL: packed Long repeated default"
+
+    safeCallFallbacks = 0
+    if (safeCallDefault("abc") != 4 || safeCallFallbacks != 0) return "FAIL: non-null safe-call default"
+    if (safeCallDefault(null) != -1 || safeCallFallbacks != 1) return "FAIL: null safe-call default"
+    if (safeCallDefault(null, 0) != 0 || safeCallFallbacks != 1) return "FAIL: explicit zero with null source"
+    if (safeCallDefault("abc", 0) != 0 || safeCallFallbacks != 1) return "FAIL: explicit zero with non-null source"
+
+    customEqualsCalls = 0
+    val one = CustomEqualityWrapper(CustomEquality(1))
+    if (!checkWrappedCustomEquality(one, CustomEqualityWrapper(CustomEquality(257))) || customEqualsCalls != 1) {
+        return "FAIL: wrapped custom equality"
+    }
+    if (checkWrappedCustomEquality(one, CustomEqualityWrapper(CustomEquality(2))) || customEqualsCalls != 2) {
+        return "FAIL: wrapped custom inequality"
+    }
+    if (CustomEquality(1) != CustomEquality(257) || customEqualsCalls != 3) return "FAIL: direct custom equality control"
 
     return "OK"
 }

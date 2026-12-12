@@ -27,6 +27,16 @@ fun chainOverChain2(a: Box2?): Int? = (a?.value ?: 0)?.inc()
 
 fun chainWithNullTermination(a: Int?): Int? = a?.inc() ?: null
 
+fun longChainWithNullTermination(a: Long?): Long? = a?.inc() ?: null
+
+fun floatChainWithNullTermination(a: Float?): Float? = a?.plus(1f) ?: null
+
+fun doubleChainWithNullTermination(a: Double?): Double? = a?.plus(1.0) ?: null
+
+fun stringAfterElvis(a: String?): String? = (a?.length ?: 0)?.toString()
+
+fun nestedElvisContinuation(a: String?): Int? = ((a?.length ?: 0)?.inc() ?: 0)?.dec()
+
 class Node(val value: Int, val next: Node?)
 
 fun elvisChainOverSafeCalls(a: Node?, b: Node?): Int =
@@ -81,6 +91,16 @@ fun box(): String {
     if (elvisOfTwoChainsWithLet(n2, null) != 1) return "Fail elvisOfTwoChainsWithLet, left chain"
     if (elvisOfTwoChainsWithLet(null, n1) != 2) return "Fail elvisOfTwoChainsWithLet, right chain"
     if (elvisOfTwoChainsWithLet(null, null) != 0) return "Fail elvisOfTwoChainsWithLet, both null"
+    if (longChainWithNullTermination(4_294_967_296L) != 4_294_967_297L) return "Fail Long null Elvis: value"
+    if (longChainWithNullTermination(null) != null) return "Fail Long null Elvis: null"
+    if (floatChainWithNullTermination(1.5f) != 2.5f) return "Fail Float null Elvis: value"
+    if (floatChainWithNullTermination(null) != null) return "Fail Float null Elvis: null"
+    if (doubleChainWithNullTermination(1.5) != 2.5) return "Fail Double null Elvis: value"
+    if (doubleChainWithNullTermination(null) != null) return "Fail Double null Elvis: null"
+    if (stringAfterElvis("abc") != "3") return "Fail String after Elvis: value"
+    if (stringAfterElvis(null) != "0") return "Fail String after Elvis: null receiver"
+    if (nestedElvisContinuation("abc") != 3) return "Fail nested Elvis: value"
+    if (nestedElvisContinuation(null) != 0) return "Fail nested Elvis: null receiver"
     stmtChain(null)
     stmtChainDiscard(null)
     stmtChainNullable(null)
