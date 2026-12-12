@@ -29,7 +29,7 @@ import kotlin.contracts.contract
  *  ```
  *   val toolchain = KotlinToolchains.loadImplementation(ClassLoader.getSystemClassLoader())
  *   val operation = toolchain.jvm.jvmCompilationOperationBuilder(listOf(Path("/path/foo.kt")), Path("/path/to/outputDirectory"))
- *   operation.compilerArguments[CommonCompilerArguments.LANGUAGE_VERSION] = KotlinVersion.V2_0
+ *   operation.compilerArguments[CommonCompilerArguments.LANGUAGE_VERSION] = KotlinVersion.V2_5
  *   toolchain.createBuildSession().use { it.executeOperation(operation.build(), toolchain.daemonExecutionPolicyBuilder().build()) }
  *  ```
  *
