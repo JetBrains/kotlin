@@ -1,0 +1,10 @@
+Before shortening: val x: a.b.c.Outer.Conflict? = null
+with default settings:
+[type] a.b.c.Outer.Conflict
+with DO_NOT_SHORTEN:
+with SHORTEN_IF_ALREADY_IMPORTED:
+[type] a.b.c.Outer.Conflict
+with SHORTEN_AND_IMPORT:
+[type] a.b.c.Outer.Conflict
+with SHORTEN_AND_STAR_IMPORT:
+[type] a.b.c.Outer.Conflict

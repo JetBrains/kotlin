@@ -1,0 +1,64 @@
+element: entries
+implicit values:
+scopes:
+  LocalScope, index = 0
+    packages: 0
+    classifiers: 0
+    callables: 0
+    constructors: 0
+
+  StaticMemberScope, index = 1
+    packages: 0
+    classifiers: 1
+      class Nested
+    callables: 0
+    constructors: 0
+
+  StaticMemberScope, index = 1
+    packages: 0
+    classifiers: 0
+    callables: 5
+      A
+      B
+      fun values(): kotlin.Array<E>
+      fun valueOf(value: kotlin.String): E
+      val entries: kotlin.enums.EnumEntries<E>
+    constructors: 0
+
+  LocalScope, index = 2
+    packages: 0
+    classifiers: 0
+    callables: 0
+    constructors: 0
+
+  ExplicitSimpleImportingScope, index = 3
+    packages: 0
+    classifiers: 0
+    callables: 0
+    constructors: 0
+
+  PackageMemberScope, index = 4
+    packages: 6
+      META-INF
+      java
+      javax
+      kotlin
+      org
+      sun
+    classifiers: 1
+      enum class E
+    callables: 1
+      fun E.f()
+    constructors: 0
+
+  DefaultSimpleImportingScope, index = 5
+
+  DefaultSimpleImportingScope, index = 6
+
+  ExplicitStarImportingScope, index = 7
+    packages: 0
+    classifiers: 0
+    callables: 0
+    constructors: 0
+
+  DefaultStarImportingScope, index = 8

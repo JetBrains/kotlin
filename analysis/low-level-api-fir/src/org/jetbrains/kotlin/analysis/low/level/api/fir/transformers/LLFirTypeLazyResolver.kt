@@ -184,11 +184,15 @@ private class LLFirTypeTargetResolver(target: LLFirResolveTarget) : LLFirTargetR
 
     private fun resolveClassTypes(firClass: FirRegularClass) {
         transformer.transformClassTypeParameters(firClass, null)
-        transformer.withScopeCleanup {
-            firClass.transformAnnotations(transformer, null)
-        }
-
-        transformer.withClassScopes(firClass) {
+        transformer.withClassScopes(
+            firClass,
+            actionInsideStaticScope = {
+                // Same as in FirTypeResolveTransformer.resolveClassContent
+                transformer.withScopeCleanup {
+                    firClass.transformAnnotations(transformer, null)
+                }
+            },
+        ) {
             for (contextReceiver in firClass.contextParameters) {
                 contextReceiver.transformSingle(transformer, null)
             }

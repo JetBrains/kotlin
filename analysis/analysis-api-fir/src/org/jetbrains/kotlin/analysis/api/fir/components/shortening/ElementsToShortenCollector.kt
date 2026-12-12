@@ -154,6 +154,7 @@ internal class ElementsToShortenCollector(
     private fun FirScope.correspondingClassIdIfExists(): ClassId = when (this) {
         is FirNestedClassifierScope -> klass.classId
         is FirNestedClassifierScopeWithSubstitution -> originalScope.correspondingClassIdIfExists()
+        is FirNestedClassifierScopeWithoutSubstitution -> originalScope.correspondingClassIdIfExists()
         is FirClassUseSiteMemberScope -> ownerClassLookupTag.classId
         is FirNameAwareCompositeScope -> scopes.firstNotNullOf { it.correspondingClassIdIfExists() }
         else -> errorWithAttachment("FirScope ${this::class}` is expected to be one of FirNestedClassifierScope and FirClassUseSiteMemberScope to get ClassId") {
@@ -166,6 +167,7 @@ internal class ElementsToShortenCollector(
     private fun FirScope.isScopeForClass(): Boolean = when (this) {
         is FirNestedClassifierScope -> true
         is FirNestedClassifierScopeWithSubstitution -> originalScope.isScopeForClass()
+        is FirNestedClassifierScopeWithoutSubstitution -> originalScope.isScopeForClass()
         is FirClassUseSiteMemberScope -> true
         is FirNameAwareCompositeScope -> scopes.any { it.isScopeForClass() }
         else -> false
@@ -267,6 +269,7 @@ internal class ElementsToShortenCollector(
                     is FirNestedClassifierScope -> NestedClassifier
                     is FirTypeParameterScope -> TypeParameter
                     is FirNestedClassifierScopeWithSubstitution -> originalScope.toPartialOrder()
+                    is FirNestedClassifierScopeWithoutSubstitution -> originalScope.toPartialOrder()
                     is FirExplicitSimpleImportingScope -> ExplicitSimpleImporting
                     is FirPackageMemberScope -> PackageMember
                     is FirNameAwareCompositeScope -> scopes.minOf { it.toPartialOrder() }
