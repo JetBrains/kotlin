@@ -389,6 +389,18 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("rawTypeWithTypeParameterNameClash.kt")
+  public void testRawTypeWithTypeParameterNameClash() {
+    run("rawTypeWithTypeParameterNameClash.kt");
+  }
+
+  @Test
+  @TestMetadata("rawTypes.kt")
+  public void testRawTypes() {
+    run("rawTypes.kt");
+  }
+
+  @Test
   @TestMetadata("secondUnnamedContextParameter.kt")
   public void testSecondUnnamedContextParameter() {
     run("secondUnnamedContextParameter.kt");
@@ -500,6 +512,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   @TestMetadata("typeParameterNameClash.kt")
   public void testTypeParameterNameClash() {
     run("typeParameterNameClash.kt");
+  }
+
+  @Test
+  @TestMetadata("typeParameterNameClashWithTopLevelClass.kt")
+  public void testTypeParameterNameClashWithTopLevelClass() {
+    run("typeParameterNameClashWithTopLevelClass.kt");
   }
 
   @Test

@@ -99,12 +99,12 @@
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=E]
-                                    isClassRef: true
+                                    isTypeParameterRef: true
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=F]
-                                    isClassRef: true
+                                    isTypeParameterRef: true
                     TYPE_PROJECTION[projectionKind=NONE]
                       TYPE_REFERENCE
                         USER_TYPE
@@ -119,12 +119,12 @@
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=G]
-                                    isClassRef: true
+                                    isTypeParameterRef: true
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=H]
-                                    isClassRef: true
+                                    isTypeParameterRef: true
     CLASS[classId=test/Ann, fqName=test.Ann, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Ann, superNames=[Annotation]]
       MODIFIER_LIST[public final annotation]
         ANNOTATION_ENTRY[hasValueArguments=true, shortName=Target]
@@ -359,9 +359,9 @@
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=E]
-                        isClassRef: true
+                        isTypeParameterRef: true
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=F]
-                        isClassRef: true
+                        isTypeParameterRef: true

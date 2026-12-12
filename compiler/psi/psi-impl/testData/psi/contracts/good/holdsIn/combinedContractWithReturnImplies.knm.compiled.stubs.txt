@@ -24,7 +24,7 @@ FILE[kind=File[packageFqName=<root>]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  isTypeParameterRef: true
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE

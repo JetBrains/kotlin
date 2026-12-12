@@ -58,7 +58,7 @@ FILE[kind=File[packageFqName=one two.three four]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                  isClassRef: true
+                  isTypeParameterRef: true
   CLASS[classId=one two/three four/Annotation Class, fqName=one two.three four.Annotation Class, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Annotation Class, superNames=[Annotation]]
     MODIFIER_LIST[public final annotation]
       ANNOTATION_ENTRY[hasValueArguments=true, shortName=Target]
@@ -172,7 +172,7 @@ FILE[kind=File[packageFqName=one two.three four]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                      isClassRef: true
+                      isTypeParameterRef: true
         TYPE_REFERENCE
           NULLABLE_TYPE
             USER_TYPE
@@ -187,7 +187,7 @@ FILE[kind=File[packageFqName=one two.three four]]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                        isClassRef: true
+                        isTypeParameterRef: true
         PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -209,7 +209,7 @@ FILE[kind=File[packageFqName=one two.three four]]
                         TYPE_REFERENCE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                              isClassRef: true
+                              isTypeParameterRef: true
       FUNCTION[fqName=one two.three four.Top Level Class.member function, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=false, mayHaveContract=false, name=member function]
         MODIFIER_LIST[public final]
           CONTEXT_PARAMETER_LIST
@@ -228,7 +228,7 @@ FILE[kind=File[packageFqName=one two.three four]]
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                            isClassRef: true
+                            isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -255,7 +255,7 @@ FILE[kind=File[packageFqName=one two.three four]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                          isClassRef: true
+                          isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -290,7 +290,7 @@ FILE[kind=File[packageFqName=one two.three four]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
   CLASS[classId=one two/three four/Top Level Interface, fqName=one two.three four.Top Level Interface, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=Top Level Interface, superNames=[]]
     MODIFIER_LIST[public]
     CLASS_BODY

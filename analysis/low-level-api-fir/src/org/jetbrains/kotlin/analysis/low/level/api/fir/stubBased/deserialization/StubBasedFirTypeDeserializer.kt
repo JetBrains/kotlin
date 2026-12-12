@@ -41,7 +41,6 @@ import org.jetbrains.kotlin.psi.stubs.KotlinUnionTypeStub
 import org.jetbrains.kotlin.psi.stubs.impl.*
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.types.Variance
-import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
@@ -176,7 +175,7 @@ internal class StubBasedFirTypeDeserializer(
                 val lowerBoundAnnotations = (type.lowerBound as? KotlinRigidTypeBean)?.typeAnnotations.orEmpty()
                 val boundAttributes = attributes.withAnnotations(lowerBoundAnnotations, source)
                 val upperBound = type(type.upperBound, source, boundAttributes).asRigidType
-                return ConeFlexibleType(lowerBound, upperBound, isTrivial = false)
+                return createFlexibleType(lowerBound, upperBound, type.isRaw)
             }
             is KotlinUnionTypeBean -> {
                 // As a union shares its metadata type with its primary type, the abbreviation of the union gets the attributes of the
@@ -302,10 +301,21 @@ internal class StubBasedFirTypeDeserializer(
 
             // If an upper bound is specified, `typeReference` represents a flexible type. The cone type deserialized from `typeReference`
             // is defined as the lower bound of this flexible type.
-            ConeFlexibleType(coneType, upperBoundType as ConeSimpleKotlinType, isTrivial = false)
+            createFlexibleType(coneType, upperBoundType as ConeSimpleKotlinType, userTypeStub.isRaw)
         } else {
             coneType
         }
+    }
+
+    /**
+     * Creates a flexible type, which is a raw type if [isRaw].
+     *
+     * Only class types can be the bounds of a raw type. A type whose lower bound is a union, such as `List | MyError` with a raw Java
+     * `List`, stays a regular flexible type.
+     */
+    private fun createFlexibleType(lowerBound: ConeRigidType, upperBound: ConeRigidType, isRaw: Boolean): ConeFlexibleType = when {
+        isRaw && lowerBound is ConeClassLikeType && upperBound is ConeClassLikeType -> ConeRawType.create(lowerBound, upperBound)
+        else -> ConeFlexibleType(lowerBound, upperBound, isTrivial = false)
     }
 
     /**
@@ -426,11 +436,11 @@ internal class StubBasedFirTypeDeserializer(
             return typeSymbol(leftTypeRef)
         }
         val type = typeElement as KtUserType
-        val referencedName = type.referencedName
-        return runIf(type.qualifier == null) {
-            // Things like Foo.T can never be resolved to type parameter T
-            typeParameterSymbol(referencedName!!)
-        } ?: type.classId().toLookupTag()
+        return if (type.isTypeParameterType()) {
+            typeParameterSymbol(type.referencedName!!)
+        } else {
+            type.classId().toLookupTag()
+        }
     }
 
     private fun getComposableFunctionClassId(arity: Int): ClassId {
@@ -491,6 +501,15 @@ internal fun KtUserType.classId(): ClassId {
         FqName.fromSegments(classFragments),
         isLocal = false
     )
+}
+
+/**
+ * Whether [this] compiled type is a type parameter type.
+ */
+private fun KtUserType.isTypeParameterType(): Boolean {
+    val referenceExpression = referenceExpression as? KtNameReferenceExpression ?: return false
+    val referenceExpressionStub: KotlinNameReferenceExpressionStubImpl = referenceExpression.compiledStub
+    return referenceExpressionStub.isTypeParameterRef
 }
 
 /**

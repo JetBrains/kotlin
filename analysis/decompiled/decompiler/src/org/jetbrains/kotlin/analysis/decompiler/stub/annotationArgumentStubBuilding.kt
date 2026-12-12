@@ -287,7 +287,7 @@ private fun createConstantStub(parent: StubElement<*>, kind: ConstantValueKind, 
 }
 
 private fun createNameReferenceStub(parent: StubElement<*>, name: Name) {
-    KotlinNameReferenceExpressionStubImpl(parent = parent, referencedNameRef = name.ref(), isClassRef = false)
+    KotlinNameReferenceExpressionStubImpl(parent = parent, referencedNameRef = name.ref(), kind = KotlinNameReferenceKind.UNKNOWN)
 }
 
 /**

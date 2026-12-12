@@ -1127,6 +1127,12 @@ public class CompiledJvmStubsTestGenerated extends AbstractCompiledJvmStubsTest 
   }
 
   @Test
+  @TestMetadata("rawTypes.kt")
+  public void testRawTypes() {
+    run("rawTypes.kt");
+  }
+
+  @Test
   @TestMetadata("repeatableAnnotation.kt")
   public void testRepeatableAnnotation() {
     run("repeatableAnnotation.kt");
@@ -1382,6 +1388,12 @@ public class CompiledJvmStubsTestGenerated extends AbstractCompiledJvmStubsTest 
   @TestMetadata("TypeModifiers_ERR.kt")
   public void testTypeModifiers_ERR() {
     run("TypeModifiers_ERR.kt");
+  }
+
+  @Test
+  @TestMetadata("typeParameterNameClashWithTopLevelClass.kt")
+  public void testTypeParameterNameClashWithTopLevelClass() {
+    run("typeParameterNameClashWithTopLevelClass.kt");
   }
 
   @Test

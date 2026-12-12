@@ -236,7 +236,7 @@ SuspendLambda.class:
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                    isTypeParameterRef: true
           VALUE_PARAMETER_LIST
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=completion]
               TYPE_REFERENCE
@@ -250,7 +250,7 @@ SuspendLambda.class:
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=T]
-                            isClassRef: true
+                            isTypeParameterRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -269,18 +269,18 @@ SuspendLambda.class:
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=R]
-                      isClassRef: true
+                      isTypeParameterRef: true
               VALUE_PARAMETER_LIST
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                    isTypeParameterRef: true
           VALUE_PARAMETER_LIST
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=receiver]
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=R]
-                    isClassRef: true
+                    isTypeParameterRef: true
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=completion]
               TYPE_REFERENCE
                 USER_TYPE
@@ -293,7 +293,7 @@ SuspendLambda.class:
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=T]
-                            isClassRef: true
+                            isTypeParameterRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -322,12 +322,12 @@ SuspendLambda.class:
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=R]
-                      isClassRef: true
+                      isTypeParameterRef: true
               VALUE_PARAMETER_LIST
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                    isTypeParameterRef: true
           VALUE_PARAMETER_LIST
           TYPE_REFERENCE
             USER_TYPE
@@ -356,7 +356,7 @@ SuspendLambda.class:
                     NULLABLE_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T]
-                          isClassRef: true
+                          isTypeParameterRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -394,7 +394,7 @@ SuspendLambda.class:
                     NULLABLE_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T]
-                          isClassRef: true
+                          isTypeParameterRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE

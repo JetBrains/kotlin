@@ -17,21 +17,27 @@ import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
 class KotlinNameReferenceExpressionStubImpl(
     parent: StubElement<*>?,
     private val referencedNameRef: StringRef,
-    val isClassRef: Boolean,
+    internal val kind: KotlinNameReferenceKind,
 ) : KotlinStubBaseImpl<KtNameReferenceExpression>(parent, KtNodeTypes.REFERENCE_EXPRESSION), KotlinNameReferenceExpressionStub {
     override val referencedName: String
         get() = referencedNameRef.string
+
+    val isClassRef: Boolean
+        get() = kind == KotlinNameReferenceKind.CLASS
+
+    val isTypeParameterRef: Boolean
+        get() = kind == KotlinNameReferenceKind.TYPE_PARAMETER
 
     @KtImplementationDetail
     override fun copyInto(newParent: StubElement<*>?): KotlinNameReferenceExpressionStubImpl = KotlinNameReferenceExpressionStubImpl(
         parent = newParent,
         referencedNameRef = referencedNameRef,
-        isClassRef = isClassRef,
+        kind = kind,
     )
 
     @KtImplementationDetail
     override fun isEquivalentTo(other: KotlinStubElement<*>): Boolean =
         other is KotlinNameReferenceExpressionStubImpl &&
-                other.isClassRef == isClassRef &&
+                other.kind == kind &&
                 other.referencedNameRef == referencedNameRef
 }

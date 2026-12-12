@@ -153,6 +153,7 @@ TypeBoundsAndDelegationSpecifiers.class:
       TYPE_CONSTRAINT_LIST
         TYPE_CONSTRAINT
           REFERENCE_EXPRESSION[referencedName=H]
+            isTypeParameterRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -171,6 +172,7 @@ TypeBoundsAndDelegationSpecifiers.class:
                         isClassRef: true
         TYPE_CONSTRAINT
           REFERENCE_EXPRESSION[referencedName=G]
+            isTypeParameterRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -179,6 +181,7 @@ TypeBoundsAndDelegationSpecifiers.class:
                 isClassRef: true
         TYPE_CONSTRAINT
           REFERENCE_EXPRESSION[referencedName=C]
+            isTypeParameterRef: true
           TYPE_REFERENCE
             NULLABLE_TYPE
               USER_TYPE

@@ -14,7 +14,7 @@ FILE[kind=File[packageFqName=kotlin]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
@@ -26,7 +26,7 @@ FILE[kind=File[packageFqName=kotlin]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
   FUNCTION[fqName=kotlin.arrayOfNulls, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=false, name=arrayOfNulls]
     origin: Facade(className=kotlin/LibraryKt, jvmClassName=null, classFileMajorVersion=null)
     MODIFIER_LIST[public MustUseReturnValue]
@@ -53,7 +53,7 @@ FILE[kind=File[packageFqName=kotlin]]
               NULLABLE_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                    isTypeParameterRef: true
   FUNCTION[fqName=kotlin.booleanArrayOf, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=booleanArrayOf]
     origin: Facade(className=kotlin/LibraryKt, jvmClassName=null, classFileMajorVersion=null)
     MODIFIER_LIST[public MustUseReturnValue]
@@ -144,7 +144,7 @@ FILE[kind=File[packageFqName=kotlin]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
   FUNCTION[fqName=kotlin.enumValueOf, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=false, name=enumValueOf]
     origin: Facade(className=kotlin/LibraryKt, jvmClassName=null, classFileMajorVersion=null)
     MODIFIER_LIST[public inline MustUseReturnValue]
@@ -177,7 +177,7 @@ FILE[kind=File[packageFqName=kotlin]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
     VALUE_PARAMETER_LIST
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=name]
         TYPE_REFERENCE
@@ -189,7 +189,7 @@ FILE[kind=File[packageFqName=kotlin]]
     TYPE_REFERENCE
       USER_TYPE
         REFERENCE_EXPRESSION[referencedName=T]
-          isClassRef: true
+          isTypeParameterRef: true
   FUNCTION[fqName=kotlin.enumValues, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=false, name=enumValues]
     origin: Facade(className=kotlin/LibraryKt, jvmClassName=null, classFileMajorVersion=null)
     MODIFIER_LIST[public inline MustUseReturnValue]
@@ -222,7 +222,7 @@ FILE[kind=File[packageFqName=kotlin]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
     VALUE_PARAMETER_LIST
     TYPE_REFERENCE
       USER_TYPE
@@ -235,7 +235,7 @@ FILE[kind=File[packageFqName=kotlin]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
   FUNCTION[fqName=kotlin.floatArrayOf, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=floatArrayOf]
     origin: Facade(className=kotlin/LibraryKt, jvmClassName=null, classFileMajorVersion=null)
     MODIFIER_LIST[public MustUseReturnValue]
@@ -423,7 +423,7 @@ FILE[kind=File[packageFqName=kotlin]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
       PROPERTY[fqName=kotlin.Array.size, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=size]
         MODIFIER_LIST[public final MustUseReturnValue]
         TYPE_REFERENCE
@@ -445,7 +445,7 @@ FILE[kind=File[packageFqName=kotlin]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              isTypeParameterRef: true
       FUNCTION[fqName=kotlin.Array.set, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=set]
         MODIFIER_LIST[public final operator MustUseReturnValue]
         VALUE_PARAMETER_LIST
@@ -460,7 +460,7 @@ FILE[kind=File[packageFqName=kotlin]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -483,7 +483,7 @@ FILE[kind=File[packageFqName=kotlin]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
       COMPANION_BLOCK
         MODIFIER_LIST[companion]
         CLASS_BODY
@@ -522,7 +522,7 @@ FILE[kind=File[packageFqName=kotlin]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=T]
-                      isClassRef: true
+                      isTypeParameterRef: true
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
@@ -534,7 +534,7 @@ FILE[kind=File[packageFqName=kotlin]]
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T]
-                          isClassRef: true
+                          isTypeParameterRef: true
   CLASS[classId=kotlin/Boolean, fqName=kotlin.Boolean, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Boolean, superNames=[Comparable]]
     MODIFIER_LIST[public final]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Boolean]
@@ -3872,7 +3872,7 @@ FILE[kind=File[packageFqName=kotlin]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -6107,7 +6107,7 @@ FILE[kind=File[packageFqName=kotlin]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=E]
-                      isClassRef: true
+                      isTypeParameterRef: true
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Enum]
       MODIFIER_LIST[public MustUseReturnValue]
       VALUE_PARAMETER_LIST
@@ -6138,7 +6138,7 @@ FILE[kind=File[packageFqName=kotlin]]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=E]
-                      isClassRef: true
+                      isTypeParameterRef: true
     CLASS_BODY
       OBJECT_DECLARATION[classId=kotlin/Enum.Companion, fqName=kotlin.Enum.Companion, isObjectLiteral=false, isTopLevel=false, name=Companion, superNames=[]]
         MODIFIER_LIST[public companion]
@@ -6177,7 +6177,7 @@ FILE[kind=File[packageFqName=kotlin]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=E]
-                  isClassRef: true
+                  isTypeParameterRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
