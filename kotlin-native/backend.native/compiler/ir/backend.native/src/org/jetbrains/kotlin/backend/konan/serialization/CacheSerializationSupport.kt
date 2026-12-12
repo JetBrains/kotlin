@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.backend.konan.serialization
 
-import org.jetbrains.kotlin.backend.common.linkage.issues.checkNoUnboundSymbols
-import org.jetbrains.kotlin.ir.util.parents
 import org.jetbrains.kotlin.backend.common.serialization.*
 import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.backend.common.serialization.proto.IdSignature as ProtoIdSignature
@@ -14,10 +12,8 @@ import org.jetbrains.kotlin.backend.konan.*
 import org.jetbrains.kotlin.backend.konan.ir.ClassLayoutBuilder
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.declarations.*
-import org.jetbrains.kotlin.ir.expressions.IrBody
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrFieldSymbolImpl
-import org.jetbrains.kotlin.ir.types.IrTypeSystemContextImpl
 import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.types.getPublicSignature
 import org.jetbrains.kotlin.ir.util.IdSignature
@@ -34,140 +30,8 @@ import java.io.Reader
 import java.io.Writer
 import java.util.Properties
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrDeclaration as ProtoDeclaration
-import org.jetbrains.kotlin.backend.common.serialization.proto.IrClass as ProtoClass
-import org.jetbrains.kotlin.backend.common.serialization.proto.IrFunction as ProtoFunction
-import org.jetbrains.kotlin.backend.common.serialization.proto.IrProperty as ProtoProperty
 
 private const val INVALID_INDEX = -1
-
-internal class InlineFunctionSerializer(private val deserializer: KonanPartialModuleDeserializer) {
-    fun buildInlineFunctionReference(irFunction: IrFunction): SerializedInlineFunctionReference {
-        val inlineFunctionSignature = irFunction.symbol.signature ?: error("No signature for ${irFunction.render()}")
-
-        val outerClasses: List<IrClass> = (irFunction.parent as? IrClass)?.getOuterClasses(takeOnlyInner = false) ?: emptyList()
-        require((outerClasses.getOrNull(0)?.parent ?: irFunction.parent) is IrFile) {
-            "Local inline functions are not supported: ${irFunction.render()}"
-        }
-
-        val [protoFunction: ProtoFunction, declaringFile: IrFile] = if (outerClasses.isEmpty()) {
-            val irProperty = (irFunction as? IrSimpleFunction)?.correspondingPropertySymbol?.owner
-            if (irProperty == null) {
-                loadFunction(inlineFunctionSignature.topLevelSignature())
-            } else {
-                val [protoProperty, file] = loadProperty(inlineFunctionSignature.topLevelSignature())
-                protoProperty.findAccessor(irProperty, irFunction) to file
-            }
-        } else {
-            var [protoClass, fileDeserializationState] = loadClass(inlineFunctionSignature.topLevelSignature())
-
-            val fileReader = fileDeserializationState.fileReader
-            val symbolDeserializer = fileDeserializationState.declarationDeserializer.symbolDeserializer
-
-            outerClasses.indices.forEach { classIndex ->
-                if (classIndex < outerClasses.size - 1) {
-                    protoClass = protoClass.findClass(outerClasses[classIndex + 1], fileReader, symbolDeserializer)
-                }
-            }
-            protoClass.findInlineFunction(irFunction, fileReader, symbolDeserializer) to fileDeserializationState.file
-        }
-
-        val functionSignature = BinarySymbolData.decode(protoFunction.base.base.symbol).signatureId
-
-        val defaultValues = protoFunction.base.regularParameterList.map { param ->
-            if (param.hasDefaultValue()) param.defaultValue else INVALID_INDEX
-        }
-
-        return SerializedInlineFunctionReference(
-                SerializedFileReference(declaringFile),
-                functionSignature, protoFunction.base.body,
-                irFunction.startOffset, irFunction.endOffset,
-                defaultValues.toIntArray()
-        )
-    }
-
-    private fun loadFunction(topLevelSignature: IdSignature): Pair<ProtoFunction, IrFile> {
-        val [protoDeclaration, fileDeserializationState] = loadDeclaration(topLevelSignature and FUNCTION_SYMBOL)
-        return protoDeclaration.irFunction to fileDeserializationState.file
-    }
-
-    private fun loadProperty(topLevelSignature: IdSignature): Pair<ProtoProperty, IrFile> {
-        val [protoDeclaration, fileDeserializationState] = loadDeclaration(topLevelSignature and PROPERTY_SYMBOL)
-        return protoDeclaration.irProperty to fileDeserializationState.file
-    }
-
-    private fun loadClass(topLevelSignature: IdSignature): Pair<ProtoClass, FileDeserializationState> {
-        val [protoDeclaration, fileDeserializationState] = loadDeclaration(topLevelSignature and CLASS_SYMBOL)
-        return protoDeclaration.irClass to fileDeserializationState
-    }
-
-    private fun loadDeclaration(signatureAndKind: SignatureAndKind): Pair<ProtoDeclaration, FileDeserializationState> {
-        val fileDeserializationState: FileDeserializationState = deserializer.getFileDeserializationState(signatureAndKind.signature)
-        val declarationIndex = fileDeserializationState.fileDeserializer.topLevelDeclarationIndex[signatureAndKind]
-                ?: error("No declaration for $signatureAndKind")
-
-        return fileDeserializationState.fileReader.declaration(declarationIndex) to fileDeserializationState
-    }
-}
-
-internal class InlineFunctionDeserializer(
-        private val irBuiltIns: IrBuiltIns,
-        private val deserializer: KonanPartialModuleDeserializer,
-        private val cachedLibraries: CachedLibraries,
-        private val linker: KonanIrLinker,
-) {
-    private val inlineFunctionReferences: Map<IdSignature, SerializedInlineFunctionReference> by lazy {
-        val cache = cachedLibraries.getLibraryCache(deserializer.klib, allowIncomplete = true)
-                ?: error("No cache for ${deserializer.klib.path}")
-        cache.serializedInlineFunctionBodies.associateBy {
-            with(deserializer) {
-                val symbolDeserializer = it.file.deserializationState.declarationDeserializer.symbolDeserializer
-                symbolDeserializer.deserializeIdSignature(it.functionSignature)
-            }
-        }
-    }
-
-    fun deserializeInlineFunction(function: IrFunction) {
-        val packageFragment = function.getPackageFragment()
-        if (function.parents.any { (it as? IrFunction)?.isInline == true }) {
-            // Already deserialized by the top-most inline function.
-            return
-        }
-
-        val signature = function.symbol.signature
-                ?: error("No signature for ${function.render()}")
-        val inlineFunctionReference = inlineFunctionReferences[signature]
-                ?: error("No inline function reference for ${function.render()}, sig = ${signature.render()}")
-        val fileDeserializationState = with(deserializer) { inlineFunctionReference.file.deserializationState }
-        val declarationDeserializer = fileDeserializationState.declarationDeserializer
-
-        check(packageFragment !is IrExternalPackageFragment) {
-            "No external package fragment is expected: ${function.render()}"
-        }
-
-        with(declarationDeserializer) {
-            function.withDeserializeBodies {
-                body = (deserializeStatementBody(inlineFunctionReference.body, inlineFunctionReference.startOffset) as IrBody)
-                parameters.filter { it.kind == IrParameterKind.Regular }.forEachIndexed { index, parameter ->
-                    val defaultValueIndex = inlineFunctionReference.defaultValues[index]
-                    if (defaultValueIndex != INVALID_INDEX)
-                        parameter.defaultValue = deserializeExpressionBody(defaultValueIndex, parameter.startOffset)
-                }
-            }
-        }
-        if (packageFragment is IrFile)
-            linker.deserializeAllReachableTopLevels()
-
-        linker.partialLinkageSupport.exploreClassifiers(linker.fakeOverrideBuilder)
-        linker.partialLinkageSupport.exploreClassifiersInInlineLazyIrFunction(function)
-
-        linker.fakeOverrideBuilder.provideFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))
-
-        linker.partialLinkageSupport.enqueueDeclaration(function)
-        linker.partialLinkageSupport.generateStubsAndPatchUsages(irBuiltIns, linker.symbolTable)
-
-        linker.checkNoUnboundSymbols("after deserializing lazy-IR function ${function.name.asString()} in inline functions lowering")
-    }
-}
 
 internal class CachedEagerInitializedFiles(
         private val cachedLibraries: CachedLibraries,

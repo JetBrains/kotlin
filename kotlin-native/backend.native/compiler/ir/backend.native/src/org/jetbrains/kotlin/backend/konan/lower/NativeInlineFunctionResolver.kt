@@ -11,66 +11,41 @@ import org.jetbrains.kotlin.backend.common.lower.LateinitLowering
 import org.jetbrains.kotlin.backend.common.lower.SharedVariablesLowering
 import org.jetbrains.kotlin.backend.common.lower.UpgradeCallableReferences
 import org.jetbrains.kotlin.backend.common.lower.inline.LocalClassesInInlineLambdasLowering
-import org.jetbrains.kotlin.backend.konan.NativeGenerationState
 import org.jetbrains.kotlin.backend.konan.NativeLoweringContext
 import org.jetbrains.kotlin.ir.declarations.IrFunction
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrBody
 import org.jetbrains.kotlin.ir.inline.InlineFunctionResolverReplacingCoroutineIntrinsics
 import org.jetbrains.kotlin.ir.inline.InlineMode
 import org.jetbrains.kotlin.ir.inline.OuterThisInInlineFunctionsSpecialAccessorLowering
 import org.jetbrains.kotlin.ir.inline.SyntheticAccessorLowering
-import org.jetbrains.kotlin.ir.irAttribute
-import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
-
-private var IrFunction.wasLowered: Boolean? by irAttribute(copyByDefault = true)
 
 internal class NativeInlineFunctionResolver(
-        val generationState: NativeGenerationState,
+        context: NativeLoweringContext,
         inlineMode: InlineMode,
-) : InlineFunctionResolverReplacingCoroutineIntrinsics<NativeLoweringContext>(
-        context = generationState,
-        inlineMode = inlineMode,
-) {
-    override fun getFunctionDeclaration(symbol: IrFunctionSymbol): IrFunction? {
-        val function = super.getFunctionDeclaration(symbol) ?: return null
+) : InlineFunctionResolverReplacingCoroutineIntrinsics<NativeLoweringContext>(context, inlineMode)
 
-        if (function.isExternal && function.body == null) return null
-        if (function.body != null) {
-            // TODO this `if` check can be dropped after KT-72441
-            if (function.wasLowered != true) {
-                lower(function)
-                function.wasLowered = true
-            }
-            return function
-        }
+// Inline functions loaded for 2-nd stage inlining that come from cached Klibs are not included in the module lowerings
+// (as cached Klibs are not lowered), so they need to undergo the pre-inliner lowerings separately.
+internal fun lowerCachedInlineFunction(context: NativeLoweringContext, function: IrSimpleFunction) {
+    if (function.body == null) return
 
-        generationState.context.getInlineFunctionDeserializer(function).deserializeInlineFunction(function)
-        lower(function)
-        function.wasLowered = true
+    UpgradeCallableReferences(context).lower(function)
 
-        return function
-    }
+    NativeAssertionWrapperLowering(context).lower(function)
 
-    private fun lower(function: IrFunction) {
-        if (function.body == null) return
+    LateinitLowering(context).run { function.runOnAllBodies { lower(it) }}
 
-        UpgradeCallableReferences(context).lower(function)
+    SharedVariablesLowering(context).lower(function)
 
-        NativeAssertionWrapperLowering(context).lower(function)
+    LocalClassesInInlineLambdasLowering(context).lower(function)
 
-        LateinitLowering(context).run { function.runOnAllBodies { lower(it) }}
+    ArrayConstructorLowering(context).lower(function)
 
-        SharedVariablesLowering(context).lower(function)
+    NativePrivateFunctionInlining(context).lower(function)
 
-        LocalClassesInInlineLambdasLowering(context).lower(function)
-
-        ArrayConstructorLowering(context).lower(function)
-
-        NativePrivateFunctionInlining(generationState).lower(function)
-
-        OuterThisInInlineFunctionsSpecialAccessorLowering(context).lowerWithoutAddingAccessorsToParents(function)
-        SyntheticAccessorLowering(context).lowerWithoutAddingAccessorsToParents(function)
-    }
+    OuterThisInInlineFunctionsSpecialAccessorLowering(context).lowerWithoutAddingAccessorsToParents(function)
+    SyntheticAccessorLowering(context).lowerWithoutAddingAccessorsToParents(function)
 }
 
 private inline fun IrFunction.runOnAllBodies(fn: (IrBody) -> Unit) {

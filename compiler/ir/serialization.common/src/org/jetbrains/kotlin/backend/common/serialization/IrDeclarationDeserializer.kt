@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.ir.expressions.IrBlockBody
 import org.jetbrains.kotlin.ir.expressions.IrBody
 import org.jetbrains.kotlin.ir.expressions.IrExpressionBody
 import org.jetbrains.kotlin.ir.expressions.impl.IrCompositeImpl
+import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.symbols.*
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.types.*
@@ -330,7 +331,10 @@ class IrDeclarationDeserializer(
         return typeParameter
     }
 
-    private fun deserializeIrValueParameter(proto: ProtoValueParameter, kind: IrParameterKind, parentStart: Int?, setParent: Boolean = true): IrValueParameter =
+    private fun deserializeIrValueParameter(
+        proto: ProtoValueParameter, kind: IrParameterKind, parentStart: Int?, setParent: Boolean = true,
+        saveBodyIndex: Boolean = false,
+    ): IrValueParameter =
         withDeserializedIrDeclarationBase(proto.base, parentStart, setParent) { symbol, _, startOffset, endOffset, origin, fcode ->
             val flags = ValueParameterFlags.decode(fcode)
             val nameAndType = BinaryNameAndType.decode(proto.nameType)
@@ -348,9 +352,19 @@ class IrDeclarationDeserializer(
                 isNoinline = flags.isNoInline,
                 isHidden = flags.isHidden,
             ).apply {
-                if (proto.hasDefaultValue())
-                    defaultValue = deserializeExpressionBody(proto.defaultValue, startOffset)
-                        ?: irFactory.createExpressionBody(IrCompositeImpl(startOffset, endOffset, type))
+                if (proto.hasDefaultValue()) {
+                    if (saveBodyIndex) {
+                        inlineFunctionParameterProtoBodyIndex = proto.defaultValue
+                    } else {
+                        defaultValue = deserializeExpressionBody(proto.defaultValue, startOffset)
+                    }
+
+                    if (defaultValue == null) {
+                        // If the default value is there, but was not loaded (yet), create a simple expression just to indicate
+                        // the presence of the default.
+                        defaultValue = irFactory.createExpressionBody(IrCompositeImpl(startOffset, endOffset, type))
+                    }
+                }
             }
         }
 
@@ -559,6 +573,10 @@ class IrDeclarationDeserializer(
                 returnType = deserializeIrType(nameType.typeIndex)
 
                 withBodyGuard {
+                    // If the body won't be deserialized, but this is an inline function, save the relevant indices so that it can
+                    // still be loaded later on, if needed for inlining.
+                    val saveBodyIndex = !areFunctionBodiesDeserialized && this is IrSimpleFunction && isInline
+
                     parameters = buildList {
                         if (proto.hasDispatchReceiver()) {
                             add(deserializeIrValueParameter(proto.dispatchReceiver, IrParameterKind.DispatchReceiver, startOffset))
@@ -570,12 +588,16 @@ class IrDeclarationDeserializer(
                             add(deserializeIrValueParameter(proto.extensionReceiver, IrParameterKind.ExtensionReceiver, startOffset))
                         }
                         proto.regularParameterList.mapTo(this) { proto ->
-                            deserializeIrValueParameter(proto, IrParameterKind.Regular, startOffset)
+                            deserializeIrValueParameter(proto, IrParameterKind.Regular, startOffset, saveBodyIndex = saveBodyIndex)
                         }
                     }.compactIfPossible()
-                    body =
-                        if (proto.hasBody()) deserializeStatementBody(proto.body, startOffset) as IrBody?
-                        else null
+                    if (proto.hasBody()) {
+                        if (saveBodyIndex) {
+                            inlineFunctionProtoBodyIndex = proto.body
+                        } else {
+                            body = deserializeStatementBody(proto.body, startOffset) as IrBody?
+                        }
+                    }
                 }
             }
         }
@@ -913,3 +935,10 @@ class IrDeclarationDeserializer(
         throw IrSymbolTypeMismatchException(S::class.java, this)
     }
 }
+
+/**
+ * When inline function's body was not loaded, those indices point to the serialized body inside their respective IR proto file,
+ * so that it may be deserialized later if needed.
+ */
+var IrSimpleFunction.inlineFunctionProtoBodyIndex: Int? by irAttribute(copyByDefault = false)
+var IrValueParameter.inlineFunctionParameterProtoBodyIndex: Int? by irAttribute(copyByDefault = false)

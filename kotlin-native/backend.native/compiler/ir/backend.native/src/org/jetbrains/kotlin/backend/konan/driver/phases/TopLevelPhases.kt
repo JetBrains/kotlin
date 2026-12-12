@@ -96,6 +96,11 @@ internal fun <T> PhaseEngine<NativeBackendPhaseContext>.linkKlibs(
 internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendContext: NativeBackendContext, irModules: List<IrModuleFragment>, performanceManager: PerformanceManager?) {
     val config = context.config
     useContext(backendContext) { backendEngine ->
+        backendContext.irLinker.inlineFunctionsFromCachedKlibs.forEach {
+            lowerCachedInlineFunction(backendEngine.context, it)
+        }
+        backendContext.irLinker.inlineFunctionsFromCachedKlibs.clear()
+
         // This phase adds declarations to the shared built-ins, independently of the input module.
         backendEngine.runModuleWisePhase(createModulePhases(::FunctionsWithoutBoundCheckGenerator).first(), listOf(irModules.first()))
 

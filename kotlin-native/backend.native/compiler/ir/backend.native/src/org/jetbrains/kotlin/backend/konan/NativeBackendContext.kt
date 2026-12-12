@@ -79,16 +79,6 @@ internal class NativeBackendContext(
         ModuleDeserializerProvider(config.librariesToCache, config.cachedLibraries, irLinker)
     }
 
-    private val inlineFunctionDeserializers = ConcurrentHashMap<KonanPartialModuleDeserializer, InlineFunctionDeserializer>()
-
-    fun getInlineFunctionDeserializer(function: IrFunction): InlineFunctionDeserializer {
-        val deserializer = moduleDeserializerProvider.getDeserializerOrNull(function)
-                ?: error("No module deserializer for ${function.render()}")
-        return inlineFunctionDeserializers.getOrPut(deserializer) {
-            InlineFunctionDeserializer(irBuiltIns, deserializer, config.cachedLibraries, irLinker)
-        }
-    }
-
     private val rawValGetterDeserializers = mutableMapOf<KonanPartialModuleDeserializer, RawValGetterDeserializer>()
 
     /**
