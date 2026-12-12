@@ -7,15 +7,49 @@
 
 package kotlin.uuid
 
-private fun cryptoGetRandomValues(size: Int): JsAny =
-    js("crypto.getRandomValues(new Int8Array(size))")
-
-private fun get(array: JsAny, index: Int): Byte =
-    js("array[index]")
-
 internal actual fun secureRandomBytes(destination: ByteArray): Unit {
-    val int8Array = cryptoGetRandomValues(destination.size)
-    for (idx in destination.indices) {
-        destination[idx] = get(int8Array, idx)
+    val fill = SecureRandomSource.fill
+        ?: throw UnsupportedOperationException(
+            "No cryptographically secure random number generator is available: " +
+                    "neither globalThis.crypto.getRandomValues() nor the Node.js crypto module could be found"
+        )
+    val randomValues = fillRandomUint8Array(fill, destination.size)
+    for (index in destination.indices) {
+        destination[index] = getUint8(randomValues, index).toByte()
     }
 }
+
+private object SecureRandomSource {
+    /**
+     * A function that fills a `Uint8Array` with cryptographically secure random values,
+     * or `null` if the current environment (e.g., d8) provides none.
+     *
+     * See the Kotlin/JS counterpart for details about the lookup order.
+     */
+    val fill: JsAny? = resolveSecureRandomFill()
+}
+
+private fun resolveSecureRandomFill(): JsAny? = js(
+    """
+    (() => {
+        const webCrypto = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+        if (webCrypto != null && typeof webCrypto.getRandomValues === 'function') {
+            return (array) => { webCrypto.getRandomValues(array); };
+        }
+        if (typeof process !== 'undefined' && process != null && process.versions != null && process.versions.node != null
+            && typeof process.getBuiltinModule === 'function') {
+            const nodeCrypto = process.getBuiltinModule('crypto');
+            if (nodeCrypto != null && typeof nodeCrypto.randomFillSync === 'function') {
+                return (array) => { nodeCrypto.randomFillSync(array); };
+            }
+        }
+        return null;
+    })()
+    """
+)
+
+private fun fillRandomUint8Array(fill: JsAny, size: Int): JsAny =
+    js("{ const array = new Uint8Array(size); fill(array); return array; }")
+
+private fun getUint8(array: JsAny, index: Int): Int =
+    js("array[index]")

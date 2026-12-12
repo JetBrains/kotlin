@@ -8,7 +8,59 @@ package kotlin.uuid
 import kotlin.js.internal.boxedLong.BoxedLongApi
 
 internal actual fun secureRandomBytes(destination: ByteArray): Unit {
-    js("crypto").getRandomValues(destination)
+    val fill = SecureRandomSource.fill
+        ?: throw UnsupportedOperationException(NO_SECURE_RANDOM_SOURCE_MESSAGE)
+    // Fill a Uint8Array rather than the Int8Array backing the ByteArray:
+    // some runtimes reject signed arrays passed to their CSPRNG.
+    val randomValues: dynamic = js("new Uint8Array(destination.length)")
+    fill(randomValues)
+    for (index in destination.indices) {
+        destination[index] = randomValues[index].unsafeCast<Int>().toByte()
+    }
+}
+
+private const val NO_SECURE_RANDOM_SOURCE_MESSAGE =
+    "No cryptographically secure random number generator is available: " +
+            "neither globalThis.crypto.getRandomValues() nor the Node.js crypto module could be found"
+
+private object SecureRandomSource {
+    /**
+     * A function that fills a `Uint8Array` with cryptographically secure random values,
+     * or `null` if the current environment provides none.
+     *
+     * `globalThis.crypto` is available in browsers, Node.js 19+, Deno and Bun.
+     * Older Node.js versions expose a CSPRNG only through the `crypto` module.
+     * The module is looked up via `process.getBuiltinModule` or `module.require`
+     * instead of a plain `require('crypto')` call, so that bundlers targeting browsers
+     * don't try to resolve and polyfill the `crypto` module.
+     * `module` is read into a local variable first: webpack recognizes a direct
+     * `module.require('crypto')` call and fails the build with "Can't resolve 'crypto'".
+     */
+    val fill: dynamic = js(
+        """
+        (function () {
+            var webCrypto = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+            if (webCrypto != null && typeof webCrypto.getRandomValues === 'function') {
+                return function (array) { webCrypto.getRandomValues(array); };
+            }
+            if (typeof process !== 'undefined' && process != null && process.versions != null && process.versions.node != null) {
+                var nodeCrypto = null;
+                if (typeof process.getBuiltinModule === 'function') {
+                    nodeCrypto = process.getBuiltinModule('crypto');
+                } else {
+                    var nodeModule = typeof module !== 'undefined' ? module : null;
+                    if (nodeModule != null && typeof nodeModule.require === 'function') {
+                        nodeCrypto = nodeModule.require('crypto');
+                    }
+                }
+                if (nodeCrypto != null && typeof nodeCrypto.randomFillSync === 'function') {
+                    return function (array) { nodeCrypto.randomFillSync(array); };
+                }
+            }
+            return null;
+        })()
+        """
+    )
 }
 
 internal actual fun serializedUuid(uuid: Uuid): Any =
