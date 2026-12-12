@@ -12,13 +12,33 @@ import org.jetbrains.kotlin.buildtools.api.DeprecatedCompilerArgument
 public enum class KonanTarget(
   public val stringValue: String,
 ) {
+  /**
+   * Deprecated in Kotlin version 2.5.0.
+   */
+  @DeprecatedCompilerArgument
   ANDROID_X64("android_x64"),
+  /**
+   * Deprecated in Kotlin version 2.5.0.
+   */
+  @DeprecatedCompilerArgument
   ANDROID_X86("android_x86"),
+  /**
+   * Deprecated in Kotlin version 2.5.0.
+   */
+  @DeprecatedCompilerArgument
   ANDROID_ARM32("android_arm32"),
+  /**
+   * Deprecated in Kotlin version 2.5.0.
+   */
+  @DeprecatedCompilerArgument
   ANDROID_ARM64("android_arm64"),
   IOS_ARM64("ios_arm64"),
   IOS_X64("ios_x64"),
   IOS_SIMULATOR_ARM64("ios_simulator_arm64"),
+  /**
+   * Deprecated in Kotlin version 2.5.0.
+   */
+  @DeprecatedCompilerArgument
   WATCHOS_ARM32("watchos_arm32"),
   WATCHOS_ARM64("watchos_arm64"),
   /**
