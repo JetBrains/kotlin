@@ -7,10 +7,10 @@ package org.jetbrains.kotlin.analysis.test.data.manager
 
 /**
  * Why [runId] can't name a run, or `null` if it can: it names a report file and a directory next to it,
- * so it must not contain path separators or be `.` or `..`.
+ * so it must not contain path separators or be `.` or `..`. The message names the value as the option [option].
  */
-fun runIdError(runId: String): String? =
+fun runIdError(runId: String, option: String = "runId"): String? =
     if (runId.matches(RUN_ID_PATTERN) && runId != "." && runId != "..") null
-    else "runId '$runId' must consist of letters, digits, '.', '_' and '-', and not be '.' or '..'"
+    else "$option '$runId' must consist of letters, digits, '.', '_' and '-', and not be '.' or '..'"
 
 private val RUN_ID_PATTERN = Regex("[A-Za-z0-9._-]+")

@@ -773,7 +773,7 @@ class TestDataManagerCliTest {
         assertEquals(2 to listOf("The run 'first' has no failed tests to rerun"), errors(stubOf(":mod-a", ":mod-b")))
         val conflicts = StubModule { it.withRunErrors("Variant chain conflicts").copy(tests = tests(0, 0, 0)) }
         assertEquals(
-            2 to listOf(":mod-a: the run 'first' failed there with run errors, so its failures are unknown: Variant chain conflicts"),
+            2 to listOf(":mod-a: the run 'first' failed with run errors, so its failures are unknown: Variant chain conflicts"),
             errors(Stub(mapOf(":mod-a" to conflicts, ":mod-b" to StubModule()))),
         )
         assertEquals(2 to listOf(":mod-b: no report in the run 'first', so its failures are unknown"), errors(stubOf(":mod-a")))

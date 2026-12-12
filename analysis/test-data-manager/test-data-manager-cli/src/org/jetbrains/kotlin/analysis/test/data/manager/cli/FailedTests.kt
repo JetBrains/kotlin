@@ -5,13 +5,10 @@
 
 package org.jetbrains.kotlin.analysis.test.data.manager.cli
 
-/**
- * What `--rerun` takes from a run: the [testDataPaths] of the tests that failed in it, with a problem or a test error,
- * and the [errors]: what failed there and can't be rerun.
- */
-internal class FailedTests(val testDataPaths: List<String>, val errors: List<String>)
+import org.jetbrains.kotlin.analysis.test.data.manager.report.FailedTests
+import org.jetbrains.kotlin.analysis.test.data.manager.report.failedTests
 
-/** The tests that failed in the run [runId], from its summary and its module reports. */
+/** The tests that failed in the run [runId], for `--rerun`, from its summary and its module reports. */
 internal fun RunDirectory.failedTests(runId: String): FailedTests {
     val summary = readSummary(runId) ?: return FailedTests(
         testDataPaths = emptyList(),
@@ -35,19 +32,9 @@ internal fun RunDirectory.failedTests(runId: String): FailedTests {
             continue
         }
 
-        report.runErrors.firstOrNull()?.let {
-            errors += "$project: the run '$runId' failed there with run errors, so its failures are unknown: $it"
-        }
-
-        val failures = report.problems.map { (test, testDataPath) -> test to testDataPath } +
-                report.testErrors.map { (test, testDataPath) -> test to testDataPath }
-        for ([test, testDataPath] in failures) {
-            if (!testDataPath.isNullOrEmpty()) {
-                paths += testDataPath
-            } else {
-                errors += "$project: $test failed without a test data path, so it can't be rerun"
-            }
-        }
+        val failed = report.failedTests()
+        paths += failed.testDataPaths
+        failed.errors.mapTo(errors) { "$project: $it" }
     }
 
     if (paths.isEmpty() && errors.isEmpty()) errors += "The run '$runId' has no failed tests to rerun"

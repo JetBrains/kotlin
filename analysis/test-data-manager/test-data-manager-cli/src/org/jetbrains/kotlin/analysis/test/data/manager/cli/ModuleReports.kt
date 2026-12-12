@@ -6,10 +6,9 @@
 package org.jetbrains.kotlin.analysis.test.data.manager.cli
 
 import org.jetbrains.kotlin.analysis.test.data.manager.report.ModuleReport
-import org.jetbrains.kotlin.analysis.test.data.manager.report.TEST_DATA_MANAGER_JSON
-import java.io.IOException
+import org.jetbrains.kotlin.analysis.test.data.manager.report.readModuleReport
+import java.nio.file.InvalidPathException
 import kotlin.io.path.Path
-import kotlin.io.path.readText
 
 /** The module report in [file]. */
 internal class LoadedReport(val file: String, val content: ModuleReport)
@@ -24,13 +23,10 @@ internal class MergedEntries(
 
 private val REPORT_LINE = Regex("""^${Regex.escape(ModuleReport.PATH_PREFIX)}(.+\.json)$""", RegexOption.MULTILINE)
 
-/** The module report in [file]; `null` if it can't be read. */
+/** The module report in [file]; `null` if it can't be read, also when [file] is no path on this platform. */
 internal fun readReport(file: String): ModuleReport? = try {
-    TEST_DATA_MANAGER_JSON.decodeFromString<ModuleReport>(Path(file).readText())
-} catch (_: IOException) {
-    null
-} catch (_: IllegalArgumentException) {
-    // Not JSON, or not a report
+    readModuleReport(Path(file))
+} catch (_: InvalidPathException) {
     null
 }
 
