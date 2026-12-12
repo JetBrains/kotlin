@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.cli.common.config.addKotlinSourceRoot
 import org.jetbrains.kotlin.cli.diagnosticFactoriesStorage
 import org.jetbrains.kotlin.cli.jklib.IrCompilationResult
 import org.jetbrains.kotlin.cli.jklib.config.jklibManifestProperties
+import org.jetbrains.kotlin.cli.jklib.config.jklibNopack
 import org.jetbrains.kotlin.cli.jklib.config.jklibOutputDestination
 import org.jetbrains.kotlin.cli.jklib.config.klibPaths
 import org.jetbrains.kotlin.cli.jklib.prepareJKlibSessions
@@ -175,6 +176,7 @@ object JKlibConfigurationUpdater : ConfigurationUpdater<K2JKlibCompilerArguments
         configuration.renderDiagnosticInternalName = arguments.renderInternalDiagnosticNames
 
         arguments.destination?.let { configuration.jklibOutputDestination = it }
+        configuration.jklibNopack = arguments.nopack
         arguments.klibManifestProperties?.let { properties ->
             val parsedProperties = LinkedHashMap<String, String>(properties.size)
             for (property in properties) {
@@ -378,9 +380,8 @@ object JKlibKlibSerializationPhase : PipelinePhase<JKlibFir2IrPipelineArtifact, 
         )
 
         KlibWriter {
-            // Skip ZIP archive creation and write directly to a directory for better performance when the generated Klib is immediately
-            // deserialized.
-            format(KlibFormat.ZipArchive)
+            // Skip ZIP archive creation and write directly to a directory when -nopack is set.
+            format(if (configuration.jklibNopack) KlibFormat.Directory else KlibFormat.ZipArchive)
             manifest {
                 moduleName(configuration.moduleName ?: JvmProtoBufUtil.DEFAULT_MODULE_NAME)
                 versions(versions)
@@ -448,7 +449,7 @@ object JKlibMetadataSerializationPhase : PipelinePhase<JKlibFrontendPipelineArti
         )
 
         KlibWriter {
-            format(KlibFormat.ZipArchive)
+            format(if (configuration.jklibNopack) KlibFormat.Directory else KlibFormat.ZipArchive)
             manifest {
                 moduleName(rawModuleName)
                 versions(versions)

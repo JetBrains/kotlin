@@ -13,6 +13,7 @@ object JKlibConfigurationKeys {
     val KLIB_PATHS = CompilerConfigurationKey.create<List<String>>("KLIB_PATHS")
     val JKLIB_MANIFEST_PROPERTIES =
         CompilerConfigurationKey.create<Map<String, String>>("jklib custom manifest properties")
+    val JKLIB_NOPACK = CompilerConfigurationKey.create<Boolean>("jklib nopack")
 }
 
 var CompilerConfiguration.jklibOutputDestination: String?
@@ -31,5 +32,11 @@ var CompilerConfiguration.jklibManifestProperties: Map<String, String>?
     get() = get(JKlibConfigurationKeys.JKLIB_MANIFEST_PROPERTIES)
     set(value) {
         putIfNotNull(JKlibConfigurationKeys.JKLIB_MANIFEST_PROPERTIES, value)
+    }
+
+var CompilerConfiguration.jklibNopack: Boolean
+    get() = getBoolean(JKlibConfigurationKeys.JKLIB_NOPACK)
+    set(value) {
+        put(JKlibConfigurationKeys.JKLIB_NOPACK, value)
     }
 

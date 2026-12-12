@@ -27,6 +27,7 @@ fun copyK2JKlibCompilerArguments(from: K2JKlibCompilerArguments, to: K2JKlibComp
     to.noJdk = from.noJdk
     to.noReflect = from.noReflect
     to.noStdlib = from.noStdlib
+    to.nopack = from.nopack
     to.nullabilityAnnotations = from.nullabilityAnnotations?.copyOf()
     to.outputBuiltinsMetadata = from.outputBuiltinsMetadata
     to.samConversions = from.samConversions
