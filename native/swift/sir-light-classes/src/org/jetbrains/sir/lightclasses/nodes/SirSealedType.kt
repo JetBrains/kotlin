@@ -35,13 +35,13 @@ internal fun createSirSealedType(
 ): SirScopeDefiningDeclaration? {
     if (declaration !is SirAbstractClassFromKtSymbol && declaration !is SirProtocolFromKtSymbol) return null
     if (declaration.ktSymbol.isSealed) {
-        SirSealedTypeEnum(declaration.ktSymbol, sirSession).takeUnless { it.isEmpty }?.let {
+        SirSealedTypeEnum(declaration).takeUnless { it.isEmpty }?.let {
             it.parent = declaration.parent
             return it
         }
     }
     if (declaration.ktSymbol.superTypes.any { it.expandedSymbol.isSealed }) {
-        return SirSealedTypeStruct(declaration.ktSymbol, sirSession, declaration).apply { parent = declaration.parent }
+        return SirSealedTypeStruct(declaration).apply { parent = declaration.parent }
     }
     return null
 }
@@ -62,27 +62,28 @@ internal fun createSirSealedTypeFunctions(
     }
     val sealedType = declaration.sealedType ?: return emptyList()
     return buildList {
-        val isSealedType = sealedType is SirSealedTypeEnum
+        val isSealedType = sealedType is SirSealedTypeEnum<*>
         if (isSealedType) {
             add(SirSealedTypeFunction.Sealed(declaration.ktSymbol, sirSession, sealedType))
         }
-        val superSealedType = declaration.superClassDeclaration?.sealedType as? SirSealedTypeEnum
+        val superSealedType = declaration.superClassDeclaration?.sealedType as? SirSealedTypeEnum<*>
         if (superSealedType != null) {
             add(SirSealedTypeFunction.Leaf(declaration.ktSymbol, sirSession, superSealedType, isSealedType, true))
         }
         for (protocol in declaration.protocols) {
             if (protocol !is SirProtocolFromKtSymbol) continue
-            val sealedType = protocol.sealedType as? SirSealedTypeEnum ?: continue
+            val sealedType = protocol.sealedType as? SirSealedTypeEnum<*> ?: continue
             add(SirSealedTypeFunction.Leaf(declaration.ktSymbol, sirSession, sealedType, isSealedType, false))
         }
     }
 }
 
-internal class SirSealedTypeEnum(
-    override val ktSymbol: KaNamedClassSymbol,
-    override val sirSession: SirSession,
-) : SirEnum(), SirFromKtSymbol<KaNamedClassSymbol> {
-    override val name: String = ktSymbol.name.asString() + "_SealedType"
+internal class SirSealedTypeEnum<D>(
+    private val sealedDeclaration: D,
+) : SirEnum(), SirFromKtSymbol<KaNamedClassSymbol> where D : SirScopeDefiningDeclaration, D : SirFromKtSymbol<KaNamedClassSymbol> {
+    override val ktSymbol: KaNamedClassSymbol get() = sealedDeclaration.ktSymbol
+    override val sirSession: SirSession get() = sealedDeclaration.sirSession
+    override val name: String = sealedDeclaration.name + SEALED_TYPE_SUFFIX
     override val origin: SirOrigin get() = SirOrigin.SealedType(KotlinSource(ktSymbol))
     override val visibility: SirVisibility = SirVisibility.PUBLIC
     override val documentation: String? = null
@@ -90,11 +91,6 @@ internal class SirSealedTypeEnum(
     override val attributes: List<SirAttribute> get() = sealedDeclaration.propagatedAttributes
     override val protocols: List<SirProtocol>
         get() = listOf(KotlinRuntimeSupportModule.sealedType)
-
-    private val sealedDeclaration: SirScopeDefiningDeclaration by lazyWithSessions {
-        ktSymbol.toSir().primaryDeclaration as? SirScopeDefiningDeclaration
-            ?: error("Failed to get declaration for sealed type ($ktSymbol)")
-    }
 
     private val sealedInheritors: List<KaNamedClassSymbol> by lazyWithSessions {
         // Don't include enums, they don't conform to protocols (KT-88682 / KT-88716)
@@ -124,7 +120,7 @@ internal class SirSealedTypeEnum(
 
     val unknownType: SirStruct? by lazyWithSessions {
         if (cases.none { it.second == null }) return@lazyWithSessions null
-        SirSealedTypeStruct(ktSymbol, sirSession, sealedDeclaration, "Unknown").apply { parent = this@SirSealedTypeEnum }
+        SirSealedTypeStruct(sealedDeclaration, "Unknown").apply { parent = this@SirSealedTypeEnum }
     }
 
     val unknownCase: SirEnumCase? by lazyWithSessions {
@@ -180,13 +176,13 @@ internal class SirSealedTypeEnumCase(
     override val associatedValueTypes: List<SirType> get() = listOf(SirNominalType(sealedType))
 }
 
-internal class SirSealedTypeStruct(
-    override val ktSymbol: KaNamedClassSymbol,
-    override val sirSession: SirSession,
-    private val declaration: SirScopeDefiningDeclaration,
-    name: String? = null,
-) : SirStruct(), SirFromKtSymbol<KaNamedClassSymbol> {
-    override val name: String = name ?: (declaration.name + "_SealedType")
+internal class SirSealedTypeStruct<D>(
+    private val declaration: D,
+    private val customName: String? = null,
+) : SirStruct(), SirFromKtSymbol<KaNamedClassSymbol> where D : SirScopeDefiningDeclaration, D : SirFromKtSymbol<KaNamedClassSymbol> {
+    override val ktSymbol: KaNamedClassSymbol get() = declaration.ktSymbol
+    override val sirSession: SirSession get() = declaration.sirSession
+    override val name: String = customName ?: (declaration.name + SEALED_TYPE_SUFFIX)
     override val typeParameters: List<String> get() = emptyList()
     override val origin: SirOrigin get() = SirOrigin.SealedType(KotlinSource(ktSymbol))
     override val visibility: SirVisibility = SirVisibility.PUBLIC
@@ -222,7 +218,7 @@ internal class SirSealedTypeStruct(
 
 internal sealed class SirSealedTypeFunction : SirFunction(), SirFromKtSymbol<KaNamedClassSymbol> {
 
-    protected abstract val sealedType: SirSealedTypeEnum
+    protected abstract val sealedType: SirSealedTypeEnum<*>
     override val returnType: SirType get() = SirNominalType(sealedType)
 
     override val visibility: SirVisibility = SirVisibility.PUBLIC
@@ -242,7 +238,7 @@ internal sealed class SirSealedTypeFunction : SirFunction(), SirFromKtSymbol<KaN
     class Sealed(
         override val ktSymbol: KaNamedClassSymbol,
         override val sirSession: SirSession,
-        override val sealedType: SirSealedTypeEnum,
+        override val sealedType: SirSealedTypeEnum<*>,
     ) : SirSealedTypeFunction() {
         override val isOverride: Boolean = false
         override val modality: SirModality = SirModality.OPEN
@@ -258,7 +254,7 @@ internal sealed class SirSealedTypeFunction : SirFunction(), SirFromKtSymbol<KaN
                     it.second
                 }.joinToString(prefix = "switch self {\n", separator = "", postfix = "$defaultCase\n}") { case ->
                     val valueType = SirNominalType(case.declaration).swiftName
-                    val isSealedType = case.declaration.sealedType is SirSealedTypeEnum
+                    val isSealedType = case.declaration.sealedType is SirSealedTypeEnum<*>
                     val type = if (isSealedType) "value.${name.swiftIdentifier}()" else ".init(value)"
                     "case let value as $valueType: .${case.name.swiftIdentifier}($type)\n"
                 }
@@ -269,7 +265,7 @@ internal sealed class SirSealedTypeFunction : SirFunction(), SirFromKtSymbol<KaN
     class Leaf(
         override val ktSymbol: KaNamedClassSymbol,
         override val sirSession: SirSession,
-        override val sealedType: SirSealedTypeEnum,
+        override val sealedType: SirSealedTypeEnum<*>,
         private val isSealedType: Boolean,
         override val isOverride: Boolean,
     ) : SirSealedTypeFunction() {
@@ -295,6 +291,8 @@ internal sealed class SirSealedTypeFunction : SirFunction(), SirFromKtSymbol<KaN
             }
     }
 }
+
+private const val SEALED_TYPE_SUFFIX = "_SealedType"
 
 private val KaClassSymbol?.isSealed: Boolean
     get() = this?.modality == KaSymbolModality.SEALED &&

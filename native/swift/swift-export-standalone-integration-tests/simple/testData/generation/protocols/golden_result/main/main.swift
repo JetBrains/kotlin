@@ -3,16 +3,6 @@
 import KotlinRuntime
 import KotlinRuntimeSupport
 
-public enum SealedBarable_SealedType: KotlinRuntimeSupport.SealedType {
-    case someBarable(main._SealedFoeble_SomeBarable_SealedType)
-    public var value: main._SealedFoeble_SealedBarable {
-        get {
-            switch self {
-            case let .someBarable(type): type.value
-            }
-        }
-    }
-}
 public enum SealedBazzable_SealedType: KotlinRuntimeSupport.SealedType {
     case someBazzable(main.SomeBazzable_SealedType)
     public var value: main.SealedBazzable {
@@ -25,7 +15,7 @@ public enum SealedBazzable_SealedType: KotlinRuntimeSupport.SealedType {
 }
 public enum SealedFoeble_SealedType: KotlinRuntimeSupport.SealedType {
     case sealedBazzable(main.SealedBazzable_SealedType)
-    case sealedBarable(main.SealedBarable_SealedType)
+    case sealedBarable(main._SealedFoeble_SealedBarable_SealedType)
     case someFoeble(main._SealedFoeble_SomeFoeble_SealedType)
     public var value: main.SealedFoeble {
         get {
@@ -33,6 +23,16 @@ public enum SealedFoeble_SealedType: KotlinRuntimeSupport.SealedType {
             case let .sealedBazzable(type): type.value
             case let .sealedBarable(type): type.value
             case let .someFoeble(type): type.value
+            }
+        }
+    }
+}
+public enum _SealedFoeble_SealedBarable_SealedType: KotlinRuntimeSupport.SealedType {
+    case someBarable(main._SealedFoeble_SomeBarable_SealedType)
+    public var value: main._SealedFoeble_SealedBarable {
+        get {
+            switch self {
+            case let .someBarable(type): type.value
             }
         }
     }
@@ -90,7 +90,7 @@ public protocol _SealedBazzable: main._SealedFoeble {
 public protocol _SealedFoeble {
 }
 public protocol _SealedFoeble_SealedBarable: KotlinRuntime.KotlinBase, main.SealedFoeble, main.__SealedFoeble_SealedBarable {
-    func sealedType() -> main.SealedBarable_SealedType
+    func sealedType() -> main._SealedFoeble_SealedBarable_SealedType
     @_disfavoredOverload
     func sealedType() -> main.SealedFoeble_SealedType
 }
@@ -284,7 +284,7 @@ public final class _SealedFoeble_SomeBarable: KotlinRuntime.KotlinBase, main._Se
     ) {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
-    public func sealedType() -> main.SealedBarable_SealedType {
+    public func sealedType() -> main._SealedFoeble_SealedBarable_SealedType {
         .someBarable(.init(self))
     }
 }
@@ -545,11 +545,11 @@ extension main.SealedFoeble where Self : main.__SealedFoeble {
 }
 extension main.SealedFoeble {
     public typealias SealedBarable = main._SealedFoeble_SealedBarable
-    public typealias SealedBarable_SealedType = main.SealedBarable_SealedType
+    public typealias SealedBarable_SealedType = main._SealedFoeble_SealedBarable_SealedType
     public typealias SomeBarable = main._SealedFoeble_SomeBarable
+    public typealias SomeBarable_SealedType = main._SealedFoeble_SomeBarable_SealedType
     public typealias SomeFoeble = main._SealedFoeble_SomeFoeble
-    public typealias _SealedFoeble_SomeBarable_SealedType = main._SealedFoeble_SomeBarable_SealedType
-    public typealias _SealedFoeble_SomeFoeble_SealedType = main._SealedFoeble_SomeFoeble_SealedType
+    public typealias SomeFoeble_SealedType = main._SealedFoeble_SomeFoeble_SealedType
 }
 @_documentation(visibility: internal)
 extension main.SiblingProtocol where Self : main.__SiblingProtocol {
@@ -667,7 +667,7 @@ extension KotlinRuntimeSupport._KotlinExistentialPenBox: main.__ExportedKotlinPa
 }
 @_documentation(visibility: internal)
 extension main._SealedFoeble_SealedBarable where Self : main.___SealedFoeble_SealedBarable {
-    public func sealedType() -> main.SealedBarable_SealedType {
+    public func sealedType() -> main._SealedFoeble_SealedBarable_SealedType {
         switch self {
         case let value as main._SealedFoeble_SomeBarable: .someBarable(.init(value))
         default: fatalError("missing sealedType for \(self)")
