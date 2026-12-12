@@ -292,11 +292,8 @@ internal class SirBridgedProtocolImplementationFromKtSymbol(
     override val declarations: MutableList<SirDeclaration> by lazyWithSessions {
         mutableListOf<SirDeclaration>().apply {
             ktSymbol.combinedDeclaredMemberScope.extractDeclarations().forEach {
-                when (it) {
-                    is SirFunction -> add(SirRelocatedFunction(it))
-                    is SirVariable -> add(SirRelocatedVariable(it))
-                    else -> {}
-                }
+                if (it is SirSubscript) return@forEach
+                addIfNotNull(SirRelocatedDeclaration(it))
             }
             targetProtocol.sealedTypeFunctions.forEach {
                 if (it !is SirSealedTypeFunction.Sealed) return@forEach
@@ -304,96 +301,6 @@ internal class SirBridgedProtocolImplementationFromKtSymbol(
             }
         }.onEach { it.parent = this@SirBridgedProtocolImplementationFromKtSymbol }
     }
-}
-
-
-/**
- * Relocated function
- * Mirrors the `source` declaration, but allows for changing parent.
- *
- * @property source The original declaration
- */
-private class SirRelocatedFunction(
-    val source: SirFunction,
-) : SirFunction() {
-    override lateinit var parent: SirDeclarationParent
-
-    override val origin: SirOrigin get() = source.origin
-    override val visibility: SirVisibility get() = source.visibility
-    override val documentation: String? get() = source.documentation
-    private var _name: String? = null
-    override var name: String
-        get() = _name ?: source.name
-        set(newValue) { _name = newValue }
-    override val returnType: SirType get() = source.returnType
-    override val isOverride: Boolean get() = false
-    override val isInstance: Boolean get() = source.isInstance
-    override val modality: SirModality get() = SirModality.UNSPECIFIED
-    override val fixity: SirFixity? get() = source.fixity
-    override val attributes: List<SirAttribute> get() = source.attributes
-    override val contextParameter: SirParameter? get() = source.contextParameter
-    override val extensionReceiverParameter: SirParameter? get() = source.extensionReceiverParameter
-    override val parameters: List<SirParameter> get() = source.parameters
-    override val errorType: SirType get() = source.errorType
-    override val isAsync: Boolean get() = source.isAsync
-    override val bridges: List<SirBridge> get() {
-            val result = source.bridges
-            return result
-        }
-
-    override var body: SirFunctionBody?
-        get() = source.body
-        set(newValue) { source.body = newValue }
-}
-
-/**
- * Relocatied variable
- * Mirrors the `source` declaration, but allows for changing parent.
- *
- * @property source The original declaration
- */
-private class SirRelocatedVariable(
-    val source: SirVariable,
-) : SirVariable() {
-    override lateinit var parent: SirDeclarationParent
-
-    override val origin: SirOrigin get() = source.origin
-    override val visibility: SirVisibility get() = source.visibility
-    override val documentation: String? get() = source.documentation
-    override val name: String get() = source.name
-    override val type: SirType get() = source.type
-    override val isOverride: Boolean get() = false
-    override val isInstance: Boolean get() = true
-    override val isConstant: Boolean get() = source.isConstant
-    override val modality: SirModality get() = SirModality.UNSPECIFIED
-    override val attributes: List<SirAttribute> get() = source.attributes
-    override val getter: SirGetter? get() = source.getter
-    override val setter: SirSetter? get() = source.setter
-    override val bridges: List<SirBridge> get() = source.bridges
-}
-
-/**
- * Relocatied subscript
- * Mirrors the `source` declaration, but allows for changing parent.
- *
- * @property source The original declaration
- */
-private class SirRelocatedSubscript(
-    val source: SirSubscript,
-) : SirSubscript() {
-    override lateinit var parent: SirDeclarationParent
-
-    override val origin: SirOrigin get() = source.origin
-    override val visibility: SirVisibility get() = source.visibility
-    override val documentation: String? get() = source.documentation
-    override val attributes: List<SirAttribute> get() = source.attributes
-    override val isOverride: Boolean get() = source.isOverride
-    override val isInstance: Boolean get() = source.isInstance
-    override val modality: SirModality get() = source.modality
-    override val parameters: List<SirParameter> get() = source.parameters
-    override val returnType: SirType get() = source.returnType
-    override val getter: SirGetter get() = source.getter
-    override val setter: SirSetter? get() = source.setter
 }
 
 /**

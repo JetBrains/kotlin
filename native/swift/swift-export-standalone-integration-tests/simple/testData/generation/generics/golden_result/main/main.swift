@@ -76,7 +76,7 @@ public protocol __Processor: KotlinRuntimeSupport._KotlinBridgeable {
 }
 public protocol __Producer: KotlinRuntimeSupport._KotlinBridgeable {
 }
-public final class AnyConsumer: KotlinRuntime.KotlinBase {
+public final class AnyConsumer: KotlinRuntime.KotlinBase, main.Consumer, main.__Consumer {
     public override init() {
         let __kt = __root___AnyConsumer_init_allocate()
         super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
@@ -147,7 +147,7 @@ open class Box: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
 }
-public final class CPImpl: main.StringProducer {
+public final class CPImpl: main.StringProducer, main.ConsumerProducer, main.__ConsumerProducer {
     public override init() {
         let __kt = __root___CPImpl_init_allocate()
         super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
@@ -180,7 +180,7 @@ public final class DefaultBox: main.Box {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
 }
-public final class Demo: KotlinRuntime.KotlinBase {
+public final class Demo: KotlinRuntime.KotlinBase, main.A, main.__A, main.B, main.__B {
     public var foo: Swift.Int32 {
         get {
             return Demo_foo_get(self.__externalRCRef())
@@ -267,7 +267,7 @@ public final class HolderConstrained: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
 }
-public final class IdentityProcessor: KotlinRuntime.KotlinBase {
+public final class IdentityProcessor: KotlinRuntime.KotlinBase, main.Processor, main.__Processor {
     public override init() {
         let __kt = __root___IdentityProcessor_init_allocate()
         super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
@@ -311,7 +311,7 @@ public final class Pair: KotlinRuntime.KotlinBase {
         { __root___Pair_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt, first.map { it in it.__externalRCRef() } ?? nil, second.map { it in it.__externalRCRef() } ?? nil); return () }()
     }
 }
-open class StringProducer: KotlinRuntime.KotlinBase {
+open class StringProducer: KotlinRuntime.KotlinBase, main.Producer, main.__Producer {
     public override init() {
          let __kt: Swift.UnsafeMutableRawPointer!
          if Self.self == main.StringProducer.self {
@@ -468,6 +468,14 @@ extension main.B where Self : main.__B {
     }
 }
 extension main.B {
+}
+@_documentation(visibility: internal)
+extension main.B where Self : main.Demo {
+    public var foo: (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            return { switch B_foo_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension main.Consumer where Self : main.__Consumer {

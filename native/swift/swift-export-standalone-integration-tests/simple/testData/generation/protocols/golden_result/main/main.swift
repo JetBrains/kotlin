@@ -513,6 +513,22 @@ extension main.Foeble where Self : main.__Foeble {
 extension main.Foeble {
 }
 @_documentation(visibility: internal)
+extension main.Foeble where Self : main.Bar {
+    public func bar(
+        arg: any main.Foeble
+    ) -> any main.Foeble {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: Foeble_bar__TypesOfArguments__anyU20main_Foeble__(self.__externalRCRef(), arg.__externalRCRef()), conformsTo: main.Foeble.Type.self) as! any main.Foeble
+    }
+}
+@_documentation(visibility: internal)
+extension main.Foeble where Self : main.Bar {
+    public var baz: any main.Foeble {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: Foeble_baz_get(self.__externalRCRef()), conformsTo: main.Foeble.Type.self) as! any main.Foeble
+        }
+    }
+}
+@_documentation(visibility: internal)
 extension ExportedKotlinPackages.repeating_conformances.Foeble where Self : ExportedKotlinPackages.repeating_conformances.__Foeble {
 }
 extension ExportedKotlinPackages.repeating_conformances.Foeble {
