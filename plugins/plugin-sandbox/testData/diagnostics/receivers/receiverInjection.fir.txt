@@ -30,3 +30,12 @@ FILE: receiverInjection.kt
 
         R|<local>/a1|.<Unresolved name: plus (+)>#(R|<local>/a2|)
     }
+    public final fun test_3(a1: R|A|, a2: R|A|): R|kotlin/Unit| {
+        try {
+        }
+        catch (e: R|{kotlin/Exception=} java/lang/Exception| = R|/injectAlgebra|<R|A|>()) {
+            R|<local>/a1|.<Unresolved name: plus (+)>#(R|<local>/a2|)
+        }
+
+        R|<local>/a1|.<Unresolved name: plus (+)>#(R|<local>/a2|)
+    }

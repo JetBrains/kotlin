@@ -2212,6 +2212,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     }
 
     @Test
+    @TestMetadata("catchParameterDefaultValue.kt")
+    public void testCatchParameterDefaultValue() {
+      run("catchParameterDefaultValue.kt");
+    }
+
+    @Test
     @TestMetadata("classLiteralWithArgument.kt")
     public void testClassLiteralWithArgument() {
       run("classLiteralWithArgument.kt");

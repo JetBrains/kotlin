@@ -1,0 +1,4 @@
+KtNameReferenceExpression(47,48): 'e'
+  KaSimpleCallResolutionError:
+    candidateCalls = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'e'.>

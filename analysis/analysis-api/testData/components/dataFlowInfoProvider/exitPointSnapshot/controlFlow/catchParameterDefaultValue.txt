@@ -1,0 +1,16 @@
+KaDataFlowExitPointSnapshot:
+  defaultExpressionInfo = DefaultExpressionInfo:
+    expression = try {
+            consume(x)
+        } catch (e: Exception = if (x > 0) return 1 else run { x = 2; Exception() }) {
+            consume(2)
+        }
+    type = kotlin.Unit
+  hasEscapingJumps = false
+  hasJumps = false
+  hasMultipleJumpKinds = false
+  hasMultipleJumpTargets = false
+  jumpExpressions = []
+  returnValueType = null
+  valuedReturnExpressions = []
+  variableReassignments = []
