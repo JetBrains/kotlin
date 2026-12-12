@@ -6,16 +6,19 @@
 package org.jetbrains.kotlin.lombok.generators.kotlin.ir
 
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
+import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.IrBlockBodyBuilder
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irReturn
+import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
-import org.jetbrains.kotlin.ir.declarations.createBlockBody
+import org.jetbrains.kotlin.ir.expressions.impl.IrThrowImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrDelegatingConstructorCallImpl
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.types.IrSimpleType
@@ -28,9 +31,12 @@ import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.util.allTypeParameters
 import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.erasedUpperBound
+import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.lombok.generators.ConstructorGeneratorKey
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 
 /**
  * Both bodies `AbstractConstructorGeneratorPart` leaves for the backend: the generated no-args constructor's,
@@ -88,7 +94,12 @@ object ConstructorBodyBuilder : IrBodyBuilder<ConstructorGeneratorKey>() {
      * does it; `AbstractConstructorGeneratorPart` only generates when it exists, hence the error for the
      * impossible case.
      */
-    fun buildConstructorBody(context: IrPluginContext, constructor: IrConstructor) {
+    @OptIn(UnsafeDuringIrConstructionAPI::class)
+    fun buildConstructorBody(
+        context: IrPluginContext,
+        constructor: IrConstructor,
+        throwUnsupportedOperationException: Boolean = false,
+    ) {
         val ownerClass = constructor.parent as? IrClass ?: return
 
         val superType = ownerClass.superTypes.singleOrNull { it.getClass()?.kind == ClassKind.CLASS }
@@ -111,17 +122,37 @@ object ConstructorBodyBuilder : IrBodyBuilder<ConstructorGeneratorKey>() {
             it.erasedUpperBound.symbol.starProjectedType.makeNullable()
         }
 
-        constructor.body = context.irFactory.createBlockBody(
-            constructor.startOffset, constructor.endOffset,
-            listOf(
-                IrDelegatingConstructorCallImpl(
-                    constructor.startOffset, constructor.endOffset, context.irBuiltIns.unitType,
-                    superConstructor.symbol, typeArgumentsCount = superConstructor.allTypeParameters.size,
-                ).apply {
-                    (superTypeArguments + constructorTypeArguments).forEachIndexed { index, type -> typeArguments[index] = type }
+        val superCall = IrDelegatingConstructorCallImpl(
+            constructor.startOffset,
+            constructor.endOffset,
+            context.irBuiltIns.unitType,
+            superConstructor.symbol,
+            typeArgumentsCount = superConstructor.allTypeParameters.size,
+        ).apply {
+            (superTypeArguments + constructorTypeArguments).forEachIndexed { index, type -> typeArguments[index] = type }
+        }
+
+        constructor.body = DeclarationIrBuilder(context, constructor.symbol).irBlockBody {
+            +superCall
+            if (throwUnsupportedOperationException) {
+                val exceptionClass = context.finderForSource(ownerClass.file)
+                    .findClass(ClassId.topLevel(FqName("java.lang.UnsupportedOperationException")))?.owner
+                    ?: error("Cannot resolve java.lang.UnsupportedOperationException")
+                val exceptionConstructor = exceptionClass.constructors.firstOrNull { constructor ->
+                    constructor.parameters.count { it.kind == IrParameterKind.Regular } == 1
                 }
-            )
-        )
+                    ?: error("Cannot resolve UnsupportedOperationException(String) constructor")
+                val exceptionCall = irCallConstructor(exceptionConstructor.symbol, emptyList()).apply {
+                    arguments[0] = irString("This is a utility class and cannot be instantiated")
+                }
+                +IrThrowImpl(
+                    constructor.startOffset,
+                    constructor.endOffset,
+                    context.irBuiltIns.nothingType,
+                    exceptionCall,
+                )
+            }
+        }
     }
 }
 
