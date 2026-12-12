@@ -468,7 +468,7 @@ abstract class CompileServiceImplBase(
                             )
                         }
                     }
-                    CompileService.TargetPlatform.JS -> withJsIC(k2PlatformArgs) {
+                    CompileService.TargetPlatform.JS -> withIC(k2PlatformArgs) {
                         doCompile(sessionId, daemonReporter, tracer = null, compilationId = null) { _, _, _ ->
                             execJsIncrementalCompiler(
                                 k2PlatformArgs as K2JSCompilerArguments,
@@ -484,7 +484,7 @@ abstract class CompileServiceImplBase(
                             )
                         }
                     }
-                    CompileService.TargetPlatform.WASM -> withJsIC(k2PlatformArgs) {
+                    CompileService.TargetPlatform.WASM -> withIC(k2PlatformArgs) {
                         doCompile(sessionId, daemonReporter, tracer = null, compilationId = null) { _, _, _ ->
                             execJsIncrementalCompiler(
                                 k2PlatformArgs as KotlinWasmCompilerArguments,
