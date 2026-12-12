@@ -1,26 +1,27 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
+// LANGUAGE_FEATURE_TOGGLED: ProhibitJvmStaticInAnnotations
 
 annotation class Anno {
     companion object {
-        @JvmStatic
+        <!JVM_STATIC_IN_ANNOTATION_ERROR!>@JvmStatic<!>
         fun a() { }
 
-        @JvmStatic
+        <!JVM_STATIC_IN_ANNOTATION_ERROR!>@JvmStatic<!>
         val b = Unit
 
-        @JvmStatic
+        <!JVM_STATIC_IN_ANNOTATION_ERROR!>@JvmStatic<!>
         val c get() = Unit
 
-        @get:JvmStatic
+        <!JVM_STATIC_IN_ANNOTATION_ERROR!>@get:JvmStatic<!>
         var d = Unit
 
-        @set:JvmStatic
+        <!JVM_STATIC_IN_ANNOTATION_ERROR!>@set:JvmStatic<!>
         var e = Unit
 
         val f = Unit
-            @JvmStatic get
+            <!JVM_STATIC_IN_ANNOTATION_ERROR!>@JvmStatic<!> get
 
-        var g get() = Unit; @JvmStatic set(_) { }
+        var g get() = Unit; <!JVM_STATIC_IN_ANNOTATION_ERROR!>@JvmStatic<!> set(_) { }
     }
 }
 

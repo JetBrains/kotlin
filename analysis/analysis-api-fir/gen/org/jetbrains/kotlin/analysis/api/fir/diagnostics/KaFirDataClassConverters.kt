@@ -3962,6 +3962,12 @@ private fun KaDiagnosticConverterBuilder.addConversions79() {
             token,
         )
     }
+    add(FirJvmErrors.JVM_STATIC_IN_ANNOTATION.warningFactory) { firDiagnostic ->
+        JvmStaticInAnnotationWarningImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions80() {
@@ -7746,6 +7752,12 @@ private fun KaDiagnosticConverterBuilder.addConversions155() {
     }
     add(FirErrors.INLINE_PROPERTY_WITH_BACKING_FIELD) { firDiagnostic ->
         InlinePropertyWithBackingFieldImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirJvmErrors.JVM_STATIC_IN_ANNOTATION.errorFactory) { firDiagnostic ->
+        JvmStaticInAnnotationErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

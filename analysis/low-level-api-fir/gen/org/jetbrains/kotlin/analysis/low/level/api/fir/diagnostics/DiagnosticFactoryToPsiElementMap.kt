@@ -1086,6 +1086,8 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirJvmErrors.JVM_STATIC_ON_NON_PUBLIC_MEMBER to PsiElement::class.java,
     FirJvmErrors.JVM_STATIC_ON_CONST_OR_JVM_FIELD to PsiElement::class.java,
     FirJvmErrors.JVM_STATIC_ON_EXTERNAL_IN_INTERFACE to PsiElement::class.java,
+    FirJvmErrors.JVM_STATIC_IN_ANNOTATION.warningFactory to PsiElement::class.java,
+    FirJvmErrors.JVM_STATIC_IN_ANNOTATION.errorFactory to PsiElement::class.java,
     FirJvmErrors.INAPPLICABLE_JVM_NAME to PsiElement::class.java,
     FirJvmErrors.ILLEGAL_JVM_NAME to PsiElement::class.java,
     FirJvmErrors.FUNCTION_DELEGATE_MEMBER_NAME_CLASH to PsiElement::class.java,

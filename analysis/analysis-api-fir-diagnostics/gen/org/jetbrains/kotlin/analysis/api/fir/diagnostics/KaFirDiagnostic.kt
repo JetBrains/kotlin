@@ -8868,6 +8868,20 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JvmStaticInAnnotationError : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<JvmStaticInAnnotationError>
+            get() = JvmStaticInAnnotationError::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JvmStaticInAnnotationWarning : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<JvmStaticInAnnotationWarning>
+            get() = JvmStaticInAnnotationWarning::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface InapplicableJvmName : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<InapplicableJvmName>
             get() = InapplicableJvmName::class

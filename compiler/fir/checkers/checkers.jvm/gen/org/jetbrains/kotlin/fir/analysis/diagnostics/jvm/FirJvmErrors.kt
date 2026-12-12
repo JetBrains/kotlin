@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.config.LanguageFeature.ForbidImplementationByDelegat
 import org.jetbrains.kotlin.config.LanguageFeature.ForbidJavaClassPropertyReferences
 import org.jetbrains.kotlin.config.LanguageFeature.ForbidJvmAnnotationsOnAnnotationParameters
 import org.jetbrains.kotlin.config.LanguageFeature.ForbidJvmSerializableLambdaOnInlinedFunctionLiterals
+import org.jetbrains.kotlin.config.LanguageFeature.ProhibitJvmStaticInAnnotations
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitSynchronizationByValueClassesAndPrimitives
 import org.jetbrains.kotlin.diagnostics.*
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory0
@@ -49,6 +50,7 @@ object FirJvmErrors : KtDiagnosticsContainer() {
     val JVM_STATIC_ON_NON_PUBLIC_MEMBER: KtDiagnosticFactory0 = KtDiagnosticFactory0("JVM_STATIC_ON_NON_PUBLIC_MEMBER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JVM_STATIC_ON_CONST_OR_JVM_FIELD: KtDiagnosticFactory0 = KtDiagnosticFactory0("JVM_STATIC_ON_CONST_OR_JVM_FIELD", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JVM_STATIC_ON_EXTERNAL_IN_INTERFACE: KtDiagnosticFactory0 = KtDiagnosticFactory0("JVM_STATIC_ON_EXTERNAL_IN_INTERFACE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val JVM_STATIC_IN_ANNOTATION: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("JVM_STATIC_IN_ANNOTATION", ProhibitJvmStaticInAnnotations, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val INAPPLICABLE_JVM_NAME: KtDiagnosticFactory0 = KtDiagnosticFactory0("INAPPLICABLE_JVM_NAME", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val ILLEGAL_JVM_NAME: KtDiagnosticFactory0 = KtDiagnosticFactory0("ILLEGAL_JVM_NAME", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val FUNCTION_DELEGATE_MEMBER_NAME_CLASH: KtDiagnosticFactory0 = KtDiagnosticFactory0("FUNCTION_DELEGATE_MEMBER_NAME_CLASH", ERROR, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
