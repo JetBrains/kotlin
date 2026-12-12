@@ -16,6 +16,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.lexer.KtTokens;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import static org.jetbrains.kotlin.lexer.KtTokens.*;
 
 public class SemanticWhitespaceAwarePsiBuilderImpl extends PsiBuilderAdapter implements SemanticWhitespaceAwarePsiBuilder {
@@ -23,6 +26,8 @@ public class SemanticWhitespaceAwarePsiBuilderImpl extends PsiBuilderAdapter imp
     private final Stack<Boolean> joinComplexTokens = new Stack<>();
 
     private final Stack<Boolean> newlinesEnabled = new Stack<>();
+
+    private @Nullable Set<Integer> rememberedClassModifierLists;
 
     private final PsiBuilderImpl delegateImpl;
 
@@ -55,6 +60,26 @@ public class SemanticWhitespaceAwarePsiBuilderImpl extends PsiBuilderAdapter imp
     public boolean isWhitespaceOrComment(@NotNull IElementType elementType) {
         assert delegateImpl != null : "PsiBuilderImpl not found";
         return delegateImpl.isWhitespaceOrComment(elementType);
+    }
+
+    @Override
+    public boolean atRememberedClassModifierList() {
+        return rememberedClassModifierLists != null && rememberedClassModifierLists.contains(getCurrentOffset());
+    }
+
+    @Override
+    public void rememberClassModifierList(int startOffset) {
+        if (rememberedClassModifierLists == null) {
+            rememberedClassModifierLists = new HashSet<>();
+        }
+        rememberedClassModifierLists.add(startOffset);
+    }
+
+    @Override
+    public void forgetClassModifierList(int startOffset) {
+        if (rememberedClassModifierLists != null) {
+            rememberedClassModifierLists.remove(startOffset);
+        }
     }
 
     @Override

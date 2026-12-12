@@ -788,8 +788,9 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
             } else if (atWithRemap(KotlinSyntaxElementTypes.CONTEXT_KEYWORD) && annotationParsingMode.allowContextList && lookahead(1) === KotlinSyntaxElementTypes.LPAR) {
                 val startOffset = builder.currentOffset
                 var contextMarker = mark()
-                // The second parse of a modifier list takes the end of the list from the first parse. It parses the list only if
-                // the first parse had no list at this offset, which a token remapped by the first parse can cause.
+                // A parse with the context parameter lists as errors takes the end of a list from the first parse of the modifier list.
+                // It parses the list to find its end if no first parse recorded a list at this offset: a remembered modifier list
+                // has no first parse, and a token remapped by the first parse can change the second one.
                 var endOffset = if (contextParameterListsAreErrors && modifierDetector != null) {
                     modifierDetector.getContextParameterListEndOffset(startOffset)
                 } else {
@@ -836,24 +837,12 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
     ): Boolean {
         var list = mark()
 
-        var empty = doParseModifierListBody(
-            modifierDetector,
-            modifierKeywords,
-            annotationParsingMode,
-            noModifiersBefore,
-            localDeclaration,
-            contextParameterListsAreErrors = false,
-        )
-
-        // Context parameters on classes, interfaces and objects are unsupported, so their context parameter lists are syntax errors.
-        // Only the token after the modifier list tells whether the list belongs to one of them, so parse the modifier list again.
-        // Only the modifier lists of top-level, member and local declarations have a `ModifierDetector`.
-        if (modifierDetector != null &&
-            modifierDetector.hasContextParameterList &&
-            atClassAfterModifierList(modifierDetector, localDeclaration)
-        ) {
-            list.rollbackTo()
-            list = mark()
+        var empty: Boolean
+        // Only the modifier lists of top-level, member and local declarations have a `ModifierDetector`
+        if (modifierDetector != null && builder.atRememberedClassModifierList()) {
+            // This modifier list was parsed before a rollback, and its context parameter lists became errors. Start with them
+            // as errors: if every parse of an enclosing modifier list parsed this one twice, the parsing time would double
+            // with every class nested in an annotation argument of another class.
             empty = doParseModifierListBody(
                 modifierDetector,
                 modifierKeywords,
@@ -862,6 +851,46 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                 localDeclaration,
                 contextParameterListsAreErrors = true,
             )
+
+            if (!atClassAfterModifierList(modifierDetector, localDeclaration)) {
+                // No class follows the modifier list this time: forget the list and parse it as for the first time
+                list.rollbackTo()
+                builder.forgetClassModifierList(builder.currentOffset)
+                return doParseModifierList(modifierDetector, modifierKeywords, annotationParsingMode, noModifiersBefore, localDeclaration)
+            }
+        } else {
+            empty = doParseModifierListBody(
+                modifierDetector,
+                modifierKeywords,
+                annotationParsingMode,
+                noModifiersBefore,
+                localDeclaration,
+                contextParameterListsAreErrors = false,
+            )
+
+            // Context parameters on classes, interfaces and objects are unsupported, so their context parameter lists are syntax errors.
+            // Only the token after the modifier list tells whether the list belongs to one of them, so parse the modifier list again.
+            if (modifierDetector != null &&
+                modifierDetector.hasContextParameterList &&
+                atClassAfterModifierList(modifierDetector, localDeclaration)
+            ) {
+                list.rollbackTo()
+                list = mark()
+                val startOffset = builder.currentOffset
+                empty = doParseModifierListBody(
+                    modifierDetector,
+                    modifierKeywords,
+                    annotationParsingMode,
+                    noModifiersBefore,
+                    localDeclaration,
+                    contextParameterListsAreErrors = true,
+                )
+
+                // The second parse may not end at the class if the first one remapped a token
+                if (atClassAfterModifierList(modifierDetector, localDeclaration)) {
+                    builder.rememberClassModifierList(startOffset)
+                }
+            }
         }
 
         if (empty) {

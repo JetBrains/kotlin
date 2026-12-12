@@ -608,13 +608,18 @@ KtFile: contextParametersOnClassesRecovery.kt
                           TYPE_PROJECTION
                             TYPE_REFERENCE
                               MODIFIER_LIST
-                                PsiErrorElement:Expected annotation identifier after '@'
+                                ANNOTATION_ENTRY
                                   PsiElement(AT)('@')
-                              USER_TYPE
-                                REFERENCE_EXPRESSION
-                                  PsiElement(IDENTIFIER)('get')
-                          PsiElement(GT)('>')
-              PsiWhiteSpace(' ')
+                                  ANNOTATION_TARGET
+                                    PsiElement(get)('get')
+                                  PsiErrorElement:Expecting "get:" prefix for get annotations
+                                    PsiElement(GT)('>')
+                                  PsiWhiteSpace(' ')
+                                  CONSTRUCTOR_CALLEE
+                                    TYPE_REFERENCE
+                                      USER_TYPE
+                                        PsiErrorElement:Expecting type name
+                                          <empty list>
               PsiElement(class)('class')
               PsiWhiteSpace(' ')
               PsiElement(IDENTIFIER)('RemappedTokenInNestedClass')

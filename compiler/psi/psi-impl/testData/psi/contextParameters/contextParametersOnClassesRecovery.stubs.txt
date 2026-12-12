@@ -169,8 +169,11 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersOnClassesRe
                           TYPE_PROJECTION[projectionKind=NONE]
                             TYPE_REFERENCE
                               MODIFIER_LIST[]
-                              USER_TYPE
-                                REFERENCE_EXPRESSION[referencedName=get]
+                                ANNOTATION_ENTRY[hasValueArguments=false, shortName=null]
+                                  ANNOTATION_TARGET[useSiteTarget=PROPERTY_GETTER]
+                                  CONSTRUCTOR_CALLEE
+                                    TYPE_REFERENCE
+                                      USER_TYPE
   MODIFIER_LIST[enum]
     CONTEXT_PARAMETER_LIST
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
