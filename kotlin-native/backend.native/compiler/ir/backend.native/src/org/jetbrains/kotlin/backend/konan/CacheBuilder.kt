@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.cli.reportLog
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.CompilerConfigurationKey
+import org.jetbrains.kotlin.config.nativeBinaryOptions.BinaryOptions
 import org.jetbrains.kotlin.konan.config.*
 import org.jetbrains.kotlin.konan.library.isExplicitlySpecifiedByUserInCLIArgument
 import org.jetbrains.kotlin.konan.library.isImplicitlyLoadedFromKotlinNativeDistribution
@@ -639,7 +640,7 @@ class CacheBuilder(
                 )
             }
             put(CACHE_BATCH, cacheBatch)
-            putIfNotNull(DEBUG_PREFIX_MAP, config.configuration[DEBUG_PREFIX_MAP])
+            setupBuildSpecificDebugInfoOptions()
         }
 
         val rebuiltArchives = mutableListOf<Path>()
@@ -796,7 +797,7 @@ class CacheBuilder(
             }
             if (library.isSubjectOfIC) {
                 cachedLibraryDependenciesFingerprint = computeDependenciesFingerprint(library).toString()
-                putIfNotNull(DEBUG_PREFIX_MAP, config.configuration[DEBUG_PREFIX_MAP])
+                setupBuildSpecificDebugInfoOptions()
             }
             if (filesToCache.isNotEmpty())
                 this.filesToCache = filesToCache
@@ -805,6 +806,15 @@ class CacheBuilder(
         cacheRootDirectories[library] = libraryCache.absolutePathString()
 
         recordRebuiltCacheFiles(library, makePerFileCache, filesToCache)
+    }
+
+    /**
+     * The paths in the debug info are specific to the build, so the options controlling them aren't a part of the cache flavor
+     * and are only passed to the builds of the caches which aren't shared between the projects.
+     */
+    private fun CompilerConfiguration.setupBuildSpecificDebugInfoOptions() {
+        putIfNotNull(DEBUG_PREFIX_MAP, config.configuration[DEBUG_PREFIX_MAP])
+        putIfNotNull(BinaryOptions.debugCompilationDir, config.configuration[BinaryOptions.debugCompilationDir])
     }
 
     /**
