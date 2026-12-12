@@ -234,6 +234,9 @@ private val implementedAnnotationInfos: Map<ClassId, ImplementedAnnotationsInfo>
             KotlinTarget.VALUE_PARAMETER,
         )
     )
+    this[LombokNames.UTILITY_CLASS_ID] = ImplementedAnnotationsInfo(
+        allowedTargetsMap = setOf(KotlinTarget.CLASS_ONLY),
+    )
 }
 
 /**

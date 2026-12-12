@@ -81,6 +81,10 @@ import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.NOT_INCLUDED_REASON
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UNSUPPORTED_SINGULAR_TYPE
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.SINGULAR_REQUIRES_GUAVA
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.SUSPEND_BUILDER_METHOD
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_CANNOT_BE_MADE_STATIC
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_CANNOT_HAVE_DECLARED_CONSTRUCTORS
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_ONLY_SUPPORTED_ON_CLASS
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_ON_LOCAL_CLASS
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import kotlin.getValue
@@ -150,6 +154,11 @@ object LombokFirDiagnostics : KtDiagnosticsContainer() {
     val CANNOT_SINGULARIZE_NAME by error0()
     val UNSUPPORTED_SINGULAR_TYPE by error1<ConeKotlinType>()
     val SINGULAR_REQUIRES_GUAVA by error1<FqName>()
+
+    val UTILITY_CLASS_ON_LOCAL_CLASS by error0()
+    val UTILITY_CLASS_CANNOT_BE_MADE_STATIC by error0()
+    val UTILITY_CLASS_CANNOT_HAVE_DECLARED_CONSTRUCTORS by error0()
+    val UTILITY_CLASS_ONLY_SUPPORTED_ON_CLASS by error0()
 
     val LOMBOK_GENERATED_DECLARATION_CLASH by error1<Collection<FirBasedSymbol<*>>>(PositioningStrategyKinds.NAME_IDENTIFIER)
 
@@ -397,6 +406,22 @@ object LombokFirDiagnosticsMessages : BaseDiagnosticRendererFactory() {
             SINGULAR_REQUIRES_GUAVA,
             "Package ''{0}'' does not exist. ''lombok.singular.useGuava'' requires Guava on the classpath.",
             TO_STRING,
+        )
+        map.put(
+            UTILITY_CLASS_ON_LOCAL_CLASS,
+            "@UtilityClass cannot be placed on a method local or anonymous inner class, or any class nested in such a class."
+        )
+        map.put(
+            UTILITY_CLASS_CANNOT_BE_MADE_STATIC,
+            "@UtilityClass automatically makes the class static, however, this class cannot be made static."
+        )
+        map.put(
+            UTILITY_CLASS_CANNOT_HAVE_DECLARED_CONSTRUCTORS,
+            "@UtilityClasses cannot have declared constructors."
+        )
+        map.put(
+            UTILITY_CLASS_ONLY_SUPPORTED_ON_CLASS,
+            "@UtilityClass is only supported on a class."
         )
         map.put(
             LOMBOK_GENERATED_DECLARATION_CLASH,

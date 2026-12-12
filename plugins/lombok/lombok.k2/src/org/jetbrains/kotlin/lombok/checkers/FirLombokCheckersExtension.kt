@@ -35,6 +35,7 @@ class FirLombokCheckersExtension(session: FirSession) : FirAdditionalCheckersExt
             FirLombokCompanionObjectChecker,
             FirLombokSerializableCompanionObjectChecker,
             FirLombokConflictingDeclarationsChecker,
+            FirLombokUtilityClassChecker,
         )
 
         override val propertyCheckers: Set<FirPropertyChecker> = setOf(
