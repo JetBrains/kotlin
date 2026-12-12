@@ -1,0 +1,136 @@
+FILE fqName:foo fileName:/simple.kt
+  CLASS INTERFACE name:User modality:ABSTRACT visibility:public [external] superTypes:[kotlin.Any]
+    annotations:
+      JsPlainObject
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:foo.User
+    CLASS SHARED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion,external] superTypes:[kotlin.Any]
+      annotations:
+        Ignore
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:foo.User.Companion
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.fir.scopes.impl.GeneratedCompanionConstructorKey] visibility:private returnType:foo.User.Companion [external,primary]
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [external,fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [external,fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [external,fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] name:copy visibility:public modality:FINAL returnType:foo.User [inline,external]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:foo.User.Companion
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] kind:Regular name:source index:1 type:foo.User [noinline]
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] kind:Regular name:name index:2 type:kotlin.String [noinline]
+          EXPRESSION_BODY
+            CALL 'internal final fun <get-VOID> (): kotlin.Nothing? declared in kotlin.js' type=kotlin.Nothing? origin=GET_PROPERTY
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] kind:Regular name:age index:3 type:kotlin.Int [noinline]
+          EXPRESSION_BODY
+            CALL 'internal final fun <get-VOID> (): kotlin.Nothing? declared in kotlin.js' type=kotlin.Nothing? origin=GET_PROPERTY
+        annotations:
+          Ignore
+          JsNoDispatchReceiver
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun copy (source: foo.User, name: kotlin.String, age: kotlin.Int): foo.User declared in foo.User.Companion'
+            CALL 'public final fun foo_User_Companion_h46vjj_copy_1tks5 (source: foo.User, name: kotlin.String, age: kotlin.Int): foo.User declared in foo' type=foo.User origin=null
+              ARG source: GET_VAR 'source: foo.User declared in foo.User.Companion.copy' type=foo.User origin=null
+              ARG name: GET_VAR 'name: kotlin.String declared in foo.User.Companion.copy' type=kotlin.String origin=null
+              ARG age: GET_VAR 'age: kotlin.Int declared in foo.User.Companion.copy' type=kotlin.Int origin=null
+      FUN GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] name:invoke visibility:public modality:FINAL returnType:foo.User [inline,external,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:foo.User.Companion
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] kind:Regular name:name index:1 type:kotlin.String [noinline]
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] kind:Regular name:age index:2 type:kotlin.Int [noinline]
+        annotations:
+          Ignore
+          JsNoDispatchReceiver
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (name: kotlin.String, age: kotlin.Int): foo.User declared in foo.User.Companion'
+            CALL 'public final fun foo_User_Companion_h46vjj_invoke_jkqnwo (name: kotlin.String, age: kotlin.Int): foo.User declared in foo' type=foo.User origin=null
+              ARG name: GET_VAR 'name: kotlin.String declared in foo.User.Companion.invoke' type=kotlin.String origin=null
+              ARG age: GET_VAR 'age: kotlin.Int declared in foo.User.Companion.invoke' type=kotlin.Int origin=null
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [external,fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [external,fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [external,fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    PROPERTY name:age visibility:public modality:ABSTRACT [external,val]
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-age> visibility:public modality:ABSTRACT returnType:kotlin.Int [external]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:foo.User
+        correspondingProperty: PROPERTY name:age visibility:public modality:ABSTRACT [external,val]
+    PROPERTY name:name visibility:public modality:ABSTRACT [external,var]
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name> visibility:public modality:ABSTRACT returnType:kotlin.String [external]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:foo.User
+        correspondingProperty: PROPERTY name:name visibility:public modality:ABSTRACT [external,var]
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<set-name> visibility:public modality:ABSTRACT returnType:kotlin.Unit [external]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:foo.User
+        VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+        correspondingProperty: PROPERTY name:name visibility:public modality:ABSTRACT [external,var]
+  FUN GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] name:foo_User_Companion_h46vjj_copy_1tks5 visibility:public modality:FINAL returnType:foo.User [inline]
+    VALUE_PARAMETER GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] kind:Regular name:source index:0 type:foo.User [noinline]
+    VALUE_PARAMETER GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] kind:Regular name:name index:1 type:kotlin.String [noinline]
+      EXPRESSION_BODY
+        CALL 'internal final fun <get-VOID> (): kotlin.Nothing? declared in kotlin.js' type=kotlin.Nothing? origin=GET_PROPERTY
+    VALUE_PARAMETER GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] kind:Regular name:age index:2 type:kotlin.Int [noinline]
+      EXPRESSION_BODY
+        CALL 'internal final fun <get-VOID> (): kotlin.Nothing? declared in kotlin.js' type=kotlin.Nothing? origin=GET_PROPERTY
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun foo_User_Companion_h46vjj_copy_1tks5 (source: foo.User, name: kotlin.String, age: kotlin.Int): foo.User declared in foo'
+        CALL 'public final fun js (code: kotlin.String): dynamic declared in kotlin.js' type=foo.User origin=null
+          ARG code: CONST String type=kotlin.String value="Object.assign({}, source, {\"name\":name, \"age\":age})"
+  FUN GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] name:foo_User_Companion_h46vjj_invoke_jkqnwo visibility:public modality:FINAL returnType:foo.User [inline,operator]
+    VALUE_PARAMETER GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] kind:Regular name:name index:0 type:kotlin.String [noinline]
+    VALUE_PARAMETER GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] kind:Regular name:age index:1 type:kotlin.Int [noinline]
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun foo_User_Companion_h46vjj_invoke_jkqnwo (name: kotlin.String, age: kotlin.Int): foo.User declared in foo'
+        CALL 'public final fun js (code: kotlin.String): dynamic declared in kotlin.js' type=foo.User origin=null
+          ARG code: CONST String type=kotlin.String value="{\"name\":name, \"age\":age}"
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      VAR name:user type:foo.User [val]
+        CALL 'public final fun invoke (name: kotlin.String, age: kotlin.Int): foo.User declared in foo.User.Companion' type=foo.User origin=null
+          ARG <this>: CONST Null type=kotlin.Nothing? value=null
+          ARG name: CONST String type=kotlin.String value="Name"
+          ARG age: CONST Int type=kotlin.Int value=10
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+            ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+              ARG arg0: CALL 'public abstract fun <get-name> (): kotlin.String declared in foo.User' type=kotlin.String origin=GET_PROPERTY
+                ARG <this>: GET_VAR 'val user: foo.User declared in foo.box' type=foo.User origin=null
+              ARG arg1: CONST String type=kotlin.String value="Name"
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in foo'
+            CONST String type=kotlin.String value="Fail: problem with `name` property"
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+            ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+              ARG arg0: CALL 'public abstract fun <get-age> (): kotlin.Int declared in foo.User' type=kotlin.Int origin=GET_PROPERTY
+                ARG <this>: GET_VAR 'val user: foo.User declared in foo.box' type=foo.User origin=null
+              ARG arg1: CONST Int type=kotlin.Int value=10
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in foo'
+            CONST String type=kotlin.String value="Fail: problem with `age` property"
+      VAR name:json type:dynamic [val]
+        CALL 'public final fun js (code: kotlin.String): dynamic declared in kotlin.js' type=dynamic origin=null
+          ARG code: CONST String type=kotlin.String value="JSON.stringify(user)"
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: DYN_OP operator=EXCLEQ type=kotlin.Boolean
+            receiver: GET_VAR 'val json: dynamic declared in foo.box' type=dynamic origin=null
+            0: CONST String type=kotlin.String value="{\"name\":\"Name\",\"age\":10}"
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in foo'
+            STRING_CONCATENATION type=kotlin.String
+              CONST String type=kotlin.String value="Fail: got the next json: "
+              GET_VAR 'val json: dynamic declared in foo.box' type=dynamic origin=null
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in foo'
+        CONST String type=kotlin.String value="OK"

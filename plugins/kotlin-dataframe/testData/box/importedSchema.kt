@@ -1,4 +1,5 @@
 // WITH_SCHEMA_READER
+// DUMP_IR
 
 package org.jetbrains.kotlinx.dataframe.annotations
 

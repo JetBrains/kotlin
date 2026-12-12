@@ -16,8 +16,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirAnnotationChecke
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirBasicExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirFunctionCallChecker
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
-import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
-import org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectGenerator
 
 class FirLombokCheckersExtension(session: FirSession) : FirAdditionalCheckersExtension(session) {
     override val declarationCheckers: DeclarationCheckers = object : DeclarationCheckers() {
@@ -32,8 +30,6 @@ class FirLombokCheckersExtension(session: FirSession) : FirAdditionalCheckersExt
             FirLombokConstructorsChecker,
             FirLombokEqualsAndHashCodeChecker,
             FirLombokBuilderClassChecker,
-            FirLombokCompanionObjectChecker,
-            FirLombokSerializableCompanionObjectChecker,
             FirLombokConflictingDeclarationsChecker,
         )
 
@@ -58,9 +54,5 @@ class FirLombokCheckersExtension(session: FirSession) : FirAdditionalCheckersExt
         override val annotationCheckers: Set<FirAnnotationChecker> = setOf(
             FirLombokAnnotationStringArgumentChecker
         )
-    }
-
-    override fun FirDeclarationPredicateRegistrar.registerPredicates() {
-        register(LombokCompanionObjectGenerator.hasMetaSerializableAnnotation)
     }
 }
