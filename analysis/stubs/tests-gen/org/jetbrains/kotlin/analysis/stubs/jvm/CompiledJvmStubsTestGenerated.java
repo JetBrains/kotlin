@@ -2446,6 +2446,12 @@ public class CompiledJvmStubsTestGenerated extends AbstractCompiledJvmStubsTest 
     }
 
     @Test
+    @TestMetadata("contextParametersOnClassesRecovery.kt")
+    public void testContextParametersOnClassesRecovery() {
+      run("contextParametersOnClassesRecovery.kt");
+    }
+
+    @Test
     @TestMetadata("contextParametersOnTopLevelCallables.kt")
     public void testContextParametersOnTopLevelCallables() {
       run("contextParametersOnTopLevelCallables.kt");
