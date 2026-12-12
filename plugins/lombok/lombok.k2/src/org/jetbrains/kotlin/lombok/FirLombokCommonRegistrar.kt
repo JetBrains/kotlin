@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.lombok.generators.EqualsAndHashCodeGenerator
 import org.jetbrains.kotlin.lombok.config.LombokService
 import org.jetbrains.kotlin.lombok.generators.BuilderGenerator
 import org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectGenerator
+import org.jetbrains.kotlin.lombok.generators.LombokUtilityClassStatusTransformer
 import java.io.File
 
 class FirLombokCommonRegistrar(private val lombokConfigFile: File?) : FirExtensionRegistrar() {
@@ -26,6 +27,7 @@ class FirLombokCommonRegistrar(private val lombokConfigFile: File?) : FirExtensi
         +::LombokConstructorsGenerator
         +::EqualsAndHashCodeGenerator
         +::BuilderGenerator
+        +::LombokUtilityClassStatusTransformer
 
         registerDiagnosticContainers(LombokCliDiagnostics)
     }
