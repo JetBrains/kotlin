@@ -92,12 +92,31 @@ data class HotResult(
 ) {
     val isGreen: Boolean get() = state == HotState.GREEN
 
-    fun toJson(koderUrl: String?): String = buildString {
+    /**
+     * The transaction as a JSON status document. [push] carries the artifact
+     * delivery when the transaction was green and a KoDeR application was
+     * targeted: its `pushMs` plus this result's `durationMs` are the full
+     * round trip from source change to live (watch debounce excluded — the
+     * daemon cannot timestamp the save itself).
+     */
+    fun toJson(push: PushOutcome? = null): String = buildString {
         append("{\"generation\":").append(generation)
         append(",\"state\":\"").append(state.name).append('"')
         append(",\"ms\":").append(durationMs)
         append(",\"errors\":").append(errors)
-        append(",\"pushed\":").append(isGreen && koderUrl != null)
+        append(",\"pushed\":").append(push?.ok == true)
+        if (push != null) {
+            // NB: the fragment is empty when the push failed — skip it entirely,
+            // an unconditional comma here produced a malformed status document
+            // ("pushed":false,,"artifact") that no client could parse.
+            val fragment = push.toJsonFragment()
+            if (fragment.isNotEmpty()) {
+                append(",").append(fragment)
+                if (push.reloadMs != null) {
+                    append(",\"roundTripMs\":").append(durationMs + push.pushMs)
+                }
+            }
+        }
         artifact?.let { append(",\"artifact\":\"").append(escape(it.absolutePath)).append('"') }
         append('}')
     }

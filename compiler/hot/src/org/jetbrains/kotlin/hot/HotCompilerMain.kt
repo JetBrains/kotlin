@@ -97,19 +97,21 @@ fun main(rawArgs: Array<String>) {
         // endpoint share one lock, so two concurrent triggers can never interleave.
         val transactionLock = Any()
         var lastResult: HotResult? = null
+        var lastPush: PushOutcome? = null
         fun runTransaction(): HotResult = synchronized(transactionLock) {
             val result = session.compileOnce()
             lastResult = result
-            report(result, options, pushTarget)
+            lastPush = if (result.isGreen) pushArtifact(result, pushTarget) else null
+            report(result, lastPush, options)
             result
         }
-        fun statusJson(): String = lastResult?.toJson(pushTarget.url)
+        fun statusJson(): String = lastResult?.toJson(lastPush)
             ?: """{"generation":0,"state":"COLD","ms":0,"errors":0,"pushed":false}"""
 
         val controlServer = options.controlFile?.takeIf { !options.once }?.let { controlFile ->
             HotControlServer.start(
                 status = ::statusJson,
-                compileNow = ::runTransaction,
+                compileNow = { runTransaction(); statusJson() },
                 pushTarget = pushTarget,
                 portFile = controlFile,
                 onExit = {
@@ -144,27 +146,52 @@ fun main(rawArgs: Array<String>) {
     }
 }
 
-private fun report(result: HotResult, options: HotOptions, pushTarget: HotPushTarget) {
+private fun report(result: HotResult, push: PushOutcome?, options: HotOptions) {
     System.err.println(
         "[hot] #${result.generation} ${result.state.name} in ${result.durationMs} ms" +
                 (result.artifact?.let { ", artifact ${it.path}" } ?: "") +
                 (if (result.errors > 0) ", ${result.errors} error(s)" else "")
     )
-    options.statusFile?.writeText(result.toJson(pushTarget.url) + "\n")
-    if (result.isGreen) {
-        val artifact = result.artifact
-        val url = pushTarget.url ?: return
-        if (artifact == null) {
-            System.err.println("[hot] green but no KIR artifact found — is the koder plugin's output-dir configured?")
-        } else {
-            val bridge = KoderBridge(url)
-            var attempts = 0
-            while (!bridge.push(artifact) && attempts < 3) {
-                Thread.sleep(500)
-                attempts++
-            }
-        }
+    if (push != null && push.reloadMs != null) {
+        System.err.println(
+            "[hot] reload: ${push.reloadMs} ms in the VM " +
+                    "(${push.functionsSwapped} fun(s) swapped, ${push.classesReshaped} class(es) reshaped, " +
+                    "${push.instancesMigrated} instance(s) migrated); " +
+                    "round trip ${result.durationMs + push.pushMs} ms"
+        )
     }
+    options.statusFile?.writeText(result.toJson(push) + "\n")
+}
+
+/**
+ * Delivers a green artifact to the running KoDeR application (when one is targeted):
+ * retries briefly, and reports the wall time of the whole push phase — including
+ * any retries — plus the reload report of the successful attempt.
+ */
+private fun pushArtifact(result: HotResult, pushTarget: HotPushTarget): PushOutcome? {
+    val artifact = result.artifact ?: run {
+        System.err.println("[hot] green but no KIR artifact found — is the koder plugin's output-dir configured?")
+        return null
+    }
+    val url = pushTarget.url ?: return null
+    val bridge = KoderBridge(url)
+    val startedAt = System.currentTimeMillis()
+    var outcome = bridge.push(artifact)
+    var attempts = 0
+    while (!outcome.ok && attempts < 3) {
+        Thread.sleep(500)
+        attempts++
+        outcome = bridge.push(artifact)
+    }
+    if (!outcome.ok) return outcome
+    return PushOutcome(
+        ok = true,
+        pushMs = System.currentTimeMillis() - startedAt,
+        reloadMs = outcome.reloadMs,
+        functionsSwapped = outcome.functionsSwapped,
+        classesReshaped = outcome.classesReshaped,
+        instancesMigrated = outcome.instancesMigrated,
+    )
 }
 
 /**

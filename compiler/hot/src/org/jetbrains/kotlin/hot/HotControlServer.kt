@@ -18,7 +18,7 @@ import kotlin.concurrent.thread
  * can manage a long-lived daemon process without scraping logs:
  *
  *   GET  /hot/status   — the daemon status document (JSON)
- *   POST /hot/compile  — run one transaction now (synchronous)
+ *   POST /hot/compile  — run one transaction now (synchronous), returns the updated status
  *   POST /hot/target    — set the KoDeR push URL, e.g. {"url":"http://localhost:8090"}
  *   POST /hot/exit      — stop watching and exit the daemon cleanly
  *
@@ -31,7 +31,7 @@ import kotlin.concurrent.thread
  */
 class HotControlServer(
     private val status: () -> String,
-    private val compileNow: () -> HotResult,
+    private val compileNow: () -> String,
     private val pushTarget: HotPushTarget,
     private val onExit: () -> Unit,
 ) {
@@ -43,7 +43,7 @@ class HotControlServer(
         server.executor = Executors.newFixedThreadPool(2)
         server.createContext("/hot/status") { exchange -> handle(exchange) { status() } }
         server.createContext("/hot/compile") { exchange ->
-            handle(exchange) { compileNow().toJson(pushTarget.url) }
+            handle(exchange) { compileNow() }
         }
         server.createContext("/hot/target") { exchange ->
             handle(exchange) {
@@ -96,7 +96,7 @@ class HotControlServer(
         /** Starts the control server and writes the handshake file tooling reconnects by. */
         fun start(
             status: () -> String,
-            compileNow: () -> HotResult,
+            compileNow: () -> String,
             pushTarget: HotPushTarget,
             portFile: File,
             onExit: () -> Unit,
