@@ -83,7 +83,7 @@ abstract class FirCallableSymbol<out D : FirCallableDeclaration>(
         get() = fir.typeParameters.mapNotNull { (it as? FirTypeParameter)?.symbol }
 
     val dispatchReceiverType: ConeSimpleKotlinType?
-        get() = fir.dispatchReceiverType
+        get() = fir.dispatchReceiverType.takeUnless { rawStatus.isStatic }
 
     abstract val name: Name
 

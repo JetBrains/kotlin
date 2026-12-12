@@ -436,6 +436,13 @@ object ConeLombokAnnotations {
         }
     }
 
+    class UtilityClass(annotation: FirAnnotation) : ConeLombokAnnotation(annotation) {
+        companion object : ConeAnnotationCompanion<UtilityClass>(LombokNames.UTILITY_CLASS_ID) {
+            override fun extract(annotation: FirAnnotation, session: FirSession): UtilityClass =
+                UtilityClass(annotation)
+        }
+    }
+
     class Value(val staticConstructor: String?, annotation: FirAnnotation) : ConeLombokAnnotation(annotation) {
         fun asGetter(): Getter = Getter(accessLevel = AccessLevel.PUBLIC, annotation = annotation)
 

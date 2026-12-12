@@ -533,7 +533,7 @@ class CallAndReferenceGenerator(
                             valueArgumentsCount = firSymbol.valueParametersSize(),
                             contextParameterCount = constructor.contextParameters.size,
                             constructorTypeArgumentsCount = constructorTypeParametersCount,
-                            hasDispatchReceiver = firSymbol.dispatchReceiverType != null,
+                            hasDispatchReceiver = firSymbol.hasDispatchReceiver(),
                             hasExtensionReceiver = firSymbol.isInstanceExtension,
                         )
                     } else {
@@ -546,7 +546,7 @@ class CallAndReferenceGenerator(
                             valueArgumentsCount = firSymbol.valueParametersSize(),
                             contextParameterCount = constructor.contextParameters.size,
                             constructorTypeArgumentsCount = constructorTypeParametersCount,
-                            hasDispatchReceiver = firSymbol.dispatchReceiverType != null,
+                            hasDispatchReceiver = firSymbol.hasDispatchReceiver(),
                             hasExtensionReceiver = firSymbol.isInstanceExtension,
                         )
                     }
@@ -571,7 +571,7 @@ class CallAndReferenceGenerator(
                         typeArgumentsCount = firSymbol.typeParameterSymbols.size,
                         valueArgumentsCount = firSymbol.valueParametersSize(),
                         contextParameterCount = firSymbol.fir.contextParameters.size,
-                        hasDispatchReceiver = firSymbol.dispatchReceiverType != null,
+                        hasDispatchReceiver = firSymbol.hasDispatchReceiver(),
                         hasExtensionReceiver = firSymbol.isInstanceExtension,
                         origin = callOrigin,
                         superQualifierSymbol = dispatchReceiver?.superQualifierSymbolForFunctionAndPropertyAccess()
@@ -673,6 +673,22 @@ class CallAndReferenceGenerator(
             is FirFunctionSymbol<*> -> fir.valueParameters.size
             else -> error("Illegal symbol: ${this::class}")
         }
+    }
+
+    private fun FirCallableSymbol<*>.hasDispatchReceiver(): Boolean {
+        if (dispatchReceiverType == null) return false
+
+        if (this !is FirConstructorSymbol)
+            return true
+
+        val containingClass = getContainingClassSymbol() as? FirClassSymbol<*>
+            ?: return true
+
+        // A Java constructor keeps the receiver from its original inner class declaration in FIR,
+        // even if a status transformer made the containing class static.
+
+        // The constructor IR only has an outer instance parameter when the transformed class is still inner
+        return containingClass.isInner
     }
 
     private fun convertToIrSetCallForDynamic(
@@ -964,7 +980,7 @@ class CallAndReferenceGenerator(
                         // See KT-58294
                         valueArgumentsCount = firConstructorSymbol.valueParameterSymbols.size,
                         contextParameterCount = firConstructorSymbol.contextParameterSymbols.size,
-                        hasDispatchReceiver = firConstructorSymbol.dispatchReceiverType != null,
+                        hasDispatchReceiver = firConstructorSymbol.hasDispatchReceiver(),
                         hasExtensionReceiver = firConstructorSymbol.isExtension,
                         typeArgumentsCount = fullyExpandedConstructorSymbol.typeParameterSymbols.size,
                         constructorTypeArgumentsCount = 0,
@@ -1433,7 +1449,7 @@ class CallAndReferenceGenerator(
         var hasExtensionReceiver = false
         when (this) {
             is IrMemberAccessExpression<*> if statement is FirQualifiedAccessExpression -> {
-                if (declarationSiteSymbol?.dispatchReceiverType != null) {
+                if (declarationSiteSymbol?.hasDispatchReceiver() == true) {
                     // Although type alias constructors with inner RHS work as extension functions
                     // (https://github.com/Kotlin/KEEP/blob/master/proposals/type-aliases.md#type-alias-constructors-for-inner-classes),
                     // They should work as real constructors with initialized `dispatchReceiver` instead of `extensionReceiver` on IR level.
