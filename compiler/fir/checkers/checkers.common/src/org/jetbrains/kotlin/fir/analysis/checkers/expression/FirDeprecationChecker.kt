@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.fir.references.resolved
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeCallToDeprecatedOverrideOfHidden
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeResolvedToCompanionObjectWasRecentlyFixed
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
@@ -176,6 +177,7 @@ object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) 
         } == true
     }
 
+    @OptIn(DelicateConstructorApi::class)
     context(context: CheckerContext)
     private fun FirDeprecationInfo.isTypealiasExpansionOf(
         referencedSymbol: FirBasedSymbol<*>,
@@ -322,6 +324,7 @@ object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) 
         return deprecationInfos.maxOrNull()
     }
 
+    @OptIn(DelicateConstructorApi::class)
     context(context: CheckerContext)
     private fun FirFunctionSymbol<*>.classSymbolConstructorIsCalledThrough(): FirClassLikeSymbol<*>? {
         return typeAliasConstructorInfo?.typeAliasSymbol ?: (resolvedReturnTypeRef.toRegularClassSymbol(context.session))

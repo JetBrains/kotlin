@@ -884,6 +884,7 @@ internal class ElementsToShortenCollector(
             // A workaround to squash functions and constructors with the same name together.
             when (candidate) {
                 is FirConstructorSymbol -> {
+                    @OptIn(DelicateConstructorApi::class)
                     val classId = candidate.typeAliasConstructorInfo?.typeAliasSymbol?.classId ?: candidate.classIdIfExists
                     classId?.asSingleFqName()
                 }
