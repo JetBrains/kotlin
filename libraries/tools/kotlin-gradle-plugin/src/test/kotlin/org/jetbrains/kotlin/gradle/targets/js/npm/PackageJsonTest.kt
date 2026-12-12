@@ -5,6 +5,13 @@
 
 package org.jetbrains.kotlin.gradle.targets.js.npm
 
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.descriptors.elementNames
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -12,6 +19,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.lang.reflect.Modifier
+import kotlin.test.assertNull
 import java.nio.file.FileSystemException
 
 class PackageJsonTest {
@@ -40,7 +49,118 @@ class PackageJsonTest {
         PackageJson(name = "foo", version = "1.0.0").saveTo(target)
 
         assertTrue(target.isFile, "Expected $target to be a file.")
-        val parsed = fromSrcPackageJson(target)
-        assertEquals("foo", parsed?.name)
+        assertEquals(JsonPrimitive("foo"), parsePackageJsonObject(target)["name"])
+    }
+
+    @Test
+    fun `saveTo fails on an unparseable existing file`(@TempDir tempDir: File) {
+        val target = tempDir.resolve("package.json")
+        target.writeText("{\"name\": \"fo")
+
+        assertThrows<SerializationException> { PackageJson(name = "foo", version = "1.0.0").saveTo(target) }
+    }
+
+    @Test
+    fun `saveTo reads back a file with a byte order mark`(@TempDir tempDir: File) {
+        val target = tempDir.resolve("package.json")
+        PackageJson(name = "foo", version = "1.0.0").saveTo(target)
+        target.writeText("\uFEFF" + target.readText())
+        val stamp = target.lastModified()
+
+        PackageJson(name = "foo", version = "1.0.0").saveTo(target)
+
+        assertEquals(stamp, target.lastModified(), "Expected an unchanged package.json to not be rewritten.")
+    }
+
+    @Test
+    fun `a package json with comments and trailing commas is read`(@TempDir tempDir: File) {
+        val target = tempDir.resolve("package.json")
+        target.writeText(
+            """
+            {
+              // the main entry
+              "name": "commented", /* no version */
+              "main": "index.js",
+              "dependencies": {
+                "left-pad": "1.3.0",
+              },
+            }
+            """.trimIndent()
+        )
+
+        assertEquals(
+            buildJsonObject {
+                put("name", "commented")
+                put("main", "index.js")
+                put("dependencies", buildJsonObject { put("left-pad", "1.3.0") })
+            },
+            parsePackageJsonObject(target),
+        )
+    }
+
+    private data class Author(val name: String, val email: String?)
+
+    @Test
+    fun `customField keeps a null the build author sets`(@TempDir tempDir: File) {
+        val target = tempDir.resolve("package.json")
+        PackageJson(name = "foo", version = "1.0.0")
+            .apply { customField("author", mapOf("name" to "Jane", "email" to null)) }
+            .saveTo(target)
+
+        assertEquals(
+            buildJsonObject {
+                put("name", "Jane")
+                put("email", JsonNull)
+            },
+            parsePackageJsonObject(target)["author"],
+        )
+    }
+
+    @Test
+    fun `a null custom field drops the declared key it names`(@TempDir tempDir: File) {
+        val target = tempDir.resolve("package.json")
+        PackageJson(name = "foo", version = "1.0.0")
+            .apply { main = "index.js"; customField("main", null) }
+            .saveTo(target)
+
+        assertNull(parsePackageJsonObject(target)["main"])
+    }
+
+    @Test
+    fun `a null custom field is left out when the declared key it names is not set`(@TempDir tempDir: File) {
+        val target = tempDir.resolve("package.json")
+        PackageJson(name = "foo", version = "1.0.0")
+            .apply { customField("main", null) }
+            .saveTo(target)
+
+        assertNull(parsePackageJsonObject(target)["main"])
+    }
+
+    @Test
+    fun `customField rejects a plain object`(@TempDir tempDir: File) {
+        val packageJson = PackageJson(name = "foo", version = "1.0.0").apply { customField("author", Author("Jane", email = null)) }
+
+        assertThrows<IllegalStateException> { packageJson.saveTo(tempDir.resolve("package.json")) }
+    }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    @Test
+    fun `PackageJsonFile declares every PackageJson property`() {
+        // the DTO lists the properties by hand, so a new PackageJson property has to be added there too
+        val properties = PackageJson::class.java.declaredFields
+            .filterNot { Modifier.isStatic(it.modifiers) }
+            .map { it.name }
+            .toSet() - "customFields"
+        val elements = PackageJsonFile.serializer().descriptor.elementNames.toSet()
+
+        assertEquals(properties, elements)
+    }
+
+    @Test
+    fun `customField writes a Char as a string`(@TempDir tempDir: File) {
+        val target = tempDir.resolve("package.json")
+        PackageJson(name = "foo", version = "1.0.0").apply { customField("separator", '/') }.saveTo(target)
+
+        assertEquals(JsonPrimitive("/"), parsePackageJsonObject(target)["separator"])
     }
 }
