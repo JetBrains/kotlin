@@ -23,7 +23,7 @@ dependencies {
 
     testRuntimeOnly(project(":compiler:fir:plugin.api"))
 
-    testRuntimeOnly(commonDependency("org.lz4:lz4-java"))
+    testRuntimeOnly(commonDependency("at.yawk.lz4:lz4-java"))
     testRuntimeOnly(commonDependency("org.jetbrains.intellij.deps.jna:jna"))
     testRuntimeOnly(intellijJDom())
     testRuntimeOnly(libs.intellij.fastutil)
