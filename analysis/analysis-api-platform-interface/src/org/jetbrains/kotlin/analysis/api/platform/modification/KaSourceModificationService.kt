@@ -87,6 +87,7 @@ public interface KaSourceModificationService : KaEngineService {
  * @see KaSourceModificationService.detectLocality
  * @see KaSourceModificationService.handleInvalidation
  */
+@KaPlatformInterface
 public fun KaSourceModificationService.handleElementModification(element: PsiElement, modificationType: KaElementModificationType) {
     val modificationLocality = detectLocality(element, modificationType)
     handleInvalidation(element, modificationLocality)

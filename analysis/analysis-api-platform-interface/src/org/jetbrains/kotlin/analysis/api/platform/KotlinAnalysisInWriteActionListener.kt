@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.api.platform
 
 import com.intellij.util.messages.Topic
+import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
 
 /**
  * A listener for events which happen during an [analyze][org.jetbrains.kotlin.analysis.api.session.analyze] call *in a write action*.
@@ -16,6 +17,7 @@ import com.intellij.util.messages.Topic
  *
  * @see org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisFromWriteAction
  */
+@KaPlatformInterface
 public interface KotlinAnalysisInWriteActionListener {
     /**
      * This event is published when analysis is entered during a write action. It is published before the action of
@@ -33,6 +35,7 @@ public interface KotlinAnalysisInWriteActionListener {
      */
     public fun afterLeavingAnalysisInWriteAction()
 
+    @KaPlatformInterface
     public companion object {
         public val TOPIC: Topic<KotlinAnalysisInWriteActionListener> = Topic(
             KotlinAnalysisInWriteActionListener::class.java,
