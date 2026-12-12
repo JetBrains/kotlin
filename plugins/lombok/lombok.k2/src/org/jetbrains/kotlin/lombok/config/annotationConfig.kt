@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
-import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirVariable
 import org.jetbrains.kotlin.fir.declarations.getBooleanArgument
 import org.jetbrains.kotlin.fir.declarations.getCompilerRequiredAnnotationByClassId
@@ -394,7 +393,7 @@ object ConeLombokAnnotations {
             if (classSymbol.hasJavaOrigin) {
                 // Only for Java case with existing explicit constructor and without given static name,
                 // @Data does nothing with constructors
-                if (containsExplicitConstructor(classSymbol) && staticConstructor == null) return null
+                if (classSymbol.containsExplicitConstructor() && staticConstructor == null) return null
             } else {
                 if (classSymbol.primaryConstructorParameters()?.all { !it.isVararg } != true) return null
             }
@@ -443,7 +442,7 @@ object ConeLombokAnnotations {
             if (classSymbol.hasJavaOrigin) {
                 // Only for Java case with existing explicit constructor and without given static name,
                 // @Value does nothing with constructors
-                if (containsExplicitConstructor(classSymbol) && staticConstructor == null) return null
+                if (classSymbol.containsExplicitConstructor() && staticConstructor == null) return null
             } else {
                 // We don't support @Value in Kotlin
                 return null
@@ -546,7 +545,7 @@ object ConeLombokAnnotations {
         annotation,
     ) {
         fun asAllArgsConstructor(classSymbol: FirClassSymbol<*>): AllArgsConstructor? =
-            runIf(!containsExplicitConstructor(classSymbol)) {
+            runIf(!classSymbol.containsExplicitConstructor()) {
                 AllArgsConstructor(accessLevel = AccessLevel.PACKAGE, annotation = annotation)
             }
 

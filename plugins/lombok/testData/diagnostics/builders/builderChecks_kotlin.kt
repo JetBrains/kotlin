@@ -258,6 +258,9 @@ class BuilderAccessLevelPackage(val id: Int)
 class BuilderAccessLevelModule(val id: Int)
 
 fun test() {
+    NoPrimaryConstructor.<!UNRESOLVED_REFERENCE!>builder<!>()
+    NoPrimaryConstructorWithBuilderOnConstructor.builder().x(1).build()
+
     BuilderAccessLevelProtected.<!INVISIBLE_REFERENCE!>builder<!>()
 
     // What the annotation on the shadowing body property did not do: no singular adder was generated, only the

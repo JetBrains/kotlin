@@ -53,6 +53,7 @@ import org.jetbrains.kotlin.lombok.generators.kotlin.findAnnotationOnPropertyOrF
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import java.util.EnumSet
+import kotlin.collections.buildMap
 
 /**
  * A modifier that narrows what a class is beyond its [KotlinTarget], which knows every one of these as a plain
@@ -228,6 +229,16 @@ private val implementedAnnotationInfos: Map<ClassId, ImplementedAnnotationsInfo>
             KotlinTarget.MEMBER_PROPERTY,
         )
     )
+    this[LombokNames.SUPER_BUILDER_ID] = ImplementedAnnotationsInfo(
+        allowedTargetsMap = setOf(
+            KotlinTarget.CLASS_ONLY,
+        ),
+        // About inner classes: @SuperBuilder generates a public static builder() method inside the annotated class.
+        // Java does not allow static methods or static nested builder classes inside non-static inner classes,
+        // and that's the reason why we prohibit it in this case.
+        unsupportedClassModifiers = EnumSet.of(ClassModifier.INNER),
+    )
+    this[LombokNames.EXPERIMENTAL_SUPER_BUILDER_ID] = this[LombokNames.SUPER_BUILDER_ID]!!
     this[LombokNames.SINGULAR_ID] = ImplementedAnnotationsInfo(
         allowedTargetsMap = setOf(
             KotlinTarget.MEMBER_PROPERTY,

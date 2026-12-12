@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.createCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.caches.getValue
+import org.jetbrains.kotlin.fir.correspondingProperty
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.FirRegularClassBuilder
 import org.jetbrains.kotlin.fir.declarations.builder.buildOuterClassTypeParameterRef
@@ -96,7 +97,7 @@ sealed class BuilderDeclarationType {
          */
         class Build(val entitySymbol: FirBasedSymbol<*>, val useGuavaForSingular: Boolean) : Function()
 
-        /** Will be used for `@SuperBuilder` */
+        /** Used for `@SuperBuilder` */
         object Self : Function()
         object Builder : Function()
         object ToBuilder : Function()
@@ -151,7 +152,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
     protected val builderClassesCache: FirCache<BuilderKey, FirRegularClassSymbol?, NestedClassGenerationContext> =
         session.firCachesFactory.createCache(::createAndInitializeBuilder)
 
-    private val builderDescriptionsCache: FirCache<FirClassSymbol<*>, List<BuilderDescription<T>>?, Nothing?> =
+    protected val builderDescriptionsCache: FirCache<FirClassSymbol<*>, List<BuilderDescription<T>>?, Nothing?> =
         session.firCachesFactory.createCache(::extractBuilderDescriptions)
 
     protected class GeneratedCallables(
@@ -202,6 +203,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
         builderSymbol: FirClassSymbol<*>,
         builder: T,
         context: NestedClassGenerationContext,
+        isImplementation: Boolean,
     )
 
     /**
@@ -285,7 +287,9 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                     val valueParameterSymbols = primaryConstructor?.symbol?.valueParameterSymbols.orEmpty()
                     val parameterNames = valueParameterSymbols.mapTo(mutableSetOf()) { it.name }
 
-                    valueParameterSymbols + declarations.mapNotNull { declaration ->
+                    valueParameterSymbols.filter { symbol ->
+                        symbol.correspondingProperty != null || this is BuilderGenerator
+                    } + declarations.mapNotNull { declaration ->
                         (declaration as? FirProperty)?.takeIf {
                             it.symbol.whyNotIncludedInBuilder(parameterNames, resolveInProcess = true) == null
                         }?.symbol
@@ -475,6 +479,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             }
 
             generatedFunctions.addSpecialBuilderMethods(builder, builderSymbol, ownerDeclarationSymbol, substitutor, existingFunctionNames)
+            if (this is SuperBuilderGenerator && builderSymbol.modality != Modality.ABSTRACT) continue
             for (item in items) {
                 val itemName = item.name
                 val itemSymbol = item.variable
@@ -521,7 +526,11 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                             isVal = false,
                         ) {
                             modality = Modality.FINAL
-                            visibility = Visibilities.Private
+                            visibility = if (this@AbstractBuilderGenerator is SuperBuilderGenerator) {
+                                Visibilities.Protected
+                            } else {
+                                Visibilities.Private
+                            }
                             source = newSource
                         }.also {
                             it.correspondingPropertyForBuilderSetter = itemSymbol
@@ -668,8 +677,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                     // toBuilder() is always an instance method, so the class type parameters are
                     // already provided by the dispatch receiver. The method must not introduce its
                     // own independent type parameters — otherwise call-site inference would fail.
-                    createJavaOrKotlinMemberFunction(
-                        owner = containingClassSymbol,
+                    containingClassSymbol.createJavaOrKotlinMemberFunction(
                         name = name,
                         valueParameters = emptyList(),
                         returnTypeRef = @OptIn(SymbolInternals::class) createBuilderType(entitySymbol.typeParameterSymbols.map { it.fir }).toFirResolvedTypeRef(),
@@ -723,6 +731,8 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             getBuilderModality(containingClassSymbol.entitySymbolForCallables() ?: containingClassSymbol) == Modality.ABSTRACT -> false
             // inside Java, we always generate the factory in a containing Java class
             containingClassSymbol.hasJavaOrigin -> true
+            // classes without a primary constructor cannot have a builder factory
+            ownerDeclarationSymbol is FirRegularClassSymbol && !ownerDeclarationSymbol.containsExplicitPrimaryConstructor() && ownerDeclarationSymbol.containsExplicitConstructor() -> false
             // if a regular named function is annotated, we generate the factory outside the companion (non-"static" case)
             ownerDeclarationSymbol.isNamedNeitherStaticNorCompanionFunction -> !containingClassSymbol.isCompanion
             // if a class or a static / companion function is annotated, we generate the factory inside the companion ("static" case)
@@ -743,7 +753,13 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
         if (builderDescriptions != null) {
             for ((builder, ownerDeclarationSymbol) in builderDescriptions) {
                 if (builder.accessLevel.toVisibility(classSymbol) == null) continue
-                add(identifier(builder.getBuilderClassShortName(ownerDeclarationSymbol) ?: continue))
+                val builderClassShortName = builder.getBuilderClassShortName(ownerDeclarationSymbol) ?: continue
+                add(identifier(builderClassShortName))
+                val modality = classSymbol.rawStatus.modality
+                val isInstantiatable = modality != Modality.ABSTRACT && modality != Modality.SEALED
+                if (!classSymbol.hasJavaOrigin && this@AbstractBuilderGenerator is SuperBuilderGenerator && isInstantiatable) {
+                    add(identifier(builderClassShortName + "Impl"))
+                }
             }
         }
     }
@@ -781,8 +797,8 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
 
         for ((builder, ownerDeclarationSymbol) in builderDescriptions) {
             val visibility = builder.accessLevel.toVisibility(owner) ?: continue
-            val builderName = identifier(builder.getBuilderClassShortName(ownerDeclarationSymbol) ?: continue)
-
+            val builderNameString = builder.getBuilderClassShortName(ownerDeclarationSymbol) ?: continue
+            val builderName = identifier(builderNameString)
             if (builderName == name) {
                 return owner.createEmptyBuilderClass(
                     session,
@@ -791,6 +807,23 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                     ownerDeclarationSymbol,
                     builder,
                     context,
+                    isImplementation = false,
+                ).symbol
+            }
+
+            val modality = owner.rawStatus.modality
+            val isInstantiatable = modality != Modality.ABSTRACT && modality != Modality.SEALED
+            if (owner.hasJavaOrigin || !isInstantiatable || this !is SuperBuilderGenerator) continue
+            val builderNameImpl = identifier(builderNameString + "Impl")
+            if (builderNameImpl == name) {
+                return owner.createEmptyBuilderClass(
+                    session,
+                    builderNameImpl,
+                    Visibilities.Private,
+                    ownerDeclarationSymbol,
+                    builder,
+                    context,
+                    isImplementation = true,
                 ).symbol
             }
         }
@@ -877,15 +910,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
      * The [BuilderDescription]s of the entity containing [this] class, whose builder class [this] is.
      * The list is empty if [this] is not a builder class.
      */
-    private fun FirClassSymbol<*>.getDescriptionsOfBuilderClass(): List<BuilderDescription<T>> {
-        // The containing class is always the entity, never its companion — `createEmptyBuilderClass` always
-        // nests the builder under the entity — so this covers companion-declared `@Builder` functions too.
-        val entitySymbol = getContainingClassSymbol() as? FirClassSymbol<*> ?: return emptyList()
-        val builderClassName = name.asString()
-        return builderDescriptionsCache.getValue(entitySymbol).orEmpty().filter { (builder, ownerDeclarationSymbol) ->
-            builder.getBuilderClassShortName(ownerDeclarationSymbol) == builderClassName
-        }
-    }
+    protected abstract fun FirClassSymbol<*>.getDescriptionsOfBuilderClass(): List<BuilderDescription<T>>
 
     /**
      * A builder annotation together with its [ownerDeclarationSymbol] and the [items] the builder is built from.
@@ -924,8 +949,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
         val visibility = builder.builderFunctionsVisibility(builderSymbol) ?: return
 
         addFunctionIfNotClashingWithSources(setterName, existingFunctionNames, allowGeneratedClash = allowSetterClashes) {
-            createJavaOrKotlinMemberFunction(
-                owner = builderSymbol,
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 name = it,
                 valueParameters = listOf(
                     ConeLombokValueParameter(
@@ -1075,8 +1099,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
 
         val singularSetterName = nameInSingularForm.toMethodName(builder)
         addFunctionIfNotClashingWithSources(singularSetterName, existingFunctionNames, allowGeneratedClash = allowSetterClashes) {
-            createJavaOrKotlinMemberFunction(
-                owner = builderSymbol,
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 name = it,
                 valueParameters = valueParameters,
                 returnTypeRef = builderType,
@@ -1118,8 +1141,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 ).toFirResolvedTypeRef()
             }
 
-            createJavaOrKotlinMemberFunction(
-                owner = builderSymbol,
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 name = name,
                 valueParameters = listOf(ConeLombokValueParameter(item.name, addMultipleParameterTypeRef)),
                 returnTypeRef = builderType,
@@ -1132,8 +1154,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
 
         val clearMethodName = item.name.toClearMethodName()
         addFunctionIfNotClashingWithSources(clearMethodName, existingFunctionNames, allowGeneratedClash = false) {
-            createJavaOrKotlinMemberFunction(
-                owner = builderSymbol,
+            builderSymbol.createJavaOrKotlinMemberFunction(
                 name = it,
                 valueParameters = emptyList(),
                 returnTypeRef = builderType,
@@ -1226,6 +1247,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
         ownerDeclarationSymbol: FirBasedSymbol<*>,
         builder: T,
         context: NestedClassGenerationContext,
+        isImplementation: Boolean,
     ): FirRegularClass {
         val containingClass = this
         val classId = classId.createNestedClassId(name)
@@ -1276,7 +1298,11 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
 
             status = FirResolvedClassLikeDeclarationStatusImpl(
                 visibility,
-                getBuilderModality(entitySymbolForCallables() ?: this@createEmptyBuilderClass),
+                modality = when {
+                    isImplementation -> Modality.FINAL
+                    this@AbstractBuilderGenerator is SuperBuilderGenerator -> Modality.ABSTRACT
+                    else -> Modality.OPEN
+                },
                 effectiveVisibility
             ).apply {
                 // A builder for a non-static method is an inner class, mirroring Lombok: `build()` has to
@@ -1299,7 +1325,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 containingClass.typeParameterSymbols.mapTo(typeParameters) { buildOuterClassTypeParameterRef { symbol = it } }
             }
 
-            completeBuilder(this@createEmptyBuilderClass, builderSymbol, builder, context)
+            completeBuilder(this@createEmptyBuilderClass, builderSymbol, builder, context, isImplementation)
         }.build()
     }
 
@@ -1431,7 +1457,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
      * The short name of the builder class to generate for [ownerDeclarationSymbol], or `null` if it cannot be
      * inferred at all — in which case no builder is generated.
      */
-    private fun T.getBuilderClassShortName(ownerDeclarationSymbol: FirBasedSymbol<*>): String? {
+    protected fun T.getBuilderClassShortName(ownerDeclarationSymbol: FirBasedSymbol<*>): String? {
         val refinedBuilderClassName = builderClassName ?: session.lombokService.config.builderClassName
 
         if (hasSpecifiedBuilderClassName) {

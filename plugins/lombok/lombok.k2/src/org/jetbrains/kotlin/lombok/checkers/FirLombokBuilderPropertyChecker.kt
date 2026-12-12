@@ -34,7 +34,7 @@ object FirLombokBuilderPropertyChecker : FirPropertyChecker(MppCheckerKind.Platf
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirProperty) {
         val containingClassSymbol = declaration.getContainingClassSymbol() as? FirRegularClassSymbol ?: return
-        if (!containingClassSymbol.isBuilderCapableClass) return
+        if (!containingClassSymbol.isSuperBuilderCapableClass) return
         val name = declaration.name.takeUnless { it.isSpecial } ?: return
 
         val fromPrimaryConstructor = declaration.fromPrimaryConstructor == true
