@@ -202,6 +202,9 @@ sealed class DslTypeCreationTestCases(protected val session: KaSession, private 
     protected val typeCreator: KaTypeCreator
         get() = context(session) { org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator }
 
+    protected val builtinTypes: KaBuiltinTypes
+        get() = context(session) { org.jetbrains.kotlin.analysis.api.types.builtinTypes }
+
     protected fun getTypeByCaret(label: String): KaType {
         return caretToType[label]?.abbreviationOrSelf ?: error("No type for `$label`")
     }

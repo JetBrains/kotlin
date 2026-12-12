@@ -9,12 +9,14 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.types.typeCreation.KaFirTypeCreator
+import org.jetbrains.kotlin.analysis.api.fir.utils.coneType
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsTypeCreatorProvider
 import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.analysis.api.types.typeCreation.KaClassTypeBuilder
 import org.jetbrains.kotlin.analysis.api.types.typeCreation.KaFunctionTypeBuilder
 import org.jetbrains.kotlin.analysis.api.types.typeCreation.KaTypeCreator
 import org.jetbrains.kotlin.analysis.api.types.typeCreation.KaTypeParameterTypeBuilder
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 
 internal class KaFirTypeCreatorProvider(
     override val analysisSessionProvider: () -> KaFirSession
@@ -31,14 +33,24 @@ internal class KaFirTypeCreatorProvider(
         val sourceSymbol = type.symbol
         val sourceIsMarkedNullable = type.isMarkedNullable
         val sourceAnnotationClassIds = type.annotations.classIds.toList()
+        val sourceQualifiers = type.qualifiers
+        val ownTypeArguments = sourceQualifiers.last().typeArguments
+        val outerQualifiers = sourceQualifiers.dropLast(1)
 
-        // `typeArguments` only contains the arguments of the last qualifier, while the builder expects the arguments of all
-        // qualifiers, ordered from the innermost class outwards
-        val sourceTypeArguments = type.qualifiers.asReversed().flatMap { it.typeArguments }
+        // A type of a local class also has arguments for the type parameters that the class captures from its containing declarations.
+        // The qualifiers do not show them, and `KaClassTypeBuilder` cannot provide them, so they are taken from the source cone type,
+        // where they follow the arguments shown in the qualifiers, and passed to the type creator separately.
+        // For example, for `fun <T> box(t: T) = object { val v = t }`, the type of `box("s")` has no arguments in its only qualifier,
+        // but its cone type has `String` as the captured argument for `T`. Without it, `v` would not have the type `String` in the copy.
+        val sourceCapturedTypeArguments = (type.coneType as? ConeClassLikeType)?.typeArguments.orEmpty()
+            .drop(sourceQualifiers.sumOf { it.typeArguments.size })
 
-        typeCreator.classType(sourceSymbol) {
+        backingTypeCreator.classType(sourceSymbol, sourceCapturedTypeArguments) {
             isMarkedNullable = sourceIsMarkedNullable
-            typeArguments { sourceTypeArguments }
+            typeArguments { ownTypeArguments }
+            outerClasses { index, _ ->
+                typeArguments { outerQualifiers.getOrNull(index)?.typeArguments.orEmpty() }
+            }
             annotations(sourceAnnotationClassIds)
             init()
         } as KaClassType
