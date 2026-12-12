@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.ir.expressions.IrRichFunctionReference
 import org.jetbrains.kotlin.ir.util.isBuiltInSuspendCoroutine
 import org.jetbrains.kotlin.ir.util.isBuiltInSuspendCoroutineUninterceptedOrReturn
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
+import java.util.ArrayDeque
 
 /**
  * An IR visitor that also has a customization point for handling lambdas passed to inline functions (see [visitInlineLambda]).
@@ -133,6 +134,39 @@ class IrInlineScopeResolver(context: JvmBackendContext) : IrInlineReferenceLocat
      */
     fun findContainer(scope: IrElement): IrDeclarationContainer? =
         findContainer(scope, approximateToPackage = false)
+
+    /** Finds private inline functions reachable from non-private inline scopes. */
+    fun findEscapingPrivateInlineFunctions(): List<IrFunction> {
+        val calleesByInlineScope = mutableMapOf<IrFunction, MutableSet<IrFunction>>()
+        val escapingFunctions = mutableSetOf<IrFunction>()
+
+        for ([callee, callSites] in privateInlineFunctionCallSites) {
+            for (callSite in callSites) {
+                var scope: IrDeclaration? = callSite
+                while (scope != null) {
+                    if (scope is IrFunction && scope.isInline) {
+                        if (DescriptorVisibilities.isPrivate(scope.visibility)) {
+                            calleesByInlineScope.getOrPut(scope) { mutableSetOf() }.add(callee)
+                        } else {
+                            escapingFunctions.add(callee)
+                        }
+                    }
+                    scope = scope.parent as? IrDeclaration
+                }
+            }
+        }
+
+        // process transitively to cover inline schemes like nonPrivateInlineFun -> privateInlineFun1 -> privateInlineFun2
+        val worklist = ArrayDeque(escapingFunctions)
+        while (worklist.isNotEmpty()) {
+            for (callee in calleesByInlineScope[worklist.removeFirst()].orEmpty()) {
+                if (escapingFunctions.add(callee)) {
+                    worklist.addLast(callee)
+                }
+            }
+        }
+        return escapingFunctions.toList()
+    }
 
     /**
      * The class from which all accesses in [scope] will be done after bytecode generation.

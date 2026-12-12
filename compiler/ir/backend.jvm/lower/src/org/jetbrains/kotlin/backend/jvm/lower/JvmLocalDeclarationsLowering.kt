@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.backend.common.lower.*
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
+import org.jetbrains.kotlin.backend.jvm.isPublicAbi
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.DescriptorVisibility
 import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
@@ -28,7 +29,7 @@ import org.jetbrains.kotlin.utils.filterIsInstanceAnd
 /**
  * Moves local declarations to classes.
  */
-@PhasePrerequisites(FunctionReferenceLowering::class, SharedVariablesLowering::class)
+@PhasePrerequisites(FunctionReferenceLowering::class, SharedVariablesLowering::class, MarkEscapingPrivateInlineFunctions::class)
 internal class JvmLocalDeclarationsLowering(override val context: JvmBackendContext) : LocalDeclarationsLowering(
     context,
     JvmVisibilityPolicy,
@@ -41,6 +42,11 @@ internal class JvmLocalDeclarationsLowering(override val context: JvmBackendCont
     oldParameterToNew = context.evaluatorData?.localDeclarationsData?.oldParameterToNew ?: mutableMapOf(),
     considerRichFunctionReferenceInvokeFunctionsAsLocal = true,
 ) {
+    override fun processLocalClass(declaration: IrClass, inPublicInlineScope: Boolean) {
+        if (inPublicInlineScope) {
+            declaration.isPublicAbi = true
+        }
+    }
 
     override fun getReplacementSymbolForCaptured(container: IrDeclaration, symbol: IrValueSymbol): IrValueSymbol {
         if (context.evaluatorData?.evaluatorGeneratedFunction == container && !symbol.owner.parentDeclarationsWithSelf.contains(container)) {

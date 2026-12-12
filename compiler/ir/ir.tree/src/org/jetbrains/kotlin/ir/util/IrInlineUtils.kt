@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.ir.IrFileEntry
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.irAttribute
+import org.jetbrains.kotlin.ir.irFlag
 import org.jetbrains.kotlin.ir.types.IrType
 
 /**
@@ -74,9 +75,17 @@ private fun IrDeclarationParent.isInlineFunction(): Boolean {
 fun IrExpression.isLambdaBlock() =
     this is IrBlock && this.origin == IrStatementOrigin.LAMBDA
 
+/**
+ * Set by the JVM backend for private inline functions whose bodies can escape through non-private inline callers.
+ * Their local declarations require the same ABI treatment as declarations in non-private inline functions.
+ * Only required for JVM, as its bytecode inlining happens after generating of local declarations.
+ */
+var IrFunction.isEscapingPrivateInlineFunction: Boolean by irFlag(copyByDefault = true)
+
 // Declarations in the scope of an externally visible inline function are implicitly part of the
-// public ABI of a Kotlin module. This function returns the visibility of a containing inline function
-// (determined *before* lowering), or null if the given declaration is not in the scope of an inline function.
+// public ABI of a Kotlin module. This function returns the effective visibility of a containing inline scope,
+// based on declarations before lowering. Escaping private inline functions are treated as public for ABI purposes.
+// Returns null if the given declaration is not in the scope of an inline function.
 //
 // Currently, for JVM we mark all declarations in the scope of a public inline function as public, even if they are
 // contained in a nested private inline function. This is an over approximation, since private declarations
@@ -88,8 +97,10 @@ val IrDeclaration.inlineScopeVisibility: DescriptorVisibility?
         var result: DescriptorVisibility? = null
         while (owner != null) {
             if (owner is IrFunction && owner.isInline) {
+                val parentClassIsPrivate = owner.parentClassOrNull?.visibility?.let(DescriptorVisibilities::isPrivate) == true
+                if (owner.isEscapingPrivateInlineFunction && !parentClassIsPrivate) return DescriptorVisibilities.PUBLIC
                 result = if (!DescriptorVisibilities.isPrivate(owner.visibility)) {
-                    if (owner.parentClassOrNull?.visibility?.let(DescriptorVisibilities::isPrivate) == true)
+                    if (parentClassIsPrivate)
                         DescriptorVisibilities.PRIVATE
                     else
                         return owner.visibility
