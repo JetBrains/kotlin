@@ -6265,6 +6265,16 @@ internal class JvmStaticOnExternalInInterfaceImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.JvmStaticOnExternalInInterface
 
+internal class JvmStaticInAnnotationErrorImpl(
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.JvmStaticInAnnotationError
+
+internal class JvmStaticInAnnotationWarningImpl(
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.JvmStaticInAnnotationWarning
+
 internal class InapplicableJvmNameImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
