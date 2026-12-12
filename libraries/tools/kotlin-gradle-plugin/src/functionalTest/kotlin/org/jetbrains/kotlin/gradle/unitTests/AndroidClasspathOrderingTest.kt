@@ -16,7 +16,9 @@ import org.jetbrains.kotlin.gradle.util.setAndroidSdkDirProperty
 import org.jetbrains.kotlin.gradle.utils.named
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class AndroidClasspathOrderingTest {
 
     @Test

@@ -47,7 +47,9 @@ import org.jetbrains.kotlin.utils.mapToSetOrEmpty
 import org.junit.jupiter.api.Assumptions
 import kotlin.test.Test
 import kotlin.test.*
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class SwiftExportUnitTests {
     @BeforeTest
     fun runOnMacOSOnly() {

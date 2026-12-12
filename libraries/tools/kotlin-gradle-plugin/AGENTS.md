@@ -47,7 +47,15 @@ Unit-style tests using Gradle's `ProjectBuilder` API. Located in [`src/functiona
 
 ```bash
 ./gradlew :kotlin-gradle-plugin:functionalTest
+./gradlew :kotlin-gradle-plugin:functionalRepositoriesTest
 ```
+
+The tests run in two tasks:
+
+- `functionalRepositoriesTest` runs the test classes annotated with `@KotlinBuildRepositoryTest`. Annotate a test class with it when it resolves Kotlin artifacts built in this repository, through `kotlinBuildDeps()` or `configureRepositoriesForTests()`. Before the task runs, KGP and the modules it requires are published to a local dev Maven repository with [dev-publish](https://github.com/adamko-dev/dev-publish-plugin). Only modules that changed are republished.
+- `functionalTest` runs all other test classes, and depends on `functionalRepositoriesTest`, so running it runs every functional test. A `--tests` filter only applies to the task it follows, so `functionalTest --tests X` still runs all of `functionalRepositoriesTest`.
+
+A test that uses the dev repository but isn't annotated fails with `NoClassDefFoundError: dev/adamko/gradle/dev_publish/DevPublishTestKit`.
 
 Use `buildProject {}` or `buildProjectWithMPP {}` from [`util/buildProject.kt`](src/functionalTest/kotlin/org/jetbrains/kotlin/gradle/util/buildProject.kt) to create test projects.
 

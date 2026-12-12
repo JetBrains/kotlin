@@ -20,9 +20,11 @@ import org.jetbrains.kotlin.gradle.util.kotlin
 import org.jetbrains.kotlin.gradle.util.withModifiedSystemProperties
 import org.junit.jupiter.api.parallel.Isolated
 import kotlin.test.Test
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
 // KT-91057
 @Isolated("Modifies system properties")
+@KotlinBuildRepositoryTest
 class SwiftPackageExportHostTests {
 
     @Test

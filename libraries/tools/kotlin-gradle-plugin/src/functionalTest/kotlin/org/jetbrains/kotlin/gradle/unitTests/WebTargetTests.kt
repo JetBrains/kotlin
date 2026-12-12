@@ -14,7 +14,9 @@ import org.jetbrains.kotlin.gradle.util.populateTaskGraph
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class WebTargetTests {
 
     @Test

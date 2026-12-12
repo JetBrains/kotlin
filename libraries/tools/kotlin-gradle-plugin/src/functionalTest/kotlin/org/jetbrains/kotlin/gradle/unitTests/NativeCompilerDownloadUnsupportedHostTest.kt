@@ -21,8 +21,10 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
 @Isolated("Modifies system properties")
+@KotlinBuildRepositoryTest
 class NativeCompilerDownloadUnsupportedHostTest {
 
     @Test

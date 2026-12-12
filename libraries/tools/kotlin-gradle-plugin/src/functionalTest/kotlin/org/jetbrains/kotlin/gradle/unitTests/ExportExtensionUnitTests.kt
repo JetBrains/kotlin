@@ -68,7 +68,9 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class ExportExtensionUnitTests {
 
     @Test
@@ -474,6 +476,7 @@ class ExportExtensionUnitTests {
     }
 }
 
+@KotlinBuildRepositoryTest
 class ExportExtensionXcodeIntegrationTests {
 
     @BeforeTest
@@ -769,6 +772,7 @@ class ExportExtensionXcodeIntegrationTests {
         declaredOverrides().mapValues { (_, options) -> options.visibility }
 }
 
+@KotlinBuildRepositoryTest
 class LegacySwiftExportDslDiagnosticsTests {
 
     @Test
@@ -876,6 +880,7 @@ class LegacySwiftExportDslDiagnosticsTests {
         ).also { it.evaluate() }
 }
 
+@KotlinBuildRepositoryTest
 class LegacySwiftExportDslDetectionTests {
 
     @Test
@@ -927,6 +932,7 @@ class LegacySwiftExportDslDetectionTests {
     }
 }
 
+@KotlinBuildRepositoryTest
 class ExportExtensionSwiftExportTests {
     @BeforeTest
     fun runOnMacOSOnly() {
@@ -2444,6 +2450,7 @@ private data class ExportedSwiftModuleForAssertion(
     val flattenPackage: String? = null,
 )
 
+@KotlinBuildRepositoryTest
 class ExportExtensionSwiftPackageIntegrationTests {
 
     @BeforeTest

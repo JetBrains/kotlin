@@ -319,12 +319,13 @@ Iterate on a single module rather than the whole repo while you work:
 ## Step 5 — Run `functionalTest` and fix all failures (last)
 
 ```bash
-./gradlew :kotlin-gradle-plugin:functionalTest --console=plain
+./gradlew :kotlin-gradle-plugin:functionalTest :kotlin-gradle-plugin:functionalRepositoriesTest --continue --console=plain
 ```
 
+The functional tests run in two tasks: `functionalRepositoriesTest` runs the test classes annotated with `@KotlinBuildRepositoryTest`, which resolve Kotlin artifacts built in this repository, and `functionalTest` runs the rest.
 These use Gradle's `ProjectBuilder` API and are sensitive to Gradle version changes. Fix
 **every** compilation error and test failure, then re-run until green — again, flag-free for the
-final run. Iterate faster on a single class:
+final run. Iterate faster on a single class, using the task that runs it:
 
 ```bash
 ./gradlew :kotlin-gradle-plugin:functionalTest --tests "org.jetbrains.kotlin.gradle.SomeTestClass" --console=plain

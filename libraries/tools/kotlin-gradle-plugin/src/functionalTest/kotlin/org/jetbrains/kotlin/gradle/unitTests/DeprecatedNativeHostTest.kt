@@ -13,8 +13,10 @@ import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.withModifiedSystemProperties
 import org.junit.jupiter.api.parallel.Isolated
 import kotlin.test.Test
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
 @Isolated("Modifies system properties")
+@KotlinBuildRepositoryTest
 class DeprecatedNativeHostTest {
 
     @Test

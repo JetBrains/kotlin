@@ -15,7 +15,9 @@ import org.jetbrains.kotlin.gradle.util.main
 import org.jetbrains.kotlin.gradle.util.test
 import kotlin.test.Test
 import kotlin.test.fail
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class KT58280JvmWithJavaTestCompileClasspath {
     /**
      * Context:

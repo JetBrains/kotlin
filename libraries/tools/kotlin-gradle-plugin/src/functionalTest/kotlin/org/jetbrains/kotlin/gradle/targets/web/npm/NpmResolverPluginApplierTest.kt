@@ -33,10 +33,12 @@ import java.io.File
 import java.util.stream.Stream
 import kotlin.streams.asStream
 import kotlin.test.assertTrue
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
 /**
  * Test [NpmResolverPluginApplier].
  */
+@KotlinBuildRepositoryTest
 sealed class NpmResolverPluginApplierTest(
     private val packageManager: String,
 ) {

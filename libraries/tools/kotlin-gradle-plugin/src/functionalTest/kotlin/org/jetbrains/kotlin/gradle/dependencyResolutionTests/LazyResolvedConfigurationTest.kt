@@ -33,6 +33,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.fail
 
+@KotlinBuildRepositoryTest
 class LazyResolvedConfigurationTest {
 
     @Test

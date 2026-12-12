@@ -14,8 +14,10 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.util.*
 import org.junit.jupiter.api.parallel.Isolated
 import kotlin.test.*
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
 @Isolated("Modifies system properties")
+@KotlinBuildRepositoryTest
 class PublishingTests {
 
     @Test

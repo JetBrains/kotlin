@@ -18,7 +18,9 @@ import org.jetbrains.kotlin.gradle.util.main
 import org.jetbrains.kotlin.gradle.util.mockXcodeVersion
 import java.io.File
 import kotlin.test.*
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
+@KotlinBuildRepositoryTest
 class KotlinNativeCompileArgumentsTest {
     @Test
     fun `test - simple project - failing dependency - lenient`() {
