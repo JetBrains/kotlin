@@ -7,14 +7,12 @@ FILE: annotationOnReceiver.kt
     context(List<@ContextReceiverAnnotation(LAZY_EXPRESSION) Long>, List<@ContextReceiverAnnotation() Boolean>)
     public? final? val propertyWithContextReceivers: <implicit>
         public? get(): <implicit> { LAZY_BLOCK }
-    context(List<@ContextReceiverAnnotation(LAZY_EXPRESSION) Short>, List<@ContextReceiverAnnotation() UInt>)
     public final? class MyClass : R|kotlin/Any| {
         public? [ContainingClassKey=MyClass] constructor(): R|MyClass| {
             LAZY_super<R|kotlin/Any|>
         }
 
     }
-    context(List<@ContextReceiverAnnotation(LAZY_EXPRESSION) Short>, List<@ContextReceiverAnnotation() UInt>)
     public final? class MyClassWithExplicitConstructor : R|kotlin/Any| {
         public? [ContainingClassKey=MyClassWithExplicitConstructor] constructor(): R|MyClassWithExplicitConstructor| {
             LAZY_super<R|kotlin/Any|>

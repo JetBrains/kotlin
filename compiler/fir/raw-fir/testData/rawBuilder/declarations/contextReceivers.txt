@@ -7,7 +7,6 @@ FILE: contextReceivers.kt
         public? get(): Int {
             ^ IntegerLiteral(1)
         }
-    context(A, B)
     public final? class C : R|kotlin/Any| {
         public? [ContainingClassKey=C] constructor(): R|C| {
             super<R|kotlin/Any|>()

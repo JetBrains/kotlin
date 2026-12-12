@@ -23,6 +23,16 @@ internal interface SemanticWhitespaceAwareSyntaxBuilder : SyntaxTreeBuilder {
     fun enableJoiningComplexTokens()
     fun disableJoiningComplexTokens()
 
+    /**
+     * Returns whether the modifier list at the current offset is remembered. The parser remembers the modifier lists that had
+     * a context parameter list and were followed by a class, interface or object in both of their parses. A rollback doesn't
+     * make the builder forget a list, so that the next parse of it starts with its context parameter lists as errors,
+     * see `KotlinParsing.doParseModifierList`.
+     */
+    fun atRememberedClassModifierList(): Boolean
+    fun rememberClassModifierList(startOffset: Int)
+    fun forgetClassModifierList(startOffset: Int)
+
     override fun isWhitespaceOrComment(elementType: SyntaxElementType): Boolean
 }
 
@@ -36,9 +46,23 @@ internal class SemanticWhitespaceAwareSyntaxBuilderImpl(val delegate: SyntaxTree
 
     private val joinComplexTokensStack = Stack<Boolean>().apply { push(true) }
     private val newlinesEnabledStack = Stack<Boolean>().apply { push(true) }
+    private var rememberedClassModifierLists: MutableSet<Int>? = null
 
     override fun isWhitespaceOrComment(elementType: SyntaxElementType): Boolean {
         return delegate.isWhitespaceOrComment(elementType)
+    }
+
+    override fun atRememberedClassModifierList(): Boolean {
+        return rememberedClassModifierLists?.contains(currentOffset) == true
+    }
+
+    override fun rememberClassModifierList(startOffset: Int) {
+        val startOffsets = rememberedClassModifierLists ?: HashSet<Int>().also { rememberedClassModifierLists = it }
+        startOffsets.add(startOffset)
+    }
+
+    override fun forgetClassModifierList(startOffset: Int) {
+        rememberedClassModifierLists?.remove(startOffset)
     }
 
     override fun newlineBeforeCurrentToken(): Boolean {

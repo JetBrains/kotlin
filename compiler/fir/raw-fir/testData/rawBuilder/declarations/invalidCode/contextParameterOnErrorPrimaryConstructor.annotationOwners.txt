@@ -9,11 +9,3 @@ context -> FirConstructorSymbol /Another.Another
 @Anno(String(str))
 owner -> FirConstructorSymbol /OneMore.OneMore
 context -> FirConstructorSymbol /OneMore.OneMore
-
-@SharedTypeAnno()
-owner -> FirValueParameterSymbol <local>/<unused var> from FirRegularClassSymbol OneMore
-context -> FirValueParameterSymbol <local>/<unused var> from FirRegularClassSymbol OneMore
-
-@SharedAnno()
-owner -> FirValueParameterSymbol <local>/<unused var> from FirRegularClassSymbol OneMore
-context -> FirValueParameterSymbol <local>/<unused var> from FirRegularClassSymbol OneMore

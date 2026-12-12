@@ -483,7 +483,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.NAMED_CONTEXT_PARAMETER_IN_FUNCTION_TYPE to KtElement::class.java,
     FirErrors.CONTEXT_PARAMETER_WITH_DEFAULT to KtElement::class.java,
     FirErrors.UNSUPPORTED_CONTEXTUAL_DECLARATION_CALL to KtElement::class.java,
-    FirErrors.AMBIGUOUS_CALL_WITH_IMPLICIT_CONTEXT_RECEIVER to KtElement::class.java,
     FirErrors.COROUTINE_CONTEXT_AS_CONTEXT_PARAMETER_IS_RESERVED to KtElement::class.java,
     FirErrors.RECURSION_IN_IMPLICIT_TYPES to PsiElement::class.java,
     FirErrors.INFERENCE_ERROR to PsiElement::class.java,

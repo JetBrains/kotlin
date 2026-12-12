@@ -2010,6 +2010,18 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
         run("onAll.kt");
       }
 
+      @Test
+      @TestMetadata("useSiteTargetWithoutColon.kt")
+      public void testUseSiteTargetWithoutColon() {
+        run("useSiteTargetWithoutColon.kt");
+      }
+
+      @Test
+      @TestMetadata("useSiteTargetWithoutColonAtFileStart.kt")
+      public void testUseSiteTargetWithoutColonAtFileStart() {
+        run("useSiteTargetWithoutColonAtFileStart.kt");
+      }
+
       @Nested
       @TestMetadata("compiler/psi/psi-impl/testData/psi/annotation/targeted/onField")
       @TestDataPath("$PROJECT_ROOT")
@@ -2440,6 +2452,18 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
     }
 
     @Test
+    @TestMetadata("contextParametersOnClasses.kt")
+    public void testContextParametersOnClasses() {
+      run("contextParametersOnClasses.kt");
+    }
+
+    @Test
+    @TestMetadata("contextParametersOnClassesRecovery.kt")
+    public void testContextParametersOnClassesRecovery() {
+      run("contextParametersOnClassesRecovery.kt");
+    }
+
+    @Test
     @TestMetadata("contextParametersOnTopLevelCallables.kt")
     public void testContextParametersOnTopLevelCallables() {
       run("contextParametersOnTopLevelCallables.kt");
@@ -2449,12 +2473,6 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
     @TestMetadata("contextReceiversCallableMembers.kt")
     public void testContextReceiversCallableMembers() {
       run("contextReceiversCallableMembers.kt");
-    }
-
-    @Test
-    @TestMetadata("contextReceiversOnClass.kt")
-    public void testContextReceiversOnClass() {
-      run("contextReceiversOnClass.kt");
     }
 
     @Test

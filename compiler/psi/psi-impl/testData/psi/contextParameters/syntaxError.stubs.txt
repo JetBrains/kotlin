@@ -39,7 +39,6 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=SyntaxErrorKt]]
       STRING_TEMPLATE
   CLASS[classId=/C, fqName=C, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=C, superNames=[]]
     MODIFIER_LIST[]
-      CONTEXT_PARAMETER_LIST
     CLASS_BODY
       MODIFIER_LIST[]
         CONTEXT_PARAMETER_LIST

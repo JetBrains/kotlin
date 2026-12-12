@@ -1,36 +1,34 @@
-KaContextParameterSymbol:
-  anchorPsi: KtParameter
+KaNamedClassSymbol:
+  anchorPsi: KtClass
   annotations: []
-  callableId: null
-  contextParameters: []
+  classId: Foo
+  classKind: CLASS
+  companionObject: null
   contextReceivers: []
   isActual: false
-  isCompanion: false
-  isDelegated: false
+  isData: false
   isExpect: false
-  isExtension: false
   isExternal: false
-  isVal: true
-  location: LOCAL
+  isFun: false
+  isInline: false
+  isInner: false
+  isValue: false
+  location: TOP_LEVEL
   modality: FINAL
-  name: parameter2
+  name: Foo
   origin: SOURCE
-  psi: KtParameter
-  realPsi: KtParameter
-  receiverParameter: null
-  returnType: KaUsualClassType:
-    annotations: []
-    typeArguments: [
-      KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: kotlin/Int
-    ]
-    type: kotlin/collections/List<kotlin/Int>
+  psi: KtClass
+  realPsi: KtClass
+  superTypes: [
+    KaUsualClassType:
+      annotations: []
+      typeArguments: []
+      type: kotlin/Any
+  ]
   typeParameters: []
   visibility: PUBLIC
   getContainingFileSymbol: KaFileSymbol(contextParameterOnClass.kt)
-  getContainingJvmClassName: null
   getContainingModule: KaSourceModule "Sources of main"
+  applicableAnnotationTargets: null
   deprecation: null
-  importableFqName: null
+  importableFqName: Foo

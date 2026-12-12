@@ -1,7 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // LANGUAGE: +ContextParameters
 
-<!UNSUPPORTED!>context(s: String)<!>
+<!SYNTAX!>context(s: String)<!>
 class C {
     <!UNSUPPORTED!>context(s: String)<!>
     constructor() {}

@@ -290,17 +290,6 @@ class FirElementSerializer private constructor(
             is FullValueClassRepresentation, null -> {}
         }
 
-        if (klass is FirRegularClass) {
-            for (contextParameter in klass.contextParameters) {
-                val typeRef = contextParameter.returnTypeRef
-                if (useTypeTable()) {
-                    builder.addContextReceiverTypeId(typeId(typeRef))
-                } else {
-                    builder.addContextReceiverType(typeProto(contextParameter.returnTypeRef))
-                }
-            }
-        }
-
         if (versionRequirementTable == null) error("Version requirements must be serialized for classes: ${klass.render()}")
 
         builder.addAllVersionRequirement(versionRequirementTable.serializeVersionRequirements(klass))

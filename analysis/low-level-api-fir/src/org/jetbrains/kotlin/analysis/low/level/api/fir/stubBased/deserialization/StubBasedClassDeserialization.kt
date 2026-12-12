@@ -286,8 +286,6 @@ internal fun deserializeClassToSymbol(
         })
         companionObjectSymbol = (declarations.firstOrNull { it is FirRegularClass && it.isCompanion } as FirRegularClass?)?.symbol
 
-        contextParameters.addAll(memberDeserializer.createContextReceiversForClass(classOrObject, symbol))
-
         if (classStub != null) {
             applyKDoc(classStub.kdocText)
         }

@@ -399,9 +399,6 @@ abstract class AbstractFirSpecificAnnotationResolveTransformer(
             }
 
             transformChildren(klass) {
-                if (klass is FirRegularClass) {
-                    klass.transformContextParameters(this, null)
-                }
                 transformChildren()
             }
 

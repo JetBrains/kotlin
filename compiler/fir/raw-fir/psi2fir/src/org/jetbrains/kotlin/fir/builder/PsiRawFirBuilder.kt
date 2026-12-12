@@ -2002,8 +2002,6 @@ open class PsiRawFirBuilder(
                             }
 
                             initCompanionObjectSymbolAttr()
-
-                            contextParameters.addContextParameters(classOrObject.modifierList?.contextParameterLists.orEmpty(), classSymbol)
                         }.apply {
                             companionBlockCollector.toCompanionBlockInfoOrNull()?.let { companionBlocks = it }
                             this.delegateFieldsMap = delegatedFieldsMap

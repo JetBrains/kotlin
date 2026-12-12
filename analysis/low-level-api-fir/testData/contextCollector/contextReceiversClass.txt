@@ -12,12 +12,10 @@ Tower Data Context:
     Element 5
         Scope: FirExplicitSimpleImportingScope
     Element 6
-        Static scope owner symbol: FirRegularClassSymbol context(R|Foo|)
-        public final class Test : R|kotlin/Any|
+        Static scope owner symbol: FirRegularClassSymbol public final class Test : R|kotlin/Any|
     Element 7
         Implicit receiver:
-            FirRegularClassSymbol context(R|Foo|)
-            public final class Test : R|kotlin/Any|
+            FirRegularClassSymbol public final class Test : R|kotlin/Any|
                 Type: Test
     Element 8
         Scope: FirLocalScope
@@ -29,7 +27,6 @@ FILE: [ResolvedTo(IMPORTS)] contextReceiversClass.kt
         public? final? [ResolvedTo(RAW_FIR)] fun foo(): Int
 
     }
-    context([ResolvedTo(STATUS)] R|Foo|)
     public final [ResolvedTo(STATUS)] class Test : R|kotlin/Any| {
         public [ResolvedTo(STATUS)] constructor(): R|Test| {
             LAZY_super<R|kotlin/Any|>
