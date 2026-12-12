@@ -14,9 +14,12 @@ import kotlin.reflect.KProperty
 @RequiresOptIn
 annotation class Protected
 
+/**
+ * The read-only base of the [ArrayMap] owners. Owners whose entries can be added after construction extend
+ * [AbstractMutableArrayMapOwner].
+ */
 abstract class AbstractArrayMapOwner<K : Any, V : Any> : Iterable<V> {
     protected abstract val arrayMap: ArrayMap<V>
-    protected abstract val typeRegistry: TypeRegistry<K, V>
 
     abstract class AbstractArrayMapAccessor<K : Any, V : Any, T : V>(
         protected val id: Int
@@ -27,12 +30,6 @@ abstract class AbstractArrayMapOwner<K : Any, V : Any> : Iterable<V> {
         }
     }
 
-    protected abstract fun registerComponent(keyQualifiedName: String, value: V)
-
-    protected fun registerComponent(tClass: KClass<out K>, value: V) {
-        registerComponent(tClass.qualifiedName!!, value)
-    }
-
     final override fun iterator(): Iterator<V> = arrayMap.iterator()
 
     fun isEmpty(): Boolean = arrayMap.size == 0
@@ -40,6 +37,19 @@ abstract class AbstractArrayMapOwner<K : Any, V : Any> : Iterable<V> {
     fun isNotEmpty(): Boolean = arrayMap.size != 0
 
     operator fun get(index: Int): V? = arrayMap[index]
+}
+
+/**
+ * The base of the [ArrayMap] owners whose entries can be added after construction: [ComponentArrayOwner] and [AttributeArrayOwner].
+ */
+abstract class AbstractMutableArrayMapOwner<K : Any, V : Any> : AbstractArrayMapOwner<K, V>() {
+    protected abstract val typeRegistry: TypeRegistry<K, V>
+
+    protected abstract fun registerComponent(keyQualifiedName: String, value: V)
+
+    protected fun registerComponent(tClass: KClass<out K>, value: V) {
+        registerComponent(tClass.qualifiedName!!, value)
+    }
 }
 
 class ArrayMapAccessor<K : Any, V : Any, T : V>(

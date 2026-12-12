@@ -11,14 +11,16 @@ import kotlin.reflect.KClass
  * [ComponentArrayOwner] based on [ArrayMap] with flexible size and should be used for
  *   storing services in entities with limited number of instances, like FirSession
  */
-abstract class ComponentArrayOwner<K : Any, V : Any> : AbstractArrayMapOwner<K, V>() {
-    final override val arrayMap: ArrayMap<V> =
-        ArrayMapImpl()
+abstract class ComponentArrayOwner<K : Any, V : Any> : AbstractMutableArrayMapOwner<K, V>() {
+    private val componentMap: DirectAccessArrayMap<V> = DirectAccessArrayMap()
+
+    final override val arrayMap: ArrayMap<V>
+        get() = componentMap
 
     final override fun registerComponent(keyQualifiedName: String, value: V) {
         val id = typeRegistry.getId(keyQualifiedName)
         try {
-            arrayMap[id] = value
+            componentMap[id] = value
         } catch (e: Exception) {
             throw RuntimeException(createDiagnosticMessage(id, keyQualifiedName), e)
         }

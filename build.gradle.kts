@@ -653,6 +653,7 @@ tasks {
         dependsOn(":compiler:multiplatform-parsing:jvmTest")
         dependsOn(":compiler:fir:modularized-tests:test")
         dependsOn(":compiler:util:test")
+        dependsOn(":core:compiler.common:test")
         dependsOn(":core:error.handling:check")
         dependsOn(":core:names:check")
         dependsOn(":core:names.jvm:check")

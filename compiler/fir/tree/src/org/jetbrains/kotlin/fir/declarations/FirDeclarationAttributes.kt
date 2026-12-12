@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.declarations
 
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.util.ConeTypeRegistry
-import org.jetbrains.kotlin.util.ArrayMap
 import org.jetbrains.kotlin.util.AttributeArrayOwner
 import org.jetbrains.kotlin.util.NullableArrayMapAccessor
 import org.jetbrains.kotlin.util.TypeRegistry
@@ -18,12 +17,18 @@ import kotlin.reflect.KProperty
 abstract class FirDeclarationDataKey
 
 /**
- * Please note that FirDeclarationAttributes itself is thread unsafe, so when you read
- *   or write some attribute, you need to ensure that this operation is safe and there
- *   won't be any race condition. You can achieve this by
- * - setting attribute to declaration before its publication (e.g., in scopes)
- * - setting/resetting attribute in one phase and reading it only in following ones (using [org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase] on a symbol)
- * - custom lock schema
+ * The attributes of a FIR declaration.
+ *
+ * Reading and writing attributes is thread safe in the sense of [AttributeArrayOwner]: a reader always sees a consistent snapshot of the
+ * attributes, and concurrent writes don't lose each other's updates, even for different attributes.
+ *
+ * However, this doesn't make reading an attribute meaningful while another thread may still compute or change it. When you write an
+ * attribute after the declaration has been published, you need to ensure that readers see the intended value. You can achieve this by:
+ *
+ * - setting the attribute on the declaration before its publication (e.g., in scopes),
+ * - setting/resetting the attribute in one phase and reading it only in following ones (using
+ *   [org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase] on a symbol),
+ * - a custom lock schema.
  *
  * @see AttributeArrayOwner
  */
@@ -32,7 +37,7 @@ class FirDeclarationAttributes : AttributeArrayOwner<FirDeclarationDataKey, Any>
         get() = FirDeclarationDataRegistry
 
     constructor() : super()
-    private constructor(arrayMap: ArrayMap<Any>) : super(arrayMap)
+    private constructor(other: FirDeclarationAttributes) : super(other)
 
     internal operator fun set(key: KClass<out FirDeclarationDataKey>, value: Any?) {
         if (value == null) {
@@ -42,7 +47,11 @@ class FirDeclarationAttributes : AttributeArrayOwner<FirDeclarationDataKey, Any>
         }
     }
 
-    fun copy(): FirDeclarationAttributes = FirDeclarationAttributes(arrayMap.copy())
+    /**
+     * Returns attributes with the same content. The copy shares the immutable attribute map with this instance, so later writes to one
+     * instance don't affect the other.
+     */
+    fun copy(): FirDeclarationAttributes = FirDeclarationAttributes(this)
 }
 
 /*
