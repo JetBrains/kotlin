@@ -36,20 +36,19 @@ fun box() {
 // test.kt:32 box:
 // test.kt:23 box: $i$f$source\1\32:int=0:int
 // test.kt:23 <init>:
-// test.kt:23 box: $i$f$source\1\32:int=0:int
 // test.kt:29 box: $i$f$source\1\32:int=0:int
 // test.kt:32 box:
 // test.kt:25 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>
 // test.kt:10 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>
 // test.kt:14 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int
 // test.kt:15 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int
-// test.kt:26 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, $i$a$-tryCatch$default-TestKt$source$1$subscribe$1\2\88\0:int=0:int
-// test.kt:32 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, $i$a$-tryCatch$default-TestKt$source$1$subscribe$1\2\88\0:int=0:int, emit\3:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$a$-source-TestKt$box$1\3\26\0:int=0:int
+// test.kt:26 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, $i$a$-tryCatch$default-TestKt$source$1$subscribe$1\2\86\0:int=0:int
+// test.kt:32 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, $i$a$-tryCatch$default-TestKt$source$1$subscribe$1\2\86\0:int=0:int, emit\3:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$a$-source-TestKt$box$1\3\26\0:int=0:int
 // test.kt:32 box$lambda$1: it:int=1:int
-// test.kt:32 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, $i$a$-tryCatch$default-TestKt$source$1$subscribe$1\2\88\0:int=0:int, emit\3:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$a$-source-TestKt$box$1\3\26\0:int=0:int
+// test.kt:32 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, $i$a$-tryCatch$default-TestKt$source$1$subscribe$1\2\86\0:int=0:int, emit\3:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$a$-source-TestKt$box$1\3\26\0:int=0:int
 // test.kt:16 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int
 // test.kt:17 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, e\1:java.lang.Throwable=java.lang.IllegalStateException
-// test.kt:11 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, e\1:java.lang.Throwable=java.lang.IllegalStateException, $i$a$-tryCatch-TestKt$tryCatch$1\4\91\0:int=0:int, it\4:java.lang.Throwable=java.lang.IllegalStateException
+// test.kt:11 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, e\1:java.lang.Throwable=java.lang.IllegalStateException, $i$a$-tryCatch-TestKt$tryCatch$1\4\89\0:int=0:int, it\4:java.lang.Throwable=java.lang.IllegalStateException
 // test.kt:17 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, e\1:java.lang.Throwable=java.lang.IllegalStateException
 // test.kt:18 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int, e\1:java.lang.Throwable=java.lang.IllegalStateException, transformedError\1:java.lang.Throwable=java.lang.IllegalStateException
 // test.kt:20 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>, $i$f$tryCatch\1\25:int=0:int
@@ -60,7 +59,6 @@ fun box() {
 // test.kt:32 box:
 // test.kt:23 box: $i$f$source:int=0:int
 // test.kt:23 <init>:
-// test.kt:23 box: $i$f$source:int=0:int
 // test.kt:29 box: $i$f$source:int=0:int
 // test.kt:32 box:
 // test.kt:25 subscribe: observer:kotlin.jvm.functions.Function1=TestKt$<lambda>
