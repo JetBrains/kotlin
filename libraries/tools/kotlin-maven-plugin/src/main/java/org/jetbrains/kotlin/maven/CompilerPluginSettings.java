@@ -11,6 +11,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+
+import static java.util.Map.entry;
 
 /**
  * Base class for the settings beans of the compiler plugins bundled with kotlin-maven-plugin.
@@ -229,6 +232,11 @@ public abstract class CompilerPluginSettings {
      * Settings of the {@code <serialization>} tag; enables the kotlinx.serialization compiler plugin.
      */
     public static final class SerializationSettings extends CompilerPluginSettings {
+        public static final String PLUGIN_BOM_ARTIFACT_ID = "kotlinx-serialization-bom";
+
+        /** Serialization formats to use with the serialization plugin. */
+        public List<Format> formats;
+
         @NotNull
         @Override
         public KotlinCompilerPlugin getPlugin() {
@@ -239,6 +247,27 @@ public abstract class CompilerPluginSettings {
         @Override
         public List<PluginOption> toPluginOptions() {
             return Collections.emptyList();
+        }
+
+        /** Describes a serialization format to use with the compiler plugin. */
+        public static final class Format {
+            public static Map<String, String> SUPPORTED_FORMATS = Map.ofEntries(
+                    entry("cbor", "kotlinx-serialization-cbor"),
+                    entry("hocon", "kotlinx-serialization-hocon"),
+                    entry("json", "kotlinx-serialization-json"),
+                    entry("json-okio", "kotlinx-serialization-json-okio"),
+                    entry("properties", "kotlinx-serialization-properties"),
+                    entry("protobuf", "kotlinx-serialization-protobuf")
+            );
+
+            /** The name of the format. Must be one of: "cbor", "hocon", "json", "json-okio", "properties", "protobuf". */
+            public String name;
+
+            /**
+             * Custom version of the artifact that implements this format. Optional if the artifact is already added as a dependency, has to
+             * be specified otherwise.
+             */
+            public String artifactVersion;
         }
     }
 
