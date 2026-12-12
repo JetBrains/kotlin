@@ -25,6 +25,8 @@ interface IrDeclarationOrigin {
         val FOR_LOOP_IMPLICIT_VARIABLE by IrDeclarationOriginImpl.Regular
         val PROPERTY_BACKING_FIELD by IrDeclarationOriginImpl.Regular
         val DEFAULT_PROPERTY_ACCESSOR by IrDeclarationOriginImpl.Regular
+        val LATEINIT_VAL_ACCESSOR by IrDeclarationOriginImpl.Regular
+        val LOWERED_LATEINIT_VAL_ACCESSOR by IrDeclarationOriginImpl.Regular
         val DELEGATE by IrDeclarationOriginImpl.Synthetic
         val PROPERTY_DELEGATE by IrDeclarationOriginImpl.Regular
         val DELEGATED_PROPERTY_ACCESSOR by IrDeclarationOriginImpl.Regular

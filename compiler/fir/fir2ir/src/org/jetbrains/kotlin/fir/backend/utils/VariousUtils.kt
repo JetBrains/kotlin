@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.backend.*
 import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.declarations.utils.isLateInit
 import org.jetbrains.kotlin.fir.expressions.FirComponentCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.references.symbol
@@ -97,6 +98,11 @@ internal val FirValueParameter.varargElementType: ConeKotlinType?
         return returnTypeRef.coneType.arrayElementType()
     }
 
+internal val FirProperty.isLateinitVal: Boolean
+    get() = isVal && isLateInit
+
+internal val FirProperty.isVarOrLateinitVal: Boolean
+    get() = isVar || isLateinitVal
 
 internal fun implicitCast(original: IrExpression, castType: IrType, typeOperator: IrTypeOperator): IrExpression {
     if (original.type == castType) {
