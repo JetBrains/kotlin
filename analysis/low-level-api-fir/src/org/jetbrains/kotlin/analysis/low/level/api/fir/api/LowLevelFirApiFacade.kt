@@ -10,9 +10,13 @@ import com.intellij.psi.PsiClass
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.low.level.api.fir.LLResolutionFacadeService
+import org.jetbrains.kotlin.analysis.low.level.api.fir.symbolProviders.LLModuleWithDependenciesSymbolProvider
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
+import org.jetbrains.kotlin.fir.extensions.FirSwitchableExtensionDeclarationsSymbolProvider
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.psi.KtDeclaration
@@ -141,3 +145,15 @@ inline fun <reified E : FirElement> KtElement.getOrBuildFirOfType(resolutionFaca
 @KaImplementationDetail
 fun KtFile.getOrBuildFirFile(resolutionFacade: LLResolutionFacade): FirFile =
     resolutionFacade.getOrBuildFirFile(this)
+
+/**
+ * Returns the symbol providers for the compiler plugin-generated declarations of the dependencies of [session].
+ *
+ * The result does not contain the provider of [session] itself. For a dangling file session, the result contains the provider of the
+ * context session.
+ */
+@KaImplementationDetail
+fun getDependencyGeneratedDeclarationsSymbolProviders(session: FirSession): List<FirSwitchableExtensionDeclarationsSymbolProvider> {
+    val symbolProvider = session.symbolProvider as? LLModuleWithDependenciesSymbolProvider ?: return emptyList()
+    return symbolProvider.dependencyProvider.providers.filterIsInstance<FirSwitchableExtensionDeclarationsSymbolProvider>()
+}
