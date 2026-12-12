@@ -3,9 +3,12 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(ExperimentalCompilerArgument::class)
+
 package org.jetbrains.kotlin.buildtools.tests.arguments
 
 import org.jetbrains.kotlin.buildtools.api.CompilerArgumentsParseException
+import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.tests.CompilerExecutionStrategyConfiguration
 import org.jetbrains.kotlin.buildtools.tests.arguments.model.commonklib.*
 import org.jetbrains.kotlin.buildtools.tests.arguments.model.commonklib.CommonKlibArgumentOperationKind.*
@@ -14,6 +17,7 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogContainsPatterns
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.LogLevel
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.jsProject
+import org.jetbrains.kotlin.buildtools.tests.compilation.model.nativeProject
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.wasmProject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -144,6 +148,17 @@ internal class CommonKlibCompilerArgumentConversionTest : BaseCompilationTest() 
             }
             WASM_KLIB -> wasmProject(strategyConfig) {
                 val module = module("js-ic-basic-lib")
+                for (invalidValue in argumentConfig.invalidRawValues) {
+                    module.compile(compilationConfigAction = {
+                        it.compilerArguments.applyCommandLineArguments(argumentConfig.expectedArgumentStringsFor(invalidValue))
+                    }) {
+                        expectFail()
+                        assertLogContainsPatterns(LogLevel.ERROR, Regex(".*${Regex.escape(invalidValue)}.*"))
+                    }
+                }
+            }
+            NATIVE_KLIB -> nativeProject(strategyConfig) {
+                val module = module("basic-multimodule-project/module-1")
                 for (invalidValue in argumentConfig.invalidRawValues) {
                     module.compile(compilationConfigAction = {
                         it.compilerArguments.applyCommandLineArguments(argumentConfig.expectedArgumentStringsFor(invalidValue))

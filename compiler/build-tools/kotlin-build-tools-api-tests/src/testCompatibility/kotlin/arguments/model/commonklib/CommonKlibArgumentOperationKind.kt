@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.buildtools.tests.arguments.model.commonklib
 internal enum class CommonKlibArgumentOperationKind(val displayName: String) {
     JS_KLIB("JS KLIB"),
     WASM_KLIB("Wasm KLIB"),
+    NATIVE_KLIB("Native KLIB"),
     JS_LINKING("JS linking"),
     WASM_LINKING("Wasm linking"),
 }
