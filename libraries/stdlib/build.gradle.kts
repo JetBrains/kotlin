@@ -254,6 +254,11 @@ kotlin {
                 associateWith(mainJdk7)
                 associateWith(mainJdk8)
             }
+            create("lincheckTest") {
+                associateWith(main)
+                associateWith(mainJdk7)
+                associateWith(mainJdk8)
+            }
         }
     }
     js {
@@ -472,6 +477,14 @@ kotlin {
             kotlin.srcDir("jvm/test")
             kotlin.srcDir("jdk7/test")
             kotlin.srcDir("jdk8/test")
+        }
+
+        named("jvmLincheckTest") {
+            dependencies {
+                implementation(kotlinTest("junit5"))
+                implementation(libs.lincheck)
+            }
+            kotlin.srcDir("jvm/lincheckTest")
         }
 
         named("jvmLongRunningTest") {
@@ -986,6 +999,19 @@ tasks {
         finalizedBy(jvmRecursiveDeletionTestCleanup)
     }
     check.configure { dependsOn(jvmRecursiveDeletionTest) }
+
+    val jvmLincheckTest = register("jvmLincheckTest", Test::class) {
+        group = "verification"
+        val compilation = kotlin.jvm().compilations["lincheckTest"]
+
+        javaLauncher.set(getToolchainLauncherFor(JdkMajorVersion.JDK_11_0))
+        classpath = compilation.compileDependencyFiles + compilation.runtimeDependencyFiles + compilation.output.allOutputs
+        testClassesDirs = compilation.output.classesDirs
+    }
+
+    if (project.hasProperty("kotlin.stdlib.test.long.running")) {
+        check.configure { dependsOn(jvmLincheckTest) }
+    }
 }
 
 tasks.withType<Test>().configureEach {
