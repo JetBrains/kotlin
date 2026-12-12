@@ -163,6 +163,9 @@ open class LocalDeclarationsLowering(
 
     open fun getReplacementSymbolForCaptured(container: IrDeclaration, symbol: IrValueSymbol): IrValueSymbol = symbol
 
+    /** The name that the field of the captured [declaration] in [localClass] is based on. */
+    protected open fun capturedValueBaseName(declaration: IrValueDeclaration, localClass: IrClass): Name = declaration.name
+
     protected open fun IrClass.getConstructorsThatCouldCaptureParamsWithoutFieldCreating(): Iterable<IrConstructor> =
         listOfNotNull(primaryConstructor)
 
@@ -993,7 +996,7 @@ open class LocalDeclarationsLowering(
                     startOffset = classDeclaration.startOffset,
                     endOffset = classDeclaration.endOffset,
                     origin = origin,
-                    name = suggestNameForCapturedValue(capturedValue, generatedNames),
+                    name = suggestNameForCapturedValue(capturedValue, generatedNames, baseName = capturedValueBaseName(capturedValue, classDeclaration)),
                     visibility = visibilityPolicy.forCapturedField(capturedValue.symbol),
                     symbol = symbol,
                     type = capturedValue.type,
@@ -1018,6 +1021,7 @@ open class LocalDeclarationsLowering(
             declaration: IrValueDeclaration,
             usedNames: MutableSet<String>,
             isExplicitLocalFunction: Boolean = false,
+            baseName: Name = declaration.name,
         ): Name {
             if (declaration is IrValueParameter) {
                 if (declaration.name.asString() == "<this>" && declaration.kind == IrParameterKind.DispatchReceiver) {
@@ -1037,10 +1041,10 @@ open class LocalDeclarationsLowering(
                 }
             }
 
-            val base = if (declaration.name.isSpecial) {
-                declaration.name.asStringStripSpecialMarkers()
+            val base = if (baseName.isSpecial) {
+                baseName.asStringStripSpecialMarkers()
             } else {
-                declaration.name.asString()
+                baseName.asString()
             }
 
             return if (isExplicitLocalFunction && declaration is IrVariable) {

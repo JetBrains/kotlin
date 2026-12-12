@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
 import org.jetbrains.kotlin.ir.builders.declarations.buildConstructor
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
@@ -70,6 +71,11 @@ class JvmSyntheticAccessorGenerator(context: JvmBackendContext) :
                 listOf(createDelegatingConstructorCall(accessor, source.symbol))
             )
         }
+    }
+
+    // The static accessor renames the receivers, so it gets the encoded inline class of the receivers of the source
+    override fun adjustFunctionAccessor(accessor: IrSimpleFunction, source: IrSimpleFunction) {
+        accessor.encodeInlineClassIntoReceiverNames(source)
     }
 
     override fun accessorModality(parent: IrDeclarationParent): Modality =

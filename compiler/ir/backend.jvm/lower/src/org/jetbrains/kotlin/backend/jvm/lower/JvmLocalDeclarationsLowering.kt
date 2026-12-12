@@ -16,13 +16,17 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFunction
+import org.jetbrains.kotlin.ir.declarations.IrValueDeclaration
 import org.jetbrains.kotlin.ir.descriptors.toIrBasedDescriptor
 import org.jetbrains.kotlin.ir.descriptors.toIrBasedKotlinType
 import org.jetbrains.kotlin.ir.symbols.IrValueSymbol
+import org.jetbrains.kotlin.ir.util.inlineScopeVisibility
 import org.jetbrains.kotlin.ir.util.isAnonymousObject
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.parentDeclarationsWithSelf
 import org.jetbrains.kotlin.load.java.JavaDescriptorVisibilities
+import org.jetbrains.kotlin.load.java.ValueClassParameterNames
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.filterIsInstanceAnd
 
 /**
@@ -58,6 +62,16 @@ internal class JvmLocalDeclarationsLowering(override val context: JvmBackendCont
             return newParameter.symbol
         }
         return symbol
+    }
+
+    /**
+     * An inliner regenerates a class in an inline function and finds its captured fields by their names.
+     * An inliner of an older compiler does not know the encoded names of [ValueClassParameterNames], so such a field gets the source name.
+     */
+    override fun capturedValueBaseName(declaration: IrValueDeclaration, localClass: IrClass): Name {
+        if (localClass.inlineScopeVisibility == null) return declaration.name
+        val decoded = ValueClassParameterNames.decodeValueClassParameterNameOrNull(declaration.name.asString()) ?: return declaration.name
+        return Name.identifier(decoded.parameterName)
     }
 
     override fun IrClass.getConstructorsThatCouldCaptureParamsWithoutFieldCreating(): Iterable<IrConstructor> =
