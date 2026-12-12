@@ -21,7 +21,21 @@ enum class DirectiveApplicability(
     File(forFile = true)
 }
 
-sealed class Directive(val name: String, val description: String, val applicability: DirectiveApplicability) {
+/**
+ * What a directive does for the test as a whole, which the test infrastructure takes into account regardless of the
+ * directive's own semantics: for example, a grouping test isolator keeps a test with a [Dump] directive out of a batch.
+ */
+enum class DirectiveTrait {
+    /** The directive makes a handler dump the test and compare the dump with the file expected next to its test data. */
+    Dump,
+}
+
+sealed class Directive(
+    val name: String,
+    val description: String,
+    val applicability: DirectiveApplicability,
+    val traits: Set<DirectiveTrait>,
+) {
     override fun toString(): String {
         return name
     }
@@ -30,15 +44,17 @@ sealed class Directive(val name: String, val description: String, val applicabil
 class SimpleDirective(
     name: String,
     description: String,
-    applicability: DirectiveApplicability
-) : Directive(name, description, applicability)
+    applicability: DirectiveApplicability,
+    traits: Set<DirectiveTrait> = emptySet(),
+) : Directive(name, description, applicability, traits)
 
 class StringDirective(
     name: String,
     description: String,
     applicability: DirectiveApplicability,
-    val multiLine: Boolean
-) : Directive(name, description, applicability)
+    val multiLine: Boolean,
+    traits: Set<DirectiveTrait> = emptySet(),
+) : Directive(name, description, applicability, traits)
 
 class ValueDirective<T : Any>(
     name: String,
@@ -46,7 +62,8 @@ class ValueDirective<T : Any>(
     applicability: DirectiveApplicability,
     val parser: (String) -> T?,
     val splitValuesOnSpaces: Boolean,
-) : Directive(name, description, applicability)
+    traits: Set<DirectiveTrait> = emptySet(),
+) : Directive(name, description, applicability, traits)
 
 // --------------------------- Registered directive ---------------------------
 

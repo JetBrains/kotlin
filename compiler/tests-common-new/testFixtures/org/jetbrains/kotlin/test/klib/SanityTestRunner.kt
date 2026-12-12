@@ -24,7 +24,7 @@ fun AbstractTwoStageKotlinCompilerTest.runSanityTest(@TestDataFile filePath: Str
 
 /**
  * Runs a sanity test as [runSanityTest] does, and returns whether its second stage ran. It does not after failures of the first
- * stage, even if all of them were suppressed without muting the test.
+ * stage other than a failed comparison of diagnostics, even if all of them were suppressed without muting the test.
  */
 private fun AbstractTwoStageKotlinCompilerTest.runSanityTestStages(filePath: String): Boolean {
     initTestRunnerAndCreateModuleStructure(filePath)
@@ -32,8 +32,8 @@ private fun AbstractTwoStageKotlinCompilerTest.runSanityTestStages(filePath: Str
         nonGroupingRunner.runTestPreprocessing()
         nonGroupingRunner.runSteps()
 
-        val hadIgnoredFailuresOnFirstStage = nonGroupingRunner.failuresInterceptor.reportFailures(checkForUnmuting = false)
-        if (hadIgnoredFailuresOnFirstStage) return false
+        nonGroupingRunner.failuresInterceptor.reportFailures(checkForUnmuting = false)
+        if (nonGroupingRunner.failuresInterceptor.hasFailuresStoppingNextStage) return false
 
         val nonGroupingStageOutput = NonGroupingStageOutput(
             testServices = nonGroupingRunner.testServices,
