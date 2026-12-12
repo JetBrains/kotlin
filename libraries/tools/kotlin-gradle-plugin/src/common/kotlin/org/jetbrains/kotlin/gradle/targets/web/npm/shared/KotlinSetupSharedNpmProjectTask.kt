@@ -91,7 +91,7 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
         runCatching { readNpmDependencyReport(this) }.getOrNull()?.takeIf { it.compilation.isNotBlank() }
 }
 
-private fun NpmDependencyReport.toPackageJson(version: String) = PackageJson(compilation, version).also {
+internal fun NpmDependencyReport.toPackageJson(version: String) = PackageJson(compilation, version).also {
     it.dependencies.putAll(dependencies)
     it.devDependencies.putAll(devDependencies)
     it.peerDependencies.putAll(peerDependencies)

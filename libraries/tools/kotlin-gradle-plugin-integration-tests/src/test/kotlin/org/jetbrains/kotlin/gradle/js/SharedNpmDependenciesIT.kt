@@ -1149,6 +1149,89 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("npm dependencies of a klib published with Preview reach the npm dependency report of its consumer")
+    @GradleTest
+    fun testNpmDependenciesOfKlibPublishedWithPreview(gradleVersion: GradleVersion) {
+        val published = project(
+            "emptyKts", gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview)
+        ) {
+            applyKotlinEcosystemSettingsPlugin()
+            settingsBuildScriptInjection {
+                settings.rootProject.name = "publishedKlib"
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    js { nodejs() }
+                    sourceSets.getByName("jsMain").dependencies {
+                        npm("published-klib-dep", "3.0.1")
+                    }
+                }
+            }
+        }.publish(publisherConfiguration = PublisherConfiguration(group = "producer", version = "1.0.0"))
+
+        val publishedKlib = published.jsComponent.klib
+        val publishedKlibPackageJson = publishedKlib.readPackageJsonDependencies() ?: error("No package.json in $publishedKlib")
+        assertEquals("3.0.1", publishedKlibPackageJson.dependencies["published-klib-dep"])
+
+        project(
+            "emptyKts", gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview)
+        ) {
+            applyKotlinEcosystemSettingsPlugin()
+            plugins {
+                kotlin("multiplatform").apply(false)
+            }
+            addPublishedProjectToRepositories(published)
+
+            includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "lib") {
+                buildScriptInjection {
+                    project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                    kotlinMultiplatform.apply {
+                        js { nodejs() }
+                        sourceSets.getByName("jsMain").dependencies {
+                            implementation(published.rootCoordinate)
+                        }
+                    }
+                }
+            }
+
+            build(":lib:jsNpmDependenciesReport") {
+                val report = readNpmDependencyReport(
+                    projectPath.resolve("lib/build/kotlin-npm/js/npm-dep-reports/emptyKts-lib/npm-dep-report.json").toFile()
+                )
+                assertEquals("3.0.1", report.dependencies["published-klib-dep"])
+            }
+        }
+    }
+
+    @DisplayName("With Preview the klib package.json takes its name from outputModuleName and its version from the project")
+    @GradleTest
+    fun testKlibPackageJsonNameAndVersionWithPreview(gradleVersion: GradleVersion) {
+        project(
+            "emptyKts",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview),
+        ) {
+            applyKotlinEcosystemSettingsPlugin()
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    js {
+                        outputModuleName.set("@scope/custom-name")
+                        nodejs()
+                    }
+                }
+                project.version = "2.3.4"
+            }
+
+            build("jsConvertReportJsonToPackageJson") {
+                val packageJson = readPackageJson(projectPath.resolve("build/tmp/jsConvertReportJsonToPackageJson/package.json"))
+                assertEquals("@scope/custom-name", packageJson.name)
+                assertEquals("2.3.4", packageJson.version)
+            }
+        }
+    }
+
     /**
      * Replaces the npm dependency report of `:lib` with [writeInvalidReport],
      * and excludes its report task so the setup task reads the invalid report.

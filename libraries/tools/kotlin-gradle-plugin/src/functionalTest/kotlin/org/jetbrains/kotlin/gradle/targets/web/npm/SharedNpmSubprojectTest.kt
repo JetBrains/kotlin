@@ -15,11 +15,13 @@ import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.npm.KotlinNpmDependency
 import org.jetbrains.kotlin.gradle.npm.encodedVersionSpec
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.js.KotlinWasmTargetAttribute
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.CompilationNpmDependencies
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinNpmDependencyReportTask
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.convertReportJsonToPackageJsonTaskName
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.npmDependencyReportFiles
 import org.jetbrains.kotlin.gradle.util.*
 import org.junit.jupiter.api.Test
@@ -375,6 +377,24 @@ class SharedNpmSubprojectTest {
             setOf(javaLib.tasks.getByName("jar").outputs.files.singleFile),
             npmDependencyReportFiles(artifacts, reports = false),
         )
+    }
+
+    @Test
+    fun `KT-92550 - klib publication with Preview depends on the convert task`() {
+        val project = buildProjectWithMPP(
+            preApplyCode = {
+                propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT, "Preview")
+            },
+        ) {
+            kotlin { js { nodejs() } }
+        }
+        project.evaluate()
+
+        val klibTask = project.tasks.getByName(project.jsTarget().artifactsTaskName)
+        val convertTask = project.tasks.getByName(
+            project.jsTarget().compilations.getByName("main").convertReportJsonToPackageJsonTaskName
+        )
+        klibTask.assertDependsOn(convertTask)
     }
 
     /** No repositories are declared, so the default dependencies can't be resolved. */
