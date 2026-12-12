@@ -55,16 +55,16 @@ fun ConeKotlinType.suspendFunctionTypeToFunctionTypeWithContinuation(session: Fi
     )
 }
 
-fun FirMemberDeclaration.isNotExpectOrShouldBeSerialized(actualizedExpectDeclaration: Set<FirDeclaration>?): Boolean {
-    return !isExpect || actualizedExpectDeclaration == null || this !in actualizedExpectDeclaration
+fun FirMemberDeclaration.isExpectAndShouldNotBeSerialized(actualizedExpectDeclaration: Set<FirDeclaration>?): Boolean {
+    return isExpect && actualizedExpectDeclaration != null && this in actualizedExpectDeclaration
 }
 
-fun FirMemberDeclaration.isNotPrivateOrShouldBeSerialized(produceHeaderKlib: Boolean): Boolean {
-    return !produceHeaderKlib || visibility.isPublicAPI || visibility == Visibilities.Internal
+fun FirMemberDeclaration.isPrivateAndOrShouldNotBeSerialized(produceHeaderKlib: Boolean): Boolean {
+    return produceHeaderKlib && !visibility.isPublicAPI && visibility != Visibilities.Internal
             // Always keep private interfaces as they can be part of public type hierarchies.
             // We also keep private type aliases as they leak into public signatures (KT-17229).
             // TODO: stop preserving private type aliases once KT-17229 is fixed.
-            || (this as? FirClass)?.isInterface == true || this is FirTypeAlias
+            && (this as? FirClass)?.isInterface != true && this !is FirTypeAlias
 }
 
 fun <

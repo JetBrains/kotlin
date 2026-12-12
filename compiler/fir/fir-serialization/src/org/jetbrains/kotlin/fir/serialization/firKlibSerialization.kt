@@ -38,8 +38,8 @@ fun serializeSingleFirFile(
     val classesProto = mutableListOf<Pair<ProtoBuf.Class, Int>>()
 
     fun FirClass.makeClassProtoWithNested(parentSerializer: FirElementSerializer?) {
-        if (!isNotExpectOrShouldBeSerialized(actualizedExpectDeclarations) ||
-            !isNotPrivateOrShouldBeSerialized(produceHeaderKlib)
+        if (isExpectAndShouldNotBeSerialized(actualizedExpectDeclarations) ||
+            isPrivateAndOrShouldNotBeSerialized(produceHeaderKlib)
         ) {
             return
         }
