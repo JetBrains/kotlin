@@ -63,7 +63,7 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
         }
     }
 
-    companion object {
+    companion {
         private val boxAndUnboxNames = setOf("box", "unbox")
         private val equalsAndHashCodeNames = setOf("equals", "hashCode")
         private val javaLangFqName = FqName("java.lang")
