@@ -74,5 +74,12 @@ internal class SymbolLightClassForInterface : SymbolLightClassForInterfaceOrAnno
     }
 
     override fun getExtendsList(): PsiReferenceList = _extendsList
+
+    override fun getPermitsList(): PsiReferenceList? = cachedValue {
+        withClassSymbol { classSymbol ->
+            createPermitsList(this@SymbolLightClassForInterface, classSymbol)
+        }
+    }
+
     override fun classKind(): KaClassKind = KaClassKind.INTERFACE
 }

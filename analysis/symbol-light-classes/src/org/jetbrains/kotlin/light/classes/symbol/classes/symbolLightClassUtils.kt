@@ -9,8 +9,10 @@ import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.util.ModificationTracker
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiField
+import com.intellij.psi.PsiManager
 import com.intellij.psi.PsiMethod
 import com.intellij.psi.PsiReferenceList
+import com.intellij.psi.PsiReferenceList.Role.PERMITS_LIST
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
 import org.jetbrains.kotlin.analysis.api.javaInterop.asPsiClass
@@ -27,6 +29,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerS
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.asJava.KotlinAsJavaSupport
+import org.jetbrains.kotlin.asJava.classes.KotlinLightReferenceListBuilder
 import org.jetbrains.kotlin.asJava.classes.KotlinSuperTypeListBuilder
 import org.jetbrains.kotlin.asJava.classes.KtLightClass
 import org.jetbrains.kotlin.asJava.classes.METHOD_INDEX_BASE
@@ -34,6 +37,7 @@ import org.jetbrains.kotlin.asJava.classes.findEntry
 import org.jetbrains.kotlin.asJava.mangleInternalName
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.config.JvmDefaultMode
+import org.jetbrains.kotlin.config.JvmTarget
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.config.MavenComparableVersion
 import org.jetbrains.kotlin.config.jvmDefaultMode
@@ -50,11 +54,14 @@ import org.jetbrains.kotlin.light.classes.symbol.utils.*
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.platform.TargetPlatform
+import org.jetbrains.kotlin.platform.jvm.JdkPlatform
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.utils.SmartList
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
+import org.jetbrains.kotlin.utils.findIsInstanceAnd
 import java.util.*
 
 context(_: KaSession)
@@ -631,6 +638,28 @@ internal fun createInheritanceList(
 }
 
 context(session: KaSession)
+internal fun createPermitsList(
+    lightClass: SymbolLightClassForNamedClassLike,
+    classSymbol: KaNamedClassSymbol,
+): PsiReferenceList? {
+    if (!lightClass.isSealed) {
+        return null
+    }
+
+    if (!lightClass.useSiteModule.targetPlatform.supportsSealedClasses()) {
+        return null
+    }
+
+    val builder = KotlinLightReferenceListBuilder(PsiManager.getInstance(lightClass.project), PERMITS_LIST)
+    for (inheritor in classSymbol.sealedClassInheritors) {
+        val klass = inheritor.asPsiClass() ?: continue
+        builder.addReference(klass)
+    }
+
+    return builder
+}
+
+context(session: KaSession)
 internal fun createInnerClasses(
     declarationContainer: KaDeclarationContainerSymbol,
     containingClass: SymbolLightClassBase,
@@ -1056,3 +1085,11 @@ internal val SymbolLightClassBase.jvmDefaultMode: JvmDefaultMode
 
         return languageVersionSettings.jvmDefaultMode
     }
+
+/**
+ * For Java platforms, whether the underlying JVM target supports sealed classes.
+ * For non-java platforms, always returns `false`.
+ */
+internal fun TargetPlatform.supportsSealedClasses(): Boolean {
+    return componentPlatforms.any { it is JdkPlatform && it.targetVersion >= JvmTarget.JVM_17 }
+}

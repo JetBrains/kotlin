@@ -1,4 +1,4 @@
-public abstract class A /* A*/ {
+public abstract sealed class A /* A*/ permits A.C {
   @org.jetbrains.annotations.Nullable()
   private final @org.jetbrains.annotations.Nullable() java.lang.String x;
 
