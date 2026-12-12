@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.konan.test.services.sourceProviders.NativeLauncherAd
 import org.jetbrains.kotlin.konan.test.suppressors.NativeTestsSuppressor
 import org.jetbrains.kotlin.platform.konan.NativePlatforms
 import org.jetbrains.kotlin.test.TargetBackend
+import org.jetbrains.kotlin.test.backend.handlers.KlibBackendDiagnosticsHandler
 import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureIrHandlersStep
 import org.jetbrains.kotlin.test.builders.configureLoweredIrHandlersStep
@@ -88,7 +89,10 @@ abstract class AbstractNativeCodegenBoxCoreTest : AbstractTwoStageNativeCoreTest
             }
 
             facadeStep(::KlibSerializerNativeCliFacade)
-            klibArtifactsHandlersStep()
+            klibArtifactsHandlersStep {
+                // Report the diagnostics collected during KLIB serialization, for example, about clashing IR signatures.
+                useHandlers(::KlibBackendDiagnosticsHandler)
+            }
 
             /*
              * Both `KlibSerializerNativeCliFacade` and `ObjCInteropFacade` produce Klib artifact, which means that

@@ -36,7 +36,6 @@ import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.utils.pollFirst
 import org.jetbrains.kotlin.utils.putToMultiMap
 
 @RequiresOptIn("Internal API of the IR linker. Not supposed to be used outside the linker.")
@@ -108,23 +107,8 @@ abstract class KotlinIrLinker(
         }
     }
 
-    /**
-     * This is the queue of modules containing top-level declarations to be deserialized. This is
-     * the third-layer queue on top of [BasicIrModuleDeserializer.ModuleDeserializationState.filesWithPendingTopLevels] and
-     * [FileDeserializationState.reachableTopLevels].
-     *
-     * A module can be enqueued using [BasicIrModuleDeserializer.ModuleDeserializationState.enqueueFile].
-     * TODO: provide a more clear API for enqueueing IR modules, KT-73819
-     *
-     * The deserialization happens on invocation of [deserializeAllReachableTopLevels]. This in its turn
-     * invokes [IrModuleDeserializer.deserializeReachableDeclarations] for each scheduled module.
-     *
-     * Note: A module is removed from the queue after all top-level declarations scheduled for
-     * deserialization in that module have been actually deserialized. Later the module can be enqueued
-     * once again to deserialize other top-level declaration(s). This process can be repeated multiple times.
-     */
     @IrLinkerInternalApi
-    val modulesWithReachableTopLevels = linkedSetOf<IrModuleDeserializer>()
+    val deserializationQueue = IrLinkerDeserializationQueue()
 
     protected val klibDeserializers = linkedMapOf<KotlinLibrary, IrModuleDeserializer>()
     private val nonKlibDeserializers = mutableListOf<IrModuleDeserializer>()
@@ -147,6 +131,7 @@ abstract class KotlinIrLinker(
 
     open val moduleDependencyTracker: IrModuleDependencyTracker get() = IrModuleDependencyTracker.DISABLED
 
+    // TODO(KT-90301): Drop this function. Call `KotlinIrLinker.findAndEnqueueSymbolOrUnbound()` instead!
     @IrLinkerInternalApi
     fun deserializeOrReturnUnboundIrSymbolIfPartialLinkageEnabled(
         idSignature: IdSignature,
@@ -159,76 +144,27 @@ abstract class KotlinIrLinker(
             "An attempt to run a lookup in IR linker for a signature that is supposed to be limited to the single file: ${idSignature::class.java.simpleName}, ${idSignature.render()}"
         }
 
-        val topLevelSignature: IdSignature = idSignature.topLevelSignature()
+        val signatureAndKind = SignatureAndKind(idSignature, symbolKind)
 
-        // Note: The top-level symbol might be gone in newer version of dependency KLIB. Then the KLIB that was compiled against
-        // the older version of dependency KLIB will still have a reference to non-existing symbol. And the linker will have to
-        // handle such situation appropriately. See KT-41378.
+        val symbol = firstNotNullOfModuleDeserializersOrNull(signatureAndKind.packageFqName) { moduleDeserializerContainingSearchedSymbol ->
+            val symbol: IrSymbol = moduleDeserializerContainingSearchedSymbol.findAndEnqueueSymbolOrNull(signatureAndKind)
+                ?: // Not found. Continue lookup with the next module deserializer.
+                return@firstNotNullOfModuleDeserializersOrNull null
 
-        var currentModuleIfSearched: IrModuleDeserializer? = null
-        var actualModuleDeserializer: IrModuleDeserializer? = null
-        if (moduleDeserializer.preferLinkingToTheCurrentModule) {
-            // First, look for the declaration in the current module (the module with a use-site of this signature).
-            // This influences how duplicated declarations are handled. Longer explanation:
-            //
-            // At first, this was done as an optimization. Any given symbol is most likely to be found in the same Klib as it is used from.
-            // So it made sense to check it first, only then iterate over all other Klibs.
-            // Now, with an introduction of package index (KT-84837), this optimization becomes mostly unnecessary. We expect it's OK to
-            // iterate over all Klibs to define a given package, as usually there should be only one or very few.
-            // So this logic could be removed. However, we keep it to preserve the old behavior when two Klibs define the same declaration
-            // (even though that behavior is very much imperfect) until we have a definite answer to this problem (KT-82172).
-            // Hence, this logic could be theoretically removed. However, we keep it to preserve the old behavior when two Klibs define the
-            // same declaration (even though the behavior is very much imperfect) until we have a definite answer to this problem (KT-82172).
-            // It goes like this: Assuming there are two Klibs, libA and libB, both defining a class C, then:
-            // - If both libA and libB reference class C, each will try to link to "their own" version of the class. In practice,
-            //      this will usually fail, with the second deserialization call failing with an exception like "Class C is already bound".
-            // - If only libA or libB reference class C, and that reference is the first one met by the linker, the corresponding version
-            //     of class C will be linked.
-            // - Otherwise, class C will be arbitrarily linked from either libA or libB.
-            if (topLevelSignature in moduleDeserializer) {
-                actualModuleDeserializer = moduleDeserializer
+            // Note: This is a workaround that we need to maintain temporarily until signature indices are implemented for
+            // Kotlin/JS and Kotlin/Wasm (KT-89836) and the topo-sorting method is switched to KLIB DAG (KT-90301).
+            if (moduleDependencyTracker !== IrModuleDependencyTracker.DISABLED) {
+                moduleDependencyTracker.trackDependency(
+                    fromModule = moduleDeserializer.moduleFragment,
+                    toModule = moduleDeserializerContainingSearchedSymbol.moduleFragment
+                )
             }
-            currentModuleIfSearched = moduleDeserializer
-        }
-        if (actualModuleDeserializer == null) {
-            actualModuleDeserializer = firstModuleDeserializerOrNull(topLevelSignature.packageFqName()) {
-                it != currentModuleIfSearched && topLevelSignature in it
-            }
-        }
-
-        // Note: It might happen that the top-level symbol still exists in KLIB, but nested symbol has been removed.
-        // Then the `actualModuleDeserializer` will be non-null, but `actualModuleDeserializer.tryDeserializeIrSymbol()` call
-        // might return null (like KonanInteropModuleDeserializer does) or non-null unbound symbol (like JsModuleDeserializer does).
-        val symbol: IrSymbol? = actualModuleDeserializer?.findAndEnqueueSymbolOrNull(idSignature and symbolKind)
-
-        return if (symbol != null) {
-            moduleDependencyTracker.trackDependency(
-                fromModule = moduleDeserializer.moduleFragment,
-                toModule = actualModuleDeserializer.moduleFragment
-            )
 
             symbol
-        } else
-            referenceDeserializedSymbol(symbolTable, null, symbolKind, idSignature)
-    }
+        }
 
-    /**
-     * Returns the first module deserializer that may define declarations in the package [packageFqName]
-     * and matches the given [filter], or `null` if no such module deserializer is found.
-     *
-     * Similar to [firstOrNull] from stdlib, but only checks module deserializers that are relevant for [packageFqName],
-     * in the following order:
-     * 1. Module deserializers whose list of defined package names includes [packageFqName].
-     * 2. Module deserializers that cannot tell which packages they define
-     *    ([IrModuleDeserializer.contributedPackageNames] returns `null`). These are checked for every package.
-     *
-     * Inside each group, module deserializers are checked in the order they were registered with [createAndRegisterModuleDeserializer].
-     */
-    private inline fun firstModuleDeserializerOrNull(
-        packageFqName: FqName,
-        filter: (IrModuleDeserializer) -> Boolean,
-    ): IrModuleDeserializer? = moduleDeserializersByPackageName[packageFqName]?.firstOrNull(filter)
-        ?: moduleDeserializersWithUnknownPackageNames.firstOrNull(filter)
+        return symbol ?: referenceDeserializedSymbol(symbolTable, signatureAndKind)
+    }
 
     /**
      * Applies the given [transformer] to module deserializers that may define declarations in the package [packageFqName]
@@ -261,16 +197,6 @@ abstract class KotlinIrLinker(
             ?: error("The module with the built-ins has not been deserialized yet")
 
     /**
-     * Run deserialization of top-level declarations previously scheduled for deserialization in the current [KotlinIrLinker].
-     */
-    fun deserializeAllReachableTopLevels() {
-        while (true) {
-            val moduleDeserializer = modulesWithReachableTopLevels.pollFirst() ?: break
-            moduleDeserializer.deserializeReachableDeclarations()
-        }
-    }
-
-    /**
      * Deserializes declarations for all unbound symbols in [symbolTable] and everything reachable from them,
      * repeating until the set of unbound symbols stops changing.
      *
@@ -290,7 +216,7 @@ abstract class KotlinIrLinker(
                     findAndEnqueueSymbolOrNull(symbol.signatureAndKindOrNull ?: continue)
                 }
             }
-            deserializeAllReachableTopLevels()
+            deserializationQueue.drain()
             // We wait for the unbound to stabilize on fake overrides.
         } while (unbound != prevUnbound)
     }
@@ -302,7 +228,7 @@ abstract class KotlinIrLinker(
 
         if (!symbol.isBound && triedToDeserializeDeclarationForSymbol.add(symbol)) {
             findAndEnqueueSymbolOrNull(symbol.signatureAndKindOrNull ?: return null)
-            deserializeAllReachableTopLevels()
+            deserializationQueue.drain()
         }
 
         return if (symbol.isBound) symbol.owner as IrDeclaration else null
@@ -315,8 +241,7 @@ abstract class KotlinIrLinker(
      * The symbol is taken from the first module that contains [signature].
      * Whether the declaration is already deserialized when this function returns depends on the linkage phase:
      * - Before [finalizeIrLinkage]: the declaration is only put into the deserialization queue, so the returned symbol
-     *   may be unbound. It becomes bound when the queue is processed, see [deserializeAllReachableTopLevels]
-     *   and [drainDeserializationQueue].
+     *   may be unbound. It becomes bound when the queue is processed [drainDeserializationQueue].
      * - After [finalizeIrLinkage]: the queue is processed immediately, so the returned symbol is bound.
      *
      * @return The symbol, or `null` if none of the modules contains a declaration with the given [signature].
@@ -325,7 +250,7 @@ abstract class KotlinIrLinker(
         state.checkInitializationCompleted()
 
         val symbol = findAndEnqueueSymbolOrNull(signature and kind)
-        if (symbol != null && state.isFinalized) deserializeAllReachableTopLevels()
+        if (symbol != null && state.isFinalized) deserializationQueue.drain()
 
         return symbol
     }
