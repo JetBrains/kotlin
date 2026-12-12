@@ -13,7 +13,6 @@ import lombok.Singular
 @Builder
 class LibraryEntity(
     val plain: Int,
-    @Builder.Default
     val defaulted: String = "default",
     @field:Singular("tag")
     val tags: List<String>,

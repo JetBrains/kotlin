@@ -1,6 +1,7 @@
 // ISSUE: KT-90590
 // WITH_STDLIB
 import lombok.Builder
+import lombok.Singular
 import kotlin.test.assertEquals
 
 var counter = 0
@@ -41,11 +42,13 @@ class BodyProperties {
 
 @Builder
 class ConstructorParameters(
-    @Builder.Default val a: Int = 1,
+    val a: Int = 1,
     // Captures an earlier parameter: must see its resolved value
-    @Builder.Default val f: () -> Int = { a + 1 },
-    @Builder.Default val g: Int = run { a * 10 },
-    @Builder.Default val h: () -> () -> Int = { { a + 2 } },
+    val f: () -> Int = { a + 1 },
+    val g: Int = run { a * 10 },
+    val h: () -> () -> Int = { { a + 2 } },
+    @Singular // Singular always defaults to an empty collection.
+    val items: List<String> = listOf("bad"),
 )
 
 fun box(): String {
@@ -69,11 +72,13 @@ fun box(): String {
     assertEquals(2, ctorDefaults.f())
     assertEquals(10, ctorDefaults.g)
     assertEquals(3, ctorDefaults.h()())
+    assertEquals(emptyList(), ctorDefaults.items)
 
-    val ctorCustom = ConstructorParameters.builder().a(5).build()
+    val ctorCustom = ConstructorParameters.builder().a(5).item("OK").build()
     assertEquals(6, ctorCustom.f())
     assertEquals(50, ctorCustom.g)
     assertEquals(7, ctorCustom.h()())
+    assertEquals(listOf("OK"), ctorCustom.items)
 
     return "OK"
 }

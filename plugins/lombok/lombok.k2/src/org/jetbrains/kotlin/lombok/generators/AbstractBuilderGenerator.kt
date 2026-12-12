@@ -317,8 +317,11 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             BuilderItem(
                 variable,
                 singular = singularAnnotation?.let { Singular.extract(it, session) },
-                // `@Builder.Default` is `@Target(FIELD)` alone, so it is never on the parameter itself.
-                hasBuilderDefault = property?.findAnnotationOnPropertyOrField(LombokNames.BUILDER_DEFAULT_ID) != null,
+                // Kotlin default arguments are always recognized as builder defaults.
+                // '@Builder.Default' is recognized as a default value when it is present on a property with an initializer.
+                hasBuilderDefault = (variable as? FirValueParameterSymbol)?.hasDefaultValue == true ||
+                        (property?.hasInitializer == true &&
+                                property.findAnnotationOnPropertyOrField(LombokNames.BUILDER_DEFAULT_ID) != null),
             )
         }
     }

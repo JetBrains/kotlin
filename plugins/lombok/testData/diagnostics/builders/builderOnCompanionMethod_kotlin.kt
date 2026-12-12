@@ -56,11 +56,11 @@ class CompanionSingularUnsupportedType private constructor(val things: Array<Str
     }
 }
 
-class CompanionParameterDefaultIgnored private constructor(val id: Int) {
+class CompanionParameterDefaultAccepted private constructor(val id: Int) {
     companion object {
         @Builder
-        fun create(id: Int = <!BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION!>0<!>): CompanionParameterDefaultIgnored =
-            CompanionParameterDefaultIgnored(id)
+        fun create(id: Int = 0): CompanionParameterDefaultAccepted =
+            CompanionParameterDefaultAccepted(id)
     }
 }
 

@@ -26,7 +26,6 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics
 import org.jetbrains.kotlin.lombok.LombokNames
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations
-import org.jetbrains.kotlin.lombok.config.LombokService
 import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.lombok.generators.Singulars
 import org.jetbrains.kotlin.lombok.generators.kotlin.findAnnotationOnPropertyOrField
@@ -41,9 +40,8 @@ internal fun checkDefaultAndSingular(parameter: FirValueParameterSymbol?, proper
         ?: property?.backingFieldSymbol?.getCompilerRequiredAnnotationByClassId(LombokNames.SINGULAR_ID)
     val defaultAnnotation = property?.findAnnotationOnPropertyOrField(LombokNames.BUILDER_DEFAULT_ID)
 
-    val lombokService = context.session.lombokService
     if (singularAnnotation != null) {
-        checkSingular(parameter ?: property!!, singularAnnotation, lombokService)
+        checkSingular(parameter ?: property!!, singularAnnotation)
 
         if (defaultAnnotation != null) {
             reporter.reportOn(defaultAnnotation.source, LombokFirDiagnostics.BUILDER_DEFAULT_AND_SINGULAR_MIXED, context)
@@ -52,7 +50,8 @@ internal fun checkDefaultAndSingular(parameter: FirValueParameterSymbol?, proper
 }
 
 context(context: CheckerContext, reporter: DiagnosticReporter)
-internal fun checkSingular(variable: FirVariableSymbol<*>, singularAnnotation: FirAnnotation, lombokService: LombokService) {
+internal fun checkSingular(variable: FirVariableSymbol<*>, singularAnnotation: FirAnnotation): Boolean {
+    val lombokService = context.session.lombokService
     val singular = ConeLombokAnnotations.Singular.extract(singularAnnotation, context.session)
     val source = singularAnnotation.source
 
@@ -64,14 +63,11 @@ internal fun checkSingular(variable: FirVariableSymbol<*>, singularAnnotation: F
         }
     }
 
-    val classId = variable.resolvedReturnType.classId
-    if (classId != null &&
-        classId !in LombokNames.SUPPORTED_COLLECTION_IDS &&
-        classId !in LombokNames.SUPPORTED_MAP_IDS &&
-        classId !in LombokNames.SUPPORTED_TABLE_IDS
-    ) {
+    val classId = variable.resolvedReturnType.classId ?: return false
+    val supportedSingularType = classId in LombokNames.SUPPORTED_SINGULAR_IDS
+    if (!supportedSingularType) {
         reporter.reportOn(source, LombokFirDiagnostics.UNSUPPORTED_SINGULAR_TYPE, variable.resolvedReturnType, context)
-    } else if (classId != null && lombokService.config.singularUseGuava) {
+    } else if (lombokService.config.singularUseGuava) {
         // Lombok's Guava singularizers build the field with a Guava immutable collection, so without Guava on the
         // classpath javac rejects what Lombok generates, and this mirrors its error.
         val immutableClassId = useGuavaImmutableClassId(classId)
@@ -79,6 +75,8 @@ internal fun checkSingular(variable: FirVariableSymbol<*>, singularAnnotation: F
             reporter.reportOn(source, LombokFirDiagnostics.SINGULAR_REQUIRES_GUAVA, immutableClassId.asSingleFqName(), context)
         }
     }
+
+    return supportedSingularType
 }
 
 internal val FirRegularClass.isBuilderCapableClass: Boolean

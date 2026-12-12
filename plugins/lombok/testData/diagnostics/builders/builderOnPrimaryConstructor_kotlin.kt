@@ -29,7 +29,7 @@ class ToBuilderCannotObtain @Builder(toBuilder = true) constructor(val id: Int, 
 
 // A constructor builder does not look at the promoted properties, so `@Builder.Default` on one is ignored, and the
 // default value is reported as ignored the same way as for a secondary constructor
-class Defaults @Builder constructor(@Builder.Default val id: Int = <!BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION!>0<!>, val other: Int = <!BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION!>1<!>)
+class Defaults @Builder constructor(<!BUILDER_DEFAULT_HAS_NO_EFFECT!>@Builder.Default<!> val id: Int = 0, val other: Int = 1)
 
 class SingularOnPrimary @Builder constructor(@Singular val names: List<String>, <!CANNOT_SINGULARIZE_NAME!>@Singular<!> val sheep: List<String>)
 

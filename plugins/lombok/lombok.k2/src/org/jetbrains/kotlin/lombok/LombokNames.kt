@@ -176,6 +176,12 @@ object LombokNames {
         IMMUTABLE_TABLE_ID,
     )
 
+    val SUPPORTED_SINGULAR_IDS = buildSet {
+        addAll(SUPPORTED_COLLECTION_IDS)
+        addAll(SUPPORTED_MAP_IDS)
+        addAll(SUPPORTED_TABLE_IDS)
+    }
+
     private fun String.guavaCollectType(): ClassId {
         return ClassId(GUAVA_COLLECT_PACKAGE, Name.identifier(this))
     }
