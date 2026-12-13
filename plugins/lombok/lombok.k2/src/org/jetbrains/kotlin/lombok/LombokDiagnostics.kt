@@ -84,6 +84,7 @@ import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.SUSPEND_BUILDER_METHOD
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_CANNOT_BE_MADE_STATIC
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_CANNOT_HAVE_DECLARED_CONSTRUCTORS
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_ONLY_SUPPORTED_ON_CLASS
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_ON_INNER_CLASS
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_ON_LOCAL_CLASS
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
@@ -156,6 +157,7 @@ object LombokFirDiagnostics : KtDiagnosticsContainer() {
     val SINGULAR_REQUIRES_GUAVA by error1<FqName>()
 
     val UTILITY_CLASS_ON_LOCAL_CLASS by error0()
+    val UTILITY_CLASS_ON_INNER_CLASS by error0()
     val UTILITY_CLASS_CANNOT_BE_MADE_STATIC by error0()
     val UTILITY_CLASS_CANNOT_HAVE_DECLARED_CONSTRUCTORS by error0()
     val UTILITY_CLASS_ONLY_SUPPORTED_ON_CLASS by error0()
@@ -410,6 +412,10 @@ object LombokFirDiagnosticsMessages : BaseDiagnosticRendererFactory() {
         map.put(
             UTILITY_CLASS_ON_LOCAL_CLASS,
             "@UtilityClass cannot be placed on a method local or anonymous inner class, or any class nested in such a class."
+        )
+        map.put(
+            UTILITY_CLASS_ON_INNER_CLASS,
+            "@UtilityClass cannot be placed on an inner class."
         )
         map.put(
             UTILITY_CLASS_CANNOT_BE_MADE_STATIC,

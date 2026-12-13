@@ -34,6 +34,10 @@ class Outer {
         <!UTILITY_CLASS_CANNOT_BE_MADE_STATIC!>@UtilityClass<!>
         <!NESTED_CLASS_NOT_ALLOWED!>class InvalidUtility<!>
     }
+
+    // Inner class cannot be static, should have UTILITY_CLASS_ON_INNER_CLASS
+    <!UTILITY_CLASS_ON_INNER_CLASS!>@UtilityClass<!>
+    inner class InnerUtility
 }
 
 fun test() {

@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.copy
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.extensions.FirStatusTransformerExtension
+import org.jetbrains.kotlin.fir.java.declarations.FirJavaClass
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.lombok.config.lombokService
@@ -74,11 +75,16 @@ class LombokUtilityClassStatusTransformer(session: FirSession) : FirStatusTransf
         isLocal: Boolean,
     ): FirClassLikeDeclarationStatus {
         val isUtilityClass = session.lombokService.getUtilityClass(regularClass.symbol) != null
+        val modality = if (isUtilityClass) Modality.FINAL else status.modality
+
+        if (regularClass !is FirJavaClass)
+            return status.copy(modality = modality)
+
         val isInUtilityClass = !isLocal && containingClass is FirClassSymbol &&
                 session.lombokService.getUtilityClass(containingClass) != null
 
         return status.copy(
-            modality = if (isUtilityClass) Modality.FINAL else status.modality,
+            modality = modality,
             isInner = status.isInner && !isUtilityClass && !isInUtilityClass
         )
     }

@@ -15,7 +15,9 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChe
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.declarations.utils.isLocal
+import org.jetbrains.kotlin.fir.java.declarations.FirJavaClass
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics
@@ -43,6 +45,15 @@ object FirLombokUtilityClassChecker : FirRegularClassChecker(MppCheckerKind.Plat
             reporter.reportOn(
                 source,
                 LombokFirDiagnostics.UTILITY_CLASS_ON_LOCAL_CLASS,
+                context,
+            )
+            return
+        }
+
+        if (declaration !is FirJavaClass && declaration.symbol.isInner) {
+            reporter.reportOn(
+                source,
+                LombokFirDiagnostics.UTILITY_CLASS_ON_INNER_CLASS,
                 context,
             )
             return
