@@ -113,6 +113,8 @@ object LombokConfigNames {
 
     const val FIELD_DEFAULTS_PRIVATE = "lombok.fieldDefaults.defaultPrivate"
     const val FIELD_DEFAULTS_FINAL = "lombok.fieldDefaults.defaultFinal"
+
+    const val UTILITY_CLASS_FLAG_USAGE_CONFIG = "lombok.utilityClass.flagUsage"
 }
 
 enum class FlagUsageValue {

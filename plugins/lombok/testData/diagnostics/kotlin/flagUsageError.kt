@@ -18,6 +18,7 @@ import lombok.EqualsAndHashCode
 import lombok.Builder
 import lombok.experimental.SuperBuilder
 import lombok.NoArgsConstructor
+import lombok.experimental.UtilityClass
 
 // Error despite the `lombok.log.javaUtilLogging.flagUsage=warning` because `lombok.log.flagUsage=error` has greater severity
 <!FLAG_USAGE_ERROR!>@Slf4j<!>
@@ -75,6 +76,9 @@ class SuperBuilderFromMainPackageExampleError
 <!FLAG_USAGE_ERROR!>@NoArgsConstructor<!>
 class NoArgsConstructorExampleError
 
+<!FLAG_USAGE_ERROR!>@UtilityClass<!>
+class UtilityClassExampleError
+
 class NotAnnotated
 
 // FILE: lombok.config
@@ -94,5 +98,6 @@ lombok.builder.flagUsage=error
 lombok.superBuilder.flagUsage=error
 lombok.anyConstructor.flagUsage=error
 lombok.noArgsConstructor.flagUsage=warning
+lombok.utilityClass.flagUsage=error
 
 /* GENERATED_FIR_TAGS: classDeclaration, primaryConstructor, propertyDeclaration */

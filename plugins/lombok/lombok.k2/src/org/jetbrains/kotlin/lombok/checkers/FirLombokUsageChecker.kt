@@ -75,6 +75,12 @@ object FirLombokUsageChecker : FirRegularClassChecker(MppCheckerKind.Platform) {
             addConstructorFlagUsageIfNeeded(ConeLombokAnnotations.NoArgsConstructor, lombokService.config.noArgsConstructorFlagUsage)
             addConstructorFlagUsageIfNeeded(ConeLombokAnnotations.AllArgsConstructor, lombokService.config.allArgsConstructorFlagUsage)
             addConstructorFlagUsageIfNeeded(ConeLombokAnnotations.RequiredArgsConstructor, lombokService.config.requiredArgsConstructorFlagUsage)
+
+            lombokService.config.utilityClassFlagUsage?.let { utilityClassFlagUsage ->
+                lombokService.getUtilityClass(declaration.symbol)?.let { utilityClass ->
+                    add(utilityClass to utilityClassFlagUsage)
+                }
+            }
         }
 
         for ([actualLombokAnnotation, flagUsage] in lombokAnnotationsWithFlagUsages) {

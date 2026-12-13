@@ -20,6 +20,7 @@ import lombok.experimental.SuperBuilder
 import lombok.NoArgsConstructor
 import lombok.AllArgsConstructor
 import lombok.RequiredArgsConstructor
+import lombok.experimental.UtilityClass
 
 <!FLAG_USAGE_WARNING!>@Log<!> // Warning because `lombok.log.flagUsage` is applicable for all log annotations
 class LogExampleWarning
@@ -74,6 +75,9 @@ class AllArgsConstructorExampleWarning(val x: Int)
 <!ANNOTATION_IS_NOT_SUPPORTED, FLAG_USAGE_WARNING!>@RequiredArgsConstructor<!>
 class RequiredArgsConstructorExampleWarning(val x: Int)
 
+<!FLAG_USAGE_WARNING!>@UtilityClass<!>
+class UtilityClassExampleError
+
 class NotAnnotated
 
 // FILE: lombok.config
@@ -86,5 +90,6 @@ lombok.superBuilder.flagUsage=warning
 lombok.noArgsConstructor.flagUsage=warning
 lombok.allArgsConstructor.flagUsage=warning
 lombok.requiredArgsConstructor.flagUsage=warning
+lombok.utilityClass.flagUsage=warning
 
 /* GENERATED_FIR_TAGS: classDeclaration, primaryConstructor, propertyDeclaration */

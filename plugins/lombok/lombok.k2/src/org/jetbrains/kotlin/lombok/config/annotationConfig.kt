@@ -82,6 +82,7 @@ import org.jetbrains.kotlin.lombok.config.LombokConfigNames.FIELD_DEFAULTS_FINAL
 import org.jetbrains.kotlin.lombok.config.LombokConfigNames.LEVEL
 import org.jetbrains.kotlin.lombok.config.LombokConfigNames.MAKE_FINAL
 import org.jetbrains.kotlin.lombok.config.LombokConfigNames.TO_STRING_DO_NOT_USE_GETTERS_CONFIG
+import org.jetbrains.kotlin.lombok.config.LombokConfigNames.UTILITY_CLASS_FLAG_USAGE_CONFIG
 import org.jetbrains.kotlin.lombok.generators.containsExplicitConstructor
 import org.jetbrains.kotlin.lombok.generators.equalWhenResolved
 import org.jetbrains.kotlin.lombok.generators.primaryConstructorParameters
@@ -165,6 +166,7 @@ class GlobalConfig(
     val requiredArgsConstructorFlagUsage: FlagUsageValue?,
     val fieldDefaultPrivate: Boolean,
     val fieldDefaultFinal: Boolean,
+    val utilityClassFlagUsage: FlagUsageValue?,
 ) {
     companion object {
         fun extract(config: LombokConfig): GlobalConfig {
@@ -211,6 +213,7 @@ class GlobalConfig(
                 requiredArgsConstructorFlagUsage = parseFlagUsage(config, REQUIRED_ARGS_CONSTRUCTOR_FLAG_USAGE_CONFIG),
                 fieldDefaultPrivate = config.getBoolean(FIELD_DEFAULTS_PRIVATE) ?: false,
                 fieldDefaultFinal = config.getBoolean(FIELD_DEFAULTS_FINAL) ?: false,
+                utilityClassFlagUsage = parseFlagUsage(config, UTILITY_CLASS_FLAG_USAGE_CONFIG),
             )
         }
     }
