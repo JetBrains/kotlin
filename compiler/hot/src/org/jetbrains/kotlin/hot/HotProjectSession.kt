@@ -15,13 +15,16 @@ import org.jetbrains.kotlin.cli.common.messages.GroupingMessageCollector
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
 import org.jetbrains.kotlin.cli.common.messages.PrintingMessageCollector
+import org.jetbrains.kotlin.cli.extensionsStorage
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
+import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.pipeline.ArgumentsPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.executePhaseIsolatedWithActions
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmConfigurationPipelinePhase
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
 import org.jetbrains.kotlin.config.Services
+import org.jetbrains.kotlin.config.moduleName
 import java.io.File
 import java.security.MessageDigest
 
@@ -437,9 +440,14 @@ class HotProjectSession(
             collector,
             K2JVMCompiler().defaultPerformanceManager.apply { detailedPerf = arguments.detailedPerf },
         )
-        return JvmConfigurationPipelinePhase.executePhaseIsolatedWithActions(artifact)
-            ?.configuration
+        val configurationArtifact = JvmConfigurationPipelinePhase.executePhaseIsolatedWithActions(artifact)
             ?: error("Configuration phase failed (unit arguments: ${arguments.freeArgs.joinToString()})")
+        val configuration = configurationArtifact.configuration
+        registerPluginsFromConfiguration(configuration)
+        // Config-phase diagnostics (plugin loading errors included) must reach the daemon
+        // log before the first transaction swaps the collector out.
+        collector.flush()
+        return configuration
     }
 
     /** The union compiler arguments: every unit's sources, every unit's and the global libraries' classpath. */
@@ -476,6 +484,25 @@ class HotProjectSession(
             apiVersion = first.apiVersion
             jvmTarget = first.jvmTarget
             jdkHome = first.jdkHome
+        }
+    }
+
+    /**
+     * Registers the compiler plugins' extensions into [configuration].
+     *
+     * The configuration phase only collects the plugin registrars into the
+     * configuration; the stock CLI invokes them when the project environment is
+     * created for it ([KotlinCoreProjectEnvironment] calls
+     * `registerExtensionsFromPlugins`). The multi-unit daemon has ONE environment —
+     * built from the plugin-less union configuration — and one configuration per
+     * unit, so the invocation must happen here, per unit. Without it a unit's
+     * IrGenerationExtensions (e.g. the KoDeR KIR dumper) never register and the
+     * daemon compiles plugin-less.
+     */
+    private fun registerPluginsFromConfiguration(configuration: org.jetbrains.kotlin.config.CompilerConfiguration) {
+        val extensionStorage = configuration.extensionsStorage ?: return
+        for (registrar in configuration.getList(CompilerPluginRegistrar.COMPILER_PLUGIN_REGISTRARS)) {
+            with(registrar) { extensionStorage.registerExtensions(configuration) }
         }
     }
 
